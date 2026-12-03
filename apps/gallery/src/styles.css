@@ -12,15 +12,7 @@
  * the accent for icons, dots and rules.
  */
 
-/* Legacy aliases still read by src/layouts/** and src/modules/** (and the dialog rule
- * below). The shell itself uses the --nw-* tokens directly. */
 :root {
-  --doc-bg: var(--nw-card);
-  --doc-fg: var(--nw-ink);
-  --doc-muted: var(--nw-ink-muted);
-  --doc-subtle: var(--nw-elevated);
-  --doc-border: var(--nw-line);
-
   /* Shell-local fills derived from tokens: neutral wash that works on any surface. */
   --shell-wash: color-mix(in srgb, var(--nw-ink) 4%, transparent);
   --shell-wash-strong: color-mix(in srgb, var(--nw-ink) 7%, transparent);
@@ -1426,8 +1418,8 @@ body:has(dialog[open]) {
   overflow: hidden;
 }
 dialog:not(.nw-modal) {
-  color: var(--doc-fg);
-  background: var(--doc-bg);
+  color: var(--nw-ink);
+  background: var(--nw-card);
 }
 dialog::backdrop {
   background: var(--nw-overlay);

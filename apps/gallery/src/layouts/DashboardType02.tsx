@@ -54,18 +54,15 @@ export function DashboardType02() {
   );
   const revenueDatasets = useMemo(
     () => [
+      // 색은 Chart의 NEOWAVE 팔레트(accent → sage …)를 따른다
       {
         label: '선택 기간',
         data: report.revenue,
-        borderColor: '#8b5cf6',
-        backgroundColor: '#8b5cf61a',
         fill: true,
       },
       {
         label: '이전 기간',
         data: report.previous,
-        borderColor: '#14b8a6',
-        backgroundColor: '#14b8a6',
         fill: false,
       },
     ],
@@ -75,7 +72,6 @@ export function DashboardType02() {
     () =>
       commerceChannels.map((channel, index) => ({
         label: channel.name,
-        color: channel.color,
         value: report.channels[index],
       })),
     [report],
@@ -316,10 +312,10 @@ export function DashboardType02() {
                   </span>
                 </div>
                 <ul className="commerce-channel-list">
-                  {channels.map((channel) => (
+                  {channels.map((channel, index) => (
                     <li key={channel.label}>
                       <span>
-                        <i style={{ background: channel.color }} />
+                        <i style={{ background: commerceChannels[index].color }} />
                         {channel.label}
                       </span>
                       <strong>{channel.value}%</strong>

@@ -63,12 +63,12 @@
   gap: 12px;
 }
 .module-muted {
-  color: var(--doc-muted);
+  color: var(--nw-ink-muted);
   margin: 0;
 }
 .module-small {
   font-size: 12px;
-  color: var(--doc-muted);
+  color: var(--nw-ink-muted);
 }
 .module-composition {
   display: grid;
@@ -78,13 +78,13 @@
   flex-wrap: wrap;
   gap: 6px 12px;
   font-size: 12px;
-  color: var(--doc-muted);
+  color: var(--nw-ink-muted);
 }
 .module-copy-row {
   flex-wrap: wrap;
   gap: 4px;
   font-size: 12px;
-  color: var(--doc-muted);
+  color: var(--nw-ink-muted);
 }
 .module-form {
   display: grid;
@@ -158,23 +158,23 @@
   overflow-y: auto;
   overflow-wrap: anywhere;
 }
-.module-inbox-log .chat-bubble {
+.module-inbox-log .nw-chat-bubble__message {
   font-size: 14px;
 }
 .module-reply-form {
   flex: none;
   min-width: 0;
-  border: 1px solid var(--doc-border);
-  border-radius: 16px;
+  border: 1px solid var(--nw-line);
+  border-radius: var(--nw-radius-lg);
   background: var(--nw-card);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 4%);
+  box-shadow: var(--nw-shadow-sm);
   overflow: hidden;
 }
 .module-reply-form:focus-within {
-  border-color: var(--doc-muted);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--doc-fg) 8%, transparent);
+  border-color: var(--nw-ink-muted);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--nw-ink) 8%, transparent);
 }
-.module-reply-form > .textarea {
+.module-reply-form > .nw-textarea {
   display: block;
   width: 100%;
   min-width: 0;
@@ -201,7 +201,7 @@
   display: flex;
   align-items: center;
   gap: 2px;
-  color: var(--doc-muted);
+  color: var(--nw-ink-muted);
 }
 .module-reply-tools > [hidden] {
   display: none;
@@ -221,7 +221,7 @@
   min-width: 0;
   padding: 3px 6px;
   gap: 6px;
-  border-radius: 8px;
+  border-radius: var(--nw-radius-sm);
   background: var(--nw-elevated);
   font-size: 12px;
 }
@@ -233,7 +233,7 @@
 }
 .module-reply-attachments small {
   flex-shrink: 0;
-  color: var(--doc-muted);
+  color: var(--nw-ink-muted);
 }
 .module-reply-text {
   white-space: pre-wrap;
@@ -252,17 +252,17 @@
 }
 .module-emoji-picker {
   padding: 12px;
-  border: 1px solid var(--doc-border);
-  border-radius: 12px;
+  border: 1px solid var(--nw-line);
+  border-radius: var(--nw-radius-md);
   background: var(--nw-card);
-  color: var(--doc-fg);
-  box-shadow: 0 4px 16px rgb(0 0 0 / 12%);
+  color: var(--nw-ink);
+  box-shadow: var(--nw-shadow-lg);
 }
 .module-emoji-title {
   margin: 0 0 8px;
   font-size: 12px;
   font-weight: 600;
-  color: var(--doc-muted);
+  color: var(--nw-ink-muted);
 }
 .module-emoji-grid {
   display: grid;
@@ -278,7 +278,7 @@
   place-items: center;
   width: 44px;
   height: 44px;
-  border-radius: 8px;
+  border-radius: var(--nw-radius-sm);
   background: var(--nw-elevated);
 }
 .module-quantity {
@@ -318,7 +318,7 @@
   justify-content: space-between;
   gap: 16px;
   margin-top: 32px;
-  color: var(--doc-muted);
+  color: var(--nw-ink-muted);
   font-size: 12px;
 }
 .modules-footer a {

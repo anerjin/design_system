@@ -23,11 +23,12 @@ export const commerceReports = {
   },
 };
 export type CommercePeriod = keyof typeof commerceReports;
+/** 범례 점 색. Chart의 기본 팔레트 순서(accent, sage, terracotta, rose)와 맞춘다 */
 export const commerceChannels = [
-  { name: '직접 방문', color: '#8b5cf6' },
-  { name: '검색', color: '#14b8a6' },
-  { name: '소셜', color: '#f59e0b' },
-  { name: '이메일', color: '#f472b6' },
+  { name: '직접 방문', color: 'var(--nw-accent)' },
+  { name: '검색', color: 'var(--nw-sage)' },
+  { name: '소셜', color: 'var(--nw-terracotta)' },
+  { name: '이메일', color: 'var(--nw-rose)' },
 ];
 export const orderStatuses = { paid: '결제 완료', shipping: '배송 중', refunded: '환불' } as const;
 export type CommerceOrder = {
