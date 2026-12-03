@@ -169,7 +169,7 @@ a {
   transition: transform var(--nw-transition-base);
 }
 .brand:hover .brand-tag {
-  transform: translateY(-2px);
+  transform: translateY(calc(var(--nw-motion) * -2px));
 }
 
 /* Pill navigation (neowave.one .nav__pill / .nav__link) */
@@ -298,7 +298,7 @@ kbd {
   transition: transform var(--nw-transition-base);
 }
 .theme-toggle:hover svg {
-  transform: rotate(-20deg);
+  transform: rotate(calc(var(--nw-motion) * -20deg));
 }
 .ui-button {
   display: inline-flex;
@@ -325,7 +325,7 @@ kbd {
 .ui-button:hover {
   background: var(--nw-card-hover);
   border-color: color-mix(in srgb, var(--nw-ink) 30%, transparent);
-  transform: translateY(-2px);
+  transform: translateY(calc(var(--nw-motion) * -2px));
 }
 /* neowave.one .nav__cta: black ink pill that lightens to the dark-gray accent on hover */
 .ui-button.primary {
@@ -345,7 +345,7 @@ kbd {
   padding: 0 18px;
 }
 .header-start:hover {
-  transform: scale(1.03);
+  transform: scale(calc(1 + var(--nw-motion) * 0.03));
 }
 .mobile-menu {
   display: none;
@@ -667,7 +667,7 @@ kbd {
 .component-tile:focus-within {
   border-color: var(--nw-line-strong);
   box-shadow: var(--nw-shadow-hover);
-  transform: translateY(-4px);
+  transform: translateY(calc(var(--nw-motion) * -4px));
 }
 .component-preview {
   height: 300px;
@@ -715,7 +715,7 @@ kbd {
 }
 .component-tile:hover .component-tile-heading svg {
   color: var(--nw-accent-strong);
-  transform: translate(2px, -2px);
+  transform: translate(calc(var(--nw-motion) * 2px), calc(var(--nw-motion) * -2px));
 }
 .component-tile p {
   color: var(--nw-ink-muted);
@@ -1364,7 +1364,7 @@ kbd {
 .guide-next a:hover {
   border-color: var(--nw-line-strong);
   box-shadow: var(--nw-shadow-hover);
-  transform: translateY(-2px);
+  transform: translateY(calc(var(--nw-motion) * -2px));
 }
 .guide-next a > svg:first-child {
   color: var(--nw-accent-strong);
@@ -1432,10 +1432,27 @@ dialog:not(.nw-modal) {
   color: var(--nw-ink);
   background: var(--nw-card);
 }
-dialog::backdrop {
+/* Shell dialogs (search, mobile menu) animate in AND out: transitions + @starting-style, with
+ * display/overlay allow-discrete so the closing state stays visible until the fade ends.
+ * Scoped to the shell dialogs so the Modal component keeps its own backdrop. */
+dialog:is(.search-dialog, .mobile-dialog)::backdrop {
   background: var(--nw-overlay);
   -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
+  opacity: 0;
+  transition:
+    opacity var(--nw-transition-instant),
+    display var(--nw-duration-instant) allow-discrete,
+    overlay var(--nw-duration-instant) allow-discrete;
+}
+dialog:is(.search-dialog, .mobile-dialog)[open]::backdrop {
+  opacity: 1;
+  transition-duration: var(--nw-duration-base);
+}
+@starting-style {
+  dialog:is(.search-dialog, .mobile-dialog)[open]::backdrop {
+    opacity: 0;
+  }
 }
 dialog.search-dialog {
   position: fixed;
@@ -1450,14 +1467,29 @@ dialog.search-dialog {
   color: var(--nw-ink);
   box-shadow: var(--nw-shadow-lg);
   overflow: hidden;
+  /* closed / leaving state: quick fade back down */
+  opacity: 0;
+  translate: 0 calc(var(--nw-motion) * var(--nw-shift-md));
+  scale: calc(1 - var(--nw-motion) * 0.04);
+  transition:
+    opacity var(--nw-transition-instant),
+    translate var(--nw-transition-instant),
+    scale var(--nw-transition-instant),
+    display var(--nw-duration-instant) allow-discrete,
+    overlay var(--nw-duration-instant) allow-discrete;
 }
 dialog.search-dialog[open] {
-  animation: shell-dialog-in var(--nw-duration-base) var(--nw-ease-out-expo);
+  opacity: 1;
+  translate: 0 0;
+  scale: 1;
+  transition-duration: var(--nw-duration-base);
+  transition-timing-function: var(--nw-ease-out);
 }
-@keyframes shell-dialog-in {
-  from {
+@starting-style {
+  dialog.search-dialog[open] {
     opacity: 0;
-    transform: translateY(12px) scale(0.98);
+    translate: 0 calc(var(--nw-motion) * var(--nw-shift-md));
+    scale: calc(1 - var(--nw-motion) * 0.04);
   }
 }
 .search-dialog-input {
@@ -1529,7 +1561,7 @@ dialog.search-dialog[open] {
   color: var(--nw-accent-strong);
 }
 .search-result[aria-selected='true'] > svg:last-child {
-  transform: translateX(2px);
+  transform: translateX(calc(var(--nw-motion) * 2px));
 }
 .search-footer {
   display: flex;
@@ -1579,14 +1611,25 @@ dialog.mobile-dialog {
   background: var(--nw-canvas);
   color: var(--nw-ink);
   box-shadow: var(--nw-shadow-lg);
+  /* closed / leaving: slides back out faster than it came in (drawerOut ≈ .16s) */
+  opacity: 0;
+  translate: calc(var(--nw-motion) * -100%) 0;
+  transition:
+    opacity 0.16s var(--nw-ease-out),
+    translate 0.16s var(--nw-ease-out),
+    display 0.16s allow-discrete,
+    overlay 0.16s allow-discrete;
 }
 dialog.mobile-dialog[open] {
-  animation: shell-drawer-in var(--nw-duration-base) var(--nw-ease-out-expo);
+  opacity: 1;
+  translate: 0 0;
+  transition-duration: var(--nw-duration-slow);
+  transition-timing-function: var(--nw-ease-drawer);
 }
-@keyframes shell-drawer-in {
-  from {
+@starting-style {
+  dialog.mobile-dialog[open] {
     opacity: 0;
-    transform: translateX(-24px);
+    translate: calc(var(--nw-motion) * -100%) 0;
   }
 }
 .mobile-dialog-heading {
@@ -1806,14 +1849,11 @@ dialog.mobile-dialog[open] {
     padding: 10px;
   }
 }
+/* Reduced motion comes from the tokens (--nw-motion → 0): movement goes, fades stay.
+ * Only page-level smooth scrolling is switched off here. */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  html {
+    scroll-behavior: auto;
   }
 }
 
@@ -1822,4 +1862,89 @@ dialog.mobile-dialog[open] {
   font-size: 14px;
   padding: 24px;
   text-align: center;
+}
+
+/* ---- Motion: nav pills, page transition, theme wipe ---------------------------------------
+ * Route changes and the theme toggle run inside a View Transition (src/viewTransition.ts).
+ * The current nav item's background is its own element (NavPill) with a view-transition-name,
+ * so it glides from the old item to the new one. Browsers without View Transitions — and
+ * reduced motion — simply switch instantly. */
+.top-nav a,
+.sidebar-group > a {
+  position: relative;
+  isolation: isolate;
+}
+.nav-pill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--nw-accent-soft);
+  pointer-events: none;
+}
+.top-nav .nav-pill {
+  view-transition-name: top-nav-pill;
+}
+.docs-layout .sidebar-group .nav-pill {
+  view-transition-name: sidebar-pill;
+}
+/* The pill paints the active background, so the link itself stays transparent. */
+.top-nav a[aria-current='page']:has(> .nav-pill),
+.sidebar-group > a[aria-current='page']:has(> .nav-pill) {
+  background: transparent;
+}
+
+main {
+  view-transition-name: page;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Pills glide on the selection timing (no overshoot). */
+  ::view-transition-group(top-nav-pill),
+  ::view-transition-group(sidebar-pill) {
+    animation-duration: var(--nw-duration-base);
+    animation-timing-function: var(--nw-ease-out);
+  }
+
+  /* Page: the old view leaves quickly, the new one rises in. */
+  .vt-page::view-transition-old(page) {
+    animation: vt-page-out var(--nw-duration-instant) var(--nw-ease-out) both;
+  }
+  .vt-page::view-transition-new(page) {
+    animation: vt-page-in var(--nw-duration-slow) var(--nw-ease-out) both;
+  }
+
+  /* Theme: the new theme grows from the toggle as a circle; the old one stays put underneath. */
+  .vt-theme::view-transition-old(root),
+  .vt-theme::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  .vt-theme::view-transition-new(root) {
+    animation: vt-theme-wipe var(--nw-duration-slow) var(--nw-ease-in-out);
+  }
+  /* During the wipe every other named element must not animate on its own. */
+  .vt-theme::view-transition-group(*) {
+    animation-duration: 0s;
+  }
+}
+
+@keyframes vt-page-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vt-page-in {
+  from {
+    opacity: 0;
+    translate: 0 var(--nw-shift-sm);
+  }
+}
+@keyframes vt-theme-wipe {
+  from {
+    clip-path: circle(0 at var(--wipe-x, 50%) var(--wipe-y, 0));
+  }
+  to {
+    clip-path: circle(150vmax at var(--wipe-x, 50%) var(--wipe-y, 0));
+  }
 }

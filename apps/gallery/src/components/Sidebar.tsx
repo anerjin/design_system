@@ -1,6 +1,7 @@
 ﻿import { CATEGORIES, type ComponentDoc } from '../registry';
 import { catalogHref, detailHref, docsHref, modulesHref, layoutHref } from '../router';
 import { Glyph } from './Glyph';
+import { NavPill } from './NavPill';
 import { moduleCatalog, moduleCategories } from '../modules/catalog';
 import { layoutCatalog } from '../layouts/catalog';
 export function Sidebar({
@@ -34,6 +35,7 @@ export function Sidebar({
         <div className="sidebar-group">
           <p className="sidebar-label">Getting started</p>
           <a href={docsHref} aria-current={docs ? 'page' : undefined} onClick={onNavigate}>
+            <NavPill on={!!docs} />
             <Glyph name="book" />
             소개 및 설치
           </a>
@@ -42,14 +44,17 @@ export function Sidebar({
             aria-current={!activeId && !docs && !page ? 'page' : undefined}
             onClick={onNavigate}
           >
+            <NavPill on={!activeId && !docs && !page} />
             <Glyph name="grid" />
             컴포넌트<span className="sidebar-count">{entries.length}</span>
           </a>
           <a href={modulesHref} aria-current={page === 'home' ? 'page' : undefined} onClick={onNavigate}>
+            <NavPill on={page === 'home'} />
             <Glyph name="grid" />
             모듈
           </a>
           <a href={layoutHref} aria-current={page === 'layout' ? 'page' : undefined} onClick={onNavigate}>
+            <NavPill on={page === 'layout'} />
             <Glyph name="monitor" />
             레이아웃
           </a>
@@ -82,6 +87,7 @@ export function Sidebar({
         <div className="sidebar-group">
           <p className="sidebar-label">레이아웃</p>
           <a href={layoutHref} aria-current={!activeLayoutId ? 'page' : undefined} onClick={onNavigate}>
+            <NavPill on={!activeLayoutId} />
             전체 레이아웃
             <span className="sidebar-count">{layoutCatalog.length}</span>
           </a>
@@ -92,6 +98,7 @@ export function Sidebar({
               aria-current={activeLayoutId === layout.pageId ? 'page' : undefined}
               onClick={onNavigate}
             >
+              <NavPill on={activeLayoutId === layout.pageId} />
               {layout.title}
             </a>
           ))}
@@ -109,6 +116,7 @@ export function Sidebar({
                   aria-current={activeId === entry.id ? 'page' : undefined}
                   onClick={onNavigate}
                 >
+                  <NavPill on={activeId === entry.id} />
                   {entry.name}
                 </a>
               ))}

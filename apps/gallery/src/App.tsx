@@ -10,6 +10,8 @@ import { Guide } from './pages/Guide';
 import { catalogHref, docsHref, homeHref, modulesHref, layoutHref, useRoute } from './router';
 import { findEntry, registry } from './registry';
 import { findLayout } from './layouts/catalog';
+import { withViewTransition } from './viewTransition';
+import { NavPill } from './components/NavPill';
 
 export function App() {
   const route = useRoute();
@@ -73,18 +75,22 @@ export function App() {
           </a>
           <nav className="top-nav" aria-label="주요 메뉴">
             <a href={docsHref} aria-current={route.name === 'docs' ? 'page' : undefined}>
+              <NavPill on={route.name === 'docs'} />
               문서
             </a>
             <a
               href={catalogHref}
               aria-current={route.name === 'catalog' || route.name === 'detail' ? 'page' : undefined}
             >
+              <NavPill on={route.name === 'catalog' || route.name === 'detail'} />
               컴포넌트
             </a>
             <a href={modulesHref} aria-current={isHome ? 'page' : undefined}>
+              <NavPill on={isHome} />
               모듈
             </a>
             <a href={layoutHref} aria-current={isLayout ? 'page' : undefined}>
+              <NavPill on={isLayout} />
               레이아웃
             </a>
           </nav>
@@ -98,7 +104,20 @@ export function App() {
             <button
               className="icon-button theme-toggle"
               aria-label={dark ? '라이트 모드로 전환' : '다크 모드로 전환'}
-              onClick={() => setDark((value) => !value)}
+              onClick={(event) => {
+                // Circle wipe from the toggle (pointer position, or the button centre for keyboard).
+                const rect = event.currentTarget.getBoundingClientRect();
+                const x = event.clientX || rect.left + rect.width / 2;
+                const y = event.clientY || rect.top + rect.height / 2;
+                const root = document.documentElement;
+                root.style.setProperty('--wipe-x', `${x}px`);
+                root.style.setProperty('--wipe-y', `${y}px`);
+                const next = !dark;
+                withViewTransition(() => {
+                  root.dataset.theme = next ? 'neowave-dark' : 'neowave-light';
+                  setDark(next);
+                }, 'vt-theme');
+              }}
             >
               <Glyph name={dark ? 'moon' : 'sun'} size={19} />
             </button>

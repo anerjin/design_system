@@ -1,4 +1,5 @@
 ﻿import { useEffect, useState } from 'react';
+import { withViewTransition } from './viewTransition';
 
 export type Route =
   | { name: 'home' }
@@ -23,8 +24,11 @@ export function useRoute(): Route {
   const [route, setRoute] = useState<Route>(() => parse(window.location.hash));
   useEffect(() => {
     const onChange = () => {
-      setRoute(parse(window.location.hash));
-      window.scrollTo({ top: 0 });
+      // The page cross-fades and the active nav pills glide to their new item.
+      withViewTransition(() => {
+        setRoute(parse(window.location.hash));
+        window.scrollTo({ top: 0 });
+      }, 'vt-page');
     };
     window.addEventListener('hashchange', onChange);
     return () => window.removeEventListener('hashchange', onChange);

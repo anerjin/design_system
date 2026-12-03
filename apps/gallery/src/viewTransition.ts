@@ -1,0 +1,25 @@
+import { flushSync } from 'react-dom';
+
+type ViewTransitionDocument = Document & {
+  startViewTransition?: (update: () => void) => { finished: Promise<void> };
+};
+
+/**
+ * Runs a state change inside a View Transition (page change, theme wipe, nav pill morph).
+ * Falls back to a plain update when the browser lacks View Transitions or the user prefers
+ * reduced motion. `className` is set on <html> for the duration so CSS can pick the effect.
+ */
+export function withViewTransition(update: () => void, className?: string) {
+  const doc = document as ViewTransitionDocument;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!doc.startViewTransition || reduced) {
+    update();
+    return;
+  }
+  const root = document.documentElement;
+  if (className) root.classList.add(className);
+  const transition = doc.startViewTransition(() => flushSync(update));
+  if (className) {
+    transition.finished.finally(() => root.classList.remove(className));
+  }
+}
