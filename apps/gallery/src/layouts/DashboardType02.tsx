@@ -1,10 +1,11 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import {
   Avatar,
   Badge,
   Button,
   Card,
   Chart,
+  CountingNumber,
   Icon,
   Input,
   Modal,
@@ -14,6 +15,8 @@ import {
   Stat,
   Table,
   Toggle,
+  type BadgeProps,
+  type ChartProps,
   type TableColumn,
 } from '@neowave/core';
 import {
@@ -27,25 +30,50 @@ import {
   type CommercePeriod,
 } from './dashboardCommerceData';
 import './dashboard-commerce.css';
+import { SectionMenu, stagger, useSectionNav } from './dashboardShared';
+
+const SECTIONS = ['overview', 'orders', 'campaigns'] as const;
+
+/** Paid orders wait for shipping (neutral); shipping is on its way (success); refunds are errors. */
+const ORDER_BADGE: Record<CommerceOrder['status'], Pick<BadgeProps, 'color'>> = {
+  paid: {},
+  shipping: { color: 'success' },
+  refunded: { color: 'error' },
+};
+
+/** Static chart options (inline objects would update the charts on every keystroke in the order search). */
+const REVENUE_OPTIONS: ChartProps['options'] = {
+  interaction: { mode: 'index', intersect: false },
+  plugins: {
+    filler: { drawTime: 'beforeDatasetsDraw' },
+    tooltip: { callbacks: { label: (context) => `${context.dataset.label}: ${context.formattedValue}만원` } },
+  },
+  scales: { y: { ticks: { callback: (value) => `${value}만` } } },
+};
+const CHANNEL_OPTIONS: ChartProps['options'] = {
+  cutout: '74%',
+  plugins: { tooltip: { callbacks: { label: (context) => `${context.label}: ${context.formattedValue}%` } } },
+};
 
 export function DashboardType02() {
+  const id = useId();
+  const nav = useSectionNav(SECTIONS);
   const [period, setPeriod] = useState<CommercePeriod>('week');
-  const [section, setSection] = useState('overview');
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('all');
   const [orders, setOrders] = useState(initialCommerceOrders);
   const [campaigns, setCampaigns] = useState(commerceCampaigns);
   const [selected, setSelected] = useState<string | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
+  const [flashId, setFlashId] = useState<string | null>(null);
   const [notice, setNotice] = useState('');
-  const overview = useRef<HTMLElement>(null);
-  const orderSection = useRef<HTMLElement>(null);
-  const campaignSection = useRef<HTMLElement>(null);
   const report = commerceReports[period];
   const revenue = report.revenue.reduce((sum, value) => sum + value, 0);
   const previous = report.previous.reduce((sum, value) => sum + value, 0);
-  const growth = ((revenue / previous - 1) * 100).toFixed(1);
+  const growth = (revenue / previous - 1) * 100;
+  const growthText = `${growth >= 0 ? '+' : ''}${growth.toFixed(1)}%`;
   const goal = Math.round((revenue / report.target) * 100);
+  const remaining = Math.max(0, report.target - revenue);
   const chosenOrder = orders.find((order) => order.id === selected);
   const filtered = orders.filter(
     (order) =>
@@ -54,42 +82,30 @@ export function DashboardType02() {
   );
   const revenueDatasets = useMemo(
     () => [
-      // 색은 Chart의 NEOWAVE 팔레트(accent → tone-2 …)를 따른다
-      {
-        label: '선택 기간',
-        data: report.revenue,
-        fill: true,
-      },
-      {
-        label: '이전 기간',
-        data: report.previous,
-        fill: false,
-      },
+      { label: '선택 기간', data: report.revenue, fill: true },
+      { label: '이전 기간', data: report.previous, fill: false },
     ],
     [report],
   );
   const channels = useMemo(
-    () =>
-      commerceChannels.map((channel, index) => ({
-        label: channel.name,
-        value: report.channels[index],
-      })),
+    () => commerceChannels.map((channel, index) => ({ label: channel.name, value: report.channels[index] })),
     [report],
   );
+  const topChannel = channels.reduce((top, channel) => (channel.value > top.value ? channel : top));
+  const runningCampaigns = campaigns.filter((campaign) => campaign.active).length;
 
-  function navigate(next: string) {
-    setSection(next);
-    const ref = next === 'orders' ? orderSection : next === 'campaigns' ? campaignSection : overview;
-    ref.current?.scrollIntoView({
-      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
-      block: 'start',
-    });
-  }
+  useEffect(() => {
+    if (!flashId) return;
+    const timer = window.setTimeout(() => setFlashId(null), 1600);
+    return () => window.clearTimeout(timer);
+  }, [flashId]);
+
   function shipOrder() {
     if (!chosenOrder || chosenOrder.status !== 'paid') return;
     setOrders((current) =>
       current.map((order) => (order.id === selected ? { ...order, status: 'shipping' } : order)),
     );
+    setFlashId(chosenOrder.id);
     setNotice(`${chosenOrder.id} 주문을 배송 중으로 변경했습니다.`);
     setDetailOpen(false);
   }
@@ -118,139 +134,140 @@ export function DashboardType02() {
       key: 'amount',
       label: '결제 금액',
       sortable: true,
-      render: (_, order) => `₩${order.amount.toLocaleString()}`,
+      render: (_, order) => `₩${order.amount.toLocaleString('en-US')}`,
     },
     {
       key: 'status',
       label: '상태',
       render: (_, order) => (
-        <Badge variant="soft" size="sm" className={`commerce-order-status commerce-status-${order.status}`}>
+        <Badge variant="soft" size="sm" {...ORDER_BADGE[order.status]}>
           {orderStatuses[order.status]}
         </Badge>
       ),
     },
   ];
+  const metrics = [
+    {
+      id: 'revenue',
+      title: '총 매출',
+      value: `₩${(revenue * 10000).toLocaleString('en-US')}`,
+      description: `이전 기간 대비 ${growthText}`,
+      icon: 'credit-card' as const,
+    },
+    {
+      id: 'orders',
+      title: '주문 수',
+      value: report.orders.toLocaleString('en-US'),
+      description: '선택 기간 접수 주문',
+      icon: 'shopping-bag' as const,
+    },
+    {
+      id: 'customers',
+      title: '신규 고객',
+      value: report.customers.toLocaleString('en-US'),
+      description: '스토어를 처음 만난 고객',
+      icon: 'users' as const,
+    },
+    {
+      id: 'conversion',
+      title: '구매 전환율',
+      value: `${report.conversion}%`,
+      description: '방문 대비 구매 비율',
+      icon: 'arrow-up-right' as const,
+    },
+  ];
 
   return (
     <div className="commerce-shell">
-      <aside className="commerce-sidebar" aria-label="스토어 메뉴">
-        <div className="commerce-brand">
-          <span>
-            <Icon name="shopping-bag" size={19} />
-          </span>
-          <strong>
-            NEOWAVE <span>COMMERCE</span>
-          </strong>
-        </div>
-        <div className="commerce-store">
-          <Icon name="package" size={18} />
-          <div>
-            <strong>NEOWAVE 라이프 스토어</strong>
-            <small>데모 워크스페이스</small>
+      <aside className="commerce-sidebar" aria-label="스토어 사이드바">
+        <div className="commerce-sidebar-inner">
+          <div className="commerce-brand">
+            <span className="commerce-brand-mark" aria-hidden="true">
+              <Icon name="shopping-bag" size={19} />
+            </span>
+            <strong className="commerce-brand-name">
+              NEOWAVE <span>COMMERCE</span>
+            </strong>
           </div>
-        </div>
-        <p className="commerce-menu-label">WORKSPACE</p>
-        <nav aria-label="커머스 대시보드 메뉴">
-          {(
-            [
-              ['overview', '오버뷰', 'layout-grid'],
-              ['orders', '주문 관리', 'shopping-bag'],
-              ['campaigns', '캠페인', 'flag'],
-            ] as const
-          ).map(([key, name, icon]) => (
-            <Button
-              key={key}
-              variant={section === key ? 'soft' : 'ghost'}
-              size="sm"
-              aria-pressed={section === key}
-              onClick={() => navigate(key)}
-            >
-              <Icon name={icon} size={16} />
-              {name}
-            </Button>
-          ))}
-        </nav>
-        <div className="commerce-account">
-          <Avatar size="xs" initials="DO" />
-          <div>
-            <strong>스토어 관리자</strong>
-            <small>NEOWAVE COMMERCE</small>
+          <div className="commerce-store">
+            <Icon name="package" size={18} />
+            <div>
+              <strong>NEOWAVE 라이프 스토어</strong>
+              <small>데모 워크스페이스</small>
+            </div>
+          </div>
+          <p className="commerce-menu-label" aria-hidden="true">
+            WORKSPACE
+          </p>
+          <SectionMenu
+            label="커머스 대시보드 메뉴"
+            active={nav.active}
+            onSelect={nav.go}
+            items={[
+              { key: 'overview', label: '오버뷰', icon: 'layout-grid' },
+              { key: 'orders', label: '주문 관리', icon: 'shopping-bag' },
+              { key: 'campaigns', label: '캠페인', icon: 'flag' },
+            ]}
+          />
+          <div className="commerce-account">
+            <Avatar size="xs" initials="DO" />
+            <div>
+              <strong>스토어 관리자</strong>
+              <small>NEOWAVE COMMERCE</small>
+            </div>
           </div>
         </div>
       </aside>
+
       <div className="commerce-content">
-        <section ref={overview} className="commerce-section" aria-label="커머스 개요">
+        <section ref={nav.refs.overview} className="commerce-section" aria-labelledby={`${id}-overview`}>
           <div className="commerce-heading">
             <div>
               <p>STORE ANALYTICS</p>
-              <h2>스토어의 성장을 한눈에.</h2>
+              <h2 id={`${id}-overview`} tabIndex={-1} data-section-heading>
+                스토어의 성장을 한눈에.
+              </h2>
               <span>매출부터 고객의 다음 구매까지, 오늘의 흐름을 확인하세요.</span>
             </div>
             <Select
               size="sm"
               aria-label="커머스 조회 기간"
               value={period}
-              onChange={(event) => setPeriod(event.target.value as CommercePeriod)}
+              onChange={(event) => {
+                const next = event.target.value as CommercePeriod;
+                setPeriod(next);
+                setNotice(`${commerceReports[next].label} 기준으로 지표와 차트를 갱신했습니다.`);
+              }}
               options={Object.entries(commerceReports).map(([value, item]) => ({ value, label: item.label }))}
             />
           </div>
           <div className="commerce-metrics">
-            {[
-              {
-                id: 'revenue',
-                title: '총 매출',
-                value: `₩${(revenue * 10000).toLocaleString()}`,
-                description: `이전 기간 대비 +${growth}%`,
-                icon: 'credit-card' as const,
-                tone: 'violet',
-              },
-              {
-                id: 'orders',
-                title: '주문 수',
-                value: report.orders.toLocaleString(),
-                description: '선택 기간 접수 주문',
-                icon: 'shopping-bag' as const,
-                tone: 'teal',
-              },
-              {
-                id: 'customers',
-                title: '신규 고객',
-                value: report.customers.toLocaleString(),
-                description: '스토어를 처음 만난 고객',
-                icon: 'users' as const,
-                tone: 'orange',
-              },
-              {
-                id: 'conversion',
-                title: '구매 전환율',
-                value: `${report.conversion}%`,
-                description: '방문 대비 구매 비율',
-                icon: 'arrow-up-right' as const,
-                tone: 'pink',
-              },
-            ].map((metric) => (
+            {metrics.map((metric, index) => (
               <Card
-                variant="border"
-                className={`commerce-metric commerce-tone-${metric.tone}`}
                 key={metric.id}
+                className={index === 0 ? 'commerce-metric commerce-metric--lead' : 'commerce-metric'}
+                style={stagger(index)}
               >
-                <Stat shadow={false} items={[{ ...metric, figure: <Icon name={metric.icon} size={20} /> }]} />
+                <Stat
+                  shadow={false}
+                  countUp
+                  items={[{ ...metric, figure: <Icon name={metric.icon} size={20} /> }]}
+                />
               </Card>
             ))}
           </div>
-
           <div className="commerce-chart-grid">
-            <Card variant="border" className="commerce-panel commerce-revenue">
+            <Card className="commerce-panel" style={stagger(4)}>
               <Card.Header>
                 <Card.Title level="h3">매출 흐름</Card.Title>
-                <Badge size="sm" variant="soft" color="secondary">
-                  +{growth}%
+                <Badge size="sm" variant="soft" color={growth >= 0 ? 'success' : 'error'}>
+                  {growthText}
                 </Badge>
               </Card.Header>
               <Card.Body>
                 <div className="commerce-chart-summary">
                   <strong>
-                    {revenue.toLocaleString()}
+                    <CountingNumber value={revenue} locale="en-US" />
                     <small>만원</small>
                   </strong>
                   <span>{report.label} · 이전 기간 비교</span>
@@ -262,130 +279,109 @@ export function DashboardType02() {
                   labels={report.labels}
                   datasets={revenueDatasets}
                   height={236}
-                  animated
-                  options={{
-                    animation: { duration: 800 },
-                    interaction: { mode: 'index', intersect: false },
-                    plugins: {
-                      filler: { drawTime: 'beforeDatasetsDraw' },
-                      tooltip: {
-                        callbacks: {
-                          label: (context) => `${context.dataset.label}: ${context.formattedValue}만원`,
-                        },
-                      },
-                    },
-                    scales: { y: { ticks: { callback: (value) => `${value}만` } } },
-                  }}
+                  options={REVENUE_OPTIONS}
                 />
               </Card.Body>
             </Card>
-            <Card variant="border" className="commerce-panel">
+            <Card className="commerce-panel" style={stagger(5)}>
               <Card.Header>
                 <Card.Title level="h3">방문 채널</Card.Title>
                 <Icon name="users" size={16} />
               </Card.Header>
-              <Card.Body>
-                <div className="commerce-channel-chart">
-                  <Chart
-                    title="방문 채널 비중"
-                    className="commerce-chart"
-                    type="doughnut"
-                    data={channels}
-                    height={184}
-                    showLegend={false}
-                    animated
-                    options={{
-                      cutout: '74%',
-                      animation: { duration: 800 },
-                      plugins: {
-                        tooltip: {
-                          callbacks: { label: (context) => `${context.label}: ${context.formattedValue}%` },
-                        },
-                      },
-                    }}
-                  />
-                  <span aria-hidden="true">
-                    <strong>
-                      100<small>%</small>
-                    </strong>
-                    <small>전체 방문</small>
-                  </span>
+              <Card.Body className="commerce-channel-body">
+                <div className="commerce-channel">
+                  <div className="commerce-channel-chart">
+                    <Chart
+                      title="방문 채널 비중"
+                      className="commerce-chart"
+                      type="doughnut"
+                      data={channels}
+                      height={184}
+                      showLegend={false}
+                      options={CHANNEL_OPTIONS}
+                    />
+                    <span aria-hidden="true">
+                      <strong>
+                        <CountingNumber value={topChannel.value} />
+                        <small>%</small>
+                      </strong>
+                      <small>{topChannel.label}</small>
+                    </span>
+                  </div>
+                  <ul className="commerce-channel-list">
+                    {channels.map((channel, index) => (
+                      <li key={channel.label}>
+                        <span>
+                          <i style={{ background: commerceChannels[index].color }} aria-hidden="true" />
+                          {channel.label}
+                        </span>
+                        <strong>{channel.value}%</strong>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-                <ul className="commerce-channel-list">
-                  {channels.map((channel, index) => (
-                    <li key={channel.label}>
-                      <span>
-                        <i style={{ background: commerceChannels[index].color }} />
-                        {channel.label}
-                      </span>
-                      <strong>{channel.value}%</strong>
-                    </li>
-                  ))}
-                </ul>
               </Card.Body>
             </Card>
           </div>
         </section>
 
-        <div className="commerce-order-region">
-          <section ref={orderSection} className="commerce-section commerce-orders" aria-label="최근 주문">
-            <Card variant="border" className="commerce-panel">
-              <Card.Header>
-                <Card.Title level="h3">최근 주문</Card.Title>
-                <Badge variant="outline" size="sm">
-                  {orders.length}건 샘플
-                </Badge>
-              </Card.Header>
-              <Card.Body className="commerce-table-body">
-                <div className="commerce-order-tools">
-                  <Input
-                    size="sm"
-                    aria-label="주문 검색"
-                    placeholder="주문번호, 고객, 상품 검색"
-                    leftIcon={<Icon name="search" size={15} />}
-                    value={search}
-                    onChange={(event) => setSearch(event.target.value)}
-                  />
-                  <Select
-                    size="sm"
-                    aria-label="주문 상태 필터"
-                    value={status}
-                    onChange={(event) => setStatus(event.target.value)}
-                    options={[
-                      { value: 'all', label: '모든 상태' },
-                      ...Object.entries(orderStatuses).map(([value, label]) => ({ value, label })),
-                    ]}
-                  />
-                </div>
-                <Table
-                  columns={columns}
-                  data={filtered}
-                  rowKey={(order) => order.id}
+        <section ref={nav.refs.orders} className="commerce-section" aria-labelledby={`${id}-orders`}>
+          <Card className="commerce-panel" style={stagger(6)}>
+            <Card.Header>
+              <Card.Title level="h3" id={`${id}-orders`} tabIndex={-1} data-section-heading>
+                최근 주문
+              </Card.Title>
+              <Badge variant="outline" size="sm">
+                {orders.length}건 샘플
+              </Badge>
+            </Card.Header>
+            <Card.Body className="commerce-table-body">
+              <div className="commerce-order-tools">
+                <Input
+                  type="search"
                   size="sm"
-                  hoverable
-                  aria-label="스토어 최근 주문"
-                  emptyText="조건에 맞는 주문이 없습니다."
+                  aria-label="주문 검색"
+                  placeholder="주문번호, 고객, 상품 검색"
+                  leftIcon={<Icon name="search" size={15} />}
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
                 />
-                <p className="commerce-table-note">
-                  최근 주문 {filtered.length}건 · 주문번호를 눌러 상세 내용을 확인하세요.
-                </p>
-              </Card.Body>
-            </Card>
-          </section>
-        </div>
-        <footer className="commerce-footer">
-          <span>NEOWAVE COMMERCE · Sample workspace</span>
-          <span role="status">
-            {notice || '샘플 데이터 · 주문과 캠페인 변경은 이 화면에서만 유지됩니다.'}
-          </span>
-        </footer>
+                <Select
+                  size="sm"
+                  aria-label="주문 상태 필터"
+                  value={status}
+                  onChange={(event) => setStatus(event.target.value)}
+                  options={[
+                    { value: 'all', label: '모든 상태' },
+                    ...Object.entries(orderStatuses).map(([value, label]) => ({ value, label })),
+                  ]}
+                />
+              </div>
+              <Table
+                columns={columns}
+                data={filtered}
+                rowKey={(order) => order.id}
+                rowClassName={(order) => (order.id === flashId ? 'commerce-row-flash' : '')}
+                size="sm"
+                hoverable
+                animateSort
+                aria-label="스토어 최근 주문"
+                emptyText="조건에 맞는 주문이 없습니다."
+              />
+              <p className="commerce-table-note" aria-live="polite">
+                최근 주문 {filtered.length}건 · 주문번호를 눌러 상세 내용을 확인하세요.
+              </p>
+            </Card.Body>
+          </Card>
+        </section>
       </div>
-      <aside className="commerce-widgets" aria-labelledby="commerce-widgets-title">
+
+      <aside className="commerce-widgets" aria-labelledby={`${id}-widgets`}>
         <div className="commerce-widget-heading">
-          <h2 id="commerce-widgets-title">위젯</h2>
+          <h2 id={`${id}-widgets`}>위젯</h2>
           <Icon name="layout-grid" size={16} />
         </div>
-        <Card variant="border" className="commerce-panel commerce-goal commerce-tone-violet">
+        <Card className="commerce-panel commerce-goal" style={stagger(7)}>
           <Card.Header>
             <Card.Title level="h3">매출 목표</Card.Title>
             <Icon name="flag" size={16} />
@@ -394,30 +390,30 @@ export function DashboardType02() {
             <div className="commerce-goal-ring">
               <RadialProgress
                 value={goal}
-                size="154px"
+                size="148px"
                 thickness="10px"
                 color="secondary"
                 aria-label="커머스 매출 목표 달성률"
               >
                 <strong>
-                  {goal}
+                  <CountingNumber value={goal} />
                   <small>%</small>
                 </strong>
               </RadialProgress>
             </div>
-            <h4>목표에 한 걸음 더 가까이</h4>
+            <h4>{remaining > 0 ? '목표에 한 걸음 더 가까이' : '이번 기간 목표 달성'}</h4>
             <p>
-              {(report.target - revenue).toLocaleString()}만원을 더 달성하면
-              <br />
-              이번 기간 목표를 채울 수 있어요.
+              {remaining > 0
+                ? `${remaining.toLocaleString('en-US')}만원을 더 달성하면 이번 기간 목표를 채울 수 있어요.`
+                : '선택 기간의 매출 목표를 모두 채웠어요.'}
             </p>
             <div className="commerce-goal-total">
               <span>목표 매출</span>
-              <strong>{report.target.toLocaleString()}만원</strong>
+              <strong>{report.target.toLocaleString('en-US')}만원</strong>
             </div>
           </Card.Body>
         </Card>
-        <Card variant="border" className="commerce-panel">
+        <Card className="commerce-panel" style={stagger(8)}>
           <Card.Header>
             <Card.Title level="h3">인기 상품</Card.Title>
             <span className="commerce-muted">판매 비중</span>
@@ -426,8 +422,8 @@ export function DashboardType02() {
             <ol className="commerce-products">
               {commerceProducts.map((product, index) => (
                 <li key={product.name}>
-                  <span className={`commerce-product-icon commerce-tone-${product.tone}`}>
-                    <Icon name="package" size={19} />
+                  <span className="commerce-product-icon" aria-hidden="true">
+                    <Icon name="package" size={18} />
                   </span>
                   <div>
                     <div>
@@ -438,11 +434,11 @@ export function DashboardType02() {
                       value={product.share}
                       max={100}
                       size="xs"
-                      className={`commerce-product-progress commerce-progress-${product.tone}`}
+                      color="primary"
                       aria-label={`${product.name} 판매 비중`}
                     />
                     <small>
-                      0{index + 1} · {product.category}
+                      {String(index + 1).padStart(2, '0')} · {product.category}
                     </small>
                   </div>
                 </li>
@@ -450,19 +446,21 @@ export function DashboardType02() {
             </ol>
           </Card.Body>
         </Card>
-        <section ref={campaignSection} className="commerce-section" aria-label="캠페인 관리">
-          <Card variant="border" className="commerce-panel">
+        <section ref={nav.refs.campaigns} className="commerce-section" aria-labelledby={`${id}-campaigns`}>
+          <Card className="commerce-panel" style={stagger(9)}>
             <Card.Header>
-              <Card.Title level="h3">캠페인</Card.Title>
-              <Badge variant="soft" color="secondary" size="sm">
-                {campaigns.filter((campaign) => campaign.active).length}개 운영 중
+              <Card.Title level="h3" id={`${id}-campaigns`} tabIndex={-1} data-section-heading>
+                캠페인
+              </Card.Title>
+              <Badge variant="soft" color={runningCampaigns > 0 ? 'success' : undefined} size="sm">
+                {runningCampaigns}개 운영 중
               </Badge>
             </Card.Header>
             <Card.Body>
               <ul className="commerce-campaigns">
                 {campaigns.map((campaign) => (
-                  <li key={campaign.id}>
-                    <span className={`commerce-campaign-dot commerce-tone-${campaign.tone}`} />
+                  <li key={campaign.id} data-active={campaign.active}>
+                    <span className="commerce-campaign-dot" aria-hidden="true" />
                     <div>
                       <strong>{campaign.name}</strong>
                       <small>
@@ -489,6 +487,12 @@ export function DashboardType02() {
           </Card>
         </section>
       </aside>
+
+      <footer className="commerce-footer">
+        <span>NEOWAVE COMMERCE · Sample workspace</span>
+        <span role="status">{notice || '샘플 데이터 · 주문과 캠페인 변경은 이 화면에서만 유지됩니다.'}</span>
+      </footer>
+
       <Modal
         open={detailOpen}
         onClose={() => setDetailOpen(false)}
@@ -519,11 +523,15 @@ export function DashboardType02() {
             </div>
             <div>
               <dt>결제 금액</dt>
-              <dd>₩{chosenOrder.amount.toLocaleString()}</dd>
+              <dd>₩{chosenOrder.amount.toLocaleString('en-US')}</dd>
             </div>
             <div>
               <dt>주문 상태</dt>
-              <dd>{orderStatuses[chosenOrder.status]}</dd>
+              <dd>
+                <Badge variant="soft" size="sm" {...ORDER_BADGE[chosenOrder.status]}>
+                  {orderStatuses[chosenOrder.status]}
+                </Badge>
+              </dd>
             </div>
           </dl>
         )}

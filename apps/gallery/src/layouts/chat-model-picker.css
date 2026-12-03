@@ -1,3 +1,10 @@
+/* Chat model picker (ChatModelPicker) — Base UI modal Dialog above the chat window
+ *
+ * Motion (styles/README.md "모션"): the backdrop fades in on --nw-transition-slow; the panel
+ * rises 12px and scales from 0.96 on --nw-transition-slow (modal entry). Both exit on
+ * --nw-duration-instant as a short rewind. A newly favorited star pops (--nw-spring-bounce).
+ * Distances × --nw-motion, so reduced motion fades only.
+ */
 .chat-model-trigger.nw-button {
   max-width: min(220px, 75%);
   min-width: 0;
@@ -8,29 +15,55 @@
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+
 .chat-model-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 110;
+  /* Above the chat window, which sits on --nw-z-modal. */
+  z-index: calc(var(--nw-z-modal) + 10);
   background: var(--nw-overlay);
+  transition: opacity var(--nw-transition-slow);
 }
+.chat-model-backdrop:is([data-starting-style], [data-ending-style]) {
+  opacity: 0;
+}
+.chat-model-backdrop[data-ending-style] {
+  transition-duration: var(--nw-duration-instant);
+}
+
 .chat-model-picker {
   position: fixed;
-  z-index: 111;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
+  z-index: calc(var(--nw-z-modal) + 11);
+  /* Centered by inset + auto margins, so translate/scale stay free for the motion. */
+  inset: 0;
   display: flex;
   flex-direction: column;
   width: min(640px, calc(100vw - 32px));
   height: min(700px, calc(100dvh - 32px));
-  background: var(--nw-card);
-  color: var(--nw-ink);
+  margin: auto;
   border: 1px solid var(--nw-line);
   border-radius: var(--nw-radius-lg);
+  background: var(--nw-card);
+  color: var(--nw-ink);
   box-shadow: var(--nw-shadow-lg);
   overflow: hidden;
+  transition:
+    opacity var(--nw-transition-slow),
+    translate var(--nw-transition-slow),
+    scale var(--nw-transition-slow);
 }
+.chat-model-picker[data-starting-style] {
+  opacity: 0;
+  translate: 0 calc(var(--nw-motion) * var(--nw-shift-md));
+  scale: calc(1 - var(--nw-motion) * 0.04);
+}
+.chat-model-picker[data-ending-style] {
+  opacity: 0;
+  translate: 0 calc(var(--nw-motion) * var(--nw-shift-sm));
+  scale: calc(1 - var(--nw-motion) * 0.02);
+  transition-duration: var(--nw-duration-instant);
+}
+
 .chat-model-picker-header {
   display: flex;
   align-items: flex-start;
@@ -40,13 +73,14 @@
 }
 .chat-model-picker-header h2 {
   margin: 0 0 6px;
-  font-size: 18px;
+  font-size: var(--nw-text-lg);
   font-weight: 600;
+  line-height: var(--nw-text-lg-leading);
 }
 .chat-model-picker-header p {
   margin: 0;
   color: var(--nw-ink-muted);
-  font-size: 12px;
+  font-size: var(--nw-text-xs);
   line-height: 1.6;
 }
 .chat-model-controls {
@@ -70,9 +104,10 @@
   align-items: center;
   gap: 4px;
 }
-.chat-model-filter-row > .nw-select {
+.chat-model-filter-row > .nw-select,
+.chat-model-result-bar .nw-select {
   width: 150px;
-  font-size: 12px;
+  font-size: var(--nw-text-xs);
 }
 .chat-model-result-bar {
   display: flex;
@@ -80,46 +115,57 @@
   justify-content: space-between;
   gap: 8px;
   padding: 10px 20px;
-  font-size: 12px;
   color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
 }
-.chat-model-result-bar .nw-select {
-  width: 150px;
-  font-size: 12px;
-}
+
+/* ---- Results ----------------------------------------------------------- */
 .chat-model-results {
   flex: 1;
   min-height: 0;
+  margin: 0;
+  padding: 0 12px 12px;
   overflow-y: auto;
   overscroll-behavior: contain;
   list-style: none;
-  padding: 0 12px 12px;
-  margin: 0;
   scrollbar-width: thin;
+  scrollbar-color: var(--nw-line-strong) transparent;
 }
 .chat-model-row {
   display: flex;
   align-items: center;
   min-width: 0;
-  border-radius: var(--nw-radius-md);
   margin-bottom: 4px;
   border: 1px solid transparent;
+  border-radius: var(--nw-radius-md);
+  transition:
+    background-color var(--nw-transition-fast),
+    border-color var(--nw-transition-fast);
 }
-.chat-model-row:hover {
-  background: var(--nw-elevated);
+@media (hover: hover) and (pointer: fine) {
+  .chat-model-row:hover {
+    background: var(--nw-elevated);
+  }
 }
 .chat-model-row[data-selected='true'] {
+  border-color: var(--nw-line-strong);
   background: var(--nw-elevated);
-  border-color: var(--nw-line);
 }
 .chat-model-choice {
   flex: 1;
   min-width: 0;
   padding: 12px;
   border: 0;
-  background: transparent;
-  text-align: left;
   border-radius: var(--nw-radius-md);
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+/* The list clips its edges; keep the ring inside the row. */
+.chat-model-choice:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--nw-focus-color);
 }
 .chat-model-row-title {
   display: flex;
@@ -127,16 +173,19 @@
   gap: 8px;
 }
 .chat-model-row-title strong {
-  font-size: 14px;
-  font-weight: 500;
+  font-size: var(--nw-text-sm);
+  font-weight: 600;
   overflow-wrap: anywhere;
+}
+.chat-model-row-title > svg {
+  animation: nw-pop var(--nw-spring-bounce);
 }
 .chat-model-id {
   display: block;
-  font-size: 11px;
-  color: var(--nw-ink-muted);
-  overflow-wrap: anywhere;
   margin-top: 4px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  overflow-wrap: anywhere;
 }
 .chat-model-meta {
   display: flex;
@@ -144,22 +193,30 @@
   align-items: center;
   gap: 6px 10px;
   margin-top: 8px;
-  font-size: 10px;
   color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-variant-numeric: tabular-nums;
 }
 .chat-model-favorite {
-  margin-right: 8px;
   flex-shrink: 0;
+  margin-right: 8px;
+}
+.chat-model-favorite[data-pop] svg {
+  animation: nw-pop var(--nw-spring-bounce);
 }
 .chat-model-empty {
   display: grid;
   justify-items: center;
   gap: 12px;
   padding: 36px 12px;
+  font-size: var(--nw-control-fs-sm);
   text-align: center;
-  font-size: 13px;
+}
+.chat-model-empty > svg {
+  color: var(--nw-ink-muted);
 }
 .chat-model-empty p {
+  margin: 0;
   color: var(--nw-ink-muted);
 }
 .chat-model-more {
@@ -175,16 +232,15 @@
   padding: 12px 20px;
   border-top: 1px solid var(--nw-line);
   color: var(--nw-ink-muted);
-  font-size: 10px;
+  font-size: var(--nw-text-xs);
 }
 @media (max-width: 540px) {
   .chat-model-picker-header {
     padding: 16px 12px;
   }
-  .chat-model-controls {
-    padding-inline: 12px;
-  }
-  .chat-model-result-bar {
+  .chat-model-controls,
+  .chat-model-result-bar,
+  .chat-model-picker-footer {
     padding-inline: 12px;
   }
   .chat-model-filter-row > .nw-select {

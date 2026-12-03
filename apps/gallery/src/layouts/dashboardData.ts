@@ -61,6 +61,8 @@ export interface DashboardActivity {
   action: string;
   subject: string;
   time: string;
+  /** Added in this session: the item enters with an animation */
+  fresh?: boolean;
 }
 export const initialActivity: DashboardActivity[] = [
   { id: '1', person: '이서연', action: '검토를 요청했어요', subject: '브랜드 웹사이트', time: '12분 전' },

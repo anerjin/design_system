@@ -27,6 +27,8 @@ export function ChatModelPicker({
   const [limit, setLimit] = useState(PAGE_SIZE);
   const [favorites, setFavorites] = useState(() => readModelPreferences(FAVORITES));
   const [recent, setRecent] = useState(() => readModelPreferences(RECENT));
+  // The star that was just favorited pops once (chat-model-picker.css); reset on every open.
+  const [popped, setPopped] = useState<string | null>(null);
   const search = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLUListElement>(null);
   const selected = models.find((model) => model.id === value);
@@ -79,6 +81,7 @@ export function ChatModelPicker({
         if (next) {
           clearFilters();
           setLimit(PAGE_SIZE);
+          setPopped(null);
         }
       }}
     >
@@ -182,6 +185,10 @@ export function ChatModelPicker({
               const index = choices.indexOf(event.target as HTMLButtonElement);
               if (index < 0) return;
               event.preventDefault();
+              if (index === 0 && event.key === 'ArrowUp') {
+                search.current?.focus();
+                return;
+              }
               const next =
                 event.key === 'Home'
                   ? 0
@@ -197,7 +204,7 @@ export function ChatModelPicker({
                   className="chat-model-choice"
                   type="button"
                   aria-label={`${model.name} 선택`}
-                  aria-pressed={model.id === value}
+                  aria-current={model.id === value || undefined}
                   onClick={() => choose(model)}
                 >
                   <span className="chat-model-row-title">
@@ -226,13 +233,16 @@ export function ChatModelPicker({
                   className="chat-model-favorite"
                   aria-label={`${model.name} 즐겨찾기`}
                   aria-pressed={favorites.includes(model.id)}
-                  onClick={() =>
+                  data-pop={popped === model.id || undefined}
+                  onClick={() => {
+                    const adding = !favorites.includes(model.id);
+                    setPopped(adding ? model.id : null);
                     setFavorites((current) =>
                       current.includes(model.id)
                         ? current.filter((id) => id !== model.id)
                         : [...current, model.id],
-                    )
-                  }
+                    );
+                  }}
                 >
                   <Icon name="star" size={16} fill={favorites.includes(model.id) ? 'currentColor' : 'none'} />
                 </Button>

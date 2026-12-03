@@ -46,12 +46,12 @@ export const initialCommerceOrders: CommerceOrder[] = [
   { id: 'NW-1044', name: '정하린', product: '데일리 플래너', amount: 24000, status: 'refunded' },
 ];
 export const commerceProducts = [
-  { name: '워크 데스크 매트', category: 'Workspace', share: 45, tone: 'violet' },
-  { name: '데일리 플래너', category: 'Stationery', share: 32, tone: 'teal' },
-  { name: '포커스 타이머', category: 'Accessories', share: 23, tone: 'orange' },
+  { name: '워크 데스크 매트', category: 'Workspace', share: 45 },
+  { name: '데일리 플래너', category: 'Stationery', share: 32 },
+  { name: '포커스 타이머', category: 'Accessories', share: 23 },
 ];
 export const commerceCampaigns = [
-  { id: 'welcome', name: '신규 고객 웰컴 쿠폰', audience: '첫 구매 고객', tone: 'violet', active: true },
-  { id: 'return', name: '다시 만나는 스토어', audience: '재방문 고객', tone: 'teal', active: true },
-  { id: 'weekend', name: '주말 스페셜', audience: '전체 구독자', tone: 'orange', active: false },
+  { id: 'welcome', name: '신규 고객 웰컴 쿠폰', audience: '첫 구매 고객', active: true },
+  { id: 'return', name: '다시 만나는 스토어', audience: '재방문 고객', active: true },
+  { id: 'weekend', name: '주말 스페셜', audience: '전체 구독자', active: false },
 ];

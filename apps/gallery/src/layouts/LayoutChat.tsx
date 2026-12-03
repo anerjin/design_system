@@ -7,6 +7,26 @@ import './layout-chat.css';
 import { ChatModelPicker } from './ChatModelPicker';
 import { exampleChatModels, readModelPreferences, saveModelPreferences, type ChatModel } from './chatModels';
 
+type ChatMessage = {
+  id: number;
+  role: 'user' | 'assistant';
+  text: string;
+  model: string;
+  modelId: string;
+};
+
+/** Placeholder answer until a model API is connected. */
+function demoReply(text: string, model: string) {
+  const quote = text.length > 24 ? `${text.slice(0, 24)}…` : text;
+  return `“${quote}” 메시지를 받았어요. 지금은 AI 연결 전 데모라 ${model} 대신 예시 답변을 보여 드려요.`;
+}
+
+const assistantAvatar = (
+  <Avatar size="xs" color="primary">
+    <Icon name="sparkles" size={12} />
+  </Avatar>
+);
+
 export function LayoutChat({
   models = exampleChatModels,
   modelSourceLabel = '예시 모델 목록',
@@ -43,27 +63,53 @@ export function LayoutChat({
     const saved = readModelPreferences('nw-chat-selected-model')[0];
     return saved ?? models[0]?.id ?? '';
   });
-  const [messages, setMessages] = useState<{ id: string; text: string; model: string; modelId: string }[]>(
-    [],
-  );
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  // Demo replies still being "typed"; each send schedules one.
+  const [pending, setPending] = useState(0);
+  const nextId = useRef(0);
+  const replyTimers = useRef(new Set<number>());
   const selectedModel = useMemo(() => models.find((item) => item.id === model), [models, model]);
   useEffect(() => {
     // An API catalog can arrive after mount; retain an explicitly selected or saved ID.
     if (!model && models.length) setModel(models[0].id);
   }, [models, model]);
   useEffect(() => {
+    const timers = replyTimers.current;
+    return () => timers.forEach((timer) => window.clearTimeout(timer));
+  }, []);
+  // Opening, restoring or re-docking lands on the newest message at once.
+  useEffect(() => {
     if (open && !minimized && log.current) log.current.scrollTop = log.current.scrollHeight;
-  }, [open, minimized, docked, messages.length]);
+  }, [open, minimized, docked]);
+  // New messages glide into view (instant under reduced motion).
+  useEffect(() => {
+    const element = log.current;
+    if (!element) return;
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    element.scrollTo({ top: element.scrollHeight, behavior: reduced ? 'auto' : 'smooth' });
+  }, [messages.length, pending]);
 
   function send() {
     const text = draft.trim();
-    if (!text) return;
-    if (!selectedModel) return;
-    setMessages((current) => [
-      ...current,
-      { id: crypto.randomUUID(), text, model: selectedModel.name, modelId: selectedModel.id },
-    ]);
+    if (!text || !selectedModel) return;
+    const { name, id: modelId } = selectedModel;
+    const id = ++nextId.current;
+    setMessages((current) => [...current, { id, role: 'user', text, model: name, modelId }]);
     setDraft('');
+    setPending((count) => count + 1);
+    const timer = window.setTimeout(
+      () => {
+        replyTimers.current.delete(timer);
+        const replyId = ++nextId.current;
+        setPending((count) => Math.max(0, count - 1));
+        setMessages((current) => [
+          ...current,
+          { id: replyId, role: 'assistant', text: demoReply(text, name), model: name, modelId },
+        ]);
+      },
+      900 + Math.min(text.length * 12, 900),
+    );
+    replyTimers.current.add(timer);
     input.current?.focus();
   }
 
@@ -134,7 +180,6 @@ export function LayoutChat({
                 shape="circle"
                 aria-label={docked ? '채팅창 띄우기' : '채팅창 사이드에 배치'}
                 title={docked ? '채팅창 띄우기' : '사이드 컬럼으로 배치'}
-                aria-pressed={docked}
                 onClick={toggleDock}
               >
                 <Icon name={docked ? 'panels-top-left' : 'panel-right'} size={16} />
@@ -153,6 +198,7 @@ export function LayoutChat({
             <Dialog.Close
               render={<Button variant="ghost" size="sm" shape="circle" />}
               aria-label="채팅 창 닫기"
+              title="닫기"
             >
               <Icon name="x" size={16} />
             </Dialog.Close>
@@ -168,20 +214,42 @@ export function LayoutChat({
             aria-live="polite"
             aria-relevant="additions"
           >
-            <ChatBubble side="start" header="NEOWAVE" avatar={<Avatar size="xs" initials="DO" />}>
+            <ChatBubble side="start" header="NEOWAVE" avatar={assistantAvatar}>
               안녕하세요! 이곳에서 메시지를 작성해 보세요.
             </ChatBubble>
-            {messages.map((message) => (
-              <ChatBubble
-                key={message.id}
-                side="end"
-                color="primary"
-                header="나"
-                footer={<span title={message.modelId}>선택 모델: {message.model}</span>}
-              >
-                {message.text}
+            {messages.map((message) =>
+              message.role === 'user' ? (
+                <ChatBubble
+                  key={message.id}
+                  side="end"
+                  color="primary"
+                  header="나"
+                  footer={<span title={message.modelId}>선택 모델: {message.model}</span>}
+                >
+                  {message.text}
+                </ChatBubble>
+              ) : (
+                <ChatBubble
+                  key={message.id}
+                  side="start"
+                  header="NEOWAVE"
+                  avatar={assistantAvatar}
+                  footer={<span title={message.modelId}>{message.model} · 데모 응답</span>}
+                >
+                  {message.text}
+                </ChatBubble>
+              ),
+            )}
+            {pending > 0 && (
+              <ChatBubble side="start" header="NEOWAVE" avatar={assistantAvatar} className="layout-chat-typing">
+                <span className="layout-chat-dots" aria-hidden="true">
+                  <span />
+                  <span />
+                  <span />
+                </span>
+                <span className="nw-sr-only">답변을 작성하고 있습니다</span>
               </ChatBubble>
-            ))}
+            )}
           </div>
           <form
             className="layout-chat-compose"

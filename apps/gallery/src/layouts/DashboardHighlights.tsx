@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Avatar, Badge, Button, Card, Checkbox, Icon } from '@neowave/core';
+import { Avatar, Badge, Button, Card, Checkbox, Icon, SlidingNumber } from '@neowave/core';
 import { dashboardTeam, type DashboardProject } from './dashboardData';
+import { stagger } from './dashboardShared';
 
 const agenda = [
   {
@@ -28,16 +29,19 @@ const agenda = [
 
 export function DashboardDaily({
   projects,
+  order,
   onMember,
 }: {
   projects: DashboardProject[];
+  /** Entrance order of the first card */
+  order: number;
   onMember: (name: string) => void;
 }) {
   const [finished, setFinished] = useState<string[]>(['standup']);
   const active = projects.filter((project) => project.status !== 'done');
   return (
     <div className="dashboard-daily-grid">
-      <Card variant="border" className="dashboard-panel dashboard-agenda">
+      <Card variant="border" className="dashboard-panel" style={stagger(order)}>
         <Card.Header>
           <Card.Title level="h3">오늘의 일정</Card.Title>
           <Badge variant="outline" size="sm">
@@ -48,7 +52,7 @@ export function DashboardDaily({
           <ol className="dashboard-agenda-list">
             {agenda.map((item) => (
               <li key={item.id} data-done={finished.includes(item.id)}>
-                <time>{item.time}</time>
+                <time dateTime={item.time}>{item.time}</time>
                 <div className="dashboard-agenda-task">
                   <Checkbox
                     size="xs"
@@ -72,7 +76,7 @@ export function DashboardDaily({
           </ol>
         </Card.Body>
       </Card>
-      <Card variant="border" className="dashboard-panel dashboard-team-panel">
+      <Card variant="border" className="dashboard-panel" style={stagger(order + 1)}>
         <Card.Header>
           <Card.Title level="h3">팀 업무 분포</Card.Title>
           <Icon name="users" size={16} />
@@ -88,21 +92,23 @@ export function DashboardDaily({
                   variant="ghost"
                   className="dashboard-member"
                   onClick={() => onMember(name)}
-                  aria-label={`${name} 담당 프로젝트 보기`}
+                  aria-label={`${name} 담당 프로젝트 보기, 진행 ${count}개`}
                 >
                   <Avatar size="xs" initials={name.slice(1)} />
                   <span>
                     <strong>{name}</strong>
                     <small>진행 {count}개</small>
                   </span>
-                  <Icon name="chevron-right" size={12} />
+                  <Icon name="chevron-right" size={14} />
                 </Button>
               );
             })}
           </div>
           <div className="dashboard-team-summary">
             <span>전체 진행 프로젝트</span>
-            <strong>{active.length}개</strong>
+            <strong>
+              <SlidingNumber value={active.length} />개
+            </strong>
           </div>
         </Card.Body>
       </Card>

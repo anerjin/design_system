@@ -1,10 +1,11 @@
-import { useId, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react';
 import {
   Avatar,
   Badge,
   Button,
   Card,
   Chart,
+  CountingNumber,
   Fieldset,
   Icon,
   Input,
@@ -12,8 +13,11 @@ import {
   Modal,
   Progress,
   Select,
+  SlidingNumber,
   Stat,
   Table,
+  type BadgeProps,
+  type ChartProps,
   type TableColumn,
 } from '@neowave/core';
 import {
@@ -24,17 +28,40 @@ import {
   projectStatuses,
   type DashboardPeriod,
   type DashboardProject,
+  type ProjectStatus,
 } from './dashboardData';
 import './dashboard.css';
 import { DashboardDaily } from './DashboardHighlights';
 import { DashboardCumulativeChart, DashboardProjectCharts } from './DashboardProjectCharts';
+import { SectionMenu, stagger, useLocalIds, useSectionNav, useTokenColors } from './dashboardShared';
+
+const SECTIONS = ['overview', 'projects', 'activity'] as const;
+
+/** Status → badge. Gray for work in progress; the status colors only where they mean something. */
+const STATUS_BADGE: Record<ProjectStatus, Pick<BadgeProps, 'variant' | 'color'>> = {
+  active: { variant: 'outline' },
+  review: { variant: 'soft', color: 'warning' },
+  done: { variant: 'soft', color: 'success' },
+};
+/** Doughnut slices, same order as `projectStatuses` and the legend dots in dashboard.css. */
+const STATUS_TOKENS = ['--nw-accent', '--nw-warning', '--nw-success'] as const;
+
+/** Static chart options (inline objects would update every chart on each keystroke in the search box). */
+const TREND_OPTIONS: ChartProps['options'] = {
+  interaction: { mode: 'index', intersect: false },
+  plugins: { filler: { drawTime: 'beforeDatasetsDraw' } },
+  scales: { y: { ticks: { precision: 0 } } },
+};
+const STATUS_OPTIONS: ChartProps['options'] = { cutout: '76%' };
+
+const signed = (value: number) => `${value >= 0 ? '+' : ''}${value.toFixed(1)}%`;
 
 export function DashboardType01() {
   const id = useId();
-  const overview = useRef<HTMLElement>(null);
-  const projectSection = useRef<HTMLElement>(null);
-  const activitySection = useRef<HTMLElement>(null);
-  const [section, setSection] = useState('overview');
+  const nextId = useLocalIds('project');
+  const nav = useSectionNav(SECTIONS);
+  const statusChart = useRef<HTMLDivElement>(null);
+  const statusColors = useTokenColors(statusChart, STATUS_TOKENS);
   const [period, setPeriod] = useState<DashboardPeriod>('week');
   const [projects, setProjects] = useState(initialProjects);
   const [activity, setActivity] = useState(initialActivity);
@@ -44,19 +71,31 @@ export function DashboardType01() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [flashId, setFlashId] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState('');
   const report = dashboardPeriods[period];
   const completedTasks = report.current.reduce((sum, value) => sum + value, 0);
   const previousTasks = report.previous.reduce((sum, value) => sum + value, 0);
-  const growth = ((completedTasks / previousTasks - 1) * 100).toFixed(1);
+  const growth = (completedTasks / previousTasks - 1) * 100;
   const goal = Math.round((completedTasks / report.target) * 100);
+  const activeCount = projects.filter((project) => project.status !== 'done').length;
   const statusCounts = useMemo(
     () =>
-      Object.entries(projectStatuses).map(([status, label]) => ({
-        label,
+      (Object.keys(projectStatuses) as ProjectStatus[]).map((status) => ({
+        status,
+        label: projectStatuses[status],
         value: projects.filter((project) => project.status === status).length,
       })),
     [projects],
+  );
+  const statusData = useMemo(
+    () =>
+      statusCounts.map((item, index) => ({
+        label: item.label,
+        value: item.value,
+        color: statusColors[index] || undefined,
+      })),
+    [statusCounts, statusColors],
   );
   const trendDatasets = useMemo(
     () => [
@@ -74,14 +113,13 @@ export function DashboardType01() {
   );
   const selectedProject = projects.find((project) => project.id === selectedId);
 
-  function navigate(next: string) {
-    setSection(next);
-    const target = next === 'projects' ? projectSection : next === 'activity' ? activitySection : overview;
-    target.current?.scrollIntoView({
-      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
-      block: 'start',
-    });
-  }
+  // The changed row flashes once; clearing it lets the same row flash again later.
+  useEffect(() => {
+    if (!flashId) return;
+    const timer = window.setTimeout(() => setFlashId(null), 1600);
+    return () => window.clearTimeout(timer);
+  }, [flashId]);
+
   function createProject(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const fields = new FormData(event.currentTarget);
@@ -89,7 +127,7 @@ export function DashboardType01() {
     if (!name) return;
     const owner = String(fields.get('owner'));
     const project: DashboardProject = {
-      id: crypto.randomUUID(),
+      id: nextId(),
       name,
       owner,
       category: 'New project',
@@ -98,17 +136,12 @@ export function DashboardType01() {
     };
     setProjects((current) => [project, ...current]);
     setActivity((current) => [
-      {
-        id: crypto.randomUUID(),
-        person: owner,
-        subject: name,
-        action: '프로젝트를 만들었어요',
-        time: '방금',
-      },
+      { id: nextId(), person: owner, subject: name, action: '프로젝트를 만들었어요', time: '방금', fresh: true },
       ...current,
     ]);
     setFilter('all');
     setSearch('');
+    setFlashId(project.id);
     setCreateOpen(false);
     setAnnouncement(`${name} 프로젝트를 추가했습니다.`);
   }
@@ -121,14 +154,16 @@ export function DashboardType01() {
     );
     setActivity((current) => [
       {
-        id: crypto.randomUUID(),
+        id: nextId(),
         person: selectedProject.owner,
         subject: selectedProject.name,
         action: '프로젝트를 완료했어요',
         time: '방금',
+        fresh: true,
       },
       ...current,
     ]);
+    setFlashId(selectedProject.id);
     setAnnouncement(`${selectedProject.name} 프로젝트를 완료했습니다.`);
     setDetailOpen(false);
   }
@@ -147,7 +182,7 @@ export function DashboardType01() {
       ]),
     ];
     const url = URL.createObjectURL(
-      new Blob(['\uFEFF' + rows.map((row) => row.map(cell).join(',')).join('\r\n')], {
+      new Blob(['﻿' + rows.map((row) => row.map(cell).join(',')).join('\r\n')], {
         type: 'text/csv;charset=utf-8;',
       }),
     );
@@ -183,11 +218,7 @@ export function DashboardType01() {
       key: 'status',
       label: '상태',
       render: (_, project) => (
-        <Badge
-          size="sm"
-          variant={project.status === 'review' ? 'soft' : 'outline'}
-          color={project.status === 'review' ? 'secondary' : undefined}
-        >
+        <Badge size="sm" {...STATUS_BADGE[project.status]}>
           {projectStatuses[project.status]}
         </Badge>
       ),
@@ -196,12 +227,7 @@ export function DashboardType01() {
       key: 'owner',
       label: '담당',
       render: (_, project) => (
-        <Avatar
-          size="xs"
-          initials={project.owner.slice(1)}
-          title={project.owner}
-          aria-label={project.owner}
-        />
+        <Avatar size="xs" initials={project.owner.slice(1)} title={project.owner} aria-label={project.owner} />
       ),
     },
     {
@@ -210,87 +236,104 @@ export function DashboardType01() {
       sortable: true,
       render: (_, project) => (
         <div className="dashboard-project-progress">
-          <Progress
-            size="xs"
-            color="primary"
-            value={project.progress}
-            aria-label={`${project.name} 진행률`}
-          />
+          <Progress size="xs" color="primary" value={project.progress} aria-label={`${project.name} 진행률`} />
           <span>{project.progress}%</span>
         </div>
       ),
     },
   ];
+  const metrics = [
+    {
+      id: 'projects',
+      title: '진행 프로젝트',
+      value: activeCount,
+      description: `전체 ${projects.length}개 프로젝트`,
+      icon: 'folder' as const,
+    },
+    {
+      id: 'tasks',
+      title: '완료한 작업',
+      value: completedTasks.toLocaleString('en-US'),
+      description: `이전 기간 대비 ${signed(growth)}`,
+      icon: 'circle-check' as const,
+    },
+    {
+      id: 'goal',
+      title: '기간 목표 달성',
+      value: `${goal}%`,
+      description: `목표 ${report.target.toLocaleString('en-US')}개 작업`,
+      icon: 'flag' as const,
+    },
+    {
+      id: 'team',
+      title: '함께하는 멤버',
+      value: dashboardTeam.length,
+      description: '디자인 · 개발 · 운영',
+      icon: 'users' as const,
+    },
+  ];
 
   return (
     <div className="dashboard-shell">
-      <aside className="dashboard-sidebar">
-        <div className="dashboard-brand">
-          <span>
-            <Icon name="blocks" size={18} />
-          </span>
-          NEOWAVE
-        </div>
-        <div className="dashboard-workspace">
-          <span className="dashboard-workspace-icon">
-            <Icon name="layers" size={17} />
-          </span>
-          <div>
-            <strong>디자인 워크스페이스</strong>
-            <small>Team workspace</small>
+      <aside className="dashboard-sidebar" aria-label="워크스페이스 사이드바">
+        <div className="dashboard-sidebar-inner">
+          <div className="dashboard-brand">
+            <span className="dashboard-brand-mark" aria-hidden="true">
+              <Icon name="blocks" size={18} />
+            </span>
+            <span className="dashboard-brand-name">NEOWAVE</span>
           </div>
-        </div>
-        <p className="dashboard-nav-label">WORKSPACE</p>
-        <nav aria-label="대시보드 메뉴">
-          {(
-            [
-              ['overview', '개요', 'layout-grid'],
-              ['projects', '프로젝트', 'folder'],
-              ['activity', '최근 활동', 'clock'],
-            ] as const
-          ).map(([key, label, icon]) => (
-            <Button
-              key={key}
-              variant={section === key ? 'soft' : 'ghost'}
-              color={section === key ? 'primary' : undefined}
-              size="sm"
-              aria-pressed={section === key}
-              onClick={() => navigate(key)}
-            >
-              <Icon name={icon} size={16} />
-              {label}
-              {key === 'projects' && <span className="dashboard-nav-count">{projects.length}</span>}
-            </Button>
-          ))}
-        </nav>
-        <div className="dashboard-sidebar-bottom">
-          <Button variant="ghost" size="sm" onClick={() => setHelpOpen(true)}>
-            <Icon name="circle-help" size={16} />
-            사용 가이드
-          </Button>
-          <div className="dashboard-user">
-            <Avatar size="xs" initials="도윤" />
+          <div className="dashboard-workspace">
+            <Icon name="layers" size={17} />
             <div>
-              <strong>김도윤</strong>
-              <small>워크스페이스 관리자</small>
+              <strong>디자인 워크스페이스</strong>
+              <small>Team workspace</small>
+            </div>
+          </div>
+          <p className="dashboard-nav-label" aria-hidden="true">
+            WORKSPACE
+          </p>
+          <SectionMenu
+            label="대시보드 메뉴"
+            active={nav.active}
+            onSelect={nav.go}
+            items={[
+              { key: 'overview', label: '개요', icon: 'layout-grid' },
+              { key: 'projects', label: '프로젝트', icon: 'folder', count: projects.length },
+              { key: 'activity', label: '최근 활동', icon: 'clock' },
+            ]}
+          />
+          <div className="dashboard-sidebar-bottom">
+            <Button variant="ghost" size="sm" className="dashboard-help" onClick={() => setHelpOpen(true)}>
+              <Icon name="circle-help" size={16} />
+              <span className="dashboard-help-label">사용 가이드</span>
+            </Button>
+            <div className="dashboard-user">
+              <Avatar size="xs" initials="도윤" />
+              <div>
+                <strong>김도윤</strong>
+                <small>워크스페이스 관리자</small>
+              </div>
             </div>
           </div>
         </div>
       </aside>
       <div className="dashboard-main">
-        <div className="dashboard-topbar">
-          <span>
-            워크스페이스 <Icon name="chevron-right" size={13} /> 대시보드
-          </span>
+        <header className="dashboard-topbar">
+          <p className="dashboard-crumb">
+            워크스페이스 <Icon name="chevron-right" size={13} /> <span>대시보드</span>
+          </p>
           <Badge variant="outline" size="sm">
             샘플 데이터
           </Badge>
-        </div>
-        <section ref={overview} className="dashboard-overview" aria-label="워크스페이스 개요">
-          <header className="dashboard-heading">
+        </header>
+        <section ref={nav.refs.overview} className="dashboard-section dashboard-overview" aria-labelledby={`${id}-overview`}>
+          <div className="dashboard-heading">
             <div>
               <p>OVERVIEW</p>
-              <h2>팀의 오늘을 한눈에.</h2>
+              <h2 id={`${id}-overview`} tabIndex={-1} data-section-heading>
+                팀의 오늘을 한눈에.
+              </h2>
               <span>프로젝트의 흐름을 확인하고, 다음 작업을 이어가세요.</span>
             </div>
             <div className="dashboard-heading-actions">
@@ -298,7 +341,11 @@ export function DashboardType01() {
                 aria-label="대시보드 조회 기간"
                 size="sm"
                 value={period}
-                onChange={(event) => setPeriod(event.target.value as DashboardPeriod)}
+                onChange={(event) => {
+                  const next = event.target.value as DashboardPeriod;
+                  setPeriod(next);
+                  setAnnouncement(`${dashboardPeriods[next].label} 기준으로 지표와 차트를 갱신했습니다.`);
+                }}
                 options={Object.entries(dashboardPeriods).map(([value, item]) => ({
                   value,
                   label: item.label,
@@ -308,128 +355,103 @@ export function DashboardType01() {
                 <Icon name="plus" size={15} />새 프로젝트
               </Button>
             </div>
-          </header>
+          </div>
           <div className="dashboard-metrics">
-            {[
-              {
-                id: 'projects',
-                title: '진행 프로젝트',
-                value: projects.filter((project) => project.status !== 'done').length,
-                description: `전체 ${projects.length}개 프로젝트`,
-                icon: 'folder' as const,
-              },
-              {
-                id: 'tasks',
-                title: '완료한 작업',
-                value: completedTasks.toLocaleString(),
-                description: `이전 기간 대비 +${growth}%`,
-                icon: 'circle-check' as const,
-              },
-              {
-                id: 'goal',
-                title: '기간 목표 달성',
-                value: `${goal}%`,
-                description: `목표 ${report.target.toLocaleString()}개 작업`,
-                icon: 'flag' as const,
-              },
-              {
-                id: 'team',
-                title: '함께하는 멤버',
-                value: dashboardTeam.length,
-                description: '디자인 · 개발 · 운영',
-                icon: 'users' as const,
-              },
-            ].map((item) => (
-              <Card key={item.id} variant="border" className="dashboard-metric">
-                <Stat shadow={false} items={[{ ...item, figure: <Icon name={item.icon} size={17} /> }]} />
+            {metrics.map((item, index) => (
+              <Card key={item.id} variant="border" className="dashboard-metric" style={stagger(index)}>
+                <Stat shadow={false} countUp items={[{ ...item, figure: <Icon name={item.icon} size={17} /> }]} />
               </Card>
             ))}
           </div>
-          <div className="dashboard-grid dashboard-primary-charts">
-            <Card variant="border" className="dashboard-panel dashboard-trend">
+          <div className="dashboard-primary-charts">
+            <Card variant="border" className="dashboard-panel dashboard-trend" style={stagger(4)}>
               <Card.Header>
                 <Card.Title level="h3">작업 완료 추이</Card.Title>
-                <Badge variant="soft" color="secondary" size="sm">
-                  +{growth}%
+                <Badge variant="soft" color={growth >= 0 ? 'success' : 'error'} size="sm">
+                  {signed(growth)}
                 </Badge>
               </Card.Header>
               <Card.Body>
                 <div className="dashboard-chart-summary">
                   <strong>
-                    {completedTasks.toLocaleString()}
-                    <span>개 완료</span>
+                    <CountingNumber value={completedTasks} locale="en-US" />
+                    <span className="dashboard-chart-unit">개 완료</span>
                   </strong>
                   <span>{report.label} · 이전 기간과 비교</span>
                 </div>
                 <Chart
                   type="area"
+                  title="작업 완료 추이"
+                  className="dashboard-chart"
                   labels={report.labels}
                   datasets={trendDatasets}
                   height={236}
-                  animated
-                  options={{
-                    animation: { duration: 700, easing: 'easeOutQuart' },
-                    interaction: { mode: 'index', intersect: false },
-                    plugins: { filler: { drawTime: 'beforeDatasetsDraw' } },
-                    scales: { y: { ticks: { precision: 0 } } },
-                  }}
+                  options={TREND_OPTIONS}
                 />
               </Card.Body>
             </Card>
-            <Card variant="border" className="dashboard-panel">
+            <Card variant="border" className="dashboard-panel" style={stagger(5)}>
               <Card.Header>
                 <Card.Title level="h3">프로젝트 현황</Card.Title>
                 <Icon name="chart-line" size={16} />
               </Card.Header>
-              <Card.Body>
-                <div className="dashboard-donut">
-                  <Chart
-                    type="doughnut"
-                    data={statusCounts}
-                    height={190}
-                    showLegend={false}
-                    animated
-                    options={{ cutout: '78%', animation: { duration: 700 } }}
-                  />
-                  <div className="dashboard-donut-total" aria-hidden="true">
-                    <strong>{projects.length}</strong>
-                    <span>전체 프로젝트</span>
-                  </div>
-                </div>
-                <ul className="dashboard-status-list">
-                  {statusCounts.map((item, index) => (
-                    <li key={item.label}>
-                      <span>
-                        <i data-index={index} />
-                        {item.label}
-                      </span>
+              <Card.Body className="dashboard-status-body">
+                <div className="dashboard-status" ref={statusChart}>
+                  <div className="dashboard-donut">
+                    <Chart
+                      type="doughnut"
+                      title="프로젝트 상태 분포"
+                      className="dashboard-chart"
+                      data={statusData}
+                      height={180}
+                      showLegend={false}
+                      options={STATUS_OPTIONS}
+                    />
+                    <div className="dashboard-donut-total" aria-hidden="true">
                       <strong>
-                        {item.value}
-                        <small>개</small>
+                        <SlidingNumber value={projects.length} />
                       </strong>
-                    </li>
-                  ))}
-                </ul>
+                      <span>전체 프로젝트</span>
+                    </div>
+                  </div>
+                  <ul className="dashboard-status-list">
+                    {statusCounts.map((item) => (
+                      <li key={item.status}>
+                        <span>
+                          <i data-status={item.status} aria-hidden="true" />
+                          {item.label}
+                        </span>
+                        <strong>
+                          <SlidingNumber value={item.value} />
+                          <small>개</small>
+                        </strong>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               </Card.Body>
             </Card>
-            <DashboardCumulativeChart period={period} />
+            <DashboardCumulativeChart period={period} order={6} />
           </div>
-          <DashboardProjectCharts projects={projects} />
+          <DashboardProjectCharts projects={projects} order={7} />
+          <DashboardDaily
+            projects={projects}
+            order={9}
+            onMember={(name) => {
+              setSearch(name);
+              setFilter('all');
+              nav.go('projects');
+            }}
+          />
         </section>
-        <DashboardDaily
-          projects={projects}
-          onMember={(name) => {
-            setSearch(name);
-            setFilter('all');
-            navigate('projects');
-          }}
-        />
-        <div className="dashboard-grid dashboard-bottom-grid">
-          <section ref={projectSection} className="dashboard-section" aria-label="프로젝트 목록">
-            <Card variant="border" className="dashboard-panel">
+        <div className="dashboard-bottom-grid">
+          <section ref={nav.refs.projects} className="dashboard-section" aria-labelledby={`${id}-projects`}>
+            <Card variant="border" className="dashboard-panel" style={stagger(11)}>
               <Card.Header>
-                <Card.Title level="h3">프로젝트</Card.Title>
-                <Button variant="ghost" size="xs" onClick={downloadReport} aria-label="프로젝트 CSV 다운로드">
+                <Card.Title level="h3" id={`${id}-projects`} tabIndex={-1} data-section-heading>
+                  프로젝트
+                </Card.Title>
+                <Button variant="ghost" size="xs" onClick={downloadReport} aria-label="프로젝트 목록 CSV 다운로드">
                   <Icon name="download" size={15} />
                   CSV
                 </Button>
@@ -437,6 +459,7 @@ export function DashboardType01() {
               <Card.Body className="dashboard-table-body">
                 <div className="dashboard-project-tools">
                   <Input
+                    type="search"
                     aria-label="프로젝트 검색"
                     placeholder="프로젝트 검색…"
                     size="sm"
@@ -460,32 +483,34 @@ export function DashboardType01() {
                   columns={columns}
                   data={visibleProjects}
                   rowKey={(project) => project.id}
+                  rowClassName={(project) => (project.id === flashId ? 'dashboard-row-flash' : '')}
                   size="sm"
                   hoverable
+                  animateSort
                   emptyText="조건에 맞는 프로젝트가 없습니다."
                 />
-                <p className="dashboard-table-count">
+                <p className="dashboard-table-count" aria-live="polite">
                   전체 {projects.length}개 중 {visibleProjects.length}개 표시
                 </p>
               </Card.Body>
             </Card>
           </section>
-          <section ref={activitySection} className="dashboard-section" aria-label="최근 활동 목록">
-            <Card variant="border" className="dashboard-panel">
+          <section ref={nav.refs.activity} className="dashboard-section" aria-labelledby={`${id}-activity`}>
+            <Card variant="border" className="dashboard-panel" style={stagger(12)}>
               <Card.Header>
-                <Card.Title level="h3">최근 활동</Card.Title>
+                <Card.Title level="h3" id={`${id}-activity`} tabIndex={-1} data-section-heading>
+                  최근 활동
+                </Card.Title>
                 <Icon name="clock" size={16} />
               </Card.Header>
               <Card.Body>
                 <ul className="dashboard-activity">
                   {activity.slice(0, 5).map((item) => (
-                    <li key={item.id}>
+                    <li key={item.id} data-fresh={item.fresh || undefined}>
                       <Avatar size="xs" initials={item.person.slice(1)} />
                       <div>
                         <p>
-                          <strong>{item.person}</strong> 님이
-                          <br />
-                          {item.action}
+                          <strong>{item.person}</strong> 님이 {item.action}
                         </p>
                         <span>{item.subject}</span>
                         <small>{item.time}</small>
@@ -554,7 +579,7 @@ export function DashboardType01() {
             <Button variant="surface" onClick={() => setDetailOpen(false)}>
               닫기
             </Button>
-            {selectedProject?.status !== 'done' && (
+            {selectedProject && selectedProject.status !== 'done' && (
               <Button color="primary" onClick={completeProject}>
                 완료로 변경
               </Button>
@@ -564,7 +589,7 @@ export function DashboardType01() {
       >
         {selectedProject && (
           <div className="dashboard-project-detail">
-            <Badge variant="outline">{projectStatuses[selectedProject.status]}</Badge>
+            <Badge {...STATUS_BADGE[selectedProject.status]}>{projectStatuses[selectedProject.status]}</Badge>
             <p>담당자 · {selectedProject.owner}</p>
             <Progress color="primary" value={selectedProject.progress} label="프로젝트 진행률" showValue />
             <p>목록과 프로젝트 현황, 최근 활동에 변경사항이 함께 반영됩니다.</p>

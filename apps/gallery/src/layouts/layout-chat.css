@@ -1,51 +1,23 @@
-.layout-chat-popup[data-docked='true'] {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-  z-index: auto;
-  transition: none;
-}
-.layout-chat-popup[data-docked='true'] .layout-chat-drag-handle {
-  cursor: default;
-}
-.layout-chat-popup[data-docked='true'] .layout-chat-header {
-  height: var(--layout-content-header-height, 56px);
-}
-.layout-chat-popup[data-docked='true'] .layout-chat-compose {
-  margin-bottom: 12px;
-}
-.layout-chat-launcher.nw-button {
-  position: absolute;
-  right: 20px;
-  bottom: 68px;
-  width: 48px;
-  height: 48px;
-  z-index: 2;
-  box-shadow: var(--nw-shadow-lg);
-}
-.layout-chat-launcher[hidden] {
-  display: none;
-}
-.layout-chat-minimized.nw-button {
-  position: fixed;
-  z-index: 100;
-  width: 48px;
-  height: 48px;
-  padding: 0;
-  cursor: grab;
-  touch-action: none;
-  user-select: none;
-  box-shadow: var(--nw-shadow-lg);
-}
-.layout-chat-minimized > svg {
-  pointer-events: none;
-}
+/* Layout chat window (LayoutChat + useChatWindow)
+ *
+ *   .layout-chat-launcher        round button in the content column (hidden while the chat is open)
+ *   .layout-chat-minimized       draggable icon (portal to body) while minimized
+ *   .layout-chat-popup           Base UI non-modal Dialog.Popup
+ *     [data-docked='true']       rendered into the layout's chat column instead of floating
+ *     [data-interaction]         'move' | 'resize' while a pointer gesture is active
+ *   .layout-chat-log             role=log message list; .layout-chat-typing = demo reply in progress
+ *
+ * Motion (styles/README.md "모션"):
+ *   - floating window enters from the launcher corner: fade + 12px rise + 0.96 scale on
+ *     --nw-transition-base; exits faster (instant) as a short rewind
+ *   - docked window fades and slides in from the side while its column opens
+ *   - launcher and minimized icon pop in (nw-pop on --nw-spring-pop)
+ *   - messages use ChatBubble's own entrance; the typing dots bob (reduced: slow opacity pulse)
+ *   Every distance is × --nw-motion, so reduced motion keeps the fades only.
+ */
 .layout-chat-popup {
   position: fixed;
-  z-index: 100;
+  z-index: var(--nw-z-modal);
   display: flex;
   flex-direction: column;
   width: min(370px, calc(100vw - 32px));
@@ -56,23 +28,101 @@
   background: var(--nw-card);
   color: var(--nw-ink);
   overflow: hidden;
-  transition: opacity 160ms ease-out;
+  transform-origin: 100% 100%;
+  transition:
+    opacity var(--nw-transition-base),
+    translate var(--nw-transition-base),
+    scale var(--nw-transition-base),
+    border-color var(--nw-transition-fast);
 }
-.layout-chat-popup:is([data-starting-style], [data-ending-style]) {
+.layout-chat-popup[data-starting-style] {
   opacity: 0;
+  translate: 0 calc(var(--nw-motion) * var(--nw-shift-md));
+  scale: calc(1 - var(--nw-motion) * 0.04);
 }
+.layout-chat-popup[data-ending-style] {
+  opacity: 0;
+  translate: 0 calc(var(--nw-motion) * var(--nw-shift-sm));
+  scale: calc(1 - var(--nw-motion) * 0.02);
+  transition-duration: var(--nw-duration-instant);
+}
+/* Gesture feedback: the frame firms up while it is being moved or resized. */
+.layout-chat-popup[data-interaction]:not([data-docked='true']) {
+  border-color: var(--nw-line-strong);
+}
+
+/* ---- Docked into the layout column ------------------------------------ */
+.layout-chat-popup[data-docked='true'] {
+  position: relative;
+  z-index: auto;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.layout-chat-popup[data-docked='true'][data-starting-style] {
+  translate: calc(var(--nw-motion) * var(--nw-shift-md)) 0;
+  scale: 1;
+}
+.layout-chat-popup[data-docked='true'] .layout-chat-drag-handle {
+  cursor: default;
+}
+.layout-chat-popup[data-docked='true'] .layout-chat-header {
+  /* Lines up with the editor's top bar (useLayoutPanels measures it). */
+  height: var(--layout-content-header-height, 56px);
+}
+.layout-chat-popup[data-docked='true'] .layout-chat-compose {
+  margin-bottom: 12px;
+}
+
+/* ---- Launcher and minimized icon -------------------------------------- */
+.layout-chat-launcher.nw-button {
+  position: absolute;
+  right: 20px;
+  bottom: 68px;
+  z-index: 2;
+  width: var(--nw-control-xl);
+  height: var(--nw-control-xl);
+  box-shadow: var(--nw-shadow-lg);
+  animation:
+    nw-pop var(--nw-spring-pop),
+    nw-fade-in var(--nw-transition-fast);
+}
+.layout-chat-launcher[hidden] {
+  display: none;
+}
+.layout-chat-minimized.nw-button {
+  position: fixed;
+  z-index: var(--nw-z-modal);
+  width: var(--nw-control-xl);
+  height: var(--nw-control-xl);
+  padding: 0;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  box-shadow: var(--nw-shadow-lg);
+  animation:
+    nw-pop var(--nw-spring-pop),
+    nw-fade-in var(--nw-transition-fast);
+}
+.layout-chat-minimized > svg {
+  pointer-events: none;
+}
+
+/* ---- Header ------------------------------------------------------------ */
 .layout-chat-header {
   display: flex;
   flex: none;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
   height: 48px;
-  padding: 0 12px 0 16px;
+  padding: 0 8px 0 16px;
   border-bottom: 1px solid var(--nw-line);
 }
 .layout-chat-header h2 {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--nw-text-sm);
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
@@ -88,6 +138,7 @@
   align-self: stretch;
   gap: 8px;
   min-width: 0;
+  border-radius: var(--nw-radius-sm);
   cursor: grab;
   touch-action: none;
   user-select: none;
@@ -95,6 +146,14 @@
 .layout-chat-popup[data-interaction='move'] .layout-chat-drag-handle {
   cursor: grabbing;
 }
+/* Inset rings: the popup clips its edges (overflow: hidden). */
+.layout-chat-drag-handle:focus-visible,
+.layout-chat-popup .layout-chat-resize-handle:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--nw-focus-color);
+}
+
+/* ---- Resize corner ----------------------------------------------------- */
 .layout-chat-popup .layout-chat-resize-handle {
   position: absolute;
   right: 0;
@@ -110,6 +169,15 @@
   cursor: nwse-resize;
   touch-action: none;
   user-select: none;
+  transition: color var(--nw-transition-fast);
+}
+.layout-chat-popup[data-interaction='resize'] .layout-chat-resize-handle {
+  color: var(--nw-ink);
+}
+@media (hover: hover) and (pointer: fine) {
+  .layout-chat-popup .layout-chat-resize-handle:hover {
+    color: var(--nw-ink);
+  }
 }
 .layout-chat-resize-grip {
   position: relative;
@@ -121,21 +189,21 @@
 .layout-chat-resize-grip::after {
   content: '';
   position: absolute;
+  right: 0;
   height: 1px;
-  background: currentColor;
   border-radius: var(--nw-radius-pill);
+  background: currentColor;
   transform: rotate(-45deg);
 }
 .layout-chat-resize-grip::before {
   width: 13px;
-  right: 0;
   bottom: 6px;
 }
 .layout-chat-resize-grip::after {
   width: 7px;
-  right: 0;
   bottom: 3px;
 }
+/* Page-wide cursor while a gesture is active (set on <html> by useChatWindow). */
 html[data-layout-chat-interaction='resize'],
 html[data-layout-chat-interaction='resize'] * {
   cursor: nwse-resize !important;
@@ -148,45 +216,95 @@ html[data-layout-chat-interaction='icon'] * {
   cursor: grabbing !important;
   user-select: none !important;
 }
-.layout-chat-resize-handle:hover {
-  color: var(--nw-ink);
-}
-.layout-chat-drag-handle:focus-visible,
-.layout-chat-resize-handle:focus-visible {
-  outline: 2px solid var(--nw-ink-muted);
-  outline-offset: -2px;
-}
+
+/* ---- Log --------------------------------------------------------------- */
 .layout-chat-description {
   margin: 0;
   padding: 10px 16px;
-  font-size: 11px;
   color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  line-height: var(--nw-text-xs-leading);
 }
 .layout-chat-log {
   flex: 1;
   min-height: 0;
+  padding: 4px 16px 16px;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 4px 16px 16px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--nw-line-strong) transparent;
 }
 .layout-chat-log .nw-chat-bubble__message {
-  font-size: 14px;
+  font-size: var(--nw-text-sm);
   line-height: 1.6;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-.layout-chat-log .nw-chat-bubble__header {
-  font-size: 11px;
+.layout-chat-log :is(.nw-chat-bubble__header, .nw-chat-bubble__footer) {
+  font-size: var(--nw-text-xs);
 }
+.layout-chat-log .nw-chat-bubble__footer {
+  color: var(--nw-ink-muted);
+}
+
+/* Typing dots: a small wave. Reduced motion has no movement anyway (× --nw-motion); it also
+ * swaps to the slower shared opacity pulse so the loop stays calm. */
+.layout-chat-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 1.6em;
+  color: var(--nw-ink-muted);
+}
+.layout-chat-dots > span {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--nw-radius-pill);
+  background: currentColor;
+  opacity: 0.35;
+  animation: layout-chat-dot 1.2s var(--nw-ease-in-out) infinite;
+}
+.layout-chat-dots > span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.layout-chat-dots > span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes layout-chat-dot {
+  0%,
+  60%,
+  100% {
+    opacity: 0.35;
+    translate: 0 0;
+  }
+  30% {
+    opacity: 1;
+    translate: 0 calc(var(--nw-motion) * -3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .layout-chat-dots > span {
+    opacity: 1;
+    animation: nw-pulse 1.6s var(--nw-ease-in-out) infinite;
+  }
+}
+
+/* ---- Composer ---------------------------------------------------------- */
 .layout-chat-compose {
   flex: none;
+  /* Bottom room for the floating window's resize corner. */
   margin: 0 12px 26px;
-  border: 1px solid var(--nw-line);
+  border: 1px solid var(--nw-line-strong);
   border-radius: var(--nw-radius-md);
+  background: var(--nw-card);
   overflow: hidden;
+  transition:
+    border-color var(--nw-transition-fast),
+    box-shadow var(--nw-transition-fast);
 }
 .layout-chat-compose:focus-within {
-  border-color: var(--nw-ink-muted);
+  border-color: var(--nw-focus-color);
+  box-shadow: 0 0 0 1px var(--nw-focus-color);
 }
 .layout-chat-compose > .nw-textarea {
   display: block;
@@ -199,7 +317,7 @@ html[data-layout-chat-interaction='icon'] * {
   box-shadow: none;
   resize: none;
   background: transparent;
-  font-size: 14px;
+  font-size: var(--nw-text-sm);
 }
 .layout-chat-compose-tools {
   display: flex;
@@ -207,12 +325,4 @@ html[data-layout-chat-interaction='icon'] * {
   justify-content: space-between;
   gap: 8px;
   padding: 0 8px 8px 12px;
-}
-.layout-chat-log .nw-chat-bubble__footer {
-  font-size: 10px;
-}
-@media (prefers-reduced-motion: reduce) {
-  .layout-chat-popup {
-    transition: none;
-  }
 }

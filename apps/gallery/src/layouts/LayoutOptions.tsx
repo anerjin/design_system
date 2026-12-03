@@ -1,13 +1,25 @@
-import { Button, Icon, Input, Range, Select, Toggle } from '@neowave/core';
+import { useEffect, useId, useState } from 'react';
+import { Button, Icon, Input, Join, Range, Select, Toggle } from '@neowave/core';
 import type { LayoutDocument, DocumentChanges, DisplaySettings } from './useLayoutDocument';
 
+const ALIGNMENTS = [
+  { value: 'left', label: '왼쪽' },
+  { value: 'center', label: '가운데' },
+  { value: 'right', label: '오른쪽' },
+] as const;
+
 export function LayoutOptions({
+  id,
+  open = true,
   document,
   display,
   onDocumentChange,
   onDisplayChange,
   onResetDisplay,
 }: {
+  id?: string;
+  /** Closed hides the panel; the layout grid folds its column (three-column.css). */
+  open?: boolean;
   document: LayoutDocument;
   display: DisplaySettings;
   onDocumentChange: (changes: DocumentChanges) => void;
@@ -16,12 +28,21 @@ export function LayoutOptions({
 }) {
   const { status, priority, readOnly } = document;
   const { fontSize, lineHeight, alignment, showCount, compact, showGuide } = display;
+  const titleId = useId();
+  const [notice, setNotice] = useState('');
+  useEffect(() => {
+    if (!notice) return;
+    // Clear the announcement so the next reset is announced again.
+    const timer = window.setTimeout(() => setNotice(''), 3000);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
+
   return (
-    <aside className="three-column-options" aria-label="예제 옵션 영역">
-      <div className="three-column-region-title">
+    <aside id={id} className="three-column-options" aria-labelledby={titleId} hidden={!open}>
+      <h2 id={titleId} className="three-column-region-title">
         <Icon name="sliders-horizontal" size={16} />
         옵션
-      </div>
+      </h2>
       <fieldset className="three-column-option-group">
         <legend>문서 설정</legend>
         <label className="three-column-field">
@@ -99,27 +120,21 @@ export function LayoutOptions({
           />
         </label>
         <div className="three-column-field">
-          <span>텍스트 정렬</span>
-          <div className="three-column-alignment" role="group" aria-label="텍스트 정렬">
-            {(
-              [
-                { value: 'left', label: '왼쪽' },
-                { value: 'center', label: '가운데' },
-                { value: 'right', label: '오른쪽' },
-              ] as const
-            ).map((item) => (
+          <span aria-hidden="true">텍스트 정렬</span>
+          {/* Join slides one highlight behind the pressed button. */}
+          <Join className="three-column-alignment" role="group" aria-label="텍스트 정렬">
+            {ALIGNMENTS.map((item) => (
               <Button
                 key={item.value}
                 size="sm"
-                variant={alignment === item.value ? 'solid' : 'surface'}
-                color={alignment === item.value ? 'primary' : undefined}
+                variant="outline"
                 aria-pressed={alignment === item.value}
                 onClick={() => onDisplayChange({ alignment: item.value })}
               >
                 {item.label}
               </Button>
             ))}
-          </div>
+          </Join>
         </div>
       </fieldset>
       <fieldset className="three-column-option-group">
@@ -148,10 +163,21 @@ export function LayoutOptions({
             onChange={(event) => onDisplayChange({ showGuide: event.target.checked })}
           />
         </label>
-        <Button size="sm" variant="surface" onClick={onResetDisplay}>
+        <Button
+          size="sm"
+          variant="surface"
+          onClick={() => {
+            onResetDisplay();
+            setNotice('화면 설정을 기본값으로 되돌렸습니다.');
+          }}
+        >
+          <Icon name="refresh-cw" size={14} />
           화면 설정 초기화
         </Button>
       </fieldset>
+      <p className="nw-sr-only" role="status">
+        {notice}
+      </p>
     </aside>
   );
 }

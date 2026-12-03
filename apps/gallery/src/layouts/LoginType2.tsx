@@ -24,10 +24,10 @@ const features: { icon: IconName; title: string; description: string }[] = [
 export function LoginType2() {
   return (
     <section className="login-layout login-layout-split" aria-label="브랜드 소개형 로그인">
-      <aside className="login-story">
+      <aside className="login-story" aria-label="NEOWAVE 소개">
         <div className="login-brand">
-          <span>
-            <Icon name="blocks" size={19} />
+          <span className="login-brand-mark">
+            <Icon name="blocks" size={18} />
           </span>
           NEOWAVE
         </div>
@@ -45,7 +45,7 @@ export function LoginType2() {
             {features.map((feature) => (
               <li key={feature.icon}>
                 <span className="login-feature-icon">
-                  <Icon name={feature.icon} size={19} />
+                  <Icon name={feature.icon} size={18} />
                 </span>
                 <div>
                   <strong>{feature.title}</strong>

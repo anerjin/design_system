@@ -1,263 +1,218 @@
+/* NW-L-DASHBOARD-02 — store analytics (DashboardType02).
+ *
+ * Identity: three columns on the canvas (menu · content · widget rail), soft-shadow cards with the large
+ * radius, KPI icon tiles above the value (the revenue tile is filled), a raised pill for the current menu item.
+ * Status colors only for status: shipping = success, refund = error, running campaign = success, growth badge.
+ *
+ * Height: the shell is at least the area under the gallery header and the 72px toolbar. The page scrolls;
+ * the menu column keeps its full height and its content sticks under the gallery header.
+ * ≤1150px container: the rail moves under the content. ≤760px: the menu becomes a sticky top bar.
+ * The content column is its own container (commerce-main) for the metric and chart grids.
+ *
+ * Motion (styles/README "모션"): cards rise in once, staggered by --i (× --nw-stagger, distance × --nw-motion);
+ * KPIs count up (Stat countUp), the revenue / channel / goal numbers count (CountingNumber) and the goal ring
+ * fills (RadialProgress); the menu highlight slides (core Menu); a shipped order's row flashes; the campaign
+ * dot fades between running and paused. Reduced motion: no movement and no stagger — fades and colors stay.
+ */
 .commerce-shell {
-  /* Local roles on NEOWAVE tokens; the dark theme follows the tokens. */
-  --commerce-surface: var(--nw-card);
-  --commerce-border: var(--nw-line);
-  --commerce-shadow: var(--nw-shadow-sm);
-  --commerce-muted: var(--nw-ink-muted);
-  --commerce-violet: var(--nw-accent);
-  --commerce-teal: var(--nw-tone-3);
-  --commerce-orange: var(--nw-tone-1);
-  --commerce-pink: var(--nw-tone-4);
-  color: var(--nw-ink);
-  background: var(--nw-canvas);
-  min-width: 0;
-  font-size: 14px;
-  border-top: 1px solid var(--nw-line);
+  --commerce-pad: 24px;
+  --commerce-gap: 24px;
+  --commerce-sticky: 0px; /* sticky top bar height in the narrow layout (scroll offsets) */
   display: grid;
   grid-template-columns: 240px minmax(0, 1fr) 300px;
-  align-items: stretch;
+  grid-template-rows: 1fr auto;
+  grid-template-areas:
+    'side main rail'
+    'side foot foot';
+  min-width: 0;
+  min-height: calc(100dvh - var(--shell-header, 56px) - 72px);
+  border-top: 1px solid var(--nw-line);
+  background: var(--nw-canvas);
+  color: var(--nw-ink);
+  font-size: var(--nw-text-sm);
 }
+
+/* ---- Menu column ---------------------------------------------------- */
 .commerce-sidebar {
+  grid-area: side;
+  min-width: 0;
+  border-right: 1px solid var(--nw-line);
+  background: var(--nw-card);
+}
+.commerce-sidebar-inner {
+  position: sticky;
+  top: var(--shell-header, 56px);
   display: flex;
   flex-direction: column;
-  min-width: 0;
-  padding: 24px 16px;
-  background: var(--commerce-surface);
-  border-right: 1px solid var(--commerce-border);
+  height: calc(100dvh - var(--shell-header, 56px) - 72px);
+  overflow-y: auto;
+  padding: 24px 16px 16px;
 }
 .commerce-brand {
   display: flex;
   align-items: center;
   gap: 10px;
 }
-.commerce-brand > span {
+.commerce-brand-mark {
   display: grid;
+  flex-shrink: 0;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   border-radius: var(--nw-radius-md);
-  color: var(--nw-accent-content);
   background: var(--nw-accent);
-  box-shadow: 0 4px 10px var(--nw-accent-glow);
+  color: var(--nw-accent-content);
+  box-shadow: var(--nw-shadow-md);
 }
-.commerce-brand strong {
-  font-size: 17px;
-  letter-spacing: -0.5px;
-}
-.commerce-brand strong > span {
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 1.5px;
-  margin-left: 6px;
-  color: var(--nw-ink-muted);
-}
-.commerce-sidebar nav {
+/* Two-line lockup: NEOWAVE over a tracked COMMERCE */
+.commerce-brand-name {
   display: grid;
-  gap: 6px;
+  gap: 2px;
+  font-size: var(--nw-text-base);
+  letter-spacing: var(--nw-tracking-tight);
+  line-height: 1.2;
+  white-space: nowrap;
 }
-.commerce-sidebar nav .nw-button {
-  font-size: 12px;
-  justify-content: flex-start;
-  gap: 10px;
-}
-.commerce-sidebar nav .nw-button[aria-pressed='true'] {
-  background: color-mix(in srgb, var(--commerce-violet) 10%, var(--commerce-surface));
-  color: var(--nw-accent-strong);
-  border-color: var(--commerce-border);
-  box-shadow: var(--nw-shadow-sm);
-}
-.commerce-account {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-top: auto;
-  padding: 20px 4px 0;
-  border-top: 1px solid var(--commerce-border);
-}
-.commerce-account strong {
-  display: block;
-  font-size: 12px;
+.commerce-brand-name > span {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
   font-weight: 500;
-}
-.commerce-account small {
-  display: block;
-  margin-top: 4px;
-  color: var(--commerce-muted);
-  font-size: 10px;
+  letter-spacing: 0.16em;
 }
 .commerce-store {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 14px 10px;
-  margin-top: 28px;
-  border: 1px solid var(--commerce-border);
+  margin-top: 24px;
+  padding: 12px;
+  border: 1px solid var(--nw-line);
   border-radius: var(--nw-radius-md);
-  background: color-mix(in srgb, var(--commerce-violet) 3%, var(--commerce-surface));
+  background: var(--nw-elevated);
 }
 .commerce-store > svg {
-  color: var(--nw-secondary);
+  flex-shrink: 0;
+  color: var(--nw-ink-muted);
 }
-.commerce-store strong {
+.commerce-store strong,
+.commerce-account strong {
   display: block;
-  font-size: 12px;
-  font-weight: 500;
-}
-.commerce-store small {
-  display: block;
-  margin-top: 5px;
-  font-size: 10px;
-  color: var(--commerce-muted);
-}
-.commerce-menu-label {
-  margin: 28px 12px 14px;
-  font-size: 10px;
-  letter-spacing: 1.5px;
-  color: var(--commerce-muted);
-}
-.commerce-content {
-  padding: 24px;
-  min-width: 0;
-  container: commerce-main / inline-size;
-}
-.commerce-widgets {
-  display: grid;
-  align-content: start;
-  gap: 22px;
-  padding: 24px 16px;
-  min-width: 0;
-  border-left: 1px solid var(--commerce-border);
-  background: color-mix(in srgb, var(--commerce-violet) 2%, var(--commerce-surface));
-}
-.commerce-widget-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  color: var(--commerce-muted);
-}
-.commerce-widget-heading h2 {
-  font-size: 14px;
-  margin: 0;
-  color: var(--nw-ink);
+  font-size: var(--nw-text-xs);
   font-weight: 600;
 }
-.commerce-widgets .commerce-panel > .nw-card__body {
-  padding: 20px 16px;
+.commerce-store small,
+.commerce-account small {
+  display: block;
+  margin-top: 2px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
 }
-.commerce-widgets .commerce-products li {
-  gap: 10px;
+.commerce-menu-label {
+  margin: 24px 12px 8px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-weight: 600;
+  letter-spacing: 0.12em;
 }
-.commerce-widgets .commerce-product-icon {
-  width: 36px;
-  height: 36px;
+.commerce-sidebar .nw-menu {
+  padding: 0;
+  background: transparent;
 }
-.commerce-widgets .commerce-products li > div > div {
-  font-size: 11px;
+/* The sliding highlight is a raised pill here (edge + lift); its fill stays the Menu's own */
+.commerce-sidebar .nw-menu[data-indicator]::before {
+  box-shadow:
+    inset 0 0 0 1px var(--nw-line),
+    var(--nw-shadow-sm);
 }
-.commerce-widgets .commerce-campaigns {
-  gap: 18px;
+.commerce-account {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: auto;
+  padding: 16px 4px 0;
+  border-top: 1px solid var(--nw-line);
 }
-.commerce-widgets .commerce-campaigns li {
-  gap: 8px;
-}
-.commerce-widgets .commerce-campaigns strong {
-  font-size: 11px;
-}
-.commerce-widgets .commerce-campaigns small {
-  font-size: 10px;
+
+/* ---- Content column ------------------------------------------------- */
+.commerce-content {
+  grid-area: main;
+  container: commerce-main / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--commerce-gap);
+  min-width: 0;
+  padding: var(--commerce-pad);
 }
 .commerce-section {
+  display: grid;
+  gap: var(--commerce-gap);
   min-width: 0;
-  scroll-margin-top: calc(var(--shell-header, 56px) + 18px);
+  scroll-margin-top: calc(var(--shell-header, 56px) + var(--commerce-sticky) + 16px);
+}
+.commerce-shell [data-section-heading]:focus {
+  outline: none;
+}
+.commerce-shell [data-section-heading]:focus-visible {
+  outline: 2px solid var(--nw-focus-color);
+  outline-offset: 4px;
+  border-radius: var(--nw-radius-xs);
 }
 .commerce-heading {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
   flex-wrap: wrap;
-  gap: 18px;
-  margin-bottom: 24px;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
 }
 .commerce-heading p {
+  margin: 0 0 8px;
   color: var(--nw-secondary-strong);
-  font-size: 10px;
+  font-size: var(--nw-text-xs);
   font-weight: 600;
-  letter-spacing: 1.8px;
-  margin: 0 0 10px;
+  letter-spacing: 0.14em;
 }
 .commerce-heading h2 {
-  font-size: 26px;
-  line-height: 1.4;
-  letter-spacing: -0.8px;
-  font-weight: 650;
-  margin: 0 0 8px;
+  margin: 0 0 6px;
+  font-size: var(--nw-text-2xl);
+  font-weight: var(--nw-weight-strong);
+  letter-spacing: var(--nw-tracking-tight);
+  line-height: var(--nw-text-2xl-leading);
 }
 .commerce-heading span {
-  color: var(--commerce-muted);
-  font-size: 12px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-control-fs-sm);
 }
 .commerce-heading > .nw-select {
   width: 140px;
 }
+
+/* ---- Cards ---------------------------------------------------------- */
+/* Entrance: once, staggered by --i (stagger() in dashboardShared.tsx) */
+.commerce-metric,
+.commerce-panel {
+  animation: nw-rise-in var(--nw-duration-slow) var(--nw-ease-out) backwards;
+  animation-delay: calc(min(var(--i, 0), 10) * var(--nw-stagger));
+}
 .commerce-metrics {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 22px;
-  margin-bottom: 22px;
+  gap: var(--commerce-gap);
 }
-.commerce-tone-violet {
-  --commerce-tone: var(--nw-accent);
-  --commerce-ink: var(--nw-accent-strong);
-}
-.commerce-tone-teal {
-  --commerce-tone: var(--nw-tone-3);
-  --commerce-ink: var(--nw-secondary-strong);
-}
-/* Decorative tones stay gray: status colors are reserved for status meaning. */
-.commerce-tone-orange {
-  --commerce-tone: var(--nw-tone-1);
-  --commerce-ink: var(--nw-tone-1);
-}
-.commerce-tone-pink {
-  --commerce-tone: var(--nw-tone-4);
-  --commerce-ink: var(--nw-neutral-strong);
-}
+/* Each metric card is a container: the value scales with the card, so ₩ amounts never clip */
 .commerce-metric {
-  border-radius: var(--nw-radius-lg);
+  container-type: inline-size;
   min-width: 0;
   overflow: hidden;
-  background: var(--commerce-surface);
-  border-color: var(--commerce-border);
-  box-shadow: var(--commerce-shadow);
 }
 .commerce-metric .nw-stat {
-  min-width: 0;
   width: 100%;
   border: 0;
   border-radius: inherit;
   background: transparent;
 }
 .commerce-metric .nw-stat__item {
-  min-width: 0;
-  padding: 22px;
-  gap: 8px;
   grid-template-columns: minmax(0, 1fr);
-}
-.commerce-metric .nw-stat__title {
-  grid-row: 2;
-  font-size: 12px;
-}
-.commerce-metric .nw-stat__value {
-  grid-row: 3;
-  font-size: clamp(21px, 1.8vw, 30px);
-  line-height: 1.3;
-  letter-spacing: -0.8px;
-  font-weight: 650;
-}
-.commerce-metric .nw-stat__desc {
-  grid-row: 4;
-  font-size: 10px;
-  white-space: normal;
+  row-gap: 6px;
+  padding: 20px;
 }
 .commerce-metric .nw-stat__figure {
   grid-row: 1;
@@ -266,73 +221,102 @@
   align-self: start;
   display: grid;
   place-items: center;
-  width: 42px;
-  height: 42px;
-  margin: 0 0 8px;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 8px;
   border-radius: var(--nw-radius-md);
-  background: color-mix(in srgb, var(--commerce-tone) 12%, var(--commerce-surface));
-  color: var(--commerce-ink);
+  background: var(--nw-elevated);
+  color: var(--nw-ink);
+}
+.commerce-metric--lead .nw-stat__figure {
+  background: var(--nw-accent);
+  color: var(--nw-accent-content);
+}
+.commerce-metric .nw-stat__title {
+  grid-row: 2;
+  font-size: var(--nw-control-fs-sm);
+}
+.commerce-metric .nw-stat__value {
+  grid-row: 3;
+  font-size: clamp(1.125rem, 12cqi, var(--nw-text-3xl));
+  font-weight: var(--nw-weight-strong);
+  line-height: var(--nw-text-3xl-leading);
+}
+.commerce-metric .nw-stat__desc {
+  grid-row: 4;
+  font-size: var(--nw-text-xs);
+  white-space: normal;
 }
 .commerce-chart-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 22px;
+  gap: var(--commerce-gap);
 }
 .commerce-panel {
-  height: 100%;
   min-width: 0;
-  border-color: var(--commerce-border);
-  box-shadow: var(--commerce-shadow);
+  height: 100%;
 }
 .commerce-panel .nw-card__title {
-  font-size: 14px;
-  font-weight: 600;
+  font-size: var(--nw-text-sm);
 }
 .commerce-panel > .nw-card__header > svg {
+  flex-shrink: 0;
   color: var(--nw-ink-muted);
 }
 .commerce-panel > .nw-card__body {
+  gap: 16px;
   padding: 24px;
-  display: block;
-  min-width: 0;
 }
-.commerce-chart-summary {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 8px;
-  justify-content: space-between;
-  margin-bottom: 20px;
-}
-.commerce-chart-summary strong {
-  font-size: 28px;
-  letter-spacing: -0.6px;
-  font-weight: 650;
-}
-.commerce-chart-summary small {
-  font-size: 12px;
-  margin-left: 6px;
-  color: var(--nw-ink-muted);
-  font-weight: 400;
-}
-.commerce-chart-summary > span {
-  color: var(--nw-ink-muted);
-  font-size: 11px;
-}
+
+/* ---- Charts --------------------------------------------------------- */
+/* Card titles already name the charts: keep the chart title for the canvas label and data table only */
 .commerce-chart > .nw-chart__title {
   position: absolute;
   width: 1px;
   height: 1px;
-  padding: 0;
   margin: -1px;
+  padding: 0;
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
 }
+.commerce-chart-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.commerce-chart-summary strong {
+  font-size: var(--nw-text-3xl);
+  font-weight: var(--nw-weight-strong);
+  letter-spacing: var(--nw-tracking-tight);
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.commerce-chart-summary small {
+  margin-left: 6px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-weight: var(--nw-weight-body);
+  letter-spacing: 0;
+}
+.commerce-chart-summary > span {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.commerce-channel-body {
+  container: commerce-channel / inline-size;
+}
+.commerce-channel {
+  display: grid;
+  gap: 20px;
+}
 .commerce-channel-chart {
   position: relative;
-  max-width: 240px;
-  margin: 0 auto 20px;
+  width: 100%;
+  max-width: 220px;
+  margin-inline: auto;
 }
 .commerce-channel-chart > span {
   position: absolute;
@@ -344,28 +328,31 @@
   pointer-events: none;
 }
 .commerce-channel-chart strong {
-  font-size: 27px;
-  font-weight: 600;
+  font-size: var(--nw-text-3xl);
+  font-weight: var(--nw-weight-strong);
+  line-height: 1;
 }
 .commerce-channel-chart strong small {
-  font-size: 12px;
   margin-left: 2px;
+  font-size: var(--nw-text-sm);
 }
 .commerce-channel-chart > span > small {
+  margin-top: 6px;
   color: var(--nw-ink-muted);
-  font-size: 10px;
+  font-size: var(--nw-text-xs);
 }
 .commerce-channel-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
   display: grid;
-  gap: 12px;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 .commerce-channel-list li {
   display: flex;
   justify-content: space-between;
-  font-size: 11px;
+  gap: 8px;
+  font-size: var(--nw-control-fs-sm);
 }
 .commerce-channel-list li > span {
   display: flex;
@@ -373,150 +360,191 @@
   gap: 8px;
   color: var(--nw-ink-muted);
 }
+/* The light gray series keeps an edge on the card in both themes */
 .commerce-channel-list i {
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--nw-line-strong);
 }
 .commerce-channel-list strong {
-  font-weight: 500;
-}
-.commerce-goal-ring {
-  display: grid;
-  place-items: center;
-  min-height: 184px;
-  margin-bottom: 20px;
-}
-.commerce-goal-ring strong {
-  font-size: 32px;
   font-weight: 600;
-  color: var(--commerce-ink);
+  font-variant-numeric: tabular-nums;
 }
-.commerce-goal-ring small {
-  font-size: 15px;
+/* A wide single card (narrow layouts): doughnut beside its legend */
+@container commerce-channel (min-width: 300px) {
+  .commerce-channel {
+    grid-template-columns: 150px minmax(0, 1fr);
+    align-items: center;
+    gap: 24px;
+  }
 }
-.commerce-goal h4 {
-  margin: 0 0 10px;
-  text-align: center;
-  color: var(--commerce-ink);
-  font-size: 13px;
-  font-weight: 600;
-}
-.commerce-goal p {
-  margin: 0;
-  text-align: center;
-  font-size: 11px;
-  color: var(--nw-ink-muted);
-  line-height: 1.8;
-}
-.commerce-goal-total {
-  border: 1px solid color-mix(in srgb, var(--commerce-teal) 28%, var(--commerce-surface));
-  border-radius: var(--nw-radius-md);
-  background: color-mix(in srgb, var(--commerce-teal) 10%, var(--commerce-surface));
-  margin-top: 20px;
-  padding: 12px;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 11px;
-}
-.commerce-goal-total > span {
-  color: var(--nw-ink-muted);
-}
-.commerce-order-region {
-  margin-top: 22px;
-}
+
+/* ---- Orders --------------------------------------------------------- */
 .commerce-panel > .commerce-table-body {
+  gap: 0;
   padding: 0;
 }
 .commerce-order-tools {
   display: flex;
-  gap: 10px;
-  padding: 18px;
+  gap: 8px;
+  padding: 16px;
 }
 .commerce-order-tools > .nw-input {
-  min-width: 0;
   flex: 1;
+  min-width: 0;
 }
 .commerce-order-tools > .nw-select {
-  width: 118px;
   flex-shrink: 0;
+  width: 120px;
 }
 .commerce-table-body .nw-table__table {
   min-width: 440px;
 }
 .commerce-table-body .nw-table__table th {
-  padding: 14px;
-  font-size: 11px;
+  font-size: var(--nw-text-xs);
 }
 .commerce-table-body .nw-table__table td {
-  padding: 19px 14px;
-  font-size: 12px;
+  padding-block: 14px;
+  font-size: var(--nw-control-fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+/* A shipped order: its row flashes once (color only, also under reduced motion) */
+.commerce-table-body .commerce-row-flash > td {
+  animation: commerce-row-flash 1.4s var(--nw-ease-out);
+}
+@keyframes commerce-row-flash {
+  from {
+    background-color: color-mix(in srgb, var(--nw-success) 16%, var(--nw-card));
+  }
 }
 .commerce-order-name {
   display: grid;
-  gap: 6px;
+  gap: 4px;
 }
 .commerce-order-name .nw-button {
-  padding: 0;
-  min-height: 0;
-  height: auto;
   justify-content: flex-start;
-  font-size: 12px;
-  color: var(--nw-secondary-strong);
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  color: var(--nw-ink);
+  font-size: var(--nw-control-fs-sm);
+  font-weight: 600;
+  text-decoration: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .commerce-order-name .nw-button:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }
 .commerce-order-name > span {
-  font-size: 11px;
   color: var(--nw-ink-muted);
-}
-.commerce-order-status {
-  border: 0;
-}
-.commerce-status-paid {
-  color: var(--nw-accent-strong);
-  background: color-mix(in srgb, var(--nw-accent) 14%, transparent);
-}
-.commerce-status-shipping {
-  color: var(--nw-success-strong);
-  background: color-mix(in srgb, var(--nw-success) 14%, transparent);
-}
-.commerce-status-refunded {
-  color: var(--nw-error-strong);
-  background: color-mix(in srgb, var(--nw-error) 12%, transparent);
+  font-size: var(--nw-text-xs);
 }
 .commerce-table-note {
-  padding: 16px 18px;
   margin: 0;
+  padding: 12px 16px;
   border-top: 1px solid var(--nw-line);
   color: var(--nw-ink-muted);
-  font-size: 10px;
+  font-size: var(--nw-text-xs);
+}
+
+/* ---- Widget rail ---------------------------------------------------- */
+.commerce-widgets {
+  grid-area: rail;
+  display: grid;
+  align-content: start;
+  gap: var(--commerce-gap);
+  min-width: 0;
+  padding: var(--commerce-pad) 16px;
+  border-left: 1px solid var(--nw-line);
+}
+.commerce-widget-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--nw-ink-muted);
+}
+.commerce-widget-heading h2 {
+  margin: 0;
+  color: var(--nw-ink);
+  font-size: var(--nw-text-sm);
+  font-weight: var(--nw-weight-strong);
+}
+.commerce-widgets .commerce-panel > .nw-card__body {
+  padding: 20px;
 }
 .commerce-muted {
   color: var(--nw-ink-muted);
-  font-size: 11px;
+  font-size: var(--nw-text-xs);
+}
+.commerce-goal > .nw-card__body {
+  gap: 12px;
+}
+.commerce-goal-ring {
+  display: grid;
+  place-items: center;
+  padding-block: 8px;
+}
+.commerce-goal-ring strong {
+  font-size: var(--nw-text-3xl);
+  font-weight: var(--nw-weight-strong);
+  font-variant-numeric: tabular-nums;
+}
+.commerce-goal-ring small {
+  font-size: var(--nw-text-sm);
+}
+.commerce-goal h4 {
+  margin: 0;
+  font-size: var(--nw-control-fs-sm);
+  font-weight: 600;
+  text-align: center;
+}
+.commerce-goal p {
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  line-height: 1.7;
+  text-align: center;
+  text-wrap: balance;
+}
+.commerce-goal-total {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
+  padding: 12px;
+  border: 1px solid var(--nw-line);
+  border-radius: var(--nw-radius-md);
+  background: var(--nw-elevated);
+  font-size: var(--nw-text-xs);
+}
+.commerce-goal-total > span {
+  color: var(--nw-ink-muted);
 }
 .commerce-products {
-  list-style: none;
+  display: grid;
+  gap: 16px;
   margin: 0;
   padding: 0;
-  display: grid;
-  gap: 20px;
+  list-style: none;
 }
 .commerce-products li {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
 }
 .commerce-product-icon {
   display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
   flex-shrink: 0;
+  place-items: center;
+  width: 36px;
+  height: 36px;
   border-radius: var(--nw-radius-md);
-  color: var(--commerce-ink);
-  background: color-mix(in srgb, var(--commerce-tone) 12%, var(--commerce-surface));
+  background: var(--nw-elevated);
+  color: var(--nw-ink-muted);
 }
 .commerce-products li > div {
   flex: 1;
@@ -525,49 +553,49 @@
 .commerce-products li > div > div {
   display: flex;
   justify-content: space-between;
-  gap: 10px;
-  font-size: 12px;
-  margin-bottom: 8px;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: var(--nw-text-xs);
 }
 .commerce-products strong {
-  font-weight: 500;
+  font-weight: 600;
+}
+.commerce-products li > div > div > span {
+  font-variant-numeric: tabular-nums;
 }
 .commerce-products small {
   display: block;
-  color: var(--nw-ink-muted);
-  font-size: 10px;
   margin-top: 6px;
-}
-.commerce-product-progress {
-  width: 100%;
-}
-.commerce-progress-violet {
-  color: var(--commerce-violet);
-}
-.commerce-progress-teal {
-  color: var(--commerce-teal);
-}
-.commerce-progress-orange {
-  color: var(--commerce-orange);
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
 }
 .commerce-campaigns {
-  list-style: none;
+  display: grid;
+  gap: 16px;
   margin: 0;
   padding: 0;
-  display: grid;
-  gap: 20px;
+  list-style: none;
 }
 .commerce-campaigns li {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
+/* Running = success dot; paused = hollow ring */
 .commerce-campaign-dot {
-  height: 9px;
-  width: 9px;
-  border-radius: 50%;
   flex-shrink: 0;
-  background: var(--commerce-tone);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--nw-success);
+  box-shadow: inset 0 0 0 1.5px var(--nw-success);
+  transition:
+    background-color var(--nw-transition-fast),
+    box-shadow var(--nw-transition-fast);
+}
+.commerce-campaigns li[data-active='false'] .commerce-campaign-dot {
+  background-color: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--nw-ink-muted);
 }
 .commerce-campaigns li > div {
   flex: 1;
@@ -575,33 +603,38 @@
 }
 .commerce-campaigns strong {
   display: block;
-  font-size: 12px;
-  font-weight: 500;
+  font-size: var(--nw-control-fs-sm);
+  font-weight: 600;
 }
 .commerce-campaigns small {
   display: block;
-  margin-top: 5px;
+  margin-top: 2px;
   color: var(--nw-ink-muted);
-  font-size: 11px;
+  font-size: var(--nw-text-xs);
 }
+
+/* ---- Footer and dialog ---------------------------------------------- */
 .commerce-footer {
+  grid-area: foot;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding-top: 24px;
-  font-size: 10px;
+  padding: 16px var(--commerce-pad);
+  border-top: 1px solid var(--nw-line);
   color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
 }
 .commerce-order-detail {
   display: grid;
-  gap: 18px;
+  gap: 16px;
   margin: 0;
-  font-size: 13px;
+  font-size: var(--nw-text-sm);
 }
 .commerce-order-detail > div {
   display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 20px;
 }
@@ -612,55 +645,81 @@
   margin: 0;
   text-align: right;
 }
+
+/* ---- Responsive (container: .layout-example) ------------------------ */
 @container (max-width: 1150px) {
   .commerce-shell {
     grid-template-columns: 220px minmax(0, 1fr);
-  }
-  .commerce-sidebar {
-    grid-row: 1 / 3;
+    grid-template-rows: auto 1fr auto;
+    grid-template-areas:
+      'side main'
+      'side rail'
+      'side foot';
   }
   .commerce-widgets {
-    grid-column: 2;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: var(--commerce-pad);
+    border-top: 1px solid var(--nw-line);
     border-left: 0;
-    border-top: 1px solid var(--commerce-border);
-    padding: 24px;
   }
   .commerce-widget-heading,
-  .commerce-widgets > section {
+  .commerce-widgets > .commerce-section {
     grid-column: 1 / -1;
   }
 }
+/* Menu → sticky top bar under the gallery header */
 @container (max-width: 760px) {
   .commerce-shell {
+    --commerce-pad: 20px;
+    --commerce-gap: 16px;
+    --commerce-sticky: 60px;
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr auto;
+    grid-template-areas: 'side' 'main' 'rail' 'foot';
   }
   .commerce-sidebar {
-    grid-row: auto;
-    padding: 20px;
+    position: sticky;
+    top: var(--shell-header, 56px);
+    z-index: 2;
     border-right: 0;
-    border-bottom: 1px solid var(--commerce-border);
+    border-bottom: 1px solid var(--nw-line);
   }
-  .commerce-sidebar nav {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    margin-top: 18px;
+  .commerce-sidebar-inner {
+    position: static;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    height: auto;
+    overflow: visible;
+    padding: 8px var(--commerce-pad);
   }
-  .commerce-sidebar nav .nw-button {
-    justify-content: center;
-    gap: 6px;
-    padding-inline: 8px;
+  .commerce-brand-mark {
+    width: 32px;
+    height: 32px;
   }
   .commerce-store,
   .commerce-menu-label,
   .commerce-account {
     display: none;
   }
-  .commerce-content {
-    padding: 24px 20px;
+  .commerce-sidebar nav {
+    flex: 1;
+    min-width: 0;
   }
-  .commerce-widgets {
-    grid-column: auto;
-    padding: 24px 20px;
+  .commerce-sidebar .nw-menu {
+    flex-direction: row;
+  }
+  .commerce-sidebar .nw-menu > li {
+    flex: 1 1 0;
+  }
+  .commerce-sidebar .nw-menu__item {
+    justify-content: center;
+    gap: 6px;
+    padding-inline: 8px;
+    white-space: nowrap;
+  }
+  .commerce-sidebar .nw-menu__label {
+    flex: 0 1 auto;
   }
 }
 @container (max-width: 580px) {
@@ -668,16 +727,52 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
-@container (max-width: 400px) {
-  .commerce-sidebar {
-    padding-inline: 16px;
-  }
-  .commerce-content,
-  .commerce-widgets {
-    padding: 20px 16px;
+@container (max-width: 520px) {
+  .commerce-brand-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
-@container commerce-main (min-width: 950px) {
+@container (max-width: 440px) {
+  .commerce-shell {
+    --commerce-pad: 16px;
+    --commerce-gap: 12px;
+  }
+  .commerce-sidebar-inner {
+    gap: 8px;
+  }
+  .commerce-sidebar .nw-menu__icon {
+    display: none;
+  }
+  .commerce-panel > .nw-card__body,
+  .commerce-widgets .commerce-panel > .nw-card__body {
+    padding: 16px;
+  }
+  .commerce-panel > .commerce-table-body {
+    padding: 0;
+  }
+  .commerce-order-tools {
+    flex-wrap: wrap;
+    padding: 12px;
+  }
+  .commerce-order-tools > .nw-input,
+  .commerce-order-tools > .nw-select {
+    flex-basis: 100%;
+    width: 100%;
+  }
+  /* The table fits the phone: the customer column goes (it is in the order dialog) */
+  .commerce-table-body .nw-table__table {
+    min-width: 0;
+  }
+  .commerce-table-body .nw-table__table :is(th, td):nth-child(2) {
+    display: none;
+  }
+}
+@container commerce-main (min-width: 900px) {
   .commerce-metrics {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
@@ -687,42 +782,19 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
-@container commerce-main (max-width: 450px) {
+@container commerce-main (max-width: 440px) {
   .commerce-heading h2 {
-    font-size: 23px;
+    font-size: var(--nw-text-xl);
   }
-  .commerce-heading span {
-    line-height: 1.8;
-  }
-  .commerce-metrics {
-    gap: 12px;
+  .commerce-heading > .nw-select {
+    width: 100%;
   }
   .commerce-metric .nw-stat__item {
-    padding: 18px 12px;
-  }
-  .commerce-metric .nw-stat__value {
-    font-size: 19px;
-    letter-spacing: -0.6px;
+    padding: 16px 14px;
   }
   .commerce-metric .nw-stat__figure {
     width: 36px;
     height: 36px;
     margin-bottom: 4px;
-  }
-  .commerce-panel > .nw-card__body {
-    padding: 20px 16px;
-  }
-  .commerce-panel > .commerce-table-body {
-    padding: 0;
-  }
-  .commerce-order-tools {
-    flex-wrap: wrap;
-    padding: 16px;
-  }
-  .commerce-order-tools > .nw-input {
-    flex-basis: 100%;
-  }
-  .commerce-order-tools > .nw-select {
-    width: 100%;
   }
 }

@@ -1,0 +1,517 @@
+/* NW-L-THREE-COLUMN — menu | editor (+ resizable docked chat) | options
+ *
+ *   .three-column-demo                 root grid (Card). data-chat-docked, data-options='open|closed', data-compact
+ *     .three-column-menu               <nav>: brand, document Menu (sliding highlight), note
+ *     .three-column-content-panels     ResizablePanelGroup: editor panel | separator | chat panel
+ *       .three-column-content          <section>: top bar (fixed) · scroll region · footer (fixed)
+ *       .three-column-chat-slot        docked chat portal target (role=complementary)
+ *     .three-column-options            <aside>: document / text / display settings (LayoutOptions)
+ *
+ * Height: desktop is a fixed viewport-height frame (gallery header + 72px toolbar removed) whose
+ * menu, editor and options scroll on their own. Stacked widths grow with the content instead.
+ *
+ * Motion (styles/README.md "모션"):
+ *   - options column folds on grid-template-columns (--nw-transition-base); its content fades in
+ *   - the docked chat column opens on the panel library's flex-grow transition and closes faster
+ *   - switching documents replays a short fade + rise of the editor body
+ *   - the guide folds on grid rows (var(--nw-transition-height))
+ *   - status badges pop in on --nw-spring-bounce
+ *   All distances × --nw-motion; size transitions only under no-preference. Reduced keeps fades.
+ */
+.three-column-demo {
+  --three-column-menu-w: 240px;
+  --three-column-options-open-w: 300px;
+  --three-column-options-w: var(--three-column-options-open-w);
+  --three-column-scrollbar: var(--nw-line-strong) transparent;
+
+  display: grid;
+  grid-template-columns: var(--three-column-menu-w) minmax(0, 1fr) var(--three-column-options-w);
+  overflow: hidden;
+}
+.layout-example > .three-column-demo {
+  /* Fill the viewport below the site header and the 72px page toolbar. */
+  min-height: calc(100dvh - var(--shell-header, 56px) - 72px);
+  border-radius: 0;
+  border-inline: 0;
+  border-bottom: 0;
+  box-shadow: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .three-column-demo {
+    transition: grid-template-columns var(--nw-transition-base);
+  }
+  /* Folding the options column is an exit: faster than opening it. */
+  .three-column-demo[data-options='closed'] {
+    transition-duration: var(--nw-duration-instant);
+  }
+}
+
+/* ---- Menu ------------------------------------------------------------- */
+.three-column-menu,
+.three-column-options {
+  min-width: 0;
+  padding: 24px 20px;
+  background: var(--nw-elevated);
+}
+.three-column-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-right: 1px solid var(--nw-line);
+}
+.three-column-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+  font-size: var(--nw-text-base);
+  font-weight: var(--nw-weight-strong);
+  letter-spacing: var(--nw-tracking-tight);
+  white-space: nowrap;
+}
+.three-column-brand-mark {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--nw-radius-sm);
+  color: var(--nw-primary-content);
+  background: var(--nw-primary);
+}
+.three-column-region-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: var(--nw-text-sm);
+  font-weight: 600;
+  line-height: var(--nw-text-sm-leading);
+}
+.three-column-menu > .three-column-region-title {
+  margin-bottom: 12px;
+}
+.three-column-caption {
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  line-height: 1.7;
+}
+/* Document list: the core Menu's sliding highlight, tuned for the elevated sidebar (its default
+ * hover fill is --nw-elevated, which would vanish on this background). */
+.three-column-doc-menu.nw-menu {
+  --three-column-doc-active: color-mix(in srgb, var(--nw-ink) 10%, transparent);
+  --three-column-doc-hover: color-mix(in srgb, var(--nw-ink) 5%, transparent);
+
+  margin-inline: -8px;
+  padding: 0;
+  background: transparent;
+}
+.three-column-doc-menu .nw-menu__item {
+  padding-inline: 8px;
+  white-space: nowrap;
+}
+.three-column-doc-menu .nw-menu__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.three-column-doc-menu .nw-menu__item[aria-current='page'] {
+  background: var(--three-column-doc-active);
+}
+.three-column-doc-menu[data-indicator] .nw-menu__item {
+  background: transparent;
+}
+.three-column-doc-menu[data-indicator]::before {
+  background-color: var(--three-column-doc-active);
+}
+@media (hover: hover) and (pointer: fine) {
+  .three-column-doc-menu:not([data-indicator]) .nw-menu__item:not([aria-current='page']):hover {
+    background: var(--three-column-doc-hover);
+  }
+  .three-column-doc-menu[data-indicator]:hover:not(:has(.nw-menu__item[aria-current='page']:hover))::before,
+  .three-column-doc-menu[data-indicator]:has(.nw-menu__item:focus-visible:not([aria-current='page']))::before {
+    background-color: var(--three-column-doc-hover);
+  }
+}
+.three-column-menu-note {
+  display: grid;
+  gap: 2px;
+  margin: auto 0 0;
+  padding: 32px 4px 0;
+  font-size: var(--nw-text-xs);
+  font-weight: 600;
+  line-height: 1.6;
+}
+.three-column-menu-note span {
+  color: var(--nw-ink-muted);
+  font-weight: 500;
+}
+
+/* ---- Panels (editor | separator | docked chat) ------------------------ */
+.three-column-content-panels {
+  height: 100%;
+}
+.three-column-chat-slot {
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  background: var(--nw-card);
+}
+.three-column-chat-slot[hidden] {
+  display: none;
+}
+.three-column-chat-slot > div {
+  height: 100%;
+  min-height: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Closing the docked chat gives the column back faster than it opened (exit = instant).
+   * Same guards as the core rule: only once the group is stable and never while dragging. */
+  .three-column-demo[data-chat-docked='false']
+    .three-column-content-panels[data-ready]:not(:has(> [data-separator='active']))
+    > [data-panel] {
+    transition: flex-grow var(--nw-transition-instant);
+  }
+}
+
+/* ---- Content ---------------------------------------------------------- */
+.three-column-content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--nw-card);
+}
+.three-column-content-top,
+.three-column-content-footer {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.three-column-content-top {
+  min-height: 56px;
+  padding: 8px 16px 8px 24px;
+  border-bottom: 1px solid var(--nw-line);
+}
+.three-column-path {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.three-column-content-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.three-column-badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.three-column-badges > .nw-badge {
+  animation:
+    nw-pop var(--nw-spring-bounce),
+    nw-fade-in var(--nw-transition-fast);
+}
+.three-column-content-scroll {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--three-column-scrollbar);
+}
+.three-column-editor {
+  /* Bottom room so the floating chat launcher never covers the last line. */
+  padding: 32px 24px 88px;
+}
+.three-column-editor-body {
+  transition:
+    opacity var(--nw-transition-base),
+    translate var(--nw-transition-base);
+}
+@starting-style {
+  .three-column-editor-body {
+    opacity: 0;
+    translate: 0 calc(var(--nw-motion) * var(--nw-shift-sm));
+  }
+}
+.three-column-editor h2 {
+  margin: 12px 0 8px;
+  font-size: var(--nw-text-2xl);
+  font-weight: 600;
+  line-height: var(--nw-text-2xl-leading);
+  letter-spacing: var(--nw-tracking-tight);
+  overflow-wrap: anywhere;
+}
+.three-column-editor .three-column-field {
+  margin-top: 28px;
+}
+.three-column-field {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  font-size: var(--nw-text-xs);
+}
+.three-column-field :is(.nw-input, .nw-select, .nw-textarea) {
+  width: 100%;
+  min-width: 0;
+}
+.three-column-field .nw-textarea {
+  min-height: 160px;
+}
+/* Guide: folds on grid rows; the clip keeps its spacing inside so 0fr is truly 0px. */
+.three-column-guide-fold {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition:
+    grid-template-rows var(--nw-transition-height),
+    opacity var(--nw-transition-base);
+}
+.three-column-guide-fold[data-open='false'] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--nw-transition-height),
+    opacity var(--nw-transition-instant);
+}
+.three-column-guide-clip {
+  min-height: 0;
+  overflow: hidden;
+  padding-top: 20px;
+}
+.three-column-guide {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--nw-line);
+  border-radius: var(--nw-radius-md);
+  background: var(--nw-elevated);
+}
+.three-column-guide > .nw-icon {
+  margin-top: 1px;
+  color: var(--nw-ink-muted);
+}
+.three-column-guide strong {
+  font-size: var(--nw-control-fs-sm);
+  font-weight: 600;
+}
+.three-column-guide p {
+  margin: 4px 0 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  line-height: 1.7;
+}
+.three-column-content-footer {
+  min-height: 48px;
+  padding: 8px 24px;
+  border-top: 1px solid var(--nw-line);
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Options ---------------------------------------------------------- */
+.three-column-options {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  border-left: 1px solid var(--nw-line);
+  transition:
+    opacity var(--nw-transition-base),
+    display var(--nw-transition-base) allow-discrete;
+}
+/* Exit: a quick fade while the column folds; display flips at the end (allow-discrete). */
+.three-column-options[hidden] {
+  display: none;
+  opacity: 0;
+  transition-duration: var(--nw-duration-instant);
+}
+@starting-style {
+  .three-column-options {
+    opacity: 0;
+  }
+}
+.three-column-option-group {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  margin: 0;
+  padding: 20px 0 0;
+  border: 0;
+  border-top: 1px solid var(--nw-line);
+}
+.three-column-option-group legend {
+  padding: 0 8px 0 0;
+  font-size: var(--nw-text-xs);
+  font-weight: 600;
+}
+.three-column-option-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.three-column-option-label > span {
+  color: var(--nw-ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+.three-column-alignment.nw-join {
+  display: flex;
+  width: 100%;
+}
+.three-column-alignment > .nw-button {
+  flex: 1;
+  min-width: 0;
+  padding-inline: 6px;
+  font-size: var(--nw-text-xs);
+}
+.three-column-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: var(--nw-text-xs);
+  cursor: pointer;
+}
+
+/* ---- Compact spacing -------------------------------------------------- */
+.three-column-demo[data-compact='true'] .three-column-editor {
+  padding: 20px 16px 88px;
+}
+.three-column-demo[data-compact='true'] .three-column-editor .three-column-field {
+  margin-top: 16px;
+}
+
+/* ---- Desktop: fixed frame, three scroll regions ----------------------- */
+@container (min-width: 960px) {
+  .layout-example > .three-column-demo {
+    height: calc(100dvh - var(--shell-header, 56px) - 72px);
+    min-height: 560px;
+  }
+  .three-column-menu,
+  .three-column-options {
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--three-column-scrollbar);
+  }
+  /* While the column opens or folds the content keeps its width and is revealed, not squeezed. */
+  .three-column-options > :not(.nw-sr-only) {
+    min-width: calc(var(--three-column-options-open-w) - 40px);
+  }
+  .three-column-content {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+}
+@container (min-width: 960px) and (max-width: 1099px) {
+  .three-column-demo[data-chat-docked='true'] {
+    --three-column-menu-w: 180px;
+    --three-column-options-open-w: 240px;
+  }
+}
+/* Folded options column (content keeps --three-column-options-open-w while it animates). */
+.three-column-demo[data-options='closed'] {
+  --three-column-options-w: 0px;
+}
+
+/* ---- Tablet: chat and options stack under the content ----------------- */
+@container (max-width: 959px) {
+  /* Keep the same portal and chat instance when the columns stack on small screens. */
+  .three-column-content-panels,
+  .three-column-content-panels > [data-panel],
+  .three-column-content-panels .nw-resizable__panel {
+    display: contents !important;
+  }
+  .three-column-chat-divider {
+    display: none;
+  }
+  .three-column-demo,
+  .three-column-demo[data-chat-docked='true'] {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+  .three-column-chat-slot {
+    grid-column: 1 / -1;
+    height: min(640px, 80dvh);
+    min-height: 360px;
+    border-top: 1px solid var(--nw-line);
+  }
+  .three-column-options {
+    display: block;
+    grid-column: 1 / -1;
+    border-left: 0;
+    border-top: 1px solid var(--nw-line);
+    columns: 2;
+    column-gap: 32px;
+  }
+  .three-column-options > .three-column-region-title {
+    column-span: all;
+    margin-bottom: 20px;
+  }
+  .three-column-option-group {
+    break-inside: avoid;
+    margin-bottom: 20px;
+  }
+}
+
+/* ---- Phone: one column, documents become a scrolling row -------------- */
+@container (max-width: 639px) {
+  .three-column-demo,
+  .three-column-demo[data-chat-docked='true'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .three-column-menu {
+    gap: 6px;
+    padding: 16px;
+    border-right: 0;
+    border-bottom: 1px solid var(--nw-line);
+  }
+  .three-column-brand {
+    margin-bottom: 8px;
+  }
+  .three-column-menu > .three-column-region-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .three-column-doc-menu.nw-menu {
+    flex-direction: row;
+    /* Edge-to-edge scroller; the block padding leaves room for focus rings. */
+    margin: -4px -16px;
+    padding: 4px 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .three-column-doc-menu > li {
+    flex: none;
+  }
+  .three-column-menu-note {
+    display: none;
+  }
+  .three-column-content-top {
+    padding-inline: 16px 12px;
+  }
+  .three-column-editor {
+    padding: 24px 16px 88px;
+  }
+  .three-column-content-footer {
+    padding-inline: 16px;
+  }
+  .three-column-options {
+    padding: 20px 16px 24px;
+    columns: 1;
+  }
+}

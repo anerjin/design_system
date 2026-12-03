@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { Button, Card, Icon, Modal } from '@neowave/core';
-import { LoginForm } from './LoginForm';
+import { LoginForm, type AuthStatus } from './LoginForm';
 
-/** login_04: a centered split card with a neutral visual panel. */
+/** login_04: a centered split card with a neutral visual panel that follows the form's state. */
 export function LoginType3() {
   const [policy, setPolicy] = useState('이용약관');
   const [policyOpen, setPolicyOpen] = useState(false);
+  const [status, setStatus] = useState<AuthStatus>('idle');
   function openPolicy(title: string) {
     setPolicy(title);
     setPolicyOpen(true);
@@ -15,9 +16,9 @@ export function LoginType3() {
       <div className="login-showcase-wrap">
         <Card variant="border" className="login-card login-card-wide">
           <Card.Body>
-            <LoginForm social="multiple" centered />
+            <LoginForm social="multiple" centered onStatusChange={setStatus} />
           </Card.Body>
-          <Card.Figure className="login-visual">
+          <Card.Figure className="login-visual" data-status={status}>
             <div className="login-visual-brand">
               <Icon name="blocks" size={18} />
               NEOWAVE
@@ -25,7 +26,8 @@ export function LoginType3() {
             <div className="login-orbit" aria-hidden="true">
               <span className="login-orbit-ring" />
               <span className="login-orbit-core">
-                <Icon name="blocks" size={50} strokeWidth={1.25} />
+                <Icon name="blocks" size={50} strokeWidth={1.25} className="login-orbit-logo" />
+                <Icon name="check" size={44} strokeWidth={1.5} className="login-orbit-check" />
               </span>
               <span className="login-orbit-dot login-orbit-dot-top">
                 <Icon name="sparkles" size={20} />
@@ -36,7 +38,7 @@ export function LoginType3() {
             </div>
             <figcaption>
               <strong>
-                좋은 아이디어가
+                좋은 아이디어가{' '}
                 <br />
                 좋은 경험이 되는 곳.
               </strong>
@@ -46,12 +48,7 @@ export function LoginType3() {
         </Card>
         <p className="login-policy">
           계속하면{' '}
-          <Button
-            variant="link"
-            size="xs"
-            className="login-text-action"
-            onClick={() => openPolicy('이용약관')}
-          >
+          <Button variant="link" size="xs" className="login-text-action" onClick={() => openPolicy('이용약관')}>
             이용약관
           </Button>{' '}
           및{' '}
@@ -77,7 +74,7 @@ export function LoginType3() {
           </Button>
         }
       >
-        서비스에서 제공하는 {policy}가 표시되는 영역입니다. 실제 서비스 적용 시 운영 정책을 연결해 주세요.
+        서비스에서 제공하는 {policy}이 표시되는 영역입니다. 실제 서비스 적용 시 운영 정책을 연결해 주세요.
       </Modal>
     </section>
   );
