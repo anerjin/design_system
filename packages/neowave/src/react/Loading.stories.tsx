@@ -16,7 +16,7 @@ const meta: Meta<typeof Loading> = {
     layout: 'centered',
     gallery: {
       description: '불러오는 중임을 나타낸다. 여섯 가지 형태를 제공한다.',
-      daisyui: 'loading',
+      cssClass: 'nw-loading',
       props: [
         { name: 'variant', type: 'spinner | dots | ring | ball | bars | infinity', defaultValue: 'spinner' },
         { name: 'size', type: 'xs | sm | md | lg | xl', defaultValue: 'md' },

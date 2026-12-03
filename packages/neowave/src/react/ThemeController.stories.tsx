@@ -11,10 +11,10 @@ const meta: Meta<typeof ThemeController> = {
   parameters: {
     layout: 'padded',
     gallery: {
-      description: 'NEOWAVE 라이트·다크와 daisyUI 내장 테마를 전환한다. 선택한 테마를 저장해 다음 방문에도 유지한다.',
+      description: 'NEOWAVE 라이트·다크 테마를 전환한다. 선택한 테마를 저장해 다음 방문에도 유지한다.',
       props: [
         { name: 'variant', type: 'select | dropdown | toggle', defaultValue: 'select' },
-        { name: 'themes', type: 'readonly string[]', defaultValue: 'NEOWAVE 2종 + 내장 35종', description: '고를 수 있는 테마' },
+        { name: 'themes', type: 'readonly string[]', defaultValue: "NEOWAVE_THEMES ('neowave-light', 'neowave-dark')", description: '고를 수 있는 테마' },
         { name: 'storageKey', type: 'string | null', defaultValue: "'neowave-theme'", description: 'null이면 저장하지 않는다' },
         { name: 'onChange', type: '(theme: string) => void' },
       ],
@@ -30,9 +30,8 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * daisyUI의 `.theme-controller` 클래스는 CSS만으로 동작하지만, daisyUI가
- * `:has()` 셀렉터를 기본 테마와 prefersdark 테마 두 개에만 내보낸다.
- * 35종 전부를 고르려면 `data-theme`을 직접 세팅해야 해서 이 컴포넌트는 JS로 동작한다.
+ * 고른 테마를 `<html data-theme>`에 적고 localStorage에 저장한다.
+ * `--nw-*` 토큰이 `[data-theme]`에 따라 바뀌므로 화면 전체가 함께 전환된다.
  *
  * 참고: Storybook 툴바의 Theme과 이 컴포넌트는 같은 `data-theme` 속성을 건드린다.
  */

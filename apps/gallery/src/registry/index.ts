@@ -36,7 +36,7 @@ export function search(query: string): ComponentDoc[] {
       entry.id.includes(q) ||
       entry.pageId.toLowerCase().includes(q) ||
       entry.description.toLowerCase().includes(q) ||
-      (entry.daisyui?.includes(q) ?? false) ||
+      (entry.cssClass?.includes(q) ?? false) ||
       entry.category.toLowerCase().includes(q) ||
       entry.examples.some((example) => example.title.toLowerCase().includes(q)),
   );

@@ -150,7 +150,7 @@ export function storyManifest(directory: string): Plugin {
           name,
           category,
           description: gallery?.description ?? '',
-          daisyui: gallery?.daisyui,
+          cssClass: gallery?.cssClass,
           props: gallery?.props,
           storyId:
             title

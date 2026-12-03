@@ -10,7 +10,7 @@ const theme = create({
   brandTarget: '_self',
 
   colorPrimary: '#c4956a',
-  colorSecondary: '#96683f',
+  colorSecondary: '#8b6039',
 
   // UI
   appBg: '#f5ede3',
@@ -29,7 +29,7 @@ const theme = create({
 
   // Toolbar default and active colors
   barTextColor: '#6b5d50',
-  barSelectedColor: '#96683f',
+  barSelectedColor: '#8b6039',
   barBg: '#faf6f1',
 
   // Form colors

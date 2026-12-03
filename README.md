@@ -1,10 +1,12 @@
 # NEOWAVE Design System
 
-**Tailwind CSS 4 + daisyUI 5** 위에 올린 React 디자인 시스템입니다.
-컴포넌트 62종과 공유 토큰을 제공하고, `[data-theme]` 속성으로 테마를 전환합니다.
+neowave.one의 시각 언어(크림 바탕, 카라멜 포인트, 웜톤 그림자, 큰 라운드)를 옮긴 React 디자인 시스템입니다.
+**컴포넌트 프레임워크 없이** Tailwind CSS 4(preflight + 유틸리티)와 NEOWAVE 자체 CSS(`nw-*`)로 만들었습니다.
+컴포넌트 62종과 `--nw-*` 토큰을 제공하고, `[data-theme]` 속성으로 테마를 전환합니다.
 
 - **React 컴포넌트 62종** — `forwardRef` + 내보낸 props 인터페이스
-- **daisyUI 테마** — `neowave-light`(기본) / `neowave-dark` + daisyUI 내장 35종
+- **테마** — `neowave-light`(기본) / `neowave-dark`(브랜드 다크 표면에서 파생)
+- **폰트** — Pretendard(본문), Varino(영문 헤드라인), Caveat(손글씨 포인트)
 - **접근성** — `Modal`은 네이티브 `<dialog>`, `ContextMenu`·`Navbar`는 `@base-ui/react`
 - **아이콘** — [Lucide](https://lucide.dev/) (`<Icon name="house" size={20} />`)
 - **갤러리** — 카탈로그·문서·반응형 미리보기를 갖춘 Vite 앱
@@ -17,7 +19,7 @@
 neowave-monorepo/
 ├── packages/neowave/        # @neowave/core — 디자인 시스템 패키지
 │   ├── src/react/          #   컴포넌트 + Storybook 스토리 (공개 API는 react/index.ts)
-│   ├── src/styles/         #   Tailwind/daisyUI 진입점과 공유 토큰
+│   ├── src/styles/         #   CSS 진입점, --nw-* 토큰, 컴포넌트 CSS
 │   ├── src/next/           #   Next.js 서버/클라이언트 컴포넌트 예제
 │   ├── scripts/            #   CSS·JS 번들 빌드
 │   └── .storybook/
@@ -118,9 +120,17 @@ export function Example() {
 |-------------|------|-----------|
 | `@neowave/core` | `dist/index.js` (ESM) / `dist/index.cjs` (CJS) | React 컴포넌트 |
 | `@neowave/core/bundle` | `dist/neowave.umd.js` | 번들러 없이 쓸 때 |
-| `@neowave/core/styles` | `dist/neowave.css` | **Tailwind를 쓰지 않는 프로젝트** — preflight + daisyUI + 테마 전체 |
+| `@neowave/core/styles` | `dist/neowave.css` | **Tailwind를 쓰지 않는 프로젝트** — preflight + 유틸리티 + 토큰·테마·컴포넌트 전체 |
 | `@neowave/core/styles/min` | `dist/neowave.min.css` | 위의 압축본 |
-| `@neowave/core/styles/tokens` | `dist/neowave-tokens.css` | **이미 Tailwind + daisyUI를 쓰는 프로젝트** — 토큰만 |
+| `@neowave/core/styles/tokens` | `dist/neowave-tokens.css` | **이미 Tailwind v4를 쓰는 프로젝트** — 토큰 + 테마 연결 + 컴포넌트 소스 CSS |
+
+웹폰트는 CSS에 묶지 않습니다. 문서 `<head>`에 다음을 넣으세요.
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link rel="stylesheet" href="https://fonts.cdnfonts.com/css/varino" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap" />
+```
 
 ---
 
@@ -131,24 +141,23 @@ export function Example() {
 `forwardRef` + 내보낸 props 인터페이스 + **리터럴 클래스 룩업 맵** + `displayName`.
 
 ```tsx
-// Tailwind v4 스캐너는 템플릿 리터럴을 읽지 못한다.
-// `btn-${color}`로 조립하면 해당 클래스가 산출 CSS에서 통째로 빠진다.
+// 클래스는 리터럴로 둔다 — 검색이 쉽고, Tailwind 유틸리티도 스캐너가 읽을 수 있다.
 const COLOR: Record<ButtonColor, string> = {
-  primary: 'btn-primary',
-  secondary: 'btn-secondary',
+  primary: 'nw-button--primary',
+  secondary: 'nw-button--secondary',
   // …
 };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ color = 'neutral', size = 'md', ...props }, ref) => (
-    <button ref={ref} className={cx('btn', COLOR[color], SIZE[size])} {...props} />
+  ({ color, size = 'md', ...props }, ref) => (
+    <button ref={ref} className={cx('nw-button', color && COLOR[color], SIZE[size])} {...props} />
   ),
 );
 Button.displayName = 'Button';
 ```
 
-`scripts/build-css.js`가 대표 클래스 목록을 검사해, 클래스가 산출물에서 빠지면
-빌드를 실패시킵니다. 이 규칙을 어기면 CI에서 잡힙니다.
+`scripts/build-css.js`가 컴포넌트군별 대표 클래스와 핵심 토큰이 산출물에 있는지,
+daisyUI 흔적이 다시 들어오지 않았는지 검사해 빌드를 실패시킵니다. CI에서 잡힙니다.
 
 `Card`는 서브 컴포넌트를 붙인 복합 컴포넌트입니다 — `Card.Header`, `Card.Body`,
 `Card.Footer`, `Card.Title` 등. `Modal`은 `title`/`header`/`footer` prop을 받습니다.
@@ -157,20 +166,22 @@ Button.displayName = 'Button';
 
 ```
 src/styles/
-├── neowave.css            진입점 — Tailwind + daisyUI 플러그인 + 아래 파일 import
-├── themes.css            neowave-light / neowave-dark 색 토큰
-├── shape.css             --radius-field / --radius-selector / --radius-box
-├── type.css              Pretendard, 16px rem 스케일 (@theme)
-├── components.css        daisyUI 위에 얹는 보정
-├── interactive.css · menu.css · navbar.css · alert.css · radial-progress.css
-└── examples.css          갤러리 예제 전용
+├── neowave.css           진입점 — Tailwind + 아래 파일 import
+├── tokens.css            --nw-* 토큰, neowave-light / neowave-dark
+├── theme.css             Tailwind @theme inline 연결 (bg-card, text-ink, border-line …) + 글자 크기
+├── base.css              문서 기본값, 포커스, .nw-icon
+├── components/           컴포넌트 하나당 CSS 하나 (nw-button, nw-card …) + index.css
+├── examples.css          갤러리·Storybook 예제 전용
+└── README.md             클래스 이름·CSS 작성 규칙 (작업 전에 읽기)
 ```
 
-- **색은 daisyUI 시멘틱 토큰** — `--color-primary`, `--color-base-100/200/300`,
-  `--color-base-content`, `info`/`success`/`warning`/`error`
-- **테마 전환** — `[data-theme="neowave-dark"]`가 토큰 값을 재정의. 기본은 `neowave-light`
+- **토큰** — 표면 `canvas`/`elevated`/`surface`/`card`, 선 `line`, 글자 `ink`/`ink-muted`/`ink-subtle`,
+  역할 `primary`(잉크 CTA)/`accent`(카라멜)/`secondary`(세이지)/`neutral`/`info`/`success`/`warning`/`error`
+  (+ `-content`, `-strong`), 장식 팔레트 `sage`/`rose`/`sand`/`terracotta`
+- **CSS에서는 `--nw-*`** 를 씁니다. Tailwind 테마가 `inline`이라 `var(--color-*)`는 내보내지 않습니다.
+- **테마 전환** — `[data-theme="neowave-dark"]`가 토큰 값을 재정의. 기본은 `neowave-light`. 어느 요소에나 걸 수 있습니다.
+- **클래스 이름** — BEM + `nw-` 접두사(`nw-card__body`, `nw-button--outline`), 상태는 `is-*`와 ARIA 속성
 - **글자 크기** — 16px rem 기준. UI 본문은 `text-sm`(14px), 캡션은 `text-xs`(12px)
-- 컴포넌트 클래스는 **daisyUI가 제공**합니다. 이 저장소의 CSS는 그 위의 보정입니다.
 
 ### 컴포넌트 모듈 62개
 
@@ -198,7 +209,7 @@ Node 22로 검증합니다 — 패키지 타입 체크/컴파일, CSS·JS 번들
 
 ## `html_markup/`은 레거시입니다
 
-v1 시절의 정적 문서 사이트입니다. `assets/styles/`의 BEM 번들(`--ds-*` 토큰)을
+v1 시절의 정적 문서 사이트입니다(옛 DOI 브랜드 그대로). `assets/styles/`의 BEM 번들(`--ds-*` 토큰)을
 참조하며 **현재 패키지와 연결돼 있지 않습니다.** 문서는 `apps/gallery`가 대신합니다.
 참고 목적으로만 남겨 두었고, 여기를 고쳐도 패키지에는 반영되지 않습니다.
 

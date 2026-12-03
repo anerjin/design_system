@@ -37,7 +37,7 @@
   /* Brand accent */
   --nw-accent: #c4956a;
   --nw-accent-hover: #b5845a;
-  --nw-accent-strong: #96683f; /* accent-colored text/icons on light surfaces (AA) */
+  --nw-accent-strong: #8b6039; /* accent-colored text/icons on light surfaces (AA) */
   --nw-accent-soft: rgba(196, 149, 106, 0.12);
   --nw-accent-glow: rgba(196, 149, 106, 0.25);
 
@@ -78,7 +78,7 @@
   --nw-error-strong: #9e4a3e;
 
   /* Focus — 2px gap + 2px ring, >= 3:1 against canvas and card */
-  --nw-focus-color: #96683f;
+  --nw-focus-color: #8b6039;
   --nw-focus-ring: 0 0 0 2px var(--nw-card), 0 0 0 4px var(--nw-focus-color);
 
   /* Elevation (warm-tinted shadows) */

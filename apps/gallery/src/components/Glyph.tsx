@@ -38,6 +38,17 @@ export function Glyph({
 }) {
   return <Icon name={names[name]} size={size} style={style} />;
 }
-export function BrandMark() {
-  return <Icon name="blocks" size={25} />;
+/**
+ * NEOWAVE wordmark as on neowave.one: Varino "NEO" + gradient "WAVE", followed by the
+ * handwritten "ui/ux" tag. The space keeps the accessible name "NEOWAVE ui/ux".
+ */
+export function BrandLogo() {
+  return (
+    <>
+      <span className="brand-logo">
+        NEO<em>WAVE</em>
+      </span>{' '}
+      <span className="brand-tag">ui/ux</span>
+    </>
+  );
 }

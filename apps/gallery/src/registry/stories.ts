@@ -5,7 +5,7 @@ import type { PreviewLayout } from '../components/PreviewFrame';
 
 export interface GalleryMeta {
   description: string;
-  daisyui?: string;
+  cssClass?: string;
   props?: PropDoc[];
 }
 export interface StoryExample {
@@ -25,7 +25,7 @@ export interface ComponentDoc {
   name: string;
   category: Category;
   description: string;
-  daisyui?: string;
+  cssClass?: string;
   props?: PropDoc[];
   storyId: string;
   examples: StoryExample[];

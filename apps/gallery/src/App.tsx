@@ -1,6 +1,6 @@
 ﻿import { useEffect, useRef, useState } from 'react';
 import { Sidebar } from './components/Sidebar';
-import { BrandMark, Glyph } from './components/Glyph';
+import { BrandLogo, Glyph } from './components/Glyph';
 import { SearchDialog } from './components/SearchDialog';
 import { Catalog } from './pages/Catalog';
 import { Detail } from './pages/Detail';
@@ -58,6 +58,7 @@ export function App() {
       >
         본문으로 건너뛰기
       </a>
+      <div className="shell-backdrop" aria-hidden="true" />
       <header className="site-header is-fluid">
         <div className="header-inner">
           <button
@@ -68,8 +69,7 @@ export function App() {
             <Glyph name="menu" size={20} />
           </button>
           <a href={homeHref} className="brand" aria-label="NEOWAVE ui/ux 홈">
-            <BrandMark />
-            <span>NEOWAVE ui/ux</span>
+            <BrandLogo />
           </a>
           <nav className="top-nav" aria-label="주요 메뉴">
             <a href={docsHref} aria-current={route.name === 'docs' ? 'page' : undefined}>
@@ -96,7 +96,7 @@ export function App() {
             </button>
             <span className="header-divider" />
             <button
-              className="icon-button"
+              className="icon-button theme-toggle"
               aria-label={dark ? '라이트 모드로 전환' : '다크 모드로 전환'}
               onClick={() => setDark((value) => !value)}
             >
@@ -146,8 +146,7 @@ export function App() {
       <footer className="site-footer is-fluid">
         <div>
           <a href={homeHref} className="footer-brand">
-            <BrandMark />
-            NEOWAVE ui/ux
+            <BrandLogo />
           </a>
           <p>좋은 인터페이스를 만드는 작은 단위들.</p>
           <span>Built with NEOWAVE · React & TypeScript</span>
@@ -164,8 +163,7 @@ export function App() {
       >
         <div className="mobile-dialog-heading">
           <a href={homeHref} className="brand" onClick={() => menu.current?.close()}>
-            <BrandMark />
-            NEOWAVE ui/ux
+            <BrandLogo />
           </a>
           <button className="icon-button" aria-label="메뉴 닫기" onClick={() => menu.current?.close()}>
             <Glyph name="close" />

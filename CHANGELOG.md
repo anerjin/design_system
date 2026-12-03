@@ -4,6 +4,42 @@
 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.0.0/)를 기반으로 하며,
 이 프로젝트는 [Semantic Versioning](https://semver.org/spec/v2.0.0.html)을 준수합니다.
 
+## [3.0.0] — 2026-12-03
+
+**NEOWAVE 디자인 시스템으로 전면 교체**했습니다. daisyUI를 제거하고 neowave.one의 시각 언어
+(크림 바탕, 카라멜 포인트, 웜톤 그림자, 큰 라운드, Pretendard·Varino·Caveat)를 자체 CSS로 옮겼습니다.
+
+### 💥 호환성이 깨지는 변경
+
+- **패키지·브랜드 이름 변경**
+
+  | 이전 | 현재 |
+  |------|------|
+  | `@bricks/core` | `@neowave/core` |
+  | `packages/bricks/` | `packages/neowave/` |
+  | `dist/bricks.css` · `bricks.min.css` · `bricks-tokens.css` · `bricks.umd.js` | `dist/neowave.*` |
+  | `bricks-light` / `bricks-dark` | `neowave-light` / `neowave-dark` |
+  | DOI INC | NEOWAVE |
+  | 갤러리 PAGE ID `DOI-C-BUTTON` | `NW-C-BUTTON` |
+
+- **daisyUI 제거** — 의존성, `@plugin "daisyui"`, 내장 테마 35종을 모두 뺐습니다. 컴포넌트 클래스는
+  `btn`/`card-body` 같은 daisyUI 이름 대신 NEOWAVE BEM(`nw-button`, `nw-button--primary`, `nw-card__body`)입니다.
+  React 컴포넌트의 props는 그대로입니다. 클래스를 직접 쓰던 마크업은 바꿔야 합니다.
+- **토큰 교체** — daisyUI 시멘틱 변수(`--color-primary`, `--color-base-100/200/300`, `--color-base-content`)를
+  `--nw-*`로 바꿨습니다(`--nw-primary`, `--nw-card`/`--nw-elevated`/`--nw-surface`, `--nw-ink`).
+  Tailwind 유틸리티도 `bg-base-100` → `bg-card`, `bg-base-200` → `bg-elevated`, `border-base-300` → `border-line`,
+  `text-base-content` → `text-ink`로 바뀌었습니다.
+- **`ThemeController` export 변경** — `DAISY_THEMES`/`DaisyTheme` → `NEOWAVE_THEMES`/`NeowaveTheme`.
+  기본 테마 목록은 `neowave-light`, `neowave-dark` 두 가지입니다.
+
+### ✨ 추가
+
+- `tokens.css` — 표면·선·글자·역할색(+ `-content`, AA 대비를 맞춘 `-strong`)·장식 팔레트(sage, rose, sand, terracotta)·
+  라운드(8/12/20/28/pill)·웜톤 그림자·모션·z-index 토큰, 파생 다크 테마
+- `theme.css` — Tailwind `@theme inline` 연결(`bg-canvas`, `text-ink-muted`, `font-display`, `font-hand`, `rounded-box` …)
+- `src/styles/components/` — 컴포넌트 하나당 CSS 하나, 작성 규칙은 `src/styles/README.md`
+- `build-css.js` — 대표 클래스 누락과 daisyUI 흔적을 검사
+
 ## [2.0.0] — 2026-09-08
 
 BEM + 자체 CSS 토큰 체계를 버리고 **Tailwind CSS 4 + daisyUI 5** 위에 다시 만들었습니다.

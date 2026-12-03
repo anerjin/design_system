@@ -32,8 +32,8 @@ export interface PreviewFrameProps {
 /**
  * 컴포넌트를 얹어 보여주는 판.
  *
- * 배경을 `base-100`으로 두어 어떤 테마에서도 컴포넌트가 실제 표면 위에
- * 놓인 것처럼 보이게 한다.
+ * 배경을 흰 카드 표면(`bg-card`, `--nw-card`)으로 두어 어떤 테마에서도 컴포넌트가
+ * 실제 표면 위에 놓인 것처럼 보이게 한다.
  */
 export function PreviewFrame({
   children,

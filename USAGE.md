@@ -1,6 +1,6 @@
 # NEOWAVE Design System 사용 가이드
 
-`@neowave/core`(Tailwind CSS 4 + daisyUI 5)를 다른 프로젝트에서 쓰는 방법입니다.
+`@neowave/core`(Tailwind CSS 4 + NEOWAVE CSS, daisyUI 없음)를 다른 프로젝트에서 쓰는 방법입니다.
 
 ## 목차
 
@@ -44,7 +44,7 @@ npm run build:all --workspace=packages/neowave
 cd packages/neowave && npm pack
 
 # 사용할 프로젝트에서
-npm install ../design_system/packages/neowave/neowave-core-2.0.0.tgz
+npm install ../design_system/packages/neowave/neowave-core-3.0.0.tgz
 ```
 
 ### 3. npm link (디자인 시스템을 함께 개발할 때)
@@ -76,21 +76,30 @@ import '@neowave/core/styles';       // dist/neowave.css
 import '@neowave/core/styles/min';   // 압축본
 ```
 
-Tailwind preflight + daisyUI + 테마 35종 + 토큰이 모두 들어 있습니다. 설정이 필요 없는
-대신 파일이 큽니다.
+Tailwind preflight + 컴포넌트가 쓰는 유틸리티 + NEOWAVE 토큰·테마·컴포넌트 CSS가 모두 들어 있습니다.
+설정이 필요 없습니다.
 
-### B. 이미 Tailwind + daisyUI를 쓰는 프로젝트 — 토큰만 가져온다
+### B. 이미 Tailwind v4를 쓰는 프로젝트 — 소스 CSS를 가져온다
 
 ```css
 @import 'tailwindcss';
-@plugin "daisyui";
 @import '@neowave/core/styles/tokens';   /* dist/neowave-tokens.css */
 @source "../node_modules/@neowave/core/dist";
 ```
 
-`neowave-tokens.css`에는 `@theme`이 들어 있어 **소비자 쪽 Tailwind가 필요합니다.**
-컴포넌트를 함께 쓴다면 `@source`로 패키지 산출물을 스캔해야 daisyUI 클래스가 누락되지
-않습니다.
+`neowave-tokens.css`는 토큰, `@theme inline` 연결(`bg-card`, `text-ink` 같은 유틸리티), base,
+컴포넌트 CSS(`nw-*`)를 가공하지 않고 이어 붙인 파일이라 **소비자 쪽 Tailwind가 필요합니다.**
+컴포넌트 안에서 쓰는 Tailwind 유틸리티가 빠지지 않도록 `@source`로 패키지 산출물을 스캔합니다.
+
+### 웹폰트
+
+CSS에는 폰트 파일을 묶지 않습니다. 문서 `<head>`에 추가하세요.
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link rel="stylesheet" href="https://fonts.cdnfonts.com/css/varino" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap" />
+```
 
 ---
 
@@ -108,11 +117,21 @@ import { ThemeController } from '@neowave/core';
 document.documentElement.dataset.theme = 'neowave-dark';
 ```
 
-`dist/neowave.css`에는 daisyUI 내장 테마 35종(`cupcake`, `dracula`, `nord` 등)도
-포함돼 있어 같은 방식으로 지정할 수 있습니다.
+테마는 `neowave-light`와 `neowave-dark` 두 가지입니다(`NEOWAVE_THEMES`). `data-theme`은 `<html>`뿐 아니라
+어느 요소에나 걸 수 있어, 페이지 일부만 다크로 보여 줄 수도 있습니다.
 
-색 토큰은 daisyUI 시멘틱 이름을 씁니다 — `--color-primary`, `--color-base-100/200/300`,
-`--color-base-content`, `--color-info` / `success` / `warning` / `error`.
+토큰은 `--nw-*` 이름을 씁니다.
+
+| 묶음 | 토큰 | Tailwind 유틸리티 예 |
+| --- | --- | --- |
+| 표면 | `--nw-canvas` `--nw-elevated` `--nw-surface` `--nw-card` | `bg-canvas` `bg-card` |
+| 선 | `--nw-line` `--nw-line-strong` | `border-line` |
+| 글자 | `--nw-ink` `--nw-ink-muted` `--nw-ink-subtle` | `text-ink` `text-ink-muted` |
+| 역할 | `--nw-primary` `secondary` `accent` `neutral` `info` `success` `warning` `error` (+ `-content`, `-strong`) | `bg-primary` `text-error-strong` |
+| 장식 | `--nw-sage` `--nw-rose` `--nw-sand` `--nw-terracotta` (+ `-soft`) | `bg-sage-soft` |
+| 모양·모션 | `--nw-radius-*` `--nw-shadow-*` `--nw-ease-out-expo` | `rounded-box` `shadow-md` |
+
+자체 CSS에서는 `var(--nw-*)`를 쓰세요. Tailwind 테마가 `inline`이라 `var(--color-*)`는 정의되지 않습니다.
 
 ---
 

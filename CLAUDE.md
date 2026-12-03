@@ -4,18 +4,19 @@ Claude Code가 이 저장소에서 작업할 때 참고하는 안내입니다.
 
 ## 무엇인가
 
-**Tailwind CSS 4 + daisyUI 5** 기반 React 디자인 시스템(`@neowave/core` v2.0.0)과
-그 카탈로그 사이트(`apps/gallery`)를 담은 npm workspaces 모노레포입니다.
+**NEOWAVE** React 디자인 시스템(`@neowave/core` v3.0.0)과 그 카탈로그 사이트(`apps/gallery`)를 담은
+npm workspaces 모노레포입니다. 시각 기준은 neowave.one(크림 바탕, 카라멜 포인트, 웜톤 그림자)입니다.
+**daisyUI는 쓰지 않습니다.** Tailwind CSS 4(preflight + 유틸리티)와 자체 `nw-*` CSS로 만듭니다.
 
-> **v1과 헷갈리지 않기.** 2026-09-08의 `8bb9a80`에서 BEM + `--ds-*` 토큰 + `core/styles/`
-> 구조를 버리고 Tailwind + daisyUI로 다시 만들었습니다. `core/styles/`와
-> `src/components/`는 삭제됐습니다. `html_markup/`만 v1 구조에 남아 있습니다.
+> **이력.** v1(BEM + `--ds-*`, `html_markup/`에만 남음) → v2(Tailwind + daisyUI, `@bricks/core`, DOI INC)
+> → v3(2026-12, NEOWAVE: daisyUI 제거, `@neowave/core`, `--nw-*` 토큰, `nw-*` BEM 클래스).
+> v2 코드는 `main`의 v3 병합 이전 커밋에서 `packages/bricks/` 경로로 볼 수 있습니다.
 
 ## 저장소 구조
 
 - **`packages/neowave`** (`@neowave/core`) — 디자인 시스템 패키지
   - `src/react/` — 컴포넌트 + Storybook 스토리. **공개 API는 `src/react/index.ts` 한 곳**
-  - `src/styles/` — Tailwind/daisyUI 진입점(`neowave.css`)과 공유 토큰
+  - `src/styles/` — CSS 진입점(`neowave.css`), 토큰, 컴포넌트 CSS. **규칙은 `src/styles/README.md`**
   - `src/next/` — Next.js 서버/클라이언트 예제 2개
   - `scripts/` — `build-css.js`, `build-js.js`
   - `tests/` — **비어 있음**(`.gitkeep`만)
@@ -49,42 +50,42 @@ Claude Code가 이 저장소에서 작업할 때 참고하는 안내입니다.
 
 ```tsx
 const COLOR: Record<ButtonColor, string> = {
-  primary: 'btn-primary',
-  secondary: 'btn-secondary',
+  primary: 'nw-button--primary',
+  secondary: 'nw-button--secondary',
 };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ color = 'neutral', size = 'md', ...props }, ref) => (
-    <button ref={ref} className={cx('btn', COLOR[color], SIZE[size])} {...props} />
+  ({ color, size = 'md', ...props }, ref) => (
+    <button ref={ref} className={cx('nw-button', color && COLOR[color], SIZE[size])} {...props} />
   ),
 );
 Button.displayName = 'Button';
 ```
 
-> ⚠️ **클래스를 템플릿 리터럴로 조립하지 마세요.** Tailwind v4 스캐너는 `btn-${color}`를
-> 읽지 못해 해당 클래스가 산출 CSS에서 통째로 빠집니다. 반드시 리터럴 룩업 맵을 씁니다.
-> `scripts/build-css.js`가 대표 클래스를 검사해 빌드를 실패시킵니다.
+> ⚠️ **클래스를 템플릿 리터럴로 조립하지 마세요.** 검색이 안 되고, Tailwind 유틸리티라면
+> 스캐너가 읽지 못해 산출 CSS에서 빠집니다. 반드시 리터럴 룩업 맵을 씁니다.
 
-### 스타일
+### 스타일 — 작업 전에 `src/styles/README.md`를 읽을 것
 
-- 컴포넌트 클래스는 **daisyUI가 제공**합니다. `src/styles/*.css`는 그 위의 보정입니다.
-- 진입점은 `src/styles/neowave.css` — `@import 'tailwindcss' source(none)`,
-  `@source "../react"`, `@plugin "daisyui"`, 그리고 나머지 CSS import.
-- 색 토큰은 daisyUI 시멘틱(`--color-primary`, `--color-base-100/200/300`,
-  `--color-base-content`, info/success/warning/error).
-- 테마는 `themes.css`의 `neowave-light`(기본) / `neowave-dark`. `[data-theme]`로 전환.
-- 글자 크기는 16px rem 기준. UI 본문 `text-sm`(14px), 캡션 `text-xs`(12px). Pretendard.
-- 모양 토큰은 `shape.css` — `--radius-field` `--radius-selector` `--radius-box`.
-  `.btn`은 `--radius-field: 9999px`로 알약 모양입니다(`.btn-square` 제외).
-- **CSS 파일을 추가하면 `src/styles/neowave.css`의 import 목록에 등록**하고,
-  소비자에게 내보낼 토큰이면 `scripts/build-css.js`의 `TOKEN_FILES`에도 넣습니다.
+- 진입점 `src/styles/neowave.css` — `@import 'tailwindcss' source(none)`, `@source "../react"`,
+  `tokens.css` → `theme.css` → `base.css` → `components/index.css`.
+- **토큰은 `--nw-*`** (`tokens.css`). 테마는 `neowave-light`(기본, `:root`) / `neowave-dark`, `[data-theme]`로 전환.
+- `theme.css`는 Tailwind `@theme inline` 연결이라 `bg-card`·`text-ink`·`border-line`·`rounded-box` 같은
+  유틸리티가 생기지만 **`var(--color-*)`는 존재하지 않습니다.** CSS에서는 항상 `--nw-*`.
+- 컴포넌트 CSS는 `src/styles/components/<kebab>.css` 하나씩, 전부 `@layer components` 안,
+  클래스는 BEM + `nw-` 접두사(`nw-card__body`, `nw-button--outline`), 상태는 `is-*`/ARIA.
+  색 × 변형은 로컬 변수(`--_tone`, `--_on-tone`, `--_tone-text`)로 풉니다 — `components/button.css`가 기준.
+- 컴포넌트 CSS에 hex 값·`[data-theme]` 분기를 쓰지 않습니다. 역할색 글자는 `--nw-<role>-strong`(AA).
+- 글자 크기는 16px rem 기준. UI 본문 `text-sm`(14px), 캡션 `text-xs`(12px). Pretendard / Varino / Caveat.
+- **컴포넌트 CSS를 추가하면 `components/index.css`에 등록**합니다. `build-css.js`가 그 목록을 그대로
+  `neowave-tokens.css`에 이어 붙이고, `REQUIRED`의 대표 클래스가 빠지거나 daisyUI 흔적이 있으면 실패합니다.
 
 ### 빌드 산출물
 
 | 파일 | 내용 |
 |------|------|
-| `dist/neowave.css` / `.min.css` | Tailwind preflight + daisyUI + 테마 35종 + 토큰 |
-| `dist/neowave-tokens.css` | 토큰만. 이미 Tailwind+daisyUI를 쓰는 소비자용 |
+| `dist/neowave.css` / `.min.css` | Tailwind preflight + 유틸리티 + NEOWAVE 토큰·테마·컴포넌트 |
+| `dist/neowave-tokens.css` | 소스 CSS(토큰 + `@theme` + base + 컴포넌트). 이미 Tailwind v4를 쓰는 소비자용 |
 | `dist/index.js` / `.cjs` / `neowave.umd.js` | Vite 라이브러리 번들 (ESM/CJS/UMD) |
 | `dist/*.d.ts` | `tsc`가 내보내는 타입 선언 — `build`는 JS를 내보내지 않는다 |
 

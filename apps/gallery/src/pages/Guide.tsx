@@ -1,6 +1,23 @@
 ﻿import { CodeBlock } from '../components/CodeBlock';
 import { Glyph } from '../components/Glyph';
 import { catalogHref, detailHref, scrollToSection } from '../router';
+
+/** Surfaces → text → roles → decorative palette, read live from the `--nw-*` tokens. */
+const SWATCHES = [
+  'canvas',
+  'elevated',
+  'surface',
+  'card',
+  'ink',
+  'primary',
+  'accent',
+  'secondary',
+  'sage',
+  'rose',
+  'sand',
+  'terracotta',
+] as const;
+
 export function Guide() {
   return (
     <div className="article-layout">
@@ -73,13 +90,14 @@ export function Guide() {
         <section id="theming" className="doc-section">
           <h2>Theming</h2>
           <p>
-            neowave-light와 neowave-dark는 같은 의미의 색상 토큰을 공유합니다. 루트 요소의 data-theme 속성으로
-            전환합니다.
+            neowave-light와 neowave-dark는 같은 이름의 --nw-* 토큰을 공유합니다. 루트 요소의 data-theme 속성으로
+            전환하며, 속성이 없으면 neowave-light가 적용됩니다.
           </p>
           <p>
-            화이트·다크 바탕과 회색 단계로 표면, 박스, 테두리를 구분합니다. 프라임 컬러는 검정이며 다크
-            모드에서는 밝은 무채색으로 전환됩니다. 프라임 컬러는 핵심 동작과 선택 상태에, 서브 바이올렛은 보조
-            강조와 중요한 지표에 사용합니다.
+            크림색 canvas 위에 elevated·surface 단계와 흰 card로 표면을 구분합니다. 주요 동작(primary)은 짙은
+            잉크색, 브랜드 강조(accent)는 카라멜이며, 선택·진행처럼 켜진 상태에도 accent를 씁니다. sage·rose·sand·
+            terracotta는 태그, 아바타, 차트에 쓰는 장식용 보조색입니다. 다크 모드에서는 같은 토큰이 어두운 웜톤
+            값으로 바뀝니다.
           </p>
           <CodeBlock
             title="index.html"
@@ -88,16 +106,21 @@ export function Guide() {
             }
           />
           <div className="token-swatches">
-            {['base-100', 'base-200', 'base-300', 'primary', 'secondary'].map((token) => (
+            {SWATCHES.map((token) => (
               <div key={token}>
-                <span style={{ background: 'var(--color-' + token + ')' }} />
+                <span style={{ background: 'var(--nw-' + token + ')' }} />
                 <code>{token}</code>
               </div>
             ))}
           </div>
           <p>
-            공통 rem 기준은 16px이며, 일반 UI 본문·버튼·라벨은 14px, 보조 문구는 12px, 카드 제목은 16px입니다.
-            버튼과 입력 필드는 0.5rem, 카드는 0.75rem 모서리를 사용하고, 명시적인 circle 변형은 원형을
+            CSS에서는 var(--nw-canvas)처럼 토큰을 직접 읽고, 마크업에서는 bg-canvas, bg-card, text-ink,
+            border-line 같은 Tailwind 유틸리티를 씁니다.
+          </p>
+          <p>
+            공통 rem 기준은 16px이며, 일반 UI 본문·버튼·라벨은 14px, 보조 문구는 12px입니다. 본문은 Pretendard
+            500, 영문 헤드라인과 로고는 Varino, 손글씨 포인트는 Caveat를 씁니다. 버튼은 알약 모양, 입력 필드는
+            12px, 카드와 패널은 20px, 큰 섹션은 28px 모서리를 사용하고, 정사각 아이콘 버튼과 circle 변형은 원형을
             유지합니다.
           </p>
         </section>

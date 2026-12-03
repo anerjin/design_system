@@ -25,7 +25,7 @@ const meta: Meta<typeof Button> = {
     gallery: {
       description:
         '알약 형태의 공통 버튼. 8가지 색상과 7가지 스타일을 제공하며, surface는 무채색 보조 동작에 사용한다. 아이콘 전용 버튼은 square와 circle 형태를 선택할 수 있다.',
-      daisyui: 'btn',
+      cssClass: 'nw-button',
       props: [
         {
           name: 'color',
@@ -210,8 +210,8 @@ export const Widths: Story = {
 };
 
 /**
- * daisyUI의 `btn`은 `<a>`에도 정식으로 쓰인다.
- * `as`를 주면 버튼 모양의 링크가 되고, 비활성은 `btn-disabled`로 처리된다.
+ * `nw-button`은 `<a>`에도 쓸 수 있다.
+ * `as`를 주면 버튼 모양의 링크가 되고, 비활성은 `aria-disabled`와 `is-disabled`로 처리된다.
  */
 export const AsLink: Story = {
   parameters: { layout: 'padded' },
@@ -230,12 +230,12 @@ export const AsLink: Story = {
   ),
 };
 
-/** daisyUI 테마에 따라 색이 바뀐다 — 툴바의 Theme을 바꿔 확인 */
+/** NEOWAVE 표면(card · elevated · surface) 위에서의 대비 — 툴바의 Theme으로 다크도 확인 */
 export const OnSurfaces: Story = {
   parameters: { layout: 'padded' },
   render: () => (
     <div className="flex flex-col gap-3">
-      {(['bg-card', 'bg-elevated', 'bg-surface'] as const).map((bg) => (
+      {(['bg-canvas', 'bg-card', 'bg-elevated', 'bg-surface'] as const).map((bg) => (
         <div key={bg} className={`${bg} flex flex-wrap gap-2 rounded-box p-4`}>
           <span className="w-24 shrink-0 self-center text-xs opacity-60">{bg}</span>
           <Button color="primary">primary</Button>
