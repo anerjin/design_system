@@ -16,6 +16,24 @@ import { BillingModule } from '../modules/BillingModule';
 import { InboxModule } from '../modules/InboxModule';
 import { ActivityModule } from '../modules/ActivityModule';
 import { CartModule } from '../modules/CartModule';
+import { CommandPaletteModule } from '../modules/CommandPaletteModule';
+import { TwoFactorModule } from '../modules/TwoFactorModule';
+import { AppearanceModule } from '../modules/AppearanceModule';
+import { ApiKeysModule } from '../modules/ApiKeysModule';
+import { CheckoutModule } from '../modules/CheckoutModule';
+import { FeedbackModule } from '../modules/FeedbackModule';
+import { KpiOverviewModule } from '../modules/KpiOverviewModule';
+import { TrafficSourcesModule } from '../modules/TrafficSourcesModule';
+import { StatusPageModule } from '../modules/StatusPageModule';
+import { RoadmapModule } from '../modules/RoadmapModule';
+import { BlogModule } from '../modules/BlogModule';
+import { FaqModule } from '../modules/FaqModule';
+import { CalendarModule } from '../modules/CalendarModule';
+import { FileManagerModule } from '../modules/FileManagerModule';
+import { ChatModule } from '../modules/ChatModule';
+import { ProductModule } from '../modules/ProductModule';
+import { PricingModule } from '../modules/PricingModule';
+import { LandingHeroModule } from '../modules/LandingHeroModule';
 import '../../../../packages/neowave/src/styles/examples.css';
 import '../modules/modules.css';
 
@@ -34,6 +52,24 @@ const components: Record<string, ComponentType> = {
   inbox: InboxModule,
   activity: ActivityModule,
   cart: CartModule,
+  'command-palette': CommandPaletteModule,
+  'two-factor': TwoFactorModule,
+  'appearance': AppearanceModule,
+  'api-keys': ApiKeysModule,
+  'checkout': CheckoutModule,
+  'feedback': FeedbackModule,
+  'kpi-overview': KpiOverviewModule,
+  'traffic-sources': TrafficSourcesModule,
+  'status-page': StatusPageModule,
+  'roadmap': RoadmapModule,
+  'blog': BlogModule,
+  'faq': FaqModule,
+  'calendar': CalendarModule,
+  'file-manager': FileManagerModule,
+  'chat': ChatModule,
+  'product': ProductModule,
+  'pricing': PricingModule,
+  'landing-hero': LandingHeroModule,
 };
 export function Modules({
   category,
