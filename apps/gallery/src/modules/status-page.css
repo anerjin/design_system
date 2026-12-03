@@ -1,1 +1,413 @@
-/* 서비스 상태 (StatusPageModule) — owner: 41. Scope every rule under .status-page-… classes; tokens only. */
+/* 서비스 상태 (StatusPageModule) — owner: 41. Scope every rule under .status-page-… classes; tokens only.
+ *
+ * Motion
+ *  - Banner: background / border follow the level (--nw-transition-base); the level icon pops in
+ *    (nw-pop on --nw-spring-bounce) when the level changes. The refresh icon spins while checking.
+ *  - Uptime bar: cells grow up from the baseline on mount (scale × --nw-motion, staggered left → right).
+ *    Switching service re-colors the cells as a left → right sweep (background-color, delay by index).
+ *    While scrubbing, the current cell stretches (spring, × --nw-motion) and the others dim.
+ *  - Tooltips are display:none until opened so hidden bubbles never widen the layout; opening
+ *    animates from @starting-style (fade + small scale × --nw-motion), closing is instant.
+ *  - Incident list: fades and rises in when the scope changes; AutoHeight eases the height.
+ * Reduced motion: no scale / translate (× --nw-motion = 0); fades and color sweeps remain, the
+ * spinning refresh icon pulses its opacity instead.
+ */
+.status-page {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+}
+.status-page-section {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.status-page-heading {
+  margin: 0;
+  font-size: var(--nw-text-sm);
+  line-height: var(--nw-text-sm-leading);
+  font-weight: 600;
+}
+.status-page-scope {
+  font-weight: 400;
+  color: var(--nw-ink-muted);
+}
+
+/* ---- Status tones (text) -------------------------------------------------------------------- */
+.status-page-tone--ok {
+  color: var(--nw-success-strong);
+}
+.status-page-tone--degraded {
+  color: var(--nw-warning-strong);
+}
+.status-page-tone--outage {
+  color: var(--nw-error-strong);
+}
+.status-page-tone--maintenance {
+  color: var(--nw-info-strong);
+}
+
+/* ---- Summary banner ------------------------------------------------------------------------- */
+.status-page-banner {
+  --status-page-tone: var(--nw-success);
+  --status-page-tone-strong: var(--nw-success-strong);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid color-mix(in srgb, var(--status-page-tone) 35%, transparent);
+  border-radius: var(--nw-radius-md);
+  background: color-mix(in srgb, var(--status-page-tone) 9%, var(--nw-card));
+  transition:
+    background-color var(--nw-transition-base),
+    border-color var(--nw-transition-base);
+}
+.status-page-banner--partial {
+  --status-page-tone: var(--nw-warning);
+  --status-page-tone-strong: var(--nw-warning-strong);
+}
+.status-page-banner--outage {
+  --status-page-tone: var(--nw-error);
+  --status-page-tone-strong: var(--nw-error-strong);
+}
+.status-page-banner-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: var(--status-page-tone-strong);
+  animation:
+    nw-pop var(--nw-spring-bounce),
+    nw-fade-in var(--nw-transition-base);
+}
+.status-page-banner-text {
+  display: grid;
+  gap: 2px;
+  flex: 1 1 180px;
+  min-width: 0;
+}
+.status-page-banner-text strong {
+  font-size: 15px;
+  line-height: 1.4;
+}
+.status-page-banner-text span {
+  font-size: var(--nw-text-sm);
+  line-height: var(--nw-text-sm-leading);
+  color: var(--nw-ink-muted);
+}
+.status-page-banner-side {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  white-space: nowrap;
+}
+.status-page-refresh[data-checking] .nw-icon {
+  animation: status-page-spin 0.8s linear infinite;
+}
+@keyframes status-page-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+/* ---- Services ------------------------------------------------------------------------------- */
+.status-page-services {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--nw-line);
+  border-radius: var(--nw-radius-md);
+  overflow: hidden;
+}
+.status-page-services > li + li {
+  border-top: 1px solid var(--nw-line);
+}
+.status-page-service {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    background-color var(--nw-transition-fast),
+    box-shadow var(--nw-transition-fast);
+}
+.status-page-service:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--nw-focus-color);
+}
+.status-page-service[aria-pressed='true'] {
+  background: var(--nw-elevated);
+  box-shadow: inset 3px 0 0 var(--nw-accent);
+}
+.status-page-service[aria-pressed='true']:focus-visible {
+  box-shadow:
+    inset 3px 0 0 var(--nw-accent),
+    inset 0 0 0 2px var(--nw-focus-color);
+}
+@media (hover: hover) and (pointer: fine) {
+  .status-page-service:hover:not([aria-pressed='true']) {
+    background: color-mix(in srgb, var(--nw-elevated) 60%, transparent);
+  }
+}
+.status-page-service-name {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+.status-page-service-name strong {
+  flex-shrink: 0;
+  font-size: var(--nw-text-sm);
+  line-height: var(--nw-text-sm-leading);
+  font-weight: 500;
+}
+.status-page-service-detail {
+  overflow: hidden;
+  font-size: 12px;
+  color: var(--nw-ink-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.status-page-service-uptime {
+  flex-shrink: 0;
+  font-size: 12px;
+  color: var(--nw-ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+.status-page-state {
+  flex-shrink: 0;
+  min-width: 4.5em;
+  font-size: var(--nw-text-sm);
+  line-height: var(--nw-text-sm-leading);
+  font-weight: 500;
+  text-align: end;
+  transition: color var(--nw-transition-base);
+}
+/* The pulse ring may paint 8px around the dot without widening its scrollable box */
+.status-page-dot {
+  overflow: clip;
+  overflow-clip-margin: 8px;
+}
+
+/* ---- Uptime bar ----------------------------------------------------------------------------- */
+.status-page-bar-wrap {
+  min-width: 0;
+  padding-top: 6px;
+}
+.status-page-bar {
+  display: flex;
+  gap: 2px;
+  height: 36px;
+  border-radius: 4px;
+  outline: none;
+  cursor: default;
+  touch-action: pan-y;
+}
+.status-page-bar:focus-visible {
+  box-shadow: var(--nw-focus-ring);
+}
+/* Each cell sits in its own Tooltip; the bar handles the pointer, so the wrappers never take hover */
+.status-page-bar > .status-page-tip {
+  --_delay: 0s;
+  display: block;
+  flex: 1 1 0;
+  min-width: 0;
+  pointer-events: none;
+}
+.status-page-tip:not(.is-open) > .nw-tooltip__content,
+.status-page-tip:not(.is-open)::after {
+  display: none;
+}
+@starting-style {
+  .status-page-tip.is-open > .nw-tooltip__content {
+    opacity: 0;
+    scale: calc(1 - var(--nw-motion) * 0.08);
+    filter: blur(var(--nw-blur-sm));
+  }
+  .status-page-tip.is-open::after {
+    opacity: 0;
+  }
+}
+/* Near the ends the bubble lines up with the cell instead of centering, so it stays in the card */
+.status-page-tip--start {
+  --_origin: 0 100%;
+}
+.status-page-tip--start > .nw-tooltip__content {
+  left: 0;
+  translate: 0 0;
+}
+.status-page-tip--end {
+  --_origin: 100% 100%;
+}
+.status-page-tip--end > .nw-tooltip__content {
+  left: auto;
+  right: 0;
+  translate: 0 0;
+}
+.status-page-tip-body {
+  display: grid;
+  gap: 1px;
+  text-align: start;
+  white-space: nowrap;
+}
+.status-page-tip-note {
+  opacity: 0.75;
+}
+
+.status-page-cell {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--status-page-cell);
+  transform-origin: 50% 100%;
+  transition:
+    background-color var(--nw-duration-base) var(--nw-ease-out) calc(var(--i) / var(--n) * 0.24s),
+    opacity var(--nw-transition-fast),
+    scale var(--nw-spring-pop);
+  animation: status-page-cell-in var(--nw-duration-slow) var(--nw-ease-out) calc(var(--i) / var(--n) * 0.3s) backwards;
+}
+@keyframes status-page-cell-in {
+  from {
+    opacity: 0;
+    scale: 1 calc(1 - var(--nw-motion) * 0.6);
+  }
+}
+.status-page-cell--ok {
+  --status-page-cell: color-mix(in srgb, var(--nw-success) 70%, var(--nw-card));
+}
+.status-page-cell--degraded {
+  --status-page-cell: var(--nw-warning);
+}
+.status-page-cell--outage {
+  --status-page-cell: var(--nw-error);
+}
+.status-page-cell--maintenance {
+  --status-page-cell: var(--nw-info);
+}
+.status-page-bar[data-active] .status-page-cell:not(.is-current) {
+  opacity: 0.4;
+}
+.status-page-bar[data-active] .status-page-cell.is-current {
+  scale: 1 calc(1 + var(--nw-motion) * 0.14);
+}
+
+.status-page-axis {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--nw-ink-muted);
+}
+.status-page-axis > span:first-child,
+.status-page-axis > span:last-child {
+  flex-shrink: 0;
+}
+.status-page-axis-uptime {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+}
+.status-page-axis-uptime::before,
+.status-page-axis-uptime::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--nw-line);
+}
+.status-page-axis-value {
+  color: var(--nw-ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.status-page-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  color: var(--nw-ink-muted);
+}
+.status-page-legend > li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.status-page-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--status-page-cell);
+}
+
+/* ---- Incidents ------------------------------------------------------------------------------ */
+.status-page-incidents {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  min-width: 0;
+  animation: status-page-swap var(--nw-duration-base) var(--nw-ease-out);
+}
+@keyframes status-page-swap {
+  from {
+    opacity: 0;
+    translate: 0 calc(var(--nw-motion) * var(--nw-shift-sm));
+  }
+}
+.status-page-timeline {
+  width: 100%;
+}
+.status-page-marker {
+  display: inline-flex;
+}
+.status-page-incident-time {
+  font-size: 12px;
+  color: var(--nw-ink-muted);
+}
+.status-page-incident {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  padding: 2px 0 18px;
+}
+.status-page-incident > strong {
+  font-size: var(--nw-text-sm);
+  line-height: var(--nw-text-sm-leading);
+  font-weight: 600;
+}
+.status-page-incident-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.status-page-incident-summary {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--nw-ink-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status-page-refresh[data-checking] .nw-icon {
+    animation: nw-pulse 1s var(--nw-ease-in-out) infinite;
+  }
+}
+.status-page-incidents > .module-placeholder {
+  justify-self: stretch;
+}

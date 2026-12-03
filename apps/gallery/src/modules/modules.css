@@ -383,3 +383,12 @@
     width: 100%;
   }
 }
+
+/* Search found nothing in this category: offer the categories that do match. */
+.module-empty-elsewhere {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  animation: nw-rise-in var(--nw-transition-base);
+}

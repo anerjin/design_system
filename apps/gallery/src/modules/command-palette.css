@@ -1,1 +1,185 @@
-/* 커맨드 팔레트 (CommandPaletteModule) — owner: b5. Scope every rule under .command-palette-… classes; tokens only. */
+/* 커맨드 팔레트 (CommandPaletteModule) — owner: b5. Scope every rule under .command-palette-… classes; tokens only.
+ *
+ * Motion: the palette rides on Modal's own entry/exit; the result list's height follows
+ * the filter (AutoHeight) and one background glides between options (Highlight, .3s
+ * ease-out x --nw-motion). Newly run commands rise into "최근 실행" (nw-rise-in).
+ */
+.command-palette {
+  display: grid;
+  gap: 12px;
+}
+
+/* Trigger that reads like a search field */
+.command-palette-trigger {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: var(--nw-control-md);
+  padding: 0 8px 0 12px;
+  border: 1px solid var(--nw-line-strong);
+  border-radius: var(--nw-radius-pill);
+  background: var(--nw-card);
+  color: var(--nw-ink-muted);
+  font: inherit;
+  font-size: var(--nw-text-sm);
+  text-align: start;
+  cursor: pointer;
+  transition:
+    border-color var(--nw-transition-fast),
+    box-shadow var(--nw-transition-fast),
+    scale var(--nw-spring-press);
+}
+.command-palette-trigger:focus-visible {
+  outline: none;
+  box-shadow: var(--nw-focus-ring);
+}
+.command-palette-trigger:active {
+  scale: var(--nw-scale-press);
+}
+@media (hover: hover) and (pointer: fine) {
+  .command-palette-trigger:hover {
+    border-color: var(--nw-ink-muted);
+  }
+}
+.command-palette-trigger-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.command-palette-heading {
+  margin: 0;
+  color: var(--nw-ink);
+  font-size: var(--nw-text-sm);
+  font-weight: 600;
+}
+
+.command-palette-recent {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.command-palette-recent-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 2rem;
+  padding: 0 10px;
+  border-radius: var(--nw-radius-sm);
+  background: var(--nw-elevated);
+  color: var(--nw-ink);
+  font-size: var(--nw-text-sm);
+  animation: nw-rise-in var(--nw-spring-pop);
+}
+.command-palette-recent-item > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.command-palette-status:empty {
+  display: none;
+}
+
+/* ---- Palette (inside Modal) ------------------------------------------- */
+.command-palette-box .nw-modal__body {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+}
+.command-palette-list {
+  --_bg: var(--nw-elevated);
+
+  display: grid;
+  gap: 6px;
+  max-height: min(22rem, 55dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.command-palette-group {
+  display: grid;
+}
+.command-palette-group-label {
+  padding: 6px 10px 4px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-weight: 600;
+}
+.command-palette-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 2.75rem;
+  padding: 6px 10px;
+  border-radius: var(--nw-radius-sm);
+  color: var(--nw-ink);
+  cursor: pointer;
+}
+.command-palette-option-icon {
+  flex-shrink: 0;
+  color: var(--nw-ink-muted);
+  transition: color var(--nw-transition-fast);
+}
+.command-palette-option[aria-selected='true'] .command-palette-option-icon {
+  color: var(--nw-ink);
+}
+.command-palette-option-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.command-palette-option-label {
+  overflow: hidden;
+  font-size: var(--nw-text-sm);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.command-palette-option-hint {
+  overflow: hidden;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.command-palette-match {
+  background: none;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 2px;
+}
+
+.command-palette-empty {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 28px 12px;
+  color: var(--nw-ink-muted);
+  text-align: center;
+  animation: nw-fade-in var(--nw-transition-fast);
+}
+.command-palette-empty strong {
+  color: var(--nw-ink);
+  font-size: var(--nw-text-sm);
+  overflow-wrap: anywhere;
+}
+
+.command-palette-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  padding: 8px 10px 0;
+  border-top: 1px solid var(--nw-line);
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.command-palette-keys > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}

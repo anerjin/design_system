@@ -1,1 +1,325 @@
-/* 제품 로드맵 (RoadmapModule) — owner: 41. Scope every rule under .roadmap-… classes; tokens only. */
+/* 제품 로드맵 (RoadmapModule) — owner: 41. Scope every rule under .roadmap-… classes; tokens only.
+ *
+ * Motion
+ *  - Filter (Tabs): cards that drop out leave instantly. Cards that stay slide from where they were
+ *    to their new place (FLIP: [data-flip] sets the old offset × --nw-motion, removing it plays
+ *    translate on --nw-spring-pop). Cards that come back fade and rise in, staggered.
+ *    The panel's own side-slide is turned off here so it does not fight the FLIP.
+ *  - Details: AutoHeight eases the card height (--nw-transition-height); the opened details fade
+ *    and rise in; the chevron turns on --nw-spring-pop.
+ *  - Progress bars fill once on first paint; after a filter change they appear at their value
+ *    (the remounted panel would otherwise refill every bar).
+ * Reduced motion: no translate / scale (× --nw-motion = 0, springs become short ease-outs);
+ * fades remain and heights jump.
+ */
+.roadmap {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+/* ---- Summary -------------------------------------------------------------------------------- */
+.roadmap-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+.roadmap-summary-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.roadmap-summary-text strong {
+  font-size: 15px;
+  line-height: 1.4;
+}
+.roadmap-summary-progress {
+  flex: 0 1 260px;
+  min-width: 180px;
+}
+
+/* ---- Filter tabs ---------------------------------------------------------------------------- */
+.roadmap-tabs > .nw-tabs__panels > .nw-tabs__panel {
+  transition: none;
+}
+.roadmap-count {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+
+/* ---- Board ---------------------------------------------------------------------------------- */
+.roadmap-board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+@container (min-width: 560px) {
+  .roadmap-board {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container (min-width: 860px) {
+  .roadmap-board {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.roadmap-board[data-filtered] .nw-progress {
+  transition: none;
+}
+
+.roadmap-column {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px;
+  border-radius: var(--nw-radius-md);
+  background: var(--nw-canvas);
+}
+.roadmap-column--current {
+  background: var(--nw-elevated);
+  box-shadow: inset 0 0 0 1px var(--nw-line);
+}
+.roadmap-column-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.roadmap-column-title {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.roadmap-column-title h3 {
+  margin: 0;
+  font-size: var(--nw-text-sm);
+  line-height: var(--nw-text-sm-leading);
+  font-weight: 600;
+}
+.roadmap-column-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.roadmap-column-progress > .nw-progress {
+  flex: 1;
+}
+.roadmap-empty {
+  margin: 0;
+  padding: 20px 12px;
+  border: 1px dashed var(--nw-line-strong);
+  border-radius: var(--nw-radius-sm);
+  color: var(--nw-ink-muted);
+  font-size: 12px;
+  text-align: center;
+  animation: nw-fade-in var(--nw-transition-base);
+}
+
+/* ---- Items ---------------------------------------------------------------------------------- */
+.roadmap-items {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.roadmap-item {
+  min-width: 0;
+  border: 1px solid var(--nw-line);
+  border-radius: var(--nw-radius-sm);
+  background: var(--nw-card);
+  transition:
+    translate var(--nw-spring-pop),
+    border-color var(--nw-transition-fast),
+    box-shadow var(--nw-transition-fast);
+}
+.roadmap-item[data-flip] {
+  translate: calc(var(--roadmap-dx) * var(--nw-motion)) calc(var(--roadmap-dy) * var(--nw-motion));
+  transition: none;
+}
+.roadmap-item--enter {
+  animation: roadmap-item-in var(--nw-duration-base) var(--nw-ease-out)
+    calc(var(--nw-duration-instant) + var(--roadmap-i) * var(--nw-stagger)) backwards;
+}
+@keyframes roadmap-item-in {
+  from {
+    opacity: 0;
+    translate: 0 calc(var(--nw-motion) * var(--nw-shift-sm));
+    scale: calc(1 - var(--nw-motion) * 0.03);
+  }
+}
+.roadmap-item.is-open {
+  border-color: var(--nw-line-strong);
+  box-shadow: var(--nw-shadow-sm);
+}
+.roadmap-item:has(.roadmap-item-toggle:focus-visible) {
+  box-shadow: var(--nw-focus-ring);
+}
+@media (hover: hover) and (pointer: fine) {
+  .roadmap-item:hover {
+    border-color: var(--nw-line-strong);
+    box-shadow: var(--nw-shadow-sm);
+  }
+}
+
+/* The title button stretches over the summary so the whole top of the card toggles it */
+.roadmap-item-summary {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+}
+.roadmap-item-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.roadmap-item-heading {
+  margin: 0;
+  font-size: var(--nw-text-sm);
+  line-height: var(--nw-text-sm-leading);
+  font-weight: 600;
+}
+.roadmap-item-toggle {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  outline: none;
+}
+.roadmap-item-toggle::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--nw-radius-sm);
+}
+.roadmap-chevron {
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: var(--nw-ink-muted);
+  transition: rotate var(--nw-spring-pop);
+}
+.roadmap-item-toggle[aria-expanded='true'] .roadmap-chevron {
+  rotate: 180deg;
+}
+.roadmap-item-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.roadmap-item-progress > .nw-progress {
+  flex: 1;
+}
+.roadmap-item-percent {
+  min-width: 2.5em;
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+.roadmap-item-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--nw-ink-muted);
+}
+.roadmap-item-target {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+
+/* ---- Details -------------------------------------------------------------------------------- */
+.roadmap-details {
+  display: grid;
+  gap: 14px;
+  padding: 12px;
+  border-top: 1px solid var(--nw-line);
+}
+.roadmap-details--enter {
+  animation: roadmap-details-in var(--nw-duration-base) var(--nw-ease-out) var(--nw-duration-instant) backwards;
+}
+@keyframes roadmap-details-in {
+  from {
+    opacity: 0;
+    translate: 0 calc(var(--nw-motion) * -1 * var(--nw-shift-sm));
+  }
+}
+.roadmap-details-text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--nw-ink-muted);
+}
+.roadmap-details-block {
+  display: grid;
+  gap: 8px;
+}
+.roadmap-details-title {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--nw-ink-muted);
+}
+.roadmap-milestones {
+  --_marker: 1.5rem;
+}
+.roadmap-milestones > .nw-steps__step {
+  grid-template-rows: minmax(2.75rem, auto);
+}
+/* Only a card that was just opened pops its current milestone (not every open card after a filter) */
+.roadmap-details:not(.roadmap-details--enter) .roadmap-milestones > .nw-steps__step[aria-current='step']::after,
+.roadmap-details:not(.roadmap-details--enter) .roadmap-milestones > .nw-steps__step[aria-current='step'] > .nw-steps__icon {
+  animation: none;
+}
+.roadmap-milestone {
+  display: grid;
+  gap: 1px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.roadmap-issues {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.roadmap-issues > li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.roadmap-issue-key {
+  padding: 1px 6px;
+  border-radius: var(--nw-radius-xs);
+  background: var(--nw-elevated);
+  font-family: var(--nw-font-mono);
+  font-size: 11px;
+  color: var(--nw-ink-muted);
+}
+.roadmap-issue-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

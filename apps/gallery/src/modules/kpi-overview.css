@@ -1,1 +1,109 @@
 /* 핵심 지표 (KpiOverviewModule) — owner: 41. Scope every rule under .kpi-overview-… classes; tokens only. */
+
+/* The tabs only switch the period; the grid below is shared so its numbers can roll. */
+.kpi-overview-panels {
+  display: none;
+}
+
+.kpi-overview-grid {
+  container: kpi-overview / inline-size;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kpi-overview-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+  padding: 16px 16px 12px;
+  border: 1px solid var(--nw-line);
+  border-radius: var(--nw-radius-lg);
+  background: var(--nw-card);
+}
+
+.kpi-overview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.kpi-overview-label {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-sm);
+  font-weight: 500;
+  line-height: var(--nw-text-sm-leading);
+  white-space: nowrap;
+}
+
+/* CountingNumber and SlidingNumber share one line box (line-height 1) so the swap does not shift. */
+.kpi-overview-value {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  min-width: 0;
+  margin-block: 2px;
+  color: var(--nw-ink);
+  font-size: var(--nw-text-2xl);
+  font-weight: var(--nw-weight-strong);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--nw-tracking-tight);
+  line-height: 1;
+  white-space: nowrap;
+}
+.kpi-overview-value > .nw-counting-number,
+.kpi-overview-value > .nw-sliding-number {
+  line-height: 1;
+}
+.kpi-overview-unit {
+  color: var(--nw-ink-muted);
+  font-size: 0.6em;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.kpi-overview-caption {
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  line-height: var(--nw-text-xs-leading);
+  font-variant-numeric: tabular-nums;
+}
+/* The previous-period line is replaced, not rolled: it fades in under the rolling value. */
+.kpi-overview-caption--swap {
+  animation: nw-fade-in var(--nw-duration-base) var(--nw-ease-out);
+}
+
+.kpi-overview-spark {
+  height: 44px;
+  margin-top: 6px;
+}
+
+/* One column (phones, narrow cards): sparkline beside the value instead of under it. */
+@container kpi-overview (max-width: 420px) {
+  .kpi-overview-item {
+    grid-template-columns: minmax(0, 1fr) 84px;
+    column-gap: 12px;
+  }
+  .kpi-overview-head {
+    grid-column: 1 / -1;
+  }
+  .kpi-overview-value,
+  .kpi-overview-caption {
+    grid-column: 1;
+  }
+  .kpi-overview-spark {
+    grid-column: 2;
+    grid-row: 2 / span 2;
+    align-self: end;
+    height: 40px;
+    margin-top: 0;
+  }
+}

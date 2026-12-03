@@ -1,1 +1,161 @@
-/* 자주 묻는 질문 (FaqModule) — owner: 41. Scope every rule under .faq-… classes; tokens only. */
+/* 자주 묻는 질문 (FaqModule) — owner: 41. Scope every rule under .faq-… classes; tokens only.
+ *
+ * Motion
+ * - Built in: the tab underline glides, the new category's panel slides in from its side (Tabs),
+ *   answers open on --nw-transition-height with a blur-fade (Accordion), tab counts pop when they change (Badge).
+ * - Questions that come back while the search is edited fade in (exit is instant, as they unmount).
+ * - "도움이 됐나요?" → the thanks line rises in and its check pops (--nw-spring-bounce).
+ * - The no-result block rises in.
+ * Reduced motion: distances and scales are × --nw-motion (0) — everything only fades.
+ */
+.faq {
+  container: faq / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+}
+/* Our own clear button replaces the browser's (which ignores the theme) */
+.faq input::-webkit-search-cancel-button {
+  appearance: none;
+}
+.faq-clear {
+  margin-inline-end: -6px;
+  animation: nw-pop var(--nw-spring-pop);
+}
+.faq-status {
+  margin: -4px 0 0;
+}
+
+/* ---- Tabs ------------------------------------------------------------- */
+.faq-tabs {
+  min-width: 0;
+}
+.faq-tabs > .nw-tabs__panels {
+  padding-block: 12px 0;
+}
+.faq-tabs .nw-tabs__badge {
+  margin-inline-start: 2px;
+}
+.faq-tabs .nw-badge {
+  min-width: 1.125rem;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+}
+/* Phone width: four tabs fit without scrolling once the counts step aside
+   (the status line above still reads the count of the selected tab) */
+@container faq (max-width: 380px) {
+  .faq-tabs .nw-tabs__badge {
+    display: none;
+  }
+}
+
+/* ---- Questions -------------------------------------------------------- */
+.faq-list > .nw-accordion__item {
+  animation: nw-fade-in var(--nw-transition-base);
+}
+.faq-list .nw-accordion__trigger {
+  --_pad-x: 16px;
+  min-height: 3rem;
+  padding-block: 12px;
+  font-size: var(--nw-text-sm);
+  line-height: 1.5;
+}
+.faq-list .nw-accordion__content {
+  --_pad-x: 16px;
+  font-size: var(--nw-text-sm);
+}
+.faq-question {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.faq-answer > p {
+  margin: 0;
+}
+.faq-mark {
+  /* The tint reaches 1px past the glyphs without moving the text */
+  margin-inline: -1px;
+  padding-inline: 1px;
+  border-radius: 3px;
+  background: var(--nw-tone-4);
+  color: var(--nw-ink);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* ---- Feedback --------------------------------------------------------- */
+.faq-feedback {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--nw-line);
+}
+.faq-feedback-label {
+  color: var(--nw-ink);
+  font-size: var(--nw-text-xs);
+  font-weight: 600;
+}
+.faq-votes {
+  display: flex;
+  gap: 6px;
+}
+.faq-votes .nw-button {
+  min-width: 3.25rem;
+}
+.faq-thanks {
+  margin: 0;
+}
+.faq-thanks:empty {
+  display: none;
+}
+.faq-thanks-text {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  animation: nw-rise-in var(--nw-transition-base) both;
+}
+.faq-thanks-text > svg {
+  color: var(--nw-success-strong);
+  animation: nw-pop var(--nw-spring-bounce) both;
+}
+
+/* ---- No result -------------------------------------------------------- */
+.faq-empty {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 28px 16px;
+  border: 1.5px dashed var(--nw-line-strong);
+  border-radius: var(--nw-radius-md);
+  text-align: center;
+  animation: nw-rise-in var(--nw-transition-slow) both;
+}
+.faq-empty p {
+  max-width: 30ch;
+  font-size: var(--nw-text-sm);
+  text-wrap: pretty;
+}
+.faq-empty-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 4px;
+  border-radius: var(--nw-radius-pill);
+  background: var(--nw-elevated);
+  color: var(--nw-ink-muted);
+}
+.faq-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 4px;
+}

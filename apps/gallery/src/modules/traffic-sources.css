@@ -1,1 +1,214 @@
 /* 유입 경로 (TrafficSourcesModule) — owner: 41. Scope every rule under .traffic-sources-… classes; tokens only. */
+
+/* The tabs only switch the period; the chart and list below are shared so they update in place. */
+.traffic-sources-panels {
+  display: none;
+}
+
+.traffic-sources-body {
+  gap: 16px;
+}
+
+/* ---- Doughnut + totals ------------------------------------------------- */
+.traffic-sources-summary {
+  container: traffic-sources / inline-size;
+}
+.traffic-sources-summary-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 24px;
+}
+
+/* positioned for the center label laid over the doughnut */
+.traffic-sources-donut {
+  position: relative;
+  flex: none;
+  width: 168px;
+}
+/* The chart title names the canvas and its data table for assistive tech; the card title is enough on screen. */
+.traffic-sources-donut .nw-chart__title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.traffic-sources-center {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 2px;
+  pointer-events: none;
+  text-align: center;
+}
+.traffic-sources-center-label {
+  max-width: 96px;
+  overflow: hidden;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  line-height: var(--nw-text-xs-leading);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  /* keyed by channel: the new name fades in while the share rolls */
+  animation: nw-fade-in var(--nw-duration-fast) var(--nw-ease-out);
+}
+.traffic-sources-center-value {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 1px;
+  font-size: var(--nw-text-xl);
+  font-weight: var(--nw-weight-strong);
+  letter-spacing: var(--nw-tracking-tight);
+  line-height: 1;
+}
+
+.traffic-sources-unit {
+  color: var(--nw-ink-muted);
+  font-size: 0.65em;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.traffic-sources-stats {
+  display: grid;
+  flex: 1 1 140px;
+  gap: 16px;
+  min-width: 0;
+  margin: 0;
+}
+.traffic-sources-stats > div {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+}
+.traffic-sources-stats dt {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-sm);
+  line-height: var(--nw-text-sm-leading);
+}
+.traffic-sources-stats dd {
+  margin: 0;
+}
+.traffic-sources-total {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  font-size: var(--nw-text-2xl);
+  font-weight: var(--nw-weight-strong);
+  letter-spacing: var(--nw-tracking-tight);
+  line-height: 1;
+}
+.traffic-sources-growth,
+.traffic-sources-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.traffic-sources-top {
+  font-size: var(--nw-text-base);
+  font-weight: 600;
+  line-height: var(--nw-text-base-leading);
+}
+
+/* ---- Channel list ------------------------------------------------------ */
+.traffic-sources-list ul {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.traffic-sources-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto 3.5rem;
+  align-items: center;
+  gap: 6px 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--nw-radius-sm);
+  background: transparent;
+  color: var(--nw-ink);
+  font: inherit;
+  font-size: var(--nw-text-sm);
+  line-height: var(--nw-text-sm-leading);
+  text-align: start;
+  cursor: pointer;
+  transition: opacity var(--nw-transition-fast);
+}
+.traffic-sources-row:focus-visible {
+  outline: none;
+  box-shadow: var(--nw-focus-ring);
+}
+/* Other channels step back while one is emphasized (list hover/focus, chart hover or a pinned row). */
+.traffic-sources-list [data-emphasis] .traffic-sources-row:not([data-active]) {
+  opacity: 0.5;
+}
+
+.traffic-sources-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--nw-radius-xs);
+  background: var(--nw-accent);
+  transition: scale var(--nw-spring-pop);
+}
+/* Same order as the Chart palette: accent, tone-2, tone-4, tone-3, tone-1 */
+.traffic-sources-swatch[data-index='1'] {
+  background: var(--nw-tone-2);
+}
+.traffic-sources-swatch[data-index='2'] {
+  background: var(--nw-tone-4);
+}
+.traffic-sources-swatch[data-index='3'] {
+  background: var(--nw-tone-3);
+}
+.traffic-sources-swatch[data-index='4'] {
+  background: var(--nw-tone-1);
+}
+.traffic-sources-row[data-active] .traffic-sources-swatch {
+  scale: calc(1 + var(--nw-motion) * 0.3);
+}
+.traffic-sources-row[aria-pressed='true'] .traffic-sources-name {
+  font-weight: 600;
+}
+
+.traffic-sources-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.traffic-sources-visits {
+  color: var(--nw-ink-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.traffic-sources-share {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  text-align: end;
+}
+.traffic-sources-bar {
+  grid-column: 2 / -1;
+}
+
+/* Too narrow for the donut and the totals side by side: donut centred, totals in two columns under it. */
+@container traffic-sources (max-width: 339px) {
+  .traffic-sources-donut {
+    margin-inline: auto;
+  }
+  .traffic-sources-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    flex-basis: 100%;
+    gap: 12px;
+  }
+}

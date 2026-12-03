@@ -460,7 +460,9 @@ export const Chart = forwardRef<HTMLDivElement, ChartProps>(
           />
         </div>
         {!hasData && <p className="nw-chart__empty">표시할 데이터가 없습니다.</p>}
-        <table id={summaryId} className="nw-sr-only">
+        {/* Tables ignore `width: 1px` (they size to their content), so the sr-only box wraps the table. */}
+        <div className="nw-sr-only">
+        <table id={summaryId}>
           <caption>{title || '차트'} 데이터</caption>
           <thead>
             <tr>
@@ -487,6 +489,7 @@ export const Chart = forwardRef<HTMLDivElement, ChartProps>(
             ))}
           </tbody>
         </table>
+        </div>
       </div>
     );
   },

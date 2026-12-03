@@ -1,1 +1,404 @@
-/* 블로그 피드 (BlogModule) — owner: 41. Scope every rule under .blog-… classes; tokens only. */
+/* 블로그 피드 (BlogModule) — owner: 41. Scope every rule under .blog-… classes; tokens only.
+ *
+ * Motion
+ * - Topic chips share one accent pill that glides to the pressed chip (Highlight, .3s ease-out × --nw-motion).
+ * - Changing topic, search or page remounts the grid: cards rise in one after another (nw-rise-in,
+ *   --nw-stagger) and the grid height follows (AutoHeight, --nw-transition-height). The old page leaves instantly.
+ * - Hover (fine pointers): the pattern cover zooms inside its frame (Card zoom) and the card lifts 4px.
+ *   Pressing the title presses the card in (--nw-spring-press).
+ * Reduced motion: every distance and scale is × --nw-motion (0), stagger is 0 — cards only fade in.
+ */
+.blog {
+  container: blog / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  min-width: 0;
+  scroll-margin-top: calc(var(--shell-header, 56px) + 16px);
+}
+
+/* ---- Toolbar: topic chips + search ------------------------------------ */
+.blog-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.blog-topics {
+  --_bg: var(--nw-accent);
+  --_radius: var(--nw-radius-pill);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+.blog-topic {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--nw-control-sm);
+  padding-inline: 12px 6px;
+  border: 1px solid var(--nw-line);
+  border-radius: var(--nw-radius-pill);
+  background: transparent;
+  color: var(--nw-ink-muted);
+  font: inherit;
+  font-size: var(--nw-control-fs-sm);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color var(--nw-transition-fast),
+    border-color var(--nw-transition-fast),
+    background-color var(--nw-transition-fast);
+}
+.blog-topic-count {
+  min-width: 20px;
+  padding: 3px 6px;
+  border-radius: var(--nw-radius-pill);
+  background: var(--nw-elevated);
+  color: var(--nw-ink-muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  transition:
+    color var(--nw-transition-fast),
+    background-color var(--nw-transition-fast);
+}
+.blog-topic[aria-pressed='true'] {
+  border-color: transparent;
+  color: var(--nw-accent-content);
+}
+.blog-topic[aria-pressed='true'] .blog-topic-count {
+  background: color-mix(in srgb, var(--nw-accent-content) 18%, transparent);
+  color: var(--nw-accent-content);
+}
+/* Until Highlight has measured (first paint) the pressed chip paints its own pill */
+.blog-topics:not([data-indicator]) .blog-topic[aria-pressed='true'] {
+  background: var(--nw-accent);
+}
+.blog-topic:focus-visible {
+  outline: none;
+  box-shadow: var(--nw-focus-ring);
+}
+@media (hover: hover) and (pointer: fine) {
+  .blog-topic[aria-pressed='false']:hover {
+    border-color: var(--nw-line-strong);
+    color: var(--nw-ink);
+  }
+}
+.blog-search {
+  width: min(100%, 240px);
+}
+/* Our own clear button replaces the browser's (which ignores the theme) */
+.blog-search input::-webkit-search-cancel-button {
+  appearance: none;
+}
+.blog-clear {
+  margin-inline-end: -6px;
+  animation: nw-pop var(--nw-spring-pop);
+}
+.blog-status {
+  margin: -4px 0 0;
+}
+
+/* ---- Grid: 1 → 2 → 3 columns by the module's own width --------------- */
+.blog-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.blog-grid > li {
+  display: grid;
+  min-width: 0;
+}
+@container blog (min-width: 540px) {
+  .blog-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container blog (min-width: 840px) {
+  .blog-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@container blog (max-width: 539px) {
+  .blog-search {
+    width: 100%;
+  }
+}
+/* Enter: staggered rise (distance × --nw-motion inside nw-rise-in); exit is the instant remount */
+.blog-grid--enter > li {
+  animation: nw-rise-in var(--nw-duration-slow) var(--nw-ease-out) both;
+  animation-delay: calc(var(--i, 0) * var(--nw-stagger));
+}
+
+/* ---- Card ------------------------------------------------------------- */
+.blog-card {
+  height: 100%;
+}
+@media (hover: hover) and (pointer: fine) {
+  .blog-card:hover {
+    border-color: var(--nw-line-strong);
+    box-shadow: var(--nw-shadow-hover);
+  }
+  .blog-card:hover:not(:active) {
+    translate: 0 calc(var(--nw-motion) * -4px);
+  }
+}
+.blog-card:has(.blog-title-button:active) {
+  scale: var(--nw-scale-press);
+}
+.blog-card:has(.blog-title-button:focus-visible) {
+  box-shadow: var(--nw-focus-ring);
+}
+.blog-figure {
+  aspect-ratio: 2 / 1;
+  border-bottom: 1px solid var(--nw-line);
+}
+/* One column: a flatter cover keeps the feed short on phones */
+@container blog (max-width: 539px) {
+  .blog-figure {
+    aspect-ratio: 3 / 1;
+  }
+}
+.blog-figure > .blog-cover {
+  flex: 1;
+  align-self: stretch;
+}
+.blog-body {
+  gap: 10px;
+}
+.blog-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.blog-minutes {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  white-space: nowrap;
+}
+.blog-title {
+  margin: 0;
+  font-size: var(--nw-control-fs-lg);
+  font-weight: var(--nw-weight-strong);
+  letter-spacing: var(--nw-tracking-tight);
+  line-height: 1.45;
+}
+.blog-title-button {
+  display: -webkit-box;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: start;
+  overflow: hidden;
+  cursor: pointer;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+/* The title button covers the whole card, so the card is one click target */
+.blog-title-button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--nw-radius-lg);
+}
+.blog-title-button:focus-visible {
+  outline: none;
+}
+.blog-excerpt {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-sm);
+  line-height: 1.6;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+.blog-byline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  margin-top: auto;
+  padding-top: 4px;
+}
+.blog-author {
+  display: grid;
+  min-width: 0;
+  font-size: var(--nw-text-xs);
+  line-height: 1.4;
+}
+.blog-author strong {
+  color: var(--nw-ink);
+  font-size: var(--nw-control-fs-sm);
+  font-weight: 600;
+}
+.blog-author time {
+  color: var(--nw-ink-muted);
+}
+.blog-read {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  white-space: nowrap;
+  animation: nw-pop var(--nw-spring-bounce);
+}
+
+/* ---- Pattern covers (grayscale, tokens only; flip with the theme) ------ */
+.blog-cover {
+  display: flex;
+  align-items: flex-end;
+  padding: 12px;
+  background-color: var(--nw-elevated);
+}
+.blog-cover-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--nw-radius-sm);
+  background: var(--nw-card);
+  color: var(--nw-ink);
+  box-shadow: var(--nw-shadow-sm);
+}
+.blog-cover--stripes {
+  background: repeating-linear-gradient(135deg, var(--nw-surface) 0 10px, var(--nw-elevated) 10px 20px);
+}
+.blog-cover--dots {
+  background:
+    radial-gradient(circle, var(--nw-tone-3) 1.5px, transparent 2px) 0 0 / 14px 14px,
+    var(--nw-elevated);
+}
+.blog-cover--rings {
+  background: repeating-radial-gradient(circle at 85% 115%, var(--nw-tone-4) 0 6px, var(--nw-elevated) 6px 18px);
+}
+.blog-cover--grid {
+  background:
+    linear-gradient(var(--nw-line-strong) 1px, transparent 1px) 0 0 / 20px 20px,
+    linear-gradient(90deg, var(--nw-line-strong) 1px, transparent 1px) 0 0 / 20px 20px,
+    linear-gradient(160deg, var(--nw-elevated), var(--nw-surface));
+}
+.blog-cover--conic {
+  background: conic-gradient(
+    from 210deg at 75% 35%,
+    var(--nw-tone-3),
+    var(--nw-tone-4),
+    var(--nw-elevated),
+    var(--nw-surface),
+    var(--nw-tone-3)
+  );
+}
+.blog-cover--waves {
+  background:
+    radial-gradient(circle at 50% 0, transparent 13px, var(--nw-tone-4) 14px 16px, transparent 17px) 0 0 / 32px 18px,
+    var(--nw-elevated);
+}
+.blog-cover--orbit {
+  background:
+    radial-gradient(circle at 78% 30%, var(--nw-tone-2) 0 14%, transparent 14.5%),
+    radial-gradient(circle at 78% 30%, transparent 0 26%, var(--nw-tone-4) 26.5% 27.5%, transparent 28%),
+    radial-gradient(circle at 78% 30%, transparent 0 40%, var(--nw-line-strong) 40.5% 41.5%, transparent 42%),
+    linear-gradient(var(--nw-elevated), var(--nw-surface));
+}
+.blog-cover--zigzag {
+  background:
+    linear-gradient(135deg, var(--nw-tone-4) 25%, transparent 25%) -12px 0 / 24px 24px,
+    linear-gradient(225deg, var(--nw-tone-4) 25%, transparent 25%) -12px 0 / 24px 24px,
+    linear-gradient(315deg, var(--nw-tone-4) 25%, transparent 25%) 0 0 / 24px 24px,
+    linear-gradient(45deg, var(--nw-tone-4) 25%, transparent 25%) 0 0 / 24px 24px,
+    var(--nw-elevated);
+}
+.blog-cover--lattice {
+  background:
+    repeating-linear-gradient(45deg, var(--nw-line-strong) 0 1px, transparent 1px 16px),
+    repeating-linear-gradient(-45deg, var(--nw-line-strong) 0 1px, transparent 1px 16px),
+    var(--nw-elevated);
+}
+.blog-cover--bars {
+  background:
+    linear-gradient(var(--nw-tone-2), var(--nw-tone-2)) 88% 100% / 7% 72% no-repeat,
+    linear-gradient(var(--nw-tone-3), var(--nw-tone-3)) 76% 100% / 7% 54% no-repeat,
+    linear-gradient(var(--nw-tone-3), var(--nw-tone-3)) 64% 100% / 7% 62% no-repeat,
+    linear-gradient(var(--nw-tone-4), var(--nw-tone-4)) 52% 100% / 7% 38% no-repeat,
+    linear-gradient(var(--nw-tone-4), var(--nw-tone-4)) 40% 100% / 7% 26% no-repeat,
+    var(--nw-elevated);
+}
+.blog-cover--mosaic {
+  background: conic-gradient(
+      var(--nw-tone-4) 25%,
+      var(--nw-surface) 0 50%,
+      var(--nw-elevated) 0 75%,
+      var(--nw-surface) 0
+    )
+    0 0 / 56px 56px;
+}
+.blog-cover--sunburst {
+  background: repeating-conic-gradient(
+    from 0deg at 90% 110%,
+    var(--nw-tone-4) 0 4deg,
+    var(--nw-elevated) 4deg 10deg
+  );
+}
+
+/* ---- No result -------------------------------------------------------- */
+.blog-empty {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 40px 16px;
+  border: 1.5px dashed var(--nw-line-strong);
+  border-radius: var(--nw-radius-lg);
+  text-align: center;
+  animation: nw-rise-in var(--nw-transition-slow) both;
+}
+.blog-empty-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 4px;
+  border-radius: var(--nw-radius-pill);
+  background: var(--nw-elevated);
+  color: var(--nw-ink-muted);
+}
+.blog-empty .nw-button {
+  margin-top: 8px;
+}
+
+/* ---- Preview (Modal) -------------------------------------------------- */
+.blog-preview {
+  display: grid;
+  gap: 12px;
+}
+.blog-preview p {
+  margin: 0;
+}
+.blog-preview-cover {
+  display: flex;
+  height: 140px;
+  overflow: hidden;
+  border-radius: var(--nw-radius-md);
+}
+.blog-preview-cover > .blog-cover {
+  flex: 1;
+}

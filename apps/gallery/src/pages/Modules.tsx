@@ -1,6 +1,6 @@
 ﻿import { useEffect, useState, type ComponentType } from 'react';
 import { Badge, Button, Icon, Input, Link } from '@neowave/core';
-import { moduleCatalog } from '../modules/catalog';
+import { moduleCatalog, moduleCategories, type ModuleDefinition } from '../modules/catalog';
 import { ModuleFrame } from '../modules/ModuleFrame';
 import { AnalyticsModule } from '../modules/AnalyticsModule';
 import { ProjectsModule } from '../modules/ProjectsModule';
@@ -34,6 +34,29 @@ import { ChatModule } from '../modules/ChatModule';
 import { ProductModule } from '../modules/ProductModule';
 import { PricingModule } from '../modules/PricingModule';
 import { LandingHeroModule } from '../modules/LandingHeroModule';
+import { SignInModule } from '../modules/SignInModule';
+import { SignUpModule } from '../modules/SignUpModule';
+import { PasswordResetModule } from '../modules/PasswordResetModule';
+import { SessionsModule } from '../modules/SessionsModule';
+import { DangerZoneModule } from '../modules/DangerZoneModule';
+import { UsersAdminModule } from '../modules/UsersAdminModule';
+import { RolesMatrixModule } from '../modules/RolesMatrixModule';
+import { AuditLogModule } from '../modules/AuditLogModule';
+import { FeatureFlagsModule } from '../modules/FeatureFlagsModule';
+import { UsageQuotaModule } from '../modules/UsageQuotaModule';
+import { AiChatModule } from '../modules/AiChatModule';
+import { PromptLibraryModule } from '../modules/PromptLibraryModule';
+import { AiSummaryModule } from '../modules/AiSummaryModule';
+import { AiGenerateModule } from '../modules/AiGenerateModule';
+import { FeaturesModule } from '../modules/FeaturesModule';
+import { TestimonialsModule } from '../modules/TestimonialsModule';
+import { NewsletterModule } from '../modules/NewsletterModule';
+import { StatsBandModule } from '../modules/StatsBandModule';
+import { CtaBannerModule } from '../modules/CtaBannerModule';
+import { SocialPostModule } from '../modules/SocialPostModule';
+import { ProfileCardModule } from '../modules/ProfileCardModule';
+import { MusicPlayerModule } from '../modules/MusicPlayerModule';
+import { PhotoGalleryModule } from '../modules/PhotoGalleryModule';
 import '../../../../packages/neowave/src/styles/examples.css';
 import '../modules/modules.css';
 
@@ -70,6 +93,29 @@ const components: Record<string, ComponentType> = {
   'product': ProductModule,
   'pricing': PricingModule,
   'landing-hero': LandingHeroModule,
+  'sign-in': SignInModule,
+  'sign-up': SignUpModule,
+  'password-reset': PasswordResetModule,
+  'sessions': SessionsModule,
+  'danger-zone': DangerZoneModule,
+  'users-admin': UsersAdminModule,
+  'roles-matrix': RolesMatrixModule,
+  'audit-log': AuditLogModule,
+  'feature-flags': FeatureFlagsModule,
+  'usage-quota': UsageQuotaModule,
+  'ai-chat': AiChatModule,
+  'prompt-library': PromptLibraryModule,
+  'ai-summary': AiSummaryModule,
+  'ai-generate': AiGenerateModule,
+  'features': FeaturesModule,
+  'testimonials': TestimonialsModule,
+  'newsletter': NewsletterModule,
+  'stats-band': StatsBandModule,
+  'cta-banner': CtaBannerModule,
+  'social-post': SocialPostModule,
+  'profile-card': ProfileCardModule,
+  'music-player': MusicPlayerModule,
+  'photo-gallery': PhotoGalleryModule,
 };
 export function Modules({
   category,
@@ -85,11 +131,12 @@ export function Modules({
       const requested = new URLSearchParams(window.location.hash.split('?')[1]).get('module');
       const entry = moduleCatalog.find((module) => module.id === requested || module.pageId === requested);
       if (!entry) return;
-      onCategoryChange('전체');
+      // Only one category renders at a time, so jump to the module's own category first.
+      onCategoryChange(entry.category);
       setQuery('');
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() =>
-        document.getElementById(entry.pageId)?.scrollIntoView({ block: 'start' }),
+        requestAnimationFrame(() => document.getElementById(entry.pageId)?.scrollIntoView({ block: 'start' })),
       );
     };
     revealModule();
@@ -99,13 +146,23 @@ export function Modules({
       window.removeEventListener('hashchange', revealModule);
     };
   }, [onCategoryChange]);
-  const visible = moduleCatalog.filter(
-    (module) =>
-      (category === '전체' || module.category === category) &&
-      `${module.title} ${module.description} ${module.pageId} ${module.components.join(' ')}`
-        .toLowerCase()
-        .includes(query.trim().toLowerCase()),
-  );
+  const term = query.trim().toLowerCase();
+  const matches = (module: ModuleDefinition) =>
+    `${module.title} ${module.description} ${module.pageId} ${module.components.join(' ')}`
+      .toLowerCase()
+      .includes(term);
+  // The page shows one category at a time; the search filters inside it.
+  const visible = moduleCatalog.filter((module) => module.category === category && matches(module));
+  // When the search finds nothing here, point to categories that do have matches.
+  const elsewhere = term
+    ? moduleCategories
+        .filter((name) => name !== category)
+        .map((name) => ({
+          name,
+          count: moduleCatalog.filter((module) => module.category === name && matches(module)).length,
+        }))
+        .filter((entry) => entry.count > 0)
+    : [];
   return (
     <div className="module-library neowave-example-boxes">
       <header className="module-page-heading">
@@ -118,7 +175,7 @@ export function Modules({
       </header>
       <section aria-label="모듈 라이브러리">
         <div className="modules-toolbar">
-          <h2 className="module-category-heading">{category === '전체' ? '전체 모듈' : category}</h2>
+          <h2 className="module-category-heading">{category}</h2>
           <div className="module-search">
             <Input
               size="sm"
@@ -134,15 +191,12 @@ export function Modules({
             </Badge>
           </div>
         </div>
-        <div className="modules-grid">
-          {moduleCatalog.map((module) => {
+        {/* Only the current category is mounted — keeps the page light as the library grows. */}
+        <div className="modules-grid" key={category}>
+          {visible.map((module) => {
             const Component = components[module.id];
             return (
-              <div
-                key={module.id}
-                className={module.wide ? 'module-slot module-slot-wide' : 'module-slot'}
-                hidden={!visible.includes(module)}
-              >
+              <div key={module.id} className={module.wide ? 'module-slot module-slot-wide' : 'module-slot'}>
                 <ModuleFrame module={module}>
                   <Component />
                 </ModuleFrame>
@@ -153,17 +207,21 @@ export function Modules({
         {!visible.length && (
           <div className="module-empty">
             <Icon name="search" size={24} />
-            <p>조건에 맞는 모듈이 없습니다.</p>
-            <Button
-              variant="surface"
-              size="sm"
-              onClick={() => {
-                setQuery('');
-                onCategoryChange('전체');
-              }}
-            >
-              전체 모듈 보기
-            </Button>
+            <p>{term ? `'${query.trim()}'에 맞는 모듈이 ${category}에 없습니다.` : '이 분류에는 아직 모듈이 없습니다.'}</p>
+            {elsewhere.length > 0 && (
+              <div className="module-empty-elsewhere" role="group" aria-label="다른 분류의 검색 결과">
+                {elsewhere.map((entry) => (
+                  <Button key={entry.name} variant="outline" size="sm" onClick={() => onCategoryChange(entry.name)}>
+                    {entry.name} {entry.count}개
+                  </Button>
+                ))}
+              </div>
+            )}
+            {term && (
+              <Button variant="surface" size="sm" onClick={() => setQuery('')}>
+                검색어 지우기
+              </Button>
+            )}
           </div>
         )}
       </section>

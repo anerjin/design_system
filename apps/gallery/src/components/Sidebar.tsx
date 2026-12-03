@@ -2,7 +2,7 @@
 import { catalogHref, detailHref, docsHref, modulesHref, layoutHref } from '../router';
 import { Glyph } from './Glyph';
 import { NavPill } from './NavPill';
-import { moduleCatalog, moduleCategories } from '../modules/catalog';
+import { defaultModuleCategory, moduleCatalog, moduleCategories } from '../modules/catalog';
 import { layoutCatalog } from '../layouts/catalog';
 export function Sidebar({
   entries,
@@ -10,7 +10,7 @@ export function Sidebar({
   docs = false,
   page,
   onNavigate,
-  moduleCategory = '전체',
+  moduleCategory = defaultModuleCategory,
   onModuleCategoryChange,
   activeLayoutId,
   primaryLinks = false,
@@ -76,9 +76,7 @@ export function Sidebar({
             >
               {category}
               <span className="sidebar-count">
-                {category === '전체'
-                  ? moduleCatalog.length
-                  : moduleCatalog.filter((module) => module.category === category).length}
+                {moduleCatalog.filter((module) => module.category === category).length}
               </span>
             </button>
           ))}

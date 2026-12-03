@@ -10,13 +10,14 @@ import { Guide } from './pages/Guide';
 import { catalogHref, docsHref, homeHref, modulesHref, layoutHref, useRoute } from './router';
 import { findEntry, registry } from './registry';
 import { findLayout } from './layouts/catalog';
+import { defaultModuleCategory } from './modules/catalog';
 import { withViewTransition } from './viewTransition';
 import { NavPill } from './components/NavPill';
 
 export function App() {
   const route = useRoute();
   const [searchOpen, setSearchOpen] = useState(false);
-  const [moduleCategory, setModuleCategory] = useState('전체');
+  const [moduleCategory, setModuleCategory] = useState(defaultModuleCategory);
   const [dark, setDark] = useState(() => document.documentElement.dataset.theme === 'neowave-dark');
   const menu = useRef<HTMLDialogElement>(null);
   const entry = route.name === 'detail' ? findEntry(route.id) : undefined;

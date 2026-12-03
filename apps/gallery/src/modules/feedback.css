@@ -1,1 +1,74 @@
-/* 피드백 보내기 (FeedbackModule) — owner: b5. Scope every rule under .feedback-… classes; tokens only. */
+/* 피드백 보내기 (FeedbackModule) — owner: b5. Scope every rule under .feedback-… classes; tokens only.
+ *
+ * Motion: stars pop as they are chosen (Rating), the label under them rises in on
+ * every change; the reply e-mail field opens with AutoHeight; sending swaps the form
+ * for the thank-you state (AutoHeight) whose heart pops (nw-pop) — plus a Toast.
+ * Reduced motion: no pop / rise distance, fades and height snaps.
+ */
+.feedback {
+  display: grid;
+  gap: 18px;
+}
+
+.feedback-label {
+  color: var(--nw-ink);
+  font-size: var(--nw-text-sm);
+  font-weight: 600;
+}
+
+.feedback-rating {
+  display: grid;
+  gap: 8px;
+}
+.feedback-rating-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+.feedback-rating-text {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-sm);
+  animation: nw-rise-in var(--nw-spring-pop);
+}
+
+.feedback-count {
+  justify-self: end;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-variant-numeric: tabular-nums;
+  transition: color var(--nw-transition-fast);
+}
+.feedback-count[data-low] {
+  color: var(--nw-warning-strong);
+}
+
+.feedback-email {
+  padding: 2px; /* keep the focus ring inside AutoHeight's clip while it moves */
+}
+.feedback-error {
+  color: var(--nw-error-strong);
+  font-size: var(--nw-text-xs);
+}
+
+.feedback-thanks {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 28px 12px;
+  text-align: center;
+  animation: nw-fade-in var(--nw-transition-base);
+}
+.feedback-thanks strong {
+  font-size: var(--nw-text-lg);
+}
+.feedback-thanks-icon {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  background: var(--nw-elevated);
+  color: var(--nw-ink);
+  animation: nw-pop var(--nw-spring-bounce);
+}

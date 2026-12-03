@@ -1,1 +1,130 @@
-/* API 키 관리 (ApiKeysModule) — owner: b5. Scope every rule under .api-keys-… classes; tokens only. */
+/* API 키 관리 (ApiKeysModule) — owner: b5. Scope every rule under .api-keys-… classes; tokens only.
+ *
+ * Motion: a newly issued key's row rises in and its background fades from a soft
+ * highlight (api-keys-flash); a revoked row fades and slides toward the end before it
+ * is removed (instant exit). The copy button swaps its copy ↔ check icons (rotate,
+ * scale, blur-sm on spring-pop, like Swap) and a Toast confirms. Distances, angles and
+ * scale differences are multiplied by --nw-motion — reduced motion fades only.
+ */
+.api-keys {
+  display: grid;
+  gap: 14px;
+}
+
+.api-keys-name {
+  display: grid;
+  gap: 2px;
+  min-width: 9rem;
+}
+.api-keys-secret {
+  font-family: var(--nw-font-mono);
+  font-size: var(--nw-text-xs);
+  white-space: nowrap;
+  color: var(--nw-ink-muted);
+}
+.api-keys-scopes,
+.api-keys-expiry {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+}
+.api-keys-expiry {
+  white-space: nowrap;
+}
+.api-keys-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.api-keys-empty {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--nw-ink-muted);
+}
+
+/* Row motion */
+.api-keys-row-fresh > td {
+  animation: api-keys-flash 1.6s var(--nw-ease-out);
+}
+.api-keys-row-fresh {
+  animation: nw-rise-in var(--nw-spring-pop);
+}
+.api-keys-row-leaving {
+  opacity: 0;
+  translate: calc(var(--nw-motion) * var(--nw-shift-md)) 0;
+  transition:
+    opacity var(--nw-transition-instant),
+    translate var(--nw-transition-instant);
+}
+@keyframes api-keys-flash {
+  from {
+    background-color: color-mix(in srgb, var(--nw-success) 16%, transparent);
+  }
+}
+
+/* ---- One-time reveal --------------------------------------------------- */
+.api-keys-reveal {
+  display: grid;
+  gap: 10px;
+  animation: nw-fade-in var(--nw-transition-base);
+}
+.api-keys-reveal-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 10px 10px 12px;
+  border: 1px solid var(--nw-line-strong);
+  border-radius: var(--nw-radius-md);
+  background: var(--nw-elevated);
+}
+.api-keys-reveal-secret {
+  flex: 1;
+  min-width: 0;
+  color: var(--nw-ink);
+  font-family: var(--nw-font-mono);
+  font-size: var(--nw-text-sm);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.api-keys-reveal-secret:focus-visible {
+  outline: none;
+  border-radius: var(--nw-radius-xs);
+  box-shadow: var(--nw-focus-ring);
+}
+.api-keys-copy {
+  flex-shrink: 0;
+}
+/* Two icons stacked in one cell; the hidden one is turned, shrunk and blurred away */
+.api-keys-copy-icons {
+  display: grid;
+  place-items: center;
+}
+.api-keys-copy-icons > * {
+  grid-area: 1 / 1;
+  transition:
+    opacity var(--nw-transition-fast),
+    rotate var(--nw-spring-pop),
+    scale var(--nw-spring-pop),
+    filter var(--nw-transition-fast);
+}
+.api-keys-copy-on,
+.api-keys-copy[data-copied] .api-keys-copy-off {
+  opacity: 0;
+  rotate: calc(var(--nw-motion) * -45deg);
+  scale: calc(1 - var(--nw-motion) * 0.5);
+  filter: blur(var(--nw-blur-sm));
+}
+.api-keys-copy[data-copied] .api-keys-copy-off {
+  rotate: calc(var(--nw-motion) * 45deg);
+}
+.api-keys-copy[data-copied] .api-keys-copy-on {
+  opacity: 1;
+  rotate: 0deg;
+  scale: 1;
+  filter: none;
+}
