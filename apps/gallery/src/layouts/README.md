@@ -1,7 +1,7 @@
 # Layout examples
 
-The examples are `DOI-L-LOGIN-1`, `DOI-L-LOGIN-2`, `DOI-L-LOGIN-3`,
-`DOI-L-THREE-COLUMN`, `DOI-L-DASHBOARD-01` and `DOI-L-DASHBOARD-02`, in that sidebar order. `catalog.ts` supplies the sidebar and
+The examples are `NW-L-LOGIN-1`, `NW-L-LOGIN-2`, `NW-L-LOGIN-3`,
+`NW-L-THREE-COLUMN`, `NW-L-DASHBOARD-01` and `NW-L-DASHBOARD-02`, in that sidebar order. `catalog.ts` supplies the sidebar and
 page-ID lookup; `pages/Layout.tsx` resolves the `#/layout?layout=PAGE-ID` route and
 supplies the gallery toolbar and preview container. The default is login type 1.
 
@@ -60,7 +60,7 @@ controls continue to come from the design system.
   CSS width. Panel IDs are unique per example instance.
 - Docked header height follows the actual content header, including wrapped badges.
   Floating chat keeps its own header size.
-- Display mode is stored under `doi-chat-display-mode`. The window starts closed on
+- Display mode is stored under `nw-chat-display-mode`. The window starts closed on
   reload. Messages, drafts, dimensions and document edits remain in memory for the
   mounted example; model preferences and display mode survive reloads.
 - Browser storage failure must not prevent opening or using chat. Pointer capture,

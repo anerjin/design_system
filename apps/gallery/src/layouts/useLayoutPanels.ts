@@ -1,5 +1,5 @@
 import { useId, useLayoutEffect, useRef, useState } from 'react';
-import { usePanelRef, type ResizablePanelGroupProps } from '@bricks/core';
+import { usePanelRef, type ResizablePanelGroupProps } from '@neowave/core';
 
 export function useLayoutPanels() {
   const contentHeader = useRef<HTMLDivElement>(null);

@@ -1,5 +1,5 @@
 ﻿import { lazy, type ComponentType } from 'react';
-import manifest from 'virtual:doi-stories';
+import manifest from 'virtual:nw-stories';
 import type { Category, PropDoc } from './types';
 import type { PreviewLayout } from '../components/PreviewFrame';
 
@@ -36,7 +36,7 @@ export interface StoryManifest extends Omit<ComponentDoc, 'examples'> {
 }
 
 const modules = import.meta.glob<Record<string, unknown>>(
-  '../../../../packages/bricks/src/react/*.stories.tsx',
+  '../../../../packages/neowave/src/react/*.stories.tsx',
 );
 const cache = new Map<string, Promise<Record<string, ComponentType>>>();
 function loadStories(path: string) {

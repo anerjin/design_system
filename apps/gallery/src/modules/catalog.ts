@@ -1,4 +1,4 @@
-﻿import type { IconName } from '@bricks/core';
+﻿import type { IconName } from '@neowave/core';
 export interface ModuleDefinition {
   id: string;
   pageId: string;
@@ -13,7 +13,7 @@ export interface ModuleDefinition {
 export const moduleCatalog: ModuleDefinition[] = [
   {
     id: 'analytics',
-    pageId: 'DOI-M-ANALYTICS',
+    pageId: 'NW-M-ANALYTICS',
     title: '매출 분석',
     description: '기간별 매출과 주요 지표를 함께 살펴보세요.',
     category: '대시보드',
@@ -24,7 +24,7 @@ export const moduleCatalog: ModuleDefinition[] = [
   },
   {
     id: 'projects',
-    pageId: 'DOI-M-PROJECTS',
+    pageId: 'NW-M-PROJECTS',
     title: '프로젝트 체크리스트',
     description: '작은 작업을 완료하며 출시를 준비하세요.',
     category: '업무 관리',
@@ -34,7 +34,7 @@ export const moduleCatalog: ModuleDefinition[] = [
   },
   {
     id: 'team',
-    pageId: 'DOI-M-TEAM',
+    pageId: 'NW-M-TEAM',
     title: '팀 관리',
     description: '함께 일할 동료를 초대하고 역할을 관리하세요.',
     category: '업무 관리',
@@ -44,7 +44,7 @@ export const moduleCatalog: ModuleDefinition[] = [
   },
   {
     id: 'orders',
-    pageId: 'DOI-M-ORDERS',
+    pageId: 'NW-M-ORDERS',
     title: '주문 목록',
     description: '주문을 검색하고 처리 상태별로 확인하세요.',
     category: '업무 관리',
@@ -54,7 +54,7 @@ export const moduleCatalog: ModuleDefinition[] = [
   },
   {
     id: 'onboarding',
-    pageId: 'DOI-M-ONBOARDING',
+    pageId: 'NW-M-ONBOARDING',
     title: '워크스페이스 시작하기',
     description: '세 단계를 따라 나만의 작업 공간을 구성하세요.',
     category: '폼 & 설정',
@@ -64,7 +64,7 @@ export const moduleCatalog: ModuleDefinition[] = [
   },
   {
     id: 'profile',
-    pageId: 'DOI-M-PROFILE',
+    pageId: 'NW-M-PROFILE',
     title: '내 프로필',
     description: '프로필 사진과 동료에게 보여줄 정보를 편집하세요.',
     category: '폼 & 설정',
@@ -74,7 +74,7 @@ export const moduleCatalog: ModuleDefinition[] = [
   },
   {
     id: 'notifications',
-    pageId: 'DOI-M-NOTIFICATIONS',
+    pageId: 'NW-M-NOTIFICATIONS',
     title: '알림 설정',
     description: '필요한 소식을 원하는 방식으로 받아보세요.',
     category: '폼 & 설정',
@@ -84,7 +84,7 @@ export const moduleCatalog: ModuleDefinition[] = [
   },
   {
     id: 'storage',
-    pageId: 'DOI-M-STORAGE',
+    pageId: 'NW-M-STORAGE',
     title: '파일 보관함',
     description: '파일을 추가하고 저장 공간을 확인하세요.',
     category: '대시보드',
@@ -94,7 +94,7 @@ export const moduleCatalog: ModuleDefinition[] = [
   },
   {
     id: 'kanban',
-    pageId: 'DOI-M-KANBAN',
+    pageId: 'NW-M-KANBAN',
     title: '칸반 보드',
     description: '작업을 추가하고 진행 상태별로 정리하세요.',
     category: '업무 관리',
@@ -105,7 +105,7 @@ export const moduleCatalog: ModuleDefinition[] = [
   },
   {
     id: 'booking',
-    pageId: 'DOI-M-BOOKING',
+    pageId: 'NW-M-BOOKING',
     title: '일정 예약',
     description: '날짜와 시간, 회의실을 선택하고 예약을 관리하세요.',
     category: '업무 관리',
@@ -115,7 +115,7 @@ export const moduleCatalog: ModuleDefinition[] = [
   },
   {
     id: 'billing',
-    pageId: 'DOI-M-BILLING',
+    pageId: 'NW-M-BILLING',
     title: '요금제 선택',
     description: '월간·연간 요금과 플랜을 비교하고 변경해 보세요.',
     category: '커머스',
@@ -125,7 +125,7 @@ export const moduleCatalog: ModuleDefinition[] = [
   },
   {
     id: 'inbox',
-    pageId: 'DOI-M-INBOX',
+    pageId: 'NW-M-INBOX',
     title: '고객 문의함',
     description: '문의별로 답변하고 대화 영역의 크기를 조절하세요.',
     category: '업무 관리',
@@ -136,7 +136,7 @@ export const moduleCatalog: ModuleDefinition[] = [
   },
   {
     id: 'activity',
-    pageId: 'DOI-M-ACTIVITY',
+    pageId: 'NW-M-ACTIVITY',
     title: '활동 기록',
     description: '팀의 최근 활동을 확인하고 읽음 상태를 관리하세요.',
     category: '대시보드',
@@ -146,7 +146,7 @@ export const moduleCatalog: ModuleDefinition[] = [
   },
   {
     id: 'cart',
-    pageId: 'DOI-M-CART',
+    pageId: 'NW-M-CART',
     title: '장바구니',
     description: '상품 수량과 배송비를 확인하고 주문 내용을 검토하세요.',
     category: '커머스',

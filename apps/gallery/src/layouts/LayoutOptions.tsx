@@ -1,4 +1,4 @@
-import { Button, Icon, Input, Range, Select, Toggle } from '@bricks/core';
+import { Button, Icon, Input, Range, Select, Toggle } from '@neowave/core';
 import type { LayoutDocument, DocumentChanges, DisplaySettings } from './useLayoutDocument';
 
 export function LayoutOptions({

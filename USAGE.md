@@ -1,6 +1,6 @@
-# DOI INC Design System 사용 가이드
+# NEOWAVE Design System 사용 가이드
 
-`@bricks/core`(Tailwind CSS 4 + daisyUI 5)를 다른 프로젝트에서 쓰는 방법입니다.
+`@neowave/core`(Tailwind CSS 4 + daisyUI 5)를 다른 프로젝트에서 쓰는 방법입니다.
 
 ## 목차
 
@@ -17,44 +17,44 @@
 
 ### 1. 모노레포에 흡수 (디자인 시스템을 함께 키울 때)
 
-`packages/bricks`를 소비하는 쪽 모노레포로 가져오고, 번들러 alias로 **소스를 직접** 봅니다.
+`packages/neowave`를 소비하는 쪽 모노레포로 가져오고, 번들러 alias로 **소스를 직접** 봅니다.
 이 저장소의 `apps/gallery`가 쓰는 방식입니다. 컴포넌트를 고치면 즉시 반영되고 매번 빌드할
 필요가 없습니다.
 
 ```ts
 // vite.config.ts
 resolve: {
-  alias: { '@bricks/core': path.resolve(dirname, '../../packages/bricks/src/index.ts') },
+  alias: { '@neowave/core': path.resolve(dirname, '../../packages/neowave/src/index.ts') },
 }
 ```
 
 ```css
 /* 앱의 CSS 진입점 */
-@import '../../packages/bricks/src/styles/bricks.css';
+@import '../../packages/neowave/src/styles/neowave.css';
 @source "./";
 ```
 
-`bricks.css`가 자기 컴포넌트(`@source "../react"`)를, `@source "./"`가 앱 소스를 스캔합니다.
+`neowave.css`가 자기 컴포넌트(`@source "../react"`)를, `@source "./"`가 앱 소스를 스캔합니다.
 
 ### 2. 로컬 tarball (팀 내부 공유)
 
 ```bash
 # 디자인 시스템 저장소에서
-npm run build:all --workspace=packages/bricks
-cd packages/bricks && npm pack
+npm run build:all --workspace=packages/neowave
+cd packages/neowave && npm pack
 
 # 사용할 프로젝트에서
-npm install ../design_system/packages/bricks/bricks-core-2.0.0.tgz
+npm install ../design_system/packages/neowave/neowave-core-2.0.0.tgz
 ```
 
 ### 3. npm link (디자인 시스템을 함께 개발할 때)
 
 ```bash
 # 디자인 시스템 저장소에서
-cd packages/bricks && npm link
+cd packages/neowave && npm link
 
 # 사용할 프로젝트에서
-npm link @bricks/core
+npm link @neowave/core
 ```
 
 ### 4. Git 서브모듈 / npm 배포
@@ -71,9 +71,9 @@ npm link @bricks/core
 ### A. Tailwind를 쓰지 않는 프로젝트 — 완성본을 가져온다
 
 ```ts
-import '@bricks/core/styles';       // dist/bricks.css
+import '@neowave/core/styles';       // dist/neowave.css
 // 또는
-import '@bricks/core/styles/min';   // 압축본
+import '@neowave/core/styles/min';   // 압축본
 ```
 
 Tailwind preflight + daisyUI + 테마 35종 + 토큰이 모두 들어 있습니다. 설정이 필요 없는
@@ -84,11 +84,11 @@ Tailwind preflight + daisyUI + 테마 35종 + 토큰이 모두 들어 있습니�
 ```css
 @import 'tailwindcss';
 @plugin "daisyui";
-@import '@bricks/core/styles/tokens';   /* dist/bricks-tokens.css */
-@source "../node_modules/@bricks/core/dist";
+@import '@neowave/core/styles/tokens';   /* dist/neowave-tokens.css */
+@source "../node_modules/@neowave/core/dist";
 ```
 
-`bricks-tokens.css`에는 `@theme`이 들어 있어 **소비자 쪽 Tailwind가 필요합니다.**
+`neowave-tokens.css`에는 `@theme`이 들어 있어 **소비자 쪽 Tailwind가 필요합니다.**
 컴포넌트를 함께 쓴다면 `@source`로 패키지 산출물을 스캔해야 daisyUI 클래스가 누락되지
 않습니다.
 
@@ -96,19 +96,19 @@ Tailwind preflight + daisyUI + 테마 35종 + 토큰이 모두 들어 있습니�
 
 ## 테마
 
-`[data-theme]` 속성으로 전환합니다. 기본값은 `bricks-light`입니다.
+`[data-theme]` 속성으로 전환합니다. 기본값은 `neowave-light`입니다.
 
 ```html
-<html data-theme="bricks-dark">
+<html data-theme="neowave-dark">
 ```
 
 ```tsx
-import { ThemeController } from '@bricks/core';
+import { ThemeController } from '@neowave/core';
 
-document.documentElement.dataset.theme = 'bricks-dark';
+document.documentElement.dataset.theme = 'neowave-dark';
 ```
 
-`dist/bricks.css`에는 daisyUI 내장 테마 35종(`cupcake`, `dracula`, `nord` 등)도
+`dist/neowave.css`에는 daisyUI 내장 테마 35종(`cupcake`, `dracula`, `nord` 등)도
 포함돼 있어 같은 방식으로 지정할 수 있습니다.
 
 색 토큰은 daisyUI 시멘틱 이름을 씁니다 — `--color-primary`, `--color-base-100/200/300`,
@@ -121,12 +121,12 @@ document.documentElement.dataset.theme = 'bricks-dark';
 [Lucide](https://lucide.dev/)를 SVG로 렌더링합니다. 아이콘 폰트나 별도 CSS가 필요 없습니다.
 
 ```tsx
-import { Icon } from '@bricks/core';
+import { Icon } from '@neowave/core';
 
 <Icon name="house" size={20} />
 ```
 
-갤러리의 `DOI-C-ICON` 페이지에서 이름을 검색하고 코드를 복사할 수 있습니다.
+갤러리의 `NW-C-ICON` 페이지에서 이름을 검색하고 코드를 복사할 수 있습니다.
 
 ---
 
@@ -142,18 +142,18 @@ export default defineConfig({ plugins: [react(), tailwindcss()] });
 
 ```ts
 // main.tsx
-import '@bricks/core/styles';
+import '@neowave/core/styles';
 ```
 
 ### Next.js (App Router)
 
 ```tsx
 // app/layout.tsx
-import '@bricks/core/styles';
+import '@neowave/core/styles';
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ko" data-theme="bricks-light">
+    <html lang="ko" data-theme="neowave-light">
       <body>{children}</body>
     </html>
   );
@@ -161,7 +161,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 ```
 
 상호작용이 있는 컴포넌트는 클라이언트 컴포넌트에서 씁니다.
-`packages/bricks/src/next/`에 서버/클라이언트 예제가 있습니다.
+`packages/neowave/src/next/`에 서버/클라이언트 예제가 있습니다.
 
 ---
 
@@ -170,7 +170,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 ### Button
 
 ```tsx
-import { Button } from '@bricks/core';
+import { Button } from '@neowave/core';
 
 <Button color="primary" size="md">확인</Button>
 <Button color="error" variant="outline">삭제</Button>
@@ -184,7 +184,7 @@ import { Button } from '@bricks/core';
 ### Card (복합 컴포넌트)
 
 ```tsx
-import { Card, Button } from '@bricks/core';
+import { Card, Button } from '@neowave/core';
 
 <Card>
   <Card.Header>
@@ -205,7 +205,7 @@ import { Card, Button } from '@bricks/core';
 네이티브 `<dialog>` 기반이라 포커스 트랩과 Escape가 브라우저에서 동작합니다.
 
 ```tsx
-import { Modal, Button } from '@bricks/core';
+import { Modal, Button } from '@neowave/core';
 
 const [open, setOpen] = useState(false);
 

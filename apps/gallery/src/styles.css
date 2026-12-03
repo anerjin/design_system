@@ -1,4 +1,4 @@
-@import '../../../packages/bricks/src/styles/bricks.css';
+@import '../../../packages/neowave/src/styles/neowave.css';
 @source "./";
 :root {
   --doc-bg: #fff;
@@ -6,17 +6,17 @@
   --doc-muted: #666666;
   --doc-subtle: #f5f5f5;
   --doc-hover: #eaeaea;
-  --doc-border: var(--color-base-300);
-  --chart-color: var(--color-primary);
+  --doc-border: var(--nw-line);
+  --chart-color: var(--nw-primary);
   --doc-code: #f5f5f5;
 }
-:root[data-theme='bricks-dark'] {
-  --doc-bg: var(--color-base-100);
+:root[data-theme='neowave-dark'] {
+  --doc-bg: var(--nw-card);
   --doc-fg: #f5f5f5;
   --doc-muted: #a3a3a3;
   --doc-subtle: #1c1c1c;
   --doc-hover: #292929;
-  --doc-border: var(--color-base-300);
+  --doc-border: var(--nw-line);
   --doc-code: #1c1c1c;
 }
 html {
@@ -227,9 +227,9 @@ kbd {
   border-color: var(--doc-muted);
 }
 .ui-button.primary {
-  background: var(--color-primary);
-  color: var(--color-primary-content);
-  border-color: var(--color-primary);
+  background: var(--nw-primary);
+  color: var(--nw-primary-content);
+  border-color: var(--nw-primary);
 }
 .ui-button.primary:hover {
   opacity: 0.88;
@@ -265,7 +265,7 @@ kbd {
   height: 6px;
   flex-shrink: 0;
   border-radius: 50%;
-  background: var(--color-primary);
+  background: var(--nw-primary);
 }
 .subtle-badge {
   display: inline-flex;
@@ -886,10 +886,10 @@ kbd {
 .syntax-keyword {
   color: #8361c0;
 }
-:root[data-theme='bricks-dark'] .syntax-string {
+:root[data-theme='neowave-dark'] .syntax-string {
   color: #8cceb6;
 }
-:root[data-theme='bricks-dark'] .syntax-keyword {
+:root[data-theme='neowave-dark'] .syntax-keyword {
   color: #b29bea;
 }
 .example-panel > .code-block {
@@ -1089,8 +1089,8 @@ kbd {
   margin-left: auto;
 }
 .preview-body {
-  background: var(--color-base-100);
-  color: var(--color-base-content);
+  background: var(--nw-card);
+  color: var(--nw-ink);
 }
 .isolated-preview {
   min-height: 260px;

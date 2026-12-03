@@ -1,0 +1,111 @@
+/**
+ * Tailwind v4 theme bridge.
+ *
+ * `inline` makes every utility read the live `--nw-*` token, so utilities follow
+ * the nearest `[data-theme]` scope. Consequence: `var(--color-*)` is NOT emitted —
+ * in hand-written CSS always use the `--nw-*` tokens directly.
+ *
+ *   bg-canvas  bg-elevated  bg-surface  bg-card      page / section / sunken / card
+ *   border-line  border-line-strong                  borders
+ *   text-ink  text-ink-muted  text-ink-subtle        text
+ *   bg-primary text-primary-content … error          semantic roles
+ *   bg-accent-soft  text-accent-strong               brand accent helpers
+ *   bg-sage bg-rose bg-sand bg-terracotta (+ -soft)  decorative palette
+ *   rounded-box (20) rounded-field (12) rounded-selector (8) rounded-pill
+ *   font-sans font-display font-hand                 Pretendard / Varino / Caveat
+ */
+@theme inline {
+  --color-canvas: var(--nw-canvas);
+  --color-elevated: var(--nw-elevated);
+  --color-surface: var(--nw-surface);
+  --color-card: var(--nw-card);
+  --color-card-hover: var(--nw-card-hover);
+  --color-overlay: var(--nw-overlay);
+  --color-line: var(--nw-line);
+  --color-line-strong: var(--nw-line-strong);
+
+  --color-ink: var(--nw-ink);
+  --color-ink-muted: var(--nw-ink-muted);
+  --color-ink-subtle: var(--nw-ink-subtle);
+
+  --color-primary: var(--nw-primary);
+  --color-primary-content: var(--nw-primary-content);
+  --color-secondary: var(--nw-secondary);
+  --color-secondary-content: var(--nw-secondary-content);
+  --color-accent: var(--nw-accent);
+  --color-accent-content: var(--nw-accent-content);
+  --color-accent-hover: var(--nw-accent-hover);
+  --color-accent-strong: var(--nw-accent-strong);
+  --color-accent-soft: var(--nw-accent-soft);
+  --color-neutral: var(--nw-neutral);
+  --color-neutral-content: var(--nw-neutral-content);
+  --color-info: var(--nw-info);
+  --color-info-content: var(--nw-info-content);
+  --color-success: var(--nw-success);
+  --color-success-content: var(--nw-success-content);
+  --color-warning: var(--nw-warning);
+  --color-warning-content: var(--nw-warning-content);
+  --color-error: var(--nw-error);
+  --color-error-content: var(--nw-error-content);
+
+  --color-primary-strong: var(--nw-primary-strong);
+  --color-secondary-strong: var(--nw-secondary-strong);
+  --color-neutral-strong: var(--nw-neutral-strong);
+  --color-info-strong: var(--nw-info-strong);
+  --color-success-strong: var(--nw-success-strong);
+  --color-warning-strong: var(--nw-warning-strong);
+  --color-error-strong: var(--nw-error-strong);
+
+  --color-sage: var(--nw-sage);
+  --color-sage-soft: var(--nw-sage-soft);
+  --color-rose: var(--nw-rose);
+  --color-rose-soft: var(--nw-rose-soft);
+  --color-sand: var(--nw-sand);
+  --color-sand-soft: var(--nw-sand-soft);
+  --color-terracotta: var(--nw-terracotta);
+  --color-terracotta-soft: var(--nw-terracotta-soft);
+
+  --font-sans: var(--nw-font-sans);
+  --font-display: var(--nw-font-display);
+  --font-hand: var(--nw-font-hand);
+  --font-mono: var(--nw-font-mono);
+
+  --radius-box: var(--nw-radius-lg);
+  --radius-field: var(--nw-radius-md);
+  --radius-selector: var(--nw-radius-sm);
+  --radius-pill: var(--nw-radius-pill);
+
+  --shadow-sm: var(--nw-shadow-sm);
+  --shadow-md: var(--nw-shadow-md);
+  --shadow-lg: var(--nw-shadow-lg);
+  --shadow-hover: var(--nw-shadow-hover);
+
+  --ease-out-expo: var(--nw-ease-out-expo);
+  --ease-out-quart: var(--nw-ease-out-quart);
+}
+
+/* 16px rem scale. UI copy uses text-sm (14px), captions text-xs (12px). */
+@theme {
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.5;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: calc(20 / 14);
+  --text-base: 1rem;
+  --text-base--line-height: 1.6;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: calc(28 / 18);
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 1.5;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 1.4;
+  --text-3xl: 1.875rem;
+  --text-3xl--line-height: 1.3;
+  --text-4xl: 2.25rem;
+  --text-4xl--line-height: 1.2;
+  --text-5xl: 3rem;
+  --text-5xl--line-height: 1.15;
+  --text-6xl: 3.75rem;
+  --text-6xl--line-height: 1.1;
+  --text-7xl: 4.5rem;
+  --text-7xl--line-height: 1.05;
+}

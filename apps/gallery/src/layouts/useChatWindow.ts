@@ -12,7 +12,7 @@ import {
 
 type ChatRect = { left: number; top: number; width: number; height: number };
 type Interaction = 'move' | 'resize' | 'icon';
-const displayModeKey = 'doi-chat-display-mode';
+const displayModeKey = 'nw-chat-display-mode';
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
 function viewport() {
   const view = window.visualViewport;

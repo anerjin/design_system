@@ -1,5 +1,5 @@
 ﻿import { useState, type ReactNode } from 'react';
-import { Card, Button, Icon, Link, Divider } from '@bricks/core';
+import { Card, Button, Icon, Link, Divider } from '@neowave/core';
 import { detailHref } from '../router';
 import type { ModuleDefinition } from './catalog';
 export function ModuleFrame({ module, children }: { module: ModuleDefinition; children: ReactNode }) {

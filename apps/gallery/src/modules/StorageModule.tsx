@@ -1,5 +1,5 @@
 ﻿import { useRef, useState } from 'react';
-import { Alert, Badge, Button, FileInput, Icon, List, RadialProgress } from '@bricks/core';
+import { Alert, Badge, Button, FileInput, Icon, List, RadialProgress } from '@neowave/core';
 const MB = 1024 * 1024;
 const initialFiles = [
   { id: 'guide', name: '브랜드 가이드.pdf', size: 3 * MB },

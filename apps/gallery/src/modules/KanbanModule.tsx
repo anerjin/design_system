@@ -14,7 +14,7 @@ import {
   Icon,
   Input,
   Select,
-} from '@bricks/core';
+} from '@neowave/core';
 
 const columns = [
   { value: 'todo', label: '할 일' },

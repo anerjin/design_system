@@ -1,5 +1,5 @@
 ﻿import { useState } from 'react';
-import { Badge, Chart, Select, Stat } from '@bricks/core';
+import { Badge, Chart, Select, Stat } from '@neowave/core';
 const series = {
   week: [42, 58, 51, 72, 68, 94, 86],
   month: [210, 286, 324, 382],

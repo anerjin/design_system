@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
-import { Badge, Button, Icon, Input, Select } from '@bricks/core';
+import { Badge, Button, Icon, Input, Select } from '@neowave/core';
 import { readModelPreferences, saveModelPreferences, type ChatModel } from './chatModels';
 import './chat-model-picker.css';
 
-const FAVORITES = 'doi-chat-model-favorites';
-const RECENT = 'doi-chat-model-recent';
+const FAVORITES = 'nw-chat-model-favorites';
+const RECENT = 'nw-chat-model-recent';
 const PAGE_SIZE = 20;
 
 export function ChatModelPicker({

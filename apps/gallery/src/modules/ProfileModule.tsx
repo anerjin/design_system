@@ -1,11 +1,11 @@
 ﻿import { useEffect, useRef, useState } from 'react';
-import { Alert, Avatar, Button, Fieldset, FileInput, Icon, Input, Label } from '@bricks/core';
+import { Alert, Avatar, Button, Fieldset, FileInput, Icon, Input, Label } from '@neowave/core';
 interface Profile {
   name: string;
   email: string;
   photo: File | null;
 }
-const initial: Profile = { name: '김서준', email: 'seojun@doi.example', photo: null };
+const initial: Profile = { name: '김서준', email: 'seojun@neowave.example', photo: null };
 export function ProfileModule() {
   const [saved, setSaved] = useState(initial);
   const [draft, setDraft] = useState(initial);

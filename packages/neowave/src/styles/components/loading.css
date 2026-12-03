@@ -1,0 +1,116 @@
+/* NEOWAVE Loading — owner: main
+ * Pure-CSS indicators that follow currentColor. Size via --_size.
+ */
+@layer components {
+  .nw-loading {
+    --_size: 1.5rem;
+    --_dot: radial-gradient(circle closest-side, currentColor 92%, transparent) no-repeat;
+
+    display: inline-block;
+    flex-shrink: 0;
+    width: var(--_size);
+    aspect-ratio: 1;
+    color: inherit;
+    pointer-events: none;
+  }
+
+  /* Sizes */
+  .nw-loading--xs { --_size: 1rem; }
+  .nw-loading--sm { --_size: 1.25rem; }
+  .nw-loading--md { --_size: 1.5rem; }
+  .nw-loading--lg { --_size: 1.75rem; }
+  .nw-loading--xl { --_size: 2rem; }
+
+  /* Buttons size the spinner to their text */
+  .nw-button > .nw-loading {
+    --_size: 1.15em;
+  }
+
+  /* Colors */
+  .nw-loading--primary { color: var(--nw-primary); }
+  .nw-loading--secondary { color: var(--nw-secondary-strong); }
+  .nw-loading--accent { color: var(--nw-accent); }
+  .nw-loading--neutral { color: var(--nw-neutral); }
+  .nw-loading--info { color: var(--nw-info); }
+  .nw-loading--success { color: var(--nw-success); }
+  .nw-loading--warning { color: var(--nw-warning); }
+  .nw-loading--error { color: var(--nw-error); }
+
+  /* Spinner: arc with an open quarter */
+  .nw-loading--spinner {
+    border: calc(var(--_size) / 8) solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: nw-loading-spin 0.75s linear infinite;
+  }
+
+  /* Ring: faint track + moving arc */
+  .nw-loading--ring {
+    border: calc(var(--_size) / 9) solid color-mix(in srgb, currentColor 20%, transparent);
+    border-top-color: currentColor;
+    border-radius: 50%;
+    animation: nw-loading-spin 1s var(--nw-ease-in-out) infinite;
+  }
+
+  /* Dots: three bouncing dots */
+  .nw-loading--dots {
+    aspect-ratio: 2;
+    background:
+      var(--_dot) 0% 50%,
+      var(--_dot) 50% 50%,
+      var(--_dot) 100% 50%;
+    background-size: calc(100% / 3) 50%;
+    animation: nw-loading-dots 1s linear infinite;
+  }
+
+  /* Ball: single bouncing ball */
+  .nw-loading--ball {
+    background: var(--_dot) 50% 0%;
+    background-size: 45% 45%;
+    animation: nw-loading-ball 0.8s var(--nw-ease-in-out) infinite alternate;
+  }
+
+  /* Bars: three pulsing bars */
+  .nw-loading--bars {
+    --_bar: linear-gradient(currentColor 0 0) no-repeat;
+    background:
+      var(--_bar) 0% 50%,
+      var(--_bar) 50% 50%,
+      var(--_bar) 100% 50%;
+    background-size: 22% 100%;
+    animation: nw-loading-bars 1s linear infinite;
+  }
+
+  /* Infinity: a dot travelling a figure-eight track */
+  .nw-loading--infinity {
+    aspect-ratio: 2;
+    border-radius: var(--nw-radius-pill);
+    background:
+      var(--_dot) 0% 50% / 30% 60%,
+      linear-gradient(color-mix(in srgb, currentColor 18%, transparent) 0 0) 50% 50% / 100% 30% no-repeat;
+    animation: nw-loading-infinity 1.4s var(--nw-ease-in-out) infinite;
+  }
+
+  @keyframes nw-loading-spin {
+    to { transform: rotate(1turn); }
+  }
+  @keyframes nw-loading-dots {
+    20% { background-position: 0% 0%, 50% 50%, 100% 50%; }
+    40% { background-position: 0% 100%, 50% 0%, 100% 50%; }
+    60% { background-position: 0% 50%, 50% 100%, 100% 0%; }
+    80% { background-position: 0% 50%, 50% 50%, 100% 100%; }
+  }
+  @keyframes nw-loading-ball {
+    to { background-position: 50% 100%; }
+  }
+  @keyframes nw-loading-bars {
+    0%, 100% { background-size: 22% 100%, 22% 100%, 22% 100%; }
+    33% { background-size: 22% 30%, 22% 100%, 22% 100%; }
+    50% { background-size: 22% 100%, 22% 30%, 22% 100%; }
+    66% { background-size: 22% 100%, 22% 100%, 22% 30%; }
+  }
+  @keyframes nw-loading-infinity {
+    0%, 100% { background-position: 0% 50%, 50% 50%; }
+    50% { background-position: 100% 50%, 50% 50%; }
+  }
+}

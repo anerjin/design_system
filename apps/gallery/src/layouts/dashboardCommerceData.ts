@@ -38,11 +38,11 @@ export type CommerceOrder = {
   status: keyof typeof orderStatuses;
 };
 export const initialCommerceOrders: CommerceOrder[] = [
-  { id: 'DOI-1048', name: '이서연', product: '워크 데스크 매트', amount: 39000, status: 'paid' },
-  { id: 'DOI-1047', name: '김도윤', product: '데일리 플래너', amount: 24000, status: 'shipping' },
-  { id: 'DOI-1046', name: '박지훈', product: '포커스 타이머', amount: 49000, status: 'paid' },
-  { id: 'DOI-1045', name: '최수빈', product: '워크 데스크 매트', amount: 39000, status: 'shipping' },
-  { id: 'DOI-1044', name: '정하린', product: '데일리 플래너', amount: 24000, status: 'refunded' },
+  { id: 'NW-1048', name: '이서연', product: '워크 데스크 매트', amount: 39000, status: 'paid' },
+  { id: 'NW-1047', name: '김도윤', product: '데일리 플래너', amount: 24000, status: 'shipping' },
+  { id: 'NW-1046', name: '박지훈', product: '포커스 타이머', amount: 49000, status: 'paid' },
+  { id: 'NW-1045', name: '최수빈', product: '워크 데스크 매트', amount: 39000, status: 'shipping' },
+  { id: 'NW-1044', name: '정하린', product: '데일리 플래너', amount: 24000, status: 'refunded' },
 ];
 export const commerceProducts = [
   { name: '워크 데스크 매트', category: 'Workspace', share: 45, tone: 'violet' },

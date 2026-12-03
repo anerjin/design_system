@@ -1,4 +1,4 @@
-import { Card } from '@bricks/core';
+import { Card } from '@neowave/core';
 import { LoginForm } from './LoginForm';
 
 /** login_01: a compact, centered account card. */

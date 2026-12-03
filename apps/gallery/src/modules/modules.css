@@ -1,4 +1,4 @@
-﻿/* Module composition only: component appearance comes from @bricks/core. */
+﻿/* Module composition only: component appearance comes from @neowave/core. */
 .module-library {
   padding-bottom: 32px;
   container-type: inline-size;
@@ -166,7 +166,7 @@
   min-width: 0;
   border: 1px solid var(--doc-border);
   border-radius: 16px;
-  background: var(--color-base-100);
+  background: var(--nw-card);
   box-shadow: 0 1px 2px rgb(0 0 0 / 4%);
   overflow: hidden;
 }
@@ -222,7 +222,7 @@
   padding: 3px 6px;
   gap: 6px;
   border-radius: 8px;
-  background: var(--color-base-200);
+  background: var(--nw-elevated);
   font-size: 12px;
 }
 .module-reply-attachments li > span {
@@ -254,7 +254,7 @@
   padding: 12px;
   border: 1px solid var(--doc-border);
   border-radius: 12px;
-  background: var(--color-base-100);
+  background: var(--nw-card);
   color: var(--doc-fg);
   box-shadow: 0 4px 16px rgb(0 0 0 / 12%);
 }
@@ -279,7 +279,7 @@
   width: 44px;
   height: 44px;
   border-radius: 8px;
-  background: var(--color-base-200);
+  background: var(--nw-elevated);
 }
 .module-quantity {
   display: inline-flex;

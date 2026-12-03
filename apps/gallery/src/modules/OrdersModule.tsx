@@ -1,5 +1,5 @@
 ﻿import { useState } from 'react';
-import { Badge, Icon, Input, Pagination, Select, Table, type TableColumn } from '@bricks/core';
+import { Badge, Icon, Input, Pagination, Select, Table, type TableColumn } from '@neowave/core';
 interface Order {
   id: string;
   customer: string;
@@ -8,13 +8,13 @@ interface Order {
   amount: number;
 }
 const orders: Order[] = [
-  { id: 'DOI-1048', customer: '김서준', product: '팀 플랜', status: '완료', amount: 89000 },
-  { id: 'DOI-1047', customer: '이하윤', product: '스타터 플랜', status: '처리 중', amount: 29000 },
-  { id: 'DOI-1046', customer: '박도윤', product: '팀 플랜', status: '완료', amount: 89000 },
-  { id: 'DOI-1045', customer: '최지우', product: '워크스페이스 추가', status: '취소', amount: 15000 },
-  { id: 'DOI-1044', customer: '정민서', product: '스타터 플랜', status: '완료', amount: 29000 },
-  { id: 'DOI-1043', customer: '윤지호', product: '팀 플랜', status: '처리 중', amount: 89000 },
-  { id: 'DOI-1042', customer: '한서연', product: '워크스페이스 추가', status: '완료', amount: 15000 },
+  { id: 'NW-1048', customer: '김서준', product: '팀 플랜', status: '완료', amount: 89000 },
+  { id: 'NW-1047', customer: '이하윤', product: '스타터 플랜', status: '처리 중', amount: 29000 },
+  { id: 'NW-1046', customer: '박도윤', product: '팀 플랜', status: '완료', amount: 89000 },
+  { id: 'NW-1045', customer: '최지우', product: '워크스페이스 추가', status: '취소', amount: 15000 },
+  { id: 'NW-1044', customer: '정민서', product: '스타터 플랜', status: '완료', amount: 29000 },
+  { id: 'NW-1043', customer: '윤지호', product: '팀 플랜', status: '처리 중', amount: 89000 },
+  { id: 'NW-1042', customer: '한서연', product: '워크스페이스 추가', status: '완료', amount: 15000 },
 ];
 const columns: TableColumn<Order>[] = [
   { key: 'id', label: '주문 번호' },

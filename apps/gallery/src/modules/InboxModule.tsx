@@ -12,7 +12,7 @@ import {
   ResizableHandle,
   ResizablePanel,
   ResizablePanelGroup,
-} from '@bricks/core';
+} from '@neowave/core';
 const contacts = [
   {
     id: 'lee',

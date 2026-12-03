@@ -1,10 +1,10 @@
-# DOI INC Design System
+# NEOWAVE Design System
 
 **Tailwind CSS 4 + daisyUI 5** 위에 올린 React 디자인 시스템입니다.
 컴포넌트 62종과 공유 토큰을 제공하고, `[data-theme]` 속성으로 테마를 전환합니다.
 
 - **React 컴포넌트 62종** — `forwardRef` + 내보낸 props 인터페이스
-- **daisyUI 테마** — `bricks-light`(기본) / `bricks-dark` + daisyUI 내장 35종
+- **daisyUI 테마** — `neowave-light`(기본) / `neowave-dark` + daisyUI 내장 35종
 - **접근성** — `Modal`은 네이티브 `<dialog>`, `ContextMenu`·`Navbar`는 `@base-ui/react`
 - **아이콘** — [Lucide](https://lucide.dev/) (`<Icon name="house" size={20} />`)
 - **갤러리** — 카탈로그·문서·반응형 미리보기를 갖춘 Vite 앱
@@ -14,8 +14,8 @@
 ## 저장소 구조
 
 ```
-bricks-monorepo/
-├── packages/bricks/        # @bricks/core — 디자인 시스템 패키지
+neowave-monorepo/
+├── packages/neowave/        # @neowave/core — 디자인 시스템 패키지
 │   ├── src/react/          #   컴포넌트 + Storybook 스토리 (공개 API는 react/index.ts)
 │   ├── src/styles/         #   Tailwind/daisyUI 진입점과 공유 토큰
 │   ├── src/next/           #   Next.js 서버/클라이언트 컴포넌트 예제
@@ -49,10 +49,10 @@ npm run gallery
 http://localhost:5180/ 에서 모듈·컴포넌트 카탈로그와 사용 가이드를 봅니다.
 `Ctrl`/`Cmd`+`K`로 검색합니다. 자세한 내용은 [갤러리 안내](apps/gallery/README.md).
 
-컴포넌트 문서 상단의 PAGE ID(`DOI-C-BUTTON` 등)로 소스 위치를 찾을 수 있습니다.
+컴포넌트 문서 상단의 PAGE ID(`NW-C-BUTTON` 등)로 소스 위치를 찾을 수 있습니다.
 
 ```bash
-node apps/gallery/scripts/locate-page.mjs DOI-C-BUTTON
+node apps/gallery/scripts/locate-page.mjs NW-C-BUTTON
 node apps/gallery/scripts/locate-page.mjs --list
 ```
 
@@ -74,17 +74,17 @@ npm run storybook     # http://localhost:6006
 | `npm run build:gallery` | 갤러리 정적 빌드 |
 | `npm run storybook` | Storybook 개발 서버 (포트 6006) |
 | `npm run build-storybook` | Storybook 정적 빌드 |
-| `npm run build:bricks` | 타입 선언(`.d.ts`) 생성 → `dist/` |
+| `npm run build:neowave` | 타입 선언(`.d.ts`) 생성 → `dist/` |
 | `npm run build:all` | 타입 선언 + CSS/JS 번들 |
 | `npm run typecheck` | 패키지 타입 체크 |
 
-### `packages/bricks`
+### `packages/neowave`
 
 | 명령 | 설명 |
 |------|------|
 | `npm run build` | `tsc` — **타입 선언만** 내보낸다(`emitDeclarationOnly`) |
-| `npm run build:css` | Tailwind CLI → `dist/bricks.css`, `bricks.min.css`, `bricks-tokens.css` |
-| `npm run build:js` | Vite 라이브러리 번들 → `dist/index.js`, `index.cjs`, `bricks.umd.js` |
+| `npm run build:css` | Tailwind CLI → `dist/neowave.css`, `neowave.min.css`, `neowave-tokens.css` |
+| `npm run build:js` | Vite 라이브러리 번들 → `dist/index.js`, `index.cjs`, `neowave.umd.js` |
 | `npm run build:bundle` | `build:css` + `build:js` |
 | `npm run build:all` | `build` + `build:bundle` (배포 전 전체) |
 
@@ -93,8 +93,8 @@ npm run storybook     # http://localhost:6006
 ## 사용법
 
 ```tsx
-import '@bricks/core/styles';
-import { Button, Card, Modal } from '@bricks/core';
+import '@neowave/core/styles';
+import { Button, Card, Modal } from '@neowave/core';
 
 export function Example() {
   return (
@@ -116,11 +116,11 @@ export function Example() {
 
 | import 경로 | 대상 | 언제 쓰나 |
 |-------------|------|-----------|
-| `@bricks/core` | `dist/index.js` (ESM) / `dist/index.cjs` (CJS) | React 컴포넌트 |
-| `@bricks/core/bundle` | `dist/bricks.umd.js` | 번들러 없이 쓸 때 |
-| `@bricks/core/styles` | `dist/bricks.css` | **Tailwind를 쓰지 않는 프로젝트** — preflight + daisyUI + 테마 전체 |
-| `@bricks/core/styles/min` | `dist/bricks.min.css` | 위의 압축본 |
-| `@bricks/core/styles/tokens` | `dist/bricks-tokens.css` | **이미 Tailwind + daisyUI를 쓰는 프로젝트** — 토큰만 |
+| `@neowave/core` | `dist/index.js` (ESM) / `dist/index.cjs` (CJS) | React 컴포넌트 |
+| `@neowave/core/bundle` | `dist/neowave.umd.js` | 번들러 없이 쓸 때 |
+| `@neowave/core/styles` | `dist/neowave.css` | **Tailwind를 쓰지 않는 프로젝트** — preflight + daisyUI + 테마 전체 |
+| `@neowave/core/styles/min` | `dist/neowave.min.css` | 위의 압축본 |
+| `@neowave/core/styles/tokens` | `dist/neowave-tokens.css` | **이미 Tailwind + daisyUI를 쓰는 프로젝트** — 토큰만 |
 
 ---
 
@@ -157,8 +157,8 @@ Button.displayName = 'Button';
 
 ```
 src/styles/
-├── bricks.css            진입점 — Tailwind + daisyUI 플러그인 + 아래 파일 import
-├── themes.css            bricks-light / bricks-dark 색 토큰
+├── neowave.css            진입점 — Tailwind + daisyUI 플러그인 + 아래 파일 import
+├── themes.css            neowave-light / neowave-dark 색 토큰
 ├── shape.css             --radius-field / --radius-selector / --radius-box
 ├── type.css              Pretendard, 16px rem 스케일 (@theme)
 ├── components.css        daisyUI 위에 얹는 보정
@@ -168,7 +168,7 @@ src/styles/
 
 - **색은 daisyUI 시멘틱 토큰** — `--color-primary`, `--color-base-100/200/300`,
   `--color-base-content`, `info`/`success`/`warning`/`error`
-- **테마 전환** — `[data-theme="bricks-dark"]`가 토큰 값을 재정의. 기본은 `bricks-light`
+- **테마 전환** — `[data-theme="neowave-dark"]`가 토큰 값을 재정의. 기본은 `neowave-light`
 - **글자 크기** — 16px rem 기준. UI 본문은 `text-sm`(14px), 캡션은 `text-xs`(12px)
 - 컴포넌트 클래스는 **daisyUI가 제공**합니다. 이 저장소의 CSS는 그 위의 보정입니다.
 
@@ -206,7 +206,7 @@ v1 시절의 정적 문서 사이트입니다. `assets/styles/`의 BEM 번들(`-
 
 ## 알려진 공백
 
-- `packages/bricks/tests/`가 비어 있습니다(`.gitkeep`만). 컴포넌트 단위 테스트가
+- `packages/neowave/tests/`가 비어 있습니다(`.gitkeep`만). 컴포넌트 단위 테스트가
   없고, 저장소의 유일한 테스트는 `apps/gallery/plugins/story-manifest.test.mjs`입니다.
 - `src/next/`에는 예제 컴포넌트 2개(`ServerButton`, `ClientButton`)만 있습니다.
 - `html_markup/`이 위와 같이 v1에 묶여 있습니다.

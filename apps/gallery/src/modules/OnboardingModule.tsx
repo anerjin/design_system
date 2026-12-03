@@ -1,5 +1,5 @@
 ﻿import { useState } from 'react';
-import { Alert, Button, Fieldset, Input, Label, Radio, Steps } from '@bricks/core';
+import { Alert, Button, Fieldset, Input, Label, Radio, Steps } from '@neowave/core';
 export function OnboardingModule() {
   const [step, setStep] = useState(0);
   const [name, setName] = useState('');
@@ -54,7 +54,7 @@ export function OnboardingModule() {
                 maxLength={40}
                 value={name}
                 onChange={(event) => setName(event.target.value)}
-                placeholder="예: DOI 디자인 팀"
+                placeholder="예: NEOWAVE 디자인 팀"
               />
             </Fieldset>
           )}

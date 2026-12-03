@@ -1,7 +1,7 @@
 import { Component, Suspense, useEffect, useRef, type ReactNode } from 'react';
 import { findEntry } from '../registry';
 
-import '../../../../packages/bricks/src/styles/examples.css';
+import '../../../../packages/neowave/src/styles/examples.css';
 
 class PreviewBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
@@ -45,7 +45,7 @@ export function Preview() {
       // Give the three modal sections room inside the isolated example frame.
       const modalHeight = modalOpen ? Math.min(640, Math.max(400, window.parent.innerHeight - 180)) : 0;
       window.parent.postMessage(
-        { type: 'doi-preview-height', height: Math.max(content.current?.scrollHeight ?? 260, modalHeight) },
+        { type: 'nw-preview-height', height: Math.max(content.current?.scrollHeight ?? 260, modalHeight) },
         window.location.origin,
       );
     };
@@ -72,7 +72,7 @@ export function Preview() {
   return (
     <div
       ref={content}
-      className={'isolated-preview bricks-example-boxes layout-' + (example?.layout ?? 'padded')}
+      className={'isolated-preview neowave-example-boxes layout-' + (example?.layout ?? 'padded')}
     >
       <PreviewBoundary>
         <Suspense

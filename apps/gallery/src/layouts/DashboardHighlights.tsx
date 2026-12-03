@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Avatar, Badge, Button, Card, Checkbox, Icon } from '@bricks/core';
+import { Avatar, Badge, Button, Card, Checkbox, Icon } from '@neowave/core';
 import { dashboardTeam, type DashboardProject } from './dashboardData';
 
 const agenda = [

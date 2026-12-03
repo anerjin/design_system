@@ -4,8 +4,8 @@ import { storyManifest } from '../plugins/story-manifest.ts';
 import { moduleCatalog } from '../src/modules/catalog.ts';
 import { layoutCatalog } from '../src/layouts/catalog.ts';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
-const plugin = storyManifest(path.join(root, 'packages/bricks/src/react'));
-const source = plugin.load.call({ addWatchFile() {} }, '\0virtual:doi-stories');
+const plugin = storyManifest(path.join(root, 'packages/neowave/src/react'));
+const source = plugin.load.call({ addWatchFile() {} }, '\0virtual:nw-stories');
 const entries = JSON.parse(source.replace('export default ', '')).map((entry) => ({
   pageId: entry.pageId,
   name: entry.name,
@@ -38,6 +38,6 @@ entries.push(
 );
 const matches = requested === '--LIST' ? entries : entries.filter((entry) => entry.pageId === requested);
 if (!matches.length) {
-  console.error('페이지 ID를 찾을 수 없습니다. 예: DOI-C-BUTTON 또는 DOI-M-TEAM');
+  console.error('페이지 ID를 찾을 수 없습니다. 예: NW-C-BUTTON 또는 NW-M-TEAM');
   process.exitCode = 1;
 } else console.log(JSON.stringify(matches, null, 2));

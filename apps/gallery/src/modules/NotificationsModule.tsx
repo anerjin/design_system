@@ -1,5 +1,5 @@
 ﻿import { useState } from 'react';
-import { Alert, Button, Fieldset, Icon, Label, Select, Toggle } from '@bricks/core';
+import { Alert, Button, Fieldset, Icon, Label, Select, Toggle } from '@neowave/core';
 const defaults = { email: true, mentions: true, updates: false, frequency: 'daily' };
 export function NotificationsModule() {
   const [saved, setSaved] = useState(defaults);

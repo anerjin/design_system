@@ -45,7 +45,7 @@ export function Detail({ entry }: { entry: ComponentDoc }) {
           <p>패키지의 스타일을 한 번 불러온 뒤 컴포넌트를 사용하세요.</p>
           <CodeBlock
             title="앱 엔트리"
-            code={"import '@bricks/core/styles';\nimport * as Bricks from '@bricks/core';"}
+            code={"import '@neowave/core/styles';\nimport * as Neowave from '@neowave/core';"}
           />
           <a className="inline-doc-link" href={docsHref}>
             설치 및 프로젝트 설정

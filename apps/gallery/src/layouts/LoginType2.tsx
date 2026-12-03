@@ -1,4 +1,4 @@
-import { Button, Card, Icon, type IconName } from '@bricks/core';
+import { Button, Card, Icon, type IconName } from '@neowave/core';
 import { LoginForm } from './LoginForm';
 import { modulesHref } from '../router';
 
@@ -29,7 +29,7 @@ export function LoginType2() {
           <span>
             <Icon name="blocks" size={19} />
           </span>
-          DOI LABS
+          NEOWAVE
         </div>
         <div className="login-story-content">
           <span className="login-eyebrow">A SPACE FOR YOUR NEXT IDEA</span>
@@ -55,7 +55,7 @@ export function LoginType2() {
             ))}
           </ul>
         </div>
-        <small>© {new Date().getFullYear()} DOI INC</small>
+        <small>© {new Date().getFullYear()} NEOWAVE</small>
       </aside>
       <div className="login-split-main">
         <Card variant="border" className="login-card login-card-tabbed">

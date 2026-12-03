@@ -24,7 +24,7 @@
   width: 48px;
   height: 48px;
   z-index: 2;
-  box-shadow: var(--doi-shadow-popup);
+  box-shadow: var(--nw-shadow-popup);
 }
 .layout-chat-launcher[hidden] {
   display: none;
@@ -38,7 +38,7 @@
   cursor: grab;
   touch-action: none;
   user-select: none;
-  box-shadow: var(--doi-shadow-popup);
+  box-shadow: var(--nw-shadow-popup);
 }
 .layout-chat-minimized > svg {
   pointer-events: none;
@@ -52,8 +52,8 @@
   height: 480px;
   border: 1px solid var(--doc-border);
   border-radius: 16px;
-  box-shadow: var(--doi-shadow-popup);
-  background: var(--color-base-100);
+  box-shadow: var(--nw-shadow-popup);
+  background: var(--nw-card);
   color: var(--doc-fg);
   overflow: hidden;
   transition: opacity 160ms ease-out;

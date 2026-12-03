@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type RefObject } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
 import { createPortal } from 'react-dom';
-import { Avatar, Button, ChatBubble, Icon, Textarea } from '@bricks/core';
+import { Avatar, Button, ChatBubble, Icon, Textarea } from '@neowave/core';
 import { useChatWindow } from './useChatWindow';
 import './layout-chat.css';
 import { ChatModelPicker } from './ChatModelPicker';
@@ -40,7 +40,7 @@ export function LayoutChat({
   const log = useRef<HTMLDivElement>(null);
   const [draft, setDraft] = useState('');
   const [model, setModel] = useState(() => {
-    const saved = readModelPreferences('doi-chat-selected-model')[0];
+    const saved = readModelPreferences('nw-chat-selected-model')[0];
     return saved ?? models[0]?.id ?? '';
   });
   const [messages, setMessages] = useState<{ id: string; text: string; model: string; modelId: string }[]>(
@@ -125,7 +125,7 @@ export function LayoutChat({
               {...interactionProps('move')}
             >
               <Icon name="messages-square" size={18} />
-              <Dialog.Title>DOI LABS 채팅</Dialog.Title>
+              <Dialog.Title>NEOWAVE 채팅</Dialog.Title>
             </div>
             {dockContainer && (
               <Button
@@ -168,7 +168,7 @@ export function LayoutChat({
             aria-live="polite"
             aria-relevant="additions"
           >
-            <ChatBubble side="start" header="DOI LABS" avatar={<Avatar size="xs" initials="DO" />}>
+            <ChatBubble side="start" header="NEOWAVE" avatar={<Avatar size="xs" initials="DO" />}>
               안녕하세요! 이곳에서 메시지를 작성해 보세요.
             </ChatBubble>
             {messages.map((message) => (
@@ -219,7 +219,7 @@ export function LayoutChat({
                 value={model}
                 onChange={(selected) => {
                   setModel(selected.id);
-                  saveModelPreferences('doi-chat-selected-model', [selected.id]);
+                  saveModelPreferences('nw-chat-selected-model', [selected.id]);
                 }}
               />
               <Button

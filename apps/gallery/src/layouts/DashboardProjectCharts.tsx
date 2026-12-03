@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Badge, Card, Chart, Icon, Progress } from '@bricks/core';
+import { Badge, Card, Chart, Icon, Progress } from '@neowave/core';
 import {
   dashboardPeriods,
   dashboardTeam,

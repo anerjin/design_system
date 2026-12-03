@@ -4,7 +4,7 @@ Claude Code가 이 저장소에서 작업할 때 참고하는 안내입니다.
 
 ## 무엇인가
 
-**Tailwind CSS 4 + daisyUI 5** 기반 React 디자인 시스템(`@bricks/core` v2.0.0)과
+**Tailwind CSS 4 + daisyUI 5** 기반 React 디자인 시스템(`@neowave/core` v2.0.0)과
 그 카탈로그 사이트(`apps/gallery`)를 담은 npm workspaces 모노레포입니다.
 
 > **v1과 헷갈리지 않기.** 2026-09-08의 `8bb9a80`에서 BEM + `--ds-*` 토큰 + `core/styles/`
@@ -13,9 +13,9 @@ Claude Code가 이 저장소에서 작업할 때 참고하는 안내입니다.
 
 ## 저장소 구조
 
-- **`packages/bricks`** (`@bricks/core`) — 디자인 시스템 패키지
+- **`packages/neowave`** (`@neowave/core`) — 디자인 시스템 패키지
   - `src/react/` — 컴포넌트 + Storybook 스토리. **공개 API는 `src/react/index.ts` 한 곳**
-  - `src/styles/` — Tailwind/daisyUI 진입점(`bricks.css`)과 공유 토큰
+  - `src/styles/` — Tailwind/daisyUI 진입점(`neowave.css`)과 공유 토큰
   - `src/next/` — Next.js 서버/클라이언트 예제 2개
   - `scripts/` — `build-css.js`, `build-js.js`
   - `tests/` — **비어 있음**(`.gitkeep`만)
@@ -33,11 +33,11 @@ Claude Code가 이 저장소에서 작업할 때 참고하는 안내입니다.
 | `npm run build:gallery` | 갤러리 정적 빌드 |
 | `npm run storybook` | Storybook (6006) |
 | `npm run build-storybook` | Storybook 정적 빌드 |
-| `npm run build:bricks` | 타입 선언(`.d.ts`) 생성 → `dist/` |
+| `npm run build:neowave` | 타입 선언(`.d.ts`) 생성 → `dist/` |
 | `npm run build:all` | 타입 선언 + CSS/JS 번들 |
 | `npm run typecheck` | 패키지 타입 체크 |
 
-### `packages/bricks`
+### `packages/neowave`
 
 `build` · `build:css` · `build:js` · `build:bundle` · `build:all` · `typecheck` · `watch`.
 
@@ -68,24 +68,24 @@ Button.displayName = 'Button';
 ### 스타일
 
 - 컴포넌트 클래스는 **daisyUI가 제공**합니다. `src/styles/*.css`는 그 위의 보정입니다.
-- 진입점은 `src/styles/bricks.css` — `@import 'tailwindcss' source(none)`,
+- 진입점은 `src/styles/neowave.css` — `@import 'tailwindcss' source(none)`,
   `@source "../react"`, `@plugin "daisyui"`, 그리고 나머지 CSS import.
 - 색 토큰은 daisyUI 시멘틱(`--color-primary`, `--color-base-100/200/300`,
   `--color-base-content`, info/success/warning/error).
-- 테마는 `themes.css`의 `bricks-light`(기본) / `bricks-dark`. `[data-theme]`로 전환.
+- 테마는 `themes.css`의 `neowave-light`(기본) / `neowave-dark`. `[data-theme]`로 전환.
 - 글자 크기는 16px rem 기준. UI 본문 `text-sm`(14px), 캡션 `text-xs`(12px). Pretendard.
 - 모양 토큰은 `shape.css` — `--radius-field` `--radius-selector` `--radius-box`.
   `.btn`은 `--radius-field: 9999px`로 알약 모양입니다(`.btn-square` 제외).
-- **CSS 파일을 추가하면 `src/styles/bricks.css`의 import 목록에 등록**하고,
+- **CSS 파일을 추가하면 `src/styles/neowave.css`의 import 목록에 등록**하고,
   소비자에게 내보낼 토큰이면 `scripts/build-css.js`의 `TOKEN_FILES`에도 넣습니다.
 
 ### 빌드 산출물
 
 | 파일 | 내용 |
 |------|------|
-| `dist/bricks.css` / `.min.css` | Tailwind preflight + daisyUI + 테마 35종 + 토큰 |
-| `dist/bricks-tokens.css` | 토큰만. 이미 Tailwind+daisyUI를 쓰는 소비자용 |
-| `dist/index.js` / `.cjs` / `bricks.umd.js` | Vite 라이브러리 번들 (ESM/CJS/UMD) |
+| `dist/neowave.css` / `.min.css` | Tailwind preflight + daisyUI + 테마 35종 + 토큰 |
+| `dist/neowave-tokens.css` | 토큰만. 이미 Tailwind+daisyUI를 쓰는 소비자용 |
+| `dist/index.js` / `.cjs` / `neowave.umd.js` | Vite 라이브러리 번들 (ESM/CJS/UMD) |
 | `dist/*.d.ts` | `tsc`가 내보내는 타입 선언 — `build`는 JS를 내보내지 않는다 |
 
 ### 접근성
@@ -97,7 +97,7 @@ Button.displayName = 'Button';
 
 ## 규칙
 
-- 컴포넌트: `PascalCase.tsx` (`packages/bricks/src/react/`)
+- 컴포넌트: `PascalCase.tsx` (`packages/neowave/src/react/`)
 - 스토리: 같은 폴더의 `PascalCase.stories.tsx`. 제목은 `분류/컴포넌트`
 - 크기 변형: `xs | sm | md | lg | xl`
 - **모든 props 인터페이스를 export**합니다
@@ -106,7 +106,7 @@ Button.displayName = 'Button';
 
 ## 알려진 공백
 
-- **컴포넌트 테스트가 없습니다.** `packages/bricks/tests/`는 비어 있고, 저장소의 유일한
+- **컴포넌트 테스트가 없습니다.** `packages/neowave/tests/`는 비어 있고, 저장소의 유일한
   테스트는 `apps/gallery/plugins/story-manifest.test.mjs`입니다.
 - **`html_markup/`이 v1에 묶여 있습니다.** `assets/styles/`의 BEM 번들을 참조하며
   패키지와 동기화되지 않습니다. 고쳐도 패키지에 반영되지 않습니다.

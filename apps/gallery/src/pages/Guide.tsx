@@ -14,7 +14,7 @@ export function Guide() {
           <span className="eyebrow">LET'S BUILD SOMETHING</span>
           <h1>좋은 시작을 위한 도구.</h1>
           <p>
-            DOI는 DOI INC 컴포넌트 라이브러리를 탐색하고 활용하는 공간입니다. 일관된 디자인과 실제 동작하는
+            이 갤러리는 NEOWAVE 컴포넌트 라이브러리를 탐색하고 활용하는 공간입니다. 일관된 디자인과 실제 동작하는
             예제로 제품을 만들어 보세요.
           </p>
         </header>
@@ -54,7 +54,7 @@ export function Guide() {
               <CodeBlock
                 title="App.tsx"
                 code={
-                  'import \'@bricks/core/styles\';\nimport { Button, Card } from \'@bricks/core\';\n\nexport function App() {\n  return (\n    <Card variant="border">\n      <Card.Body>\n        <Card.Title>Hello, DOI.</Card.Title>\n        <p>새로운 아이디어를 시작하세요.</p>\n        <Button color="primary">시작하기</Button>\n      </Card.Body>\n    </Card>\n  );\n}'
+                  'import \'@neowave/core/styles\';\nimport { Button, Card } from \'@neowave/core\';\n\nexport function App() {\n  return (\n    <Card variant="border">\n      <Card.Body>\n        <Card.Title>Hello, NEOWAVE.</Card.Title>\n        <p>새로운 아이디어를 시작하세요.</p>\n        <Button color="primary">시작하기</Button>\n      </Card.Body>\n    </Card>\n  );\n}'
                 }
               />
             </div>
@@ -66,14 +66,14 @@ export function Guide() {
           <CodeBlock title="Gallery · localhost:5180" code="npm run gallery" />
           <CodeBlock title="Storybook · localhost:6006" code="npm run storybook" />
           <p>
-            다른 저장소에서 사용하려면 빌드 후 packages/bricks에서 npm pack으로 패키지를 만들고 생성된 파일을
+            다른 저장소에서 사용하려면 빌드 후 packages/neowave에서 npm pack으로 패키지를 만들고 생성된 파일을
             설치하세요.
           </p>
         </section>
         <section id="theming" className="doc-section">
           <h2>Theming</h2>
           <p>
-            bricks-light와 bricks-dark는 같은 의미의 색상 토큰을 공유합니다. 루트 요소의 data-theme 속성으로
+            neowave-light와 neowave-dark는 같은 의미의 색상 토큰을 공유합니다. 루트 요소의 data-theme 속성으로
             전환합니다.
           </p>
           <p>
@@ -84,7 +84,7 @@ export function Guide() {
           <CodeBlock
             title="index.html"
             code={
-              '<html lang="ko" data-theme="bricks-light">\n  <!-- Use bricks-dark for dark mode. -->\n</html>'
+              '<html lang="ko" data-theme="neowave-light">\n  <!-- Use neowave-dark for dark mode. -->\n</html>'
             }
           />
           <div className="token-swatches">

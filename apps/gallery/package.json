@@ -1,9 +1,9 @@
 {
-  "name": "@bricks/gallery",
+  "name": "@neowave/gallery",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "DOI Design System — 컴포넌트 카탈로그",
+  "description": "NEOWAVE Design System — 컴포넌트 카탈로그",
   "scripts": {
     "dev": "vite --port 5180",
     "build": "tsc -b && vite build",
@@ -11,7 +11,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@bricks/core": "*",
+    "@neowave/core": "*",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },
@@ -22,7 +22,6 @@
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "@vitejs/plugin-react": "^4.3.3",
-    "daisyui": "^5.7.28",
     "tailwindcss": "^4.3.3",
     "typescript": "^5.7.3",
     "vite": "^5.4.11"

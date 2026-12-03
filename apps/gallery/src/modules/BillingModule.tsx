@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { Alert, Badge, Button, Card, Modal, Radio, Toggle } from '@bricks/core';
+import { Alert, Badge, Button, Card, Modal, Radio, Toggle } from '@neowave/core';
 const plans = [
   { id: 'starter', name: 'Starter', price: 0, description: '개인 프로젝트 · 저장 공간 1GB' },
   { id: 'team', name: 'Team', price: 24000, description: '팀원 10명 · 저장 공간 100GB' },

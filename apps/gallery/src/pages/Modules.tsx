@@ -1,5 +1,5 @@
 ﻿import { useEffect, useState, type ComponentType } from 'react';
-import { Badge, Button, Icon, Input, Link } from '@bricks/core';
+import { Badge, Button, Icon, Input, Link } from '@neowave/core';
 import { moduleCatalog } from '../modules/catalog';
 import { ModuleFrame } from '../modules/ModuleFrame';
 import { AnalyticsModule } from '../modules/AnalyticsModule';
@@ -16,7 +16,7 @@ import { BillingModule } from '../modules/BillingModule';
 import { InboxModule } from '../modules/InboxModule';
 import { ActivityModule } from '../modules/ActivityModule';
 import { CartModule } from '../modules/CartModule';
-import '../../../../packages/bricks/src/styles/examples.css';
+import '../../../../packages/neowave/src/styles/examples.css';
 import '../modules/modules.css';
 
 const components: Record<string, ComponentType> = {
@@ -71,12 +71,12 @@ export function Modules({
         .includes(query.trim().toLowerCase()),
   );
   return (
-    <div className="module-library bricks-example-boxes">
+    <div className="module-library neowave-example-boxes">
       <header className="module-page-heading">
         <span className="eyebrow">MODULE LIBRARY</span>
         <h1>모듈</h1>
         <p>
-          DOI INC 컴포넌트로 구성한 {moduleCatalog.length}가지 모듈. 직접 사용해 보고, 필요한 구성을
+          NEOWAVE 컴포넌트로 구성한 {moduleCatalog.length}가지 모듈. 직접 사용해 보고, 필요한 구성을
           찾아보세요.
         </p>
       </header>

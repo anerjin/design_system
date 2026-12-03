@@ -15,7 +15,7 @@ import {
   Table,
   Toggle,
   type TableColumn,
-} from '@bricks/core';
+} from '@neowave/core';
 import {
   commerceCampaigns,
   commerceChannels,
@@ -143,13 +143,13 @@ export function DashboardType02() {
             <Icon name="shopping-bag" size={19} />
           </span>
           <strong>
-            DOI <span>COMMERCE</span>
+            NEOWAVE <span>COMMERCE</span>
           </strong>
         </div>
         <div className="commerce-store">
           <Icon name="package" size={18} />
           <div>
-            <strong>DOI 라이프 스토어</strong>
+            <strong>NEOWAVE 라이프 스토어</strong>
             <small>데모 워크스페이스</small>
           </div>
         </div>
@@ -178,7 +178,7 @@ export function DashboardType02() {
           <Avatar size="xs" initials="DO" />
           <div>
             <strong>스토어 관리자</strong>
-            <small>DOI COMMERCE</small>
+            <small>NEOWAVE COMMERCE</small>
           </div>
         </div>
       </aside>
@@ -378,7 +378,7 @@ export function DashboardType02() {
           </section>
         </div>
         <footer className="commerce-footer">
-          <span>DOI COMMERCE · Sample workspace</span>
+          <span>NEOWAVE COMMERCE · Sample workspace</span>
           <span role="status">
             {notice || '샘플 데이터 · 주문과 캠페인 변경은 이 화면에서만 유지됩니다.'}
           </span>

@@ -7,7 +7,7 @@ import {
   ResizablePanelGroup,
   ResizablePanel,
   ResizableHandle,
-} from '@bricks/core';
+} from '@neowave/core';
 import { LayoutOptions } from './LayoutOptions';
 import { useLayoutDocument } from './useLayoutDocument';
 import { useLayoutPanels } from './useLayoutPanels';
@@ -40,11 +40,11 @@ export function ThreeColumnLayout() {
       data-chat-docked={chatDocked}
     >
       <nav className="three-column-menu" aria-label="예제 문서 메뉴">
-        <div className="three-column-brand" aria-label="DOI LABS">
+        <div className="three-column-brand" aria-label="NEOWAVE">
           <span className="three-column-brand-mark">
             <Icon name="blocks" size={18} />
           </span>
-          <span>DOI LABS</span>
+          <span>NEOWAVE</span>
         </div>
         <div className="three-column-region-title">
           <Icon name="file" size={16} />
@@ -65,7 +65,7 @@ export function ThreeColumnLayout() {
           </Button>
         ))}
         <div className="three-column-menu-note">
-          DOI INC
+          NEOWAVE
           <br />
           <span>팀의 작업을 한곳에서</span>
         </div>

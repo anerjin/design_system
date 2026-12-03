@@ -1,0 +1,11 @@
+/**
+ * NEOWAVE CSS entry: Tailwind v4 (preflight + utilities) + NEOWAVE tokens and components.
+ * No component framework — every component class (`nw-*`) is defined in ./components/.
+ */
+@import 'tailwindcss' source(none);
+@source "../react";
+
+@import './tokens.css';
+@import './theme.css';
+@import './base.css';
+@import './components/index.css';

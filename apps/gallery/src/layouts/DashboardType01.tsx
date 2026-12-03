@@ -15,7 +15,7 @@ import {
   Stat,
   Table,
   type TableColumn,
-} from '@bricks/core';
+} from '@neowave/core';
 import {
   dashboardPeriods,
   dashboardTeam,
@@ -153,7 +153,7 @@ export function DashboardType01() {
     );
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'doi-projects.csv';
+    link.download = 'nw-projects.csv';
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     setAnnouncement('현재 목록을 CSV 파일로 다운로드했습니다.');
@@ -229,7 +229,7 @@ export function DashboardType01() {
           <span>
             <Icon name="blocks" size={18} />
           </span>
-          DOI LABS
+          NEOWAVE
         </div>
         <div className="dashboard-workspace">
           <span className="dashboard-workspace-icon">
@@ -498,7 +498,7 @@ export function DashboardType01() {
           </section>
         </div>
         <footer className="dashboard-footer">
-          <span>DOI LABS · Team workspace</span>
+          <span>NEOWAVE · Team workspace</span>
           <span role="status">{announcement || '샘플 데이터 · 변경사항은 이 화면에서만 유지됩니다.'}</span>
         </footer>
       </div>

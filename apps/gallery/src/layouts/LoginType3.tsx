@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, Card, Icon, Modal } from '@bricks/core';
+import { Button, Card, Icon, Modal } from '@neowave/core';
 import { LoginForm } from './LoginForm';
 
 /** login_04: a centered split card with a neutral visual panel. */
@@ -20,7 +20,7 @@ export function LoginType3() {
           <Card.Figure className="login-visual">
             <div className="login-visual-brand">
               <Icon name="blocks" size={18} />
-              DOI LABS
+              NEOWAVE
             </div>
             <div className="login-orbit" aria-hidden="true">
               <span className="login-orbit-ring" />
@@ -40,7 +40,7 @@ export function LoginType3() {
                 <br />
                 좋은 경험이 되는 곳.
               </strong>
-              <p>당신의 다음 작업을 DOI LABS와 함께하세요.</p>
+              <p>당신의 다음 작업을 NEOWAVE와 함께하세요.</p>
             </figcaption>
           </Card.Figure>
         </Card>

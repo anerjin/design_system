@@ -24,11 +24,11 @@
   flex-direction: column;
   width: min(640px, calc(100vw - 32px));
   height: min(700px, calc(100dvh - 32px));
-  background: var(--color-base-100);
+  background: var(--nw-card);
   color: var(--doc-fg);
   border: 1px solid var(--doc-border);
   border-radius: 16px;
-  box-shadow: var(--doi-shadow-popup);
+  box-shadow: var(--nw-shadow-popup);
   overflow: hidden;
 }
 .chat-model-picker-header {

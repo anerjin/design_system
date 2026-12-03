@@ -11,11 +11,11 @@ import {
   List,
   Modal,
   Select,
-} from '@bricks/core';
+} from '@neowave/core';
 const initialMembers = [
-  { id: '1', name: '김서준', email: 'seojun@doi.example', role: '관리자', pending: false },
-  { id: '2', name: '이하윤', email: 'hayun@doi.example', role: '멤버', pending: false },
-  { id: '3', name: '정민서', email: 'minseo@doi.example', role: '뷰어', pending: false },
+  { id: '1', name: '김서준', email: 'seojun@neowave.example', role: '관리자', pending: false },
+  { id: '2', name: '이하윤', email: 'hayun@neowave.example', role: '멤버', pending: false },
+  { id: '3', name: '정민서', email: 'minseo@neowave.example', role: '뷰어', pending: false },
 ];
 export function TeamModule() {
   const [members, setMembers] = useState(initialMembers);

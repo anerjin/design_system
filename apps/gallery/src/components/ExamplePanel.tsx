@@ -14,7 +14,7 @@ export function ExamplePanel({ entry, example }: { entry: ComponentDoc; example:
       if (
         event.origin !== window.location.origin ||
         event.source !== frame.current?.contentWindow ||
-        event.data?.type !== 'doi-preview-height'
+        event.data?.type !== 'nw-preview-height'
       )
         return;
       if (typeof event.data.height === 'number' && Number.isFinite(event.data.height))

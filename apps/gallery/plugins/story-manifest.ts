@@ -2,7 +2,7 @@
 import path from 'node:path';
 import ts from 'typescript';
 import type { Plugin } from 'vite';
-const PUBLIC_ID = 'virtual:doi-stories';
+const PUBLIC_ID = 'virtual:nw-stories';
 const INTERNAL_ID = '\0' + PUBLIC_ID;
 
 /** Build metadata without executing stories; load interactive code on demand. */
@@ -140,12 +140,12 @@ export function storyManifest(directory: string): Plugin {
           });
         });
         return {
-          path: '../../../../packages/bricks/src/react/' + file,
+          path: '../../../../packages/neowave/src/react/' + file,
           id,
-          pageId: 'DOI-C-' + id.toUpperCase(),
-          sourcePath: 'packages/bricks/src/react/' + file,
+          pageId: 'NW-C-' + id.toUpperCase(),
+          sourcePath: 'packages/neowave/src/react/' + file,
           componentPath: componentPath
-            ? 'packages/bricks/src/react/' + path.basename(componentPath)
+            ? 'packages/neowave/src/react/' + path.basename(componentPath)
             : undefined,
           name,
           category,
@@ -165,7 +165,7 @@ export function storyManifest(directory: string): Plugin {
   const isStory = (file: string) =>
     path.resolve(path.dirname(file)) === directory && file.endsWith('.stories.tsx');
   return {
-    name: 'doi-story-manifest',
+    name: 'nw-story-manifest',
     resolveId(id) {
       return id === PUBLIC_ID ? INTERNAL_ID : undefined;
     },

@@ -1,5 +1,5 @@
 ﻿import { useState } from 'react';
-import { Avatar, AvatarGroup, Badge, Button, Checkbox, Progress } from '@bricks/core';
+import { Avatar, AvatarGroup, Badge, Button, Checkbox, Progress } from '@neowave/core';
 const tasks = ['화면 구조 정리', '공통 컴포넌트 연결', '모바일 화면 확인', '접근성 검토'];
 export function ProjectsModule() {
   const [done, setDone] = useState([true, true, false, false]);

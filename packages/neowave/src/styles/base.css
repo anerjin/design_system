@@ -1,0 +1,76 @@
+/**
+ * NEOWAVE base layer: document defaults on top of Tailwind preflight.
+ */
+@layer base {
+  html {
+    font-size: 100%;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background: var(--nw-canvas);
+    color: var(--nw-ink);
+    font-family: var(--nw-font-sans);
+    font-weight: var(--nw-weight-body);
+    line-height: 1.6;
+  }
+
+  /* Any element can opt into a theme scope and paint its own text color. */
+  [data-theme] {
+    color: var(--nw-ink);
+  }
+
+  ::selection {
+    background: var(--nw-accent-glow);
+    color: var(--nw-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--nw-focus-color);
+    outline-offset: 2px;
+  }
+
+  :where(h1, h2, h3, h4, h5, h6) {
+    letter-spacing: var(--nw-tracking-tight);
+    word-break: keep-all;
+  }
+
+  :where(p, li, td, th, dd) {
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* Inline SVG icon (Icon component, lucide). */
+  .nw-icon {
+    display: inline-block;
+    flex-shrink: 0;
+    vertical-align: middle;
+  }
+
+  /* Visually hidden but available to assistive technology. */
+  .nw-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+  }
+}

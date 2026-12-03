@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { Alert, Button, Divider, Fieldset, Icon, Input, Label, Modal, Tabs } from '@bricks/core';
+import { Alert, Button, Divider, Fieldset, Icon, Input, Label, Modal, Tabs } from '@neowave/core';
 
 type AuthMode = 'login' | 'signup';
 type SocialStyle = 'google' | 'github' | 'multiple';
@@ -30,7 +30,7 @@ export function LoginForm({
   return (
     <div className="login-tabbed-form">
       <header className="login-form-heading login-form-heading-centered">
-        <h2>DOI LABS</h2>
+        <h2>NEOWAVE</h2>
         <p>당신의 다음 아이디어가 시작되는 곳</p>
       </header>
       <Tabs
@@ -89,8 +89,8 @@ function CredentialsForm({
             <h2>{signup ? '새로운 시작을 함께해요' : centered ? '다시 만나 반가워요' : '계정에 로그인'}</h2>
             <p>
               {signup
-                ? 'DOI LABS에서 나만의 작업 공간을 만들어 보세요.'
-                : '이메일로 DOI LABS 워크스페이스에 로그인하세요.'}
+                ? 'NEOWAVE에서 나만의 작업 공간을 만들어 보세요.'
+                : '이메일로 NEOWAVE 워크스페이스에 로그인하세요.'}
             </p>
           </header>
         )}

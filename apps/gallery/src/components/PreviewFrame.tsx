@@ -44,7 +44,7 @@ export function PreviewFrame({
   return (
     <div
       className={[
-        'rounded-box border border-base-300 bg-base-100',
+        'rounded-box border border-line bg-card',
         LAYOUT[layout],
         minHeight,
         className ?? '',

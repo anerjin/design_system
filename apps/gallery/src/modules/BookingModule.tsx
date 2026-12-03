@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, Badge, Button, DatePicker, Fieldset, Icon, List, Select } from '@bricks/core';
+import { Alert, Badge, Button, DatePicker, Fieldset, Icon, List, Select } from '@neowave/core';
 const times = ['09:00', '10:30', '13:00', '14:30', '16:00'];
 type Reservation = { id: string; day: string; time: string; room: string };
 export function BookingModule() {

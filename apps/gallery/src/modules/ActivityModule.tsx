@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Avatar, Badge, Button, List, Tabs } from '@bricks/core';
+import { Avatar, Badge, Button, List, Tabs } from '@neowave/core';
 const initial = [
   {
     id: 'event-1',

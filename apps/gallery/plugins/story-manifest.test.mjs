@@ -6,7 +6,7 @@ import os from 'node:os';
 import { storyManifest } from './story-manifest.ts';
 
 test('Vite paths with forward slashes invalidate metadata on Windows too', () => {
-  const directory = path.resolve('packages/bricks/src/react');
+  const directory = path.resolve('packages/neowave/src/react');
   const plugin = storyManifest(directory);
   const module = {};
   let invalidated = false;
@@ -32,7 +32,7 @@ test('Vite paths with forward slashes invalidate metadata on Windows too', () =>
 });
 
 test('metadata preserves declaration order, JSX braces, comments and referenced literals', () => {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'doi-manifest-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'nw-manifest-'));
   const file = path.join(directory, 'Fixture.stories.tsx');
   try {
     fs.writeFileSync(
@@ -52,10 +52,10 @@ export const HELPER = ['not a story'];
 `,
     );
     const plugin = storyManifest(directory);
-    const source = plugin.load.call({ addWatchFile() {} }, '\0virtual:doi-stories');
+    const source = plugin.load.call({ addWatchFile() {} }, '\0virtual:nw-stories');
     const [entry] = JSON.parse(source.replace('export default ', ''));
-    assert.equal(entry.pageId, 'DOI-C-FIXTURE');
-    assert.equal(entry.sourcePath, 'packages/bricks/src/react/Fixture.stories.tsx');
+    assert.equal(entry.pageId, 'NW-C-FIXTURE');
+    assert.equal(entry.sourcePath, 'packages/neowave/src/react/Fixture.stories.tsx');
     assert.equal(entry.description, 'Fixture');
     assert.deepEqual(entry.props, [{ name: 'title', type: 'string' }]);
     assert.deepEqual(
@@ -71,7 +71,7 @@ export const HELPER = ['not a story'];
     assert.ok(entry.examples[1].code.includes("title: 'Closing } brace'"));
     fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace('Actions/Fixture', 'Layout/Fixture'));
     const updated = JSON.parse(
-      plugin.load.call({ addWatchFile() {} }, '\0virtual:doi-stories').replace('export default ', ''),
+      plugin.load.call({ addWatchFile() {} }, '\0virtual:nw-stories').replace('export default ', ''),
     );
     assert.equal(updated[0].pageId, entry.pageId, 'Category changes must not change page IDs');
   } finally {

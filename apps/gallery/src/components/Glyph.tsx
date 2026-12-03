@@ -1,5 +1,5 @@
 ﻿import type { CSSProperties } from 'react';
-import { Icon, type IconName } from '../../../../packages/bricks/src/react/Icon';
+import { Icon, type IconName } from '../../../../packages/neowave/src/react/Icon';
 const names = {
   arrow: 'arrow-up-right',
   right: 'arrow-right',

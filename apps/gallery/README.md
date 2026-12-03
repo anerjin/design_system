@@ -1,6 +1,6 @@
-# DOI Gallery
+# NEOWAVE Gallery
 
-DOI INC 디자인 시스템의 모듈, 컴포넌트 카탈로그와 사용 가이드입니다.
+NEOWAVE 디자인 시스템의 모듈, 컴포넌트 카탈로그와 사용 가이드입니다.
 shadcn/ui의 문서 탐색 구조와 절제된 시각적 위계를 참고했습니다.
 
 ## 실행
@@ -26,13 +26,13 @@ Ctrl/Cmd+K로 검색을 열고, 방향키와 Enter로 이동합니다. 모바일
 
 ## 페이지 ID로 위치 찾기
 
-컴포넌트 문서 상단의 PAGE ID 옆 복사 버튼은 `DOI-C-BUTTON` 같은 ID만 복사합니다.
+컴포넌트 문서 상단의 PAGE ID 옆 복사 버튼은 `NW-C-BUTTON` 같은 ID만 복사합니다.
 사용자가 이 ID를 전달하면 다음 명령으로 페이지 URL, 컴포넌트 소스, 스토리 소스를 확인합니다.
 이름과 소스 파일이 다른 경우도 실제 import를 따라 찾습니다.
 
 ~~~sh
-node apps/gallery/scripts/locate-page.mjs DOI-C-BUTTON
-node apps/gallery/scripts/locate-page.mjs DOI-C-BROWSER
+node apps/gallery/scripts/locate-page.mjs NW-C-BUTTON
+node apps/gallery/scripts/locate-page.mjs NW-C-BROWSER
 node apps/gallery/scripts/locate-page.mjs --list
 ~~~
 
@@ -47,7 +47,7 @@ Node.js 22.18 이상이 필요합니다. ID는 기존 페이지 경로에서 생
 - `plugins/story-manifest.ts`: TypeScript AST로 스토리 메타데이터/소스 추출
 - `src/styles.css`: 문서와 모듈의 레이아웃
 - `src/pages/Modules.tsx`: 모듈 등록 목록과 구현. 목록에 항목을 추가하면 그리드에 자동 배치
-- `../../packages/bricks/src/styles`: 공유 색상, 모서리, 타이포그래피
+- `../../packages/neowave/src/styles`: 공유 색상, 모서리, 타이포그래피
 
 스토리는 계속 단일 원본입니다. 빌드/개발 서버가 메타데이터를 읽으며,
 브라우저는 선택한 스토리와 Storybook 런타임을 필요할 때만 불러옵니다.
@@ -62,7 +62,7 @@ Node.js 22.18 이상이 필요합니다. ID는 기존 페이지 경로에서 생
 미리보기에서 직접 조작할 수 있으며, 카드 하단을 누르면 상세 문서로 이동합니다.
 화면 밖으로 멀리 스크롤한 미리보기의 임시 입력 상태는 다시 진입할 때 초기화됩니다.
 
-예제 내부의 카드·패널·알림·메뉴 등 박스에는 `packages/bricks/src/styles/examples.css`를
+예제 내부의 카드·패널·알림·메뉴 등 박스에는 `packages/neowave/src/styles/examples.css`를
 공통으로 적용합니다. Stack의 앞쪽 카드와 같은 1px 회색 테두리와 중간 그림자를 사용하며,
 갤러리와 Storybook에 동일하게 반영됩니다. 미리보기 외곽과 입력 컨트롤에는 적용하지 않습니다.
 
@@ -70,7 +70,7 @@ Fieldset은 `bordered`일 때 흰색/다크 표면, 둥근 모서리와 내부 �
 기본형은 테두리 없는 입력 묶음이며, 예제 공통 그림자도 박스형에만 적용됩니다.
 제목/라벨/설명은 18/16/14px이고, 여러 입력은 `fieldset-field`로 묶어 간격을 맞춥니다.
 
-Menu의 공통 디자인은 `packages/bricks/src/styles/menu.css`에서 관리합니다.
+Menu의 공통 디자인은 `packages/neowave/src/styles/menu.css`에서 관리합니다.
 흰색/다크 표면, 기본 16px 항목, 프라임 선택 상태, 회색 배지·그룹 구분선을 사용합니다.
 메뉴 예제는 항목 선택과 하위 메뉴 접기를 실제로 조작할 수 있습니다.
 
@@ -79,7 +79,7 @@ Indicator 예제는 프라임 숫자 배지, 9방향 배치 비교, 무채색 �
 
 ## 디자인
 
-- 공통 기본 테마: `bricks-light`, `bricks-dark`
+- 공통 기본 테마: `neowave-light`, `neowave-dark`
 - 기본 글자 크기: 18px; 모듈 본문·버튼 14~16px, 작은 보조 문구 최소 12px
 - 버튼/입력: 0.5rem, 카드: 0.75rem 모서리
 - 문서 셸: 화이트·다크 바탕, 회색 농도로 구분하는 표면·박스·테두리
@@ -89,8 +89,8 @@ Indicator 예제는 프라임 숫자 배지, 9방향 배치 비교, 무채색 �
 - `surface`는 라이트에서 흰색, 다크에서 어두운 표면과 회색 테두리를 사용하며 공통 버튼 라운드를 따름
 - 회색은 영역 구분에, 프라임·서브 컬러는 중요한 요소에만 사용
 - 예제 배경과 차트 면은 그라데이션 없이 단색을 사용하며, Diff의 오른쪽 비교 영역은 프라임 컬러로 표시
-- 갤러리 테마 저장 키: `doi-appearance`
-- 컴포넌트 테마 저장 키: `bricks-theme`
+- 갤러리 테마 저장 키: `nw-appearance`
+- 컴포넌트 테마 저장 키: `neowave-theme`
 
 모듈의 계정 생성, 결제 저장, 팀 초대는 로컬 상태만 바꾸는 예제입니다.
 서버에 입력을 전송하거나 실제 계정/결제를 만들지 않습니다.

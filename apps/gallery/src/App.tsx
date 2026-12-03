@@ -15,7 +15,7 @@ export function App() {
   const route = useRoute();
   const [searchOpen, setSearchOpen] = useState(false);
   const [moduleCategory, setModuleCategory] = useState('전체');
-  const [dark, setDark] = useState(() => document.documentElement.dataset.theme === 'bricks-dark');
+  const [dark, setDark] = useState(() => document.documentElement.dataset.theme === 'neowave-dark');
   const menu = useRef<HTMLDialogElement>(null);
   const entry = route.name === 'detail' ? findEntry(route.id) : undefined;
   const isHome = route.name === 'home';
@@ -32,9 +32,9 @@ export function App() {
     return () => window.removeEventListener('keydown', keydown);
   }, []);
   useEffect(() => {
-    document.documentElement.dataset.theme = dark ? 'bricks-dark' : 'bricks-light';
+    document.documentElement.dataset.theme = dark ? 'neowave-dark' : 'neowave-light';
     try {
-      localStorage.setItem('doi-appearance', dark ? 'dark' : 'light');
+      localStorage.setItem('nw-appearance', dark ? 'dark' : 'light');
     } catch {
       /* Storage may be unavailable. */
     }
@@ -43,7 +43,7 @@ export function App() {
     document.title =
       (entry?.name ??
         (isHome ? '모듈' : layout ? layout.title : route.name === 'docs' ? '시작하기' : '컴포넌트')) +
-      ' — doi ui/ux';
+      ' — NEOWAVE ui/ux';
     menu.current?.close();
   }, [route.name, entry, isHome, layout]);
   return (
@@ -67,9 +67,9 @@ export function App() {
           >
             <Glyph name="menu" size={20} />
           </button>
-          <a href={homeHref} className="brand" aria-label="doi ui/ux 홈">
+          <a href={homeHref} className="brand" aria-label="NEOWAVE ui/ux 홈">
             <BrandMark />
-            <span>doi ui/ux</span>
+            <span>NEOWAVE ui/ux</span>
           </a>
           <nav className="top-nav" aria-label="주요 메뉴">
             <a href={docsHref} aria-current={route.name === 'docs' ? 'page' : undefined}>
@@ -147,10 +147,10 @@ export function App() {
         <div>
           <a href={homeHref} className="footer-brand">
             <BrandMark />
-            doi ui/ux
+            NEOWAVE ui/ux
           </a>
           <p>좋은 인터페이스를 만드는 작은 단위들.</p>
-          <span>Built with DOI INC · React & TypeScript</span>
+          <span>Built with NEOWAVE · React & TypeScript</span>
         </div>
       </footer>
       <SearchDialog open={searchOpen} onClose={() => setSearchOpen(false)} />
@@ -165,7 +165,7 @@ export function App() {
         <div className="mobile-dialog-heading">
           <a href={homeHref} className="brand" onClick={() => menu.current?.close()}>
             <BrandMark />
-            doi ui/ux
+            NEOWAVE ui/ux
           </a>
           <button className="icon-button" aria-label="메뉴 닫기" onClick={() => menu.current?.close()}>
             <Glyph name="close" />

@@ -7,7 +7,7 @@ export type { ComponentDoc, StoryExample, GalleryMeta } from './stories';
 /**
  * 전체 컴포넌트 목록.
  *
- * 예제는 `packages/bricks/src/react/*.stories.tsx`에서 그대로 읽어 온다 —
+ * 예제는 `packages/neowave/src/react/*.stories.tsx`에서 그대로 읽어 온다 —
  * 갤러리가 따로 갖고 있는 예제는 없다. 스토리를 고치면 여기에도 바로 반영된다.
  */
 export const registry: ComponentDoc[] = docs;
