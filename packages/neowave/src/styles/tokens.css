@@ -220,15 +220,56 @@
   --nw-space-gutter: clamp(20px, 5vw, 80px);
   --nw-container: min(1280px, 90vw);
 
-  /* Motion */
-  --nw-ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  /* ---- Motion ------------------------------------------------------------
+   * Rules (styles/README.md "모션"):
+   *  - enter on --nw-ease-out; exit faster (instant) and never ease-in
+   *  - springs only on transforms (scale / rotate / translate), never on width/height
+   *  - every distance or start scale is multiplied by --nw-motion (0 under reduced motion)
+   */
+  --nw-motion: 1; /* 1 = full motion, 0 = reduced. Use calc(var(--nw-motion) * 12px) */
+
+  /* Durations */
+  --nw-duration-instant: 0.12s; /* exits (tooltip, menu), press release */
+  --nw-duration-fast: 0.2s; /* hover, press, menu enter, icon swap */
+  --nw-duration-base: 0.3s; /* popover, check, toggle color, sliding highlight, heights */
+  --nw-duration-slow: 0.45s; /* modal, drawer, toast enter */
+  --nw-duration-count: 1.2s; /* number count-up */
+
+  /* Easings — UI never uses ease-in */
+  --nw-ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* enter + state changes */
+  --nw-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1); /* moving between two places, rolling */
+  --nw-ease-drawer: cubic-bezier(0.34, 1.2, 0.64, 1); /* a hint of overshoot for panels */
+  --nw-ease-out-expo: var(--nw-ease-out); /* legacy alias */
   --nw-ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
-  --nw-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --nw-duration-fast: 0.25s;
-  --nw-duration-base: 0.4s;
-  --nw-duration-slow: 0.7s;
-  --nw-transition-fast: var(--nw-duration-fast) var(--nw-ease-out-expo);
-  --nw-transition-base: var(--nw-duration-base) var(--nw-ease-out-expo);
+
+  /* Springs as CSS linear() curves, duration included: `transition: scale var(--nw-spring-press)` */
+  /* press — stiffness 550 / damping 30, 7% overshoot: button press, toggle thumb stretch */
+  --nw-spring-press: 0.47s
+    linear(0, 0.094, 0.295, 0.508, 0.711, 0.862, 0.972, 1.036, 1.065, 1.071, 1.063, 1.048, 1.033, 1.019, 1.008, 1.001, 0.997, 0.995, 0.995, 0.996, 0.997, 0.998, 0.999, 0.999, 1);
+  /* pop — 400 / 29, 3.5%: toggle thumb, popover/tooltip scale, toast enter, chevrons, markers */
+  --nw-spring-pop: 0.43s
+    linear(0, 0.058, 0.187, 0.345, 0.504, 0.648, 0.768, 0.863, 0.932, 0.98, 1.01, 1.026, 1.033, 1.035, 1.032, 1.027, 1.021, 1.016, 1.011, 1.007, 1.004, 1.002, 1, 0.999, 1);
+  /* bounce — 200 / 16, 11%: radio dot, check / star / badge pop */
+  --nw-spring-bounce: 0.76s
+    linear(0, 0.089, 0.286, 0.51, 0.725, 0.897, 1.013, 1.083, 1.112, 1.111, 1.094, 1.068, 1.043, 1.021, 1.004, 0.994, 0.988, 0.987, 0.988, 0.991, 0.994, 0.996, 0.999, 1, 1);
+
+  /* Shorthands: `transition: opacity var(--nw-transition-fast)` */
+  --nw-transition-instant: var(--nw-duration-instant) var(--nw-ease-out);
+  --nw-transition-fast: var(--nw-duration-fast) var(--nw-ease-out);
+  --nw-transition-base: var(--nw-duration-base) var(--nw-ease-out);
+  --nw-transition-slow: var(--nw-duration-slow) var(--nw-ease-out);
+
+  /* Choreography — multiply distances by --nw-motion */
+  --nw-stagger: 30ms; /* sibling delay: calc(var(--i) * var(--nw-stagger)) */
+  --nw-shift-sm: 6px;
+  --nw-shift-md: 12px;
+  --nw-shift-lg: 24px;
+  --nw-blur-sm: 2px; /* icon / disclosure swaps */
+  --nw-blur-md: 4px; /* surfaces (dialogs, toasts) — never more on large elements */
+  --nw-scale-press: 0.97;
+  --nw-scale-menu: 0.9;
+  --nw-scale-popover: 0.8;
+  --nw-scale-tooltip: 0.7;
 
   /* Layering */
   --nw-z-sticky: 40;
@@ -237,4 +278,24 @@
   --nw-z-modal: 100;
   --nw-z-toast: 110;
   --nw-z-tooltip: 120;
+}
+
+/* Reduced motion: movement goes, fades and colors stay. Springs become short ease-outs.
+ * Components multiply every distance / start scale by --nw-motion, so this one switch is enough;
+ * infinite loops (spinners, pings, shimmer) provide their own calmer fallback. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --nw-motion: 0;
+    --nw-spring-press: var(--nw-duration-fast) var(--nw-ease-out);
+    --nw-spring-pop: var(--nw-duration-fast) var(--nw-ease-out);
+    --nw-spring-bounce: var(--nw-duration-fast) var(--nw-ease-out);
+    --nw-ease-drawer: var(--nw-ease-out);
+    --nw-stagger: 0ms;
+    --nw-scale-press: 1;
+    --nw-scale-menu: 1;
+    --nw-scale-popover: 1;
+    --nw-scale-tooltip: 1;
+    --nw-blur-sm: 0px;
+    --nw-blur-md: 0px;
+  }
 }

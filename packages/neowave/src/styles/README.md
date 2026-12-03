@@ -91,3 +91,87 @@ const COLOR: Record<ButtonColor, string> = {
 
 Pretendard(본문, `--nw-font-sans`), Varino(영문 헤드라인·로고, `--nw-font-display`), Caveat(손글씨 포인트, `--nw-font-hand`).
 Storybook `preview-head.html`과 갤러리 `index.html`이 웹폰트를 불러옵니다. 소비자는 README의 `<link>`를 추가합니다.
+
+## 모션
+
+NEOWAVE의 특징은 모든 컴포넌트에 잘 다듬어진 애니메이션이 들어 있다는 것입니다. 모션 라이브러리(Motion 등)는 쓰지 않습니다.
+CSS로 상태를 그리고, CSS로 안 되는 몇 가지만 `src/react/motion/`의 작은 훅이 맡습니다.
+(참고한 패턴: Animate UI — 코드가 아니라 수치와 관례만 참고합니다. 그쪽 라이선스는 재배포 금지 조건이 있습니다.)
+
+### 토큰 (`tokens.css`)
+
+| 토큰 | 값 | 용도 |
+| --- | --- | --- |
+| `--nw-duration-instant` / `fast` / `base` / `slow` | .12 / .2 / .3 / .45s | 퇴장 / hover·press·메뉴 진입 / popover·체크·하이라이트·높이 / modal·drawer·toast 진입 |
+| `--nw-duration-count` | 1.2s | 숫자 카운트업 |
+| `--nw-ease-out` | `cubic-bezier(.16,1,.3,1)` | 진입·상태 변화 (기본) |
+| `--nw-ease-in-out` | `cubic-bezier(.65,0,.35,1)` | 두 위치 사이 이동, 롤링 |
+| `--nw-ease-drawer` | `cubic-bezier(.34,1.2,.64,1)` | 패널 진입(살짝 넘침) |
+| `--nw-spring-press` | 0.47s linear(…) — 550/30, 7% | 버튼 누름, 토글 손잡이 늘어남 |
+| `--nw-spring-pop` | 0.43s linear(…) — 400/29, 3.5% | 토글 손잡이, popover·tooltip scale, toast 진입, 화살표 회전, 마커 |
+| `--nw-spring-bounce` | 0.76s linear(…) — 200/16, 11% | 라디오 점, 체크·별·배지 pop |
+| `--nw-transition-instant/fast/base/slow` | 지속 시간 + ease-out | `transition: opacity var(--nw-transition-fast)` |
+| `--nw-stagger` | 30ms | 형제 순차 지연 `calc(var(--i) * var(--nw-stagger))` |
+| `--nw-shift-sm/md/lg` | 6 / 12 / 24px | 진입 이동 거리 |
+| `--nw-blur-sm/md` | 2 / 4px | 교체·표면 진입 blur |
+| `--nw-scale-press/menu/popover/tooltip` | .97 / .9 / .8 / .7 | 시작 scale ("작은 요소일수록 멀리서") |
+| `--nw-motion` | 1 (reduced: 0) | 모든 이동 거리·scale 차이에 곱한다 |
+| 공용 keyframes (`base.css`) | `nw-pop` `nw-fade-in` `nw-rise-in` `nw-shake` `nw-pulse` | |
+
+### 규칙
+
+1. **진입은 `--nw-ease-out`, 퇴장은 더 빠르게(`instant`).** UI에 ease-in을 쓰지 않습니다. 퇴장은 진입을 되감는 모양입니다.
+2. **스프링은 transform(scale·rotate·translate)에만.** width·height·fr 같은 크기에는 `--nw-transition-base`(ease-out)를 씁니다.
+   미끄러지는 하이라이트와 높이 변화도 스프링이 아니라 `.3s ease-out`입니다.
+3. **이동 거리와 시작 scale은 반드시 `--nw-motion`을 곱합니다.**
+   `translate: 0 calc(var(--nw-motion) * var(--nw-shift-md));` · `scale: calc(1 - var(--nw-motion) * 0.1);`
+   시작 scale 토큰(`--nw-scale-*`)은 reduced에서 이미 1이 됩니다.
+4. **reduced motion**: 이동은 없어지고 opacity·색·blur(0)는 남습니다. 무한 반복(스피너·ping·shimmer)은 컴포넌트마다
+   `@media (prefers-reduced-motion: reduce)`에서 느린 opacity 펄스(`nw-pulse`) 같은 대체를 줍니다(멈추지 않게).
+   scroll-driven 애니메이션과 View Transition은 `(prefers-reduced-motion: no-preference)` 안에서만 켭니다.
+5. **진입은 `@starting-style`**, 닫힌 상태로 사라지는 요소(dialog·popover·`hidden`)는 `transition`에
+   `display … allow-discrete, overlay … allow-discrete`를 넣어 퇴장도 보이게 합니다. 언마운트되는 React 요소는 `usePresence`.
+6. **transform·opacity 위주.** top/left/margin을 애니메이션하지 않습니다. hover 효과는 `@media (hover: hover) and (pointer: fine)` 안에.
+7. 눌린 요소는 hover로 scale하지 않습니다. 자주 쓰는 것(press·tooltip·menu·tabs·toggle)은 빠르게.
+8. 재트리거는 재시작이 아니라 목표만 바꿉니다(transition은 자연히 그렇다 — keyframe으로 상태를 그리지 말 것).
+
+### 훅 (`src/react/motion/`, 내부용 — `index.ts`로 공개하지 않음)
+
+```ts
+// 언마운트 전에 퇴장 애니메이션을 보여 준다. presenceProps를 애니메이션할 루트에 펼친다.
+// 진입 첫 프레임: data-starting-style, 퇴장 중: data-ending-style (Base UI와 같은 속성 이름).
+// 루트의 transitionend/animationend(또는 계산된 최대 지속 시간 타임아웃)로 끝난다. reduced에서는 즉시.
+const { isMounted, presenceProps } = usePresence(open, ref);
+
+// 활성(또는 hover) 항목의 위치·크기를 컨테이너에 CSS 변수로 쓴다:
+// --_ind-x, --_ind-y, --_ind-w, --_ind-h  +  data-indicator="init" | "ready" | "hidden"
+// (첫 측정은 transition 없이 init → 다음 프레임에 ready). ResizeObserver로 다시 잰다.
+useActiveIndicator(containerRef, { active: '[aria-selected="true"]', hover?: '.nw-menu__item', deps: [activeKey] });
+
+// View Transition으로 상태 변경을 감싼다(미지원·reduced면 그냥 실행). flushSync 사용.
+withViewTransition(() => setSort(next));
+
+// 숫자 카운트업 문자열. start: 'mount' | 'visible'(IntersectionObserver). reduced면 바로 최종값.
+const text = useCountUp(value, { duration?, format?: Intl.NumberFormatOptions, locale?, start? });
+
+// 포인터 위치를 --_px, --_py (0~1)로 쓴다. (pointer: fine)에서만, rAF로 묶는다.
+usePointerVars(ref);
+
+// SSR 안전한 reduced motion 여부 (useSyncExternalStore).
+const reduced = useReducedMotion();
+```
+
+CSS 쪽 예 — 미끄러지는 하이라이트:
+
+```css
+.nw-tabs__list[data-indicator]::before {
+  content: '';
+  position: absolute;
+  translate: var(--_ind-x) var(--_ind-y);
+  width: var(--_ind-w);
+  height: var(--_ind-h);
+  transition: translate var(--nw-transition-base), width var(--nw-transition-base), height var(--nw-transition-base);
+}
+.nw-tabs__list[data-indicator='init']::before { transition: none; }
+.nw-tabs__list[data-indicator='hidden']::before { opacity: 0; }
+```

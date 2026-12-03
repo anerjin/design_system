@@ -422,15 +422,50 @@
     overflow-wrap: break-word;
   }
 
+  /* Reduced motion is handled by tokens (--nw-motion → 0, springs → short ease-outs), so fades and
+   * color feedback stay. Only things tokens cannot reach are switched off here. */
   @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-      scroll-behavior: auto !important;
+    html {
+      scroll-behavior: auto;
     }
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      animation: none !important;
+    }
+  }
+}
+
+/* Shared keyframes — distances already scale with --nw-motion */
+@keyframes nw-pop {
+  from {
+    scale: calc(1 - var(--nw-motion) * 0.15);
+  }
+}
+@keyframes nw-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes nw-rise-in {
+  from {
+    opacity: 0;
+    translate: 0 calc(var(--nw-motion) * var(--nw-shift-md));
+  }
+}
+@keyframes nw-shake {
+  20%,
+  60% {
+    translate: calc(var(--nw-motion) * -3px) 0;
+  }
+  40%,
+  80% {
+    translate: calc(var(--nw-motion) * 3px) 0;
+  }
+}
+@keyframes nw-pulse {
+  50% {
+    opacity: 0.45;
   }
 }
 
