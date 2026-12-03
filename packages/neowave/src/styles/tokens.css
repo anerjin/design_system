@@ -171,6 +171,30 @@
   --nw-tracking-tight: -0.02em;
   --nw-tracking-display: -0.04em;
 
+  /* Type scale (16px rem). UI copy uses --nw-text-sm (14px), captions --nw-text-xs (12px). */
+  --nw-text-xs: 0.75rem;
+  --nw-text-xs-leading: 1.5;
+  --nw-text-sm: 0.875rem;
+  --nw-text-sm-leading: calc(20 / 14);
+  --nw-text-base: 1rem;
+  --nw-text-base-leading: 1.6;
+  --nw-text-lg: 1.125rem;
+  --nw-text-lg-leading: calc(28 / 18);
+  --nw-text-xl: 1.25rem;
+  --nw-text-xl-leading: 1.5;
+  --nw-text-2xl: 1.5rem;
+  --nw-text-2xl-leading: 1.4;
+  --nw-text-3xl: 1.875rem;
+  --nw-text-3xl-leading: 1.3;
+  --nw-text-4xl: 2.25rem;
+  --nw-text-4xl-leading: 1.2;
+  --nw-text-5xl: 3rem;
+  --nw-text-5xl-leading: 1.15;
+  --nw-text-6xl: 3.75rem;
+  --nw-text-6xl-leading: 1.1;
+  --nw-text-7xl: 4.5rem;
+  --nw-text-7xl-leading: 1.05;
+
   /* Radius: 8 / 12 / 20 / 28 / pill */
   --nw-radius-xs: 4px;
   --nw-radius-sm: 8px;

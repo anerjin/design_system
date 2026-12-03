@@ -2,7 +2,7 @@
   "name": "@neowave/core",
   "version": "3.0.0",
   "type": "module",
-  "description": "NEOWAVE - React design system built on Tailwind CSS v4",
+  "description": "NEOWAVE - monochrome React design system (plain CSS, no framework)",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "sideEffects": [
@@ -45,19 +45,17 @@
     "react-dom": "^18.0.0 || ^19.0.0"
   },
   "devDependencies": {
+    "esbuild": "^0.27.4",
     "@chromatic-com/storybook": "^5.0.0",
     "@storybook/addon-docs": "^10.1.11",
     "@storybook/addon-links": "^10.1.11",
     "@storybook/react-vite": "^10.1.11",
-    "@tailwindcss/cli": "^4.3.3",
-    "@tailwindcss/vite": "^4.3.3",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "@vitejs/plugin-react": "^4.3.3",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "storybook": "^10.1.11",
-    "tailwindcss": "^4.3.3",
     "typescript": "^5.7.3",
     "vite": "^5.4.11"
   },

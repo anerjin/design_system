@@ -1,6 +1,5 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-import tailwindcss from '@tailwindcss/vite';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { storyManifest } from './plugins/story-manifest';
@@ -8,7 +7,7 @@ import { storyManifest } from './plugins/story-manifest';
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
-  plugins: [storyManifest(path.resolve(dirname, '../../packages/neowave/src/react')), react(), tailwindcss()],
+  plugins: [storyManifest(path.resolve(dirname, '../../packages/neowave/src/react')), react()],
   resolve: {
     alias: {
       // 빌드된 dist가 아니라 소스를 직접 본다.

@@ -1,11 +1,10 @@
 /**
- * NEOWAVE CSS entry: Tailwind v4 (preflight + utilities) + NEOWAVE tokens and components.
- * No component framework — every component class (`nw-*`) is defined in ./components/.
+ * NEOWAVE CSS entry — plain CSS, no framework.
+ * Order: reset/base → tokens → components. Layers keep component rules below
+ * anything a consumer writes without a layer, so app CSS always wins.
  */
-@import 'tailwindcss' source(none);
-@source "../react";
+@layer base, components;
 
 @import './tokens.css';
-@import './theme.css';
 @import './base.css';
 @import './components/index.css';

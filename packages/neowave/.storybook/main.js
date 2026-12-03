@@ -1,6 +1,5 @@
 import { fileURLToPath } from "node:url";
 import { dirname } from "node:path";
-import tailwindcss from "@tailwindcss/vite";
 
 /** @type { import('@storybook/react-vite').StorybookConfig } */
 const config = {
@@ -13,7 +12,6 @@ const config = {
   viteFinal: async (config) => {
     return {
       ...config,
-      plugins: [...(config.plugins ?? []), tailwindcss()],
       resolve: {
         ...config.resolve,
         alias: {
