@@ -32,13 +32,13 @@ const meta: Meta<typeof Avatar> = {
     layout: 'centered',
     gallery: {
       description: '사용자를 나타내는 이미지 또는 이니셜. 그룹으로 겹쳐 놓을 수 있다.',
-      daisyui: 'avatar',
+      cssClass: 'nw-avatar',
       props: [
         { name: 'src', type: 'string', description: '이미지 주소' },
         { name: 'initials', type: 'string', description: '이미지가 없을 때 표시할 글자' },
         { name: 'size', type: 'xs | sm | md | lg | xl', defaultValue: 'md' },
         { name: 'shape', type: 'circle | rounded | square | squircle', defaultValue: 'circle' },
-        { name: 'status', type: 'online | offline', description: 'daisyUI가 지원하는 두 가지' },
+        { name: 'status', type: 'online | offline', description: '오른쪽 위 접속 상태 점' },
       ],
     },
   },
@@ -65,7 +65,7 @@ export const Sizes: Story = {
       {SIZES.map((size) => (
         <div key={size} className="flex flex-col items-center gap-1">
           <Avatar initials="서준" color="primary" size={size} />
-          <span className="text-xs opacity-60">{size}</span>
+          <span className="text-xs text-ink-muted">{size}</span>
         </div>
       ))}
     </div>
@@ -79,7 +79,7 @@ export const Shapes: Story = {
       {SHAPES.map((shape) => (
         <div key={shape} className="flex flex-col items-center gap-1">
           <Avatar initials="서준" color="accent" shape={shape} />
-          <span className="text-xs opacity-60">{shape}</span>
+          <span className="text-xs text-ink-muted">{shape}</span>
         </div>
       ))}
     </div>
@@ -110,7 +110,7 @@ export const Placeholder: Story = {
   ),
 };
 
-/** daisyUI가 지원하는 접속 상태는 online / offline 두 가지다 */
+/** 접속 상태는 online / offline 두 가지다 */
 export const Status: Story = {
   parameters: { layout: 'padded' },
   render: () => (

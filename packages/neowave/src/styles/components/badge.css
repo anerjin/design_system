@@ -1,3 +1,201 @@
-/* NEOWAVE Badge — owner: session-41 */
+/* NEOWAVE Badge — owner: session-41
+ *
+ * Same color × variant model as .nw-button: color modifiers set --_tone /
+ * --_on-tone / --_tone-text, variants consume them.
+ *
+ *   .nw-badge                                  pill label (neowave.one .hero__badge)
+ *     --neutral … --error                      color role
+ *     --outline | --dash | --soft | --ghost    variant (solid is the default)
+ *     --xs … --xl                              size
+ *     --dot                                    empty round marker
+ *   .nw-badge__close                           remove button
+ */
 @layer components {
+  .nw-badge {
+    --_h: 1.375rem;
+    --_px: 0.5rem;
+    --_fs: 0.75rem;
+
+    /* Color role. Default is a quiet warm neutral. */
+    --_tone: var(--nw-ink-subtle);
+    --_on-tone: var(--nw-ink);
+    --_tone-text: var(--nw-ink-muted);
+
+    /* Painted values (set by color + variant) */
+    --_bg: var(--nw-elevated);
+    --_fg: var(--nw-ink);
+    --_border: var(--nw-line);
+
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    height: var(--_h);
+    padding-inline: var(--_px);
+    border: 1px solid var(--_border);
+    border-radius: var(--nw-radius-pill);
+    background: var(--_bg);
+    color: var(--_fg);
+    font-size: var(--_fs);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    line-height: 1;
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+
+  .nw-badge :where(svg, .nw-icon) {
+    flex-shrink: 0;
+  }
+
+  /* ---- Color roles ---------------------------------------------------- */
+  .nw-badge--primary {
+    --_tone: var(--nw-primary);
+    --_on-tone: var(--nw-primary-content);
+    --_tone-text: var(--nw-primary-strong);
+  }
+  .nw-badge--secondary {
+    --_tone: var(--nw-secondary);
+    --_on-tone: var(--nw-secondary-content);
+    --_tone-text: var(--nw-secondary-strong);
+  }
+  .nw-badge--accent {
+    --_tone: var(--nw-accent);
+    --_on-tone: var(--nw-accent-content);
+    --_tone-text: var(--nw-accent-strong);
+  }
+  .nw-badge--neutral {
+    --_tone: var(--nw-neutral);
+    --_on-tone: var(--nw-neutral-content);
+    --_tone-text: var(--nw-neutral-strong);
+  }
+  .nw-badge--info {
+    --_tone: var(--nw-info);
+    --_on-tone: var(--nw-info-content);
+    --_tone-text: var(--nw-info-strong);
+  }
+  .nw-badge--success {
+    --_tone: var(--nw-success);
+    --_on-tone: var(--nw-success-content);
+    --_tone-text: var(--nw-success-strong);
+  }
+  .nw-badge--warning {
+    --_tone: var(--nw-warning);
+    --_on-tone: var(--nw-warning-content);
+    --_tone-text: var(--nw-warning-strong);
+  }
+  .nw-badge--error {
+    --_tone: var(--nw-error);
+    --_on-tone: var(--nw-error-content);
+    --_tone-text: var(--nw-error-strong);
+  }
+
+  /* Solid fill for any colored badge */
+  .nw-badge:where(
+      .nw-badge--primary,
+      .nw-badge--secondary,
+      .nw-badge--accent,
+      .nw-badge--neutral,
+      .nw-badge--info,
+      .nw-badge--success,
+      .nw-badge--warning,
+      .nw-badge--error
+    ) {
+    --_bg: var(--_tone);
+    --_fg: var(--_on-tone);
+    --_border: var(--_tone);
+  }
+
+  /* ---- Variants (declared after colors so they win) ------------------- */
+  .nw-badge.nw-badge--outline,
+  .nw-badge.nw-badge--dash {
+    --_bg: transparent;
+    --_fg: var(--_tone-text);
+    --_border: var(--_tone);
+  }
+  .nw-badge.nw-badge--dash {
+    border-style: dashed;
+  }
+
+  /* neowave.one .hero__badge: tinted pill with a faint tone border */
+  .nw-badge.nw-badge--soft {
+    --_bg: color-mix(in srgb, var(--_tone) 14%, transparent);
+    --_fg: var(--_tone-text);
+    --_border: color-mix(in srgb, var(--_tone) 22%, transparent);
+  }
+
+  .nw-badge.nw-badge--ghost {
+    --_bg: var(--nw-elevated);
+    --_fg: var(--_tone-text);
+    --_border: transparent;
+  }
+
+  /* ---- Sizes ---------------------------------------------------------- */
+  .nw-badge--xs {
+    --_h: 1rem;
+    --_px: 0.3125rem;
+    --_fs: 0.625rem;
+  }
+  .nw-badge--sm {
+    --_h: 1.25rem;
+    --_px: 0.4375rem;
+    --_fs: 0.6875rem;
+  }
+  .nw-badge--md {
+    --_h: 1.375rem;
+    --_px: 0.5rem;
+    --_fs: 0.75rem;
+  }
+  .nw-badge--lg {
+    --_h: 1.625rem;
+    --_px: 0.625rem;
+    --_fs: 0.8125rem;
+  }
+  .nw-badge--xl {
+    --_h: 1.875rem;
+    --_px: 0.75rem;
+    --_fs: 0.875rem;
+  }
+
+  /* ---- Dot ------------------------------------------------------------ */
+  .nw-badge--dot,
+  .nw-badge:empty {
+    width: calc(var(--_h) / 2);
+    height: calc(var(--_h) / 2);
+    padding: 0;
+  }
+  /* A dot has no label to color, so a ghost dot takes a tinted fill */
+  .nw-badge.nw-badge--dot.nw-badge--ghost {
+    --_bg: color-mix(in srgb, var(--_tone) 30%, transparent);
+  }
+
+  /* ---- Close ---------------------------------------------------------- */
+  .nw-badge__close {
+    display: inline-grid;
+    place-items: center;
+    width: 1.2em;
+    height: 1.2em;
+    margin-inline: 0.0625rem -0.25rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    font-size: inherit;
+    opacity: 0.65;
+    cursor: pointer;
+    transition:
+      opacity var(--nw-transition-fast),
+      background-color var(--nw-transition-fast);
+  }
+  .nw-badge__close:hover {
+    background: color-mix(in srgb, currentColor 14%, transparent);
+    opacity: 1;
+  }
+  .nw-badge__close:focus-visible {
+    outline: none;
+    box-shadow: var(--nw-focus-ring);
+    opacity: 1;
+  }
 }

@@ -5,8 +5,8 @@ export type SwapEffect = 'none' | 'rotate' | 'flip';
 
 const EFFECT: Record<SwapEffect, string> = {
   none: '',
-  rotate: 'swap-rotate',
-  flip: 'swap-flip',
+  rotate: 'nw-swap--rotate',
+  flip: 'nw-swap--flip',
 };
 
 export interface SwapProps extends Omit<React.LabelHTMLAttributes<HTMLLabelElement>, 'onChange'> {
@@ -36,7 +36,7 @@ export interface SwapProps extends Omit<React.LabelHTMLAttributes<HTMLLabelEleme
 }
 
 /**
- * NEOWAVE Swap — daisyUI `swap` 기반
+ * NEOWAVE Swap — `nw-swap`
  *
  * 두 내용을 자리 바꿔 보여준다. 숨은 체크박스로 동작한다.
  *
@@ -61,17 +61,18 @@ export const Swap = forwardRef<HTMLInputElement, SwapProps>(({
   className,
   ...props
 }, ref) => (
-  <label className={cx('swap', EFFECT[effect], className)} {...props}>
+  <label className={cx('nw-swap', EFFECT[effect], className)} {...props}>
     <input
       ref={ref}
       type="checkbox"
+      className="nw-swap__input"
       aria-label={label}
       checked={checked}
       defaultChecked={defaultChecked}
       onChange={(event) => onChange?.(event.target.checked)}
     />
-    <div className="swap-on">{on}</div>
-    <div className="swap-off">{off}</div>
+    <div className="nw-swap__on">{on}</div>
+    <div className="nw-swap__off">{off}</div>
   </label>
 ));
 

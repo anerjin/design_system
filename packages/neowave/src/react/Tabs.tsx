@@ -5,23 +5,23 @@ export type TabsVariant = 'plain' | 'box' | 'border' | 'lift';
 export type TabsPlacement = 'top' | 'bottom';
 
 const VARIANT: Record<TabsVariant, string> = {
-  plain: '',
-  box: 'tabs-box',
-  border: 'tabs-border',
-  lift: 'tabs-lift',
+  plain: 'nw-tabs--plain',
+  box: 'nw-tabs--box',
+  border: 'nw-tabs--border',
+  lift: 'nw-tabs--lift',
 };
 
 const SIZE: Record<Size, string> = {
-  xs: 'tabs-xs',
-  sm: 'tabs-sm',
-  md: 'tabs-md',
-  lg: 'tabs-lg',
-  xl: 'tabs-xl',
+  xs: 'nw-tabs--xs',
+  sm: 'nw-tabs--sm',
+  md: 'nw-tabs--md',
+  lg: 'nw-tabs--lg',
+  xl: 'nw-tabs--xl',
 };
 
 const PLACEMENT: Record<TabsPlacement, string> = {
-  top: 'tabs-top',
-  bottom: 'tabs-bottom',
+  top: 'nw-tabs--top',
+  bottom: 'nw-tabs--bottom',
 };
 
 export interface TabItem {
@@ -89,10 +89,10 @@ export interface TabsProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'o
 }
 
 /**
- * NEOWAVE Tabs — daisyUI `tabs` 기반
+ * NEOWAVE Tabs — `nw-tabs`
  *
- * 이전 구현은 활성 탭 위치를 `getBoundingClientRect()`로 재서 인디케이터를 움직였다.
- * daisyUI는 이걸 CSS로 처리하므로 측정 코드와 resize 리스너가 모두 사라졌다.
+ * 활성 표시는 CSS가 그린다(밑줄·알약 모두 카라멜 강조색). 위치를 재는 측정 코드나
+ * resize 리스너가 없다.
  *
  * @example
  * ```tsx
@@ -134,17 +134,7 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(({
   };
 
   const nav = (
-    <div
-      role="tablist"
-      className={cx(
-        'tabs',
-        VARIANT[variant],
-        SIZE[size],
-        PLACEMENT[placement],
-        justified && 'w-full [&>*]:flex-1',
-        navClassName,
-      )}
-    >
+    <div role="tablist" className={cx('nw-tabs__list', navClassName)}>
       {items.map((item) => (
         <button
           key={item.key}
@@ -154,26 +144,23 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(({
           aria-selected={currentKey === item.key}
           aria-controls={`tabpanel-${item.key}`}
           disabled={item.disabled}
-          className={cx(
-            'tab',
-            currentKey === item.key && 'tab-active',
-            item.disabled && 'tab-disabled',
-          )}
+          className={cx('nw-tabs__tab', currentKey === item.key && 'is-active')}
           onClick={() => !item.disabled && select(item.key)}
         >
-          {item.icon && <span className="me-1.5">{item.icon}</span>}
+          {item.icon && <span className="nw-tabs__icon">{item.icon}</span>}
           {item.label}
-          {item.badge && <span className="ms-1.5">{item.badge}</span>}
+          {item.badge && <span className="nw-tabs__badge">{item.badge}</span>}
         </button>
       ))}
     </div>
   );
 
   const panels = (
-    <div className={cx('py-4', contentClassName)}>
+    <div className={cx('nw-tabs__panels', contentClassName)}>
       {items.map((item) => (
         <div
           key={item.key}
+          className="nw-tabs__panel"
           id={`tabpanel-${item.key}`}
           role="tabpanel"
           aria-labelledby={`tab-${item.key}`}
@@ -186,7 +173,18 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(({
   );
 
   return (
-    <div ref={ref} className={className} {...props}>
+    <div
+      ref={ref}
+      className={cx(
+        'nw-tabs',
+        VARIANT[variant],
+        SIZE[size],
+        PLACEMENT[placement],
+        justified && 'nw-tabs--justified',
+        className,
+      )}
+      {...props}
+    >
       {placement === 'bottom' ? <>{panels}{nav}</> : <>{nav}{panels}</>}
     </div>
   );

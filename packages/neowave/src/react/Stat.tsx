@@ -4,8 +4,8 @@ import { cx } from './utils';
 export type StatsDirection = 'horizontal' | 'vertical';
 
 const DIRECTION: Record<StatsDirection, string> = {
-  horizontal: 'stats-horizontal',
-  vertical: 'stats-vertical',
+  horizontal: 'nw-stat--horizontal',
+  vertical: 'nw-stat--vertical',
 };
 
 export interface StatItem {
@@ -46,7 +46,9 @@ export interface StatProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * NEOWAVE Stat — daisyUI `stats` / `stat` 기반
+ * NEOWAVE Stat — `nw-stat`
+ *
+ * 지표 여러 개를 한 카드 안에 구분선으로 나눠 놓는다.
  *
  * @example
  * ```tsx
@@ -67,16 +69,16 @@ export const Stat = forwardRef<HTMLDivElement, StatProps>(({
 }, ref) => (
   <div
     ref={ref}
-    className={cx('stats', DIRECTION[direction], shadow && 'shadow', className)}
+    className={cx('nw-stat', DIRECTION[direction], shadow && 'nw-stat--shadow', className)}
     {...props}
   >
     {items.map((item) => (
-      <div key={item.id} className="stat">
-        {item.figure && <div className="stat-figure">{item.figure}</div>}
-        <div className="stat-title">{item.title}</div>
-        <div className="stat-value">{item.value}</div>
-        {item.description && <div className="stat-desc">{item.description}</div>}
-        {item.actions && <div className="stat-actions">{item.actions}</div>}
+      <div key={item.id} className="nw-stat__item">
+        {item.figure && <div className="nw-stat__figure">{item.figure}</div>}
+        <div className="nw-stat__title">{item.title}</div>
+        <div className="nw-stat__value">{item.value}</div>
+        {item.description && <div className="nw-stat__desc">{item.description}</div>}
+        {item.actions && <div className="nw-stat__actions">{item.actions}</div>}
       </div>
     ))}
   </div>

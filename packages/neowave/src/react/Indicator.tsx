@@ -7,15 +7,15 @@ export type IndicatorPlacement =
   | 'bottom-start' | 'bottom-center' | 'bottom-end';
 
 const PLACEMENT: Record<IndicatorPlacement, string> = {
-  'top-start': 'indicator-top indicator-start',
-  'top-center': 'indicator-top indicator-center',
-  'top-end': 'indicator-top indicator-end',
-  'middle-start': 'indicator-middle indicator-start',
-  'middle-center': 'indicator-middle indicator-center',
-  'middle-end': 'indicator-middle indicator-end',
-  'bottom-start': 'indicator-bottom indicator-start',
-  'bottom-center': 'indicator-bottom indicator-center',
-  'bottom-end': 'indicator-bottom indicator-end',
+  'top-start': 'nw-indicator__item--top nw-indicator__item--start',
+  'top-center': 'nw-indicator__item--top nw-indicator__item--center',
+  'top-end': 'nw-indicator__item--top nw-indicator__item--end',
+  'middle-start': 'nw-indicator__item--middle nw-indicator__item--start',
+  'middle-center': 'nw-indicator__item--middle nw-indicator__item--center',
+  'middle-end': 'nw-indicator__item--middle nw-indicator__item--end',
+  'bottom-start': 'nw-indicator__item--bottom nw-indicator__item--start',
+  'bottom-center': 'nw-indicator__item--bottom nw-indicator__item--center',
+  'bottom-end': 'nw-indicator__item--bottom nw-indicator__item--end',
 };
 
 export interface IndicatorProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -32,7 +32,7 @@ export interface IndicatorProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * NEOWAVE Indicator — daisyUI `indicator` 기반
+ * NEOWAVE Indicator — `nw-indicator`
  *
  * 자식 요소의 모서리에 뱃지나 점을 겹쳐 놓는다.
  *
@@ -50,9 +50,9 @@ export const Indicator = forwardRef<HTMLDivElement, IndicatorProps>(({
   children,
   ...props
 }, ref) => (
-  <div ref={ref} className={cx('indicator', className)} {...props}>
+  <div ref={ref} className={cx('nw-indicator', className)} {...props}>
     {item && (
-      <span className={cx('indicator-item', PLACEMENT[placement])}>{item}</span>
+      <span className={cx('nw-indicator__item', PLACEMENT[placement])}>{item}</span>
     )}
     {children}
   </div>

@@ -2,22 +2,22 @@ import React, { createContext, forwardRef, useContext } from 'react';
 import { cx, type Color, type Size } from './utils';
 
 const COLOR: Record<Color, string> = {
-  neutral: 'radio-neutral',
-  primary: 'radio-primary',
-  secondary: 'radio-secondary',
-  accent: 'radio-accent',
-  info: 'radio-info',
-  success: 'radio-success',
-  warning: 'radio-warning',
-  error: 'radio-error',
+  neutral: 'nw-radio--neutral',
+  primary: 'nw-radio--primary',
+  secondary: 'nw-radio--secondary',
+  accent: 'nw-radio--accent',
+  info: 'nw-radio--info',
+  success: 'nw-radio--success',
+  warning: 'nw-radio--warning',
+  error: 'nw-radio--error',
 };
 
 const SIZE: Record<Size, string> = {
-  xs: 'radio-xs',
-  sm: 'radio-sm',
-  md: 'radio-md',
-  lg: 'radio-lg',
-  xl: 'radio-xl',
+  xs: 'nw-radio--xs',
+  sm: 'nw-radio--sm',
+  md: 'nw-radio--md',
+  lg: 'nw-radio--lg',
+  xl: 'nw-radio--xl',
 };
 
 interface RadioGroupContextValue {
@@ -52,7 +52,9 @@ export interface RadioProps extends Omit<React.InputHTMLAttributes<HTMLInputElem
 }
 
 /**
- * NEOWAVE Radio — daisyUI `radio` 기반
+ * NEOWAVE Radio — `nw-radio`
+ *
+ * 네이티브 `<input type="radio">`다. `label`을 주면 `nw-radio-label`로 감싼다.
  *
  * @example
  * ```tsx
@@ -81,7 +83,7 @@ export const Radio = forwardRef<HTMLInputElement, RadioProps>(({
     <input
       ref={ref}
       type="radio"
-      className={cx('radio', color && COLOR[color], SIZE[size], className)}
+      className={cx('nw-radio', color && COLOR[color], SIZE[size], className)}
       name={resolvedName}
       value={value}
       checked={resolvedChecked}
@@ -93,11 +95,11 @@ export const Radio = forwardRef<HTMLInputElement, RadioProps>(({
   if (!label) return input;
 
   return (
-    <label className="label cursor-pointer items-start justify-start gap-3">
+    <label className="nw-radio-label">
       {input}
-      <span className="flex flex-col items-start">
+      <span className="nw-radio-label__text">
         <span>{label}</span>
-        {description && <span className="text-xs opacity-60">{description}</span>}
+        {description && <span className="nw-radio-label__description">{description}</span>}
       </span>
     </label>
   );
@@ -137,7 +139,7 @@ export interface RadioGroupProps extends Omit<React.FieldsetHTMLAttributes<HTMLF
 }
 
 /**
- * NEOWAVE RadioGroup — daisyUI `fieldset` 기반
+ * NEOWAVE RadioGroup — `nw-radio-group` (`<fieldset>` + `<legend>`)
  *
  * @example
  * ```tsx
@@ -160,18 +162,18 @@ export const RadioGroup = forwardRef<HTMLFieldSetElement, RadioGroupProps>(({
   ...props
 }, ref) => (
   <RadioGroupContext.Provider value={{ name, value, onChange }}>
-    <fieldset ref={ref} className={cx('fieldset', className)} {...props}>
+    <fieldset ref={ref} className={cx('nw-radio-group', className)} {...props}>
       {label && (
-        <legend className="fieldset-legend">
+        <legend className="nw-radio-group__legend">
           {label}
-          {required && <span className="text-error">*</span>}
+          {required && <span className="nw-radio-group__required">*</span>}
         </legend>
       )}
-      <div className={inline ? 'flex flex-wrap items-center gap-4' : 'flex flex-col gap-1'}>
+      <div className={cx('nw-radio-group__items', inline && 'nw-radio-group__items--inline')}>
         {children}
       </div>
       {error && (
-        <p className="fieldset-label text-error" role="alert">{error}</p>
+        <p className="nw-radio-group__error" role="alert">{error}</p>
       )}
     </fieldset>
   </RadioGroupContext.Provider>

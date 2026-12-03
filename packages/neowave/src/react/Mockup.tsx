@@ -1,4 +1,5 @@
 import React, { forwardRef } from 'react';
+import { Icon } from './Icon';
 import { cx } from './utils';
 
 export interface MockupBrowserProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -15,8 +16,9 @@ export interface MockupBrowserProps extends React.HTMLAttributes<HTMLDivElement>
 }
 
 /**
- * NEOWAVE MockupBrowser — daisyUI `mockup-browser` 기반
+ * NEOWAVE MockupBrowser — `nw-mockup nw-mockup--browser`
  *
+ * 창 버튼 세 개(로즈·샌드·세이지)와 알약 모양 주소 표시줄이 있는 브라우저 틀.
  * @example
  * ```tsx
  * <MockupBrowser url="https://example.com" className="w-full">
@@ -33,13 +35,18 @@ export const MockupBrowser = forwardRef<HTMLDivElement, MockupBrowserProps>(({
 }, ref) => (
   <div
     ref={ref}
-    className={cx('mockup-browser bg-card', bordered && 'border border-line', className)}
+    className={cx('nw-mockup', 'nw-mockup--browser', bordered && 'nw-mockup--bordered', className)}
     {...props}
   >
-    <div className="mockup-browser-toolbar">
-      {url && <div className="input">{url}</div>}
+    <div className="nw-mockup__toolbar">
+      {url && (
+        <div className="nw-mockup__address">
+          <Icon name="lock" size="1em" aria-hidden="true" />
+          <span className="nw-mockup__url">{url}</span>
+        </div>
+      )}
     </div>
-    <div className={cx(bordered && 'border-t border-line')}>{children}</div>
+    <div className="nw-mockup__body">{children}</div>
   </div>
 ));
 
@@ -52,7 +59,7 @@ export interface MockupCodeLine {
   /** 줄 내용 */
   content: React.ReactNode;
 
-  /** 줄에 줄 색 (Tailwind 클래스). 예: `text-warning`, `bg-success text-success-content` */
+  /** 줄에 줄 색 (Tailwind 클래스). 예: `text-warning-strong`, `bg-success text-success-content` */
   className?: string;
 }
 
@@ -62,17 +69,18 @@ export interface MockupCodeProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * NEOWAVE MockupCode — daisyUI `mockup-code` 기반
+ * NEOWAVE MockupCode — `nw-mockup nw-mockup--code`
  *
- * 터미널 출력이나 코드 조각을 보여준다.
+ * 터미널 출력이나 코드 조각을 보여준다. 바탕은 테마의 `elevated` 면이라
+ * 줄 색에는 밝은 바탕에서 읽히는 `text-<역할>-strong`을 쓴다.
  *
  * @example
  * ```tsx
  * <MockupCode
  *   lines={[
  *     { prefix: '$', content: 'npm i @neowave/core' },
- *     { prefix: '>', content: '설치 중…', className: 'text-warning' },
- *     { prefix: '>', content: '완료', className: 'text-success' },
+ *     { prefix: '>', content: '설치 중…', className: 'text-warning-strong' },
+ *     { prefix: '>', content: '완료', className: 'text-success-strong' },
  *   ]}
  * />
  * ```
@@ -82,9 +90,9 @@ export const MockupCode = forwardRef<HTMLDivElement, MockupCodeProps>(({
   className,
   ...props
 }, ref) => (
-  <div ref={ref} className={cx('mockup-code', className)} {...props}>
+  <div ref={ref} className={cx('nw-mockup', 'nw-mockup--code', className)} {...props}>
     {lines.map((line, index) => (
-      <pre key={index} data-prefix={line.prefix} className={line.className}>
+      <pre key={index} data-prefix={line.prefix} className={cx('nw-mockup__line', line.className)}>
         <code>{line.content}</code>
       </pre>
     ))}
@@ -98,8 +106,9 @@ export interface MockupPhoneProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * NEOWAVE MockupPhone — daisyUI `mockup-phone` 기반
+ * NEOWAVE MockupPhone — `nw-mockup nw-mockup--phone`
  *
+ * 최대 너비 22rem의 휴대폰 틀. `className`으로 `max-w-*`를 주면 비율을 유지한 채 크기가 바뀐다.
  * @example
  * ```tsx
  * <MockupPhone>
@@ -112,9 +121,9 @@ export const MockupPhone = forwardRef<HTMLDivElement, MockupPhoneProps>(({
   children,
   ...props
 }, ref) => (
-  <div ref={ref} className={cx('mockup-phone', className)} {...props}>
-    <div className="mockup-phone-camera" />
-    <div className="mockup-phone-display">{children}</div>
+  <div ref={ref} className={cx('nw-mockup', 'nw-mockup--phone', className)} {...props}>
+    <div className="nw-mockup__camera" />
+    <div className="nw-mockup__display">{children}</div>
   </div>
 ));
 
@@ -131,8 +140,9 @@ export interface MockupWindowProps extends React.HTMLAttributes<HTMLDivElement> 
 }
 
 /**
- * NEOWAVE MockupWindow — daisyUI `mockup-window` 기반
+ * NEOWAVE MockupWindow — `nw-mockup nw-mockup--window`
  *
+ * 주소 표시줄 없이 창 버튼만 있는 데스크톱 창 틀.
  * @example
  * ```tsx
  * <MockupWindow className="w-full">
@@ -148,10 +158,11 @@ export const MockupWindow = forwardRef<HTMLDivElement, MockupWindowProps>(({
 }, ref) => (
   <div
     ref={ref}
-    className={cx('mockup-window bg-card', bordered && 'border border-line', className)}
+    className={cx('nw-mockup', 'nw-mockup--window', bordered && 'nw-mockup--bordered', className)}
     {...props}
   >
-    <div className={cx(bordered && 'border-t border-line')}>{children}</div>
+    <div className="nw-mockup__toolbar" />
+    <div className="nw-mockup__body">{children}</div>
   </div>
 ));
 

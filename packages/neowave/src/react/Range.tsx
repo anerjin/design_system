@@ -2,22 +2,31 @@ import React, { forwardRef } from 'react';
 import { cx, type Color, type Size } from './utils';
 
 const COLOR: Record<Color, string> = {
-  neutral: 'range-neutral',
-  primary: 'range-primary',
-  secondary: 'range-secondary',
-  accent: 'range-accent',
-  info: 'range-info',
-  success: 'range-success',
-  warning: 'range-warning',
-  error: 'range-error',
+  neutral: 'nw-range--neutral',
+  primary: 'nw-range--primary',
+  secondary: 'nw-range--secondary',
+  accent: 'nw-range--accent',
+  info: 'nw-range--info',
+  success: 'nw-range--success',
+  warning: 'nw-range--warning',
+  error: 'nw-range--error',
 };
 
 const SIZE: Record<Size, string> = {
-  xs: 'range-xs',
-  sm: 'range-sm',
-  md: 'range-md',
-  lg: 'range-lg',
-  xl: 'range-xl',
+  xs: 'nw-range--xs',
+  sm: 'nw-range--sm',
+  md: 'nw-range--md',
+  lg: 'nw-range--lg',
+  xl: 'nw-range--xl',
+};
+
+/** 눈금이 손잡이 중심에 맞도록 감싸는 요소에도 크기를 준다 */
+const FIELD_SIZE: Record<Size, string> = {
+  xs: 'nw-range-field--xs',
+  sm: 'nw-range-field--sm',
+  md: 'nw-range-field--md',
+  lg: 'nw-range-field--lg',
+  xl: 'nw-range-field--xl',
 };
 
 export interface RangeProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'size' | 'type'> {
@@ -41,7 +50,9 @@ export interface RangeProps extends Omit<React.InputHTMLAttributes<HTMLInputElem
 }
 
 /**
- * NEOWAVE Range — daisyUI `range` 기반
+ * NEOWAVE Range — `nw-range`
+ *
+ * 네이티브 `<input type="range">`다. 채워진 구간은 CSS만으로 그려진다.
  *
  * @example
  * ```tsx
@@ -65,28 +76,28 @@ export const Range = forwardRef<HTMLInputElement, RangeProps>(({
     : 0;
 
   return (
-    <div className="w-full">
+    <div className={cx('nw-range-field', FIELD_SIZE[size])}>
       <input
         ref={ref}
         type="range"
         min={min}
         max={max}
         step={step}
-        className={cx('range', color && COLOR[color], SIZE[size], className)}
+        className={cx('nw-range', color && COLOR[color], SIZE[size], className)}
         {...props}
       />
 
       {showTicks && tickCount > 1 && (
-        <div className="mt-2 flex justify-between px-2.5 text-xs">
+        <div className="nw-range-field__ticks" aria-hidden="true">
           {Array.from({ length: tickCount }, (_, i) => (
-            <span key={i} aria-hidden="true">|</span>
+            <span key={i} className="nw-range-field__tick" />
           ))}
         </div>
       )}
 
       {tickLabels && tickLabels.length > 0 && (
-        <div className="mt-1 flex justify-between px-2.5 text-xs opacity-60">
-          {tickLabels.map((label, i) => <span key={i}>{label}</span>)}
+        <div className="nw-range-field__labels">
+          {tickLabels.map((label, i) => <span key={i} className="nw-range-field__label">{label}</span>)}
         </div>
       )}
     </div>

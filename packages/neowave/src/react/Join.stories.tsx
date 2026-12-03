@@ -11,11 +11,11 @@ const meta: Meta<typeof Join> = {
   parameters: {
     layout: 'padded',
     gallery: {
-      description: '여러 요소를 붙여 한 덩어리로 보이게 한다. 자식에 join-item이 있어야 한다.',
-      daisyui: 'join',
+      description: '여러 요소를 붙여 한 덩어리로 보이게 한다. 직접 자식은 모두 이어 붙고, 바깥 모서리만 둥글다.',
+      cssClass: 'nw-join',
       props: [
         { name: 'direction', type: 'horizontal | vertical', defaultValue: 'horizontal' },
-        { name: 'children', type: 'ReactNode', description: '각 자식에 join-item 클래스가 필요하다' },
+        { name: 'children', type: 'ReactNode', description: '이어 붙일 요소. 임의 내용은 Join.Item으로 감싼다' },
       ],
     },
   },
@@ -28,17 +28,17 @@ const meta: Meta<typeof Join> = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** 자식에 `join-item`이 있어야 모서리가 정리된다 */
+/** 직접 자식의 안쪽 모서리는 각지고, 바깥 모서리만 둥글게 남는다 */
 export const Default: Story = {
   render: () => (
     <Join>
-      <Button className="join-item">이전</Button>
-      <Button className="join-item">1</Button>
-      <Button className="join-item" color="primary">
+      <Button>이전</Button>
+      <Button>1</Button>
+      <Button color="primary">
         2
       </Button>
-      <Button className="join-item">3</Button>
-      <Button className="join-item">다음</Button>
+      <Button>3</Button>
+      <Button>다음</Button>
     </Join>
   ),
 };
@@ -46,9 +46,9 @@ export const Default: Story = {
 export const Vertical: Story = {
   render: () => (
     <Join direction="vertical">
-      <Button className="join-item">위</Button>
-      <Button className="join-item">가운데</Button>
-      <Button className="join-item">아래</Button>
+      <Button>위</Button>
+      <Button>가운데</Button>
+      <Button>아래</Button>
     </Join>
   ),
 };
@@ -57,8 +57,8 @@ export const Vertical: Story = {
 export const SearchBar: Story = {
   render: () => (
     <Join>
-      <Input className="join-item" placeholder="검색어" />
-      <Button className="join-item" color="primary">
+      <Input placeholder="검색어" />
+      <Button color="primary">
         검색
       </Button>
     </Join>
@@ -69,14 +69,14 @@ export const MixedControls: Story = {
   render: () => (
     <Join>
       <Select
-        className="join-item"
+       
         options={[
           { value: 'all', label: '전체' },
           { value: 'name', label: '이름' },
         ]}
       />
-      <Input className="join-item" placeholder="검색어" />
-      <Button className="join-item" color="primary" shape="square" aria-label="검색">
+      <Input placeholder="검색어" />
+      <Button color="primary" shape="square" aria-label="검색">
         <Icon name="search" size="1em" />
       </Button>
     </Join>
@@ -87,8 +87,8 @@ export const MixedControls: Story = {
 export const WithJoinItem: Story = {
   render: () => (
     <Join>
-      <Join.Item className="bg-elevated px-4 py-2 text-sm">https://</Join.Item>
-      <Input className="join-item" placeholder="example.com" />
+      <Join.Item className="border border-line-strong bg-elevated px-3.5 text-sm text-ink-muted">https://</Join.Item>
+      <Input placeholder="example.com" />
     </Join>
   ),
 };

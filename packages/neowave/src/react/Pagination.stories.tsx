@@ -14,8 +14,9 @@ const meta: Meta<typeof Pagination> = {
   parameters: {
     layout: 'padded',
     gallery: {
-      description: '페이지 이동. daisyUI에 전용 클래스가 없어 join으로 버튼을 묶는다.',
-      daisyui: 'join',
+      description:
+        '페이지 이동. 알약 모양 묶음 안에 페이지 버튼을 담고, 폭이 좁으면 번호 대신 "N / M" 표시로 접힌다.',
+      cssClass: 'nw-pagination',
       props: [
         { name: 'currentPage', type: 'number', description: '1부터 시작' },
         { name: 'totalPages', type: 'number' },
@@ -143,4 +144,16 @@ export const Disabled: Story = {
   render: () => (
     <Pagination disabled currentPage={3} totalPages={10} onPageChange={() => {}} />
   ),
+};
+
+/** 컨테이너 폭이 40rem 이하로 좁아지면 번호 대신 "N / M" 표시로 접힌다 */
+export const NarrowContainer: Story = {
+  render: function NarrowStory() {
+    const [page, setPage] = useState(8);
+    return (
+      <div className="max-w-sm rounded-box border border-line bg-card p-4">
+        <Pagination showFirstLast showPageInfo currentPage={page} totalPages={20} onPageChange={setPage} />
+      </div>
+    );
+  },
 };

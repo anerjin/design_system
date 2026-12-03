@@ -9,7 +9,7 @@ const meta: Meta<typeof Countdown> = {
     layout: 'centered',
     gallery: {
       description: '숫자가 굴러가며 바뀌는 카운터. 목표 시각까지 세는 타이머도 함께 제공한다.',
-      daisyui: 'countdown',
+      cssClass: 'nw-countdown',
       props: [
         { name: 'value', type: 'number', description: '0~99만 표현할 수 있다' },
         { name: 'label', type: 'string', description: '스크린리더용 설명' },

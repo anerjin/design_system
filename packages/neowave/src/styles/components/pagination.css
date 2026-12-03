@@ -1,3 +1,184 @@
-/* NEOWAVE Pagination — owner: session-41 */
+/* NEOWAVE Pagination — owner: session-41
+ *
+ *   .nw-pagination                     nav; flex row, container for the compact query
+ *   .nw-pagination--<size>             xs … xl (item height --nw-control-*)
+ *   .nw-pagination--<color>            current-page color (sets --_tone / --_on-tone)
+ *   .nw-pagination--start|center|end   alignment
+ *   .nw-pagination--compactable        collapses page numbers into "N / M" when narrow
+ *   .is-disabled                       whole control disabled
+ *   .nw-pagination__info               "N / M" text before the group
+ *   .nw-pagination__group              pill track holding the items (neowave.one .nav__pill)
+ *   .nw-pagination__item               page / prev / next button
+ *     --number  --ellipsis  --edge (first/last)  --count (compact "N / M")
+ *     [aria-current='page'], .is-active          current page
+ *   .nw-pagination__total              "/ M" inside the compact count
+ *   .nw-pagination__jump / __input     "이동" label + number input
+ */
 @layer components {
+  .nw-pagination {
+    --_h: var(--nw-control-md);
+    --_fs: var(--nw-control-fs-md);
+    --_tone: var(--nw-primary);
+    --_on-tone: var(--nw-primary-content);
+
+    container-type: inline-size;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    width: 100%;
+    font-size: var(--_fs);
+  }
+
+  .nw-pagination__info {
+    color: var(--nw-ink-muted);
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .nw-pagination__group {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    max-width: 100%;
+    overflow-x: auto;
+    padding: 3px;
+    border: 1px solid var(--nw-line);
+    border-radius: var(--nw-radius-pill);
+    background: var(--nw-card);
+    box-shadow: var(--nw-shadow-sm);
+    scrollbar-width: none;
+  }
+
+  .nw-pagination__item {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-width: var(--_h);
+    height: var(--_h);
+    padding-inline: 0.5rem;
+    border: 0;
+    border-radius: var(--nw-radius-pill);
+    background: transparent;
+    color: var(--nw-ink-muted);
+    font: inherit;
+    font-size: var(--_fs);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      background-color var(--nw-transition-fast),
+      color var(--nw-transition-fast),
+      box-shadow var(--nw-transition-fast);
+  }
+
+  .nw-pagination__item:hover {
+    background: var(--nw-elevated);
+    color: var(--nw-ink);
+  }
+
+  .nw-pagination__item:focus-visible {
+    outline: none;
+    box-shadow: var(--nw-focus-ring);
+  }
+
+  .nw-pagination__item:is([aria-current='page'], .is-active),
+  .nw-pagination__item--count {
+    background: var(--_tone);
+    color: var(--_on-tone);
+  }
+  .nw-pagination__item:is([aria-current='page'], .is-active):hover {
+    background: var(--_tone);
+    color: var(--_on-tone);
+  }
+
+  .nw-pagination__item:disabled {
+    background: transparent;
+    cursor: not-allowed;
+    opacity: 0.4;
+  }
+  .nw-pagination__item:is([aria-current='page'], .is-active):disabled {
+    background: var(--_tone);
+    color: var(--_on-tone);
+  }
+
+  .nw-pagination__item--ellipsis,
+  .nw-pagination__item--ellipsis:hover {
+    background: transparent;
+    color: var(--nw-ink-muted);
+    cursor: default;
+    pointer-events: none;
+  }
+
+  /* Compact "N / M" — hidden until the container gets narrow */
+  .nw-pagination__item--count {
+    display: none;
+    gap: 0.375rem;
+    min-width: 5rem;
+    padding-inline: 0.875rem;
+    cursor: default;
+  }
+  .nw-pagination__total {
+    opacity: 0.7;
+    font-weight: 500;
+  }
+
+  .nw-pagination.is-disabled .nw-pagination__item--count {
+    opacity: 0.4;
+  }
+
+  .nw-pagination__jump {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--nw-ink-muted);
+    font-size: 0.875rem;
+  }
+  .nw-pagination__input {
+    width: 5rem;
+  }
+
+  /* ---- Colors --------------------------------------------------------- */
+  .nw-pagination--primary { --_tone: var(--nw-primary); --_on-tone: var(--nw-primary-content); }
+  .nw-pagination--secondary { --_tone: var(--nw-secondary); --_on-tone: var(--nw-secondary-content); }
+  .nw-pagination--accent { --_tone: var(--nw-accent); --_on-tone: var(--nw-accent-content); }
+  .nw-pagination--neutral { --_tone: var(--nw-neutral); --_on-tone: var(--nw-neutral-content); }
+  .nw-pagination--info { --_tone: var(--nw-info); --_on-tone: var(--nw-info-content); }
+  .nw-pagination--success { --_tone: var(--nw-success); --_on-tone: var(--nw-success-content); }
+  .nw-pagination--warning { --_tone: var(--nw-warning); --_on-tone: var(--nw-warning-content); }
+  .nw-pagination--error { --_tone: var(--nw-error); --_on-tone: var(--nw-error-content); }
+
+  /* ---- Alignment ------------------------------------------------------ */
+  .nw-pagination--start { justify-content: flex-start; }
+  .nw-pagination--center { justify-content: center; }
+  .nw-pagination--end { justify-content: flex-end; }
+
+  /* ---- Sizes ---------------------------------------------------------- */
+  .nw-pagination--xs { --_h: var(--nw-control-xs); --_fs: var(--nw-control-fs-xs); }
+  .nw-pagination--sm { --_h: var(--nw-control-sm); --_fs: var(--nw-control-fs-sm); }
+  .nw-pagination--md { --_h: var(--nw-control-md); --_fs: var(--nw-control-fs-md); }
+  .nw-pagination--lg { --_h: var(--nw-control-lg); --_fs: var(--nw-control-fs-lg); }
+  .nw-pagination--xl { --_h: var(--nw-control-xl); --_fs: var(--nw-control-fs-xl); }
+
+  /* ---- Compact (container width) -------------------------------------- */
+  @container (max-width: 40rem) {
+    .nw-pagination--compactable .nw-pagination__info,
+    .nw-pagination--compactable .nw-pagination__item--number {
+      display: none;
+    }
+    .nw-pagination--compactable .nw-pagination__item--count {
+      display: inline-flex;
+    }
+  }
+  @container (max-width: 24rem) {
+    .nw-pagination--compactable .nw-pagination__item--edge {
+      display: none;
+    }
+  }
 }

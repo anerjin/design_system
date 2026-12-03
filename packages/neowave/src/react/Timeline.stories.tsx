@@ -16,8 +16,8 @@ const meta: Meta<typeof Timeline> = {
   parameters: {
     layout: 'padded',
     gallery: {
-      description: '시간 순서를 따라가는 목록. 가로·세로 모두 가능하다.',
-      daisyui: 'timeline',
+      description: '시간 순서를 따라가는 목록. 가로·세로 모두 가능하며, 완료 구간은 카라멜 선으로 이어진다.',
+      cssClass: 'nw-timeline',
       props: [
         { name: 'items', type: 'TimelineItem[]', description: 'start · end · icon · done · box' },
         { name: 'direction', type: 'vertical | horizontal', defaultValue: 'vertical' },
@@ -55,7 +55,7 @@ export const Compact: Story = {
   args: { items: history, compact: true, snapIcon: true },
 };
 
-/** 표식을 직접 지정한다 */
+/** 표식을 직접 지정한다. 완료 항목의 표식은 강조색, 나머지는 보조 글자색을 따른다 */
 export const CustomIcons: Story = {
   render: () => (
     <Timeline
@@ -65,26 +65,26 @@ export const CustomIcons: Story = {
           start: '10:04',
           end: '주문 접수',
           done: true,
-          icon: <Icon name="receipt" size="1em" className="text-lg text-primary" />,
+          icon: <Icon name="receipt" size="1em" />,
         },
         {
           id: '2',
           start: '10:22',
           end: '결제 완료',
           done: true,
-          icon: <Icon name="credit-card" size="1em" className="text-lg text-primary" />,
+          icon: <Icon name="credit-card" size="1em" />,
         },
         {
           id: '3',
           start: '11:40',
           end: '배송 준비 중',
-          icon: <Icon name="package" size="1em" className="text-lg opacity-40" />,
+          icon: <Icon name="package" size="1em" />,
         },
         {
           id: '4',
           start: '—',
           end: '배송 완료',
-          icon: <Icon name="house" size="1em" className="text-lg opacity-40" />,
+          icon: <Icon name="house" size="1em" />,
         },
       ]}
     />
@@ -97,7 +97,7 @@ export const OneSided: Story = {
     <Timeline
       items={[
         { id: '1', end: '저장소 생성', done: true },
-        { id: '2', end: 'daisyUI 도입', done: true },
+        { id: '2', end: 'NEOWAVE 토큰 도입', done: true },
         { id: '3', end: '컴포넌트 전환' },
         { id: '4', end: '문서 정리' },
       ]}

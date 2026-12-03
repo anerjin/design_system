@@ -1,3 +1,129 @@
-/* NEOWAVE Dock — owner: session-b5 */
+/* NEOWAVE Dock — owner: session-b5
+ *
+ * Bottom tab bar for small screens. Fixed to the viewport by default (a
+ * `position` utility such as `absolute` overrides it) and padded for the
+ * home-indicator safe area. The current item is marked with
+ * `aria-current="page"` (or `.is-active`) and gets an accent bar.
+ */
 @layer components {
+  .nw-dock {
+    --_h: 4rem;
+    --_label-fs: 0.6875rem;
+    --_pad: 0.375rem;
+
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: var(--nw-z-sticky);
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    width: 100%;
+    height: calc(var(--_h) + env(safe-area-inset-bottom));
+    padding: var(--_pad) 0.5rem calc(var(--_pad) + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--nw-line);
+    background: color-mix(in srgb, var(--nw-card) 92%, transparent);
+    color: var(--nw-ink-muted);
+    backdrop-filter: blur(16px) saturate(1.2);
+  }
+
+  .nw-dock__item {
+    position: relative;
+    display: flex;
+    flex: 1 1 100%;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.125rem;
+    max-width: 8rem;
+    height: 100%;
+    padding: 0 0 0.25rem;
+    border: 0;
+    border-radius: var(--nw-radius-md);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    transition:
+      color var(--nw-transition-fast),
+      background-color var(--nw-transition-fast),
+      box-shadow var(--nw-transition-fast);
+  }
+
+  @media (hover: hover) {
+    .nw-dock__item:hover {
+      background: color-mix(in srgb, var(--nw-ink) 5%, transparent);
+      color: var(--nw-ink);
+    }
+  }
+
+  .nw-dock__item:focus-visible {
+    outline: none;
+    box-shadow: var(--nw-focus-ring);
+  }
+
+  /* Active bar (hidden until the item is current) */
+  .nw-dock__item::after {
+    content: '';
+    position: absolute;
+    bottom: 0.125rem;
+    width: 1rem;
+    height: 3px;
+    border-radius: var(--nw-radius-pill);
+    background: transparent;
+    transition:
+      width var(--nw-transition-fast),
+      background-color var(--nw-transition-fast);
+  }
+
+  .nw-dock__item:is([aria-current='page'], .is-active) {
+    color: var(--nw-accent-strong);
+  }
+  .nw-dock__item:is([aria-current='page'], .is-active)::after {
+    width: 1.75rem;
+    background: var(--nw-accent);
+  }
+
+  .nw-dock__item:disabled,
+  .nw-dock__item[aria-disabled='true'] {
+    background: transparent;
+    color: var(--nw-ink-subtle);
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  .nw-dock__label {
+    font-size: var(--_label-fs);
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  /* ---- Sizes ---------------------------------------------------------- */
+  .nw-dock--xs {
+    --_h: 3rem;
+    --_label-fs: 0.625rem;
+    --_pad: 0.125rem;
+  }
+  .nw-dock--sm {
+    --_h: 3.5rem;
+    --_label-fs: 0.625rem;
+    --_pad: 0.25rem;
+  }
+  .nw-dock--md {
+    --_h: 4rem;
+    --_label-fs: 0.6875rem;
+    --_pad: 0.375rem;
+  }
+  .nw-dock--lg {
+    --_h: 4.5rem;
+    --_label-fs: 0.6875rem;
+    --_pad: 0.5rem;
+  }
+  .nw-dock--xl {
+    --_h: 5rem;
+    --_label-fs: 0.75rem;
+    --_pad: 0.5rem;
+  }
 }

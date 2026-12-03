@@ -22,7 +22,7 @@ const meta: Meta<typeof Select> = {
     layout: 'centered',
     gallery: {
       description: '네이티브 선택 기능을 유지하며 목록이 부드럽게 나타난다. options 배열이나 자식으로 작성할 수 있다. 펼침 애니메이션은 커스텀 선택창을 지원하는 브라우저에서 적용되며, 모션 감소 설정에서는 생략된다.',
-      daisyui: 'select',
+      cssClass: 'nw-select',
       props: [
         { name: 'options', type: 'SelectOption[]', description: 'value · label · disabled' },
         { name: 'placeholder', type: 'string', description: '비활성 안내 옵션' },

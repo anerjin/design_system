@@ -1,3 +1,147 @@
-/* NEOWAVE Progress — owner: session-41 */
+/* NEOWAVE Progress — owner: session-41
+ *
+ * Native <progress> on a sunken track (neowave.one .assessment__progress).
+ *
+ *   .nw-progress                     the bar; :indeterminate slides a segment
+ *     --neutral … --error            fill color (default accent: "on" state color)
+ *     --xs … --xl                    thickness 4 / 6 / 8 / 12 / 16px
+ *   .nw-progress-field               label row + bar (rendered when label/showValue is set)
+ *   .nw-progress-field__header
+ *   .nw-progress-field__label
+ *   .nw-progress-field__value
+ */
 @layer components {
+  .nw-progress {
+    --_h: 0.5rem;
+    --_tone: var(--nw-accent);
+
+    appearance: none;
+    position: relative;
+    display: block;
+    width: 100%;
+    height: var(--_h);
+    overflow: hidden;
+    border: 0;
+    border-radius: var(--nw-radius-pill);
+    background: var(--nw-surface);
+    color: var(--_tone);
+    vertical-align: middle;
+  }
+
+  /* Each vendor pseudo-element needs its own rule: an unknown one drops the whole rule. */
+  .nw-progress::-webkit-progress-bar {
+    border-radius: var(--nw-radius-pill);
+    background: transparent;
+  }
+  .nw-progress::-webkit-progress-value {
+    border-radius: var(--nw-radius-pill);
+    background: var(--_tone);
+    transition: width var(--nw-transition-base);
+  }
+  .nw-progress::-moz-progress-bar {
+    border-radius: var(--nw-radius-pill);
+    background: var(--_tone);
+  }
+
+  /* ---- Indeterminate -------------------------------------------------- */
+  .nw-progress:indeterminate {
+    background:
+      linear-gradient(var(--_tone) 0 0) no-repeat,
+      var(--nw-surface);
+    background-size:
+      40% 100%,
+      auto;
+    animation: nw-progress-slide 1.4s var(--nw-ease-in-out) infinite;
+  }
+  .nw-progress:indeterminate::-webkit-progress-bar {
+    background: transparent;
+  }
+  .nw-progress:indeterminate::-moz-progress-bar {
+    background: transparent;
+  }
+
+  @keyframes nw-progress-slide {
+    from {
+      background-position:
+        -70% 0,
+        0 0;
+    }
+    to {
+      background-position:
+        170% 0,
+        0 0;
+    }
+  }
+
+  /* ---- Colors --------------------------------------------------------- */
+  .nw-progress--neutral {
+    --_tone: var(--nw-neutral);
+  }
+  .nw-progress--primary {
+    --_tone: var(--nw-primary);
+  }
+  .nw-progress--secondary {
+    --_tone: var(--nw-secondary);
+  }
+  .nw-progress--accent {
+    --_tone: var(--nw-accent);
+  }
+  .nw-progress--info {
+    --_tone: var(--nw-info);
+  }
+  .nw-progress--success {
+    --_tone: var(--nw-success);
+  }
+  .nw-progress--warning {
+    --_tone: var(--nw-warning);
+  }
+  .nw-progress--error {
+    --_tone: var(--nw-error);
+  }
+
+  /* ---- Sizes ---------------------------------------------------------- */
+  .nw-progress--xs {
+    --_h: 0.25rem;
+  }
+  .nw-progress--sm {
+    --_h: 0.375rem;
+  }
+  .nw-progress--md {
+    --_h: 0.5rem;
+  }
+  .nw-progress--lg {
+    --_h: 0.75rem;
+  }
+  .nw-progress--xl {
+    --_h: 1rem;
+  }
+
+  /* ---- Labelled field ------------------------------------------------- */
+  .nw-progress-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    width: 100%;
+  }
+
+  .nw-progress-field__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    color: var(--nw-ink);
+    font-size: var(--nw-control-fs-md);
+    line-height: 1.5;
+  }
+
+  .nw-progress-field__label {
+    min-width: 0;
+    font-weight: 500;
+  }
+
+  .nw-progress-field__value {
+    flex-shrink: 0;
+    color: var(--nw-ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
 }

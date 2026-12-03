@@ -19,7 +19,7 @@ const SIZES: Size[] = ['xs', 'sm', 'md', 'lg', 'xl'];
  * `Card.Figure`는 이미지뿐 아니라 어떤 요소든 감쌀 수 있다.
  */
 const Cover = ({ className = 'h-40 w-full' }: { className?: string }) => (
-  <div className={`bg-primary ${className}`} />
+  <div className={`bg-sand ${className}`} />
 );
 
 const meta: Meta<typeof Card> = {
@@ -30,7 +30,7 @@ const meta: Meta<typeof Card> = {
     gallery: {
       description:
         'Header · Body · Footer로 구성하는 카드. Header에는 제목과 보조 동작, Body에는 본문, Footer에는 취소·확인 등의 액션을 배치합니다. Header와 Footer는 각각 생략할 수 있습니다.',
-      daisyui: 'card',
+      cssClass: 'nw-card',
       props: [
         { name: 'variant', type: 'normal | border | dash | ghost', defaultValue: 'normal' },
         { name: 'size', type: 'xs | sm | md | lg | xl', defaultValue: 'md', description: '안쪽 여백' },
@@ -81,9 +81,9 @@ export const Default: Story = {
         <Card.Body>
           <p>웹사이트 리뉴얼의 최종 시안을 확인하고 검토를 완료해 주세요.</p>
           <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
-            <dt className="opacity-60">담당 팀</dt>
+            <dt className="text-ink-muted">담당 팀</dt>
             <dd>디자인팀</dd>
-            <dt className="opacity-60">검토 항목</dt>
+            <dt className="text-ink-muted">검토 항목</dt>
             <dd>화면 12개 · 컴포넌트 8개</dd>
           </dl>
           {confirmed && (
@@ -117,7 +117,7 @@ export const WithoutHeader: Story = {
             <Icon name="folder" size={20} />
           </div>
           <Card.Title>새 프로젝트를 시작하세요</Card.Title>
-          <p className="opacity-70">작업과 파일을 한곳에 모으고 팀원과 함께 진행할 수 있습니다.</p>
+          <p className="text-ink-muted">작업과 파일을 한곳에 모으고 팀원과 함께 진행할 수 있습니다.</p>
           {saved && <p role="status">예제 프로젝트가 생성되었습니다.</p>}
         </Card.Body>
         <Card.Footer>
@@ -146,11 +146,11 @@ export const WithoutFooter: Story = {
       </Card.Header>
       <Card.Body>
         <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-3 text-sm">
-          <dt className="opacity-60">프로젝트</dt>
+          <dt className="text-ink-muted">프로젝트</dt>
           <dd>웹사이트 리뉴얼</dd>
-          <dt className="opacity-60">담당 팀</dt>
+          <dt className="text-ink-muted">담당 팀</dt>
           <dd>디자인팀</dd>
-          <dt className="opacity-60">참여 인원</dt>
+          <dt className="text-ink-muted">참여 인원</dt>
           <dd>4명</dd>
         </dl>
       </Card.Body>
@@ -164,13 +164,13 @@ export const BodyOnly: Story = {
     <Card className="w-full max-w-sm">
       <Card.Body>
         <div className="flex items-center justify-between gap-3">
-          <span className="text-sm opacity-70">이번 달 완료한 작업</span>
+          <span className="text-sm text-ink-muted">이번 달 완료한 작업</span>
           <Icon name="check" size={18} />
         </div>
         <strong className="text-3xl font-semibold tracking-tight">
-          128<span className="ml-1 text-sm font-normal opacity-60">개</span>
+          128<span className="ml-1 text-sm font-normal text-ink-muted">개</span>
         </strong>
-        <p className="text-sm opacity-70">지난달보다 24개 더 완료했습니다.</p>
+        <p className="text-sm text-ink-muted">지난달보다 24개 더 완료했습니다.</p>
       </Card.Body>
     </Card>
   ),
@@ -213,7 +213,7 @@ export const EditForm: Story = {
                 setMessage('');
               }}
             />
-            <p className="text-sm opacity-70">팀원에게 표시되는 이름입니다.</p>
+            <p className="text-sm text-ink-muted">팀원에게 표시되는 이름입니다.</p>
             {message && (
               <p role="status" className="text-sm">
                 {message}
@@ -250,7 +250,7 @@ export const Variants: Story = {
             <Card.Title>{variant}</Card.Title>
           </Card.Header>
           <Card.Body>
-            <p className="text-sm opacity-70">variant=&quot;{variant}&quot;</p>
+            <p className="text-sm text-ink-muted">variant=&quot;{variant}&quot;</p>
           </Card.Body>
           <Card.Footer>
             <Badge variant="outline" size="sm">
@@ -276,7 +276,7 @@ export const Sizes: Story = {
             <p>여백이 달라집니다.</p>
           </Card.Body>
           <Card.Footer>
-            <span className="text-xs opacity-60">{size} 여백</span>
+            <span className="text-xs text-ink-muted">{size} 여백</span>
           </Card.Footer>
         </Card>
       ))}
@@ -344,7 +344,7 @@ export const ActionAlignment: Story = {
             <Card.Title>{align}</Card.Title>
           </Card.Header>
           <Card.Body>
-            <p className="text-sm opacity-70">Footer 버튼 정렬</p>
+            <p className="text-sm text-ink-muted">Footer 버튼 정렬</p>
           </Card.Body>
           <Card.Footer align={align}>
             <Button size="sm" variant="surface">

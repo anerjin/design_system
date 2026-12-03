@@ -4,20 +4,20 @@ import { cx, type Size } from './utils';
 export type RatingShape = 'star' | 'star-2' | 'heart' | 'squircle' | 'circle' | 'diamond';
 
 const SHAPE: Record<RatingShape, string> = {
-  star: 'mask-star',
-  'star-2': 'mask-star-2',
-  heart: 'mask-heart',
-  squircle: 'mask-squircle',
-  circle: 'mask-circle',
-  diamond: 'mask-diamond',
+  star: 'nw-rating__item--star',
+  'star-2': 'nw-rating__item--star-2',
+  heart: 'nw-rating__item--heart',
+  squircle: 'nw-rating__item--squircle',
+  circle: 'nw-rating__item--circle',
+  diamond: 'nw-rating__item--diamond',
 };
 
 const SIZE: Record<Size, string> = {
-  xs: 'rating-xs',
-  sm: 'rating-sm',
-  md: 'rating-md',
-  lg: 'rating-lg',
-  xl: 'rating-xl',
+  xs: 'nw-rating--xs',
+  sm: 'nw-rating--sm',
+  md: 'nw-rating--md',
+  lg: 'nw-rating--lg',
+  xl: 'nw-rating--xl',
 };
 
 export interface RatingProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'onChange'> {
@@ -68,7 +68,7 @@ export interface RatingProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 
 }
 
 /**
- * NEOWAVE Rating — daisyUI `rating` 기반
+ * NEOWAVE Rating — `nw-rating`
  *
  * 라디오 버튼 묶음이라 키보드로도 조작할 수 있다.
  *
@@ -104,7 +104,7 @@ export const Rating = forwardRef<HTMLDivElement, RatingProps>(({
   return (
     <div
       ref={ref}
-      className={cx('rating', half && 'rating-half', SIZE[size], className)}
+      className={cx('nw-rating', half && 'nw-rating--half', SIZE[size], className)}
       role={readOnly ? 'img' : undefined}
       aria-label={readOnly ? `${value ?? defaultValue ?? 0}점 / ${max}점` : undefined}
       {...props}
@@ -113,7 +113,7 @@ export const Rating = forwardRef<HTMLDivElement, RatingProps>(({
       <input
         type="radio"
         name={groupName}
-        className="rating-hidden"
+        className="nw-rating__clear"
         aria-label="점수 없음"
         checked={isControlled ? value === 0 : undefined}
         defaultChecked={isControlled ? undefined : (defaultValue ?? 0) === 0}
@@ -130,9 +130,9 @@ export const Rating = forwardRef<HTMLDivElement, RatingProps>(({
             type="radio"
             name={groupName}
             className={cx(
-              'mask',
+              'nw-rating__item',
               SHAPE[shape],
-              half && (index % 2 === 0 ? 'mask-half-1' : 'mask-half-2'),
+              half && (index % 2 === 0 ? 'nw-rating__item--half-start' : 'nw-rating__item--half-end'),
               color,
             )}
             aria-label={`${itemValue}점`}

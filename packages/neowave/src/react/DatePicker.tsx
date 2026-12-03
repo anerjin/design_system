@@ -1,6 +1,8 @@
 import { Icon } from './Icon';
 import React, { forwardRef, useState, useRef, useEffect } from 'react';
+import { Button } from './Button';
 import { usePopupBounds } from './usePopupBounds';
+import { cx } from './utils';
 
 export interface DatePickerProps {
   /**
@@ -97,8 +99,25 @@ export interface DatePickerProps {
   disabledDates?: Date[];
 }
 
+/** 입력 줄 높이·달력 칸 크기 */
+const SIZE: Record<NonNullable<DatePickerProps['size']>, string> = {
+  sm: 'nw-date-picker--sm',
+  md: 'nw-date-picker--md',
+  lg: 'nw-date-picker--lg',
+};
+
+/** 이전·다음 달, 오늘 버튼 크기 */
+const BUTTON_SIZE: Record<NonNullable<DatePickerProps['size']>, 'xs' | 'sm' | 'md'> = {
+  sm: 'xs',
+  md: 'sm',
+  lg: 'md',
+};
+
 /**
- * NEOWAVE 디자인 시스템 DatePicker 컴포넌트
+ * NEOWAVE DatePicker — `nw-date-picker`
+ *
+ * 입력 줄과 달력 팝업을 직접 그린다. 선택된 날은 `aria-selected`, 오늘은
+ * `aria-current="date"`, 오류는 입력의 `aria-invalid`로 스타일이 잡힌다.
  *
  * @example
  * ```tsx
@@ -142,12 +161,6 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
     const popupRef = useRef<HTMLDivElement>(null);
     usePopupBounds(popupRef, isOpen);
 
-    // daisyUI에는 날짜 선택기가 없다. 입력 줄은 `input`/`btn`을 빌려 쓰고
-    // 달력 격자는 Tailwind 유틸리티로 짠다 — 전용 CSS 파일은 두지 않는다.
-    const INPUT_SIZE = { sm: 'input-sm', md: 'input-md', lg: 'input-lg' } as const;
-    const CELL_SIZE = { sm: 'btn-xs', md: 'btn-sm', lg: 'btn-md' } as const;
-
-    const datePickerClasses = ['relative inline-block', className].filter(Boolean).join(' ');
 
     const monthNames =
       locale === 'ko'
@@ -303,16 +316,7 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
           <button
             key={day}
             type="button"
-            className={[
-              'btn btn-square min-w-0 max-w-full p-0',
-              CELL_SIZE[size],
-              // btn-ghost와 btn-primary를 함께 주면 ghost가 배경을 지워버린다
-              isSelected ? 'btn-primary' : 'btn-ghost',
-              !isSelected && isToday ? 'ring-1 ring-primary/50' : '',
-              isDisabled ? 'btn-disabled' : '',
-            ]
-              .filter(Boolean)
-              .join(' ')}
+            className="nw-date-picker__day"
             onClick={() => handleDateSelect(date)}
             disabled={isDisabled}
             aria-selected={isSelected}
@@ -353,18 +357,14 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
     }, [value]);
 
     return (
-      <div ref={ref} className={datePickerClasses} {...props}>
+      <div ref={ref} className={cx('nw-date-picker', SIZE[size], className)} {...props}>
         <div ref={pickerRef}>
-          <label
-            className={['input w-full', INPUT_SIZE[size], error ? 'input-error' : '']
-              .filter(Boolean)
-              .join(' ')}
-          >
-            <Icon name="calendar" size="1em" className="opacity-60" />
+          <label className="nw-date-picker__field">
+            <Icon name="calendar" size="1em" className="nw-date-picker__icon" />
             <input
               ref={inputRef}
               type="text"
-              className="grow"
+              className="nw-date-picker__input"
               value={inputValue}
               onChange={handleInputChange}
               onFocus={() => !readOnly && !disabled && setIsOpen(true)}
@@ -373,11 +373,12 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
               disabled={disabled}
               readOnly={readOnly}
               required={required}
+              aria-invalid={error || undefined}
             />
             {clearable && inputValue && !disabled && !readOnly && (
               <button
                 type="button"
-                className="cursor-pointer opacity-60 hover:opacity-100"
+                className="nw-date-picker__clear"
                 onClick={(e) => {
                   e.stopPropagation();
                   handleClear();
@@ -390,49 +391,48 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
           </label>
 
           {isOpen && (
-            <div
-              ref={popupRef}
-              className="neowave-popup absolute z-20 mt-2 w-72 rounded-box border border-line bg-card p-3 shadow-lg"
-            >
-              <div className="mb-2 flex items-center justify-between">
-                <button
-                  type="button"
-                  className="btn btn-ghost btn-sm btn-square"
+            <div ref={popupRef} className="nw-date-picker__calendar">
+              <div className="nw-date-picker__header">
+                <Button
+                  variant="ghost"
+                  size={BUTTON_SIZE[size]}
+                  shape="circle"
                   onClick={handlePrevMonth}
                   aria-label={locale === 'ko' ? '이전 달' : 'Previous month'}
                 >
                   <Icon name="chevron-left" size="1em" />
-                </button>
-                <span className="text-sm font-semibold">
+                </Button>
+                <span className="nw-date-picker__month">
                   {locale === 'ko'
                     ? `${currentMonth.getFullYear()}년 ${monthNames[currentMonth.getMonth()]}`
                     : `${monthNames[currentMonth.getMonth()]} ${currentMonth.getFullYear()}`}
                 </span>
-                <button
-                  type="button"
-                  className="btn btn-ghost btn-sm btn-square"
+                <Button
+                  variant="ghost"
+                  size={BUTTON_SIZE[size]}
+                  shape="circle"
                   onClick={handleNextMonth}
                   aria-label={locale === 'ko' ? '다음 달' : 'Next month'}
                 >
                   <Icon name="chevron-right" size="1em" />
-                </button>
+                </Button>
               </div>
 
-              <div className="grid grid-cols-7 gap-0.5 text-center text-xs opacity-60">
+              <div className="nw-date-picker__weekdays">
                 {dayNames.map((day, index) => (
-                  <div key={index} className="py-1">
+                  <div key={index} className="nw-date-picker__weekday">
                     {day}
                   </div>
                 ))}
               </div>
 
-              <div className="grid grid-cols-7 place-items-center gap-0.5">{renderCalendar()}</div>
+              <div className="nw-date-picker__days">{renderCalendar()}</div>
 
               {showToday && (
-                <div className="mt-2 flex justify-end border-t border-line pt-2">
-                  <button type="button" className="btn btn-ghost btn-sm" onClick={handleToday}>
+                <div className="nw-date-picker__footer">
+                  <Button variant="ghost" size={BUTTON_SIZE[size]} onClick={handleToday}>
                     {locale === 'ko' ? '오늘' : 'Today'}
-                  </button>
+                  </Button>
                 </div>
               )}
             </div>
@@ -440,7 +440,7 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
         </div>
 
         {error && errorMessage && (
-          <p className="mt-1 text-xs text-error" role="alert">
+          <p className="nw-date-picker__message" role="alert">
             {errorMessage}
           </p>
         )}

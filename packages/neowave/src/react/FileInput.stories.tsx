@@ -15,7 +15,7 @@ const meta: Meta<typeof FileInput> = {
     gallery: {
       description:
         '이미지를 눌러 바꾸는 프로필, 문서를 놓는 드롭 영역, 사진 갤러리와 메시지 첨부 등 화면에 자연스럽게 녹아드는 파일 선택.',
-      daisyui: 'file-input',
+      cssClass: 'nw-file-input',
       props: [
         { name: 'accept', type: 'string', description: '선택 가능한 파일 형식' },
         { name: 'multiple', type: 'boolean', description: '여러 파일 선택' },
@@ -606,4 +606,21 @@ export const CoverImage: Story = {
       </Fieldset>
     );
   },
+};
+
+/** 화면에 녹이지 않고 필드 모양 그대로 쓸 때. 선택 버튼이 필드 안쪽 왼쪽에 붙는다. */
+export const NativeField: Story = {
+  parameters: {
+    gallery: { description: '필드 모양의 기본 파일 선택. 크기와 색상, 비활성 상태를 지원한다.' },
+  },
+  render: () => (
+    <div className="flex w-full max-w-sm flex-col gap-3">
+      <FileInput aria-label="파일 선택" />
+      <FileInput color="accent" aria-label="파일 선택 (accent)" />
+      <FileInput color="ghost" aria-label="파일 선택 (ghost)" />
+      <FileInput size="sm" aria-label="파일 선택 (sm)" />
+      <FileInput size="lg" aria-label="파일 선택 (lg)" />
+      <FileInput disabled aria-label="파일 선택 (비활성)" />
+    </div>
+  ),
 };

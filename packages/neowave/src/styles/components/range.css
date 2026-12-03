@@ -1,3 +1,147 @@
-/* NEOWAVE Range — owner: session-b5 */
+/* NEOWAVE Range — owner: session-b5
+ *
+ *   .nw-range-field              wrapper (input + optional ticks / labels)
+ *   .nw-range                    native <input type="range">
+ *   .nw-range-field__ticks       tick marks under the track
+ *   .nw-range-field__labels      tick labels, centered under each tick
+ *
+ * The thin track and its filled part are painted by the thumb's border-image,
+ * which reaches 100vw to each side and is clipped by the input's
+ * overflow: hidden. No JS is needed to show progress.
+ */
 @layer components {
+  .nw-range-field {
+    --_s: 1.25rem;
+    display: block;
+    width: 100%;
+  }
+
+  .nw-range {
+    --_s: 1.25rem; /* thumb */
+    --_line: 0.375rem; /* track thickness */
+    --_ring: calc(var(--_s) * 0.25);
+    --_tone: var(--nw-accent);
+    --_track: color-mix(in srgb, var(--nw-ink-muted) 25%, transparent);
+
+    appearance: none;
+    display: block;
+    width: 100%;
+    height: var(--_s);
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: var(--nw-radius-pill);
+    background: transparent;
+    vertical-align: middle;
+    cursor: pointer;
+    transition: box-shadow var(--nw-transition-fast);
+  }
+
+  .nw-range::-webkit-slider-runnable-track {
+    height: var(--_s);
+    border: 0;
+    background: transparent;
+  }
+  .nw-range::-moz-range-track {
+    height: var(--_s);
+    border: 0;
+    background: transparent;
+  }
+
+  .nw-range::-webkit-slider-thumb {
+    appearance: none;
+    width: var(--_s);
+    height: var(--_s);
+    border-radius: 50%;
+    background: var(--nw-card);
+    box-shadow: inset 0 0 0 var(--_ring) var(--_tone);
+    border-image: linear-gradient(90deg, var(--_tone) 50%, var(--_track) 0) 0 1 /
+      calc(50% - var(--_line) / 2) 100vw / 0 100vw;
+    transition: box-shadow var(--nw-transition-fast);
+  }
+  .nw-range::-moz-range-thumb {
+    box-sizing: border-box;
+    width: var(--_s);
+    height: var(--_s);
+    border: 0;
+    border-radius: 50%;
+    background: var(--nw-card);
+    box-shadow: inset 0 0 0 var(--_ring) var(--_tone);
+    border-image: linear-gradient(90deg, var(--_tone) 50%, var(--_track) 0) 0 1 /
+      calc(50% - var(--_line) / 2) 100vw / 0 100vw;
+    transition: box-shadow var(--nw-transition-fast);
+  }
+
+  .nw-range:hover:not(:disabled),
+  .nw-range:active:not(:disabled) {
+    --_ring: calc(var(--_s) * 0.3);
+  }
+
+  .nw-range:focus-visible {
+    outline: none;
+    box-shadow: var(--nw-focus-ring);
+  }
+
+  .nw-range:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+
+  /* ---- Color roles ---------------------------------------------------- */
+  .nw-range--primary { --_tone: var(--nw-primary); }
+  .nw-range--secondary { --_tone: var(--nw-secondary); }
+  .nw-range--accent { --_tone: var(--nw-accent); }
+  .nw-range--neutral { --_tone: var(--nw-neutral); }
+  .nw-range--info { --_tone: var(--nw-info); }
+  .nw-range--success { --_tone: var(--nw-success); }
+  .nw-range--warning { --_tone: var(--nw-warning); }
+  .nw-range--error { --_tone: var(--nw-error); }
+
+  /* ---- Sizes (thumb 12 / 16 / 20 / 24 / 28px) ------------------------- */
+  .nw-range--xs { --_s: 0.75rem; --_line: 0.25rem; }
+  .nw-range--sm { --_s: 1rem; --_line: 0.3125rem; }
+  .nw-range--md { --_s: 1.25rem; --_line: 0.375rem; }
+  .nw-range--lg { --_s: 1.5rem; --_line: 0.4375rem; }
+  .nw-range--xl { --_s: 1.75rem; --_line: 0.5rem; }
+
+  /* Wrapper mirrors the thumb size so ticks line up with the thumb center */
+  .nw-range-field--xs { --_s: 0.75rem; }
+  .nw-range-field--sm { --_s: 1rem; }
+  .nw-range-field--md { --_s: 1.25rem; }
+  .nw-range-field--lg { --_s: 1.5rem; }
+  .nw-range-field--xl { --_s: 1.75rem; }
+
+  /* ---- Ticks & labels ------------------------------------------------- */
+  .nw-range-field__ticks,
+  .nw-range-field__labels {
+    display: flex;
+    justify-content: space-between;
+    padding-inline: calc(var(--_s) / 2);
+  }
+
+  .nw-range-field__ticks {
+    margin-top: 0.375rem;
+  }
+
+  .nw-range-field__tick {
+    width: 0;
+    height: 0.375rem;
+    border-inline-start: 1px solid var(--nw-line-strong);
+  }
+
+  .nw-range-field__labels {
+    margin-top: 0.25rem;
+    color: var(--nw-ink-muted);
+    font-size: 0.75rem;
+    line-height: 1.5;
+  }
+
+  /* Zero-width slots keep each label centered on its tick */
+  .nw-range-field__label {
+    display: flex;
+    justify-content: center;
+    width: 0;
+    white-space: nowrap;
+  }
 }

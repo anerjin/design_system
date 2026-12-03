@@ -23,7 +23,7 @@ const meta: Meta<typeof Dropdown> = {
     layout: 'centered',
     gallery: {
       description: '트리거를 누르면 펼쳐지는 메뉴. :focus-within으로 동작해 바깥 클릭 감지가 필요 없다.',
-      daisyui: 'dropdown',
+      cssClass: 'nw-dropdown',
       props: [
         { name: 'label', type: 'ReactNode', description: '트리거에 표시할 내용' },
         { name: 'items', type: 'DropdownItem[]', description: "type으로 'divider'·'title' 지정" },

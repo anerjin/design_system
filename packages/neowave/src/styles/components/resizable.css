@@ -1,3 +1,76 @@
-/* NEOWAVE Resizable — owner: session-41 */
+/* NEOWAVE Resizable — owner: session-41
+ *
+ *   .nw-resizable              panel group (react-resizable-panels Group)
+ *   .nw-resizable__panel       panel content wrapper (inner element of Panel)
+ *   .nw-resizable__handle      1px separator; react-resizable-panels sets
+ *                              aria-orientation (vertical = side-by-side panels)
+ *                              and data-separator='hover|active|focus|disabled'
+ *   .nw-resizable__grip        optional grip pill (withHandle)
+ */
 @layer components {
+  .nw-resizable {
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .nw-resizable__panel {
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .nw-resizable__handle {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 1px;
+    background: var(--nw-line-strong);
+    outline: none;
+    touch-action: none;
+    transition: background-color var(--nw-transition-fast);
+  }
+  .nw-resizable__handle[aria-orientation='horizontal'] {
+    width: 100%;
+    height: 1px;
+  }
+
+  .nw-resizable__handle:is([data-separator='hover'], [data-separator='active']) {
+    background: var(--nw-accent);
+  }
+
+  .nw-resizable__handle:focus-visible {
+    background: var(--nw-accent);
+    box-shadow: var(--nw-focus-ring);
+  }
+
+  .nw-resizable__handle[data-separator='disabled'] {
+    background: var(--nw-line);
+  }
+
+  .nw-resizable__grip {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 0.875rem;
+    height: 1.5rem;
+    border: 1px solid var(--nw-line-strong);
+    border-radius: var(--nw-radius-pill);
+    background: var(--nw-card);
+    color: var(--nw-ink-muted);
+    box-shadow: var(--nw-shadow-sm);
+    transition:
+      border-color var(--nw-transition-fast),
+      color var(--nw-transition-fast);
+  }
+  .nw-resizable__handle[aria-orientation='horizontal'] .nw-resizable__grip {
+    rotate: 90deg;
+  }
+  .nw-resizable__handle:is([data-separator='hover'], [data-separator='active'], :focus-visible)
+    .nw-resizable__grip {
+    border-color: var(--nw-accent);
+    color: var(--nw-accent-strong);
+  }
 }

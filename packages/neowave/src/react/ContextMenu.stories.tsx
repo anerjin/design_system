@@ -26,6 +26,7 @@ const meta: Meta<typeof ContextMenu> = {
   parameters: {
     layout: 'padded',
     gallery: {
+      cssClass: 'nw-context-menu',
       description:
         'Base UI 기반 컨텍스트 메뉴. 우클릭·길게 누르기·Shift+F10으로 열고 방향키와 Enter로 실행합니다. 중첩 메뉴, 체크·라디오 항목을 지원합니다.',
       props: [
@@ -59,7 +60,7 @@ function MenuExample({ children, disabled = false }: { children: ReactNode; disa
   const trigger = useRef<HTMLDivElement>(null);
   return (
     <ContextMenu disabled={disabled}>
-      <ContextMenuTrigger ref={trigger} className="nw-context-demo" aria-label="파일 작업 영역">
+      <ContextMenuTrigger ref={trigger} className="flex min-h-[200px] w-full flex-col items-center justify-center gap-3 rounded-box border border-dashed border-line-strong bg-card p-6 text-center" aria-label="파일 작업 영역">
         <Icon name="folder" size={28} />
         <strong>프로젝트 파일</strong>
         <span className="text-sm opacity-60">우클릭 또는 길게 누르기 · Shift+F10</span>

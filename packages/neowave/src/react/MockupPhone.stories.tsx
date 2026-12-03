@@ -11,9 +11,9 @@ const meta: Meta<typeof MockupPhone> = {
   parameters: {
     layout: 'padded',
     gallery: {
-      description: '휴대폰 틀. 모바일 화면을 그대로 넣어 보여준다.',
-      daisyui: 'mockup-phone',
-      props: [{ name: 'children', type: 'ReactNode', description: 'mockup-phone-display 안에 들어간다' }],
+      description: '휴대폰 틀. 모바일 화면을 그대로 넣어 보여준다. 너비에 맞춰 비율이 유지된다.',
+      cssClass: 'nw-mockup--phone',
+      props: [{ name: 'children', type: 'ReactNode', description: 'nw-mockup__display 안에 들어간다' }],
     },
   },
   tags: ['autodocs'],
@@ -35,7 +35,7 @@ export const WithChat: Story = {
   render: () => (
     <MockupPhone>
       <div className="flex h-full flex-col bg-card">
-        <div className="border-b border-line p-4 text-center font-semibold">대화</div>
+        <div className="border-b border-line px-4 pt-12 pb-3 text-center font-semibold">대화</div>
         <div className="flex-1 overflow-y-auto p-3">
           <ChatBubble side="start" avatar={<Avatar initials="서준" size="xs" color="primary" />}>
             지금 어디세요?
@@ -56,7 +56,7 @@ export const WithDock: Story = {
   render: () => (
     <MockupPhone>
       <div className="relative h-full bg-elevated">
-        <div className="p-6 text-sm opacity-60">본문 영역</div>
+        <div className="px-6 pt-14 text-sm text-ink-muted">본문 영역</div>
         <Dock
           size="sm"
           className="absolute"

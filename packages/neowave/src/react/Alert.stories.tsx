@@ -26,7 +26,7 @@ const meta: Meta<typeof Alert> = {
     gallery: {
       description:
         '중립적인 배경과 상태 아이콘으로 안내하는 알림. 좁은 영역에서는 액션이 본문 아래로 배치된다.',
-      daisyui: 'alert',
+      cssClass: 'nw-alert',
       props: [
         { name: 'color', type: 'info | success | warning | error' },
         { name: 'variant', type: 'solid | outline | dash | soft', defaultValue: 'solid' },
@@ -80,7 +80,7 @@ export const Variants: Story = {
     <div className="flex w-full max-w-3xl flex-col gap-5">
       {VARIANTS.map((variant) => (
         <div key={variant} className="flex flex-col gap-2">
-          <span className="text-xs opacity-60">{variant}</span>
+          <span className="text-xs text-ink-muted">{variant}</span>
           <Alert
             variant={variant}
             color="info"
@@ -197,7 +197,7 @@ export const Dismissible: Story = {
             description="버튼을 누른 시점부터 3초 뒤에 닫힙니다."
           />
         )}
-        <p className="text-xs opacity-60" role="status">
+        <p className="text-xs text-ink-muted" role="status">
           {autoVisible
             ? '자동 닫기 알림이 표시 중입니다.'
             : '3초 알림 표시 버튼을 눌러 자동 닫기를 확인하세요.'}

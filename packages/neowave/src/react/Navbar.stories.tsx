@@ -7,8 +7,16 @@ import { Button } from './Button';
 import { Avatar } from './Avatar';
 import { Badge } from './Badge';
 import { Dropdown } from './Dropdown';
+import { Indicator } from './Indicator';
 
 const VARIANTS: NavbarVariant[] = ['default', 'ghost', 'neutral', 'primary'];
+
+/** neowave.one 로고처럼 `<em>` 부분이 잉크→카라멜 그라디언트로 칠해진다 */
+const BRAND = (
+  <>
+    NEO<em>WAVE</em>
+  </>
+);
 
 const items: NavItem[] = [
   { id: 'home', label: '홈', href: '#', active: true },
@@ -45,19 +53,25 @@ function useDemoNavigation() {
 function NavigationExample(props: NavbarProps) {
   const navigation = useDemoNavigation();
   const [signedIn, setSignedIn] = useState(false);
+  // 잉크·뉴트럴 바탕에서는 잉크 버튼이 묻히므로 카라멜 버튼으로 대비를 확보한다
+  const inverse = props.variant === 'neutral' || props.variant === 'primary';
   return (
     <div className={'grid gap-4' + (props.position === 'sticky' ? ' sticky top-0 z-30' : '')}>
       <Navbar
-        brand="NEOWAVE ui/ux"
+        brand={BRAND}
         items={navigation.items}
         actions={
-          <Button color="primary" size="sm" onClick={() => setSignedIn((value) => !value)}>
+          <Button
+            color={inverse ? 'accent' : 'primary'}
+            size="sm"
+            onClick={() => setSignedIn((value) => !value)}
+          >
             {signedIn ? '로그아웃' : '로그인'}
           </Button>
         }
         {...props}
       />
-      <p role="status" className="px-4 text-sm text-ink/65">
+      <p role="status" className="px-4 text-sm text-ink-muted">
         {navigation.message}
       </p>
     </div>
@@ -71,8 +85,8 @@ const meta: Meta<typeof Navbar> = {
     layout: 'fullscreen',
     gallery: {
       description:
-        '브랜드·메뉴·액션을 분리한 내비게이션. 실제 컨테이너 너비에 맞춰 메뉴가 접히며, 라이트·다크·반전 배경에서 버튼 대비를 유지합니다. 하위 메뉴는 클릭과 키보드로 탐색할 수 있습니다.',
-      daisyui: 'navbar',
+        'neowave.one 상단 바를 따른 내비게이션. 반투명 크림 바탕 위 알약 컨테이너에 메뉴를 담고, 현재 메뉴는 카라멜로 강조합니다. 실제 컨테이너 너비에 맞춰 메뉴가 접히며, 하위 메뉴는 클릭과 키보드로 탐색할 수 있습니다.',
+      cssClass: 'nw-navbar',
       props: [
         { name: 'brand', type: 'ReactNode', description: '로고 · 서비스명' },
         { name: 'items', type: 'NavItem[]', description: '중첩 가능' },
@@ -113,7 +127,7 @@ export const Variants: Story = {
     <div className="flex flex-col gap-4">
       {VARIANTS.map((variant) => (
         <div key={variant} className="grid gap-2">
-          <p className="px-4 text-xs font-medium text-ink/65">{variant}</p>
+          <p className="px-4 text-xs font-medium text-ink-muted">{variant}</p>
           <NavigationExample variant={variant} aria-label={`${variant} 내비게이션`} />
         </div>
       ))}
@@ -124,7 +138,7 @@ export const Variants: Story = {
 /** 브랜드만 두는 최소 구성 */
 export const BrandOnly: Story = {
   name: '브랜드만 사용',
-  args: { brand: 'NEOWAVE ui/ux' },
+  args: { brand: BRAND },
 };
 
 export const WithUserMenu: Story = {
@@ -134,7 +148,7 @@ export const WithUserMenu: Story = {
     return (
       <div className="grid gap-4">
         <Navbar
-          brand="NEOWAVE ui/ux"
+          brand={BRAND}
           items={navigation.items}
           actions={
             <>
@@ -145,10 +159,9 @@ export const WithUserMenu: Story = {
                 aria-label="알림"
                 onClick={() => navigation.setMessage('새로운 알림이 3개 있습니다.')}
               >
-                <div className="indicator">
+                <Indicator item={<Badge dot color="error" size="xs" />}>
                   <Icon name="bell" size="1em" className="text-xl" />
-                  <Badge dot color="error" size="xs" className="indicator-item" />
-                </div>
+                </Indicator>
               </Button>
               <Dropdown
                 align="end"
@@ -174,19 +187,15 @@ export const WithUserMenu: Story = {
                   },
                 ]}
                 trigger={
-                  <button
-                    type="button"
-                    aria-label="사용자 메뉴"
-                    className="btn btn-sm btn-ghost btn-circle avatar"
-                  >
+                  <Button variant="ghost" shape="circle" size="sm" aria-label="사용자 메뉴">
                     <Avatar initials="김" color="primary" size="xs" />
-                  </button>
+                  </Button>
                 }
               />
             </>
           }
         />
-        <p role="status" className="px-4 text-sm text-ink/65">
+        <p role="status" className="px-4 text-sm text-ink-muted">
           {navigation.message}
         </p>
       </div>

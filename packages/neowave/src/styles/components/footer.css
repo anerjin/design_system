@@ -1,3 +1,73 @@
-/* NEOWAVE Footer — owner: session-41 */
+/* NEOWAVE Footer — owner: session-41
+ *
+ *   .nw-footer                   grid; every direct child (nav, aside …) is one column
+ *   .nw-footer--horizontal       columns side by side, wrapping on narrow widths (default)
+ *   .nw-footer--vertical         columns stacked
+ *   .nw-footer--center           single centered row (copyright line)
+ *   .nw-footer__title            column heading (Footer.Title)
+ *
+ * Visual reference: neowave.one `.footer` — muted links that turn ink on hover,
+ * small letter-spaced headings. Colors derive from the inherited text color so a
+ * footer painted with `bg-neutral text-neutral-content` stays readable.
+ */
 @layer components {
+  .nw-footer {
+    display: grid;
+    grid-auto-flow: row;
+    place-items: start;
+    gap: 2.5rem 2rem;
+    width: 100%;
+    font-size: 0.875rem;
+    line-height: 1.6;
+  }
+
+  .nw-footer > :not(script, style, template) {
+    display: grid;
+    place-items: start;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  .nw-footer__title {
+    margin: 0 0 0.375rem;
+    color: color-mix(in srgb, currentColor 72%, transparent);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+
+  /* Column links: muted, full color on hover (neowave.one .footer__link) */
+  .nw-footer > * > :where(a) {
+    color: color-mix(in srgb, currentColor 80%, transparent);
+    transition: color var(--nw-transition-fast);
+  }
+  .nw-footer > * > :where(a:hover) {
+    color: inherit;
+  }
+
+  /* ---- Direction ------------------------------------------------------ */
+  .nw-footer--horizontal {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  }
+
+  .nw-footer--vertical {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* ---- Centered ------------------------------------------------------- */
+  .nw-footer.nw-footer--center {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    justify-content: center;
+    place-items: center;
+    text-align: center;
+  }
+  .nw-footer--center > :not(script, style, template) {
+    place-items: center;
+  }
+  .nw-footer.nw-footer--vertical.nw-footer--center {
+    grid-auto-flow: row;
+  }
 }

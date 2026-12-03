@@ -4,22 +4,25 @@ import { cx, type Size } from './utils';
 export type CardVariant = 'normal' | 'border' | 'dash' | 'ghost';
 
 /**
- * daisyUI 카드는 배경색을 스스로 갖지 않는다.
- * 따라서 표면색과 테두리/그림자를 변형별로 여기서 부여한다.
+ * normal  흰 카드 + 옅은 테두리 + 웜 그림자 (neowave.one 카드)
+ * border  그림자 없이 진한 테두리
+ * dash    점선 테두리 (빈 슬롯, 업로드 영역 등)
+ * ghost   표면·테두리 없음
  */
 const VARIANT: Record<CardVariant, string> = {
-  normal: 'bg-card shadow-sm',
-  border: 'bg-card card-border',
-  dash: 'bg-card card-dash',
-  ghost: '',
+  normal: '',
+  border: 'nw-card--bordered',
+  dash: 'nw-card--dash',
+  ghost: 'nw-card--ghost',
 };
 
+/** 크기 수정자는 영역 여백과 제목·본문 글자 크기를 함께 정한다 */
 const SIZE: Record<Size, string> = {
-  xs: 'card-xs',
-  sm: 'card-sm',
-  md: 'card-md',
-  lg: 'card-lg',
-  xl: 'card-xl',
+  xs: 'nw-card--xs',
+  sm: 'nw-card--sm',
+  md: 'nw-card--md',
+  lg: 'nw-card--lg',
+  xl: 'nw-card--xl',
 };
 
 export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -75,10 +78,17 @@ export interface CardTitleProps extends React.HTMLAttributes<HTMLHeadingElement>
 export type CardActionsAlign = 'start' | 'center' | 'end' | 'between';
 
 const ACTIONS_ALIGN: Record<CardActionsAlign, string> = {
-  start: 'justify-start',
-  center: 'justify-center',
-  end: 'justify-end',
-  between: 'justify-between',
+  start: 'nw-card__actions--start',
+  center: 'nw-card__actions--center',
+  end: 'nw-card__actions--end',
+  between: 'nw-card__actions--between',
+};
+
+const FOOTER_ALIGN: Record<CardActionsAlign, string> = {
+  start: 'nw-card__footer--start',
+  center: 'nw-card__footer--center',
+  end: 'nw-card__footer--end',
+  between: 'nw-card__footer--between',
 };
 
 export interface CardActionsProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -92,7 +102,7 @@ export interface CardActionsProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * NEOWAVE Card — daisyUI `card` 기반
+ * NEOWAVE Card — `nw-card`
  *
  * Header / Body / Footer는 형제 영역으로 구성한다.
  * Header와 Footer는 필요할 때만 추가한다. Card.Actions는 기존 인라인 액션 그룹으로도 쓸 수 있다.
@@ -115,7 +125,7 @@ const Card = forwardRef<HTMLDivElement, CardProps>(
   ({ variant = 'normal', size = 'md', side = false, className, children, ...props }, ref) => (
     <div
       ref={ref}
-      className={cx('card', VARIANT[variant], SIZE[size], side && 'card-side', className)}
+      className={cx('nw-card', VARIANT[variant], SIZE[size], side && 'nw-card--side', className)}
       {...props}
     >
       {children}
@@ -128,7 +138,7 @@ Card.displayName = 'Card';
 /** Card.Figure — 카드 이미지 영역 */
 export const CardFigure = forwardRef<HTMLElement, CardFigureProps>(
   ({ className, children, ...props }, ref) => (
-    <figure ref={ref} className={className} {...props}>
+    <figure ref={ref} className={cx('nw-card__figure', className)} {...props}>
       {children}
     </figure>
   ),
@@ -139,7 +149,7 @@ CardFigure.displayName = 'CardFigure';
 /** Card.Header — 제목과 보조 동작. 생략하면 헤더 없는 카드가 된다. */
 export const CardHeader = forwardRef<HTMLElement, CardHeaderProps>(
   ({ className, children, ...props }, ref) => (
-    <header ref={ref} className={cx('nw-card-header', className)} {...props}>
+    <header ref={ref} className={cx('nw-card__header', className)} {...props}>
       {children}
     </header>
   ),
@@ -149,7 +159,7 @@ CardHeader.displayName = 'CardHeader';
 /** Card.Body — 본문 영역 */
 export const CardBody = forwardRef<HTMLDivElement, CardBodyProps>(
   ({ className, children, ...props }, ref) => (
-    <div ref={ref} className={cx('card-body', className)} {...props}>
+    <div ref={ref} className={cx('nw-card__body', className)} {...props}>
       {children}
     </div>
   ),
@@ -160,7 +170,7 @@ CardBody.displayName = 'CardBody';
 /** Card.Title */
 export const CardTitle = forwardRef<HTMLHeadingElement, CardTitleProps>(
   ({ level: Heading = 'h2', className, children, ...props }, ref) => (
-    <Heading ref={ref} className={cx('card-title', className)} {...props}>
+    <Heading ref={ref} className={cx('nw-card__title', className)} {...props}>
       {children}
     </Heading>
   ),
@@ -171,7 +181,7 @@ CardTitle.displayName = 'CardTitle';
 /** Card.Actions — 버튼 등 액션 영역 */
 export const CardActions = forwardRef<HTMLDivElement, CardActionsProps>(
   ({ align = 'end', className, children, ...props }, ref) => (
-    <div ref={ref} className={cx('card-actions', ACTIONS_ALIGN[align], className)} {...props}>
+    <div ref={ref} className={cx('nw-card__actions', ACTIONS_ALIGN[align], className)} {...props}>
       {children}
     </div>
   ),
@@ -182,7 +192,7 @@ CardActions.displayName = 'CardActions';
 /** Card.Footer — 본문과 구분된 하단 액션. 생략하면 푸터 없는 카드가 된다. */
 export const CardFooter = forwardRef<HTMLElement, CardFooterProps>(
   ({ align = 'center', className, children, ...props }, ref) => (
-    <footer ref={ref} className={cx('nw-card-footer', ACTIONS_ALIGN[align], className)} {...props}>
+    <footer ref={ref} className={cx('nw-card__footer', FOOTER_ALIGN[align], className)} {...props}>
       {children}
     </footer>
   ),

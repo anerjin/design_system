@@ -1,3 +1,305 @@
-/* NEOWAVE Select — owner: session-b5 */
+/* NEOWAVE Select — owner: session-b5
+ *
+ * Native <select>. The chevron is drawn with two gradients so it follows the
+ * theme. Browsers that support `appearance: base-select` get a styled, animated
+ * picker; the rest keep their native list.
+ */
 @layer components {
+  .nw-select {
+    --_h: var(--nw-control-md);
+    --_px: 0.75rem;
+    --_fs: var(--nw-control-fs-md);
+    --_bg: var(--nw-card);
+    --_border: var(--nw-line-strong);
+    --_border-hover: color-mix(in srgb, var(--nw-accent) 45%, var(--nw-line-strong));
+    --_border-focus: var(--nw-accent);
+    --_chevron: var(--nw-ink-muted);
+
+    appearance: none;
+    display: inline-flex;
+    flex-shrink: 1;
+    align-items: center;
+    width: clamp(3rem, 20rem, 100%);
+    height: var(--_h);
+    padding-inline: var(--_px) calc(var(--_px) + 1.25rem);
+    overflow: hidden;
+    border: 1px solid var(--_border);
+    border-radius: var(--nw-radius-md);
+    background-color: var(--_bg);
+    background-image:
+      linear-gradient(45deg, transparent 50%, var(--_chevron) 50%),
+      linear-gradient(135deg, var(--_chevron) 50%, transparent 50%);
+    background-position:
+      calc(100% - var(--_px) - 0.5rem) calc(50% + 1px),
+      calc(100% - var(--_px) - 0.25rem) calc(50% + 1px);
+    background-size: 0.25rem 0.25rem;
+    background-repeat: no-repeat;
+    color: var(--nw-ink);
+    font-family: inherit;
+    font-size: var(--_fs);
+    font-weight: var(--nw-weight-body);
+    line-height: 1.25;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: middle;
+    cursor: pointer;
+    box-shadow: var(--nw-shadow-sm);
+    touch-action: manipulation;
+    transition:
+      background-color var(--nw-transition-fast),
+      border-color var(--nw-transition-fast),
+      box-shadow var(--nw-transition-fast);
+  }
+
+  [dir='rtl'] .nw-select {
+    padding-inline: calc(var(--_px) + 1.25rem) var(--_px);
+    background-position:
+      calc(var(--_px) + 0.25rem) calc(50% + 1px),
+      calc(var(--_px) + 0.5rem) calc(50% + 1px);
+  }
+
+  .nw-select:hover {
+    border-color: var(--_border-hover);
+  }
+
+  /* :is() keeps the rule alive in browsers that don't know :open */
+  .nw-select:is(:focus, :open) {
+    outline: none;
+    border-color: var(--_border-focus);
+    box-shadow: var(--nw-focus-ring);
+  }
+
+  /* Placeholder option selected: read as a placeholder */
+  .nw-select:has(> option[value='']:checked) {
+    color: var(--nw-ink-subtle);
+  }
+  .nw-select option {
+    color: var(--nw-ink);
+  }
+
+  .nw-select[multiple] {
+    height: auto;
+    padding: 0.375rem;
+    overflow: auto;
+    background-image: none;
+    white-space: normal;
+  }
+
+  /* ---- Customizable picker ------------------------------------------- */
+  @supports (appearance: base-select) {
+    .nw-select:not([multiple]),
+    .nw-select:not([multiple])::picker(select) {
+      appearance: base-select;
+    }
+
+    /* Real chevron (mask = shape only) replaces the gradient fallback */
+    .nw-select:not([multiple]) {
+      gap: 0.5rem;
+      padding-inline-end: var(--_px);
+      background-image: none;
+    }
+    [dir='rtl'] .nw-select:not([multiple]) {
+      padding-inline: var(--_px);
+    }
+
+    .nw-select::picker-icon {
+      content: '';
+      flex-shrink: 0;
+      width: 1em;
+      height: 1em;
+      margin-inline-start: auto;
+      background: var(--_chevron);
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+        center / 1em 1em no-repeat;
+      transition: rotate var(--nw-transition-fast);
+    }
+    .nw-select:open::picker-icon {
+      rotate: 180deg;
+    }
+
+    .nw-select selectedcontent {
+      width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .nw-select:not([multiple])::picker(select) {
+      max-height: min(24rem, 70dvh);
+      margin-block: 0.375rem;
+      padding: 0.375rem;
+      border: 1px solid var(--nw-line);
+      border-radius: var(--nw-radius-md);
+      background: var(--nw-card);
+      color: var(--nw-ink);
+      box-shadow: var(--nw-shadow-lg);
+      opacity: 0;
+      transform: translateY(-4px) scale(0.98);
+      transform-origin: top center;
+      transition:
+        opacity var(--nw-transition-fast),
+        transform var(--nw-transition-fast),
+        display var(--nw-duration-fast) allow-discrete,
+        overlay var(--nw-duration-fast) allow-discrete;
+    }
+
+    .nw-select:not([multiple]):open::picker(select) {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    @starting-style {
+      .nw-select:not([multiple]):open::picker(select) {
+        opacity: 0;
+        transform: translateY(-4px) scale(0.98);
+      }
+    }
+
+    .nw-select option {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-height: 2rem;
+      padding: 0.375rem 0.75rem;
+      border-radius: var(--nw-radius-sm);
+      font-size: var(--_fs);
+      white-space: normal;
+      transition:
+        background-color var(--nw-transition-fast),
+        color var(--nw-transition-fast);
+    }
+
+    .nw-select option::checkmark {
+      order: 1;
+      margin-inline-start: auto;
+      color: var(--nw-accent-strong);
+    }
+
+    .nw-select option:not(:disabled):is(:hover, :focus-visible) {
+      outline: none;
+      background: var(--nw-elevated);
+      cursor: pointer;
+    }
+
+    .nw-select option:checked {
+      background: var(--nw-accent-soft);
+      color: var(--nw-accent-strong);
+      font-weight: 600;
+    }
+
+    .nw-select option:disabled {
+      color: var(--nw-ink-subtle);
+      cursor: not-allowed;
+    }
+
+    /* The placeholder stays out of the list */
+    .nw-select option[value='']:disabled {
+      display: none;
+    }
+
+    .nw-select optgroup {
+      padding-top: 0.375rem;
+      color: var(--nw-ink-muted);
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .nw-select optgroup option {
+      color: var(--nw-ink);
+      font-weight: var(--nw-weight-body);
+    }
+  }
+
+  /* ---- Color roles ---------------------------------------------------- */
+  .nw-select--primary {
+    --_border: var(--nw-primary);
+    --_border-hover: var(--nw-primary);
+    --_border-focus: var(--nw-primary);
+  }
+  .nw-select--secondary {
+    --_border: var(--nw-secondary);
+    --_border-hover: var(--nw-secondary-strong);
+    --_border-focus: var(--nw-secondary-strong);
+  }
+  .nw-select--accent {
+    --_border: var(--nw-accent);
+    --_border-hover: var(--nw-accent-hover);
+    --_border-focus: var(--nw-accent);
+  }
+  .nw-select--neutral {
+    --_border: var(--nw-neutral);
+    --_border-hover: var(--nw-neutral);
+    --_border-focus: var(--nw-neutral);
+  }
+  .nw-select--info {
+    --_border: var(--nw-info);
+    --_border-hover: var(--nw-info);
+    --_border-focus: var(--nw-info);
+  }
+  .nw-select--success {
+    --_border: var(--nw-success);
+    --_border-hover: var(--nw-success);
+    --_border-focus: var(--nw-success);
+  }
+  .nw-select--warning {
+    --_border: var(--nw-warning);
+    --_border-hover: var(--nw-warning);
+    --_border-focus: var(--nw-warning);
+  }
+  .nw-select--error,
+  .nw-select[aria-invalid='true'] {
+    --_border: var(--nw-error);
+    --_border-hover: var(--nw-error);
+    --_border-focus: var(--nw-error);
+  }
+
+  .nw-select--ghost {
+    --_bg: transparent;
+    --_border: transparent;
+    --_border-hover: transparent;
+    box-shadow: none;
+  }
+  .nw-select--ghost:hover {
+    --_bg: var(--nw-elevated);
+  }
+  .nw-select--ghost:is(:focus, :open) {
+    --_bg: var(--nw-card);
+  }
+
+  /* ---- Sizes ---------------------------------------------------------- */
+  .nw-select--xs {
+    --_h: var(--nw-control-xs);
+    --_px: 0.5rem;
+    --_fs: var(--nw-control-fs-xs);
+  }
+  .nw-select--sm {
+    --_h: var(--nw-control-sm);
+    --_px: 0.625rem;
+    --_fs: var(--nw-control-fs-sm);
+  }
+  .nw-select--md {
+    --_h: var(--nw-control-md);
+    --_px: 0.75rem;
+    --_fs: var(--nw-control-fs-md);
+  }
+  .nw-select--lg {
+    --_h: var(--nw-control-lg);
+    --_px: 0.875rem;
+    --_fs: var(--nw-control-fs-lg);
+  }
+  .nw-select--xl {
+    --_h: var(--nw-control-xl);
+    --_px: 1rem;
+    --_fs: var(--nw-control-fs-xl);
+  }
+
+  /* ---- Disabled ------------------------------------------------------- */
+  .nw-select:disabled {
+    --_bg: var(--nw-surface);
+    --_border: var(--nw-line);
+    --_border-hover: var(--nw-line);
+    color: var(--nw-ink-muted);
+    cursor: not-allowed;
+    opacity: 0.6;
+    box-shadow: none;
+  }
 }

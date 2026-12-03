@@ -15,7 +15,7 @@ const meta: Meta<typeof Range> = {
     layout: 'padded',
     gallery: {
       description: '범위를 끌어 고르는 슬라이더. 눈금과 라벨을 붙일 수 있다.',
-      daisyui: 'range',
+      cssClass: 'nw-range',
       props: [
         { name: 'color', type: 'neutral | primary | … | error' },
         { name: 'size', type: 'xs | sm | md | lg | xl', defaultValue: 'md' },

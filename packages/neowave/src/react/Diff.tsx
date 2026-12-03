@@ -13,7 +13,7 @@ export interface DiffProps extends React.HTMLAttributes<HTMLElement> {
 }
 
 /**
- * NEOWAVE Diff — daisyUI `diff` 기반
+ * NEOWAVE Diff — `nw-diff`
  *
  * 가운데 손잡이를 끌어 두 내용을 겹쳐 비교한다.
  * 높이는 지정하지 않으니 `className`으로 `aspect-*`나 `h-*`를 준다.
@@ -36,14 +36,14 @@ export const Diff = forwardRef<HTMLElement, DiffProps>(({
 }, ref) => (
   <figure
     ref={ref as React.Ref<HTMLElement>}
-    className={cx('diff', className)}
+    className={cx('nw-diff', className)}
     tabIndex={0}
     aria-label={label}
     {...props}
   >
-    <div className="diff-item-1" role="img">{before}</div>
-    <div className="diff-item-2" role="img">{after}</div>
-    <div className="diff-resizer" />
+    <div className="nw-diff__before" role="img">{before}</div>
+    <div className="nw-diff__after" role="img">{after}</div>
+    <div className="nw-diff__resizer" />
   </figure>
 ));
 

@@ -1,3 +1,180 @@
-/* NEOWAVE FileInput — owner: session-b5 */
+/* NEOWAVE FileInput — owner: session-b5
+ *
+ * Native <input type="file"> drawn as a field. The browser's
+ * ::file-selector-button sits flush inside the left edge.
+ * Color modifiers tint the border and the selector button.
+ */
 @layer components {
+  .nw-file-input {
+    --_h: var(--nw-control-md);
+    --_px: 0.875rem;
+    --_fs: var(--nw-control-fs-md);
+    --_bg: var(--nw-card);
+    --_border: var(--nw-line-strong);
+    --_border-hover: color-mix(in srgb, var(--nw-accent) 45%, var(--nw-line-strong));
+    --_border-focus: var(--nw-accent);
+    --_btn-bg: var(--nw-elevated);
+    --_btn-fg: var(--nw-ink);
+    --_btn-bg-hover: var(--nw-surface);
+
+    display: inline-flex;
+    flex-shrink: 1;
+    align-items: center;
+    width: clamp(3rem, 20rem, 100%);
+    height: var(--_h);
+    padding-inline-end: 0.75rem;
+    overflow: hidden;
+    border: 1px solid var(--_border);
+    border-radius: var(--nw-radius-md);
+    background: var(--_bg);
+    color: var(--nw-ink-muted);
+    font-family: inherit;
+    font-size: var(--_fs);
+    font-weight: var(--nw-weight-body);
+    line-height: 1.25;
+    vertical-align: middle;
+    cursor: pointer;
+    box-shadow: var(--nw-shadow-sm);
+    transition:
+      border-color var(--nw-transition-fast),
+      box-shadow var(--nw-transition-fast);
+  }
+
+  .nw-file-input::file-selector-button {
+    height: 100%;
+    margin-inline-end: 0.75rem;
+    padding-inline: var(--_px);
+    border: 0;
+    border-inline-end: 1px solid var(--_border);
+    background: var(--_btn-bg);
+    color: var(--_btn-fg);
+    font: inherit;
+    font-weight: 600;
+    cursor: inherit;
+    transition:
+      background-color var(--nw-transition-fast),
+      color var(--nw-transition-fast);
+  }
+
+  .nw-file-input:hover {
+    border-color: var(--_border-hover);
+  }
+  .nw-file-input:hover::file-selector-button {
+    background: var(--_btn-bg-hover);
+  }
+
+  .nw-file-input:focus-visible {
+    outline: none;
+    border-color: var(--_border-focus);
+    box-shadow: var(--nw-focus-ring);
+  }
+
+  /* ---- Color roles ---------------------------------------------------- */
+  .nw-file-input--primary {
+    --_tone: var(--nw-primary);
+    --_on-tone: var(--nw-primary-content);
+  }
+  .nw-file-input--secondary {
+    --_tone: var(--nw-secondary);
+    --_on-tone: var(--nw-secondary-content);
+  }
+  .nw-file-input--accent {
+    --_tone: var(--nw-accent);
+    --_on-tone: var(--nw-accent-content);
+  }
+  .nw-file-input--neutral {
+    --_tone: var(--nw-neutral);
+    --_on-tone: var(--nw-neutral-content);
+  }
+  .nw-file-input--info {
+    --_tone: var(--nw-info);
+    --_on-tone: var(--nw-info-content);
+  }
+  .nw-file-input--success {
+    --_tone: var(--nw-success);
+    --_on-tone: var(--nw-success-content);
+  }
+  .nw-file-input--warning {
+    --_tone: var(--nw-warning);
+    --_on-tone: var(--nw-warning-content);
+  }
+  .nw-file-input--error {
+    --_tone: var(--nw-error);
+    --_on-tone: var(--nw-error-content);
+  }
+
+  .nw-file-input:where(
+      .nw-file-input--primary,
+      .nw-file-input--secondary,
+      .nw-file-input--accent,
+      .nw-file-input--neutral,
+      .nw-file-input--info,
+      .nw-file-input--success,
+      .nw-file-input--warning,
+      .nw-file-input--error
+    ) {
+    --_border: var(--_tone);
+    --_border-hover: var(--_tone);
+    --_border-focus: var(--_tone);
+    --_btn-bg: var(--_tone);
+    --_btn-fg: var(--_on-tone);
+    --_btn-bg-hover: color-mix(in oklab, var(--_tone) 86%, black);
+  }
+
+  .nw-file-input[aria-invalid='true'] {
+    --_border: var(--nw-error);
+    --_border-hover: var(--nw-error);
+    --_border-focus: var(--nw-error);
+  }
+
+  .nw-file-input--ghost {
+    --_bg: transparent;
+    --_border: transparent;
+    --_border-hover: transparent;
+    box-shadow: none;
+  }
+  .nw-file-input--ghost::file-selector-button {
+    border-radius: var(--nw-radius-md);
+    border-inline-end: 0;
+  }
+
+  /* ---- Sizes ---------------------------------------------------------- */
+  .nw-file-input--xs {
+    --_h: var(--nw-control-xs);
+    --_px: 0.5rem;
+    --_fs: var(--nw-control-fs-xs);
+  }
+  .nw-file-input--sm {
+    --_h: var(--nw-control-sm);
+    --_px: 0.75rem;
+    --_fs: var(--nw-control-fs-sm);
+  }
+  .nw-file-input--md {
+    --_h: var(--nw-control-md);
+    --_px: 0.875rem;
+    --_fs: var(--nw-control-fs-md);
+  }
+  .nw-file-input--lg {
+    --_h: var(--nw-control-lg);
+    --_px: 1rem;
+    --_fs: var(--nw-control-fs-lg);
+  }
+  .nw-file-input--xl {
+    --_h: var(--nw-control-xl);
+    --_px: 1.25rem;
+    --_fs: var(--nw-control-fs-xl);
+  }
+
+  /* ---- Disabled ------------------------------------------------------- */
+  .nw-file-input:disabled {
+    --_bg: var(--nw-surface);
+    --_border: var(--nw-line);
+    --_border-hover: var(--nw-line);
+    cursor: not-allowed;
+    opacity: 0.6;
+    box-shadow: none;
+  }
+  .nw-file-input:disabled::file-selector-button {
+    background: var(--_btn-bg);
+  }
 }

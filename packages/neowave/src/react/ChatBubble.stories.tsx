@@ -14,7 +14,7 @@ const meta: Meta<typeof ChatBubble> = {
     layout: 'padded',
     gallery: {
       description: '대화 말풍선. 아바타·머리말·꼬리말을 붙일 수 있다.',
-      daisyui: 'chat',
+      cssClass: 'nw-chat-bubble',
       props: [
         { name: 'side', type: 'start | end', defaultValue: 'start', description: '상대는 start, 나는 end' },
         { name: 'color', type: 'neutral | primary | … | error' },
@@ -44,7 +44,7 @@ export const Conversation: Story = {
       <ChatBubble
         side="start"
         avatar={<Avatar initials="서준" size="xs" color="primary" />}
-        header={<>김서준 <time className="text-xs opacity-50">12:45</time></>}
+        header={<>김서준 <time className="font-normal text-ink-muted">12:45</time></>}
         footer="전달됨"
       >
         배포 준비 다 됐나요?
@@ -54,7 +54,7 @@ export const Conversation: Story = {
         side="end"
         color="primary"
         avatar={<Avatar initials="나" size="xs" color="accent" />}
-        header={<>나 <time className="text-xs opacity-50">12:46</time></>}
+        header={<>나 <time className="font-normal text-ink-muted">12:46</time></>}
         footer="읽음"
       >
         네, 테스트까지 통과했습니다.
@@ -63,7 +63,7 @@ export const Conversation: Story = {
       <ChatBubble
         side="start"
         avatar={<Avatar initials="서준" size="xs" color="primary" />}
-        header={<>김서준 <time className="text-xs opacity-50">12:46</time></>}
+        header={<>김서준 <time className="font-normal text-ink-muted">12:46</time></>}
       >
         좋아요, 바로 올릴게요.
       </ChatBubble>

@@ -3,20 +3,21 @@ import { cx, type Color } from './utils';
 
 export type StepsDirection = 'horizontal' | 'vertical';
 
+/** 완료(현재 단계까지) 표시 색 */
 const COLOR: Record<Color, string> = {
-  neutral: 'step-neutral',
-  primary: 'step-primary',
-  secondary: 'step-secondary',
-  accent: 'step-accent',
-  info: 'step-info',
-  success: 'step-success',
-  warning: 'step-warning',
-  error: 'step-error',
+  neutral: 'nw-steps--neutral',
+  primary: 'nw-steps--primary',
+  secondary: 'nw-steps--secondary',
+  accent: 'nw-steps--accent',
+  info: 'nw-steps--info',
+  success: 'nw-steps--success',
+  warning: 'nw-steps--warning',
+  error: 'nw-steps--error',
 };
 
 const DIRECTION: Record<StepsDirection, string> = {
-  horizontal: 'steps-horizontal',
-  vertical: 'steps-vertical',
+  horizontal: 'nw-steps--horizontal',
+  vertical: 'nw-steps--vertical',
 };
 
 export interface StepItem {
@@ -54,9 +55,10 @@ export interface StepsProps extends React.HTMLAttributes<HTMLUListElement> {
 }
 
 /**
- * NEOWAVE Steps — daisyUI `steps` 기반
+ * NEOWAVE Steps — `nw-steps`
  *
- * 이전 `MultiStepProgress`를 대체한다.
+ * 이전 `MultiStepProgress`를 대체한다. 원 안의 순번은 CSS 카운터가 매긴다.
+ * 현재 단계(`aria-current="step"`)는 원 둘레에 옅은 링이 생긴다.
  *
  * @example
  * ```tsx
@@ -65,21 +67,24 @@ export interface StepsProps extends React.HTMLAttributes<HTMLUListElement> {
  */
 export const Steps = forwardRef<HTMLUListElement, StepsProps>(
   ({ steps, currentStep = 0, color = 'primary', direction = 'horizontal', className, ...props }, ref) => (
-    <ul ref={ref} className={cx('steps', DIRECTION[direction], className)} {...props}>
+    <ul ref={ref} className={cx('nw-steps', DIRECTION[direction], COLOR[color], className)} {...props}>
       {steps.map((step, index) => {
         const item: StepItem = typeof step === 'string' ? { label: step } : step;
+        const hasIcon = item.content != null && typeof item.content !== 'string';
 
         return (
           <li
             key={index}
-            className={cx('step', index <= currentStep && COLOR[color])}
+            className={cx(
+              'nw-steps__step',
+              hasIcon && 'nw-steps__step--icon',
+              index <= currentStep && 'is-active',
+            )}
             data-content={typeof item.content === 'string' ? item.content : undefined}
             aria-current={index === currentStep ? 'step' : undefined}
           >
-            {item.content != null && typeof item.content !== 'string' && (
-              <span className="step-icon">{item.content}</span>
-            )}
-            {item.label}
+            {hasIcon && <span className="nw-steps__icon">{item.content}</span>}
+            <span className="nw-steps__label">{item.label}</span>
           </li>
         );
       })}

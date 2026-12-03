@@ -1,3 +1,116 @@
-/* NEOWAVE Diff — owner: session-b5 */
+/* NEOWAVE Diff — owner: session-b5
+ *
+ * Before/after comparison with a draggable divider, no JavaScript.
+ *
+ *   - `__before` and `__after` share the first grid column. `__before` sits on
+ *     top and clips to that column; `__after` lets its content overflow to the
+ *     full width, so it shows on the right of the divider.
+ *   - `__resizer` is an invisible `resize: horizontal` box in the same column.
+ *     Dragging its corner changes the column width, i.e. moves the divider.
+ *     Only that corner is hit-testable (clip-path) and it is stretched
+ *     vertically so it is easy to grab.
+ *   - The knob is drawn on `__after::after`, at the right edge of the column.
+ *   - Keyboard focus on the figure snaps the divider near the end so the
+ *     "before" side can be inspected without a pointer.
+ * Give the figure a height (`aspect-*` or `h-*`).
+ */
 @layer components {
+  .nw-diff {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: 1fr 1.8rem 1fr;
+    align-items: normal;
+    width: 100%;
+    overflow: hidden;
+    container-type: inline-size;
+    direction: ltr;
+    user-select: none;
+    transition: box-shadow var(--nw-transition-fast);
+  }
+
+  .nw-diff:focus-visible {
+    outline: none;
+    box-shadow: var(--nw-focus-ring);
+  }
+  .nw-diff:focus-visible .nw-diff__resizer {
+    min-width: 95cqi;
+    max-width: 95cqi;
+  }
+
+  .nw-diff__resizer {
+    position: relative;
+    z-index: 2;
+    isolation: isolate;
+    grid-row-start: 2;
+    grid-column-start: 1;
+    width: 50cqi;
+    min-width: 1rem;
+    max-width: calc(100cqi - 1rem);
+    height: 0.75rem;
+    overflow: hidden;
+    opacity: 0;
+    resize: horizontal;
+    cursor: ew-resize;
+    clip-path: inset(calc(100% - 0.75rem) 0 0 calc(100% - 0.75rem));
+    transform: scaleY(5) translate(0.32rem, 50%);
+    transform-origin: 100% 100%;
+    transition:
+      min-width var(--nw-transition-base),
+      max-width var(--nw-transition-base);
+  }
+
+  .nw-diff__before,
+  .nw-diff__after {
+    position: relative;
+    grid-row: 1 / span 3;
+    grid-column-start: 1;
+  }
+
+  .nw-diff__before {
+    z-index: 1;
+    overflow: hidden;
+    border-right: 2px solid var(--nw-card);
+    box-shadow: 0 0 0 1px var(--nw-line-strong);
+  }
+
+  /* Both panels paint their content at the full figure width */
+  .nw-diff__before > *,
+  .nw-diff__after > * {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 100cqi;
+    max-width: none;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    pointer-events: none;
+  }
+
+  /* Knob on the divider */
+  .nw-diff__after::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: 1px;
+    z-index: 2;
+    width: 1.25rem;
+    height: 2rem;
+    border: 2px solid var(--nw-card);
+    border-radius: var(--nw-radius-pill);
+    background:
+      linear-gradient(var(--nw-ink-subtle) 0 0) 50% 50% / 2px 40% no-repeat,
+      var(--nw-card);
+    box-shadow:
+      0 0 0 1px var(--nw-line-strong),
+      var(--nw-shadow-md);
+    translate: 50% -50%;
+    pointer-events: none;
+    transition: height var(--nw-transition-fast);
+  }
+  .nw-diff:hover .nw-diff__after::after {
+    height: 2.5rem;
+  }
 }

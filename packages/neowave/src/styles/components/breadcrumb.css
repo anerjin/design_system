@@ -1,3 +1,91 @@
-/* NEOWAVE Breadcrumb — owner: session-41 */
+/* NEOWAVE Breadcrumb — owner: session-41
+ *
+ *   .nw-breadcrumb            nav; scrolls horizontally when the trail overflows
+ *   .nw-breadcrumb--<size>    xs … xl (scales the font size, default sm)
+ *   .nw-breadcrumb__list      ul
+ *   .nw-breadcrumb__item      li; the chevron separator is drawn by ::before
+ *   .nw-breadcrumb__link      a (every item except the current page)
+ *   [aria-current='page']     current page, last item
+ */
 @layer components {
+  .nw-breadcrumb {
+    max-width: 100%;
+    overflow-x: auto;
+    padding-block: 0.25rem;
+    color: var(--nw-ink-muted);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  .nw-breadcrumb__list {
+    display: flex;
+    align-items: center;
+    min-height: min-content;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    white-space: nowrap;
+  }
+
+  .nw-breadcrumb__item {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.375em;
+  }
+
+  /* Chevron separator */
+  .nw-breadcrumb__item + .nw-breadcrumb__item::before {
+    content: '';
+    display: block;
+    flex-shrink: 0;
+    width: 0.375em;
+    height: 0.375em;
+    margin-inline: 0.5em 0.625em;
+    border-top: 1.5px solid currentColor;
+    border-right: 1.5px solid currentColor;
+    opacity: 0.45;
+    rotate: 45deg;
+  }
+  .nw-breadcrumb__item + .nw-breadcrumb__item:dir(rtl)::before {
+    rotate: -135deg;
+  }
+
+  .nw-breadcrumb__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375em;
+    border-radius: var(--nw-radius-xs);
+    color: inherit;
+    text-decoration-line: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 0.22em;
+    transition:
+      color var(--nw-transition-fast),
+      text-decoration-color var(--nw-transition-fast);
+  }
+  .nw-breadcrumb__link:hover {
+    color: var(--nw-ink);
+    text-decoration-color: currentColor;
+  }
+  .nw-breadcrumb__link:focus-visible {
+    outline: none;
+    box-shadow: var(--nw-focus-ring);
+  }
+
+  .nw-breadcrumb__item[aria-current='page'] {
+    color: var(--nw-ink);
+    font-weight: 600;
+  }
+
+  .nw-breadcrumb :where(svg, .nw-icon) {
+    flex-shrink: 0;
+  }
+
+  /* ---- Sizes ---------------------------------------------------------- */
+  .nw-breadcrumb--xs { font-size: 0.75rem; }
+  .nw-breadcrumb--sm { font-size: 0.875rem; }
+  .nw-breadcrumb--md { font-size: 1rem; }
+  .nw-breadcrumb--lg { font-size: 1.125rem; }
+  .nw-breadcrumb--xl { font-size: 1.25rem; }
 }

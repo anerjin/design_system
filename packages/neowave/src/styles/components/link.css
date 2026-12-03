@@ -1,3 +1,58 @@
-/* NEOWAVE Link — owner: session-41 */
+/* NEOWAVE Link — owner: session-41
+ *
+ *   .nw-link                 inherits the surrounding text color, underlined
+ *   .nw-link--<color>        AA-safe role text (--nw-<role>-strong)
+ *   .nw-link--hover          underline only on hover / focus
+ *
+ * No color is set on the block itself so a link inside a footer, navbar or
+ * colored surface keeps that surface's text color.
+ */
 @layer components {
+  .nw-link {
+    border-radius: var(--nw-radius-xs);
+    font: inherit;
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+    text-underline-offset: 0.22em;
+    cursor: pointer;
+    transition:
+      color var(--nw-transition-fast),
+      text-decoration-color var(--nw-transition-fast);
+  }
+
+  .nw-link:hover {
+    text-decoration-color: currentColor;
+  }
+
+  .nw-link:focus-visible {
+    outline: none;
+    box-shadow: var(--nw-focus-ring);
+  }
+
+  /* `as="button"` / `as="span"` render without native link chrome */
+  .nw-link:is(button) {
+    padding: 0;
+    border: 0;
+    background: none;
+    text-align: inherit;
+  }
+
+  /* ---- Colors --------------------------------------------------------- */
+  .nw-link--primary { color: var(--nw-primary-strong); }
+  .nw-link--secondary { color: var(--nw-secondary-strong); }
+  .nw-link--accent { color: var(--nw-accent-strong); }
+  .nw-link--neutral { color: var(--nw-neutral-strong); }
+  .nw-link--info { color: var(--nw-info-strong); }
+  .nw-link--success { color: var(--nw-success-strong); }
+  .nw-link--warning { color: var(--nw-warning-strong); }
+  .nw-link--error { color: var(--nw-error-strong); }
+
+  /* ---- Hover-only underline ------------------------------------------- */
+  .nw-link.nw-link--hover {
+    text-decoration-color: transparent;
+  }
+  .nw-link.nw-link--hover:is(:hover, :focus-visible) {
+    text-decoration-color: currentColor;
+  }
 }

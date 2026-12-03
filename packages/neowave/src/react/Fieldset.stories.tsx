@@ -11,8 +11,8 @@ const meta: Meta<typeof Fieldset> = {
   parameters: {
     layout: 'padded',
     gallery: {
-      description: '라벨·입력·설명을 한 묶음으로 감싼다. daisyUI에서 폼을 짜는 표준 방식이다.',
-      daisyui: 'fieldset',
+      description: '라벨·입력·설명을 한 묶음으로 감싼다. 폼 필드에 라벨을 붙이는 표준 방식이다. 여러 필드는 nw-fieldset__field로 나눈다.',
+      cssClass: 'nw-fieldset',
       props: [
         { name: 'legend', type: 'ReactNode', description: '묶음 제목' },
         { name: 'hint', type: 'ReactNode', description: '아래쪽 보조 설명' },
@@ -59,11 +59,11 @@ export const Bordered: Story = {
     const id = useId();
     return (
       <Fieldset bordered className="w-full max-w-lg" legend="프로필">
-        <div className="fieldset-field">
+        <div className="nw-fieldset__field">
           <Label htmlFor={id + '-name'}>이름</Label>
           <Input id={id + '-name'} name="name" autoComplete="name" placeholder="홍길동" />
         </div>
-        <div className="fieldset-field">
+        <div className="nw-fieldset__field">
           <Label htmlFor={id + '-bio'}>소개</Label>
           <Textarea
             id={id + '-bio'}
@@ -85,7 +85,7 @@ export const FullForm: Story = {
     return (
       <form className="flex w-full max-w-lg flex-col gap-6" onSubmit={(event) => event.preventDefault()}>
         <Fieldset bordered legend="배송 정보">
-          <div className="fieldset-field">
+          <div className="nw-fieldset__field">
             <Label htmlFor={id + '-name'} required>
               받는 분
             </Label>
@@ -97,7 +97,7 @@ export const FullForm: Story = {
               placeholder="이름"
             />
           </div>
-          <div className="fieldset-field">
+          <div className="nw-fieldset__field">
             <Label htmlFor={id + '-phone'} required>
               연락처
             </Label>
@@ -110,7 +110,7 @@ export const FullForm: Story = {
               placeholder="010-0000-0000"
             />
           </div>
-          <div className="fieldset-field">
+          <div className="nw-fieldset__field">
             <Label htmlFor={id + '-method'}>배송 방법</Label>
             <Select
               id={id + '-method'}

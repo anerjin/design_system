@@ -1,4 +1,5 @@
 import { Icon } from './Icon';
+import { Button } from './Button';
 import React, { forwardRef, useRef } from 'react';
 import { usePopupBounds } from './usePopupBounds';
 import { cx, type Size } from './utils';
@@ -7,24 +8,25 @@ export type DropdownPlacement = 'top' | 'bottom' | 'left' | 'right';
 export type DropdownAlign = 'start' | 'center' | 'end';
 
 const PLACEMENT: Record<DropdownPlacement, string> = {
-  top: 'dropdown-top',
-  bottom: 'dropdown-bottom',
-  left: 'dropdown-left',
-  right: 'dropdown-right',
+  top: 'nw-dropdown--top',
+  bottom: 'nw-dropdown--bottom',
+  left: 'nw-dropdown--left',
+  right: 'nw-dropdown--right',
 };
 
 const ALIGN: Record<DropdownAlign, string> = {
-  start: 'dropdown-start',
-  center: 'dropdown-center',
-  end: 'dropdown-end',
+  start: 'nw-dropdown--start',
+  center: 'nw-dropdown--center',
+  end: 'nw-dropdown--end',
 };
 
+/** 메뉴 항목 크기. 블록에 붙이면 안쪽 메뉴가 이어받는다 */
 const MENU_SIZE: Record<Size, string> = {
-  xs: 'menu-xs',
-  sm: 'menu-sm',
-  md: 'menu-md',
-  lg: 'menu-lg',
-  xl: 'menu-xl',
+  xs: 'nw-dropdown--xs',
+  sm: 'nw-dropdown--sm',
+  md: 'nw-dropdown--md',
+  lg: 'nw-dropdown--lg',
+  xl: 'nw-dropdown--xl',
 };
 
 export interface DropdownItem {
@@ -99,17 +101,20 @@ export interface DropdownProps extends React.HTMLAttributes<HTMLDivElement> {
   children?: React.ReactNode;
 }
 
-/** 항목을 고른 뒤 포커스를 풀어 메뉴를 닫는다 (daisyUI는 :focus-within으로 열림을 판단한다) */
+/** 항목을 고른 뒤 포커스를 풀어 메뉴를 닫는다 (`:focus-within`으로 열림을 판단한다) */
 function closeMenu() {
   const active = document.activeElement;
   if (active instanceof HTMLElement) active.blur();
 }
 
 /**
- * NEOWAVE Dropdown — daisyUI `dropdown` + `menu` 기반
+ * NEOWAVE Dropdown — `nw-dropdown`
  *
- * daisyUI 드롭다운은 `:focus-within`으로 열림을 판단하므로 바깥 클릭 감지가 CSS로 해결된다.
- * 이전 구현에 있던 document 클릭 리스너와 폭 측정 로직은 사라졌다.
+ * `:focus-within`으로 열림을 판단하므로 바깥 클릭 감지가 CSS로 해결된다.
+ * 트리거나 메뉴에서 포커스가 빠지면 닫힌다. `hover`는 `:hover`로, `open`은 `is-open`으로 연다.
+ *
+ * `children`으로 메뉴를 직접 채울 때는 `<li><a|button>…</a|button></li>`를 넣는다.
+ * 같은 항목 모양이 입혀진다.
  *
  * 검색·다중 선택이 필요하면 이 컴포넌트가 아니라 `Select`를 쓴다.
  *
@@ -149,40 +154,37 @@ export const Dropdown = forwardRef<HTMLDivElement, DropdownProps>(
       <div
         ref={ref}
         className={cx(
-          'dropdown',
+          'nw-dropdown',
           PLACEMENT[placement],
           align && ALIGN[align],
-          hover && 'dropdown-hover',
-          open && 'dropdown-open',
+          MENU_SIZE[size],
+          hover && 'nw-dropdown--hover',
+          open && 'is-open',
           className,
         )}
         {...props}
       >
         {trigger ?? (
-          <div tabIndex={0} role="button" className="btn">
+          <Button
+            as="div"
+            tabIndex={0}
+            role="button"
+            className="nw-dropdown__trigger"
+            rightIcon={<Icon name="chevron-down" size="1em" />}
+          >
             {label}
-            <Icon name="chevron-down" size="1em" />
-          </div>
+          </Button>
         )}
 
-        <ul
-          ref={menuRef}
-          tabIndex={0}
-          className={cx(
-            'dropdown-content neowave-popup menu',
-            MENU_SIZE[size],
-            'bg-card rounded-box z-1 w-52 p-2 shadow-sm',
-            menuClassName,
-          )}
-        >
+        <ul ref={menuRef} tabIndex={0} className={cx('nw-dropdown__content', menuClassName)}>
           {items
             ? items.map((item) => {
                 if (item.type === 'divider') {
-                  return <li key={item.key} className="my-1 border-t border-line" />;
+                  return <li key={item.key} className="nw-dropdown__divider" />;
                 }
                 if (item.type === 'title') {
                   return (
-                    <li key={item.key} className="menu-title">
+                    <li key={item.key} className="nw-dropdown__title">
                       {item.label}
                     </li>
                   );
@@ -196,11 +198,11 @@ export const Dropdown = forwardRef<HTMLDivElement, DropdownProps>(
                 );
 
                 return (
-                  <li key={item.key} className={cx(item.disabled && 'menu-disabled')}>
+                  <li key={item.key} className={cx(item.disabled && 'is-disabled')}>
                     {item.href ? (
                       <a
                         href={item.href}
-                        className={cx(item.active && 'menu-active')}
+                        className={cx('nw-dropdown__item', item.active && 'is-active')}
                         onClick={() => {
                           item.onClick?.();
                           closeMenu();
@@ -211,7 +213,7 @@ export const Dropdown = forwardRef<HTMLDivElement, DropdownProps>(
                     ) : (
                       <button
                         type="button"
-                        className={cx(item.active && 'menu-active')}
+                        className={cx('nw-dropdown__item', item.active && 'is-active')}
                         disabled={item.disabled}
                         onClick={() => {
                           item.onClick?.();

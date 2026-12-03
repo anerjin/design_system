@@ -3,7 +3,7 @@ import { cx } from './utils';
 
 export interface CountdownProps extends React.HTMLAttributes<HTMLSpanElement> {
   /**
-   * 표시할 숫자 (0~99). daisyUI가 CSS 카운터로 굴려서 보여준다.
+   * 표시할 숫자 (0~99). CSS가 `--value`로 숫자 열을 굴려서 보여준다.
    */
   value: number;
 
@@ -12,7 +12,7 @@ export interface CountdownProps extends React.HTMLAttributes<HTMLSpanElement> {
 }
 
 /**
- * NEOWAVE Countdown — daisyUI `countdown` 기반
+ * NEOWAVE Countdown — `nw-countdown`
  *
  * 숫자가 바뀔 때 굴러가는 애니메이션이 붙는다. 0~99만 표현할 수 있다.
  * 여러 자리를 이어붙이려면 `CountdownTimer`를 쓴다.
@@ -32,7 +32,7 @@ export const Countdown = forwardRef<HTMLSpanElement, CountdownProps>(({
   const clamped = Math.min(Math.max(Math.trunc(value), 0), 99);
 
   return (
-    <span ref={ref} className={cx('countdown', className)} {...props}>
+    <span ref={ref} className={cx('nw-countdown', className)} {...props}>
       <span
         style={{ '--value': clamped, ...style } as React.CSSProperties}
         aria-live="polite"
@@ -116,10 +116,10 @@ export const CountdownTimer = forwardRef<HTMLDivElement, CountdownTimerProps>(({
     : (['hours', 'minutes', 'seconds'] as const));
 
   return (
-    <div ref={ref} className={cx('flex gap-4', className)} {...props}>
+    <div ref={ref} className={cx('nw-countdown-timer', className)} {...props}>
       {units.map((unit) => (
-        <div key={unit} className="flex flex-col items-center">
-          <span className="countdown font-mono text-4xl">
+        <div key={unit} className="nw-countdown-timer__unit">
+          <span className="nw-countdown nw-countdown-timer__value">
             <span
               style={{ '--value': left[unit] } as React.CSSProperties}
               aria-live="polite"
@@ -127,7 +127,7 @@ export const CountdownTimer = forwardRef<HTMLDivElement, CountdownTimerProps>(({
               {left[unit]}
             </span>
           </span>
-          <span className="text-xs opacity-60">{UNIT_LABEL[unit]}</span>
+          <span className="nw-countdown-timer__label">{UNIT_LABEL[unit]}</span>
         </div>
       ))}
     </div>

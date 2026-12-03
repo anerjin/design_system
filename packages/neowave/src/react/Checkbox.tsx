@@ -2,22 +2,22 @@ import React, { forwardRef, useEffect, useRef } from 'react';
 import { cx, type Color, type Size } from './utils';
 
 const COLOR: Record<Color, string> = {
-  neutral: 'checkbox-neutral',
-  primary: 'checkbox-primary',
-  secondary: 'checkbox-secondary',
-  accent: 'checkbox-accent',
-  info: 'checkbox-info',
-  success: 'checkbox-success',
-  warning: 'checkbox-warning',
-  error: 'checkbox-error',
+  neutral: 'nw-checkbox--neutral',
+  primary: 'nw-checkbox--primary',
+  secondary: 'nw-checkbox--secondary',
+  accent: 'nw-checkbox--accent',
+  info: 'nw-checkbox--info',
+  success: 'nw-checkbox--success',
+  warning: 'nw-checkbox--warning',
+  error: 'nw-checkbox--error',
 };
 
 const SIZE: Record<Size, string> = {
-  xs: 'checkbox-xs',
-  sm: 'checkbox-sm',
-  md: 'checkbox-md',
-  lg: 'checkbox-lg',
-  xl: 'checkbox-xl',
+  xs: 'nw-checkbox--xs',
+  sm: 'nw-checkbox--sm',
+  md: 'nw-checkbox--md',
+  lg: 'nw-checkbox--lg',
+  xl: 'nw-checkbox--xl',
 };
 
 export interface CheckboxProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'size'> {
@@ -44,10 +44,10 @@ export interface CheckboxProps extends Omit<React.InputHTMLAttributes<HTMLInputE
 }
 
 /**
- * NEOWAVE Checkbox — daisyUI `checkbox` 기반
+ * NEOWAVE Checkbox — `nw-checkbox`
  *
- * daisyUI 체크박스는 네이티브 `<input type="checkbox">`에 클래스만 얹는다.
- * (이전 NEOWAVE의 `checkbox__box` / `checkbox__checkmark` 대체 마크업은 없어졌다.)
+ * 네이티브 `<input type="checkbox">`에 클래스만 얹는다. 체크 표시는 CSS가 그린다.
+ * `label`을 주면 `nw-checkbox-label`로 감싼다.
  *
  * @example
  * ```tsx
@@ -83,7 +83,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(({
     <input
       ref={setRefs}
       type="checkbox"
-      className={cx('checkbox', color && COLOR[color], SIZE[size], className)}
+      className={cx('nw-checkbox', color && COLOR[color], SIZE[size], className)}
       {...props}
     />
   );
@@ -91,11 +91,11 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(({
   if (!label) return input;
 
   return (
-    <label className="label cursor-pointer items-start justify-start gap-3 whitespace-normal">
+    <label className="nw-checkbox-label">
       {input}
-      <span className="flex min-w-0 flex-col items-start">
+      <span className="nw-checkbox-label__text">
         <span>{label}</span>
-        {description && <span className="text-xs opacity-60">{description}</span>}
+        {description && <span className="nw-checkbox-label__description">{description}</span>}
       </span>
     </label>
   );
@@ -126,7 +126,7 @@ export interface CheckboxGroupProps extends React.FieldsetHTMLAttributes<HTMLFie
 }
 
 /**
- * NEOWAVE CheckboxGroup — daisyUI `fieldset` 기반
+ * NEOWAVE CheckboxGroup — `nw-checkbox-group` (`<fieldset>` + `<legend>`)
  *
  * @example
  * ```tsx
@@ -145,18 +145,18 @@ export const CheckboxGroup = forwardRef<HTMLFieldSetElement, CheckboxGroupProps>
   children,
   ...props
 }, ref) => (
-  <fieldset ref={ref} className={cx('fieldset', className)} {...props}>
+  <fieldset ref={ref} className={cx('nw-checkbox-group', className)} {...props}>
     {label && (
-      <legend className="fieldset-legend">
+      <legend className="nw-checkbox-group__legend">
         {label}
-        {required && <span className="text-error">*</span>}
+        {required && <span className="nw-checkbox-group__required">*</span>}
       </legend>
     )}
-    <div className={inline ? 'flex flex-wrap items-center gap-4' : 'flex flex-col gap-1'}>
+    <div className={cx('nw-checkbox-group__items', inline && 'nw-checkbox-group__items--inline')}>
       {children}
     </div>
     {error && (
-      <p className="fieldset-label text-error" role="alert">{error}</p>
+      <p className="nw-checkbox-group__error" role="alert">{error}</p>
     )}
   </fieldset>
 ));

@@ -4,10 +4,10 @@ import { cx } from './utils';
 export type StackAlign = 'top' | 'bottom' | 'start' | 'end';
 
 const ALIGN: Record<StackAlign, string> = {
-  top: 'stack-top',
-  bottom: 'stack-bottom',
-  start: 'stack-start',
-  end: 'stack-end',
+  top: 'nw-stack--top',
+  bottom: 'nw-stack--bottom',
+  start: 'nw-stack--start',
+  end: 'nw-stack--end',
 };
 
 export interface StackProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -21,7 +21,7 @@ export interface StackProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * NEOWAVE Stack — daisyUI `stack` 기반
+ * NEOWAVE Stack — `nw-stack`
  *
  * 자식들을 같은 자리에 겹쳐 쌓아 카드 더미처럼 보이게 한다.
  * 맨 앞 자식이 가장 위에 온다.
@@ -41,7 +41,7 @@ export const Stack = forwardRef<HTMLDivElement, StackProps>(({
   children,
   ...props
 }, ref) => (
-  <div ref={ref} className={cx('stack', ALIGN[align], className)} {...props}>
+  <div ref={ref} className={cx('nw-stack', ALIGN[align], className)} {...props}>
     {children}
   </div>
 ));

@@ -5,30 +5,30 @@ import { cx, type Color, type Size } from './utils';
 export type BadgeVariant = 'solid' | 'outline' | 'dash' | 'soft' | 'ghost';
 
 const COLOR: Record<Color, string> = {
-  neutral: 'badge-neutral',
-  primary: 'badge-primary',
-  secondary: 'badge-secondary',
-  accent: 'badge-accent',
-  info: 'badge-info',
-  success: 'badge-success',
-  warning: 'badge-warning',
-  error: 'badge-error',
+  neutral: 'nw-badge--neutral',
+  primary: 'nw-badge--primary',
+  secondary: 'nw-badge--secondary',
+  accent: 'nw-badge--accent',
+  info: 'nw-badge--info',
+  success: 'nw-badge--success',
+  warning: 'nw-badge--warning',
+  error: 'nw-badge--error',
 };
 
 const VARIANT: Record<BadgeVariant, string> = {
   solid: '',
-  outline: 'badge-outline',
-  dash: 'badge-dash',
-  soft: 'badge-soft',
-  ghost: 'badge-ghost',
+  outline: 'nw-badge--outline',
+  dash: 'nw-badge--dash',
+  soft: 'nw-badge--soft',
+  ghost: 'nw-badge--ghost',
 };
 
 const SIZE: Record<Size, string> = {
-  xs: 'badge-xs',
-  sm: 'badge-sm',
-  md: 'badge-md',
-  lg: 'badge-lg',
-  xl: 'badge-xl',
+  xs: 'nw-badge--xs',
+  sm: 'nw-badge--sm',
+  md: 'nw-badge--md',
+  lg: 'nw-badge--lg',
+  xl: 'nw-badge--xl',
 };
 
 export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
@@ -66,7 +66,7 @@ export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
 }
 
 /**
- * NEOWAVE Badge — daisyUI `badge` 기반
+ * NEOWAVE Badge — `nw-badge`
  *
  * @example
  * ```tsx
@@ -90,7 +90,14 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
     },
     ref,
   ) => {
-    const classes = cx('badge', color && COLOR[color], VARIANT[variant], SIZE[size], className);
+    const classes = cx(
+      'nw-badge',
+      color && COLOR[color],
+      VARIANT[variant],
+      SIZE[size],
+      dot && 'nw-badge--dot',
+      className,
+    );
 
     if (dot) {
       return <span ref={ref} className={classes} {...props} />;
@@ -102,7 +109,7 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
         {closable && (
           <button
             type="button"
-            className="cursor-pointer opacity-60 hover:opacity-100"
+            className="nw-badge__close"
             aria-label="제거"
             onClick={onClose}
           >

@@ -2,22 +2,22 @@ import React, { forwardRef } from 'react';
 import { cx, type Color, type Size } from './utils';
 
 const COLOR: Record<Color, string> = {
-  neutral: 'toggle-neutral',
-  primary: 'toggle-primary',
-  secondary: 'toggle-secondary',
-  accent: 'toggle-accent',
-  info: 'toggle-info',
-  success: 'toggle-success',
-  warning: 'toggle-warning',
-  error: 'toggle-error',
+  neutral: 'nw-toggle--neutral',
+  primary: 'nw-toggle--primary',
+  secondary: 'nw-toggle--secondary',
+  accent: 'nw-toggle--accent',
+  info: 'nw-toggle--info',
+  success: 'nw-toggle--success',
+  warning: 'nw-toggle--warning',
+  error: 'nw-toggle--error',
 };
 
 const SIZE: Record<Size, string> = {
-  xs: 'toggle-xs',
-  sm: 'toggle-sm',
-  md: 'toggle-md',
-  lg: 'toggle-lg',
-  xl: 'toggle-xl',
+  xs: 'nw-toggle--xs',
+  sm: 'nw-toggle--sm',
+  md: 'nw-toggle--md',
+  lg: 'nw-toggle--lg',
+  xl: 'nw-toggle--xl',
 };
 
 export interface ToggleProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'size' | 'type'> {
@@ -41,10 +41,11 @@ export interface ToggleProps extends Omit<React.InputHTMLAttributes<HTMLInputEle
 }
 
 /**
- * NEOWAVE Toggle — daisyUI `toggle` 기반
+ * NEOWAVE Toggle — `nw-toggle`
  *
- * 이전 구현은 `<button role="switch">`였지만, daisyUI 토글은
- * 네이티브 `<input type="checkbox">`다. 따라서 상태는 `e.target.checked`로 읽는다.
+ * 네이티브 `<input type="checkbox">`로 만든 스위치다. 상태는 `e.target.checked`로 읽는다.
+ * 아이콘을 주면 `<label class="nw-toggle">`이 트랙이 되고, 투명한 체크박스가 그 위를 덮으며
+ * 아이콘은 손잡이 위에 얹힌다.
  *
  * @example
  * ```tsx
@@ -64,15 +65,15 @@ export const Toggle = forwardRef<HTMLInputElement, ToggleProps>(({
   className,
   ...props
 }, ref) => {
-  const classes = cx('toggle', color && COLOR[color], SIZE[size], className);
+  const classes = cx('nw-toggle', color && COLOR[color], SIZE[size], className);
 
-  // 아이콘을 쓰면 daisyUI 방식대로 label.toggle이 껍데기가 되고 input은 안에 들어간다
+  // 아이콘을 쓰면 label.nw-toggle이 트랙이 되고 input은 그 위를 투명하게 덮는다
   if (onIcon || offIcon) {
     return (
       <label className={classes}>
-        <input ref={ref} type="checkbox" {...props} />
-        {offIcon}
-        {onIcon}
+        <input ref={ref} type="checkbox" className="nw-toggle__input" {...props} />
+        {offIcon && <span className="nw-toggle__icon nw-toggle__icon--off">{offIcon}</span>}
+        {onIcon && <span className="nw-toggle__icon nw-toggle__icon--on">{onIcon}</span>}
       </label>
     );
   }
@@ -82,9 +83,9 @@ export const Toggle = forwardRef<HTMLInputElement, ToggleProps>(({
   if (!label) return input;
 
   return (
-    <label className="label cursor-pointer justify-start gap-3">
+    <label className="nw-toggle-label">
       {input}
-      <span>{label}</span>
+      <span className="nw-toggle-label__text">{label}</span>
     </label>
   );
 });

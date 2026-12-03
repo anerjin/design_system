@@ -92,10 +92,10 @@
   color-scheme: dark;
 
   --nw-canvas: #211b16;
-  --nw-elevated: #2a231d;
-  --nw-surface: #352c25;
+  --nw-elevated: #362d26;
+  --nw-surface: #40362d;
   --nw-card: #2c251f;
-  --nw-card-hover: #342c25;
+  --nw-card-hover: #322a23;
   --nw-overlay: rgba(10, 8, 6, 0.6);
 
   --nw-line: rgba(232, 214, 190, 0.12);

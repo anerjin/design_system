@@ -36,10 +36,11 @@ export interface FloatingLabelProps extends React.LabelHTMLAttributes<HTMLLabelE
 }
 
 /**
- * NEOWAVE Fieldset — daisyUI `fieldset` 기반
+ * NEOWAVE Fieldset — `nw-fieldset`
  *
- * 라벨 + 입력 + 설명을 한 묶음으로 감싼다.
- * daisyUI에서 폼 필드에 라벨을 붙이는 표준 방식이다.
+ * 라벨 + 입력 + 설명을 한 묶음으로 감싼다. 폼 필드에 라벨을 붙이는 표준 방식이다.
+ * 안쪽의 글자 입력·셀렉트는 줄 너비를 채운다. 여러 필드를 나눌 때는
+ * `<div className="nw-fieldset__field">`로 라벨·입력·설명을 묶는다.
  *
  * @example
  * ```tsx
@@ -54,13 +55,13 @@ const Fieldset = forwardRef<HTMLFieldSetElement, FieldsetProps>(
   ({ legend, hint, bordered = false, className, children, ...props }, ref) => (
     <fieldset
       ref={ref}
-      className={cx('fieldset neowave-fieldset', bordered && 'neowave-fieldset-bordered', className)}
+      className={cx('nw-fieldset', bordered && 'nw-fieldset--bordered', className)}
       {...props}
     >
-      {legend && <legend className="fieldset-legend">{legend}</legend>}
-      <div className="fieldset-content">
+      {legend && <legend className="nw-fieldset__legend">{legend}</legend>}
+      <div className="nw-fieldset__content">
         {children}
-        {hint && <p className="fieldset-label">{hint}</p>}
+        {hint && <p className="nw-fieldset__hint">{hint}</p>}
       </div>
     </fieldset>
   ),
@@ -71,7 +72,7 @@ Fieldset.displayName = 'Fieldset';
 /** Fieldset.Hint — 입력 아래 보조 설명 */
 export const FieldsetHint = forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLParagraphElement>>(
   ({ className, children, ...props }, ref) => (
-    <p ref={ref} className={cx('fieldset-label', className)} {...props}>
+    <p ref={ref} className={cx('nw-fieldset__hint', className)} {...props}>
       {children}
     </p>
   ),
@@ -80,7 +81,7 @@ export const FieldsetHint = forwardRef<HTMLParagraphElement, React.HTMLAttribute
 FieldsetHint.displayName = 'FieldsetHint';
 
 /**
- * NEOWAVE Label — daisyUI `label` 기반
+ * NEOWAVE Label — `nw-label`
  *
  * @example
  * ```tsx
@@ -89,10 +90,10 @@ FieldsetHint.displayName = 'FieldsetHint';
  */
 export const Label = forwardRef<HTMLLabelElement, LabelProps>(
   ({ required = false, className, children, ...props }, ref) => (
-    <label ref={ref} className={cx('label', className)} {...props}>
+    <label ref={ref} className={cx('nw-label', className)} {...props}>
       {children}
       {required && (
-        <span className="text-error" aria-hidden="true">
+        <span className="nw-label__required" aria-hidden="true">
           *
         </span>
       )}
@@ -103,7 +104,7 @@ export const Label = forwardRef<HTMLLabelElement, LabelProps>(
 Label.displayName = 'Label';
 
 /**
- * NEOWAVE FloatingLabel — daisyUI `floating-label` 기반
+ * NEOWAVE FloatingLabel — `nw-floating-label`
  *
  * 값이 입력되면 라벨이 입력칸 위로 떠오른다.
  * 안쪽 입력에는 `placeholder`가 있어야 동작한다.
@@ -117,8 +118,8 @@ Label.displayName = 'Label';
  */
 export const FloatingLabel = forwardRef<HTMLLabelElement, FloatingLabelProps>(
   ({ label, className, children, ...props }, ref) => (
-    <label ref={ref} className={cx('floating-label', className)} {...props}>
-      <span>{label}</span>
+    <label ref={ref} className={cx('nw-floating-label', className)} {...props}>
+      <span className="nw-floating-label__text">{label}</span>
       {children}
     </label>
   ),

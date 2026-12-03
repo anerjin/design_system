@@ -14,7 +14,7 @@ const meta: Meta<typeof Collapse> = {
     layout: 'padded',
     gallery: {
       description: '하나만 접었다 펴는 영역. 여러 항목을 묶으려면 Accordion을 쓴다.',
-      daisyui: 'collapse',
+      cssClass: 'nw-collapse',
       props: [
         { name: 'title', type: 'ReactNode', description: '제목 줄' },
         { name: 'icon', type: 'arrow | plus | none', defaultValue: 'arrow' },

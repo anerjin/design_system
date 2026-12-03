@@ -1,3 +1,143 @@
-/* NEOWAVE Collapse — owner: session-41 */
+/* NEOWAVE Collapse — owner: session-41
+ *
+ *   .nw-collapse                       one disclosure; .is-open
+ *     --bordered | --ghost | --filled  surface
+ *     --arrow | --plus                 expand indicator drawn by the trigger's ::after
+ *   .nw-collapse__trigger              role="button" title row, aria-expanded
+ *   .nw-collapse__panel                grid row 0fr → 1fr
+ *   .nw-collapse__content              clipped body
+ */
 @layer components {
+  .nw-collapse {
+    --_bg: transparent;
+    --_border: transparent;
+    --_shadow: none;
+    --_hover: var(--nw-elevated);
+    --_pad-x: 1.25rem;
+
+    overflow: hidden;
+    border: 1px solid var(--_border);
+    border-radius: var(--nw-radius-md);
+    background: var(--_bg);
+    color: var(--nw-ink);
+    box-shadow: var(--_shadow);
+    transition:
+      border-color var(--nw-transition-fast),
+      box-shadow var(--nw-transition-fast);
+  }
+
+  .nw-collapse--bordered {
+    --_bg: var(--nw-card);
+    --_border: var(--nw-line);
+    --_shadow: var(--nw-shadow-sm);
+    --_hover: var(--nw-card-hover);
+  }
+  .nw-collapse--bordered:hover,
+  .nw-collapse--bordered.is-open {
+    --_border: var(--nw-line-strong);
+  }
+  .nw-collapse--filled {
+    --_bg: var(--nw-elevated);
+    --_border: transparent;
+    --_hover: var(--nw-surface);
+  }
+  .nw-collapse--ghost {
+    --_bg: transparent;
+    --_border: transparent;
+    --_hover: var(--nw-elevated);
+  }
+
+  /* The ring sits on the block so overflow: hidden never clips it */
+  .nw-collapse:has(> .nw-collapse__trigger:focus-visible) {
+    box-shadow: var(--nw-focus-ring);
+  }
+
+  /* ---- Trigger -------------------------------------------------------- */
+  .nw-collapse__trigger {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 3.25rem;
+    padding: 0.875rem var(--_pad-x);
+    color: var(--nw-ink);
+    font-size: var(--nw-control-fs-md);
+    font-weight: var(--nw-weight-strong);
+    letter-spacing: var(--nw-tracking-tight);
+    line-height: 1.5;
+    text-align: start;
+    cursor: pointer;
+    user-select: none;
+    outline: none;
+    transition: background-color var(--nw-transition-fast);
+  }
+  .nw-collapse__trigger:hover {
+    background: var(--_hover);
+  }
+
+  /* Arrow: a chevron that flips when open */
+  .nw-collapse--arrow > .nw-collapse__trigger::after {
+    content: '';
+    flex-shrink: 0;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-inline: auto 0.25rem;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    color: var(--nw-ink-muted);
+    transform: translateY(-25%) rotate(45deg);
+    transition: transform var(--nw-transition-base);
+  }
+  .nw-collapse--arrow.is-open > .nw-collapse__trigger::after {
+    transform: translateY(25%) rotate(225deg);
+  }
+
+  /* Plus: the vertical bar collapses into a minus when open */
+  .nw-collapse--plus > .nw-collapse__trigger::after {
+    content: '';
+    flex-shrink: 0;
+    width: 0.75rem;
+    height: 0.75rem;
+    margin-inline: auto 0.125rem;
+    background:
+      linear-gradient(currentColor 0 0) center / 100% 1.5px no-repeat,
+      linear-gradient(currentColor 0 0) center / 1.5px 100% no-repeat;
+    color: var(--nw-ink-muted);
+    transition:
+      background-size var(--nw-transition-base),
+      transform var(--nw-transition-base);
+  }
+  .nw-collapse--plus.is-open > .nw-collapse__trigger::after {
+    background-size:
+      100% 1.5px,
+      1.5px 0;
+    transform: rotate(180deg);
+  }
+
+  /* ---- Panel ---------------------------------------------------------- */
+  .nw-collapse__panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition:
+      grid-template-rows var(--nw-transition-base),
+      visibility var(--nw-transition-base);
+  }
+  .nw-collapse.is-open > .nw-collapse__panel {
+    grid-template-rows: 1fr;
+    visibility: visible;
+  }
+
+  .nw-collapse__content {
+    min-height: 0;
+    overflow: hidden;
+    padding: 0 var(--_pad-x);
+    color: var(--nw-ink-muted);
+    font-size: var(--nw-control-fs-md);
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+    transition: padding-bottom var(--nw-transition-base);
+  }
+  .nw-collapse.is-open > .nw-collapse__panel > .nw-collapse__content {
+    padding-bottom: 1rem;
+  }
 }

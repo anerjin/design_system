@@ -11,7 +11,7 @@ const meta: Meta<typeof Stat> = {
     layout: 'padded',
     gallery: {
       description: '숫자 지표를 나란히 보여준다. 아이콘과 액션을 곁들일 수 있다.',
-      daisyui: 'stats',
+      cssClass: 'nw-stat',
       props: [
         { name: 'items', type: 'StatItem[]', description: 'title · value · description · figure · actions' },
         { name: 'direction', type: 'horizontal | vertical', defaultValue: 'horizontal' },
@@ -56,21 +56,21 @@ export const WithFigure: Story = {
       items={[
         {
           id: 'likes',
-          figure: <Icon name="heart" size="1em" className="text-3xl text-secondary" />,
+          figure: <Icon name="heart" size="1em" className="text-3xl text-terracotta" />,
           title: '좋아요',
           value: '25.6K',
           description: '지난주 대비 +21%',
         },
         {
           id: 'views',
-          figure: <Icon name="eye" size="1em" className="text-3xl text-primary" />,
+          figure: <Icon name="eye" size="1em" className="text-3xl text-accent-strong" />,
           title: '조회수',
           value: '2.6M',
           description: '지난주 대비 +8%',
         },
         {
           id: 'tasks',
-          figure: <RadialProgress value={86} size="3rem" color="primary" />,
+          figure: <RadialProgress value={86} size="3rem" color="accent" />,
           title: '완료율',
           value: '86%',
           description: '31개 중 27개',

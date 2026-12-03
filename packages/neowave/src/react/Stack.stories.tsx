@@ -11,7 +11,7 @@ const meta: Meta<typeof Stack> = {
     layout: 'centered',
     gallery: {
       description: '자식들을 같은 자리에 겹쳐 쌓아 카드 더미처럼 보이게 한다.',
-      daisyui: 'stack',
+      cssClass: 'nw-stack',
       props: [
         { name: 'align', type: 'top | bottom | start | end', defaultValue: 'bottom', description: '쌓이는 방향' },
       ],
@@ -32,7 +32,7 @@ export const Default: Story = {
       <div className="grid place-content-center rounded-box border border-line bg-card shadow-md">
         맨 앞
       </div>
-      <div className="grid place-content-center rounded-box border border-line bg-elevated shadow">
+      <div className="grid place-content-center rounded-box border border-line bg-elevated shadow-sm">
         가운데
       </div>
       <div className="grid place-content-center rounded-box border border-line bg-surface shadow-sm">
@@ -69,7 +69,7 @@ export const NotificationPile: Story = {
         <div className="font-semibold">새 메시지 3건</div>
         <div className="text-sm opacity-60">방금 전</div>
       </div>
-      <div className="rounded-box border border-line bg-card p-4 shadow">
+      <div className="rounded-box border border-line bg-card p-4 shadow-sm">
         <div className="font-semibold">배포 완료</div>
       </div>
       <div className="rounded-box border border-line bg-card p-4 shadow-sm">

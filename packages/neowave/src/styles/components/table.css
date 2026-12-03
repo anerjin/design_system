@@ -1,3 +1,203 @@
-/* NEOWAVE Table — owner: session-41 */
+/* NEOWAVE Table — owner: session-41
+ *
+ *   .nw-table                       card-like scroll container (rounded, card surface)
+ *   .nw-table--xs … --xl            cell padding + font size (default md)
+ *   .nw-table--bordered             hairline border + soft shadow around the card
+ *   .nw-table--zebra                even rows on --nw-elevated
+ *   .nw-table--hover                warm row highlight on hover
+ *   .nw-table--pin-rows             sticky header (and footer)
+ *   .nw-table--pin-cols             sticky first column
+ *   .nw-table__table                <table>
+ *   .nw-table__row                  body row
+ *     --clickable                   row has onRowClick
+ *     .is-selected                  row is checked (accent tint)
+ *   .nw-table__cell--left|center|right   column alignment (th and td)
+ *   .nw-table__sortable             sortable header cell
+ *   .nw-table__head-label / __sort-icon (.is-active when sorted)
+ *   .nw-table__select               checkbox column
+ *   .nw-table__empty / __loading    placeholder cells
+ *
+ * Rows are separated by --nw-line; the header by --nw-line-strong.
+ */
 @layer components {
+  .nw-table {
+    --_py: 0.75rem;
+    --_px: 1rem;
+    --_fs: var(--nw-control-fs-md);
+    --_row-bg: var(--nw-card);
+
+    position: relative;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    border-radius: var(--nw-radius-lg);
+    background: var(--nw-card);
+    color: var(--nw-ink);
+    font-size: var(--_fs);
+  }
+
+  .nw-table--bordered {
+    border: 1px solid var(--nw-line);
+    box-shadow: var(--nw-shadow-sm);
+  }
+
+  .nw-table__table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: inherit;
+    line-height: 1.5;
+    text-align: start;
+    word-break: keep-all;
+  }
+
+  .nw-table__table :where(th, td) {
+    padding: var(--_py) var(--_px);
+    text-align: start;
+    vertical-align: middle;
+  }
+
+  /* ---- Header --------------------------------------------------------- */
+  .nw-table__table > thead > tr > th {
+    border-bottom: 1px solid var(--nw-line-strong);
+    background: var(--nw-card);
+    color: var(--nw-ink-muted);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .nw-table__head-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .nw-table__sortable {
+    cursor: pointer;
+    user-select: none;
+    transition: color var(--nw-transition-fast);
+  }
+  .nw-table__sortable:hover,
+  .nw-table__sortable[aria-sort] {
+    color: var(--nw-ink);
+  }
+
+  .nw-table__sort-icon {
+    opacity: 0.45;
+  }
+  .nw-table__sort-icon.is-active {
+    color: var(--nw-accent-strong);
+    opacity: 1;
+  }
+
+  /* ---- Body ----------------------------------------------------------- */
+  .nw-table__table > tbody > tr {
+    background: var(--_row-bg);
+    transition: background-color var(--nw-transition-fast);
+  }
+
+  .nw-table__table > tbody > tr > td {
+    border-bottom: 1px solid var(--nw-line);
+  }
+  .nw-table__table > tbody > tr:last-child > td {
+    border-bottom: 0;
+  }
+
+  .nw-table--zebra .nw-table__table > tbody > tr:nth-child(even) {
+    --_row-bg: var(--nw-elevated);
+  }
+
+  .nw-table--hover .nw-table__table > tbody > .nw-table__row:hover {
+    --_row-bg: color-mix(in srgb, var(--nw-accent) 8%, var(--nw-card));
+  }
+
+  .nw-table .nw-table__table > tbody > .nw-table__row.is-selected {
+    --_row-bg: color-mix(in srgb, var(--nw-accent) 12%, var(--nw-card));
+  }
+  .nw-table--hover .nw-table__table > tbody > .nw-table__row.is-selected:hover {
+    --_row-bg: color-mix(in srgb, var(--nw-accent) 18%, var(--nw-card));
+  }
+
+  .nw-table__row--clickable {
+    cursor: pointer;
+  }
+
+  /* ---- Footer --------------------------------------------------------- */
+  .nw-table__table > tfoot > tr > td {
+    border-top: 1px solid var(--nw-line-strong);
+    background: var(--nw-card);
+    color: var(--nw-ink-muted);
+    font-weight: 600;
+  }
+
+  /* ---- Cells ---------------------------------------------------------- */
+  .nw-table__table .nw-table__cell--left { text-align: left; }
+  .nw-table__table .nw-table__cell--center { text-align: center; }
+  .nw-table__table .nw-table__cell--right { text-align: right; }
+
+  .nw-table__table .nw-table__select {
+    width: 1px;
+    padding-inline-end: 0;
+  }
+
+  .nw-table__table .nw-table__empty,
+  .nw-table__table .nw-table__loading {
+    padding-block: 2rem;
+    color: var(--nw-ink-muted);
+    text-align: center;
+  }
+
+  /* ---- Pinned header / footer ----------------------------------------- */
+  .nw-table--pin-rows .nw-table__table > thead > tr > th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+  .nw-table--pin-rows .nw-table__table > tfoot > tr > td {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+  }
+
+  /* ---- Pinned first column -------------------------------------------- */
+  .nw-table--pin-cols .nw-table__table > :is(thead, tbody, tfoot) > tr > :first-child {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 1;
+    background: var(--_row-bg);
+    box-shadow: inset -1px 0 0 var(--nw-line);
+  }
+  .nw-table--pin-cols .nw-table__table > thead > tr > :first-child {
+    background: var(--nw-card);
+  }
+  .nw-table--pin-rows.nw-table--pin-cols .nw-table__table > thead > tr > :first-child {
+    z-index: 3;
+  }
+
+  /* ---- Sizes ---------------------------------------------------------- */
+  .nw-table--xs {
+    --_py: 0.25rem;
+    --_px: 0.5rem;
+    --_fs: var(--nw-control-fs-xs);
+  }
+  .nw-table--sm {
+    --_py: 0.5rem;
+    --_px: 0.75rem;
+    --_fs: var(--nw-control-fs-sm);
+  }
+  .nw-table--md {
+    --_py: 0.75rem;
+    --_px: 1rem;
+    --_fs: var(--nw-control-fs-md);
+  }
+  .nw-table--lg {
+    --_py: 1rem;
+    --_px: 1.25rem;
+    --_fs: var(--nw-control-fs-lg);
+  }
+  .nw-table--xl {
+    --_py: 1.25rem;
+    --_px: 1.5rem;
+    --_fs: var(--nw-control-fs-xl);
+  }
 }

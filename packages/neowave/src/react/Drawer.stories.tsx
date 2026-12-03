@@ -19,7 +19,7 @@ const meta: Meta<typeof Drawer> = {
     layout: 'fullscreen',
     gallery: {
       description: '옆에서 나오는 서랍. 넓은 화면에서는 사이드바로 고정할 수 있다.',
-      daisyui: 'drawer',
+      cssClass: 'nw-drawer',
       props: [
         { name: 'sidebar', type: 'ReactNode', description: '서랍 안 내용 (보통 Menu)' },
         { name: 'open', type: 'boolean', description: '제어 컴포넌트로 쓸 때' },

@@ -1,6 +1,6 @@
-﻿import { forwardRef, useEffect, useId, useRef, useState } from 'react';
+import { forwardRef, useEffect, useId, useRef, useState } from 'react';
 import ChartJS from 'chart.js/auto';
-import { merge } from 'chart.js/helpers';
+import { color as parseColor, merge } from 'chart.js/helpers';
 import type { ChartConfiguration, ChartOptions } from 'chart.js';
 
 export type ChartKind = 'bar' | 'line' | 'pie' | 'doughnut' | 'radar' | 'polarArea';
@@ -38,7 +38,65 @@ export interface ChartProps {
   className?: string;
   onClick?: (dataPoint: ChartDataPoint | undefined, index: number) => void;
 }
-/** Official Chart.js renderer, compatible with existing data/datasets callers. */
+
+type ChartTheme = NonNullable<ChartProps['theme']>;
+
+/** NEOWAVE brand palette: caramel, sage, terracotta, rose, sand, muted blue. */
+const BRAND_TOKENS = ['--nw-accent', '--nw-sage', '--nw-terracotta', '--nw-rose', '--nw-sand', '--nw-info'];
+
+/**
+ * Series colors per `theme`, as token names. They are resolved with getComputedStyle
+ * on every render, so the chart follows the nearest `[data-theme]` scope.
+ *   default  brand palette
+ *   pastel   brand palette mixed toward the lighter of card / ink (soft in both themes)
+ *   vivid    semantic role colors
+ *   dark     deep ink tones with a caramel accent
+ */
+const PALETTE_TOKENS: Record<ChartTheme, string[]> = {
+  default: BRAND_TOKENS,
+  pastel: BRAND_TOKENS,
+  vivid: ['--nw-info', '--nw-accent', '--nw-success', '--nw-warning', '--nw-error', '--nw-neutral'],
+  dark: ['--nw-ink', '--nw-accent-strong', '--nw-ink-muted', '--nw-terracotta', '--nw-ink-subtle'],
+};
+
+/** Every token the chart paints with. A change in any of them redraws the chart. */
+const WATCHED_TOKENS = [
+  ...new Set([
+    ...Object.values(PALETTE_TOKENS).flat(),
+    '--nw-card',
+    '--nw-ink',
+    '--nw-ink-muted',
+    '--nw-line',
+  ]),
+];
+
+/** Mixes a color toward another (weight is the share of `value`). Falls back to `value`. */
+const mix = (value: string, other: string, weight: number) => {
+  const base = parseColor(value);
+  const target = parseColor(other);
+  return base.valid && target.valid ? base.mix(target, weight).rgbString() : value;
+};
+
+/** Relative brightness (0–255), or -1 when the color can't be parsed. */
+const brightness = (value: string) => {
+  const parsed = parseColor(value);
+  if (!parsed.valid) return -1;
+  const { r, g, b } = parsed.rgb;
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+
+/** Applies an alpha to a color. Falls back to `value`. */
+const tint = (value: string, alpha: number) => {
+  const base = parseColor(value);
+  return base.valid ? base.alpha(alpha).rgbString() : value;
+};
+
+/**
+ * NEOWAVE Chart — `nw-chart`, rendered with Chart.js.
+ *
+ * Series, axis, grid and tooltip colors come from the `--nw-*` tokens and are re-read
+ * whenever `data-theme` (or class/style) changes on the chart or any ancestor.
+ */
 export const Chart = forwardRef<HTMLDivElement, ChartProps>(
   (
     {
@@ -74,17 +132,10 @@ export const Chart = forwardRef<HTMLDivElement, ChartProps>(
       : !!data?.some((point) => Number.isFinite(point.value));
     useEffect(() => {
       const sync = () => {
-        const style = getComputedStyle(canvas.current!);
+        if (!canvas.current) return;
+        const style = getComputedStyle(canvas.current);
         setAppearance(
-          [
-            '--nw-card',
-            '--nw-ink',
-            '--nw-surface',
-            '--nw-primary',
-            '--nw-secondary',
-          ]
-            .map((key) => style.getPropertyValue(key))
-            .join('|') + style.colorScheme,
+          WATCHED_TOKENS.map((key) => style.getPropertyValue(key)).join('|') + style.colorScheme,
         );
       };
       sync();
@@ -111,22 +162,16 @@ export const Chart = forwardRef<HTMLDivElement, ChartProps>(
     useEffect(() => {
       if (!canvas.current) return;
       const style = getComputedStyle(canvas.current);
-      const token = (name: string) => style.getPropertyValue(name).trim();
-      const dark = style.colorScheme === 'dark';
-      const palette =
-        theme === 'pastel'
-          ? ['#a78bfa', '#94a3b8', '#c4b5fd', '#a1a1aa', '#d4d4d8']
-          : theme === 'vivid'
-            ? ['#7c3aed', '#2563eb', '#15803d', '#b45309', '#dc2626']
-            : theme === 'dark' || dark
-              ? ['#fafafa', '#a78bfa', '#a1a1aa', '#d4d4d8', '#71717a']
-              : [
-                  token('--nw-primary') || '#000',
-                  token('--nw-secondary') || '#7c3aed',
-                  '#71717a',
-                  '#a1a1aa',
-                  '#d4d4d8',
-                ];
+      // Without the NEOWAVE stylesheet the tokens are empty: fall back to Chart.js defaults.
+      const fallback = String(ChartJS.defaults.color);
+      const token = (name: string) => style.getPropertyValue(name).trim() || fallback;
+      const surface = token('--nw-card');
+      // Pastel always lightens: toward the white card in light mode, toward the cream ink in dark
+      // mode (mixing toward a dark card made the dark-theme pastel muddy).
+      const pastelTarget = brightness(token('--nw-ink')) > brightness(surface) ? token('--nw-ink') : surface;
+      const palette = PALETTE_TOKENS[theme].map((name) =>
+        theme === 'pastel' ? mix(token(name), pastelTarget, 0.55) : token(name),
+      );
       const round = ['pie', 'doughnut', 'polarArea'].includes(type);
       const radial = type === 'radar' || type === 'polarArea';
       const actualType: ChartKind = type === 'area' ? 'line' : type;
@@ -136,51 +181,58 @@ export const Chart = forwardRef<HTMLDivElement, ChartProps>(
         : [{ label: title || '데이터', data: data?.map((point) => point.value) ?? [] }];
       const chartData = {
         labels: chartLabels,
-        datasets: source.map((set, index) => ({
-          ...set,
-          data: set.data.map(finite),
-          backgroundColor:
-            set.backgroundColor ??
-            (round
-              ? chartLabels.map((_, i) => data?.[i]?.color ?? palette[i % palette.length])
-              : type === 'area'
-                ? dark
-                  ? '#27272a'
-                  : '#e4e4e7'
-                : data && !datasets && type === 'bar'
-                  ? data.map((point) => point.color ?? palette[0])
-                  : palette[index % palette.length]),
-          borderColor:
-            set.borderColor ?? (round ? token('--nw-card') : palette[index % palette.length]),
-          borderWidth: set.borderWidth ?? (type === 'bar' ? 0 : 2),
-          borderRadius: type === 'bar' ? 4 : 0,
-          fill: set.fill ?? type === 'area',
-          tension: 0.3,
-          pointRadius: 3,
-          pointHoverRadius: 5,
-          pointHitRadius: 12,
-        })),
+        datasets: source.map((set, index) => {
+          const seriesColor = palette[index % palette.length];
+          const lineColor = set.borderColor ?? seriesColor;
+          return {
+            ...set,
+            data: set.data.map(finite),
+            backgroundColor:
+              set.backgroundColor ??
+              (round
+                ? chartLabels.map((_, i) => data?.[i]?.color ?? palette[i % palette.length])
+                : type === 'area'
+                  ? tint(seriesColor, 0.18)
+                  : data && !datasets && type === 'bar'
+                    ? data.map((point) => point.color ?? palette[0])
+                    : radial
+                      ? tint(seriesColor, 0.2)
+                      : seriesColor),
+            // Round charts separate their segments with the card surface
+            borderColor: round ? (set.borderColor ?? surface) : lineColor,
+            borderWidth: set.borderWidth ?? (type === 'bar' ? 0 : 2),
+            borderRadius: type === 'bar' ? 6 : 0,
+            fill: set.fill ?? type === 'area',
+            tension: 0.3,
+            pointBackgroundColor: lineColor,
+            pointBorderColor: surface,
+            pointRadius: 3,
+            pointHoverRadius: 5,
+            pointHitRadius: 12,
+          };
+        }),
       };
-      const foreground = token('--nw-ink') || '#18181b';
-      const grid = token('--nw-surface') || '#e4e4e7';
+      const foreground = token('--nw-ink');
+      const muted = token('--nw-ink-muted');
+      const grid = token('--nw-line');
       const font = { family: style.fontFamily, size: 12 };
       const scales: ChartOptions<ChartKind>['scales'] = radial
         ? {
             r: {
               beginAtZero,
-              ticks: { color: foreground, backdropColor: 'transparent', font },
+              ticks: { color: muted, backdropColor: 'transparent', font },
               grid: { display: showGrid, color: grid },
               angleLines: { color: grid },
-              pointLabels: { color: foreground, font },
+              pointLabels: { color: muted, font },
             },
           }
         : round
           ? {}
           : {
-              x: { ticks: { color: foreground, font }, grid: { display: false }, border: { display: false } },
+              x: { ticks: { color: muted, font }, grid: { display: false }, border: { display: false } },
               y: {
                 beginAtZero,
-                ticks: { color: foreground, font },
+                ticks: { color: muted, font },
                 grid: { display: showGrid, color: grid },
                 border: { display: false },
               },
@@ -208,14 +260,14 @@ export const Chart = forwardRef<HTMLDivElement, ChartProps>(
             ...options?.plugins,
             legend: {
               position: 'bottom',
-              labels: { color: foreground, font, usePointStyle: true, boxWidth: 8, padding: 16 },
+              labels: { color: muted, font, usePointStyle: true, boxWidth: 8, padding: 16 },
               ...options?.plugins?.legend,
               display: showLegend,
             },
             tooltip: {
-              backgroundColor: token('--nw-card'),
+              backgroundColor: surface,
               titleColor: foreground,
-              bodyColor: foreground,
+              bodyColor: muted,
               borderColor: grid,
               borderWidth: 1,
               padding: 12,
@@ -273,12 +325,12 @@ export const Chart = forwardRef<HTMLDivElement, ChartProps>(
     return (
       <div
         ref={ref}
-        className={['nw-chart', responsive ? 'max-w-full' : '', className].filter(Boolean).join(' ')}
+        className={['nw-chart', responsive ? 'nw-chart--responsive' : '', className].filter(Boolean).join(' ')}
         style={{ width }}
         data-chart-engine="chart.js"
       >
-        {title && <h3 className="nw-chart-title">{title}</h3>}
-        <div className="nw-chart-canvas" style={{ height }}>
+        {title && <h3 className="nw-chart__title">{title}</h3>}
+        <div className="nw-chart__canvas" style={{ height }}>
           <canvas
             ref={canvas}
             width={typeof width === 'number' ? width : undefined}
@@ -288,8 +340,8 @@ export const Chart = forwardRef<HTMLDivElement, ChartProps>(
             aria-describedby={summaryId}
           />
         </div>
-        {!hasData && <p className="nw-chart-empty">표시할 데이터가 없습니다.</p>}
-        <table id={summaryId} className="sr-only">
+        {!hasData && <p className="nw-chart__empty">표시할 데이터가 없습니다.</p>}
+        <table id={summaryId} className="nw-sr-only">
           <caption>{title || '차트'} 데이터</caption>
           <thead>
             <tr>

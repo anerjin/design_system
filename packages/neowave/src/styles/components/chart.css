@@ -1,3 +1,50 @@
-/* NEOWAVE Chart — owner: session-41 */
+/* NEOWAVE Chart — owner: session-41
+ *
+ * Chart.js draws on canvas; colors come from --nw-* tokens read in Chart.tsx.
+ *
+ *   .nw-chart                 title · canvas · empty note (column)
+ *     --responsive            never wider than the container
+ *   .nw-chart__title
+ *   .nw-chart__canvas         sized box Chart.js fills
+ *   .nw-chart__empty          shown when no finite values exist
+ */
 @layer components {
+  .nw-chart {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-width: 0;
+    color: var(--nw-ink);
+  }
+  .nw-chart--responsive {
+    max-width: 100%;
+  }
+
+  .nw-chart__title {
+    margin: 0;
+    color: var(--nw-ink);
+    font-size: var(--nw-control-fs-md);
+    font-weight: var(--nw-weight-strong);
+    letter-spacing: var(--nw-tracking-tight);
+    line-height: 1.5;
+  }
+
+  .nw-chart__canvas {
+    position: relative;
+    min-width: 0;
+    /* Contain the previous canvas size while Chart.js handles a responsive resize */
+    overflow: hidden;
+  }
+
+  .nw-chart__empty {
+    display: grid;
+    place-items: center;
+    margin: 0;
+    padding: 2rem;
+    border: 1px dashed var(--nw-line-strong);
+    border-radius: var(--nw-radius-md);
+    background: var(--nw-elevated);
+    color: var(--nw-ink-muted);
+    font-size: var(--nw-control-fs-md);
+  }
 }

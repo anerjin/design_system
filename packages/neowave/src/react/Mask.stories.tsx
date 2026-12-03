@@ -36,7 +36,7 @@ const meta: Meta<typeof Mask> = {
     layout: 'centered',
     gallery: {
       description: '요소를 지정한 모양으로 잘라낸다. 이미지에 가장 많이 쓴다.',
-      daisyui: 'mask',
+      cssClass: 'nw-mask',
       props: [
         { name: 'shape', type: 'squircle | heart | hexagon | star | triangle | …', description: '14가지' },
         { name: 'half', type: '1 | 2', description: '모양의 절반만 보여준다' },

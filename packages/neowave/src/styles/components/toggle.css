@@ -1,3 +1,178 @@
-/* NEOWAVE Toggle — owner: session-b5 */
+/* NEOWAVE Toggle — owner: session-b5
+ *
+ *   .nw-toggle                 switch. Either the <input type="checkbox"> itself,
+ *                              or a <label> shell when icons are given
+ *   .nw-toggle__input          transparent checkbox covering the label shell
+ *   .nw-toggle__icon--on/off   icons that ride on the thumb
+ *   .nw-toggle-label           clickable <label> wrapper with text
+ *
+ * Track height follows the size table (16 / 18 / 20 / 24 / 28px).
+ * The thumb is ::before; "on" fill defaults to accent.
+ */
 @layer components {
+  .nw-toggle {
+    --_h: 1.25rem;
+    --_pad: 2px;
+    --_thumb: calc(var(--_h) - var(--_pad) * 2);
+    --_travel: calc(var(--_h) * 0.8);
+    --_tone: var(--nw-accent);
+    --_tone-text: var(--nw-accent-strong);
+    --_track: color-mix(in srgb, var(--nw-ink-muted) 45%, transparent);
+
+    appearance: none;
+    position: relative;
+    display: inline-block;
+    flex-shrink: 0;
+    width: calc(var(--_h) * 1.8);
+    height: var(--_h);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--nw-radius-pill);
+    background: var(--_track);
+    vertical-align: middle;
+    cursor: pointer;
+    transition:
+      background-color var(--nw-transition-fast),
+      box-shadow var(--nw-transition-fast);
+  }
+
+  /* Thumb */
+  .nw-toggle::before {
+    content: '';
+    position: absolute;
+    top: var(--_pad);
+    left: var(--_pad);
+    width: var(--_thumb);
+    height: var(--_thumb);
+    border-radius: 50%;
+    background: var(--nw-card);
+    box-shadow: var(--nw-shadow-sm);
+    transition: translate var(--nw-transition-fast);
+  }
+
+  .nw-toggle:hover:not(:disabled, :has(> :disabled)) {
+    --_track: color-mix(in srgb, var(--nw-ink-muted) 60%, transparent);
+  }
+
+  .nw-toggle:checked,
+  .nw-toggle:has(> .nw-toggle__input:checked) {
+    background: var(--_tone);
+  }
+  .nw-toggle:checked::before,
+  .nw-toggle:has(> .nw-toggle__input:checked)::before {
+    translate: var(--_travel) 0;
+  }
+
+  /* Indeterminate: thumb rests in the middle */
+  .nw-toggle:indeterminate::before {
+    translate: calc(var(--_travel) / 2) 0;
+  }
+
+  .nw-toggle:focus-visible,
+  .nw-toggle:has(> .nw-toggle__input:focus-visible) {
+    outline: none;
+    box-shadow: var(--nw-focus-ring);
+  }
+
+  .nw-toggle[aria-invalid='true'] {
+    --_track: color-mix(in srgb, var(--nw-error) 55%, transparent);
+  }
+
+  .nw-toggle:disabled,
+  .nw-toggle:has(> .nw-toggle__input:disabled) {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+
+  /* ---- Icon shell ----------------------------------------------------- */
+  .nw-toggle__input {
+    appearance: none;
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    border-radius: inherit;
+    cursor: inherit;
+    opacity: 0;
+  }
+  .nw-toggle__input:focus-visible {
+    outline: none;
+  }
+
+  .nw-toggle__icon {
+    position: absolute;
+    top: var(--_pad);
+    left: var(--_pad);
+    display: grid;
+    place-items: center;
+    width: var(--_thumb);
+    height: var(--_thumb);
+    color: var(--nw-ink-muted);
+    font-size: calc(var(--_thumb) * 0.7);
+    line-height: 1;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity var(--nw-transition-fast),
+      translate var(--nw-transition-fast);
+  }
+  .nw-toggle__icon > :where(svg, .nw-icon) {
+    width: 1em;
+    height: 1em;
+  }
+
+  .nw-toggle__icon--off {
+    opacity: 1;
+  }
+  .nw-toggle:has(> .nw-toggle__input:checked) > .nw-toggle__icon {
+    translate: var(--_travel) 0;
+  }
+  .nw-toggle:has(> .nw-toggle__input:checked) > .nw-toggle__icon--off {
+    opacity: 0;
+  }
+  .nw-toggle:has(> .nw-toggle__input:checked) > .nw-toggle__icon--on {
+    opacity: 1;
+    color: var(--_tone-text);
+  }
+
+  /* ---- Color roles ---------------------------------------------------- */
+  .nw-toggle--primary { --_tone: var(--nw-primary); --_tone-text: var(--nw-primary-strong); }
+  .nw-toggle--secondary { --_tone: var(--nw-secondary); --_tone-text: var(--nw-secondary-strong); }
+  .nw-toggle--accent { --_tone: var(--nw-accent); --_tone-text: var(--nw-accent-strong); }
+  .nw-toggle--neutral { --_tone: var(--nw-neutral); --_tone-text: var(--nw-neutral-strong); }
+  .nw-toggle--info { --_tone: var(--nw-info); --_tone-text: var(--nw-info-strong); }
+  .nw-toggle--success { --_tone: var(--nw-success); --_tone-text: var(--nw-success-strong); }
+  .nw-toggle--warning { --_tone: var(--nw-warning); --_tone-text: var(--nw-warning-strong); }
+  .nw-toggle--error { --_tone: var(--nw-error); --_tone-text: var(--nw-error-strong); }
+
+  /* ---- Sizes (track height 16 / 18 / 20 / 24 / 28px) ------------------ */
+  .nw-toggle--xs { --_h: 1rem; }
+  .nw-toggle--sm { --_h: 1.125rem; }
+  .nw-toggle--md { --_h: 1.25rem; }
+  .nw-toggle--lg { --_h: 1.5rem; }
+  .nw-toggle--xl {
+    --_h: 1.75rem;
+    --_pad: 3px;
+  }
+
+  /* ---- Label wrapper -------------------------------------------------- */
+  .nw-toggle-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    color: var(--nw-ink);
+    font-size: var(--nw-control-fs-md);
+    line-height: 1.25rem;
+    cursor: pointer;
+  }
+
+  .nw-toggle-label:has(> .nw-toggle:disabled) {
+    cursor: not-allowed;
+  }
+  .nw-toggle-label:has(> .nw-toggle:disabled) > .nw-toggle-label__text {
+    opacity: 0.5;
+  }
 }

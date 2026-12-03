@@ -3,23 +3,23 @@ import { cx, type Size } from './utils';
 import type { FieldColor } from './Input';
 
 const COLOR: Record<FieldColor, string> = {
-  neutral: 'select-neutral',
-  primary: 'select-primary',
-  secondary: 'select-secondary',
-  accent: 'select-accent',
-  info: 'select-info',
-  success: 'select-success',
-  warning: 'select-warning',
-  error: 'select-error',
-  ghost: 'select-ghost',
+  neutral: 'nw-select--neutral',
+  primary: 'nw-select--primary',
+  secondary: 'nw-select--secondary',
+  accent: 'nw-select--accent',
+  info: 'nw-select--info',
+  success: 'nw-select--success',
+  warning: 'nw-select--warning',
+  error: 'nw-select--error',
+  ghost: 'nw-select--ghost',
 };
 
 const SIZE: Record<Size, string> = {
-  xs: 'select-xs',
-  sm: 'select-sm',
-  md: 'select-md',
-  lg: 'select-lg',
-  xl: 'select-xl',
+  xs: 'nw-select--xs',
+  sm: 'nw-select--sm',
+  md: 'nw-select--md',
+  lg: 'nw-select--lg',
+  xl: 'nw-select--xl',
 };
 
 export interface SelectOption {
@@ -48,7 +48,10 @@ export interface SelectProps extends Omit<React.SelectHTMLAttributes<HTMLSelectE
 }
 
 /**
- * NEOWAVE Select — daisyUI `select` 기반
+ * NEOWAVE Select — `nw-select`
+ *
+ * 네이티브 `<select>`다. `appearance: base-select`를 지원하는 브라우저에서는
+ * 펼친 목록도 NEOWAVE 패널 모양으로 그려진다.
  *
  * @example
  * ```tsx
@@ -74,7 +77,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(({
 }, ref) => (
   <select
     ref={ref}
-    className={cx('select', color && COLOR[color], SIZE[size], className)}
+    className={cx('nw-select', color && COLOR[color], SIZE[size], className)}
     // placeholder를 쓰면서 값이 지정되지 않았다면 안내 문구가 선택된 상태로 시작한다
     defaultValue={defaultValue ?? (placeholder && value === undefined ? '' : undefined)}
     value={value}

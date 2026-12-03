@@ -1,3 +1,97 @@
-/* NEOWAVE Stat — owner: session-41 */
+/* NEOWAVE Stat — owner: session-41
+ *
+ * Metrics in one card, separated by hairlines (neowave.one .hero__stats).
+ *
+ *   .nw-stat                       card holding the items
+ *     --horizontal | --vertical    item flow
+ *     --shadow                     warm card shadow
+ *   .nw-stat__item                 one metric (grid: text column + figure column)
+ *   .nw-stat__figure               icon / chart on the trailing side
+ *   .nw-stat__title
+ *   .nw-stat__value                large tabular number
+ *   .nw-stat__desc
+ *   .nw-stat__actions
+ */
 @layer components {
+  .nw-stat {
+    display: inline-grid;
+    grid-auto-flow: column;
+    max-width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--nw-line);
+    border-radius: var(--nw-radius-lg);
+    background: var(--nw-card);
+    color: var(--nw-ink);
+  }
+  .nw-stat--horizontal {
+    grid-auto-flow: column;
+  }
+  .nw-stat--vertical {
+    grid-auto-flow: row;
+  }
+  .nw-stat--shadow {
+    box-shadow: var(--nw-shadow-sm);
+  }
+
+  /* ---- Item ----------------------------------------------------------- */
+  .nw-stat__item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: start;
+    column-gap: 1rem;
+    row-gap: 0.25rem;
+    min-width: 0;
+    padding: 1.25rem 1.5rem;
+  }
+  .nw-stat:not(.nw-stat--vertical) > .nw-stat__item + .nw-stat__item {
+    border-inline-start: 1px solid var(--nw-line);
+  }
+  .nw-stat--vertical > .nw-stat__item + .nw-stat__item {
+    border-block-start: 1px solid var(--nw-line);
+  }
+
+  .nw-stat__item > :not(.nw-stat__figure) {
+    grid-column: 1;
+  }
+
+  /* ---- Parts ---------------------------------------------------------- */
+  .nw-stat__figure {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    align-self: center;
+    color: var(--nw-accent-strong);
+  }
+
+  .nw-stat__title {
+    color: var(--nw-ink-muted);
+    font-size: var(--nw-control-fs-sm);
+    font-weight: 500;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+
+  .nw-stat__value {
+    color: var(--nw-ink);
+    font-size: 2rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: var(--nw-tracking-display);
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+
+  .nw-stat__desc {
+    color: var(--nw-ink-muted);
+    font-size: var(--nw-control-fs-xs);
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+
+  .nw-stat__actions {
+    margin-top: 0.75rem;
+    white-space: nowrap;
+  }
 }

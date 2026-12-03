@@ -2,14 +2,14 @@ import React, { forwardRef } from 'react';
 import { cx, type Color } from './utils';
 
 const COLOR: Record<Color, string> = {
-  neutral: 'link-neutral',
-  primary: 'link-primary',
-  secondary: 'link-secondary',
-  accent: 'link-accent',
-  info: 'link-info',
-  success: 'link-success',
-  warning: 'link-warning',
-  error: 'link-error',
+  neutral: 'nw-link--neutral',
+  primary: 'nw-link--primary',
+  secondary: 'nw-link--secondary',
+  accent: 'nw-link--accent',
+  info: 'nw-link--info',
+  success: 'nw-link--success',
+  warning: 'nw-link--warning',
+  error: 'nw-link--error',
 };
 
 export interface LinkProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
@@ -32,7 +32,10 @@ export interface LinkProps extends React.AnchorHTMLAttributes<HTMLAnchorElement>
 }
 
 /**
- * NEOWAVE Link — daisyUI `link` 기반
+ * NEOWAVE Link — `nw-link`
+ *
+ * 색을 주지 않으면 주변 글자색을 따른다. 색을 주면 밝은 바탕에서도 읽히는
+ * `--nw-<역할>-strong` 글자색을 쓴다.
  *
  * @example
  * ```tsx
@@ -50,7 +53,7 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(({
 }, ref) => (
   <Component
     ref={ref}
-    className={cx('link', color && COLOR[color], hoverOnly && 'link-hover', className)}
+    className={cx('nw-link', color && COLOR[color], hoverOnly && 'nw-link--hover', className)}
     {...props}
   >
     {children}

@@ -1,6 +1,9 @@
 import { Icon } from './Icon';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Input, Textarea } from './Input';
+import { Join } from './Join';
+import { Button } from './Button';
+import { Kbd } from './Kbd';
 import type { FieldColor } from './Input';
 import type { Size } from './utils';
 
@@ -23,8 +26,8 @@ const meta: Meta<typeof Input> = {
   parameters: {
     layout: 'centered',
     gallery: {
-      description: '한 줄 텍스트 입력. 아이콘을 주면 daisyUI v5 방식대로 label이 껍데기가 된다.',
-      daisyui: 'input',
+      description: '한 줄 텍스트 입력. 아이콘을 주면 label이 테두리를 가진 껍데기가 되고 안쪽 input이 남은 폭을 채운다.',
+      cssClass: 'nw-input',
       props: [
         { name: 'color', type: 'neutral | … | error | ghost', description: '검증 결과 표시에도 쓴다' },
         { name: 'size', type: 'xs | sm | md | lg | xl', defaultValue: 'md' },
@@ -71,17 +74,17 @@ export const Sizes: Story = {
   ),
 };
 
-/** 아이콘을 주면 `<label class="input">`이 껍데기가 된다 */
+/** 아이콘을 주면 `<label class="nw-input">`이 껍데기가 된다 */
 export const WithIcons: Story = {
   parameters: { layout: 'padded' },
   render: () => (
     <div className="flex flex-col gap-2">
       <Input leftIcon={<Icon name="search" size="1em" />} placeholder="검색" />
       <Input leftIcon={<Icon name="mail" size="1em" />} type="email" placeholder="이메일" />
-      <Input rightIcon={<kbd className="kbd kbd-sm">⌘K</kbd>} placeholder="명령 실행" />
+      <Input rightIcon={<Kbd size="sm">⌘K</Kbd>} placeholder="명령 실행" />
       <Input
         leftIcon={<Icon name="banknote" size="1em" />}
-        rightIcon={<span className="opacity-60">원</span>}
+        rightIcon="원"
         type="number"
         placeholder="0"
       />
@@ -112,19 +115,21 @@ export const States: Story = {
   ),
 };
 
-/** 버튼·접두사를 붙일 때는 `join`으로 감싼다 */
+/** 버튼·접두사를 붙일 때는 `Join`으로 감싼다 */
 export const Joined: Story = {
   parameters: { layout: 'padded' },
   render: () => (
     <div className="flex flex-col gap-3">
-      <div className="join">
-        <span className="btn join-item no-animation">https://</span>
-        <Input className="join-item" placeholder="example.com" />
-      </div>
-      <div className="join">
-        <Input className="join-item" placeholder="검색어" />
-        <button className="btn btn-primary join-item">검색</button>
-      </div>
+      <Join>
+        <Join.Item className="border border-line-strong bg-elevated px-3.5 text-sm text-ink-muted">
+          https://
+        </Join.Item>
+        <Input placeholder="example.com" />
+      </Join>
+      <Join>
+        <Input placeholder="검색어" />
+        <Button color="primary">검색</Button>
+      </Join>
     </div>
   ),
 };

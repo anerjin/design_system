@@ -4,13 +4,13 @@ import { cx } from './utils';
 export type HeroAlign = 'center' | 'start' | 'end';
 
 const ALIGN: Record<HeroAlign, string> = {
-  center: 'text-center',
-  start: 'text-start',
-  end: 'text-end',
+  center: 'nw-hero--center',
+  start: 'nw-hero--start',
+  end: 'nw-hero--end',
 };
 
 export interface HeroProps extends React.HTMLAttributes<HTMLDivElement> {
-  /** 배경 이미지 주소. 주면 어두운 오버레이가 함께 깔린다 */
+  /** 배경 이미지 주소. 주면 글자를 읽기 쉽게 하는 오버레이가 함께 깔린다 */
   backgroundImage?: string;
 
   /**
@@ -32,9 +32,11 @@ export interface HeroProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * NEOWAVE Hero — daisyUI `hero` 기반
+ * NEOWAVE Hero — `nw-hero`
  *
  * 높이는 지정하지 않는다. `className`으로 `min-h-screen` 등을 준다.
+ * 오버레이는 테마 바탕색(`--nw-canvas`)을 반투명하게 깔고 글자를 `--nw-ink`로 칠하므로
+ * 라이트·다크 테마 모두에서 사진 위 글자가 읽힌다.
  *
  * @example
  * ```tsx
@@ -56,12 +58,12 @@ export const Hero = forwardRef<HTMLDivElement, HeroProps>(({
 }, ref) => (
   <div
     ref={ref}
-    className={cx('hero', className)}
+    className={cx('nw-hero', ALIGN[align], className)}
     style={backgroundImage ? { backgroundImage: `url(${backgroundImage})`, ...style } : style}
     {...props}
   >
-    {backgroundImage && overlay && <div className="hero-overlay" />}
-    <div className={cx('hero-content', ALIGN[align], contentClassName)}>
+    {backgroundImage && overlay && <div className="nw-hero__overlay" />}
+    <div className={cx('nw-hero__content', contentClassName)}>
       {children}
     </div>
   </div>

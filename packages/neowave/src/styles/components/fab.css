@@ -1,3 +1,246 @@
-/* NEOWAVE Fab — owner: session-b5 */
+/* NEOWAVE Fab — owner: session-b5
+ *
+ * Floating action button that expands on `:focus-within` (no JS state).
+ *
+ *   nw-fab__trigger   first child, focusable; opens the menu
+ *   nw-fab__close     optional; replaces the trigger while open. It is not
+ *                     focusable, so pressing it moves focus out and closes
+ *   nw-fab__main      optional; replaces the trigger with a real action
+ *   nw-fab__action    one per extra action (label chip + round button)
+ *   nw-fab__button    the round button used by all of the above
+ *
+ * The block does not position itself on the page: pass `fixed bottom-6 end-6`
+ * (or `absolute …`) through `className`. Actions stack upward from the trigger;
+ * `--flower` fans them out on a quarter circle instead.
+ */
 @layer components {
+  .nw-fab {
+    position: relative;
+    z-index: var(--nw-z-sticky);
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: flex-end;
+    gap: 0.625rem;
+    font-size: var(--nw-control-fs-md);
+    white-space: nowrap;
+    user-select: none;
+    pointer-events: none;
+  }
+
+  .nw-fab > * {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    pointer-events: auto;
+  }
+  .nw-fab > :is(:hover, :has(:focus-visible)) {
+    z-index: 1;
+  }
+
+  /* ---- Round button --------------------------------------------------- */
+  .nw-fab__button {
+    --_size: var(--nw-control-lg);
+    --_tone: var(--nw-card);
+    --_on-tone: var(--nw-ink);
+    --_border: var(--nw-line-strong);
+    --_tone-hover: var(--nw-card-hover);
+    --_on-tone-hover: var(--nw-ink);
+    --_border-hover: var(--nw-accent);
+
+    display: inline-grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: var(--_size);
+    height: var(--_size);
+    padding: 0;
+    border: 1px solid var(--_border);
+    border-radius: 50%;
+    background: var(--_tone);
+    color: var(--_on-tone);
+    box-shadow: var(--nw-shadow-md);
+    font: inherit;
+    cursor: pointer;
+    transition:
+      background-color var(--nw-transition-fast),
+      color var(--nw-transition-fast),
+      border-color var(--nw-transition-fast),
+      box-shadow var(--nw-transition-fast),
+      opacity var(--nw-transition-fast),
+      rotate var(--nw-transition-fast),
+      scale var(--nw-transition-fast);
+  }
+  .nw-fab__button:hover {
+    border-color: var(--_border-hover);
+    background: var(--_tone-hover);
+    color: var(--_on-tone-hover);
+    box-shadow: var(--nw-shadow-hover);
+  }
+  .nw-fab__button:active {
+    scale: 0.96;
+  }
+  .nw-fab__button:focus-visible {
+    outline: none;
+    box-shadow: var(--nw-focus-ring), var(--nw-shadow-md);
+  }
+
+  .nw-fab__button--lg {
+    --_size: var(--nw-control-xl);
+  }
+
+  /* neowave.one CTA: ink circle that warms to caramel on hover */
+  .nw-fab__button--primary {
+    --_tone: var(--nw-primary);
+    --_on-tone: var(--nw-primary-content);
+    --_border: var(--nw-primary);
+    --_tone-hover: var(--nw-accent);
+    --_on-tone-hover: var(--nw-accent-content);
+    --_border-hover: var(--nw-accent);
+  }
+  .nw-fab__button--error {
+    --_tone: var(--nw-error);
+    --_on-tone: var(--nw-error-content);
+    --_border: var(--nw-error);
+    --_tone-hover: color-mix(in oklab, var(--nw-error) 86%, black);
+    --_on-tone-hover: var(--nw-error-content);
+    --_border-hover: var(--_tone-hover);
+  }
+
+  /* ---- Label chip next to an action ----------------------------------- */
+  .nw-fab__label {
+    padding: 0.375rem 0.75rem;
+    border: 1px solid var(--nw-line);
+    border-radius: var(--nw-radius-pill);
+    background: var(--nw-card);
+    color: var(--nw-ink);
+    box-shadow: var(--nw-shadow-sm);
+    font-size: var(--nw-control-fs-sm);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  /* Center the smaller action buttons on the trigger's axis */
+  .nw-fab__action {
+    padding-inline-end: calc((var(--nw-control-xl) - var(--nw-control-lg)) / 2);
+  }
+
+  /* ---- Closed / open -------------------------------------------------- */
+  .nw-fab__trigger {
+    position: relative;
+  }
+
+  .nw-fab__close,
+  .nw-fab__main {
+    position: absolute;
+    bottom: 0;
+    inset-inline-end: 0;
+  }
+
+  .nw-fab > :not(.nw-fab__trigger) {
+    visibility: hidden;
+    opacity: 0;
+    scale: 0.8;
+    transition:
+      opacity var(--nw-transition-fast),
+      scale var(--nw-transition-fast),
+      translate var(--nw-transition-base),
+      visibility var(--nw-transition-fast);
+  }
+  .nw-fab > :is(.nw-fab__close, .nw-fab__main) {
+    scale: 1;
+  }
+  .nw-fab > :nth-child(2 of .nw-fab__action) {
+    transition-delay: 30ms;
+  }
+  .nw-fab > :nth-child(3 of .nw-fab__action) {
+    transition-delay: 60ms;
+  }
+  .nw-fab > :nth-child(4 of .nw-fab__action) {
+    transition-delay: 90ms;
+  }
+
+  .nw-fab:focus-within > .nw-fab__trigger {
+    pointer-events: none;
+  }
+  /* Keep the trigger focusable (focus must stay inside), only hide it */
+  .nw-fab:focus-within:has(> .nw-fab__close, > .nw-fab__main) > .nw-fab__trigger {
+    opacity: 0;
+    rotate: 90deg;
+  }
+  .nw-fab:focus-within > :not(.nw-fab__trigger) {
+    visibility: visible;
+    opacity: 1;
+    scale: 1;
+  }
+
+  /* ---- Flower: fan the actions out on a quarter circle ----------------- */
+  .nw-fab--flower {
+    --_radius: 4.5rem;
+
+    display: grid;
+  }
+  .nw-fab--flower > * {
+    grid-area: 1 / 1;
+    place-self: center;
+  }
+  .nw-fab--flower > .nw-fab__action {
+    --_angle: 135deg;
+    --_r: 0rem;
+
+    padding: 0;
+    translate: calc(cos(var(--_angle)) * var(--_r)) calc(sin(var(--_angle)) * var(--_r) * -1);
+  }
+  .nw-fab--flower > .nw-fab__action:dir(rtl) {
+    translate: calc(cos(var(--_angle)) * var(--_r) * -1) calc(sin(var(--_angle)) * var(--_r) * -1);
+  }
+  .nw-fab--flower:focus-within > .nw-fab__action {
+    --_r: var(--_radius);
+  }
+  /* Labels do not fit on the arc; keep them for assistive technology only */
+  .nw-fab--flower .nw-fab__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    border: 0;
+  }
+  .nw-fab--flower > .nw-fab__action:nth-child(n + 5 of .nw-fab__action) {
+    display: none;
+  }
+
+  /* Two actions */
+  .nw-fab--flower:has(> :nth-child(2 of .nw-fab__action)) > :nth-child(1 of .nw-fab__action) {
+    --_angle: 165deg;
+  }
+  .nw-fab--flower:has(> :nth-child(2 of .nw-fab__action)) > :nth-child(2 of .nw-fab__action) {
+    --_angle: 105deg;
+  }
+  /* Three actions */
+  .nw-fab--flower:has(> :nth-child(3 of .nw-fab__action)) {
+    --_radius: 5.25rem;
+  }
+  .nw-fab--flower:has(> :nth-child(3 of .nw-fab__action)) > :nth-child(1 of .nw-fab__action) {
+    --_angle: 180deg;
+  }
+  .nw-fab--flower:has(> :nth-child(3 of .nw-fab__action)) > :nth-child(2 of .nw-fab__action) {
+    --_angle: 135deg;
+  }
+  .nw-fab--flower:has(> :nth-child(3 of .nw-fab__action)) > :nth-child(3 of .nw-fab__action) {
+    --_angle: 90deg;
+  }
+  /* Four actions */
+  .nw-fab--flower:has(> :nth-child(4 of .nw-fab__action)) {
+    --_radius: 6.25rem;
+  }
+  .nw-fab--flower:has(> :nth-child(4 of .nw-fab__action)) > :nth-child(2 of .nw-fab__action) {
+    --_angle: 150deg;
+  }
+  .nw-fab--flower:has(> :nth-child(4 of .nw-fab__action)) > :nth-child(3 of .nw-fab__action) {
+    --_angle: 120deg;
+  }
+  .nw-fab--flower:has(> :nth-child(4 of .nw-fab__action)) > :nth-child(4 of .nw-fab__action) {
+    --_angle: 90deg;
+  }
 }

@@ -1,4 +1,4 @@
-/** daisyUI의 카테고리 체계 + NEOWAVE 고유 컴포넌트를 담는 Extras */
+/** NEOWAVE 컴포넌트 카테고리 + 분류에 들지 않는 고유 컴포넌트를 담는 Extras */
 export const CATEGORIES = [
   'Actions',
   'Data Display',

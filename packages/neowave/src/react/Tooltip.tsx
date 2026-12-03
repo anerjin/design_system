@@ -4,28 +4,28 @@ import { cx, type Color } from './utils';
 export type TooltipPlacement = 'top' | 'bottom' | 'left' | 'right';
 
 const PLACEMENT: Record<TooltipPlacement, string> = {
-  top: 'tooltip-top',
-  bottom: 'tooltip-bottom',
-  left: 'tooltip-left',
-  right: 'tooltip-right',
+  top: 'nw-tooltip--top',
+  bottom: 'nw-tooltip--bottom',
+  left: 'nw-tooltip--left',
+  right: 'nw-tooltip--right',
 };
 
 const COLOR: Record<Color, string> = {
-  neutral: 'tooltip-neutral',
-  primary: 'tooltip-primary',
-  secondary: 'tooltip-secondary',
-  accent: 'tooltip-accent',
-  info: 'tooltip-info',
-  success: 'tooltip-success',
-  warning: 'tooltip-warning',
-  error: 'tooltip-error',
+  neutral: 'nw-tooltip--neutral',
+  primary: 'nw-tooltip--primary',
+  secondary: 'nw-tooltip--secondary',
+  accent: 'nw-tooltip--accent',
+  info: 'nw-tooltip--info',
+  success: 'nw-tooltip--success',
+  warning: 'nw-tooltip--warning',
+  error: 'nw-tooltip--error',
 };
 
 // `content`는 HTML의 메타데이터 속성과 이름이 겹치므로 걷어내고 새로 정의한다
 export interface TooltipProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'content'> {
   /**
    * 툴팁 내용.
-   * 문자열이면 `data-tip`으로, 그 외 노드면 `tooltip-content` 영역으로 렌더된다.
+   * 문자열이면 `data-tip`으로, 그 외 노드면 `nw-tooltip__content` 영역으로 렌더된다.
    */
   content?: React.ReactNode;
 
@@ -54,10 +54,10 @@ export interface TooltipProps extends Omit<React.HTMLAttributes<HTMLDivElement>,
 }
 
 /**
- * NEOWAVE Tooltip — daisyUI `tooltip` 기반
+ * NEOWAVE Tooltip — `nw-tooltip`
  *
- * 이전 구현은 `getBoundingClientRect()`로 위치를 계산하고 scroll/resize를 구독했다.
- * daisyUI 툴팁은 순수 CSS라 그 코드가 전부 사라졌다.
+ * 순수 CSS 툴팁이다. 위치를 재는 JS 없이 `:hover`·키보드 포커스(`:focus-visible`)·
+ * `open`(`is-open`)으로 열린다.
  *
  * 그 대신 CSS로 표현할 수 없는 `delay` / `interactive` / `onShow` / `onHide`는 없어졌다.
  * 마우스를 올려 안쪽을 클릭해야 하는 UI라면 `Dropdown`을 쓴다.
@@ -89,16 +89,16 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(({
     <div
       ref={ref}
       className={cx(
-        'tooltip',
+        'nw-tooltip',
         PLACEMENT[placement],
         color && COLOR[color],
-        open && 'tooltip-open',
+        open && 'is-open',
         className,
       )}
       data-tip={isPlainText ? String(content) : undefined}
       {...props}
     >
-      {!isPlainText && <div className="tooltip-content">{content}</div>}
+      {!isPlainText && <div className="nw-tooltip__content">{content}</div>}
       {children}
     </div>
   );
@@ -127,7 +127,7 @@ export interface TooltipShortcutProps {
 export const TooltipShortcut: React.FC<TooltipShortcutProps> = ({ label, keys }) => (
   <span className="flex items-center gap-1.5 whitespace-nowrap">
     {label}
-    {keys.map((key, index) => <kbd key={index} className="kbd kbd-xs">{key}</kbd>)}
+    {keys.map((key, index) => <kbd key={index} className="nw-tooltip__key">{key}</kbd>)}
   </span>
 );
 

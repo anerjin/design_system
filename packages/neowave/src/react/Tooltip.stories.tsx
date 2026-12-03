@@ -16,9 +16,9 @@ const meta: Meta<typeof Tooltip> = {
     layout: 'centered',
     gallery: {
       description: '순수 CSS 툴팁. 위치를 재는 JS가 없는 대신 delay·interactive는 없다.',
-      daisyui: 'tooltip',
+      cssClass: 'nw-tooltip',
       props: [
-        { name: 'content', type: 'ReactNode', description: '문자열이면 data-tip, 아니면 tooltip-content' },
+        { name: 'content', type: 'ReactNode', description: '문자열이면 data-tip, 아니면 nw-tooltip__content' },
         { name: 'placement', type: 'top | bottom | left | right', defaultValue: 'top' },
         { name: 'color', type: 'neutral | primary | … | error' },
         { name: 'open', type: 'boolean', defaultValue: 'false', description: '항상 열어 둔다' },
@@ -73,7 +73,7 @@ export const Colors: Story = {
   ),
 };
 
-/** 문자열이 아니면 `tooltip-content` 영역으로 렌더된다 */
+/** 문자열이 아니면 `nw-tooltip__content` 영역으로 렌더된다 */
 export const RichContent: Story = {
   parameters: { layout: 'padded' },
   render: () => (

@@ -14,7 +14,7 @@ export interface SkeletonProps extends Omit<React.AllHTMLAttributes<HTMLDivEleme
 }
 
 /**
- * NEOWAVE Skeleton — daisyUI `skeleton` 기반
+ * NEOWAVE Skeleton — `nw-skeleton`
  *
  * 크기는 스스로 정하지 않는다. `className`으로 `h-*` / `w-*`를 준다.
  *
@@ -33,7 +33,7 @@ export const Skeleton = forwardRef<HTMLDivElement, SkeletonProps>(({
   <Component
     ref={ref}
     aria-hidden="true"
-    className={cx('skeleton', className)}
+    className={cx('nw-skeleton', className)}
     {...props}
   >
     {children}
@@ -57,7 +57,7 @@ export interface SkeletonTextProps extends React.HTMLAttributes<HTMLDivElement> 
 }
 
 /**
- * NEOWAVE SkeletonText — 여러 줄짜리 글 자리 표시
+ * NEOWAVE SkeletonText — 여러 줄짜리 글 자리 표시 (`nw-skeleton-text`)
  *
  * @example
  * ```tsx
@@ -70,11 +70,14 @@ export const SkeletonText = forwardRef<HTMLDivElement, SkeletonTextProps>(({
   className,
   ...props
 }, ref) => (
-  <div ref={ref} className={cx('flex flex-col gap-2', className)} {...props}>
+  <div ref={ref} className={cx('nw-skeleton-text', className)} {...props}>
     {Array.from({ length: lines }, (_, i) => (
       <Skeleton
         key={i}
-        className={cx('h-4', shortLastLine && i === lines - 1 ? 'w-2/3' : 'w-full')}
+        className={cx(
+          'nw-skeleton-text__line',
+          shortLastLine && i === lines - 1 && 'nw-skeleton-text__line--short',
+        )}
       />
     ))}
   </div>

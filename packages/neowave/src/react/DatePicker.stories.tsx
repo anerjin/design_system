@@ -8,7 +8,8 @@ const meta: Meta<typeof DatePicker> = {
   parameters: {
     layout: 'padded',
     gallery: {
-      description: '날짜 선택기. daisyUI에 없어 NEOWAVE가 만들되 input·btn은 daisyUI에서 빌려 쓴다.',
+      description: '입력 줄과 달력 팝업으로 날짜를 고른다. 선택한 날은 accent, 오늘은 테두리로 표시한다.',
+      cssClass: 'nw-date-picker',
       props: [
         { name: 'value', type: 'Date | null' },
         { name: 'onChange', type: '(date: Date | null) => void' },
@@ -39,9 +40,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * daisyUI에는 날짜 선택기가 없다. NEOWAVE 고유 컴포넌트로 남기되,
- * 입력 줄은 daisyUI `input`, 날짜 칸은 `btn`을 빌려 쓰고 격자는 Tailwind로 짰다.
- * 전용 CSS 파일은 없다.
+ * NEOWAVE 고유 날짜 선택기. 입력 칸을 누르거나 포커스하면 달력이 열린다.
  */
 export const Default: Story = {
   render: function DefaultStory(args) {

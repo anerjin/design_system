@@ -1,15 +1,15 @@
-﻿import React, { forwardRef } from 'react';
+import React, { forwardRef } from 'react';
 import { cx, type Color } from './utils';
 
 const COLOR: Record<Color, string> = {
-  neutral: 'text-neutral',
-  primary: 'text-primary',
-  secondary: 'text-secondary',
-  accent: 'text-accent',
-  info: 'text-info',
-  success: 'text-success',
-  warning: 'text-warning',
-  error: 'text-error',
+  neutral: 'nw-radial-progress--neutral',
+  primary: 'nw-radial-progress--primary',
+  secondary: 'nw-radial-progress--secondary',
+  accent: 'nw-radial-progress--accent',
+  info: 'nw-radial-progress--info',
+  success: 'nw-radial-progress--success',
+  warning: 'nw-radial-progress--warning',
+  error: 'nw-radial-progress--error',
 };
 
 export interface RadialProgressProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -27,7 +27,12 @@ export interface RadialProgressProps extends React.HTMLAttributes<HTMLDivElement
   children?: React.ReactNode;
 }
 
-/** 둥근 SVG 선과 회색 배경 링으로 진행률을 표시한다. */
+/**
+ * NEOWAVE RadialProgress — `nw-radial-progress`
+ *
+ * 둥근 SVG 선 하나가 양 끝 둥근 캡까지 그린다. 배경 링은 가라앉은 표면색이다.
+ * 지름·두께·값은 인라인 변수(`--size`, `--thickness`, `--value`)로 CSS에 넘긴다.
+ */
 export const RadialProgress = forwardRef<HTMLDivElement, RadialProgressProps>(
   (
     {
@@ -48,7 +53,7 @@ export const RadialProgress = forwardRef<HTMLDivElement, RadialProgressProps>(
     return (
       <div
         ref={ref}
-        className={cx('radial-progress neowave-radial-progress', COLOR[color], className)}
+        className={cx('nw-radial-progress', COLOR[color], className)}
         style={
           {
             '--value': clamped,
@@ -64,11 +69,11 @@ export const RadialProgress = forwardRef<HTMLDivElement, RadialProgressProps>(
         aria-valuemax={100}
         {...props}
       >
-        <svg className="neowave-radial-ring" aria-hidden="true" focusable="false">
-          <circle className="neowave-radial-track" cx="50%" cy="50%" />
+        <svg className="nw-radial-progress__ring" aria-hidden="true" focusable="false">
+          <circle className="nw-radial-progress__track" cx="50%" cy="50%" />
           {clamped > 0 && (
             <circle
-              className="neowave-radial-fill"
+              className="nw-radial-progress__fill"
               cx="50%"
               cy="50%"
               data-complete={clamped === 100 ? '' : undefined}
@@ -77,7 +82,7 @@ export const RadialProgress = forwardRef<HTMLDivElement, RadialProgressProps>(
           )}
         </svg>
         {(children != null || showValue) && (
-          <span className="neowave-radial-value">{children ?? `${Math.round(clamped)}%`}</span>
+          <span className="nw-radial-progress__value">{children ?? `${Math.round(clamped)}%`}</span>
         )}
       </div>
     );

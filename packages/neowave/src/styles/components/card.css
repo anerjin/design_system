@@ -1,3 +1,248 @@
-/* NEOWAVE Card — owner: session-41 */
+/* NEOWAVE Card — owner: session-41
+ *
+ * neowave.one card: white surface, 1.5px warm line, 20px radius, warm shadow.
+ *
+ *   .nw-card                                  flex column
+ *     --bordered | --dash | --ghost           surface variant (normal is the default)
+ *     --xs … --xl                             section padding + type scale
+ *     --side                                  figure beside the content (row)
+ *   .nw-card__figure                          cover; corners follow the card
+ *   .nw-card__header                          title row with a divider below
+ *   .nw-card__body                            main content
+ *   .nw-card__title
+ *   .nw-card__actions  --start|--center|--end|--between   inline action group
+ *   .nw-card__footer   --start|--center|--end|--between   divided bottom actions
+ *
+ * Interactive cards (role="button" / role="link" / focusable) lift on hover.
+ */
 @layer components {
+  .nw-card {
+    --_pad: 1.5rem;
+    --_fs: var(--nw-control-fs-md);
+    --_title-fs: 1rem;
+    --_bw: 1.5px;
+    --_radius: var(--nw-radius-lg);
+    /* Radius for children that paint a background flush with the card edge */
+    --_inner-radius: calc(var(--_radius) - var(--_bw));
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border: var(--_bw) solid var(--nw-line);
+    border-radius: var(--_radius);
+    background: var(--nw-card);
+    color: var(--nw-ink);
+    box-shadow: var(--nw-shadow-sm);
+    font-size: var(--_fs);
+    line-height: 1.6;
+    transition:
+      transform var(--nw-transition-base),
+      box-shadow var(--nw-transition-base),
+      border-color var(--nw-transition-base);
+  }
+
+  /* ---- Variants ------------------------------------------------------- */
+  .nw-card--bordered {
+    --_bw: 1px;
+    border-color: var(--nw-line-strong);
+    box-shadow: none;
+  }
+  .nw-card--dash {
+    --_bw: 1.5px;
+    border-style: dashed;
+    border-color: var(--nw-line-strong);
+    box-shadow: none;
+  }
+  .nw-card--ghost {
+    --_bw: 0px;
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  /* ---- Interactive ---------------------------------------------------- */
+  .nw-card:where([role='button'], [role='link'], [tabindex]:not([tabindex='-1'])) {
+    cursor: pointer;
+  }
+  .nw-card:where([role='button'], [role='link'], [tabindex]:not([tabindex='-1'])):hover {
+    border-color: var(--nw-line-strong);
+    box-shadow: var(--nw-shadow-hover);
+    transform: translateY(-4px);
+  }
+  .nw-card:focus-visible {
+    outline: none;
+    box-shadow: var(--nw-focus-ring);
+  }
+
+  /* ---- Sizes ---------------------------------------------------------- */
+  .nw-card--xs {
+    --_pad: 0.75rem;
+    --_fs: var(--nw-control-fs-xs);
+    --_title-fs: var(--nw-control-fs-md);
+  }
+  .nw-card--sm {
+    --_pad: 1rem;
+    --_fs: var(--nw-control-fs-sm);
+    --_title-fs: var(--nw-control-fs-lg);
+  }
+  .nw-card--md {
+    --_pad: 1.5rem;
+    --_fs: var(--nw-control-fs-md);
+    --_title-fs: 1rem;
+  }
+  .nw-card--lg {
+    --_pad: 2rem;
+    --_fs: var(--nw-control-fs-md);
+    --_title-fs: 1.125rem;
+  }
+  .nw-card--xl {
+    --_pad: 2.5rem;
+    --_fs: 1rem;
+    --_title-fs: 1.25rem;
+  }
+
+  /* ---- Figure --------------------------------------------------------- */
+  .nw-card__figure {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    overflow: hidden;
+  }
+  .nw-card__figure > img {
+    width: 100%;
+    object-fit: cover;
+  }
+  .nw-card__figure:first-child {
+    border-start-start-radius: var(--_inner-radius);
+    border-start-end-radius: var(--_inner-radius);
+  }
+  .nw-card__figure:last-child {
+    border-end-start-radius: var(--_inner-radius);
+    border-end-end-radius: var(--_inner-radius);
+  }
+
+  /* ---- Header --------------------------------------------------------- */
+  .nw-card__header {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: calc(var(--_pad) + 2rem);
+    padding-block: 0.5rem;
+    padding-inline: var(--_pad) clamp(0.5rem, calc(var(--_pad) / 2), 1.25rem);
+    overflow-wrap: anywhere;
+  }
+  .nw-card__header:not(:last-child) {
+    border-bottom: 1px solid var(--nw-line);
+  }
+  .nw-card__header > * {
+    min-width: 0;
+  }
+
+  /* ---- Body ----------------------------------------------------------- */
+  .nw-card__body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-width: 0;
+    padding: var(--_pad);
+  }
+
+  /* ---- Title ---------------------------------------------------------- */
+  .nw-card__title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    color: var(--nw-ink);
+    font-size: var(--_title-fs);
+    font-weight: var(--nw-weight-strong);
+    letter-spacing: var(--nw-tracking-tight);
+    line-height: 1.4;
+  }
+
+  /* ---- Actions (inline group) ----------------------------------------- */
+  .nw-card__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+  .nw-card__actions--start {
+    justify-content: flex-start;
+  }
+  .nw-card__actions--center {
+    justify-content: center;
+  }
+  .nw-card__actions--end {
+    justify-content: flex-end;
+  }
+  .nw-card__actions--between {
+    justify-content: space-between;
+  }
+
+  /* ---- Footer --------------------------------------------------------- */
+  .nw-card__footer {
+    display: flex;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding: clamp(0.5rem, calc(var(--_pad) / 2), 0.75rem) clamp(0.75rem, calc(var(--_pad) * 0.75), 1.25rem);
+    background: color-mix(in srgb, var(--nw-elevated) 45%, var(--nw-card));
+    overflow-wrap: anywhere;
+  }
+  .nw-card__footer:not(:first-child) {
+    border-top: 1px solid var(--nw-line);
+  }
+  .nw-card__footer:last-child {
+    border-end-start-radius: var(--_inner-radius);
+    border-end-end-radius: var(--_inner-radius);
+  }
+  .nw-card--ghost .nw-card__footer {
+    background: transparent;
+  }
+  .nw-card__footer--start {
+    justify-content: flex-start;
+  }
+  .nw-card__footer--center {
+    justify-content: center;
+  }
+  .nw-card__footer--end {
+    justify-content: flex-end;
+  }
+  .nw-card__footer--between {
+    justify-content: space-between;
+  }
+
+  /* ---- Side ----------------------------------------------------------- */
+  .nw-card--side {
+    flex-direction: row;
+    align-items: stretch;
+  }
+  .nw-card--side > .nw-card__figure {
+    align-items: stretch;
+  }
+  .nw-card--side > .nw-card__figure > img {
+    width: auto;
+    max-width: none;
+    height: 100%;
+  }
+  .nw-card--side > .nw-card__figure:first-child {
+    border-start-end-radius: 0;
+    border-end-start-radius: var(--_inner-radius);
+  }
+  .nw-card--side > .nw-card__figure:last-child {
+    border-start-end-radius: var(--_inner-radius);
+    border-end-start-radius: 0;
+  }
+  /* A footer beside the figure only rounds its outer corner */
+  .nw-card--side .nw-card__footer:last-child {
+    border-end-start-radius: 0;
+  }
 }

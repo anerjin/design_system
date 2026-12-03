@@ -1,3 +1,242 @@
-/* NEOWAVE DatePicker — owner: session-b5 */
+/* NEOWAVE DatePicker — owner: session-b5
+ *
+ * Text field + calendar popup. Day state comes from attributes:
+ * [aria-selected='true'] selected, [aria-current='date'] today, :disabled out of range.
+ * The popup keeps its static position (no top/left) so it sits right under the field;
+ * usePopupBounds nudges it back into the viewport with an inline transform.
+ */
 @layer components {
+  .nw-date-picker {
+    --_h: var(--nw-control-md);
+    --_fs: var(--nw-control-fs-md);
+    --_cell: 2.125rem;
+    --_cell-fs: var(--nw-control-fs-md);
+    --_calendar-w: 18rem;
+
+    position: relative;
+    display: inline-block;
+  }
+
+  /* ---- Field ---------------------------------------------------------- */
+  .nw-date-picker__field {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    height: var(--_h);
+    padding-inline: 0.75rem;
+    border: 1px solid var(--nw-line-strong);
+    border-radius: var(--nw-radius-md);
+    background: var(--nw-card);
+    color: var(--nw-ink);
+    font-size: var(--_fs);
+    cursor: text;
+    transition:
+      border-color var(--nw-transition-fast),
+      box-shadow var(--nw-transition-fast);
+  }
+  .nw-date-picker__field:hover {
+    border-color: color-mix(in srgb, var(--nw-accent) 45%, var(--nw-line-strong));
+  }
+  .nw-date-picker__field:focus-within {
+    border-color: var(--nw-accent);
+    box-shadow: var(--nw-focus-ring);
+  }
+  .nw-date-picker__field:has([aria-invalid='true']) {
+    border-color: var(--nw-error);
+  }
+  .nw-date-picker__field:has(.nw-date-picker__input:disabled) {
+    border-color: var(--nw-line-strong);
+    background: var(--nw-surface);
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  .nw-date-picker__icon {
+    color: var(--nw-ink-muted);
+  }
+
+  .nw-date-picker__input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    outline: none;
+  }
+  .nw-date-picker__input::placeholder {
+    color: var(--nw-ink-subtle);
+  }
+  .nw-date-picker__input:disabled {
+    cursor: not-allowed;
+  }
+
+  .nw-date-picker__clear {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    padding: 0.125rem;
+    border: 0;
+    border-radius: var(--nw-radius-pill);
+    background: transparent;
+    color: var(--nw-ink-muted);
+    cursor: pointer;
+    transition:
+      color var(--nw-transition-fast),
+      background-color var(--nw-transition-fast);
+  }
+  .nw-date-picker__clear:hover {
+    background: var(--nw-elevated);
+    color: var(--nw-ink);
+  }
+  .nw-date-picker__clear:focus-visible {
+    outline: none;
+    box-shadow: var(--nw-focus-ring);
+  }
+
+  /* ---- Calendar popup ------------------------------------------------- */
+  .nw-date-picker__calendar {
+    position: absolute;
+    z-index: var(--nw-z-dropdown);
+    width: var(--_calendar-w);
+    max-width: calc(100vw - 1.5rem);
+    margin-top: 0.5rem;
+    padding: 0.75rem;
+    border: 1px solid var(--nw-line);
+    border-radius: var(--nw-radius-md);
+    background: var(--nw-card);
+    color: var(--nw-ink);
+    box-shadow: var(--nw-shadow-lg);
+    font-size: var(--nw-control-fs-md);
+    transform-origin: top left;
+    animation: nw-date-picker-in var(--nw-duration-fast) var(--nw-ease-out-expo);
+  }
+
+  .nw-date-picker__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .nw-date-picker__month {
+    font-size: 0.875rem;
+    font-weight: var(--nw-weight-strong);
+    letter-spacing: var(--nw-tracking-tight);
+  }
+
+  .nw-date-picker__weekdays,
+  .nw-date-picker__days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 2px;
+  }
+
+  .nw-date-picker__weekday {
+    padding-block: 0.25rem;
+    color: var(--nw-ink-muted);
+    font-size: 0.75rem;
+    text-align: center;
+  }
+
+  .nw-date-picker__days {
+    place-items: center;
+  }
+
+  .nw-date-picker__day {
+    display: inline-grid;
+    place-items: center;
+    width: var(--_cell);
+    max-width: 100%;
+    height: var(--_cell);
+    padding: 0;
+    border: 0;
+    border-radius: var(--nw-radius-pill);
+    background: transparent;
+    color: var(--nw-ink);
+    font: inherit;
+    font-size: var(--_cell-fs);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition:
+      background-color var(--nw-transition-fast),
+      color var(--nw-transition-fast),
+      box-shadow var(--nw-transition-fast);
+  }
+  .nw-date-picker__day:hover {
+    background: var(--nw-elevated);
+  }
+  .nw-date-picker__day[aria-current='date'] {
+    color: var(--nw-accent-strong);
+    font-weight: var(--nw-weight-strong);
+    box-shadow: inset 0 0 0 1px var(--nw-accent);
+  }
+  .nw-date-picker__day[aria-selected='true'] {
+    background: var(--nw-accent);
+    color: var(--nw-accent-content);
+    font-weight: var(--nw-weight-strong);
+    box-shadow: none;
+  }
+  .nw-date-picker__day[aria-selected='true']:hover {
+    background: var(--nw-accent-hover);
+  }
+  .nw-date-picker__day:focus-visible {
+    outline: none;
+    box-shadow: var(--nw-focus-ring);
+  }
+  .nw-date-picker__day:disabled {
+    background: transparent;
+    color: var(--nw-ink-subtle);
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  .nw-date-picker__footer {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 0.5rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--nw-line);
+  }
+
+  .nw-date-picker__message {
+    margin-top: 0.25rem;
+    color: var(--nw-error-strong);
+    font-size: 0.75rem;
+  }
+
+  /* ---- Sizes ---------------------------------------------------------- */
+  .nw-date-picker--sm {
+    --_h: var(--nw-control-sm);
+    --_fs: var(--nw-control-fs-sm);
+    --_cell: 1.75rem;
+    --_cell-fs: var(--nw-control-fs-xs);
+    --_calendar-w: 16rem;
+  }
+  .nw-date-picker--md {
+    --_h: var(--nw-control-md);
+    --_fs: var(--nw-control-fs-md);
+    --_cell: 2.125rem;
+    --_cell-fs: var(--nw-control-fs-sm);
+    --_calendar-w: 18rem;
+  }
+  .nw-date-picker--lg {
+    --_h: var(--nw-control-lg);
+    --_fs: var(--nw-control-fs-lg);
+    --_cell: 2.5rem;
+    --_cell-fs: var(--nw-control-fs-md);
+    --_calendar-w: 20rem;
+  }
+
+  @keyframes nw-date-picker-in {
+    from {
+      opacity: 0;
+      scale: 0.97;
+    }
+  }
 }

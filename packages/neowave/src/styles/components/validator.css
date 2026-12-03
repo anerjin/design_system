@@ -1,3 +1,44 @@
-/* NEOWAVE Validator — owner: session-b5 */
+/* NEOWAVE Validator — owner: session-b5
+ *
+ *   .nw-validator                    wrapper around one form control
+ *   .nw-validator__hint              message shown when the control is invalid
+ *   .nw-validator__hint--collapse    takes no space until shown
+ *
+ * Relies on native constraint validation. :user-invalid / :user-valid only match
+ * after the user has changed the value (or tried to submit), so untouched
+ * fields stay neutral. Works for a bare input/select/textarea and for a
+ * <label> shell that wraps the input.
+ */
 @layer components {
+  .nw-validator {
+    display: block;
+    width: 100%;
+  }
+
+  /* Border color by validity */
+  .nw-validator :is(input, select, textarea):user-invalid,
+  .nw-validator label:has(> input:user-invalid) {
+    border-color: var(--nw-error);
+  }
+  .nw-validator :is(input, select, textarea):user-valid,
+  .nw-validator label:has(> input:user-valid) {
+    border-color: var(--nw-success);
+  }
+
+  .nw-validator__hint {
+    margin: 0.375rem 0 0;
+    color: var(--nw-error-strong);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    visibility: hidden;
+  }
+
+  .nw-validator__hint--collapse {
+    display: none;
+  }
+
+  .nw-validator:has(:user-invalid) > .nw-validator__hint {
+    display: block;
+    visibility: visible;
+  }
 }

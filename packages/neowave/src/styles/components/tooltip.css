@@ -1,3 +1,194 @@
-/* NEOWAVE Tooltip — owner: session-b5 */
+/* NEOWAVE Tooltip — owner: session-b5
+ *
+ * Pure CSS. Plain-text tips render from [data-tip] into ::before; rich content uses
+ * .nw-tooltip__content. ::after is the arrow. Opens on :hover, keyboard focus inside
+ * (:has(:focus-visible)) or .is-open.
+ */
 @layer components {
+  .nw-tooltip {
+    --_tone: var(--nw-ink);
+    --_on-tone: var(--nw-card);
+    --_gap: 0.5rem;
+    --_arrow: 0.3125rem;
+    --_shift-x: 0;
+    --_shift-y: 0.25rem;
+
+    position: relative;
+    display: inline-block;
+  }
+
+  /* ---- Bubble + arrow (hidden) ---------------------------------------- */
+  .nw-tooltip > .nw-tooltip__content,
+  .nw-tooltip[data-tip]::before,
+  .nw-tooltip::after {
+    position: absolute;
+    z-index: var(--nw-z-tooltip);
+    pointer-events: none;
+    visibility: hidden;
+    opacity: 0;
+    transform: translate(var(--_shift-x), var(--_shift-y));
+    transition:
+      opacity var(--nw-transition-fast),
+      transform var(--nw-transition-fast),
+      visibility 0s linear var(--nw-duration-fast);
+  }
+
+  .nw-tooltip > .nw-tooltip__content,
+  .nw-tooltip[data-tip]::before {
+    width: max-content;
+    max-width: 20rem;
+    padding: 0.375rem 0.625rem;
+    border-radius: var(--nw-radius-sm);
+    background: var(--_tone);
+    color: var(--_on-tone);
+    box-shadow: var(--nw-shadow-md);
+    font-family: var(--nw-font-sans);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.4;
+    text-align: center;
+    white-space: normal;
+  }
+  .nw-tooltip[data-tip]::before {
+    content: attr(data-tip);
+  }
+
+  .nw-tooltip::after {
+    content: '';
+    width: 0;
+    height: 0;
+    border: var(--_arrow) solid transparent;
+  }
+
+  /* ---- Open ----------------------------------------------------------- */
+  :is(.nw-tooltip:hover, .nw-tooltip:has(:focus-visible), .nw-tooltip.is-open) > .nw-tooltip__content,
+  :is(.nw-tooltip:hover, .nw-tooltip:has(:focus-visible), .nw-tooltip.is-open)[data-tip]::before,
+  :is(.nw-tooltip:hover, .nw-tooltip:has(:focus-visible), .nw-tooltip.is-open)::after {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity var(--nw-transition-fast),
+      transform var(--nw-transition-fast),
+      visibility 0s;
+  }
+
+  /* ---- Placement ------------------------------------------------------ */
+  /* top (default) */
+  .nw-tooltip > .nw-tooltip__content,
+  .nw-tooltip[data-tip]::before {
+    bottom: calc(100% + var(--_gap));
+    left: 50%;
+    translate: -50% 0;
+  }
+  .nw-tooltip::after {
+    bottom: calc(100% + var(--_gap) - var(--_arrow) * 2);
+    left: 50%;
+    translate: -50% 0;
+    border-top-color: var(--_tone);
+  }
+
+  .nw-tooltip--bottom {
+    --_shift-y: -0.25rem;
+  }
+  .nw-tooltip--bottom > .nw-tooltip__content,
+  .nw-tooltip--bottom[data-tip]::before {
+    top: calc(100% + var(--_gap));
+    bottom: auto;
+  }
+  .nw-tooltip--bottom::after {
+    top: calc(100% + var(--_gap) - var(--_arrow) * 2);
+    bottom: auto;
+    border-top-color: transparent;
+    border-bottom-color: var(--_tone);
+  }
+
+  .nw-tooltip--left,
+  .nw-tooltip--right {
+    --_shift-y: 0;
+  }
+  .nw-tooltip--left {
+    --_shift-x: 0.25rem;
+  }
+  .nw-tooltip--right {
+    --_shift-x: -0.25rem;
+  }
+  :is(.nw-tooltip--left, .nw-tooltip--right) > .nw-tooltip__content,
+  :is(.nw-tooltip--left, .nw-tooltip--right)[data-tip]::before,
+  :is(.nw-tooltip--left, .nw-tooltip--right)::after {
+    top: 50%;
+    bottom: auto;
+    left: auto;
+    translate: 0 -50%;
+  }
+  .nw-tooltip--left > .nw-tooltip__content,
+  .nw-tooltip--left[data-tip]::before {
+    right: calc(100% + var(--_gap));
+  }
+  .nw-tooltip--left::after {
+    right: calc(100% + var(--_gap) - var(--_arrow) * 2);
+    border-top-color: transparent;
+    border-left-color: var(--_tone);
+  }
+  .nw-tooltip--right > .nw-tooltip__content,
+  .nw-tooltip--right[data-tip]::before {
+    left: calc(100% + var(--_gap));
+  }
+  .nw-tooltip--right::after {
+    left: calc(100% + var(--_gap) - var(--_arrow) * 2);
+    border-top-color: transparent;
+    border-right-color: var(--_tone);
+  }
+
+  /* ---- Color roles ---------------------------------------------------- */
+  .nw-tooltip--primary {
+    --_tone: var(--nw-primary);
+    --_on-tone: var(--nw-primary-content);
+  }
+  .nw-tooltip--secondary {
+    --_tone: var(--nw-secondary);
+    --_on-tone: var(--nw-secondary-content);
+  }
+  .nw-tooltip--accent {
+    --_tone: var(--nw-accent);
+    --_on-tone: var(--nw-accent-content);
+  }
+  .nw-tooltip--neutral {
+    --_tone: var(--nw-neutral);
+    --_on-tone: var(--nw-neutral-content);
+  }
+  .nw-tooltip--info {
+    --_tone: var(--nw-info);
+    --_on-tone: var(--nw-info-content);
+  }
+  .nw-tooltip--success {
+    --_tone: var(--nw-success);
+    --_on-tone: var(--nw-success-content);
+  }
+  .nw-tooltip--warning {
+    --_tone: var(--nw-warning);
+    --_on-tone: var(--nw-warning-content);
+  }
+  .nw-tooltip--error {
+    --_tone: var(--nw-error);
+    --_on-tone: var(--nw-error-content);
+  }
+
+  /* Keyboard key inside a tooltip (TooltipShortcut) */
+  .nw-tooltip__key {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.25rem;
+    height: 1.25rem;
+    padding: 0 0.25rem;
+    border: 1px solid color-mix(in srgb, var(--_on-tone) 35%, transparent);
+    border-radius: var(--nw-radius-xs);
+    background: color-mix(in srgb, var(--_on-tone) 14%, transparent);
+    color: inherit;
+    font-family: inherit;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 1;
+  }
 }

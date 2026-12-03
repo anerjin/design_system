@@ -1,3 +1,92 @@
-/* NEOWAVE List — owner: session-41 */
+/* NEOWAVE List — owner: session-41
+ *
+ *   .nw-list            ul; card surface
+ *   .nw-list__title     heading row (li)
+ *   .nw-list__row       li; one grid row, children laid out left to right
+ *   .nw-list__grow      the column that takes the remaining width
+ *   .nw-list__wrap      content pushed onto a second line, under the grow column
+ *
+ * Rows are separated by an inset --nw-line hairline.
+ */
 @layer components {
+  .nw-list {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0.25rem 0;
+    border: 1px solid var(--nw-line);
+    border-radius: var(--nw-radius-lg);
+    background: var(--nw-card);
+    color: var(--nw-ink);
+    box-shadow: var(--nw-shadow-sm);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    list-style: none;
+  }
+
+  .nw-list__title {
+    padding: 0.875rem 1rem 0.375rem;
+    color: var(--nw-ink-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+
+  .nw-list__row {
+    --_cols: minmax(0, auto) minmax(0, 1fr);
+
+    position: relative;
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-columns: var(--_cols);
+    align-items: center;
+    gap: 0.25rem 1rem;
+    padding: 0.875rem 1rem;
+    overflow-wrap: break-word;
+  }
+
+  .nw-list__row > * {
+    grid-row-start: 1;
+  }
+
+  /* Hairline between rows, inset from the rounded edges */
+  .nw-list > .nw-list__row:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    inset-inline: 1rem;
+    border-bottom: 1px solid var(--nw-line);
+  }
+
+  /* The grow column decides the template: everything before it is auto */
+  .nw-list__row:has(> .nw-list__grow:first-child) {
+    --_cols: minmax(0, 1fr);
+  }
+  .nw-list__row:has(> .nw-list__grow:nth-child(2)) {
+    --_cols: minmax(0, auto) minmax(0, 1fr);
+  }
+  .nw-list__row:has(> .nw-list__grow:nth-child(3)) {
+    --_cols: minmax(0, auto) minmax(0, auto) minmax(0, 1fr);
+  }
+  .nw-list__row:has(> .nw-list__grow:nth-child(4)) {
+    --_cols: minmax(0, auto) minmax(0, auto) minmax(0, auto) minmax(0, 1fr);
+  }
+
+  .nw-list__grow {
+    min-width: 0;
+  }
+
+  .nw-list__row > .nw-list__wrap {
+    grid-row-start: 2;
+    grid-column: 1 / -1;
+    color: var(--nw-ink-muted);
+    font-size: 0.75rem;
+    line-height: 1.6;
+  }
+  .nw-list__grow:nth-child(2) ~ .nw-list__wrap {
+    grid-column: 2 / -1;
+  }
+  .nw-list__grow:nth-child(3) ~ .nw-list__wrap {
+    grid-column: 3 / -1;
+  }
 }

@@ -2,22 +2,22 @@ import React, { forwardRef } from 'react';
 import { cx, type Color, type Size } from './utils';
 
 const COLOR: Record<Color, string> = {
-  neutral: 'status-neutral',
-  primary: 'status-primary',
-  secondary: 'status-secondary',
-  accent: 'status-accent',
-  info: 'status-info',
-  success: 'status-success',
-  warning: 'status-warning',
-  error: 'status-error',
+  neutral: 'nw-status--neutral',
+  primary: 'nw-status--primary',
+  secondary: 'nw-status--secondary',
+  accent: 'nw-status--accent',
+  info: 'nw-status--info',
+  success: 'nw-status--success',
+  warning: 'nw-status--warning',
+  error: 'nw-status--error',
 };
 
 const SIZE: Record<Size, string> = {
-  xs: 'status-xs',
-  sm: 'status-sm',
-  md: 'status-md',
-  lg: 'status-lg',
-  xl: 'status-xl',
+  xs: 'nw-status--xs',
+  sm: 'nw-status--sm',
+  md: 'nw-status--md',
+  lg: 'nw-status--lg',
+  xl: 'nw-status--xl',
 };
 
 export interface StatusProps extends React.HTMLAttributes<HTMLSpanElement> {
@@ -41,7 +41,7 @@ export interface StatusProps extends React.HTMLAttributes<HTMLSpanElement> {
 }
 
 /**
- * NEOWAVE Status — daisyUI `status` 기반
+ * NEOWAVE Status — `nw-status`
  *
  * 작은 점 하나로 상태를 나타낸다. 글자를 곁들이려면 `Badge`를 쓴다.
  *
@@ -64,10 +64,10 @@ export const Status = forwardRef<HTMLSpanElement, StatusProps>(({
     role="status"
     aria-label={label}
     className={cx(
-      'status',
+      'nw-status',
       color && COLOR[color],
       SIZE[size],
-      pulse && 'animate-pulse',
+      pulse && 'nw-status--pulse',
       className,
     )}
     {...props}

@@ -1,3 +1,64 @@
-/* NEOWAVE Kbd — owner: session-b5 */
+/* NEOWAVE Kbd — owner: session-b5
+ *
+ * A single keyboard key (`nw-kbd`) and a key combination (`nw-kbd-group`).
+ * Sizes pair a key height with the shared control font sizes.
+ */
 @layer components {
+  .nw-kbd {
+    --_h: 1.5rem;
+    --_fs: var(--nw-control-fs-md);
+
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    height: var(--_h);
+    min-width: var(--_h);
+    padding-inline: 0.45em;
+    border: 1px solid var(--nw-line-strong);
+    border-bottom-width: 2px;
+    border-radius: var(--nw-radius-sm);
+    background: var(--nw-elevated);
+    color: var(--nw-ink);
+    font-family: var(--nw-font-mono);
+    font-size: var(--_fs);
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+
+  .nw-kbd--xs {
+    --_h: 1.25rem;
+    --_fs: var(--nw-control-fs-xs);
+  }
+  .nw-kbd--sm {
+    --_h: 1.375rem;
+    --_fs: var(--nw-control-fs-sm);
+  }
+  .nw-kbd--md {
+    --_h: 1.5rem;
+    --_fs: var(--nw-control-fs-md);
+  }
+  .nw-kbd--lg {
+    --_h: 1.75rem;
+    --_fs: var(--nw-control-fs-lg);
+  }
+  .nw-kbd--xl {
+    --_h: 2rem;
+    --_fs: var(--nw-control-fs-xl);
+  }
+
+  .nw-kbd-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    vertical-align: middle;
+  }
+
+  .nw-kbd-group__separator {
+    color: var(--nw-ink-subtle);
+    font-size: var(--nw-control-fs-xs);
+    line-height: 1;
+  }
 }

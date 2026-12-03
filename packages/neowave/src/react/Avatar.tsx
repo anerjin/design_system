@@ -3,45 +3,37 @@ import { cx, type Color, type Size } from './utils';
 
 export type AvatarShape = 'circle' | 'rounded' | 'square' | 'squircle';
 
-/** daisyUI 아바타는 크기를 Tailwind 너비 유틸리티로 지정한다 */
+/** 크기 수정자는 지름(32~96px)과 이니셜 글자 크기를 함께 정한다 */
 const SIZE: Record<Size, string> = {
-  xs: 'w-8',
-  sm: 'w-12',
-  md: 'w-16',
-  lg: 'w-20',
-  xl: 'w-24',
-};
-
-const TEXT_SIZE: Record<Size, string> = {
-  xs: 'text-xs',
-  sm: 'text-sm',
-  md: 'text-lg',
-  lg: 'text-2xl',
-  xl: 'text-3xl',
+  xs: 'nw-avatar--xs',
+  sm: 'nw-avatar--sm',
+  md: 'nw-avatar--md',
+  lg: 'nw-avatar--lg',
+  xl: 'nw-avatar--xl',
 };
 
 const SHAPE: Record<AvatarShape, string> = {
-  circle: 'rounded-full',
-  rounded: 'rounded-xl',
-  square: 'rounded-none',
-  squircle: 'mask mask-squircle',
+  circle: 'nw-avatar--circle',
+  rounded: 'nw-avatar--rounded',
+  square: 'nw-avatar--square',
+  squircle: 'nw-avatar--squircle',
 };
 
 /** 이니셜 아바타의 배경/전경 색 */
 const PLACEHOLDER_COLOR: Record<Color, string> = {
-  neutral: 'bg-neutral text-neutral-content',
-  primary: 'bg-primary text-primary-content',
-  secondary: 'bg-secondary text-secondary-content',
-  accent: 'bg-accent text-accent-content',
-  info: 'bg-info text-info-content',
-  success: 'bg-success text-success-content',
-  warning: 'bg-warning text-warning-content',
-  error: 'bg-error text-error-content',
+  neutral: 'nw-avatar--neutral',
+  primary: 'nw-avatar--primary',
+  secondary: 'nw-avatar--secondary',
+  accent: 'nw-avatar--accent',
+  info: 'nw-avatar--info',
+  success: 'nw-avatar--success',
+  warning: 'nw-avatar--warning',
+  error: 'nw-avatar--error',
 };
 
 const STATUS: Record<'online' | 'offline', string> = {
-  online: 'avatar-online',
-  offline: 'avatar-offline',
+  online: 'nw-avatar--online',
+  offline: 'nw-avatar--offline',
 };
 
 export interface AvatarProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -73,8 +65,7 @@ export interface AvatarProps extends React.HTMLAttributes<HTMLDivElement> {
   color?: Color;
 
   /**
-   * 접속 상태 표시.
-   * daisyUI가 지원하는 것은 online / offline 두 가지다.
+   * 접속 상태 표시 (online / offline)
    */
   status?: 'online' | 'offline';
 
@@ -83,7 +74,7 @@ export interface AvatarProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * NEOWAVE Avatar — daisyUI `avatar` 기반
+ * NEOWAVE Avatar — `nw-avatar`
  *
  * @example
  * ```tsx
@@ -109,24 +100,21 @@ export const Avatar = forwardRef<HTMLDivElement, AvatarProps>(({
     <div
       ref={ref}
       className={cx(
-        'avatar',
-        isPlaceholder && 'avatar-placeholder',
+        'nw-avatar',
+        SIZE[size],
+        SHAPE[shape],
+        isPlaceholder && 'nw-avatar--placeholder',
+        isPlaceholder && PLACEHOLDER_COLOR[color],
         status && STATUS[status],
         className,
       )}
       {...props}
     >
-      <div
-        className={cx(
-          SIZE[size],
-          SHAPE[shape],
-          isPlaceholder && PLACEHOLDER_COLOR[color],
-        )}
-      >
+      <div className="nw-avatar__frame">
         {src
-          ? <img src={src} alt={alt || ''} />
+          ? <img className="nw-avatar__image" src={src} alt={alt || ''} />
           : children ?? (
-            <span className={TEXT_SIZE[size]}>
+            <span className="nw-avatar__initials">
               {(initials ?? '?').slice(0, 2).toUpperCase()}
             </span>
           )}
@@ -136,15 +124,6 @@ export const Avatar = forwardRef<HTMLDivElement, AvatarProps>(({
 });
 
 Avatar.displayName = 'Avatar';
-
-/** 아바타가 겹치는 정도 */
-const SPACING: Record<Size, string> = {
-  xs: '-space-x-2',
-  sm: '-space-x-3',
-  md: '-space-x-4',
-  lg: '-space-x-5',
-  xl: '-space-x-6',
-};
 
 export interface AvatarGroupProps extends React.HTMLAttributes<HTMLDivElement> {
   /**
@@ -163,7 +142,9 @@ export interface AvatarGroupProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * NEOWAVE AvatarGroup — daisyUI `avatar-group` 기반
+ * NEOWAVE AvatarGroup — `nw-avatar-group`
+ *
+ * 아바타를 지름의 1/4만큼 겹쳐 놓고, 사이를 카드색 테두리로 가른다.
  *
  * @example
  * ```tsx
@@ -189,7 +170,7 @@ export const AvatarGroup = forwardRef<HTMLDivElement, AvatarGroupProps>(({
   return (
     <div
       ref={ref}
-      className={cx('avatar-group', SPACING[size], className)}
+      className={cx('nw-avatar-group', className)}
       {...props}
     >
       {visible.map((child, i) =>
@@ -198,7 +179,7 @@ export const AvatarGroup = forwardRef<HTMLDivElement, AvatarGroupProps>(({
           : child)}
       {hidden > 0 && (
         <Avatar size={size}>
-          <span className={TEXT_SIZE[size]}>+{hidden}</span>
+          <span className="nw-avatar__initials">+{hidden}</span>
         </Avatar>
       )}
     </div>

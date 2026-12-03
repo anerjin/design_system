@@ -1,4 +1,5 @@
 import { Icon } from './Icon';
+import { Button } from './Button';
 import React, { forwardRef } from 'react';
 import { cx } from './utils';
 
@@ -6,14 +7,14 @@ export type CarouselDirection = 'horizontal' | 'vertical';
 export type CarouselSnap = 'start' | 'center' | 'end';
 
 const DIRECTION: Record<CarouselDirection, string> = {
-  horizontal: 'carousel-horizontal',
-  vertical: 'carousel-vertical',
+  horizontal: 'nw-carousel--horizontal',
+  vertical: 'nw-carousel--vertical',
 };
 
 const SNAP: Record<CarouselSnap, string> = {
-  start: 'carousel-start',
-  center: 'carousel-center',
-  end: 'carousel-end',
+  start: 'nw-carousel--snap-start',
+  center: 'nw-carousel--snap-center',
+  end: 'nw-carousel--snap-end',
 };
 
 export interface CarouselItem {
@@ -51,7 +52,7 @@ export interface CarouselProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * NEOWAVE Carousel — daisyUI `carousel` 기반
+ * NEOWAVE Carousel — `nw-carousel`
  *
  * CSS 스크롤 스냅으로 동작한다. 자동 재생은 없다.
  *
@@ -83,12 +84,12 @@ export const Carousel = forwardRef<HTMLDivElement, CarouselProps>(
       role="region"
       aria-roledescription="캐러셀"
       aria-label="슬라이드"
-      className={cx('carousel', DIRECTION[direction], SNAP[snap], className)}
+      className={cx('nw-carousel', DIRECTION[direction], SNAP[snap], className)}
       {...props}
     >
       {items.map((item, index) => {
-        const move = (event: React.MouseEvent<HTMLButtonElement>, offset: number) => {
-          const container = event.currentTarget.closest<HTMLElement>('.carousel');
+        const move = (event: React.MouseEvent<HTMLElement>, offset: number) => {
+          const container = event.currentTarget.closest<HTMLElement>('.nw-carousel');
           const target = container?.children[(index + offset + items.length) % items.length];
           if (!container || !(target instanceof HTMLElement)) return;
           const frame = container.getBoundingClientRect();
@@ -124,28 +125,32 @@ export const Carousel = forwardRef<HTMLDivElement, CarouselProps>(
             role="group"
             aria-roledescription="슬라이드"
             aria-label={`${index + 1} / ${items.length}`}
-            className={cx('carousel-item relative', itemClassName)}
+            className={cx('nw-carousel__item', itemClassName)}
           >
             {item.content}
 
             {showControls && items.length > 1 && (
-              <div className="absolute left-3 right-3 top-1/2 flex -translate-y-1/2 justify-between">
-                <button
-                  type="button"
+              <div className="nw-carousel__controls">
+                <Button
+                  variant="surface"
+                  size="sm"
+                  shape="circle"
+                  className="nw-carousel__control"
                   onClick={(event) => move(event, -1)}
-                  className="btn btn-circle btn-sm btn-surface"
                   aria-label="이전 슬라이드"
                 >
-                  <Icon name="chevron-left" size="1em" />
-                </button>
-                <button
-                  type="button"
+                  <Icon name={direction === 'vertical' ? 'chevron-up' : 'chevron-left'} size={16} />
+                </Button>
+                <Button
+                  variant="surface"
+                  size="sm"
+                  shape="circle"
+                  className="nw-carousel__control"
                   onClick={(event) => move(event, 1)}
-                  className="btn btn-circle btn-sm btn-surface"
                   aria-label="다음 슬라이드"
                 >
-                  <Icon name="chevron-right" size="1em" />
-                </button>
+                  <Icon name={direction === 'vertical' ? 'chevron-down' : 'chevron-right'} size={16} />
+                </Button>
               </div>
             )}
           </div>

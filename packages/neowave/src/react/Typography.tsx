@@ -19,22 +19,22 @@ export type TypographyDecoration = 'none' | 'underline' | 'line-through' | 'over
 export type TypographyDisplay = 'inline' | 'inline-block' | 'block';
 
 const VARIANT: Record<TypographyVariant, string> = {
-  display1: 'text-7xl font-black tracking-tight',
-  display2: 'text-6xl font-extrabold tracking-tight',
-  display3: 'text-5xl font-bold tracking-tight',
-  display4: 'text-4xl font-bold tracking-tight',
-  h1: 'text-4xl font-bold',
-  h2: 'text-3xl font-bold',
-  h3: 'text-2xl font-semibold',
-  h4: 'text-xl font-semibold',
-  h5: 'text-lg font-semibold',
-  h6: 'text-base font-semibold',
-  subtitle1: 'text-base font-medium',
-  subtitle2: 'text-sm font-medium',
-  body1: 'text-base',
-  body2: 'text-sm',
-  caption: 'text-xs opacity-70',
-  overline: 'text-xs uppercase tracking-widest',
+  display1: 'nw-typography--display1',
+  display2: 'nw-typography--display2',
+  display3: 'nw-typography--display3',
+  display4: 'nw-typography--display4',
+  h1: 'nw-typography--h1',
+  h2: 'nw-typography--h2',
+  h3: 'nw-typography--h3',
+  h4: 'nw-typography--h4',
+  h5: 'nw-typography--h5',
+  h6: 'nw-typography--h6',
+  subtitle1: 'nw-typography--subtitle1',
+  subtitle2: 'nw-typography--subtitle2',
+  body1: 'nw-typography--body1',
+  body2: 'nw-typography--body2',
+  caption: 'nw-typography--caption',
+  overline: 'nw-typography--overline',
 };
 
 /** 변형별 기본 태그 */
@@ -58,67 +58,67 @@ const ELEMENT: Record<TypographyVariant, React.ElementType> = {
 };
 
 const ALIGN: Record<TypographyAlign, string> = {
-  left: 'text-left',
-  center: 'text-center',
-  right: 'text-right',
-  justify: 'text-justify',
+  left: 'nw-typography--align-left',
+  center: 'nw-typography--align-center',
+  right: 'nw-typography--align-right',
+  justify: 'nw-typography--align-justify',
 };
 
 const WEIGHT: Record<TypographyWeight, string> = {
-  light: 'font-light',
-  regular: 'font-normal',
-  medium: 'font-medium',
-  semibold: 'font-semibold',
-  bold: 'font-bold',
-  black: 'font-black',
+  light: 'nw-typography--weight-light',
+  regular: 'nw-typography--weight-regular',
+  medium: 'nw-typography--weight-medium',
+  semibold: 'nw-typography--weight-semibold',
+  bold: 'nw-typography--weight-bold',
+  black: 'nw-typography--weight-black',
 };
 
+/** 역할색 글자는 밝은 바탕에서 읽히는 `--nw-<역할>-strong`을 쓴다 */
 const COLOR: Record<TypographyColor, string> = {
-  primary: 'text-primary',
-  secondary: 'text-secondary',
-  accent: 'text-accent',
-  neutral: 'text-neutral',
-  info: 'text-info',
-  success: 'text-success',
-  warning: 'text-warning',
-  error: 'text-error',
-  muted: 'opacity-60',
-  inherit: '',
+  primary: 'nw-typography--primary',
+  secondary: 'nw-typography--secondary',
+  accent: 'nw-typography--accent',
+  neutral: 'nw-typography--neutral',
+  info: 'nw-typography--info',
+  success: 'nw-typography--success',
+  warning: 'nw-typography--warning',
+  error: 'nw-typography--error',
+  muted: 'nw-typography--muted',
+  inherit: 'nw-typography--inherit',
 };
 
 const TRANSFORM: Record<TypographyTransform, string> = {
-  none: 'normal-case',
-  capitalize: 'capitalize',
-  uppercase: 'uppercase',
-  lowercase: 'lowercase',
+  none: 'nw-typography--transform-none',
+  capitalize: 'nw-typography--transform-capitalize',
+  uppercase: 'nw-typography--transform-uppercase',
+  lowercase: 'nw-typography--transform-lowercase',
 };
 
 const DECORATION: Record<TypographyDecoration, string> = {
-  none: 'no-underline',
-  underline: 'underline',
-  'line-through': 'line-through',
-  overline: 'overline',
+  none: 'nw-typography--decoration-none',
+  underline: 'nw-typography--decoration-underline',
+  'line-through': 'nw-typography--decoration-line-through',
+  overline: 'nw-typography--decoration-overline',
 };
 
 const DISPLAY: Record<TypographyDisplay, string> = {
-  inline: 'inline',
-  'inline-block': 'inline-block',
-  block: 'block',
+  inline: 'nw-typography--inline',
+  'inline-block': 'nw-typography--inline-block',
+  block: 'nw-typography--block',
 };
 
 /**
  * 줄 수 제한.
  *
- * Tailwind 스캐너는 `line-clamp-${n}` 같은 조립 문자열을 읽지 못하므로
- * 지원하는 값을 여기에 모두 적어 둔다.
+ * Tailwind 스캐너는 조립 문자열을 읽지 못하므로 지원하는 값을 여기에 모두 적어 둔다.
  */
 const CLAMP: Record<1 | 2 | 3 | 4 | 5 | 6, string> = {
-  1: 'line-clamp-1',
-  2: 'line-clamp-2',
-  3: 'line-clamp-3',
-  4: 'line-clamp-4',
-  5: 'line-clamp-5',
-  6: 'line-clamp-6',
+  1: 'nw-typography--clamp-1',
+  2: 'nw-typography--clamp-2',
+  3: 'nw-typography--clamp-3',
+  4: 'nw-typography--clamp-4',
+  5: 'nw-typography--clamp-5',
+  6: 'nw-typography--clamp-6',
 };
 
 export interface TypographyProps extends React.HTMLAttributes<HTMLElement> {
@@ -168,10 +168,11 @@ export interface TypographyProps extends React.HTMLAttributes<HTMLElement> {
 }
 
 /**
- * NEOWAVE Typography — Tailwind 텍스트 유틸리티 조합
+ * NEOWAVE Typography — `nw-typography`
  *
- * daisyUI에 대응 컴포넌트가 없다. 자체 `--ds-*` 타이포 토큰 대신
- * Tailwind 유틸리티를 리터럴 맵으로 묶어 같은 API를 유지한다.
+ * 변형별 크기·굵기·자간을 NEOWAVE 타입 스케일로 묶는다(neowave.one 섹션 제목의 촘촘한 자간,
+ * `overline`은 카라멜 라벨). 큰 제목(display1~3, h1)은 화면 폭에 따라 줄어든다.
+ * 나머지 속성도 모두 `nw-typography--*` 수정자로 붙으므로 `className`의 Tailwind 유틸리티가 이긴다.
  *
  * @example
  * ```tsx
@@ -203,6 +204,7 @@ export const Typography = forwardRef<HTMLElement, TypographyProps>(({
     <Component
       ref={ref}
       className={cx(
+        'nw-typography',
         VARIANT[variant],
         align && ALIGN[align],
         weight && WEIGHT[weight],
@@ -210,11 +212,11 @@ export const Typography = forwardRef<HTMLElement, TypographyProps>(({
         transform && TRANSFORM[transform],
         decoration && DECORATION[decoration],
         display && DISPLAY[display],
-        italic && 'italic',
-        truncate && 'truncate',
+        italic && 'nw-typography--italic',
+        truncate && 'nw-typography--truncate',
         clamp && CLAMP[clamp],
-        noSelect && 'select-none',
-        gutterBottom && 'mb-4',
+        noSelect && 'nw-typography--no-select',
+        gutterBottom && 'nw-typography--gutter',
         className,
       )}
       {...props}

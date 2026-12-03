@@ -30,10 +30,11 @@ export interface ListProps extends Omit<React.HTMLAttributes<HTMLUListElement>, 
 }
 
 /**
- * NEOWAVE List — daisyUI `list` 기반
+ * NEOWAVE List — `nw-list`
  *
- * `list-row` 안의 자식은 순서대로 배치되고, `list-col-grow`가 붙은 칸이
- * 남는 폭을 차지한다. `list-col-wrap`은 다음 줄로 넘어간다.
+ * `nw-list__row` 안의 자식은 한 줄에 순서대로 배치되고, `nw-list__grow`가 붙은 칸이
+ * 남는 폭을 차지한다. `nw-list__wrap`은 다음 줄로 넘어간다.
+ * `items` 대신 `children`으로 직접 그릴 때도 같은 클래스를 붙인다.
  *
  * @example
  * ```tsx
@@ -59,19 +60,19 @@ export const List = forwardRef<HTMLUListElement, ListProps>(({
 }, ref) => (
   <ul
     ref={ref}
-    className={cx('list rounded-box bg-card shadow-md', className)}
+    className={cx('nw-list', className)}
     {...props}
   >
     {title && (
-      <li className="p-4 pb-2 text-xs tracking-wide opacity-60">{title}</li>
+      <li className="nw-list__title">{title}</li>
     )}
 
     {items
       ? items.map((item) => (
-        <li key={item.id} className="list-row">
+        <li key={item.id} className="nw-list__row">
           {item.leading}
-          <div className="list-col-grow">{item.content}</div>
-          {item.wrapped && <div className="list-col-wrap text-xs">{item.wrapped}</div>}
+          <div className="nw-list__grow">{item.content}</div>
+          {item.wrapped && <div className="nw-list__wrap">{item.wrapped}</div>}
           {item.trailing}
         </li>
       ))

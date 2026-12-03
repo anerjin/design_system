@@ -3,23 +3,23 @@ import { cx, type Size } from './utils';
 import type { FieldColor } from './Input';
 
 const COLOR: Record<FieldColor, string> = {
-  neutral: 'file-input-neutral',
-  primary: 'file-input-primary',
-  secondary: 'file-input-secondary',
-  accent: 'file-input-accent',
-  info: 'file-input-info',
-  success: 'file-input-success',
-  warning: 'file-input-warning',
-  error: 'file-input-error',
-  ghost: 'file-input-ghost',
+  neutral: 'nw-file-input--neutral',
+  primary: 'nw-file-input--primary',
+  secondary: 'nw-file-input--secondary',
+  accent: 'nw-file-input--accent',
+  info: 'nw-file-input--info',
+  success: 'nw-file-input--success',
+  warning: 'nw-file-input--warning',
+  error: 'nw-file-input--error',
+  ghost: 'nw-file-input--ghost',
 };
 
 const SIZE: Record<Size, string> = {
-  xs: 'file-input-xs',
-  sm: 'file-input-sm',
-  md: 'file-input-md',
-  lg: 'file-input-lg',
-  xl: 'file-input-xl',
+  xs: 'nw-file-input--xs',
+  sm: 'nw-file-input--sm',
+  md: 'nw-file-input--md',
+  lg: 'nw-file-input--lg',
+  xl: 'nw-file-input--xl',
 };
 
 export interface FileInputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'size' | 'type'> {
@@ -34,7 +34,9 @@ export interface FileInputProps extends Omit<React.InputHTMLAttributes<HTMLInput
 }
 
 /**
- * NEOWAVE FileInput — daisyUI `file-input` 기반
+ * NEOWAVE FileInput — `nw-file-input`
+ *
+ * 네이티브 `<input type="file">`다. 파일 선택 버튼(`::file-selector-button`)이 필드 안쪽 왼쪽에 붙는다.
  *
  * @example
  * ```tsx
@@ -51,7 +53,7 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(({
   <input
     ref={ref}
     type="file"
-    className={cx('file-input', color && COLOR[color], SIZE[size], className)}
+    className={cx('nw-file-input', color && COLOR[color], SIZE[size], className)}
     {...props}
   />
 ));

@@ -10,7 +10,7 @@ export function cx(...parts: unknown[]): string {
   return parts.filter((part): part is string => typeof part === 'string' && part !== '').join(' ');
 }
 
-/** daisyUI 시맨틱 색상 */
+/** NEOWAVE 역할 색상 (tokens.css의 --nw-<role>) */
 export type Color =
   | 'neutral'
   | 'primary'
@@ -21,7 +21,7 @@ export type Color =
   | 'warning'
   | 'error';
 
-/** daisyUI 크기 스케일 */
+/** NEOWAVE 크기 스케일 (--nw-control-*) */
 export type Size = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
 /** 상태 표현용 색상 (성공/경고/오류/정보) */

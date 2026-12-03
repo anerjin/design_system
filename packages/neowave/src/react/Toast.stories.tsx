@@ -17,7 +17,7 @@ const meta: Meta<typeof Toast> = {
     layout: 'fullscreen',
     gallery: {
       description: '화면 모서리에 잠깐 뜨는 알림. 컴포넌트와 명령형 헬퍼를 모두 제공한다.',
-      daisyui: 'toast',
+      cssClass: 'nw-toast',
       props: [
         { name: 'placement', type: 'top-start … bottom-end', defaultValue: 'bottom-end', description: '9방향' },
         { name: 'toast.show', type: '(options) => handle', description: '명령형으로 띄운다' },

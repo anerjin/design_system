@@ -34,7 +34,7 @@ const meta: Meta<typeof Carousel> = {
     layout: 'padded',
     gallery: {
       description: 'CSS 스크롤 스냅으로 넘기는 슬라이드. 화살표는 페이지 이동 없이 슬라이드만 전환한다.',
-      daisyui: 'carousel',
+      cssClass: 'nw-carousel',
       props: [
         { name: 'items', type: 'CarouselItem[]', description: 'id와 content' },
         { name: 'direction', type: 'horizontal | vertical', defaultValue: 'horizontal' },

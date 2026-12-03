@@ -6,9 +6,9 @@ import { Diff } from './Diff';
  *
  * 색을 직접 박지 않고 테마 색으로 칠한다 — 툴바에서 테마를 바꾸면 함께 바뀐다.
  *
- * 크기는 지정하지 않는다. daisyUI가 `.diff-item-* > *`에 `width: 100cqi`를 줘서
- * 컨테이너 전체 폭으로 늘려 놓는데, 여기서 `w-full`을 주면 그게 덮여
- * 칸 너비에만 그려지고 반대쪽 판에 가려진다.
+ * 크기는 지정하지 않는다. `.nw-diff__before > *`와 `.nw-diff__after > *`는
+ * `width: 100cqi`로 컨테이너 전체 폭까지 늘어나는데, 여기서 `w-full`을 주면
+ * 그게 덮여 칸 너비에만 그려지고 반대쪽 판에 가려진다.
  */
 const Panel = ({ className, label, align }: {
   className: string;
@@ -34,7 +34,7 @@ const meta: Meta<typeof Diff> = {
     layout: 'padded',
     gallery: {
       description: '손잡이를 끌어 두 내용을 겹쳐 비교한다.',
-      daisyui: 'diff',
+      cssClass: 'nw-diff',
       props: [
         { name: 'before', type: 'ReactNode', description: '왼쪽(기준) 내용' },
         { name: 'after', type: 'ReactNode', description: '오른쪽(비교) 내용' },

@@ -11,7 +11,7 @@ const meta: Meta<typeof Kbd> = {
     layout: 'centered',
     gallery: {
       description: '키보드 키를 표현한다. 조합은 KbdGroup으로 묶는다.',
-      daisyui: 'kbd',
+      cssClass: 'nw-kbd',
       props: [
         { name: 'size', type: 'xs | sm | md | lg | xl', defaultValue: 'md' },
         { name: 'keys', type: 'ReactNode[]', description: 'KbdGroup에서 키 조합' },

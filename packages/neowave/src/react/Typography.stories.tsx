@@ -28,7 +28,9 @@ const meta: Meta<typeof Typography> = {
   parameters: {
     layout: 'padded',
     gallery: {
-      description: 'Tailwind 텍스트 유틸리티를 묶은 컴포넌트. daisyUI에 대응이 없어 NEOWAVE가 직접 만든다.',
+      description:
+        'NEOWAVE 타입 스케일을 담은 텍스트 컴포넌트. 제목은 neowave.one처럼 촘촘한 자간을 쓰고, 역할색 글자는 밝은 바탕에서도 읽히는 진한 색을 쓴다.',
+      cssClass: 'nw-typography',
       props: [
         { name: 'variant', type: 'display1-4 | h1-h6 | subtitle1-2 | body1-2 | caption | overline', defaultValue: 'body1' },
         { name: 'as', type: 'ElementType', description: '렌더할 태그를 직접 지정' },
@@ -63,7 +65,7 @@ export const Variants: Story = {
     <div className="flex flex-col gap-2">
       {VARIANTS.map((variant) => (
         <div key={variant} className="flex items-baseline gap-4">
-          <span className="w-24 shrink-0 text-xs opacity-50">{variant}</span>
+          <span className="w-24 shrink-0 text-xs text-ink-muted">{variant}</span>
           <Typography variant={variant}>다람쥐 헌 쳇바퀴에 타고파</Typography>
         </div>
       ))}
@@ -117,7 +119,7 @@ export const Truncation: Story = {
       {([2, 3] as const).map((n) => (
         <Typography key={n} variant="body2" clamp={n}>
           여러 줄 자르기 예시입니다. 지정한 줄 수를 넘어가면 잘립니다.
-          Tailwind 스캐너가 조립된 클래스를 읽지 못하므로 line-clamp-1부터 6까지를
+          Tailwind 스캐너가 조립된 클래스를 읽지 못하므로 nw-typography--clamp-1부터 6까지를
           리터럴 맵에 미리 적어 두었습니다. 그래서 clamp 값은 1~6만 지원합니다.
         </Typography>
       ))}

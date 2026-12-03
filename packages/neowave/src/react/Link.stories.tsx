@@ -13,7 +13,7 @@ const meta: Meta<typeof Link> = {
     layout: 'padded',
     gallery: {
       description: '본문 링크. as로 라우터의 Link 컴포넌트를 끼워 넣을 수 있다.',
-      daisyui: 'link',
+      cssClass: 'nw-link',
       props: [
         { name: 'color', type: 'neutral | primary | … | error' },
         { name: 'hoverOnly', type: 'boolean', defaultValue: 'false', description: '올렸을 때만 밑줄' },

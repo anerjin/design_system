@@ -24,8 +24,8 @@ const meta: Meta<typeof Hero> = {
   parameters: {
     layout: 'fullscreen',
     gallery: {
-      description: '페이지 첫 화면. 배경 이미지를 주면 어두운 오버레이가 함께 깔린다.',
-      daisyui: 'hero',
+      description: '페이지 첫 화면. 배경 이미지를 주면 테마 바탕색 오버레이가 깔려 라이트·다크 모두에서 글자가 읽힌다.',
+      cssClass: 'nw-hero',
       props: [
         { name: 'backgroundImage', type: 'string', description: '주면 오버레이가 함께 깔린다' },
         { name: 'overlay', type: 'boolean', defaultValue: 'true' },
@@ -50,7 +50,7 @@ export const Default: Story = {
       <div className="max-w-md">
         <Typography variant="h1" gutterBottom>안녕하세요</Typography>
         <Typography variant="body1" color="muted" gutterBottom>
-          NEOWAVE는 daisyUI 위에 올린 React 디자인 시스템입니다.
+          NEOWAVE는 따뜻한 크림 톤의 React 디자인 시스템입니다.
         </Typography>
         <Button color="primary">시작하기</Button>
       </div>
@@ -61,10 +61,10 @@ export const Default: Story = {
 export const WithBackgroundImage: Story = {
   render: () => (
     <Hero backgroundImage={PHOTO} className="min-h-96 bg-cover bg-center">
-      <div className="max-w-md text-neutral-content">
+      <div className="max-w-md">
         <Typography variant="h1" gutterBottom>배경 위의 문구</Typography>
         <Typography variant="body1" gutterBottom>
-          배경 이미지를 주면 어두운 오버레이가 함께 깔려 글자가 읽힙니다.
+          배경 이미지를 주면 테마 바탕색 오버레이가 함께 깔려 글자가 읽힙니다.
         </Typography>
         <Button color="primary">둘러보기</Button>
       </div>
@@ -91,7 +91,7 @@ export const SolidBackground: Story = {
 export const SideBySide: Story = {
   render: () => (
     <Hero className="min-h-96 bg-elevated" contentClassName="flex-col lg:flex-row">
-      <div className="h-48 w-full max-w-sm rounded-box bg-primary shadow-2xl" />
+      <div className="h-48 w-full max-w-sm rounded-box bg-primary shadow-lg" />
       <div>
         <Typography variant="h2" gutterBottom>제품 소개</Typography>
         <Typography variant="body2" color="muted" gutterBottom>

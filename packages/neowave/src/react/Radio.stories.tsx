@@ -15,7 +15,7 @@ const meta: Meta<typeof Radio> = {
     layout: 'centered',
     gallery: {
       description: '하나만 고르는 선택지. 그룹이 name과 선택값을 컨텍스트로 내려준다.',
-      daisyui: 'radio',
+      cssClass: 'nw-radio',
       props: [
         { name: 'label', type: 'ReactNode' },
         { name: 'description', type: 'ReactNode' },

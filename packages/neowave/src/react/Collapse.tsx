@@ -5,15 +5,15 @@ export type CollapseIcon = 'arrow' | 'plus' | 'none';
 export type CollapseVariant = 'bordered' | 'ghost' | 'filled';
 
 const ICON: Record<CollapseIcon, string> = {
-  arrow: 'collapse-arrow',
-  plus: 'collapse-plus',
+  arrow: 'nw-collapse--arrow',
+  plus: 'nw-collapse--plus',
   none: '',
 };
 
 const VARIANT: Record<CollapseVariant, string> = {
-  bordered: 'bg-card border border-line',
-  ghost: '',
-  filled: 'bg-elevated',
+  bordered: 'nw-collapse--bordered',
+  ghost: 'nw-collapse--ghost',
+  filled: 'nw-collapse--filled',
 };
 
 // `title`은 HTML의 툴팁 속성과 이름이 겹치므로 걷어내고 새로 정의한다
@@ -46,7 +46,7 @@ export interface CollapseProps extends Omit<React.HTMLAttributes<HTMLDivElement>
 }
 
 /**
- * NEOWAVE Collapse — daisyUI `collapse` 기반
+ * NEOWAVE Collapse — `nw-collapse`
  *
  * 하나만 접었다 펴는 단순한 경우에 쓴다.
  * 여러 항목을 묶어 관리하려면 `Accordion`을 쓴다.
@@ -82,16 +82,16 @@ export const Collapse = forwardRef<HTMLDivElement, CollapseProps>(({
     <div
       ref={ref}
       className={cx(
-        'collapse',
+        'nw-collapse',
         ICON[icon],
         VARIANT[variant],
-        isOpen ? 'collapse-open' : 'collapse-close',
+        isOpen && 'is-open',
         className,
       )}
       {...props}
     >
       <div
-        className="collapse-title font-semibold"
+        className="nw-collapse__trigger"
         role="button"
         tabIndex={0}
         aria-expanded={isOpen}
@@ -105,7 +105,9 @@ export const Collapse = forwardRef<HTMLDivElement, CollapseProps>(({
       >
         {title}
       </div>
-      <div className="collapse-content text-sm">{children}</div>
+      <div className="nw-collapse__panel">
+        <div className="nw-collapse__content">{children}</div>
+      </div>
     </div>
   );
 });

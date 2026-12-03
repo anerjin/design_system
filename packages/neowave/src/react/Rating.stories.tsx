@@ -14,7 +14,7 @@ const meta: Meta<typeof Rating> = {
     layout: 'padded',
     gallery: {
       description: '별점 등 점수 입력. 라디오 묶음이라 키보드로도 조작된다.',
-      daisyui: 'rating',
+      cssClass: 'nw-rating',
       props: [
         { name: 'max', type: 'number', defaultValue: '5' },
         { name: 'shape', type: 'star | star-2 | heart | squircle | circle | diamond', defaultValue: 'star' },

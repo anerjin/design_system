@@ -6,21 +6,22 @@ import { cx } from './utils';
 export type ModalSize = 'sm' | 'md' | 'lg' | 'xl' | 'fullscreen';
 export type ModalPlacement = 'top' | 'middle' | 'bottom' | 'start' | 'end';
 
-/** daisyUI `modal-box`의 기본 최대 폭을 유틸리티로 덮어쓴다 */
+/** 모달 상자의 최대 폭. `fullscreen`은 화면 전체를 덮는다 */
 const SIZE: Record<ModalSize, string> = {
-  sm: 'max-w-sm',
-  md: '',
-  lg: 'max-w-2xl',
-  xl: 'max-w-5xl',
-  fullscreen: 'max-w-none w-screen h-screen max-h-none rounded-none',
+  sm: 'nw-modal--sm',
+  md: 'nw-modal--md',
+  lg: 'nw-modal--lg',
+  xl: 'nw-modal--xl',
+  fullscreen: 'nw-modal--fullscreen',
 };
 
+/** `bottom` · `start` · `end`는 화면 가장자리에 붙는 시트 형태다 */
 const PLACEMENT: Record<ModalPlacement, string> = {
-  top: 'modal-top',
-  middle: 'modal-middle',
-  bottom: 'modal-bottom',
-  start: 'modal-start',
-  end: 'modal-end',
+  top: 'nw-modal--top',
+  middle: 'nw-modal--middle',
+  bottom: 'nw-modal--bottom',
+  start: 'nw-modal--start',
+  end: 'nw-modal--end',
 };
 
 export interface ModalProps extends Omit<React.DialogHTMLAttributes<HTMLDialogElement>, 'title' | 'onClose'> {
@@ -72,14 +73,16 @@ export interface ModalProps extends Omit<React.DialogHTMLAttributes<HTMLDialogEl
   /** 열릴 때 호출된다 */
   onOpen?: () => void;
 
-  /** `modal-box`에 적용할 추가 클래스 */
+  /** 모달 상자(`nw-modal__box`)에 적용할 추가 클래스 */
   boxClassName?: string;
 
   children: React.ReactNode;
 }
 
 /**
- * NEOWAVE Modal — daisyUI `modal` + 네이티브 `<dialog>` 기반
+ * NEOWAVE Modal — `nw-modal`, 네이티브 `<dialog>` + `showModal()` 기반
+ *
+ * 포커스 트랩·Escape·배경(`::backdrop`)은 브라우저가 처리한다.
  *
  * header / body / footer 중 body만 스크롤된다.
  * header={false}로 헤더를 숨기고, footer를 생략하면 푸터 없이 사용할 수 있다.
@@ -157,7 +160,7 @@ const Modal = forwardRef<HTMLDialogElement, ModalProps>(
     return (
       <dialog
         ref={setRefs}
-        className={cx('modal', PLACEMENT[placement], className)}
+        className={cx('nw-modal', PLACEMENT[placement], SIZE[size], className)}
         aria-labelledby={hasHeader && hasHeading ? titleId : undefined}
         aria-label={!hasHeader || !hasHeading ? '모달' : undefined}
         onClose={() => onClose?.()}
@@ -168,10 +171,10 @@ const Modal = forwardRef<HTMLDialogElement, ModalProps>(
         }}
         {...props}
       >
-        <div className={cx('modal-box nw-modal-box', SIZE[size], boxClassName)}>
+        <div className={cx('nw-modal__box', boxClassName)}>
           {hasHeader && (
-            <header className="nw-modal-header">
-              <div id={hasHeading ? titleId : undefined} className="nw-modal-heading">
+            <header className="nw-modal__header">
+              <div id={hasHeading ? titleId : undefined} className="nw-modal__heading">
                 {header !== undefined || composedTitle === heading ? (
                   heading
                 ) : (
@@ -208,7 +211,7 @@ const Modal = forwardRef<HTMLDialogElement, ModalProps>(
 
         {/* 배경 클릭으로 닫기 — staticBackdrop이면 이 폼을 두지 않는다 */}
         {!staticBackdrop && (
-          <form method="dialog" className="modal-backdrop">
+          <form method="dialog" className="nw-modal__backdrop">
             <button type="submit" tabIndex={-1} aria-label="배경을 눌러 닫기">
               close
             </button>
@@ -228,7 +231,7 @@ export interface ModalSectionProps extends React.HTMLAttributes<HTMLElement> {
 /** Modal.Title — 헤더를 직접 구성할 때 쓴다 */
 export const ModalTitle = forwardRef<HTMLHeadingElement, ModalSectionProps>(
   ({ className, children, ...props }, ref) => (
-    <h2 ref={ref} className={cx('nw-modal-title', className)} {...props}>
+    <h2 ref={ref} className={cx('nw-modal__title', className)} {...props}>
       {children}
     </h2>
   ),
@@ -239,7 +242,7 @@ ModalTitle.displayName = 'ModalTitle';
 /** Modal.Body */
 export const ModalBody = forwardRef<HTMLDivElement, ModalSectionProps>(
   ({ className, children, ...props }, ref) => (
-    <div ref={ref} className={cx('nw-modal-body', className)} {...props}>
+    <div ref={ref} className={cx('nw-modal__body', className)} {...props}>
       {children}
     </div>
   ),
@@ -247,10 +250,10 @@ export const ModalBody = forwardRef<HTMLDivElement, ModalSectionProps>(
 
 ModalBody.displayName = 'ModalBody';
 
-/** Modal.Actions — daisyUI `modal-action` */
+/** Modal.Actions — 하단 액션 영역 */
 export const ModalActions = forwardRef<HTMLDivElement, ModalSectionProps>(
   ({ className, children, ...props }, ref) => (
-    <footer ref={ref} className={cx('modal-action nw-modal-footer', className)} {...props}>
+    <footer ref={ref} className={cx('nw-modal__footer', className)} {...props}>
       {children}
     </footer>
   ),

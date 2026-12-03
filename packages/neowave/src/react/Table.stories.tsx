@@ -69,14 +69,16 @@ const meta: Meta<typeof Table<Member>> = {
   parameters: {
     layout: 'padded',
     gallery: {
-      description: '정렬·선택·고정 헤더를 갖춘 표. 행 타입이 제네릭으로 유지된다.',
-      daisyui: 'table',
+      description:
+        '정렬·선택·고정 헤더를 갖춘 표. 둥근 카드 컨테이너 안에 담기며, 선택한 행과 정렬 표시는 카라멜 강조색을 쓴다. 행 타입이 제네릭으로 유지된다.',
+      cssClass: 'nw-table',
       props: [
         { name: 'columns', type: 'TableColumn<T>[]', description: 'key · label · align · sortable · render' },
         { name: 'data', type: 'T[]' },
         { name: 'zebra', type: 'boolean', defaultValue: 'false', description: '줄무늬 배경' },
         { name: 'selectable', type: 'boolean', defaultValue: 'false', description: '행 선택 체크박스' },
         { name: 'pinRows', type: 'boolean', defaultValue: 'false', description: '헤더 고정' },
+        { name: 'pinCols', type: 'boolean', defaultValue: 'false', description: '첫 열 고정' },
         { name: 'loading', type: 'boolean', defaultValue: 'false' },
       ],
     },
@@ -88,6 +90,7 @@ const meta: Meta<typeof Table<Member>> = {
     hoverable: { control: 'boolean' },
     bordered: { control: 'boolean' },
     pinRows: { control: 'boolean' },
+    pinCols: { control: 'boolean' },
     selectable: { control: 'boolean' },
     loading: { control: 'boolean' },
   },
@@ -109,7 +112,7 @@ export const Sizes: Story = {
     <div className="flex flex-col gap-6">
       {SIZES.map((size) => (
         <div key={size} className="flex flex-col gap-1">
-          <span className="text-xs opacity-60">{size}</span>
+          <span className="text-xs text-ink-muted">{size}</span>
           <Table size={size} bordered columns={columns.slice(0, 3)} data={members.slice(0, 2)} />
         </div>
       ))}
@@ -138,7 +141,7 @@ export const Selectable: Story = {
           columns={columns}
           data={members}
         />
-        <p className="text-sm opacity-60">선택된 행: {selected.join(', ') || '없음'}</p>
+        <p className="text-sm text-ink-muted">선택된 행: {selected.join(', ') || '없음'}</p>
       </div>
     );
   },
@@ -197,7 +200,24 @@ export const WithFooterAndActions: Story = {
         },
       ]}
       data={members}
-      footer={<span className="text-sm opacity-60">전체 {members.length}명</span>}
+      footer={<span className="text-sm">전체 {members.length}명</span>}
     />
+  ),
+};
+
+/** 가로로 스크롤해도 첫 열(이름)이 붙어 있다 */
+export const PinnedColumn: Story = {
+  render: () => (
+    <div className="max-w-md">
+      <Table
+        pinCols
+        zebra
+        bordered
+        className="min-w-200"
+        rowKey={(row) => row.id}
+        columns={columns}
+        data={members}
+      />
+    </div>
   ),
 };

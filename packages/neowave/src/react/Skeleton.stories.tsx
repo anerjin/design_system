@@ -8,7 +8,7 @@ const meta: Meta<typeof Skeleton> = {
     layout: 'padded',
     gallery: {
       description: '내용이 오기 전 자리를 표시한다. 크기는 직접 지정한다.',
-      daisyui: 'skeleton',
+      cssClass: 'nw-skeleton',
       props: [
         { name: 'className', type: 'string', description: 'h-* / w-* 로 크기를 준다' },
         { name: 'as', type: 'ElementType', defaultValue: "'div'" },
@@ -50,7 +50,7 @@ export const Text: StoryObj<typeof SkeletonText> = {
 /** 카드 하나가 불러와지는 동안의 모습 */
 export const CardPlaceholder: Story = {
   render: () => (
-    <div className="flex w-72 flex-col gap-4 rounded-box border border-line p-4">
+    <div className="flex w-72 flex-col gap-4 rounded-box border border-line bg-card p-4">
       <Skeleton className="h-40 w-full rounded-box" />
       <div className="flex items-center gap-3">
         <Skeleton className="size-10 shrink-0 rounded-full" />

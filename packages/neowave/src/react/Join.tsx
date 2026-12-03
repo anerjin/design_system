@@ -4,8 +4,8 @@ import { cx } from './utils';
 export type JoinDirection = 'horizontal' | 'vertical';
 
 const DIRECTION: Record<JoinDirection, string> = {
-  horizontal: 'join-horizontal',
-  vertical: 'join-vertical',
+  horizontal: 'nw-join--horizontal',
+  vertical: 'nw-join--vertical',
 };
 
 export interface JoinProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -20,8 +20,8 @@ export interface JoinProps extends React.HTMLAttributes<HTMLDivElement> {
 
 export interface JoinItemProps extends React.HTMLAttributes<HTMLDivElement> {
   /**
-   * 렌더할 태그. 기본은 `div`이며, 버튼·입력을 감싸지 않고 직접 쓰려면
-   * 자식에 `join-item` 클래스를 붙이는 편이 낫다.
+   * 렌더할 태그. 기본은 `div`다. 버튼·입력은 `Join`의 직접 자식으로 두면 되므로
+   * 감쌀 필요가 없다. 글자·아이콘 같은 임의 내용을 붙일 때 쓴다.
    */
   as?: React.ElementType;
 
@@ -29,22 +29,22 @@ export interface JoinItemProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * NEOWAVE Join — daisyUI `join` 기반
+ * NEOWAVE Join — `nw-join`
  *
  * 여러 요소를 붙여서 하나의 덩어리로 보이게 한다.
- * **자식에는 `join-item` 클래스가 있어야 한다.** `Join.Item`을 쓰거나
- * 자식 컴포넌트의 `className`에 직접 넣는다.
+ * **직접 자식은 모두 이어 붙는다.** 안쪽 모서리는 각지고, 바깥 모서리만 둥글다
+ * (가로는 알약, 세로는 필드 라운드). 별도 클래스가 필요 없다.
  *
  * @example
  * ```tsx
  * <Join>
- *   <Button className="join-item">이전</Button>
- *   <Button className="join-item">다음</Button>
+ *   <Button>이전</Button>
+ *   <Button>다음</Button>
  * </Join>
  *
- * <Join direction="vertical">
- *   <Join.Item as="button" className="btn">위</Join.Item>
- *   <Join.Item as="button" className="btn">아래</Join.Item>
+ * <Join>
+ *   <Join.Item className="border border-line-strong bg-elevated px-3">https://</Join.Item>
+ *   <Input placeholder="example.com" />
  * </Join>
  * ```
  */
@@ -54,21 +54,21 @@ const Join = forwardRef<HTMLDivElement, JoinProps>(({
   children,
   ...props
 }, ref) => (
-  <div ref={ref} className={cx('join', DIRECTION[direction], className)} {...props}>
+  <div ref={ref} className={cx('nw-join', DIRECTION[direction], className)} {...props}>
     {children}
   </div>
 ));
 
 Join.displayName = 'Join';
 
-/** Join.Item — `join-item` 클래스를 붙여주는 얇은 래퍼 */
+/** Join.Item — 임의 내용을 Join 안에 붙이는 얇은 래퍼 (`nw-join__item`) */
 export const JoinItem = forwardRef<HTMLDivElement, JoinItemProps>(({
   as: Component = 'div',
   className,
   children,
   ...props
 }, ref) => (
-  <Component ref={ref} className={cx('join-item', className)} {...props}>
+  <Component ref={ref} className={cx('nw-join__item', className)} {...props}>
     {children}
   </Component>
 ));

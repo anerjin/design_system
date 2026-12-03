@@ -8,17 +8,23 @@ export type NavbarPosition = 'static' | 'sticky' | 'fixed-top' | 'fixed-bottom';
 export type NavbarAlign = 'start' | 'center' | 'end';
 
 const VARIANT: Record<NavbarVariant, string> = {
-  default: 'bg-card',
-  ghost: '',
-  neutral: 'bg-neutral text-neutral-content',
-  primary: 'bg-primary text-primary-content',
+  default: 'nw-navbar--default',
+  ghost: 'nw-navbar--ghost',
+  neutral: 'nw-navbar--neutral',
+  primary: 'nw-navbar--primary',
 };
 
 const POSITION: Record<NavbarPosition, string> = {
   static: '',
-  sticky: 'sticky top-0 z-30',
-  'fixed-top': 'fixed top-0 left-0 right-0 z-30',
-  'fixed-bottom': 'fixed bottom-0 left-0 right-0 z-30',
+  sticky: 'nw-navbar--sticky',
+  'fixed-top': 'nw-navbar--fixed-top',
+  'fixed-bottom': 'nw-navbar--fixed-bottom',
+};
+
+const ALIGN: Record<NavbarAlign, string> = {
+  start: 'nw-navbar--align-start',
+  center: 'nw-navbar--align-center',
+  end: 'nw-navbar--align-end',
 };
 
 export interface NavItem {
@@ -97,13 +103,13 @@ function NavbarPopup({ children, nested = false }: { children: React.ReactNode; 
   return (
     <MenuPrimitive.Portal>
       <MenuPrimitive.Positioner
-        className="nw-navbar-positioner"
+        className="nw-navbar__positioner"
         side={nested ? 'right' : 'bottom'}
         align="start"
         sideOffset={nested ? 4 : 8}
         collisionPadding={8}
       >
-        <MenuPrimitive.Popup className="nw-navbar-popup">{children}</MenuPrimitive.Popup>
+        <MenuPrimitive.Popup className="nw-navbar__popup">{children}</MenuPrimitive.Popup>
       </MenuPrimitive.Positioner>
     </MenuPrimitive.Portal>
   );
@@ -113,10 +119,10 @@ function PopupItem({ item }: { item: NavItem }) {
   if (item.children?.length) {
     return (
       <MenuPrimitive.SubmenuRoot>
-        <MenuPrimitive.SubmenuTrigger className="nw-navbar-popup-item" disabled={item.disabled}>
+        <MenuPrimitive.SubmenuTrigger className="nw-navbar__popup-item" disabled={item.disabled}>
           {item.icon}
-          <span>{item.label}</span>
-          <Icon name="chevron-right" size={14} className="ms-auto" />
+          <span className="nw-navbar__popup-label">{item.label}</span>
+          <Icon name="chevron-right" size={14} className="nw-navbar__chevron" />
         </MenuPrimitive.SubmenuTrigger>
         <NavbarPopup nested>
           {item.children.map((child) => (
@@ -128,7 +134,7 @@ function PopupItem({ item }: { item: NavItem }) {
   }
   return (
     <MenuPrimitive.Item
-      className="nw-navbar-popup-item"
+      className="nw-navbar__popup-item"
       disabled={item.disabled}
       render={
         <a
@@ -139,7 +145,7 @@ function PopupItem({ item }: { item: NavItem }) {
       }
     >
       {item.icon}
-      <span>{item.label}</span>
+      <span className="nw-navbar__popup-label">{item.label}</span>
     </MenuPrimitive.Item>
   );
 }
@@ -166,14 +172,13 @@ function NavbarMenu({
   return (
     <MenuPrimitive.Root open={open} onOpenChange={setOpen} modal={false}>
       <MenuPrimitive.Trigger
-        className={cx('nw-navbar-link', mobile && 'nw-navbar-toggle')}
+        className={cx('nw-navbar__link', mobile && 'nw-navbar__toggle', active && 'is-active')}
         disabled={disabled}
         aria-label={mobile ? '메뉴 열기' : undefined}
-        data-active={active || undefined}
       >
         {icon}
         {label}
-        {!mobile && <Icon name="chevron-down" size={14} />}
+        {!mobile && <Icon name="chevron-down" size={14} className="nw-navbar__caret" />}
       </MenuPrimitive.Trigger>
       <NavbarPopup>
         {items.map((item) => (
@@ -185,7 +190,10 @@ function NavbarMenu({
 }
 
 /**
- * NEOWAVE Navbar — daisyUI `navbar` + `menu` 기반
+ * NEOWAVE Navbar — `nw-navbar`
+ *
+ * neowave.one 상단 바를 따른다: 반투명 크림 바탕 + 블러, 알약 컨테이너 안의 링크,
+ * 현재 메뉴는 카라멜 강조색. `brand` 안의 `<em>`은 잉크→카라멜 그라디언트 글자가 된다.
  *
  * 실제 컨테이너와 메뉴의 너비를 비교해 반응형으로 전환한다.
  * Base UI 메뉴가 포커스·키보드·중첩 메뉴·화면 경계 처리를 담당한다.
@@ -258,34 +266,33 @@ export const Navbar = forwardRef<HTMLElement, NavbarProps>(
           else if (ref) ref.current = node;
         }}
         className={cx(
-          'navbar nw-navbar',
+          'nw-navbar',
           VARIANT[variant],
           POSITION[position],
-          shadow && 'shadow-sm',
+          ALIGN[align],
+          shadow && 'nw-navbar--shadow',
+          collapsible && 'nw-navbar--collapsible',
+          compact && 'is-compact',
           className,
         )}
-        data-variant={variant}
-        data-align={align}
-        data-compact={compact || undefined}
-        data-collapsible={collapsible}
         {...props}
       >
-        <div className="nw-navbar-inner">
-          <div className="nw-navbar-start">
+        <div className="nw-navbar__inner">
+          <div className="nw-navbar__start">
             {collapsible && hasItems && (
               <NavbarMenu mobile items={items} label={<Icon name="menu" size={20} />} compact={compact} />
             )}
 
             {brand && (
-              <a ref={brandRef} href={brandHref} className="nw-navbar-brand">
+              <a ref={brandRef} href={brandHref} className="nw-navbar__brand">
                 {brand}
               </a>
             )}
           </div>
 
           {hasItems && (
-            <div className="nw-navbar-desktop">
-              <ul ref={menuRef} className="nw-navbar-menu">
+            <div className="nw-navbar__desktop">
+              <ul ref={menuRef} className="nw-navbar__menu">
                 {items.map((item) => (
                   <li key={item.id}>
                     {item.children?.length ? (
@@ -300,7 +307,7 @@ export const Navbar = forwardRef<HTMLElement, NavbarProps>(
                     ) : (
                       <a
                         href={item.disabled ? undefined : item.href}
-                        className="nw-navbar-link"
+                        className="nw-navbar__link"
                         aria-current={item.active ? 'page' : undefined}
                         aria-disabled={item.disabled || undefined}
                         role={!item.href ? 'button' : undefined}
@@ -326,7 +333,7 @@ export const Navbar = forwardRef<HTMLElement, NavbarProps>(
             </div>
           )}
 
-          <div ref={actionsRef} className="nw-navbar-actions">
+          <div ref={actionsRef} className="nw-navbar__actions">
             {actions}
           </div>
         </div>

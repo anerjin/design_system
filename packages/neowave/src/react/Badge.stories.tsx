@@ -16,7 +16,7 @@ const meta: Meta<typeof Badge> = {
     layout: 'centered',
     gallery: {
       description: '상태나 개수를 나타내는 작은 표식. 5가지 스타일 × 8가지 색상.',
-      daisyui: 'badge',
+      cssClass: 'nw-badge',
       props: [
         { name: 'color', type: 'neutral | primary | … | error' },
         { name: 'variant', type: 'solid | outline | dash | soft | ghost', defaultValue: 'solid' },
@@ -59,7 +59,7 @@ export const Variants: Story = {
     <div className="flex flex-col gap-3">
       {VARIANTS.map((variant) => (
         <div key={variant} className="flex flex-wrap items-center gap-2">
-          <span className="w-16 shrink-0 text-xs opacity-60">{variant}</span>
+          <span className="w-16 shrink-0 text-xs text-ink-muted">{variant}</span>
           {COLORS.map((color) => (
             <Badge key={color} variant={variant} color={color}>{color}</Badge>
           ))}

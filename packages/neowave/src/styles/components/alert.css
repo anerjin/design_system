@@ -1,3 +1,149 @@
-/* NEOWAVE Alert — owner: session-41 */
+/* NEOWAVE Alert — owner: session-41
+ *
+ * Neutral surface; the status color is reserved for the icon.
+ *
+ *   .nw-alert                                   row: icon · body · close
+ *     --info | --success | --warning | --error  icon tone (--_tone-text)
+ *     --outline | --dash | --soft               surface variant (solid is the default)
+ *     --horizontal                              actions never wrap below the text
+ *     --vertical                                actions always sit below the text
+ *   .nw-alert__icon
+ *   .nw-alert__body                             content + actions, wraps when narrow
+ *   .nw-alert__content
+ *   .nw-alert__title
+ *   .nw-alert__description
+ *   .nw-alert__actions
+ *   .nw-alert__close                            placement for the composed close Button
+ */
 @layer components {
+  .nw-alert {
+    --_tone-text: var(--nw-ink-muted);
+
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--nw-line);
+    border-radius: var(--nw-radius-lg);
+    background: var(--nw-card);
+    color: var(--nw-ink);
+    box-shadow: var(--nw-shadow-sm);
+    font-size: var(--nw-control-fs-md);
+    line-height: 1.5;
+    text-align: start;
+  }
+
+  /* ---- Status (icon only) --------------------------------------------- */
+  .nw-alert--info {
+    --_tone-text: var(--nw-info-strong);
+  }
+  .nw-alert--success {
+    --_tone-text: var(--nw-success-strong);
+  }
+  .nw-alert--warning {
+    --_tone-text: var(--nw-warning-strong);
+  }
+  .nw-alert--error {
+    --_tone-text: var(--nw-error-strong);
+  }
+
+  /* ---- Variants ------------------------------------------------------- */
+  .nw-alert--outline {
+    border-color: var(--nw-line-strong);
+    background: transparent;
+    box-shadow: none;
+  }
+  .nw-alert--dash {
+    border-style: dashed;
+    border-color: var(--nw-line-strong);
+    box-shadow: none;
+  }
+  .nw-alert--soft {
+    border-color: transparent;
+    background: var(--nw-elevated);
+    box-shadow: none;
+  }
+
+  /* ---- Parts ---------------------------------------------------------- */
+  .nw-alert__icon {
+    display: inline-flex;
+    flex: 0 0 1.25rem;
+    align-items: center;
+    justify-content: center;
+    height: 1.3125rem; /* one line of 14px × 1.5 */
+    color: var(--_tone-text);
+    font-size: 1.25rem;
+    line-height: 1;
+  }
+  .nw-alert__icon > :where(svg, .nw-icon) {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .nw-alert__body {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+    min-width: 0;
+  }
+
+  .nw-alert__content {
+    flex: 1 1 16rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .nw-alert__title {
+    margin: 0;
+    color: var(--nw-ink);
+    font-size: var(--nw-control-fs-md);
+    font-weight: var(--nw-weight-strong);
+    letter-spacing: var(--nw-tracking-tight);
+    line-height: 1.5;
+  }
+
+  .nw-alert__description {
+    color: var(--nw-ink-muted);
+  }
+  .nw-alert__title + .nw-alert__description {
+    margin-top: 0.25rem;
+  }
+
+  .nw-alert__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    max-width: 100%;
+  }
+
+  /* Only placement — the Button paints itself */
+  .nw-alert__close {
+    margin-block: -0.375rem;
+    margin-inline-end: -0.5rem;
+  }
+
+  /* ---- Layout --------------------------------------------------------- */
+  .nw-alert--horizontal > .nw-alert__body {
+    flex-wrap: nowrap;
+  }
+  .nw-alert--horizontal .nw-alert__content {
+    flex-basis: auto;
+  }
+  .nw-alert--horizontal .nw-alert__actions {
+    flex-wrap: nowrap;
+  }
+
+  .nw-alert--vertical > .nw-alert__body {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .nw-alert--vertical .nw-alert__content {
+    flex-basis: auto;
+  }
 }

@@ -1,3 +1,70 @@
-/* NEOWAVE Join — owner: session-b5 */
+/* NEOWAVE Join — owner: session-b5
+ *
+ *   .nw-join                    group container
+ *   .nw-join--horizontal/vertical
+ *   .nw-join__item              optional wrapper for arbitrary content (Join.Item)
+ *
+ * Every direct child is joined: inner corners are squared, borders overlap by
+ * 1px, and only the outer corners keep a radius. Horizontal groups read as one
+ * pill (matching the pill buttons); vertical stacks use the field radius.
+ * The doubled class raises specificity above each control's own radius.
+ */
 @layer components {
+  .nw-join {
+    --_radius: var(--nw-radius-pill);
+    display: inline-flex;
+    align-items: stretch;
+    isolation: isolate;
+  }
+
+  .nw-join--vertical {
+    --_radius: var(--nw-radius-md);
+    flex-direction: column;
+  }
+
+  .nw-join.nw-join > * {
+    position: relative;
+    margin: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  /* Lift the hovered / focused child so its border and ring sit on top */
+  .nw-join.nw-join > :is(:hover, :focus-visible, :focus-within) {
+    z-index: 1;
+  }
+  .nw-join.nw-join > :is(:focus-visible, :has(:focus-visible)) {
+    box-shadow: var(--nw-focus-ring);
+  }
+
+  /* Horizontal */
+  .nw-join.nw-join--horizontal > :not(:first-child) {
+    margin-inline-start: -1px;
+  }
+  .nw-join.nw-join--horizontal > :first-child {
+    border-start-start-radius: var(--_radius);
+    border-end-start-radius: var(--_radius);
+  }
+  .nw-join.nw-join--horizontal > :last-child {
+    border-start-end-radius: var(--_radius);
+    border-end-end-radius: var(--_radius);
+  }
+
+  /* Vertical */
+  .nw-join.nw-join--vertical > :not(:first-child) {
+    margin-top: -1px;
+  }
+  .nw-join.nw-join--vertical > :first-child {
+    border-start-start-radius: var(--_radius);
+    border-start-end-radius: var(--_radius);
+  }
+  .nw-join.nw-join--vertical > :last-child {
+    border-end-start-radius: var(--_radius);
+    border-end-end-radius: var(--_radius);
+  }
+
+  .nw-join__item {
+    display: inline-flex;
+    align-items: center;
+  }
 }

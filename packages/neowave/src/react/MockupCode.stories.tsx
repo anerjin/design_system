@@ -8,7 +8,7 @@ const meta: Meta<typeof MockupCode> = {
     layout: 'padded',
     gallery: {
       description: '터미널 출력이나 코드 조각. 줄마다 접두사와 색을 줄 수 있다.',
-      daisyui: 'mockup-code',
+      cssClass: 'nw-mockup--code',
       props: [
         { name: 'lines', type: 'MockupCodeLine[]', description: 'prefix · content · className' },
       ],
@@ -35,9 +35,9 @@ export const Terminal: Story = {
     <MockupCode
       className="w-full max-w-xl"
       lines={[
-        { prefix: '$', content: 'npm i @neowave/core daisyui tailwindcss' },
-        { prefix: '>', content: '의존성 해결 중…', className: 'text-warning' },
-        { prefix: '>', content: '패키지 3개 설치됨', className: 'text-success' },
+        { prefix: '$', content: 'npm i @neowave/core tailwindcss' },
+        { prefix: '>', content: '의존성 해결 중…', className: 'text-warning-strong' },
+        { prefix: '>', content: '패키지 2개 설치됨', className: 'text-success-strong' },
         { prefix: '$', content: 'npm run build' },
       ]}
     />
@@ -69,9 +69,13 @@ export const HighlightedLine: Story = {
       lines={[
         { prefix: '1', content: '@import "tailwindcss";' },
         { prefix: '2', content: '@source "../react";' },
-        { prefix: '3', content: '@plugin "daisyui" {', className: 'bg-warning text-warning-content' },
-        { prefix: '4', content: '  themes: all;', className: 'bg-warning text-warning-content' },
-        { prefix: '5', content: '}', className: 'bg-warning text-warning-content' },
+        {
+          prefix: '3',
+          content: '@import "@neowave/core/styles/tokens";',
+          className: 'bg-accent-soft text-accent-strong',
+        },
+        { prefix: '4', content: '' },
+        { prefix: '5', content: '/* 앱 스타일 */' },
       ]}
     />
   ),

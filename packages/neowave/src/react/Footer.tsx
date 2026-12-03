@@ -4,8 +4,8 @@ import { cx } from './utils';
 export type FooterDirection = 'vertical' | 'horizontal';
 
 const DIRECTION: Record<FooterDirection, string> = {
-  vertical: 'footer-vertical',
-  horizontal: 'footer-horizontal',
+  vertical: 'nw-footer--vertical',
+  horizontal: 'nw-footer--horizontal',
 };
 
 export interface FooterProps extends React.HTMLAttributes<HTMLElement> {
@@ -29,15 +29,17 @@ export interface FooterTitleProps extends React.HTMLAttributes<HTMLElement> {
 }
 
 /**
- * NEOWAVE Footer — daisyUI `footer` 기반
+ * NEOWAVE Footer — `nw-footer`
+ *
+ * 직계 자식(`nav`, `aside` 등) 하나가 한 열이 된다. 가로 배치는 폭이 좁으면 다음 줄로 넘어간다.
  *
  * @example
  * ```tsx
- * <Footer className="bg-neutral text-neutral-content p-10">
+ * <Footer className="bg-elevated p-10">
  *   <nav>
  *     <Footer.Title>서비스</Footer.Title>
- *     <a className="link link-hover">브랜딩</a>
- *     <a className="link link-hover">디자인</a>
+ *     <Link hoverOnly href="/branding">브랜딩</Link>
+ *     <Link hoverOnly href="/design">디자인</Link>
  *   </nav>
  * </Footer>
  * ```
@@ -51,7 +53,7 @@ const Footer = forwardRef<HTMLElement, FooterProps>(({
 }, ref) => (
   <footer
     ref={ref}
-    className={cx('footer', DIRECTION[direction], center && 'footer-center', className)}
+    className={cx('nw-footer', DIRECTION[direction], center && 'nw-footer--center', className)}
     {...props}
   >
     {children}
@@ -66,7 +68,7 @@ export const FooterTitle = forwardRef<HTMLElement, FooterTitleProps>(({
   children,
   ...props
 }, ref) => (
-  <h6 ref={ref as React.Ref<HTMLHeadingElement>} className={cx('footer-title', className)} {...props}>
+  <h6 ref={ref as React.Ref<HTMLHeadingElement>} className={cx('nw-footer__title', className)} {...props}>
     {children}
   </h6>
 ));

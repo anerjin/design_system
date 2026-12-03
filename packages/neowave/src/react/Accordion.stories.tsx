@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Accordion } from './Accordion';
+import { Button } from './Button';
 import type { AccordionIcon, AccordionVariant } from './Accordion';
 
 const VARIANTS: AccordionVariant[] = ['bordered', 'ghost', 'filled'];
@@ -19,7 +20,7 @@ const meta: Meta<typeof Accordion> = {
     layout: 'padded',
     gallery: {
       description: '여러 항목을 접었다 펴는 목록. React가 열림 상태를 온전히 제어한다.',
-      daisyui: 'collapse',
+      cssClass: 'nw-accordion',
       props: [
         { name: 'items', type: 'AccordionItem[]', description: 'id · title · content' },
         { name: 'exclusive', type: 'boolean', defaultValue: 'false', description: '한 번에 하나만 열린다' },
@@ -54,7 +55,7 @@ export const Variants: Story = {
     <div className="flex flex-col gap-6">
       {VARIANTS.map((variant) => (
         <div key={variant} className="flex flex-col gap-2">
-          <span className="text-xs opacity-60">{variant}</span>
+          <span className="text-xs text-ink-muted">{variant}</span>
           <Accordion variant={variant} items={faq.slice(0, 2)} defaultActiveIds={['a']} />
         </div>
       ))}
@@ -67,7 +68,7 @@ export const Icons: Story = {
     <div className="flex flex-col gap-6">
       {ICONS.map((icon) => (
         <div key={icon} className="flex flex-col gap-2">
-          <span className="text-xs opacity-60">{icon}</span>
+          <span className="text-xs text-ink-muted">{icon}</span>
           <Accordion icon={icon} items={faq.slice(0, 2)} defaultActiveIds={['a']} />
         </div>
       ))}
@@ -92,11 +93,15 @@ export const Controlled: Story = {
     return (
       <div className="flex flex-col gap-3">
         <div className="flex gap-2">
-          <button className="btn btn-sm" onClick={() => setOpen(faq.map((f) => f.id))}>모두 열기</button>
-          <button className="btn btn-sm" onClick={() => setOpen([])}>모두 닫기</button>
+          <Button size="sm" variant="surface" onClick={() => setOpen(faq.map((f) => f.id))}>
+            모두 열기
+          </Button>
+          <Button size="sm" variant="surface" onClick={() => setOpen([])}>
+            모두 닫기
+          </Button>
         </div>
         <Accordion items={faq} activeIds={open} onChange={setOpen} />
-        <p className="text-sm opacity-60">열린 항목: {open.join(', ') || '없음'}</p>
+        <p className="text-sm text-ink-muted">열린 항목: {open.join(', ') || '없음'}</p>
       </div>
     );
   },

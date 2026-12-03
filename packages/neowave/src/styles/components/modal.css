@@ -1,3 +1,247 @@
-/* NEOWAVE Modal — owner: session-b5 */
+/* NEOWAVE Modal — owner: session-b5
+ *
+ * Native <dialog> opened with showModal(): the browser supplies the top layer,
+ * focus trap, Escape and ::backdrop. The dialog itself is a transparent full-screen
+ * grid that places .nw-modal__box; .nw-modal__backdrop is a <form method="dialog">
+ * behind the box so a click outside closes it.
+ */
 @layer components {
+  :root:has(.nw-modal[open]) {
+    overflow: hidden;
+  }
+
+  .nw-modal {
+    --_max-w: 32rem;
+    --_pad: 1.5rem;
+
+    position: fixed;
+    inset: 0;
+    z-index: var(--nw-z-modal);
+    display: grid;
+    grid-template: 100% / 100%;
+    place-items: center;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: var(--_pad);
+    overflow: hidden;
+    overscroll-behavior: contain;
+    border: 0;
+    background: transparent;
+    color: var(--nw-ink);
+  }
+  .nw-modal:not([open]) {
+    display: none;
+  }
+
+  .nw-modal::backdrop {
+    background: var(--nw-overlay);
+    transition: background-color var(--nw-transition-base);
+  }
+
+  /* ---- Box ------------------------------------------------------------ */
+  .nw-modal__box {
+    position: relative;
+    z-index: 1;
+    grid-area: 1 / 1;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: var(--_max-w);
+    max-height: calc(100dvh - var(--_pad) * 2);
+    overflow: hidden;
+    border: 1px solid var(--nw-line);
+    border-radius: var(--nw-radius-lg);
+    background: var(--nw-card);
+    color: var(--nw-ink);
+    box-shadow: var(--nw-shadow-lg);
+    font-size: var(--nw-control-fs-md);
+    transition:
+      opacity var(--nw-transition-base),
+      translate var(--nw-transition-base),
+      scale var(--nw-transition-base);
+  }
+
+  @starting-style {
+    .nw-modal[open] > .nw-modal__box {
+      opacity: 0;
+      translate: 0 0.75rem;
+      scale: 0.98;
+    }
+    .nw-modal[open]::backdrop {
+      background-color: transparent;
+    }
+  }
+
+  /* Click-outside target. The button text is for assistive tech only. */
+  .nw-modal__backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    display: grid;
+  }
+  .nw-modal__backdrop > button {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: transparent;
+    color: transparent;
+    font-size: 0;
+    cursor: default;
+  }
+
+  /* ---- Sections ------------------------------------------------------- */
+  .nw-modal__header {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 3.5rem;
+    padding: 0.625rem 0.75rem 0.625rem 1.5rem;
+    border-bottom: 1px solid var(--nw-line);
+  }
+
+  .nw-modal__heading {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .nw-modal__title {
+    margin: 0;
+    color: var(--nw-ink);
+    font-size: 1rem;
+    font-weight: var(--nw-weight-strong);
+    letter-spacing: var(--nw-tracking-tight);
+    line-height: 1.5;
+  }
+
+  .nw-modal__body {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 1.5rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    font-size: var(--nw-control-fs-md);
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+  }
+
+  .nw-modal__footer {
+    display: flex;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0.75rem 1rem;
+    border-top: 1px solid var(--nw-line);
+    background: color-mix(in srgb, var(--nw-elevated) 45%, var(--nw-card));
+  }
+
+  /* ---- Sizes (max width of the box) ----------------------------------- */
+  .nw-modal--sm {
+    --_max-w: 24rem;
+  }
+  .nw-modal--md {
+    --_max-w: 32rem;
+  }
+  .nw-modal--lg {
+    --_max-w: 42rem;
+  }
+  .nw-modal--xl {
+    --_max-w: 64rem;
+  }
+
+  /* ---- Placement ------------------------------------------------------ */
+  .nw-modal--top {
+    align-items: start;
+  }
+  .nw-modal--middle {
+    align-items: center;
+  }
+
+  /* Sheets attached to a screen edge */
+  .nw-modal--bottom {
+    align-items: end;
+    padding-bottom: 0;
+  }
+  .nw-modal--bottom > .nw-modal__box {
+    max-height: calc(100dvh - var(--_pad));
+    border-bottom: 0;
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+  }
+  @starting-style {
+    .nw-modal--bottom[open] > .nw-modal__box {
+      translate: 0 2rem;
+      scale: 1;
+    }
+  }
+
+  .nw-modal--start,
+  .nw-modal--end {
+    align-items: stretch;
+    padding: 0;
+  }
+  .nw-modal--start {
+    justify-items: start;
+  }
+  .nw-modal--end {
+    justify-items: end;
+  }
+  .nw-modal--start > .nw-modal__box,
+  .nw-modal--end > .nw-modal__box {
+    height: 100%;
+    max-height: none;
+  }
+  .nw-modal--start > .nw-modal__box {
+    border-block: 0;
+    border-inline-start: 0;
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+  }
+  .nw-modal--end > .nw-modal__box {
+    border-block: 0;
+    border-inline-end: 0;
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+  @starting-style {
+    .nw-modal--start[open] > .nw-modal__box {
+      translate: -2rem 0;
+      scale: 1;
+    }
+    .nw-modal--end[open] > .nw-modal__box {
+      translate: 2rem 0;
+      scale: 1;
+    }
+  }
+
+  /* Fullscreen wins over placement */
+  .nw-modal.nw-modal--fullscreen {
+    padding: 0;
+  }
+  .nw-modal.nw-modal--fullscreen > .nw-modal__box {
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+  }
+
+  @media (max-width: 540px) {
+    .nw-modal {
+      --_pad: 1rem;
+    }
+    .nw-modal__header {
+      padding-inline-start: 1rem;
+    }
+    .nw-modal__body {
+      padding: 1.25rem 1rem;
+    }
+  }
 }

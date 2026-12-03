@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Chart, type ChartDataPoint, type ChartProps } from './Chart';
 import { Button } from './Button';
@@ -30,7 +30,8 @@ const meta: Meta<typeof Chart> = {
     layout: 'padded',
     gallery: {
       description:
-        'NEOWAVE 공식 차트 엔진은 Chart.js입니다. 반응형 캔버스, 툴팁, 클릭 가능한 범례, 다중 데이터와 라이트·다크 테마를 지원합니다.',
+        'NEOWAVE 공식 차트 엔진은 Chart.js입니다. 반응형 캔버스, 툴팁, 클릭 가능한 범례, 다중 데이터를 지원하며 색은 NEOWAVE 토큰에서 읽어 라이트·다크 테마를 따라갑니다.',
+      cssClass: 'nw-chart',
       props: [
         { name: 'type', type: 'bar | line | area | pie | doughnut | radar | polarArea' },
         { name: 'data', type: 'ChartDataPoint[]', description: 'label · value · color를 가진 간편 데이터' },
@@ -44,7 +45,12 @@ const meta: Meta<typeof Chart> = {
           description: 'Chart.js 공식 옵션: 누적 막대·축·플러그인 설정',
         },
         { name: 'onClick', type: '(dataPoint, index) => void', description: '실제 차트 요소의 클릭 결과' },
-        { name: 'theme', type: 'default | pastel | vivid | dark', defaultValue: 'default' },
+        {
+          name: 'theme',
+          type: 'default | pastel | vivid | dark',
+          defaultValue: 'default',
+          description: '브랜드 · 파스텔 · 역할색 · 잉크 톤 팔레트',
+        },
       ],
     },
   },
@@ -169,7 +175,7 @@ export const Interactive: Story = {
         <p role="status" className="text-sm">
           {selected}
         </p>
-        <p className="text-xs opacity-60">갱신 횟수: {revision}</p>
+        <p className="text-xs text-ink-muted">갱신 횟수: {revision}</p>
       </div>
     );
   },

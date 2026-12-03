@@ -14,7 +14,7 @@ const meta: Meta<typeof Checkbox> = {
     layout: 'centered',
     gallery: {
       description: '네이티브 체크박스에 클래스만 얹는다. 부분 선택 상태도 지원한다.',
-      daisyui: 'checkbox',
+      cssClass: 'nw-checkbox',
       props: [
         { name: 'label', type: 'ReactNode', description: '주면 클릭 가능한 라벨로 감싼다' },
         { name: 'description', type: 'ReactNode', description: '라벨 아래 보조 설명' },

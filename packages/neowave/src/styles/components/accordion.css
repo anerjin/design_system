@@ -1,3 +1,162 @@
-/* NEOWAVE Accordion — owner: session-41 */
+/* NEOWAVE Accordion — owner: session-41
+ *
+ *   .nw-accordion                      list of items (flex column)
+ *     --bordered | --ghost | --filled  item surface (set on the block, read by items)
+ *     --arrow | --plus                 expand indicator drawn by the trigger's ::after
+ *   .nw-accordion__item                one row; .is-open / .is-disabled
+ *   .nw-accordion__trigger             role="button" title row, aria-expanded
+ *   .nw-accordion__panel               role="region"; grid row 0fr → 1fr
+ *   .nw-accordion__content             clipped panel body
+ */
 @layer components {
+  .nw-accordion {
+    /* Item surface — set by the variant modifiers below */
+    --_item-bg: transparent;
+    --_item-border: transparent;
+    --_item-shadow: none;
+    --_item-hover: var(--nw-elevated);
+    --_pad-x: 1.25rem;
+
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .nw-accordion--bordered {
+    --_item-bg: var(--nw-card);
+    --_item-border: var(--nw-line);
+    --_item-shadow: var(--nw-shadow-sm);
+    --_item-hover: var(--nw-card-hover);
+  }
+  .nw-accordion--filled {
+    --_item-bg: var(--nw-elevated);
+    --_item-border: transparent;
+    --_item-hover: var(--nw-surface);
+  }
+  .nw-accordion--ghost {
+    --_item-bg: transparent;
+    --_item-border: transparent;
+    --_item-hover: var(--nw-elevated);
+  }
+
+  /* ---- Item ----------------------------------------------------------- */
+  .nw-accordion__item {
+    overflow: hidden;
+    border: 1px solid var(--_item-border);
+    border-radius: var(--nw-radius-md);
+    background: var(--_item-bg);
+    color: var(--nw-ink);
+    box-shadow: var(--_item-shadow);
+    transition:
+      border-color var(--nw-transition-fast),
+      box-shadow var(--nw-transition-fast);
+  }
+  .nw-accordion--bordered > .nw-accordion__item:hover,
+  .nw-accordion--bordered > .nw-accordion__item.is-open {
+    border-color: var(--nw-line-strong);
+  }
+
+  /* The ring sits on the item so overflow: hidden never clips it */
+  .nw-accordion__item:has(> .nw-accordion__trigger:focus-visible) {
+    box-shadow: var(--nw-focus-ring);
+  }
+
+  .nw-accordion__item.is-disabled {
+    opacity: 0.5;
+  }
+
+  /* ---- Trigger -------------------------------------------------------- */
+  .nw-accordion__trigger {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 3.25rem;
+    padding: 0.875rem var(--_pad-x);
+    color: var(--nw-ink);
+    font-size: var(--nw-control-fs-md);
+    font-weight: var(--nw-weight-strong);
+    letter-spacing: var(--nw-tracking-tight);
+    line-height: 1.5;
+    text-align: start;
+    cursor: pointer;
+    user-select: none;
+    outline: none;
+    transition: background-color var(--nw-transition-fast);
+  }
+  .nw-accordion__trigger:hover {
+    background: var(--_item-hover);
+  }
+  .nw-accordion__trigger[aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+  .nw-accordion__trigger[aria-disabled='true']:hover {
+    background: transparent;
+  }
+
+  /* Arrow: a chevron that flips when open */
+  .nw-accordion--arrow .nw-accordion__trigger::after {
+    content: '';
+    flex-shrink: 0;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-inline: auto 0.25rem;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    color: var(--nw-ink-muted);
+    transform: translateY(-25%) rotate(45deg);
+    transition: transform var(--nw-transition-base);
+  }
+  .nw-accordion--arrow .nw-accordion__item.is-open > .nw-accordion__trigger::after {
+    transform: translateY(25%) rotate(225deg);
+  }
+
+  /* Plus: the vertical bar collapses into a minus when open */
+  .nw-accordion--plus .nw-accordion__trigger::after {
+    content: '';
+    flex-shrink: 0;
+    width: 0.75rem;
+    height: 0.75rem;
+    margin-inline: auto 0.125rem;
+    background:
+      linear-gradient(currentColor 0 0) center / 100% 1.5px no-repeat,
+      linear-gradient(currentColor 0 0) center / 1.5px 100% no-repeat;
+    color: var(--nw-ink-muted);
+    transition:
+      background-size var(--nw-transition-base),
+      transform var(--nw-transition-base);
+  }
+  .nw-accordion--plus .nw-accordion__item.is-open > .nw-accordion__trigger::after {
+    background-size:
+      100% 1.5px,
+      1.5px 0;
+    transform: rotate(180deg);
+  }
+
+  /* ---- Panel ---------------------------------------------------------- */
+  .nw-accordion__panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition:
+      grid-template-rows var(--nw-transition-base),
+      visibility var(--nw-transition-base);
+  }
+  .nw-accordion__item.is-open > .nw-accordion__panel {
+    grid-template-rows: 1fr;
+    visibility: visible;
+  }
+
+  .nw-accordion__content {
+    min-height: 0;
+    overflow: hidden;
+    padding: 0 var(--_pad-x);
+    color: var(--nw-ink-muted);
+    font-size: var(--nw-control-fs-md);
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+    transition: padding-bottom var(--nw-transition-base);
+  }
+  .nw-accordion__item.is-open > .nw-accordion__panel > .nw-accordion__content {
+    padding-bottom: 1rem;
+  }
 }

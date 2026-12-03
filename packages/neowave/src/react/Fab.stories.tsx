@@ -9,7 +9,7 @@ const meta: Meta<typeof Fab> = {
     layout: 'padded',
     gallery: {
       description: '화면 모서리에 떠 있는 실행 버튼. 포커스가 들어오면 하위 동작이 펼쳐진다.',
-      daisyui: 'fab',
+      cssClass: 'nw-fab',
       props: [
         { name: 'icon', type: 'ReactNode', description: '접혀 있을 때 보이는 아이콘' },
         { name: 'actions', type: 'FabAction[]', description: '펼쳤을 때 나오는 버튼들' },

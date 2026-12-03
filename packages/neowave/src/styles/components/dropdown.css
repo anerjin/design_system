@@ -1,3 +1,215 @@
-/* NEOWAVE Dropdown — owner: session-b5 */
+/* NEOWAVE Dropdown — owner: session-b5
+ *
+ * Opens on :focus-within (click the trigger), .nw-dropdown--hover:hover, or .is-open.
+ * The menu stays `visibility: hidden` while closed so it is neither focusable nor
+ * clickable; usePopupBounds reads that to skip measuring a closed menu.
+ * Centering uses the `translate` property and the open motion uses `scale`, because
+ * usePopupBounds writes the `transform` property inline.
+ */
 @layer components {
+  .nw-dropdown {
+    --_gap: 0.375rem;
+    --_item-h: 2rem;
+    --_item-px: 0.75rem;
+    --_fs: var(--nw-control-fs-md);
+
+    position: relative;
+    display: inline-block;
+  }
+
+  /* ---- Menu panel ----------------------------------------------------- */
+  .nw-dropdown__content {
+    position: absolute;
+    top: 100%;
+    inset-inline-start: 0;
+    z-index: var(--nw-z-dropdown);
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    width: 13rem;
+    max-width: calc(100vw - 1.5rem);
+    margin: var(--_gap) 0 0;
+    padding: 0.375rem;
+    border: 1px solid var(--nw-line);
+    border-radius: var(--nw-radius-md);
+    background: var(--nw-card);
+    color: var(--nw-ink);
+    box-shadow: var(--nw-shadow-lg);
+    font-size: var(--_fs);
+    line-height: 1.4;
+    list-style: none;
+    transform-origin: top;
+    visibility: hidden;
+    opacity: 0;
+    scale: 0.96;
+    transition:
+      opacity var(--nw-transition-fast),
+      scale var(--nw-transition-fast),
+      visibility 0s linear var(--nw-duration-fast);
+  }
+
+  .nw-dropdown:focus-within > .nw-dropdown__content,
+  .nw-dropdown.is-open > .nw-dropdown__content,
+  .nw-dropdown--hover:hover > .nw-dropdown__content {
+    visibility: visible;
+    opacity: 1;
+    scale: 1;
+    transition:
+      opacity var(--nw-transition-fast),
+      scale var(--nw-transition-fast),
+      visibility 0s;
+  }
+
+  .nw-dropdown__content:focus-visible {
+    outline: none;
+    box-shadow: var(--nw-focus-ring), var(--nw-shadow-lg);
+  }
+
+  /* Hover mode: an invisible halo bridges the gap between trigger and menu */
+  .nw-dropdown--hover > .nw-dropdown__content::before {
+    content: '';
+    position: absolute;
+    inset: calc(var(--_gap) * -1 - 2px);
+    z-index: -1;
+  }
+
+  /* ---- Placement ------------------------------------------------------ */
+  .nw-dropdown--top > .nw-dropdown__content {
+    top: auto;
+    bottom: 100%;
+    margin: 0 0 var(--_gap);
+    transform-origin: bottom;
+  }
+  .nw-dropdown--left > .nw-dropdown__content {
+    top: 0;
+    inset-inline-start: auto;
+    inset-inline-end: 100%;
+    margin: 0;
+    margin-inline-end: var(--_gap);
+    transform-origin: right;
+  }
+  .nw-dropdown--right > .nw-dropdown__content {
+    top: 0;
+    inset-inline-start: 100%;
+    margin: 0;
+    margin-inline-start: var(--_gap);
+    transform-origin: left;
+  }
+
+  /* Alignment along the trigger edge */
+  .nw-dropdown:not(.nw-dropdown--left, .nw-dropdown--right).nw-dropdown--end
+    > .nw-dropdown__content {
+    inset-inline-start: auto;
+    inset-inline-end: 0;
+  }
+  .nw-dropdown:not(.nw-dropdown--left, .nw-dropdown--right).nw-dropdown--center
+    > .nw-dropdown__content {
+    inset-inline-start: 50%;
+    translate: -50% 0;
+  }
+  .nw-dropdown:is(.nw-dropdown--left, .nw-dropdown--right).nw-dropdown--end > .nw-dropdown__content {
+    top: auto;
+    bottom: 0;
+  }
+  .nw-dropdown:is(.nw-dropdown--left, .nw-dropdown--right).nw-dropdown--center > .nw-dropdown__content {
+    top: 50%;
+    translate: 0 -50%;
+  }
+
+  /* ---- Items ---------------------------------------------------------- */
+  .nw-dropdown__item,
+  .nw-dropdown__content > li > :is(a, button) {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    min-height: var(--_item-h);
+    padding: 0.375rem var(--_item-px);
+    border: 0;
+    border-radius: var(--nw-radius-sm);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      background-color var(--nw-transition-fast),
+      color var(--nw-transition-fast);
+  }
+  .nw-dropdown__item :where(svg, .nw-icon) {
+    flex-shrink: 0;
+  }
+
+  .nw-dropdown__item:hover,
+  .nw-dropdown__content > li > :is(a, button):hover {
+    background: var(--nw-elevated);
+  }
+
+  .nw-dropdown__item:focus-visible,
+  .nw-dropdown__content > li > :is(a, button):focus-visible {
+    outline: none;
+    background: var(--nw-elevated);
+    box-shadow: var(--nw-focus-ring);
+  }
+
+  .nw-dropdown__item.is-active,
+  .nw-dropdown__item.is-active:hover {
+    background: var(--nw-accent-soft);
+    color: var(--nw-accent-strong);
+    font-weight: 600;
+  }
+
+  .nw-dropdown__item:disabled,
+  .nw-dropdown__content > li.is-disabled > :is(a, button) {
+    background: transparent;
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+  /* Links have no disabled attribute — block activation */
+  .nw-dropdown__content > li.is-disabled > a {
+    pointer-events: none;
+  }
+
+  .nw-dropdown__divider {
+    height: 1px;
+    margin: 0.25rem 0;
+    background: var(--nw-line);
+  }
+
+  .nw-dropdown__title {
+    padding: 0.5rem var(--_item-px) 0.25rem;
+    color: var(--nw-ink-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  /* ---- Sizes ---------------------------------------------------------- */
+  .nw-dropdown--xs {
+    --_item-h: 1.5rem;
+    --_item-px: 0.5rem;
+    --_fs: var(--nw-control-fs-xs);
+  }
+  .nw-dropdown--sm {
+    --_item-h: 1.75rem;
+    --_item-px: 0.625rem;
+    --_fs: var(--nw-control-fs-sm);
+  }
+  .nw-dropdown--md {
+    --_item-h: 2rem;
+    --_item-px: 0.75rem;
+    --_fs: var(--nw-control-fs-md);
+  }
+  .nw-dropdown--lg {
+    --_item-h: 2.25rem;
+    --_item-px: 0.875rem;
+    --_fs: var(--nw-control-fs-lg);
+  }
+  .nw-dropdown--xl {
+    --_item-h: 2.5rem;
+    --_item-px: 1rem;
+    --_fs: var(--nw-control-fs-xl);
+  }
 }

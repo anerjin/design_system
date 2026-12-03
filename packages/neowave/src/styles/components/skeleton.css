@@ -1,3 +1,49 @@
-/* NEOWAVE Skeleton — owner: session-41 */
+/* NEOWAVE Skeleton — owner: session-41
+ *
+ * Sunken placeholder with a soft sheen. Size comes from the consumer (h-* / w-*).
+ *
+ *   .nw-skeleton
+ *   .nw-skeleton-text                  stacked lines (SkeletonText)
+ *   .nw-skeleton-text__line            one 16px line
+ *   .nw-skeleton-text__line--short     shorter last line
+ */
 @layer components {
+  .nw-skeleton {
+    border-radius: var(--nw-radius-sm);
+    background-color: var(--nw-surface);
+    background-image: linear-gradient(
+      105deg,
+      transparent 0% 40%,
+      color-mix(in srgb, var(--nw-card) 70%, transparent) 50%,
+      transparent 60% 100%
+    );
+    background-repeat: no-repeat;
+    background-size: 200% 100%;
+    background-position-x: -50%;
+    animation: nw-skeleton-sheen 1.8s var(--nw-ease-in-out) infinite;
+  }
+
+  @keyframes nw-skeleton-sheen {
+    0% {
+      background-position-x: 150%;
+    }
+    100% {
+      background-position-x: -50%;
+    }
+  }
+
+  /* ---- Text ----------------------------------------------------------- */
+  .nw-skeleton-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .nw-skeleton-text__line {
+    width: 100%;
+    height: 1rem;
+  }
+  .nw-skeleton-text__line--short {
+    width: 66.6667%;
+  }
 }

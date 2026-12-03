@@ -13,7 +13,7 @@ const meta: Meta<typeof Dock> = {
     layout: 'fullscreen',
     gallery: {
       description: '화면 아래에 고정되는 모바일 탭바. position: fixed가 이미 들어 있다.',
-      daisyui: 'dock',
+      cssClass: 'nw-dock',
       props: [
         { name: 'items', type: 'DockItem[]', description: 'icon · label · active · onClick' },
         { name: 'size', type: 'xs | sm | md | lg | xl', defaultValue: 'md' },

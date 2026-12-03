@@ -10,25 +10,25 @@ export type MaskShape =
 export type MaskHalf = 1 | 2;
 
 const SHAPE: Record<MaskShape, string> = {
-  squircle: 'mask-squircle',
-  heart: 'mask-heart',
-  hexagon: 'mask-hexagon',
-  'hexagon-2': 'mask-hexagon-2',
-  decagon: 'mask-decagon',
-  pentagon: 'mask-pentagon',
-  diamond: 'mask-diamond',
-  circle: 'mask-circle',
-  star: 'mask-star',
-  'star-2': 'mask-star-2',
-  triangle: 'mask-triangle',
-  'triangle-2': 'mask-triangle-2',
-  'triangle-3': 'mask-triangle-3',
-  'triangle-4': 'mask-triangle-4',
+  squircle: 'nw-mask--squircle',
+  heart: 'nw-mask--heart',
+  hexagon: 'nw-mask--hexagon',
+  'hexagon-2': 'nw-mask--hexagon-2',
+  decagon: 'nw-mask--decagon',
+  pentagon: 'nw-mask--pentagon',
+  diamond: 'nw-mask--diamond',
+  circle: 'nw-mask--circle',
+  star: 'nw-mask--star',
+  'star-2': 'nw-mask--star-2',
+  triangle: 'nw-mask--triangle',
+  'triangle-2': 'nw-mask--triangle-2',
+  'triangle-3': 'nw-mask--triangle-3',
+  'triangle-4': 'nw-mask--triangle-4',
 };
 
 const HALF: Record<MaskHalf, string> = {
-  1: 'mask-half-1',
-  2: 'mask-half-2',
+  1: 'nw-mask--half-1',
+  2: 'nw-mask--half-2',
 };
 
 // `as`로 어떤 태그든 렌더할 수 있으므로 속성도 넓게 받는다.
@@ -51,7 +51,7 @@ export interface MaskProps extends Omit<React.AllHTMLAttributes<HTMLElement>, 'a
 }
 
 /**
- * NEOWAVE Mask — daisyUI `mask` 기반
+ * NEOWAVE Mask — `nw-mask`
  *
  * 요소를 지정한 모양으로 잘라낸다. 이미지에 가장 많이 쓴다.
  *
@@ -71,7 +71,7 @@ export const Mask = forwardRef<HTMLElement, MaskProps>(({
 }, ref) => (
   <Component
     ref={ref}
-    className={cx('mask', SHAPE[shape], half && HALF[half], className)}
+    className={cx('nw-mask', SHAPE[shape], half && HALF[half], className)}
     {...props}
   >
     {children}

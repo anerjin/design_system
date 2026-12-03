@@ -1,32 +1,34 @@
 import { Icon } from './Icon';
 import React, { forwardRef, useMemo } from 'react';
+import { Input } from './Input';
 import { cx, type Color, type Size } from './utils';
 
 export type PaginationAlign = 'start' | 'center' | 'end';
 
-const BTN_SIZE: Record<Size, string> = {
-  xs: 'btn-xs',
-  sm: 'btn-sm',
-  md: 'btn-md',
-  lg: 'btn-lg',
-  xl: 'btn-xl',
+const SIZE: Record<Size, string> = {
+  xs: 'nw-pagination--xs',
+  sm: 'nw-pagination--sm',
+  md: 'nw-pagination--md',
+  lg: 'nw-pagination--lg',
+  xl: 'nw-pagination--xl',
 };
 
-const ACTIVE_COLOR: Record<Color, string> = {
-  neutral: 'btn-neutral',
-  primary: 'btn-primary',
-  secondary: 'btn-secondary',
-  accent: 'btn-accent',
-  info: 'btn-info',
-  success: 'btn-success',
-  warning: 'btn-warning',
-  error: 'btn-error',
+/** 현재 페이지(와 좁은 폭의 "N / M" 표시)의 색 */
+const COLOR: Record<Color, string> = {
+  neutral: 'nw-pagination--neutral',
+  primary: 'nw-pagination--primary',
+  secondary: 'nw-pagination--secondary',
+  accent: 'nw-pagination--accent',
+  info: 'nw-pagination--info',
+  success: 'nw-pagination--success',
+  warning: 'nw-pagination--warning',
+  error: 'nw-pagination--error',
 };
 
 const ALIGN: Record<PaginationAlign, string> = {
-  start: 'justify-start',
-  center: 'justify-center',
-  end: 'justify-end',
+  start: 'nw-pagination--start',
+  center: 'nw-pagination--center',
+  end: 'nw-pagination--end',
 };
 
 export interface PaginationProps extends Omit<React.HTMLAttributes<HTMLElement>, 'onChange'> {
@@ -113,9 +115,10 @@ export interface PaginationProps extends Omit<React.HTMLAttributes<HTMLElement>,
 }
 
 /**
- * NEOWAVE Pagination — daisyUI `join` + `btn` 기반
+ * NEOWAVE Pagination — `nw-pagination`
  *
- * daisyUI에는 전용 pagination 클래스가 없다. 버튼을 `join`으로 묶는 것이 공식 방식이다.
+ * 페이지 버튼을 알약 모양 묶음(`nw-pagination__group`) 안에 담는다.
+ * 폭이 좁으면(컨테이너 기준 40rem 이하) 번호 대신 "N / M" 표시로 접힌다.
  *
  * @example
  * ```tsx
@@ -181,31 +184,34 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
       onPageChange(page);
     };
 
-    const btn = cx('join-item btn', BTN_SIZE[size]);
+    const item = 'nw-pagination__item';
 
     return (
       <nav
         ref={ref}
         aria-label={ariaLabel}
         className={cx(
-          'neowave-pagination flex w-full flex-wrap items-center gap-3',
-          showPrevNext && pages.length > 5 && 'pagination-compactable',
+          'nw-pagination',
+          SIZE[size],
+          COLOR[color],
           ALIGN[align],
+          showPrevNext && pages.length > 5 && 'nw-pagination--compactable',
+          disabled && 'is-disabled',
           className,
         )}
         {...props}
       >
         {showPageInfo && (
-          <span className="pagination-page-info text-sm opacity-60">
+          <span className="nw-pagination__info">
             {currentPage} / {totalPages}
           </span>
         )}
 
-        <div className="join max-w-full overflow-x-auto">
+        <div className="nw-pagination__group">
           {showFirstLast && (
             <button
               type="button"
-              className={cx(btn, 'pagination-first-last')}
+              className={cx(item, 'nw-pagination__item--edge')}
               onClick={() => go(1)}
               disabled={disabled || currentPage === 1}
               aria-label="첫 페이지"
@@ -217,7 +223,7 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
           {showPrevNext && (
             <button
               type="button"
-              className={btn}
+              className={item}
               onClick={() => go(currentPage - 1)}
               disabled={disabled || currentPage === 1}
               aria-label="이전 페이지"
@@ -231,7 +237,7 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
               <button
                 key={`ellipsis-${index}`}
                 type="button"
-                className={cx(btn, 'btn-disabled pagination-number')}
+                className={cx(item, 'nw-pagination__item--number', 'nw-pagination__item--ellipsis')}
                 aria-hidden="true"
                 tabIndex={-1}
               >
@@ -241,7 +247,7 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
               <button
                 key={page}
                 type="button"
-                className={cx(btn, 'pagination-number', page === currentPage && ACTIVE_COLOR[color])}
+                className={cx(item, 'nw-pagination__item--number', page === currentPage && 'is-active')}
                 onClick={() => go(page)}
                 disabled={disabled}
                 aria-label={`${page} 페이지`}
@@ -252,15 +258,15 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
             ),
           )}
 
-          <span className={cx('pagination-compact-count join-item btn', BTN_SIZE[size], ACTIVE_COLOR[color], disabled && 'btn-disabled')} aria-live="polite">
+          <span className={cx(item, 'nw-pagination__item--count')} aria-live="polite">
             <strong>{currentPage}</strong>
-            <span className="opacity-60">/ {totalPages}</span>
+            <span className="nw-pagination__total">/ {totalPages}</span>
           </span>
 
           {showPrevNext && (
             <button
               type="button"
-              className={btn}
+              className={item}
               onClick={() => go(currentPage + 1)}
               disabled={disabled || currentPage === totalPages}
               aria-label="다음 페이지"
@@ -272,7 +278,7 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
           {showFirstLast && (
             <button
               type="button"
-              className={cx(btn, 'pagination-first-last')}
+              className={cx(item, 'nw-pagination__item--edge')}
               onClick={() => go(totalPages)}
               disabled={disabled || currentPage === totalPages}
               aria-label="마지막 페이지"
@@ -283,13 +289,14 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
         </div>
 
         {showJumpTo && (
-          <label className="flex items-center gap-2 text-sm">
+          <label className="nw-pagination__jump">
             이동
-            <input
+            <Input
               type="number"
               min={1}
               max={totalPages}
-              className={cx('input w-20', size === 'lg' || size === 'xl' ? 'input-md' : 'input-sm')}
+              size={size === 'lg' || size === 'xl' ? 'md' : 'sm'}
+              className="nw-pagination__input"
               disabled={disabled}
               placeholder="#"
               onKeyDown={(event) => {

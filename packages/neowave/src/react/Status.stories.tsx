@@ -14,7 +14,7 @@ const meta: Meta<typeof Status> = {
     layout: 'centered',
     gallery: {
       description: '점 하나로 상태를 나타낸다. 글자를 곁들이려면 Badge를 쓴다.',
-      daisyui: 'status',
+      cssClass: 'nw-status',
       props: [
         { name: 'color', type: 'neutral | primary | … | error' },
         { name: 'size', type: 'xs | sm | md | lg | xl', defaultValue: 'md' },
@@ -49,7 +49,7 @@ export const Colors: Story = {
       {(['기본', ...COLORS] as const).map((color) => (
         <div key={color} className="flex flex-col items-center gap-1.5">
           <Status color={color === '기본' ? undefined : color} label={color} />
-          <span className="text-xs opacity-60">{color}</span>
+          <span className="text-xs text-ink-muted">{color}</span>
         </div>
       ))}
     </div>
@@ -63,7 +63,7 @@ export const Sizes: Story = {
       {SIZES.map((size) => (
         <div key={size} className="flex flex-col items-center gap-1.5">
           <Status size={size} color="success" label={size} />
-          <span className="text-xs opacity-60">{size}</span>
+          <span className="text-xs text-ink-muted">{size}</span>
         </div>
       ))}
     </div>

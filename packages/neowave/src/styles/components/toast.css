@@ -1,3 +1,67 @@
-/* NEOWAVE Toast — owner: session-b5 */
+/* NEOWAVE Toast — owner: session-b5
+ *
+ * Fixed stack of notifications (usually Alert) pinned to a screen edge.
+ * Vertical (--top/--middle/--bottom) and horizontal (--start/--center/--end)
+ * modifiers combine; centering is resolved through --_tx / --_ty.
+ */
 @layer components {
+  .nw-toast {
+    --_tx: 0;
+    --_ty: 0;
+    --_enter-y: 0.5rem;
+
+    position: fixed;
+    inset-block: auto 0;
+    inset-inline: auto 0;
+    z-index: var(--nw-z-toast);
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: max-content;
+    max-width: min(28rem, calc(100vw - 2rem));
+    margin: 1rem;
+    translate: var(--_tx) var(--_ty);
+  }
+
+  .nw-toast > * {
+    animation: nw-toast-in var(--nw-duration-base) var(--nw-ease-out-expo) both;
+  }
+
+  /* Vertical */
+  .nw-toast--top {
+    --_enter-y: -0.5rem;
+    inset-block: 0 auto;
+  }
+  .nw-toast--middle {
+    --_ty: -50%;
+    --_enter-y: 0;
+    inset-block: 50% auto;
+    margin-block: 0;
+  }
+  .nw-toast--bottom {
+    inset-block: auto 0;
+  }
+
+  /* Horizontal */
+  .nw-toast--start {
+    inset-inline: 0 auto;
+  }
+  .nw-toast--center {
+    --_tx: -50%;
+    inset-inline: 50% auto;
+    margin-inline: 0;
+  }
+  [dir='rtl'] .nw-toast--center {
+    --_tx: 50%;
+  }
+  .nw-toast--end {
+    inset-inline: auto 0;
+  }
+
+  @keyframes nw-toast-in {
+    from {
+      opacity: 0;
+      transform: translateY(var(--_enter-y)) scale(0.98);
+    }
+  }
 }

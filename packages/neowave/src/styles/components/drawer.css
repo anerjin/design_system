@@ -1,3 +1,150 @@
-/* NEOWAVE Drawer — owner: session-b5 */
+/* NEOWAVE Drawer — owner: session-b5
+ *
+ * A hidden checkbox (.nw-drawer__toggle) holds the open state; the side panel and
+ * overlay follow it with sibling selectors. .nw-drawer--open-lg docks the panel as
+ * a sticky sidebar from the `lg` breakpoint (64rem) up.
+ */
 @layer components {
+  /* Lock page scroll while an overlay drawer is open */
+  :root:has(.nw-drawer:not(.nw-drawer--open-lg) > .nw-drawer__toggle:checked) {
+    overflow: hidden;
+  }
+  @media (width < 64rem) {
+    :root:has(.nw-drawer--open-lg > .nw-drawer__toggle:checked) {
+      overflow: hidden;
+    }
+  }
+
+  .nw-drawer {
+    position: relative;
+    display: grid;
+    width: 100%;
+    grid-auto-columns: max-content auto;
+  }
+
+  .nw-drawer__toggle {
+    position: fixed;
+    width: 0;
+    height: 0;
+    appearance: none;
+    opacity: 0;
+  }
+
+  .nw-drawer__content {
+    grid-column-start: 2;
+    grid-row-start: 1;
+    min-width: 0;
+  }
+
+  /* ---- Side layer (overlay + panel) ----------------------------------- */
+  .nw-drawer__side {
+    position: fixed;
+    top: 0;
+    inset-inline-start: 0;
+    z-index: var(--nw-z-overlay);
+    grid-column-start: 1;
+    grid-row-start: 1;
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    align-items: start;
+    justify-items: start;
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    overscroll-behavior: contain;
+    visibility: hidden;
+    pointer-events: none;
+    transition: visibility 0s linear var(--nw-duration-base);
+  }
+  .nw-drawer__side > * {
+    grid-area: 1 / 1;
+  }
+
+  .nw-drawer__overlay {
+    position: sticky;
+    top: 0;
+    place-self: stretch;
+    background: var(--nw-overlay);
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity var(--nw-transition-base);
+  }
+
+  .nw-drawer__panel {
+    width: 18rem;
+    max-width: calc(100vw - 3rem);
+    min-height: 100%;
+    background: var(--nw-card);
+    color: var(--nw-ink);
+    box-shadow: var(--nw-shadow-lg);
+    border-start-end-radius: var(--nw-radius-lg);
+    border-end-end-radius: var(--nw-radius-lg);
+    translate: -100% 0;
+    will-change: translate;
+    transition: translate var(--nw-transition-base);
+  }
+  [dir='rtl'] .nw-drawer__panel {
+    translate: 100% 0;
+  }
+
+  /* Open */
+  .nw-drawer__toggle:checked ~ .nw-drawer__side {
+    visibility: visible;
+    overflow-y: auto;
+    pointer-events: auto;
+    transition: visibility 0s;
+  }
+  .nw-drawer__toggle:checked ~ .nw-drawer__side > .nw-drawer__overlay {
+    opacity: 1;
+  }
+  .nw-drawer__toggle:checked ~ .nw-drawer__side > .nw-drawer__panel {
+    translate: 0 0;
+  }
+
+  /* ---- End side ------------------------------------------------------- */
+  .nw-drawer--end {
+    grid-auto-columns: auto max-content;
+  }
+  .nw-drawer--end > .nw-drawer__content {
+    grid-column-start: 1;
+  }
+  .nw-drawer--end > .nw-drawer__side {
+    grid-column-start: 2;
+    justify-items: end;
+  }
+  .nw-drawer--end > .nw-drawer__side > .nw-drawer__panel {
+    border-radius: 0;
+    border-start-start-radius: var(--nw-radius-lg);
+    border-end-start-radius: var(--nw-radius-lg);
+    translate: 100% 0;
+  }
+  [dir='rtl'] .nw-drawer--end > .nw-drawer__side > .nw-drawer__panel {
+    translate: -100% 0;
+  }
+  .nw-drawer--end > .nw-drawer__toggle:checked ~ .nw-drawer__side > .nw-drawer__panel {
+    translate: 0 0;
+  }
+
+  /* ---- Docked sidebar on wide screens --------------------------------- */
+  @media (min-width: 64rem) {
+    .nw-drawer--open-lg > .nw-drawer__side {
+      position: sticky;
+      z-index: auto;
+      display: block;
+      width: auto;
+      overflow-y: auto;
+      overscroll-behavior: auto;
+      visibility: visible;
+      pointer-events: auto;
+    }
+    .nw-drawer--open-lg > .nw-drawer__side > .nw-drawer__overlay {
+      display: none;
+    }
+    .nw-drawer--open-lg > .nw-drawer__side > .nw-drawer__panel,
+    [dir='rtl'] .nw-drawer--open-lg > .nw-drawer__side > .nw-drawer__panel {
+      border-radius: 0;
+      box-shadow: none;
+      translate: 0 0;
+    }
+  }
 }

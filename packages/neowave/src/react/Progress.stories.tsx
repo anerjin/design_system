@@ -14,7 +14,7 @@ const meta: Meta<typeof Progress> = {
     layout: 'padded',
     gallery: {
       description: '네이티브 progress 요소. 값을 주지 않으면 진행률 미상 애니메이션이 된다.',
-      daisyui: 'progress',
+      cssClass: 'nw-progress',
       props: [
         { name: 'value', type: 'number', defaultValue: '0' },
         { name: 'max', type: 'number', defaultValue: '100' },

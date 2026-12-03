@@ -1,3 +1,231 @@
-/* NEOWAVE Input — owner: session-b5 */
+/* NEOWAVE Input & Textarea — owner: session-b5
+ *
+ *   .nw-input              <input> itself, or the <label> shell when icons are given
+ *   .nw-input__control     the inner <input> inside the label shell
+ *   .nw-input__addon       icon / short text slot inside the shell
+ *   .nw-textarea           multi-line field
+ *
+ * Color modifiers set --_tone (resting + focus border). Errors also follow
+ * [aria-invalid='true'] so a field can be marked invalid without a color prop.
+ */
 @layer components {
+  .nw-input,
+  .nw-textarea {
+    --_h: var(--nw-control-md);
+    --_px: 0.75rem;
+    --_fs: var(--nw-control-fs-md);
+    --_bg: var(--nw-card);
+    --_border: var(--nw-line-strong);
+    --_border-hover: color-mix(in srgb, var(--nw-accent) 45%, var(--nw-line-strong));
+    --_border-focus: var(--nw-accent);
+
+    width: clamp(3rem, 20rem, 100%);
+    border: 1px solid var(--_border);
+    border-radius: var(--nw-radius-md);
+    background: var(--_bg);
+    color: var(--nw-ink);
+    font-family: inherit;
+    font-size: var(--_fs);
+    font-weight: var(--nw-weight-body);
+    box-shadow: var(--nw-shadow-sm);
+    transition:
+      background-color var(--nw-transition-fast),
+      border-color var(--nw-transition-fast),
+      box-shadow var(--nw-transition-fast);
+  }
+
+  .nw-input {
+    display: inline-flex;
+    flex-shrink: 1;
+    align-items: center;
+    gap: 0.5rem;
+    height: var(--_h);
+    padding-inline: var(--_px);
+    line-height: 1.25;
+    vertical-align: middle;
+  }
+
+  /* Label shell: clicking anywhere focuses the inner control */
+  label.nw-input {
+    cursor: text;
+  }
+
+  .nw-input__control {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+  }
+  .nw-input__control:focus,
+  .nw-input__control:focus-visible {
+    outline: none;
+  }
+
+  .nw-input__addon {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    color: var(--nw-ink-muted);
+    white-space: nowrap;
+  }
+
+  .nw-textarea {
+    display: block;
+    min-height: 5rem;
+    padding: 0.5rem var(--_px);
+    line-height: 1.6;
+    resize: vertical;
+  }
+
+  .nw-input::placeholder,
+  .nw-input__control::placeholder,
+  .nw-textarea::placeholder {
+    color: var(--nw-ink-subtle);
+    opacity: 1;
+  }
+
+  /* ---- Interaction ---------------------------------------------------- */
+  .nw-input:hover,
+  .nw-textarea:hover {
+    border-color: var(--_border-hover);
+  }
+
+  .nw-input:focus-within,
+  .nw-textarea:focus {
+    outline: none;
+    border-color: var(--_border-focus);
+    box-shadow: var(--nw-focus-ring);
+  }
+
+  /* ---- Color roles ---------------------------------------------------- */
+  .nw-input--primary,
+  .nw-textarea--primary {
+    --_border: var(--nw-primary);
+    --_border-hover: var(--nw-primary);
+    --_border-focus: var(--nw-primary);
+  }
+  .nw-input--secondary,
+  .nw-textarea--secondary {
+    --_border: var(--nw-secondary);
+    --_border-hover: var(--nw-secondary-strong);
+    --_border-focus: var(--nw-secondary-strong);
+  }
+  .nw-input--accent,
+  .nw-textarea--accent {
+    --_border: var(--nw-accent);
+    --_border-hover: var(--nw-accent-hover);
+    --_border-focus: var(--nw-accent);
+  }
+  .nw-input--neutral,
+  .nw-textarea--neutral {
+    --_border: var(--nw-neutral);
+    --_border-hover: var(--nw-neutral);
+    --_border-focus: var(--nw-neutral);
+  }
+  .nw-input--info,
+  .nw-textarea--info {
+    --_border: var(--nw-info);
+    --_border-hover: var(--nw-info);
+    --_border-focus: var(--nw-info);
+  }
+  .nw-input--success,
+  .nw-textarea--success {
+    --_border: var(--nw-success);
+    --_border-hover: var(--nw-success);
+    --_border-focus: var(--nw-success);
+  }
+  .nw-input--warning,
+  .nw-textarea--warning {
+    --_border: var(--nw-warning);
+    --_border-hover: var(--nw-warning);
+    --_border-focus: var(--nw-warning);
+  }
+  .nw-input--error,
+  .nw-textarea--error,
+  .nw-input[aria-invalid='true'],
+  .nw-input:has(> .nw-input__control[aria-invalid='true']),
+  .nw-textarea[aria-invalid='true'] {
+    --_border: var(--nw-error);
+    --_border-hover: var(--nw-error);
+    --_border-focus: var(--nw-error);
+  }
+
+  .nw-input--ghost,
+  .nw-textarea--ghost {
+    --_bg: transparent;
+    --_border: transparent;
+    --_border-hover: transparent;
+    box-shadow: none;
+  }
+  .nw-input--ghost:hover,
+  .nw-textarea--ghost:hover {
+    --_bg: var(--nw-elevated);
+  }
+  .nw-input--ghost:focus-within,
+  .nw-textarea--ghost:focus {
+    --_bg: var(--nw-card);
+  }
+
+  /* ---- Sizes ---------------------------------------------------------- */
+  .nw-input--xs,
+  .nw-textarea--xs {
+    --_h: var(--nw-control-xs);
+    --_px: 0.5rem;
+    --_fs: var(--nw-control-fs-xs);
+  }
+  .nw-input--sm,
+  .nw-textarea--sm {
+    --_h: var(--nw-control-sm);
+    --_px: 0.625rem;
+    --_fs: var(--nw-control-fs-sm);
+  }
+  .nw-input--md,
+  .nw-textarea--md {
+    --_h: var(--nw-control-md);
+    --_px: 0.75rem;
+    --_fs: var(--nw-control-fs-md);
+  }
+  .nw-input--lg,
+  .nw-textarea--lg {
+    --_h: var(--nw-control-lg);
+    --_px: 0.875rem;
+    --_fs: var(--nw-control-fs-lg);
+  }
+  .nw-input--xl,
+  .nw-textarea--xl {
+    --_h: var(--nw-control-xl);
+    --_px: 1rem;
+    --_fs: var(--nw-control-fs-xl);
+  }
+  .nw-input--xs {
+    gap: 0.25rem;
+  }
+
+  /* ---- Read-only & disabled ------------------------------------------ */
+  .nw-input[readonly],
+  .nw-input:has(> .nw-input__control[readonly]),
+  .nw-textarea[readonly] {
+    --_bg: var(--nw-elevated);
+    box-shadow: none;
+  }
+
+  .nw-input:disabled,
+  .nw-input:has(> .nw-input__control:disabled),
+  .nw-textarea:disabled {
+    --_bg: var(--nw-surface);
+    --_border: var(--nw-line);
+    --_border-hover: var(--nw-line);
+    color: var(--nw-ink-muted);
+    cursor: not-allowed;
+    opacity: 0.6;
+    box-shadow: none;
+  }
+  .nw-input__control:disabled {
+    cursor: not-allowed;
+  }
 }

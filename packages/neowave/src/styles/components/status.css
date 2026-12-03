@@ -1,3 +1,88 @@
-/* NEOWAVE Status — owner: session-41 */
+/* NEOWAVE Status — owner: session-41
+ *
+ *   .nw-status                 a single round dot (neowave.one .hero-flow__badge-dot)
+ *     --neutral … --error      color role
+ *     --xs … --xl              diameter 4 / 6 / 8 / 10 / 12px
+ *     --pulse                  expanding ring for "live" states
+ */
 @layer components {
+  .nw-status {
+    --_size: 0.5rem;
+    --_tone: var(--nw-ink-subtle);
+
+    position: relative;
+    display: inline-block;
+    flex-shrink: 0;
+    width: var(--_size);
+    height: var(--_size);
+    border-radius: 50%;
+    background: var(--_tone);
+    box-shadow: 0 0 6px color-mix(in srgb, var(--_tone) 40%, transparent);
+    vertical-align: middle;
+  }
+
+  /* ---- Colors --------------------------------------------------------- */
+  .nw-status--neutral {
+    --_tone: var(--nw-neutral);
+  }
+  .nw-status--primary {
+    --_tone: var(--nw-primary);
+  }
+  .nw-status--secondary {
+    --_tone: var(--nw-secondary);
+  }
+  .nw-status--accent {
+    --_tone: var(--nw-accent);
+  }
+  .nw-status--info {
+    --_tone: var(--nw-info);
+  }
+  .nw-status--success {
+    --_tone: var(--nw-success);
+  }
+  .nw-status--warning {
+    --_tone: var(--nw-warning);
+  }
+  .nw-status--error {
+    --_tone: var(--nw-error);
+  }
+
+  /* ---- Sizes ---------------------------------------------------------- */
+  .nw-status--xs {
+    --_size: 0.25rem;
+  }
+  .nw-status--sm {
+    --_size: 0.375rem;
+  }
+  .nw-status--md {
+    --_size: 0.5rem;
+  }
+  .nw-status--lg {
+    --_size: 0.625rem;
+  }
+  .nw-status--xl {
+    --_size: 0.75rem;
+  }
+
+  /* ---- Pulse ---------------------------------------------------------- */
+  .nw-status--pulse::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--_tone);
+    animation: nw-status-ping 1.8s var(--nw-ease-out-quart) infinite;
+  }
+
+  @keyframes nw-status-ping {
+    0% {
+      opacity: 0.55;
+      transform: scale(1);
+    }
+    80%,
+    100% {
+      opacity: 0;
+      transform: scale(2.6);
+    }
+  }
 }

@@ -5,14 +5,14 @@ export type AccordionVariant = 'bordered' | 'ghost' | 'filled';
 export type AccordionIcon = 'arrow' | 'plus' | 'none';
 
 const VARIANT: Record<AccordionVariant, string> = {
-  bordered: 'bg-card border border-line',
-  ghost: '',
-  filled: 'bg-elevated',
+  bordered: 'nw-accordion--bordered',
+  ghost: 'nw-accordion--ghost',
+  filled: 'nw-accordion--filled',
 };
 
 const ICON: Record<AccordionIcon, string> = {
-  arrow: 'collapse-arrow',
-  plus: 'collapse-plus',
+  arrow: 'nw-accordion--arrow',
+  plus: 'nw-accordion--plus',
   none: '',
 };
 
@@ -56,10 +56,10 @@ export interface AccordionProps extends Omit<React.HTMLAttributes<HTMLDivElement
 }
 
 /**
- * NEOWAVE Accordion — daisyUI `collapse` 기반
+ * NEOWAVE Accordion — `nw-accordion`
  *
- * daisyUI의 checkbox/radio 방식 대신 `collapse-open` / `collapse-close`를 직접 붙여
- * React가 열림 상태를 온전히 제어한다. 높이를 재는 JS는 필요 없다.
+ * 열림 상태는 React가 쥐고 항목에 `is-open`을 붙인다. 패널은 CSS grid 행 높이(0fr → 1fr)로
+ * 펼쳐지므로 높이를 재는 JS가 필요 없다. 닫힌 패널은 보조기기에서도 감춰진다.
  *
  * @example
  * ```tsx
@@ -102,7 +102,11 @@ export const Accordion = forwardRef<HTMLDivElement, AccordionProps>(({
   };
 
   return (
-    <div ref={ref} className={cx('flex flex-col gap-2', className)} {...props}>
+    <div
+      ref={ref}
+      className={cx('nw-accordion', VARIANT[variant], ICON[icon], className)}
+      {...props}
+    >
       {items.map((item) => {
         const isOpen = openIds.includes(item.id);
 
@@ -110,15 +114,13 @@ export const Accordion = forwardRef<HTMLDivElement, AccordionProps>(({
           <div
             key={item.id}
             className={cx(
-              'collapse',
-              ICON[icon],
-              VARIANT[variant],
-              isOpen ? 'collapse-open' : 'collapse-close',
-              item.disabled && 'opacity-50',
+              'nw-accordion__item',
+              isOpen && 'is-open',
+              item.disabled && 'is-disabled',
             )}
           >
             <div
-              className="collapse-title font-semibold"
+              className="nw-accordion__trigger"
               role="button"
               tabIndex={item.disabled ? -1 : 0}
               aria-expanded={isOpen}
@@ -137,10 +139,10 @@ export const Accordion = forwardRef<HTMLDivElement, AccordionProps>(({
             </div>
             <div
               id={`accordion-panel-${item.id}`}
-              className="collapse-content text-sm"
+              className="nw-accordion__panel"
               role="region"
             >
-              {item.content}
+              <div className="nw-accordion__content">{item.content}</div>
             </div>
           </div>
         );

@@ -18,7 +18,7 @@ const meta: Meta<typeof Modal> = {
     gallery: {
       description:
         'Header · Body · Footer로 구성하는 모달. Header에는 제목과 닫기 버튼, Footer에는 액션을 배치합니다. Header와 Footer는 각각 생략할 수 있으며 긴 내용은 Body 안에서 스크롤됩니다.',
-      daisyui: 'modal',
+      cssClass: 'nw-modal',
       props: [
         { name: 'open', type: 'boolean', description: '열림 여부' },
         { name: 'onClose', type: '() => void', description: '닫힐 때 호출' },

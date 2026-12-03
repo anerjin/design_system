@@ -8,16 +8,17 @@ export type ToastPlacement =
   | 'middle-start' | 'middle-center' | 'middle-end'
   | 'bottom-start' | 'bottom-center' | 'bottom-end';
 
+/** 세로(top/middle/bottom)와 가로(start/center/end) 수정자를 함께 붙인다 */
 const PLACEMENT: Record<ToastPlacement, string> = {
-  'top-start': 'toast-top toast-start',
-  'top-center': 'toast-top toast-center',
-  'top-end': 'toast-top toast-end',
-  'middle-start': 'toast-middle toast-start',
-  'middle-center': 'toast-middle toast-center',
-  'middle-end': 'toast-middle toast-end',
-  'bottom-start': 'toast-bottom toast-start',
-  'bottom-center': 'toast-bottom toast-center',
-  'bottom-end': 'toast-bottom toast-end',
+  'top-start': 'nw-toast--top nw-toast--start',
+  'top-center': 'nw-toast--top nw-toast--center',
+  'top-end': 'nw-toast--top nw-toast--end',
+  'middle-start': 'nw-toast--middle nw-toast--start',
+  'middle-center': 'nw-toast--middle nw-toast--center',
+  'middle-end': 'nw-toast--middle nw-toast--end',
+  'bottom-start': 'nw-toast--bottom nw-toast--start',
+  'bottom-center': 'nw-toast--bottom nw-toast--center',
+  'bottom-end': 'nw-toast--bottom nw-toast--end',
 };
 
 export interface ToastProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -31,7 +32,7 @@ export interface ToastProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * NEOWAVE Toast — daisyUI `toast` 기반
+ * NEOWAVE Toast — `nw-toast`
  *
  * 알림을 화면 모서리에 띄우는 컨테이너다. 안에는 보통 `Alert`를 넣는다.
  * 명령형으로 띄우려면 이 모듈의 `toast` 헬퍼를 쓴다.
@@ -49,7 +50,7 @@ export const Toast = forwardRef<HTMLDivElement, ToastProps>(({
   children,
   ...props
 }, ref) => (
-  <div ref={ref} className={cx('toast', PLACEMENT[placement], className)} {...props}>
+  <div ref={ref} className={cx('nw-toast', PLACEMENT[placement], className)} {...props}>
     {children}
   </div>
 ));
@@ -94,7 +95,7 @@ function getContainer(placement: ToastPlacement): HTMLDivElement {
   if (existing?.isConnected) return existing;
 
   const container = document.createElement('div');
-  container.className = cx('toast', PLACEMENT[placement]);
+  container.className = cx('nw-toast', PLACEMENT[placement]);
   container.dataset.neowaveToast = placement;
   document.body.appendChild(container);
   containers.set(placement, container);

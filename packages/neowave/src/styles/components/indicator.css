@@ -1,3 +1,72 @@
-/* NEOWAVE Indicator — owner: session-b5 */
+/* NEOWAVE Indicator — owner: session-b5
+ *
+ * Pins `nw-indicator__item` to one of nine anchor points on its wrapper and
+ * centers it on that point. Placement modifiers only change the local
+ * variables; logical insets keep start/end correct in RTL.
+ */
 @layer components {
+  .nw-indicator {
+    position: relative;
+    display: inline-flex;
+    width: max-content;
+  }
+
+  .nw-indicator__item {
+    --_top: 0;
+    --_bottom: auto;
+    --_start: auto;
+    --_end: 0;
+    --_x: 50%;
+    --_y: -50%;
+
+    position: absolute;
+    top: var(--_top);
+    bottom: var(--_bottom);
+    inset-inline-start: var(--_start);
+    inset-inline-end: var(--_end);
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    translate: var(--_x) var(--_y);
+    pointer-events: auto;
+  }
+  .nw-indicator__item:dir(rtl) {
+    translate: calc(var(--_x) * -1) var(--_y);
+  }
+
+  /* Horizontal */
+  .nw-indicator__item--start {
+    --_start: 0;
+    --_end: auto;
+    --_x: -50%;
+  }
+  .nw-indicator__item--center {
+    --_start: 50%;
+    --_end: auto;
+    --_x: -50%;
+  }
+  .nw-indicator__item--end {
+    --_start: auto;
+    --_end: 0;
+    --_x: 50%;
+  }
+
+  /* Vertical */
+  .nw-indicator__item--top {
+    --_top: 0;
+    --_bottom: auto;
+    --_y: -50%;
+  }
+  .nw-indicator__item--middle {
+    --_top: 50%;
+    --_bottom: auto;
+    --_y: -50%;
+  }
+  .nw-indicator__item--bottom {
+    --_top: auto;
+    --_bottom: 0;
+    --_y: 50%;
+  }
 }

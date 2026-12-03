@@ -4,16 +4,16 @@ import { cx, type Size } from './utils';
 export type MenuDirection = 'vertical' | 'horizontal';
 
 const DIRECTION: Record<MenuDirection, string> = {
-  vertical: 'menu-vertical',
-  horizontal: 'menu-horizontal',
+  vertical: 'nw-menu--vertical',
+  horizontal: 'nw-menu--horizontal',
 };
 
 const SIZE: Record<Size, string> = {
-  xs: 'menu-xs',
-  sm: 'menu-sm',
-  md: 'menu-md',
-  lg: 'menu-lg',
-  xl: 'menu-xl',
+  xs: 'nw-menu--xs',
+  sm: 'nw-menu--sm',
+  md: 'nw-menu--md',
+  lg: 'nw-menu--lg',
+  xl: 'nw-menu--xl',
 };
 
 export interface MenuItem {
@@ -32,7 +32,10 @@ export interface MenuItem {
   /** 라벨 왼쪽 아이콘 */
   icon?: React.ReactNode;
 
-  /** 라벨 오른쪽에 붙일 내용 (뱃지 등) */
+  /**
+   * 라벨 오른쪽에 붙일 내용 (뱃지 등).
+   * 숫자 뱃지는 `<span className="nw-menu__count">12</span>`로 쓰면 활성 상태 색을 따라간다.
+   */
   trailing?: React.ReactNode;
 
   /** 링크 주소 */
@@ -80,7 +83,7 @@ export interface MenuProps extends Omit<React.HTMLAttributes<HTMLUListElement>, 
 function renderItem(item: MenuItem): React.ReactNode {
   if (item.type === 'title') {
     return (
-      <li key={item.id} className="menu-title">
+      <li key={item.id} className="nw-menu__title">
         {item.label}
       </li>
     );
@@ -89,21 +92,21 @@ function renderItem(item: MenuItem): React.ReactNode {
   const body = (
     <>
       {item.icon && (
-        <span className="neowave-menu-icon" aria-hidden="true">
+        <span className="nw-menu__icon" aria-hidden="true">
           {item.icon}
         </span>
       )}
-      <span className="neowave-menu-label">{item.label}</span>
-      {item.trailing && <span className="neowave-menu-trailing">{item.trailing}</span>}
+      <span className="nw-menu__label">{item.label}</span>
+      {item.trailing && <span className="nw-menu__trailing">{item.trailing}</span>}
     </>
   );
 
   if (item.children?.length) {
     return (
-      <li key={item.id} className={cx(item.disabled && 'menu-disabled')}>
-        <details open={item.defaultOpen}>
+      <li key={item.id}>
+        <details className="nw-menu__group" open={item.defaultOpen}>
           <summary
-            className={cx(item.active && 'menu-active')}
+            className={cx('nw-menu__item', item.active && 'is-active')}
             aria-disabled={item.disabled || undefined}
             tabIndex={item.disabled ? -1 : undefined}
             onClick={(event) => {
@@ -112,18 +115,18 @@ function renderItem(item: MenuItem): React.ReactNode {
           >
             {body}
           </summary>
-          <ul>{item.children.map(renderItem)}</ul>
+          <ul className="nw-menu__submenu">{item.children.map(renderItem)}</ul>
         </details>
       </li>
     );
   }
 
   return (
-    <li key={item.id} className={cx(item.disabled && 'menu-disabled')}>
+    <li key={item.id}>
       {item.href ? (
         <a
           href={item.href}
-          className={cx(item.active && 'menu-active')}
+          className={cx('nw-menu__item', item.active && 'is-active')}
           aria-current={item.active ? 'page' : undefined}
           aria-disabled={item.disabled || undefined}
           tabIndex={item.disabled ? -1 : undefined}
@@ -140,7 +143,7 @@ function renderItem(item: MenuItem): React.ReactNode {
       ) : (
         <button
           type="button"
-          className={cx(item.active && 'menu-active')}
+          className={cx('nw-menu__item', item.active && 'is-active')}
           aria-current={item.active ? 'page' : undefined}
           disabled={item.disabled}
           onClick={item.onClick}
@@ -153,10 +156,12 @@ function renderItem(item: MenuItem): React.ReactNode {
 }
 
 /**
- * NEOWAVE Menu — daisyUI `menu` 기반
+ * NEOWAVE Menu — `nw-menu`
  *
  * 사이드바 · 드롭다운 · 가로 네비게이션에 두루 쓴다.
  * 하위 항목은 `<details>`로 접히므로 JS 없이 동작한다.
+ * `items` 대신 `children`으로 직접 그릴 때는 `<li><a className="nw-menu__item">…</a></li>`처럼
+ * 같은 클래스를 붙인다.
  *
  * @example
  * ```tsx
@@ -173,8 +178,8 @@ function renderItem(item: MenuItem): React.ReactNode {
  */
 export const Menu = forwardRef<HTMLUListElement, MenuProps>(
   ({ items, direction = 'vertical', size = 'md', title, className, children, ...props }, ref) => (
-    <ul ref={ref} className={cx('menu neowave-menu', DIRECTION[direction], SIZE[size], className)} {...props}>
-      {title && <li className="menu-title">{title}</li>}
+    <ul ref={ref} className={cx('nw-menu', DIRECTION[direction], SIZE[size], className)} {...props}>
+      {title && <li className="nw-menu__title">{title}</li>}
       {items ? items.map(renderItem) : children}
     </ul>
   ),

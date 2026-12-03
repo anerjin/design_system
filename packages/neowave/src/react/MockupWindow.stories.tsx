@@ -12,7 +12,7 @@ const meta: Meta<typeof MockupWindow> = {
     layout: 'padded',
     gallery: {
       description: '데스크톱 창 틀. 주소 표시줄이 없는 앱 화면에 쓴다.',
-      daisyui: 'mockup-window',
+      cssClass: 'nw-mockup--window',
       props: [{ name: 'bordered', type: 'boolean', defaultValue: 'true' }],
     },
   },
@@ -48,7 +48,7 @@ export const AppLayout: Story = {
       <div className="flex h-72">
         <Menu
           size="sm"
-          className="w-44 bg-elevated"
+          className="w-44 shrink-0 rounded-none bg-elevated"
           items={[
             { id: 'all', label: '전체', href: '#', active: true, icon: <Icon name="list" size="1em" /> },
             { id: 'mine', label: '내 항목', href: '#', icon: <Icon name="user-round" size="1em" /> },

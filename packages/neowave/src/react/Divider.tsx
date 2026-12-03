@@ -2,7 +2,7 @@ import React, { forwardRef } from 'react';
 import { cx, type Color } from './utils';
 
 /**
- * daisyUI의 이름을 그대로 따른다. 헷갈리기 쉬우니 주의:
+ * 방향 이름은 "요소가 놓이는 방향" 기준이다. 헷갈리기 쉬우니 주의:
  * - `vertical`  : 위아래로 쌓인 요소 사이의 **가로선** (기본값)
  * - `horizontal`: 좌우로 놓인 요소 사이의 **세로선**
  */
@@ -10,25 +10,25 @@ export type DividerDirection = 'vertical' | 'horizontal';
 export type DividerPlacement = 'start' | 'center' | 'end';
 
 const DIRECTION: Record<DividerDirection, string> = {
-  vertical: 'divider-vertical',
-  horizontal: 'divider-horizontal',
+  vertical: 'nw-divider--vertical',
+  horizontal: 'nw-divider--horizontal',
 };
 
 const PLACEMENT: Record<DividerPlacement, string> = {
-  start: 'divider-start',
+  start: 'nw-divider--start',
   center: '',
-  end: 'divider-end',
+  end: 'nw-divider--end',
 };
 
 const COLOR: Record<Color, string> = {
-  neutral: 'divider-neutral',
-  primary: 'divider-primary',
-  secondary: 'divider-secondary',
-  accent: 'divider-accent',
-  info: 'divider-info',
-  success: 'divider-success',
-  warning: 'divider-warning',
-  error: 'divider-error',
+  neutral: 'nw-divider--neutral',
+  primary: 'nw-divider--primary',
+  secondary: 'nw-divider--secondary',
+  accent: 'nw-divider--accent',
+  info: 'nw-divider--info',
+  success: 'nw-divider--success',
+  warning: 'nw-divider--warning',
+  error: 'nw-divider--error',
 };
 
 export interface DividerProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -52,7 +52,7 @@ export interface DividerProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * NEOWAVE Divider — daisyUI `divider` 기반
+ * NEOWAVE Divider — `nw-divider`
  *
  * @example
  * ```tsx
@@ -71,7 +71,7 @@ export const Divider = forwardRef<HTMLDivElement, DividerProps>(({
   <div
     ref={ref}
     className={cx(
-      'divider',
+      'nw-divider',
       DIRECTION[direction],
       PLACEMENT[placement],
       color && COLOR[color],

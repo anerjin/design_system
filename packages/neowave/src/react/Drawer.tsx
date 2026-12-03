@@ -34,9 +34,9 @@ export interface DrawerProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * NEOWAVE Drawer — daisyUI `drawer` 기반
+ * NEOWAVE Drawer — `nw-drawer`
  *
- * daisyUI 서랍은 숨은 체크박스로 열고 닫는다. React에서는 그 체크박스를
+ * 서랍은 숨은 체크박스(`nw-drawer__toggle`)로 열고 닫는다. React에서는 그 체크박스를
  * 제어 컴포넌트로 다뤄 `open` / `onOpenChange`로 노출한다.
  *
  * 서랍을 여는 버튼은 본문 안에 두고 `htmlFor`로 토글을 가리키게 하거나,
@@ -73,9 +73,9 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(({
     <div
       ref={ref}
       className={cx(
-        'drawer',
-        side === 'end' && 'drawer-end',
-        alwaysOpenOnDesktop && 'lg:drawer-open',
+        'nw-drawer',
+        side === 'end' && 'nw-drawer--end',
+        alwaysOpenOnDesktop && 'nw-drawer--open-lg',
         className,
       )}
       {...props}
@@ -83,17 +83,17 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(({
       <input
         id={toggleId}
         type="checkbox"
-        className="drawer-toggle"
+        className="nw-drawer__toggle"
         checked={isControlled ? open : undefined}
         onChange={(event) => onOpenChange?.(event.target.checked)}
       />
 
-      <div className="drawer-content">{children}</div>
+      <div className="nw-drawer__content">{children}</div>
 
-      <div className="drawer-side">
+      <div className="nw-drawer__side">
         {/* 배경을 누르면 닫힌다 */}
-        <label htmlFor={toggleId} aria-label="닫기" className="drawer-overlay" />
-        <div className={cx('min-h-full w-72 bg-elevated', sidebarClassName)}>
+        <label htmlFor={toggleId} aria-label="닫기" className="nw-drawer__overlay" />
+        <div className={cx('nw-drawer__panel', sidebarClassName)}>
           {sidebar}
         </div>
       </div>

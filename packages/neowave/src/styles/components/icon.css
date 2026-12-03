@@ -1,3 +1,8 @@
-/* NEOWAVE Icon — owner: session-b5 */
+/* NEOWAVE Icon — owner: session-b5
+ *
+ * `.nw-icon` itself lives in base.css because every component may render an
+ * icon. Icons follow currentColor and take their size from the `size` prop, so
+ * nothing else is needed here.
+ */
 @layer components {
 }

@@ -1,3 +1,119 @@
-/* NEOWAVE Rating — owner: session-b5 */
+/* NEOWAVE Rating — owner: session-b5
+ *
+ *   .nw-rating                   radio group
+ *   .nw-rating__clear            hidden "no score" radio (keeps 0 selectable)
+ *   .nw-rating__item             one radio, painted through a shape mask
+ *   .nw-rating__item--<shape>    star, star-2, heart, squircle, circle, diamond
+ *   .nw-rating__item--half-start / --half-end   left / right half in half mode
+ *
+ * The fill color comes from a background utility on each item (the `color`
+ * prop, e.g. bg-warning). Items after the checked one fade to 20%.
+ * Mask images are shape outlines only (alpha), not colors.
+ */
 @layer components {
+  .nw-rating {
+    --_size: 1.5rem;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    border-radius: var(--nw-radius-sm);
+    vertical-align: middle;
+    transition: box-shadow var(--nw-transition-fast);
+  }
+
+  .nw-rating__clear,
+  .nw-rating__item {
+    appearance: none;
+    flex-shrink: 0;
+    width: var(--_size);
+    height: var(--_size);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    cursor: pointer;
+  }
+
+  .nw-rating__clear {
+    width: 0.5rem;
+    background: transparent;
+  }
+
+  .nw-rating__item {
+    background-color: var(--nw-ink);
+    mask-repeat: no-repeat;
+    mask-position: center;
+    mask-size: contain;
+    opacity: 0.2;
+    transition:
+      opacity var(--nw-transition-fast),
+      scale var(--nw-transition-fast);
+  }
+
+  /* Lit up to and including the checked item */
+  .nw-rating__item:checked,
+  .nw-rating__item:has(~ .nw-rating__item:checked) {
+    opacity: 1;
+  }
+
+  /* Hover preview (interactive only) */
+  .nw-rating:not(:has(:disabled)):hover > .nw-rating__item {
+    opacity: 1;
+  }
+  .nw-rating:not(:has(:disabled)) > .nw-rating__item:hover ~ .nw-rating__item {
+    opacity: 0.2;
+  }
+
+  .nw-rating__item:focus-visible {
+    outline: none;
+    scale: 1.12;
+  }
+  .nw-rating:has(:focus-visible) {
+    box-shadow: var(--nw-focus-ring);
+  }
+
+  .nw-rating__clear:disabled,
+  .nw-rating__item:disabled {
+    cursor: default;
+  }
+
+  /* ---- Shapes --------------------------------------------------------- */
+  .nw-rating__item--star {
+    mask-image: url("data:image/svg+xml,%3csvg width='192' height='180' xmlns='http://www.w3.org/2000/svg'%3e%3cpath fill='black' d='m96 137.263-58.779 42.024 22.163-68.389L.894 68.481l72.476-.243L96 0l22.63 68.238 72.476.243-58.49 42.417 22.163 68.389z' fill-rule='evenodd'/%3e%3c/svg%3e");
+  }
+  .nw-rating__item--star-2 {
+    mask-image: url("data:image/svg+xml,%3csvg width='192' height='180' xmlns='http://www.w3.org/2000/svg'%3e%3cpath fill='black' d='m96 153.044-58.779 26.243 7.02-63.513L.894 68.481l63.117-13.01L96 0l31.989 55.472 63.117 13.01-43.347 47.292 7.02 63.513z' fill-rule='evenodd'/%3e%3c/svg%3e");
+  }
+  .nw-rating__item--heart {
+    mask-image: url("data:image/svg+xml,%3csvg width='200' height='185' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M100 184.606a15.384 15.384 0 0 1-8.653-2.678C53.565 156.28 37.205 138.695 28.182 127.7 8.952 104.264-.254 80.202.005 54.146.308 24.287 24.264 0 53.406 0c21.192 0 35.869 11.937 44.416 21.879a2.884 2.884 0 0 0 4.356 0C110.725 11.927 125.402 0 146.594 0c29.142 0 53.098 24.287 53.4 54.151.26 26.061-8.956 50.122-28.176 73.554-9.023 10.994-25.383 28.58-63.165 54.228a15.384 15.384 0 0 1-8.653 2.673Z' fill='black' fill-rule='nonzero'/%3e%3c/svg%3e");
+  }
+  .nw-rating__item--squircle {
+    mask-image: url("data:image/svg+xml,%3csvg width='200' height='200' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M100 0C20 0 0 20 0 100s20 100 100 100 100-20 100-100S180 0 100 0Z'/%3e%3c/svg%3e");
+  }
+  .nw-rating__item--circle {
+    mask-image: url("data:image/svg+xml,%3csvg width='200' height='200' xmlns='http://www.w3.org/2000/svg'%3e%3ccircle fill='black' cx='100' cy='100' r='100' fill-rule='evenodd'/%3e%3c/svg%3e");
+  }
+  .nw-rating__item--diamond {
+    mask-image: url("data:image/svg+xml,%3csvg width='200' height='200' xmlns='http://www.w3.org/2000/svg'%3e%3cpath fill='black' d='m100 0 100 100-100 100L0 100z' fill-rule='evenodd'/%3e%3c/svg%3e");
+  }
+
+  /* ---- Half mode ------------------------------------------------------ */
+  .nw-rating--half .nw-rating__item {
+    width: calc(var(--_size) / 2);
+  }
+  .nw-rating__item--half-start {
+    mask-position: left center;
+    mask-size: 200% auto;
+  }
+  .nw-rating__item--half-end {
+    mask-position: right center;
+    mask-size: 200% auto;
+  }
+
+  /* ---- Sizes ---------------------------------------------------------- */
+  .nw-rating--xs { --_size: 1rem; }
+  .nw-rating--sm { --_size: 1.25rem; }
+  .nw-rating--md { --_size: 1.5rem; }
+  .nw-rating--lg { --_size: 1.75rem; }
+  .nw-rating--xl { --_size: 2rem; }
 }

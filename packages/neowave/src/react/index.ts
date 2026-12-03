@@ -1,7 +1,7 @@
 // NEOWAVE Design System — React Components
 //
-// daisyUI의 카테고리 체계를 그대로 따른다.
-// Extras는 daisyUI에 대응이 없는 NEOWAVE 고유 컴포넌트다.
+// 카테고리는 Actions · Data Display · Navigation · Feedback · Data Input · Layout · Mockup 순서다.
+// Extras는 위 분류에 들지 않는 NEOWAVE 고유 컴포넌트다.
 
 /* ------------------------------------------------------------------ */
 /* 공통                                                                */
@@ -216,7 +216,7 @@ export type {
 } from './Mockup';
 
 /* ------------------------------------------------------------------ */
-/* Extras — daisyUI에 대응이 없는 NEOWAVE 고유 컴포넌트                  */
+/* Extras — 위 분류에 들지 않는 NEOWAVE 고유 컴포넌트                  */
 /* ------------------------------------------------------------------ */
 export { Chart } from './Chart';
 export type { ChartProps, ChartDataPoint, ChartDataset, ChartKind } from './Chart';

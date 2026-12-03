@@ -11,8 +11,8 @@ const meta: Meta<typeof Breadcrumb> = {
   parameters: {
     layout: 'padded',
     gallery: {
-      description: '현재 위치를 나타내는 경로. 구분자는 daisyUI CSS가 그린다.',
-      daisyui: 'breadcrumbs',
+      description: '현재 위치를 나타내는 경로. 구분자는 CSS가 그리고, 넘치면 가로로 스크롤된다.',
+      cssClass: 'nw-breadcrumb',
       props: [
         { name: 'items', type: 'BreadcrumbItem[]', description: 'id · label · href · icon' },
         { name: 'size', type: 'xs | sm | md | lg | xl', defaultValue: 'sm' },
@@ -52,14 +52,14 @@ export const WithIcons: Story = {
   render: () => (
     <Breadcrumb
       items={[
-        { id: 'home', label: '홈', href: '/', icon: <Icon name="house" size="1em" className="mr-1" /> },
+        { id: 'home', label: '홈', href: '/', icon: <Icon name="house" size="1em" /> },
         {
           id: 'docs',
           label: '문서',
           href: '/docs',
-          icon: <Icon name="folder" size="1em" className="mr-1" />,
+          icon: <Icon name="folder" size="1em" />,
         },
-        { id: 'add', label: '문서 추가', icon: <Icon name="file" size="1em" className="mr-1" /> },
+        { id: 'add', label: '문서 추가', icon: <Icon name="file" size="1em" /> },
       ]}
     />
   ),

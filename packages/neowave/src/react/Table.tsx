@@ -1,22 +1,24 @@
 import { Icon } from './Icon';
-import React, { forwardRef, useEffect, useMemo, useRef, useState } from 'react';
+import React, { forwardRef, useMemo, useState } from 'react';
+import { Checkbox } from './Checkbox';
+import { Loading } from './Loading';
 import { cx, type Size } from './utils';
 
 export type TableAlign = 'left' | 'center' | 'right';
 export type SortDirection = 'asc' | 'desc';
 
 const SIZE: Record<Size, string> = {
-  xs: 'table-xs',
-  sm: 'table-sm',
-  md: 'table-md',
-  lg: 'table-lg',
-  xl: 'table-xl',
+  xs: 'nw-table--xs',
+  sm: 'nw-table--sm',
+  md: 'nw-table--md',
+  lg: 'nw-table--lg',
+  xl: 'nw-table--xl',
 };
 
 const ALIGN: Record<TableAlign, string> = {
-  left: 'text-left',
-  center: 'text-center',
-  right: 'text-right',
+  left: 'nw-table__cell--left',
+  center: 'nw-table__cell--center',
+  right: 'nw-table__cell--right',
 };
 
 export interface TableColumn<T = Record<string, unknown>> {
@@ -146,10 +148,11 @@ export interface TableProps<T = Record<string, unknown>> extends Omit<
 }
 
 /**
- * NEOWAVE Table — daisyUI `table` 기반
+ * NEOWAVE Table — `nw-table`
  *
- * 정렬·선택 로직은 그대로 React가 담당하고, 외형만 daisyUI 클래스로 바뀌었다.
- * `stickyHeader`는 daisyUI의 `table-pin-rows`에 대응하는 `pinRows`로 이름이 바뀌었다.
+ * 카드처럼 둥근 컨테이너(`nw-table`) 안에 `<table class="nw-table__table">`을 둔다.
+ * `ref`와 `className` 등 나머지 속성은 `<table>`에 붙는다.
+ * 정렬·선택 로직은 React가 담당한다. 이전 `stickyHeader`는 `pinRows`로 이름이 바뀌었다.
  *
  * @example
  * ```tsx
@@ -196,7 +199,6 @@ function TableImpl<T>(
 
   const [innerSelection, setInnerSelection] = useState<string[]>([]);
   const [innerSort, setInnerSort] = useState<SortConfig | undefined>(sortConfig);
-  const selectAllRef = useRef<HTMLInputElement>(null);
 
   const selection = isSelectionControlled ? selectedRowKeys : innerSelection;
   const sort = isSortControlled ? sortConfig : innerSort;
@@ -227,10 +229,6 @@ function TableImpl<T>(
   const allSelected = data.length > 0 && selection.length === data.length;
   const someSelected = selection.length > 0 && selection.length < data.length;
 
-  useEffect(() => {
-    if (selectAllRef.current) selectAllRef.current.indeterminate = someSelected;
-  }, [someSelected]);
-
   const applySelection = (next: string[]) => {
     if (!isSelectionControlled) setInnerSelection(next);
     onSelectionChange?.(next);
@@ -250,31 +248,27 @@ function TableImpl<T>(
 
   return (
     <div
-      className={cx('overflow-x-auto', bordered && 'rounded-box border border-ink/10')}
+      className={cx(
+        'nw-table',
+        SIZE[size],
+        zebra && 'nw-table--zebra',
+        hoverable && 'nw-table--hover',
+        bordered && 'nw-table--bordered',
+        pinRows && 'nw-table--pin-rows',
+        pinCols && 'nw-table--pin-cols',
+      )}
       style={maxHeight ? { maxHeight, overflowY: 'auto' } : undefined}
     >
-      <table
-        ref={ref}
-        className={cx(
-          'table',
-          SIZE[size],
-          zebra && 'table-zebra',
-          pinRows && 'table-pin-rows',
-          pinCols && 'table-pin-cols',
-          className,
-        )}
-        {...props}
-      >
+      <table ref={ref} className={cx('nw-table__table', className)} {...props}>
         {showHeader && (
           <thead>
             <tr>
               {selectable && (
-                <th className="w-px">
-                  <input
-                    ref={selectAllRef}
-                    type="checkbox"
-                    className="checkbox checkbox-sm"
+                <th className="nw-table__select">
+                  <Checkbox
+                    size="sm"
                     checked={allSelected}
+                    indeterminate={someSelected}
                     onChange={() => applySelection(allSelected ? [] : allKeys)}
                     aria-label="전체 선택"
                   />
@@ -286,7 +280,7 @@ function TableImpl<T>(
                   style={{ width: column.width }}
                   className={cx(
                     column.align && ALIGN[column.align],
-                    column.sortable && 'cursor-pointer select-none',
+                    column.sortable && 'nw-table__sortable',
                   )}
                   aria-sort={
                     sort?.key === column.key
@@ -297,13 +291,17 @@ function TableImpl<T>(
                   }
                   onClick={() => toggleSort(column.key)}
                 >
-                  <span className="inline-flex items-center gap-1">
+                  <span className="nw-table__head-label">
                     {column.label}
                     {column.sortable &&
                       (sort?.key === column.key ? (
-                        <Icon name={sort.direction === 'asc' ? 'chevron-up' : 'chevron-down'} size="1em" />
+                        <Icon
+                          name={sort.direction === 'asc' ? 'chevron-up' : 'chevron-down'}
+                          size="1em"
+                          className="nw-table__sort-icon is-active"
+                        />
                       ) : (
-                        <Icon name="arrow-up-down" size="1em" className="opacity-40" />
+                        <Icon name="arrow-up-down" size="1em" className="nw-table__sort-icon" />
                       ))}
                   </span>
                 </th>
@@ -315,15 +313,15 @@ function TableImpl<T>(
         <tbody>
           {loading && (
             <tr>
-              <td colSpan={colSpan} className="text-center">
-                <span className="loading loading-spinner loading-md" />
+              <td colSpan={colSpan} className="nw-table__loading">
+                <Loading size="md" />
               </td>
             </tr>
           )}
 
           {!loading && sortedData.length === 0 && (
             <tr>
-              <td colSpan={colSpan} className="text-center opacity-60">
+              <td colSpan={colSpan} className="nw-table__empty">
                 {emptyText}
               </td>
             </tr>
@@ -338,18 +336,17 @@ function TableImpl<T>(
                 <tr
                   key={key}
                   className={cx(
-                    hoverable && 'hover:bg-surface',
-                    isSelected && 'bg-elevated',
-                    onRowClick && 'cursor-pointer',
+                    'nw-table__row',
+                    onRowClick && 'nw-table__row--clickable',
+                    isSelected && 'is-selected',
                     rowClassName?.(row, index),
                   )}
                   onClick={() => onRowClick?.(row, index)}
                 >
                   {selectable && (
-                    <td className="w-px">
-                      <input
-                        type="checkbox"
-                        className="checkbox checkbox-sm"
+                    <td className="nw-table__select">
+                      <Checkbox
+                        size="sm"
                         checked={isSelected}
                         onChange={() =>
                           applySelection(

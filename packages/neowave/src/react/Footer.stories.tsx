@@ -10,7 +10,7 @@ const meta: Meta<typeof Footer> = {
     layout: 'fullscreen',
     gallery: {
       description: '페이지 하단. 열 단위로 링크를 묶거나 한 줄 저작권 표시로 쓴다.',
-      daisyui: 'footer',
+      cssClass: 'nw-footer',
       props: [
         { name: 'direction', type: 'horizontal | vertical', defaultValue: 'horizontal' },
         { name: 'center', type: 'boolean', defaultValue: 'false', description: '한 줄 저작권 표시용' },

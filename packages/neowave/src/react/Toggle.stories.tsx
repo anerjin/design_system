@@ -14,7 +14,7 @@ const meta: Meta<typeof Toggle> = {
     layout: 'centered',
     gallery: {
       description: '켜고 끄는 스위치. 네이티브 체크박스라 상태는 e.target.checked로 읽는다.',
-      daisyui: 'toggle',
+      cssClass: 'nw-toggle',
       props: [
         { name: 'label', type: 'ReactNode' },
         { name: 'color', type: 'neutral | primary | … | error' },

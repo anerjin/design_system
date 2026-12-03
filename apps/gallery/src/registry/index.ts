@@ -23,7 +23,7 @@ export function findEntry(id: string): ComponentDoc | undefined {
   return registry.find((entry) => entry.id === value || entry.pageId.toLowerCase() === value);
 }
 
-/** 페이지 ID·이름·설명·daisyUI 클래스·예제 제목으로 검색한다. */
+/** 페이지 ID·이름·설명·CSS 클래스(cssClass)·예제 제목으로 검색한다. */
 export function search(query: string): ComponentDoc[] {
   const q = query.trim().toLowerCase();
   if (!q) return registry;

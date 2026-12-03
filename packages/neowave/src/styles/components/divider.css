@@ -1,3 +1,86 @@
-/* NEOWAVE Divider — owner: session-41 */
+/* NEOWAVE Divider — owner: session-41
+ *
+ * The line is two flex pseudo-elements around the optional label.
+ *
+ *   .nw-divider
+ *     --vertical      items stacked top/bottom → horizontal line (default)
+ *     --horizontal    items side by side → vertical line
+ *     --start | --end label sits at the start / end of the line
+ *     --neutral … --error   line color
+ */
 @layer components {
+  .nw-divider {
+    --_line: var(--nw-line-strong);
+    --_thickness: 1px;
+
+    display: flex;
+    flex-direction: row;
+    flex-shrink: 0;
+    align-items: center;
+    align-self: stretch;
+    height: 1rem;
+    margin-block: 1rem;
+    color: var(--nw-ink-muted);
+    font-size: var(--nw-control-fs-sm);
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .nw-divider:not(:empty) {
+    gap: 1rem;
+  }
+  .nw-divider::before,
+  .nw-divider::after {
+    content: '';
+    flex-grow: 1;
+    width: 100%;
+    height: var(--_thickness);
+    background: var(--_line);
+  }
+
+  /* ---- Direction ------------------------------------------------------ */
+  .nw-divider--horizontal {
+    flex-direction: column;
+    width: 1rem;
+    height: auto;
+    margin-block: 0;
+    margin-inline: 1rem;
+  }
+  .nw-divider--horizontal::before,
+  .nw-divider--horizontal::after {
+    width: var(--_thickness);
+    height: 100%;
+  }
+
+  /* ---- Placement ------------------------------------------------------ */
+  .nw-divider--start::before,
+  .nw-divider--end::after {
+    display: none;
+  }
+
+  /* ---- Colors --------------------------------------------------------- */
+  .nw-divider--neutral {
+    --_line: var(--nw-neutral);
+  }
+  .nw-divider--primary {
+    --_line: var(--nw-primary);
+  }
+  .nw-divider--secondary {
+    --_line: var(--nw-secondary);
+  }
+  .nw-divider--accent {
+    --_line: var(--nw-accent);
+  }
+  .nw-divider--info {
+    --_line: var(--nw-info);
+  }
+  .nw-divider--success {
+    --_line: var(--nw-success);
+  }
+  .nw-divider--warning {
+    --_line: var(--nw-warning);
+  }
+  .nw-divider--error {
+    --_line: var(--nw-error);
+  }
 }

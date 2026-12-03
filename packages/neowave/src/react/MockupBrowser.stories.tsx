@@ -12,7 +12,7 @@ const meta: Meta<typeof MockupBrowser> = {
     layout: 'padded',
     gallery: {
       description: '브라우저 창 틀. 안에 실제 화면을 넣어 스크린샷처럼 보여준다.',
-      daisyui: 'mockup-browser',
+      cssClass: 'nw-mockup--browser',
       props: [
         { name: 'url', type: 'string', description: '주소 표시줄 내용' },
         { name: 'bordered', type: 'boolean', defaultValue: 'true' },
@@ -49,7 +49,11 @@ export const WithContent: Story = {
   render: () => (
     <MockupBrowser url="https://neowave.example.com" className="w-full max-w-3xl">
       <Navbar
-        brand="NEOWAVE"
+        brand={
+          <>
+            NEO<em>WAVE</em>
+          </>
+        }
         collapsible={false}
         items={[
           { id: 'home', label: '홈', href: '#', active: true },
@@ -59,7 +63,7 @@ export const WithContent: Story = {
       />
       <Hero className="min-h-56 bg-elevated">
         <div className="max-w-md">
-          <Typography variant="h3" gutterBottom>daisyUI 위의 디자인 시스템</Typography>
+          <Typography variant="h3" gutterBottom>따뜻한 크림 톤의 디자인 시스템</Typography>
           <Button color="primary" size="sm">둘러보기</Button>
         </div>
       </Hero>

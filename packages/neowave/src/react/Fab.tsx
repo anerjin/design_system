@@ -41,8 +41,13 @@ export interface FabProps extends React.HTMLAttributes<HTMLDivElement> {
   label?: string;
 }
 
+/** 렌더할 내용이 있는 라벨인지 (null·undefined·boolean·빈 문자열은 그리지 않는다) */
+function hasContent(node: React.ReactNode): boolean {
+  return node !== undefined && node !== null && typeof node !== 'boolean' && node !== '';
+}
+
 /**
- * NEOWAVE Fab — daisyUI `fab` 기반
+ * NEOWAVE Fab — `nw-fab`
  *
  * `:focus-within`으로 펼쳐지므로 JS 상태가 없다.
  * 위치는 스스로 잡지 않으니 `className`에 `fixed bottom-6 end-6` 같은 값을 준다.
@@ -71,23 +76,29 @@ export const Fab = forwardRef<HTMLDivElement, FabProps>(({
   className,
   ...props
 }, ref) => (
-  <div ref={ref} className={cx('fab', flower && 'fab-flower', className)} {...props}>
-    {/* 첫 자식은 반드시 tabindex를 가져야 daisyUI가 펼침을 인식한다 */}
-    <div tabIndex={0} role="button" aria-label={label} className="btn btn-lg btn-circle">
+  <div ref={ref} className={cx('nw-fab', flower && 'nw-fab--flower', className)} {...props}>
+    {/* 트리거는 포커스를 받아야 `:focus-within`으로 펼쳐진다 */}
+    <div
+      tabIndex={0}
+      role="button"
+      aria-label={label}
+      className="nw-fab__trigger nw-fab__button nw-fab__button--lg nw-fab__button--primary"
+    >
       {icon}
     </div>
 
+    {/* 포커스를 받지 않는 요소라 누르면 포커스가 빠져나가며 닫힌다 */}
     {closeIcon && (
-      <div className="fab-close">
-        <span className="btn btn-lg btn-circle btn-error">{closeIcon}</span>
+      <div className="nw-fab__close">
+        <span className="nw-fab__button nw-fab__button--lg nw-fab__button--error">{closeIcon}</span>
       </div>
     )}
 
     {mainAction && (
-      <div className="fab-main-action">
+      <div className="nw-fab__main">
         <button
           type="button"
-          className="btn btn-lg btn-circle btn-primary"
+          className="nw-fab__button nw-fab__button--lg nw-fab__button--primary"
           aria-label={typeof mainAction.label === 'string' ? mainAction.label : undefined}
           onClick={mainAction.onClick}
         >
@@ -97,11 +108,11 @@ export const Fab = forwardRef<HTMLDivElement, FabProps>(({
     )}
 
     {actions.map((action) => (
-      <div key={action.id}>
-        {action.label}
+      <div key={action.id} className="nw-fab__action">
+        {hasContent(action.label) && <span className="nw-fab__label">{action.label}</span>}
         <button
           type="button"
-          className="btn btn-lg btn-circle"
+          className="nw-fab__button"
           aria-label={typeof action.label === 'string' ? action.label : undefined}
           onClick={action.onClick}
         >

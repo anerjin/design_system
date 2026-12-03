@@ -13,7 +13,7 @@ const meta: Meta<typeof Swap> = {
     layout: 'centered',
     gallery: {
       description: '두 내용을 자리 바꿔 보여준다. 숨은 체크박스로 동작한다.',
-      daisyui: 'swap',
+      cssClass: 'nw-swap',
       props: [
         { name: 'on', type: 'ReactNode', description: '켜짐 상태에 보여줄 내용' },
         { name: 'off', type: 'ReactNode', description: '꺼짐 상태에 보여줄 내용' },
@@ -62,7 +62,12 @@ export const Effects: Story = {
 export const TextSwap: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <Swap label="켜짐/꺼짐" className="btn btn-wide" on={<span>ON</span>} off={<span>OFF</span>} />
+    <Swap
+      label="켜짐/꺼짐"
+      className="h-9 min-w-64 rounded-pill border border-line bg-elevated px-4 text-sm font-semibold text-ink"
+      on={<span>ON</span>}
+      off={<span>OFF</span>}
+    />
   ),
 };
 
@@ -73,7 +78,7 @@ export const MenuIcon: Story = {
     <Swap
       effect="rotate"
       label="메뉴 열기"
-      className="btn btn-circle btn-ghost"
+      className="size-10 rounded-full text-ink transition-colors hover:bg-elevated"
       on={<Icon name="x" size="1em" className="text-2xl" />}
       off={<Icon name="menu" size="1em" className="text-2xl" />}
     />

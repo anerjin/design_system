@@ -1,4 +1,5 @@
 import { Icon, type IconName } from './Icon';
+import { Button } from './Button';
 import React, { forwardRef, useCallback, useEffect, useState } from 'react';
 import { cx, type StatusColor } from './utils';
 
@@ -6,22 +7,22 @@ export type AlertVariant = 'solid' | 'outline' | 'dash' | 'soft';
 export type AlertLayout = 'horizontal' | 'vertical';
 
 const COLOR: Record<StatusColor, string> = {
-  info: 'alert-info',
-  success: 'alert-success',
-  warning: 'alert-warning',
-  error: 'alert-error',
+  info: 'nw-alert--info',
+  success: 'nw-alert--success',
+  warning: 'nw-alert--warning',
+  error: 'nw-alert--error',
 };
 
 const VARIANT: Record<AlertVariant, string> = {
   solid: '',
-  outline: 'alert-outline',
-  dash: 'alert-dash',
-  soft: 'alert-soft',
+  outline: 'nw-alert--outline',
+  dash: 'nw-alert--dash',
+  soft: 'nw-alert--soft',
 };
 
 const LAYOUT: Record<AlertLayout, string> = {
-  horizontal: 'alert-horizontal',
-  vertical: 'alert-vertical',
+  horizontal: 'nw-alert--horizontal',
+  vertical: 'nw-alert--vertical',
 };
 
 /** 색상별 기본 아이콘 (Lucide) */
@@ -82,7 +83,9 @@ export interface AlertProps extends Omit<React.HTMLAttributes<HTMLDivElement>, '
 }
 
 /**
- * NEOWAVE Alert — daisyUI `alert` 기반
+ * NEOWAVE Alert — `nw-alert`
+ *
+ * 배경과 본문은 중립색을 유지하고, 상태색은 아이콘에만 쓴다.
  *
  * @example
  * ```tsx
@@ -137,7 +140,7 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>(
         ref={ref}
         role="alert"
         className={cx(
-          'alert neowave-alert',
+          'nw-alert',
           color && COLOR[color],
           VARIANT[variant],
           layout && LAYOUT[layout],
@@ -146,29 +149,31 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>(
         {...props}
       >
         {resolvedIcon && (
-          <span className="neowave-alert-icon" aria-hidden="true">
+          <span className="nw-alert__icon" aria-hidden="true">
             {resolvedIcon}
           </span>
         )}
 
-        <div className="neowave-alert-body">
-          <div className="neowave-alert-content">
-            {title && <h3 className="neowave-alert-title">{title}</h3>}
-            {description && <div className="neowave-alert-description">{description}</div>}
+        <div className="nw-alert__body">
+          <div className="nw-alert__content">
+            {title && <h3 className="nw-alert__title">{title}</h3>}
+            {description && <div className="nw-alert__description">{description}</div>}
             {children}
           </div>
-          {actions && <div className="neowave-alert-actions">{actions}</div>}
+          {actions && <div className="nw-alert__actions">{actions}</div>}
         </div>
 
         {dismissible && (
-          <button
-            type="button"
-            className="btn btn-ghost btn-sm btn-circle neowave-alert-close"
+          <Button
+            variant="ghost"
+            size="sm"
+            shape="circle"
+            className="nw-alert__close"
             aria-label="닫기"
             onClick={handleClose}
           >
-            <Icon name="x" size="1em" aria-hidden="true" />
-          </button>
+            <Icon name="x" size={16} aria-hidden="true" />
+          </Button>
         )}
       </div>
     );

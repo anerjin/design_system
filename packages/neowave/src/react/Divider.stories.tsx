@@ -13,7 +13,7 @@ const meta: Meta<typeof Divider> = {
     layout: 'padded',
     gallery: {
       description: '영역을 가르는 선. 가운데에 글자를 넣을 수 있다.',
-      daisyui: 'divider',
+      cssClass: 'nw-divider',
       props: [
         { name: 'direction', type: 'vertical | horizontal', defaultValue: 'vertical', description: 'horizontal은 좌우 사이의 세로선' },
         { name: 'placement', type: 'start | center | end', defaultValue: 'center', description: '글자 위치' },

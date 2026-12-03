@@ -2,23 +2,23 @@ import React, { forwardRef } from 'react';
 import { cx, type Color, type Size } from './utils';
 
 const COLOR: Record<Color, string> = {
-  neutral: 'progress-neutral',
-  primary: 'progress-primary',
-  secondary: 'progress-secondary',
-  accent: 'progress-accent',
-  info: 'progress-info',
-  success: 'progress-success',
-  warning: 'progress-warning',
-  error: 'progress-error',
+  neutral: 'nw-progress--neutral',
+  primary: 'nw-progress--primary',
+  secondary: 'nw-progress--secondary',
+  accent: 'nw-progress--accent',
+  info: 'nw-progress--info',
+  success: 'nw-progress--success',
+  warning: 'nw-progress--warning',
+  error: 'nw-progress--error',
 };
 
-/** daisyUI progress에는 크기 클래스가 없어 높이 유틸리티로 조절한다 */
+/** 막대 굵기 4 / 6 / 8 / 12 / 16px */
 const SIZE: Record<Size, string> = {
-  xs: 'h-1',
-  sm: 'h-1.5',
-  md: 'h-2',
-  lg: 'h-3',
-  xl: 'h-4',
+  xs: 'nw-progress--xs',
+  sm: 'nw-progress--sm',
+  md: 'nw-progress--md',
+  lg: 'nw-progress--lg',
+  xl: 'nw-progress--xl',
 };
 
 export interface ProgressProps extends Omit<React.ProgressHTMLAttributes<HTMLProgressElement>, 'value' | 'max'> {
@@ -63,11 +63,11 @@ export interface ProgressProps extends Omit<React.ProgressHTMLAttributes<HTMLPro
 }
 
 /**
- * NEOWAVE Progress — daisyUI `progress` 기반
+ * NEOWAVE Progress — `nw-progress`
  *
- * 네이티브 `<progress>` 요소를 쓴다. daisyUI에는 줄무늬(striped) 스타일이 없어
+ * 네이티브 `<progress>` 요소를 쓴다. 줄무늬(striped) 스타일은 없어
  * 이전의 `striped` / `animated` 속성은 사라졌고, 값을 주지 않으면 자동으로
- * 진행률 미상 애니메이션이 된다.
+ * 진행률 미상 애니메이션이 된다. 색을 고르지 않으면 진행 표시 기본색(accent)을 쓴다.
  *
  * @example
  * ```tsx
@@ -93,8 +93,8 @@ export const Progress = forwardRef<HTMLProgressElement, ProgressProps>(({
   const bar = (
     <progress
       ref={ref}
-      className={cx('progress w-full', color && COLOR[color], SIZE[size], className)}
-      // value를 주지 않으면 daisyUI가 진행률 미상 애니메이션을 보여준다
+      className={cx('nw-progress', color && COLOR[color], SIZE[size], className)}
+      // value를 주지 않으면 :indeterminate 상태가 되어 진행률 미상 애니메이션이 나온다
       value={indeterminate ? undefined : value}
       max={max}
       {...props}
@@ -104,11 +104,11 @@ export const Progress = forwardRef<HTMLProgressElement, ProgressProps>(({
   if (!label && !showValue) return bar;
 
   return (
-    <div className="flex w-full flex-col gap-1">
-      <div className="flex items-center justify-between text-sm">
-        <span>{label}</span>
+    <div className="nw-progress-field">
+      <div className="nw-progress-field__header">
+        <span className="nw-progress-field__label">{label}</span>
         {showValue && (
-          <span className="opacity-60 tabular-nums">
+          <span className="nw-progress-field__value">
             {formatValue ? formatValue(value, max) : `${Math.round(percentage)}%`}
           </span>
         )}

@@ -4,19 +4,19 @@ import { cx, type Color } from './utils';
 export type ChatSide = 'start' | 'end';
 
 const SIDE: Record<ChatSide, string> = {
-  start: 'chat-start',
-  end: 'chat-end',
+  start: 'nw-chat-bubble--start',
+  end: 'nw-chat-bubble--end',
 };
 
 const COLOR: Record<Color, string> = {
-  neutral: 'chat-bubble-neutral',
-  primary: 'chat-bubble-primary',
-  secondary: 'chat-bubble-secondary',
-  accent: 'chat-bubble-accent',
-  info: 'chat-bubble-info',
-  success: 'chat-bubble-success',
-  warning: 'chat-bubble-warning',
-  error: 'chat-bubble-error',
+  neutral: 'nw-chat-bubble--neutral',
+  primary: 'nw-chat-bubble--primary',
+  secondary: 'nw-chat-bubble--secondary',
+  accent: 'nw-chat-bubble--accent',
+  info: 'nw-chat-bubble--info',
+  success: 'nw-chat-bubble--success',
+  warning: 'nw-chat-bubble--warning',
+  error: 'nw-chat-bubble--error',
 };
 
 export interface ChatBubbleProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -43,7 +43,7 @@ export interface ChatBubbleProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * NEOWAVE ChatBubble — daisyUI `chat` 기반
+ * NEOWAVE ChatBubble — `nw-chat-bubble`
  *
  * @example
  * ```tsx
@@ -65,11 +65,11 @@ export const ChatBubble = forwardRef<HTMLDivElement, ChatBubbleProps>(({
   children,
   ...props
 }, ref) => (
-  <div ref={ref} className={cx('chat', SIDE[side], className)} {...props}>
-    {avatar && <div className="chat-image">{avatar}</div>}
-    {header && <div className="chat-header">{header}</div>}
-    <div className={cx('chat-bubble', color && COLOR[color])}>{children}</div>
-    {footer && <div className="chat-footer opacity-60">{footer}</div>}
+  <div ref={ref} className={cx('nw-chat-bubble', SIDE[side], color && COLOR[color], className)} {...props}>
+    {avatar && <div className="nw-chat-bubble__avatar">{avatar}</div>}
+    {header && <div className="nw-chat-bubble__header">{header}</div>}
+    <div className="nw-chat-bubble__message">{children}</div>
+    {footer && <div className="nw-chat-bubble__footer">{footer}</div>}
   </div>
 ));
 

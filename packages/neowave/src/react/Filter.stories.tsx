@@ -16,7 +16,7 @@ const meta: Meta<typeof Filter> = {
     layout: 'padded',
     gallery: {
       description: '하나를 고르면 나머지가 접히는 선택지. 라디오라 JS 없이도 동작한다.',
-      daisyui: 'filter',
+      cssClass: 'nw-filter',
       props: [
         { name: 'options', type: 'FilterOption[]', description: 'value · label' },
         { name: 'value', type: 'string', description: '제어 컴포넌트로 쓸 때' },

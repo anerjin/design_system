@@ -1,3 +1,86 @@
-/* NEOWAVE Swap — owner: session-b5 */
+/* NEOWAVE Swap — owner: session-b5
+ *
+ * Two layers stacked in one grid cell; a visually hidden checkbox picks which
+ * one shows. `--rotate` and `--flip` add a transition between them.
+ */
 @layer components {
+  .nw-swap {
+    position: relative;
+    display: inline-grid;
+    place-content: center;
+    border-radius: var(--nw-radius-sm);
+    vertical-align: middle;
+    cursor: pointer;
+    user-select: none;
+    transition: box-shadow var(--nw-transition-fast);
+  }
+
+  /* The checkbox covers the whole control so any click toggles it. */
+  .nw-swap__input {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    appearance: none;
+    border: 0;
+    opacity: 0;
+    cursor: inherit;
+  }
+
+  .nw-swap:has(> .nw-swap__input:focus-visible) {
+    box-shadow: var(--nw-focus-ring);
+  }
+
+  .nw-swap__on,
+  .nw-swap__off {
+    display: grid;
+    grid-area: 1 / 1;
+    place-items: center;
+    transition:
+      opacity var(--nw-transition-fast),
+      rotate var(--nw-transition-fast),
+      transform var(--nw-transition-fast);
+  }
+
+  /* ---- Plain fade ----------------------------------------------------- */
+  .nw-swap__on {
+    opacity: 0;
+  }
+  .nw-swap__input:checked ~ .nw-swap__on {
+    opacity: 1;
+  }
+  .nw-swap__input:checked ~ .nw-swap__off {
+    opacity: 0;
+  }
+
+  /* ---- Rotate --------------------------------------------------------- */
+  .nw-swap--rotate .nw-swap__on {
+    rotate: 45deg;
+  }
+  .nw-swap--rotate .nw-swap__input:checked ~ .nw-swap__on {
+    rotate: 0deg;
+  }
+  .nw-swap--rotate .nw-swap__input:checked ~ .nw-swap__off {
+    rotate: -45deg;
+  }
+
+  /* ---- Flip (3D card turn) -------------------------------------------- */
+  .nw-swap--flip {
+    perspective: 20rem;
+    transform-style: preserve-3d;
+  }
+  .nw-swap--flip .nw-swap__on {
+    backface-visibility: hidden;
+    transform: rotateY(180deg);
+  }
+  .nw-swap--flip .nw-swap__input:checked ~ .nw-swap__on {
+    transform: rotateY(0deg);
+  }
+  .nw-swap--flip .nw-swap__input:checked ~ .nw-swap__off {
+    opacity: 1;
+    backface-visibility: hidden;
+    transform: rotateY(-180deg);
+  }
 }

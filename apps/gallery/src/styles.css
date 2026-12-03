@@ -1425,7 +1425,7 @@ kbd {
 body:has(dialog[open]) {
   overflow: hidden;
 }
-dialog:not(.modal) {
+dialog:not(.nw-modal) {
   color: var(--doc-fg);
   background: var(--doc-bg);
 }

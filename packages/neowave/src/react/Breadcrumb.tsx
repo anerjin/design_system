@@ -1,13 +1,13 @@
 import React, { forwardRef } from 'react';
 import { cx, type Size } from './utils';
 
-/** daisyUI breadcrumbs는 글자 크기로 스케일을 잡는다 */
+/** 경로는 글자 크기로 스케일을 잡는다 */
 const SIZE: Record<Size, string> = {
-  xs: 'text-xs',
-  sm: 'text-sm',
-  md: 'text-base',
-  lg: 'text-lg',
-  xl: 'text-xl',
+  xs: 'nw-breadcrumb--xs',
+  sm: 'nw-breadcrumb--sm',
+  md: 'nw-breadcrumb--md',
+  lg: 'nw-breadcrumb--lg',
+  xl: 'nw-breadcrumb--xl',
 };
 
 export interface BreadcrumbItem {
@@ -39,9 +39,9 @@ export interface BreadcrumbProps extends React.HTMLAttributes<HTMLElement> {
 }
 
 /**
- * NEOWAVE Breadcrumb — daisyUI `breadcrumbs` 기반
+ * NEOWAVE Breadcrumb — `nw-breadcrumb`
  *
- * 구분자는 daisyUI CSS가 그리므로 별도로 지정하지 않는다.
+ * 구분자는 CSS가 그리므로 별도로 지정하지 않는다.
  * 항목이 넘치면 가로 스크롤되며, `className`으로 `max-w-*`를 주면 폭을 제한할 수 있다.
  *
  * @example
@@ -65,10 +65,10 @@ export const Breadcrumb = forwardRef<HTMLElement, BreadcrumbProps>(({
   <nav
     ref={ref}
     aria-label={ariaLabel}
-    className={cx('breadcrumbs', SIZE[size], className)}
+    className={cx('nw-breadcrumb', SIZE[size], className)}
     {...props}
   >
-    <ul>
+    <ul className="nw-breadcrumb__list">
       {items.map((item, index) => {
         const isLast = index === items.length - 1;
         const content = (
@@ -79,9 +79,9 @@ export const Breadcrumb = forwardRef<HTMLElement, BreadcrumbProps>(({
         );
 
         return (
-          <li key={item.id} aria-current={isLast ? 'page' : undefined}>
+          <li key={item.id} className="nw-breadcrumb__item" aria-current={isLast ? 'page' : undefined}>
             {item.href && !isLast
-              ? <a href={item.href} onClick={item.onClick}>{content}</a>
+              ? <a href={item.href} className="nw-breadcrumb__link" onClick={item.onClick}>{content}</a>
               : content}
           </li>
         );

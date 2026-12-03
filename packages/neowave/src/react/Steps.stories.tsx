@@ -16,7 +16,7 @@ const meta: Meta<typeof Steps> = {
     layout: 'padded',
     gallery: {
       description: '진행 단계를 나타낸다. 현재 단계까지 색이 채워진다.',
-      daisyui: 'steps',
+      cssClass: 'nw-steps',
       props: [
         { name: 'steps', type: '(string | StepItem)[]', description: '문자열만 주면 라벨로 쓴다' },
         { name: 'currentStep', type: 'number', defaultValue: '0', description: '0부터 시작' },

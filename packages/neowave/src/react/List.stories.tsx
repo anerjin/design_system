@@ -12,7 +12,7 @@ const meta: Meta<typeof List> = {
     layout: 'padded',
     gallery: {
       description: '한 줄에 여러 칸을 배치하는 목록. 남는 폭은 지정한 칸이 차지한다.',
-      daisyui: 'list',
+      cssClass: 'nw-list',
       props: [
         { name: 'items', type: 'ListItem[]', description: 'leading · content · wrapped · trailing' },
         { name: 'title', type: 'ReactNode', description: '목록 위 제목' },
@@ -37,7 +37,7 @@ export const Default: Story = {
           content: (
             <>
               <div className="font-semibold">Dio Lupa</div>
-              <div className="text-xs opacity-60">Remaining Reason</div>
+              <div className="text-xs text-ink-muted">Remaining Reason</div>
             </>
           ),
           trailing: (
@@ -52,7 +52,7 @@ export const Default: Story = {
           content: (
             <>
               <div className="font-semibold">Ellie Beilish</div>
-              <div className="text-xs opacity-60">Bears of a fever</div>
+              <div className="text-xs text-ink-muted">Bears of a fever</div>
             </>
           ),
           trailing: (
@@ -78,7 +78,7 @@ export const WithWrappedContent: Story = {
           content: (
             <>
               <div className="font-semibold">배포 실패</div>
-              <div className="text-xs uppercase opacity-60">3분 전</div>
+              <div className="text-xs uppercase text-ink-muted">3분 전</div>
             </>
           ),
           wrapped: '빌드 단계에서 타입 오류가 발생했습니다. 로그를 확인하세요.',
@@ -124,20 +124,20 @@ export const WithBadges: Story = {
   ),
 };
 
-/** `items` 대신 직접 `li`를 작성할 수도 있다 */
+/** `items` 대신 직접 `li`를 작성할 수도 있다. `nw-list__row` · `nw-list__grow` 클래스를 붙인다 */
 export const CustomChildren: Story = {
   render: () => (
     <List className="w-full max-w-96">
-      <li className="p-4 pb-2 text-xs opacity-60">직접 작성</li>
-      <li className="list-row">
-        <Icon name="folder" size="1em" className="text-2xl" />
-        <div className="list-col-grow">문서</div>
-        <span className="text-xs opacity-60">12개</span>
+      <li className="nw-list__title">직접 작성</li>
+      <li className="nw-list__row">
+        <Icon name="folder" size="1em" className="text-2xl text-accent-strong" />
+        <div className="nw-list__grow">문서</div>
+        <span className="text-xs text-ink-muted">12개</span>
       </li>
-      <li className="list-row">
-        <Icon name="image" size="1em" className="text-2xl" />
-        <div className="list-col-grow">사진</div>
-        <span className="text-xs opacity-60">340개</span>
+      <li className="nw-list__row">
+        <Icon name="image" size="1em" className="text-2xl text-accent-strong" />
+        <div className="nw-list__grow">사진</div>
+        <span className="text-xs text-ink-muted">340개</span>
       </li>
     </List>
   ),

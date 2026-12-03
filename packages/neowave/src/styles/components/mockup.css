@@ -1,3 +1,180 @@
-/* NEOWAVE Mockup — owner: session-41 */
+/* NEOWAVE Mockup — owner: session-41
+ *
+ *   .nw-mockup                      frame block (rounded, clipped)
+ *   .nw-mockup--browser             toolbar with window buttons + address pill
+ *   .nw-mockup--window              toolbar with window buttons only
+ *   .nw-mockup--code                code / terminal lines on the elevated surface
+ *   .nw-mockup--phone               phone bezel; content goes in __display
+ *   .nw-mockup--bordered            hairline frame + divider under the toolbar
+ *   .nw-mockup__toolbar             ::before draws the window buttons (rose · sand · sage)
+ *   .nw-mockup__address / __url     address bar pill (browser)
+ *   .nw-mockup__body                content area (browser, window)
+ *   .nw-mockup__line                one <pre> line (code); [data-prefix] shows a gutter mark
+ *   .nw-mockup__camera / __display  phone parts
+ */
 @layer components {
+  .nw-mockup {
+    --_dot: 0.75rem;
+
+    position: relative;
+    min-width: 0;
+    overflow: hidden;
+    border-radius: var(--nw-radius-lg);
+  }
+
+  /* Window buttons, shared by the toolbar and the code frame */
+  .nw-mockup__toolbar::before,
+  .nw-mockup--code::before {
+    content: '';
+    display: block;
+    flex-shrink: 0;
+    width: var(--_dot);
+    height: var(--_dot);
+    border-radius: 50%;
+    background: var(--nw-rose);
+    box-shadow:
+      calc(var(--_dot) * 1.6) 0 0 var(--nw-sand),
+      calc(var(--_dot) * 3.2) 0 0 var(--nw-sage);
+  }
+
+  /* ---- Browser & window ----------------------------------------------- */
+  .nw-mockup--browser,
+  .nw-mockup--window {
+    display: flex;
+    flex-direction: column;
+    background: var(--nw-card);
+    color: var(--nw-ink);
+  }
+
+  .nw-mockup--bordered {
+    border: 1px solid var(--nw-line);
+    box-shadow: var(--nw-shadow-sm);
+  }
+
+  .nw-mockup__toolbar {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.625rem 1rem;
+  }
+  .nw-mockup__toolbar::before {
+    margin-inline-end: calc(var(--_dot) * 3.2 + 1rem);
+  }
+
+  /* Keep the address pill centered against the window buttons */
+  .nw-mockup--browser > .nw-mockup__toolbar {
+    padding-inline-end: calc(1rem + var(--_dot) * 4.2 + 1rem);
+  }
+
+  .nw-mockup__address {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    max-width: 28rem;
+    height: 1.75rem;
+    margin-inline: auto;
+    padding-inline: 0.875rem;
+    border-radius: var(--nw-radius-pill);
+    background: var(--nw-elevated);
+    color: var(--nw-ink-muted);
+    font-size: 0.75rem;
+    direction: ltr;
+  }
+  .nw-mockup__address > :where(svg, .nw-icon) {
+    flex-shrink: 0;
+    opacity: 0.7;
+  }
+
+  .nw-mockup__url {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .nw-mockup__body {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .nw-mockup--bordered > .nw-mockup__body {
+    border-top: 1px solid var(--nw-line);
+  }
+
+  /* ---- Code ----------------------------------------------------------- */
+  .nw-mockup--code {
+    padding-block: 1.125rem 1.25rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    border: 1px solid var(--nw-line);
+    background: var(--nw-elevated);
+    color: var(--nw-ink);
+    font-family: var(--nw-font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.75;
+    direction: ltr;
+  }
+  .nw-mockup--code::before {
+    margin: 0 0 1rem 1.25rem;
+  }
+
+  .nw-mockup__line {
+    width: max-content;
+    min-width: 100%;
+    margin: 0;
+    padding-inline: 1.25rem;
+    font: inherit;
+    white-space: pre;
+  }
+  .nw-mockup__line[data-prefix]::before {
+    content: attr(data-prefix);
+    display: inline-block;
+    width: 1.5rem;
+    margin-inline-end: 1.5ch;
+    color: var(--nw-ink-muted);
+    text-align: right;
+    user-select: none;
+  }
+
+  /* ---- Phone ---------------------------------------------------------- */
+  .nw-mockup--phone {
+    display: inline-grid;
+    justify-items: center;
+    width: 100%;
+    max-width: 22rem;
+    aspect-ratio: 462 / 978;
+    padding: 6px;
+    border: 5px solid color-mix(in srgb, var(--nw-primary) 72%, var(--nw-canvas));
+    /* Elliptical percentages keep the corners in proportion at any width */
+    border-radius: 14% / 6.6%;
+    background: var(--nw-primary);
+    box-shadow: var(--nw-shadow-lg);
+  }
+
+  .nw-mockup__camera {
+    z-index: 1;
+    grid-area: 1 / 1;
+    width: 28%;
+    height: 3.7%;
+    margin-top: 3%;
+    border-radius: var(--nw-radius-pill);
+    background: var(--nw-primary);
+  }
+
+  .nw-mockup__display {
+    grid-area: 1 / 1;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 12.5% / 5.8%;
+    background: var(--nw-card);
+    color: var(--nw-ink);
+  }
+  .nw-mockup__display > img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
 }

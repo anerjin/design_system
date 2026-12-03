@@ -33,7 +33,7 @@ export interface FilterProps extends Omit<React.FormHTMLAttributes<HTMLFormEleme
 }
 
 /**
- * NEOWAVE Filter — daisyUI `filter` 기반
+ * NEOWAVE Filter — `nw-filter`
  *
  * 고르면 나머지 선택지가 접히고 해제 버튼만 남는다.
  * 라디오 버튼이라 JS 없이도 동작한다.
@@ -67,12 +67,12 @@ export const Filter = forwardRef<HTMLFormElement, FilterProps>(({
   return (
     <form
       ref={ref}
-      className={cx('filter', className)}
+      className={cx('nw-filter', className)}
       onReset={() => onChange?.('')}
       {...props}
     >
       <input
-        className="btn btn-square"
+        className="nw-filter__reset"
         type="reset"
         value={resetLabel}
         aria-label="선택 해제"
@@ -81,7 +81,7 @@ export const Filter = forwardRef<HTMLFormElement, FilterProps>(({
       {options.map((option) => (
         <input
           key={option.value}
-          className="btn"
+          className="nw-filter__option"
           type="radio"
           name={groupName}
           aria-label={option.label}

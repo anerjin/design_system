@@ -21,7 +21,7 @@ export const ContextMenuTrigger = forwardRef<HTMLDivElement, ContextMenuTriggerP
     <Primitive.Trigger
       ref={ref}
       tabIndex={tabIndex}
-      className={cx('nw-context-trigger', className)}
+      className={cx('nw-context-menu__trigger', className)}
       {...props}
       onKeyDown={(event) => {
         onKeyDown?.(event);
@@ -56,7 +56,7 @@ export const ContextMenuContent = forwardRef<HTMLDivElement, ContextMenuContentP
   ({ className, side, align = 'start', sideOffset = 4, alignOffset = 0, ...props }, ref) => (
     <Primitive.Portal>
       <Primitive.Positioner
-        className="nw-context-positioner"
+        className="nw-context-menu__positioner"
         side={side}
         align={align}
         sideOffset={sideOffset}
@@ -79,7 +79,7 @@ export const ContextMenuItem = forwardRef<HTMLDivElement, ContextMenuItemProps>(
   ({ className, variant = 'default', inset, ...props }, ref) => (
     <Primitive.Item
       ref={ref}
-      className={cx('nw-context-item', inset && 'nw-context-inset', className)}
+      className={cx('nw-context-menu__item', inset && 'nw-context-menu__item--inset', className)}
       data-variant={variant}
       {...props}
     />
@@ -90,9 +90,9 @@ export const ContextMenuSubTrigger = forwardRef<
   HTMLDivElement,
   Styled<ComponentProps<typeof Primitive.SubmenuTrigger>>
 >(({ className, children, ...props }, ref) => (
-  <Primitive.SubmenuTrigger ref={ref} className={cx('nw-context-item', className)} {...props}>
+  <Primitive.SubmenuTrigger ref={ref} className={cx('nw-context-menu__item', className)} {...props}>
     {children}
-    <Icon name="chevron-right" size={16} className="nw-context-arrow" />
+    <Icon name="chevron-right" size={16} className="nw-context-menu__arrow" />
   </Primitive.SubmenuTrigger>
 ));
 ContextMenuSubTrigger.displayName = 'ContextMenuSubTrigger';
@@ -102,10 +102,10 @@ export const ContextMenuCheckboxItem = forwardRef<
 >(({ className, children, ...props }, ref) => (
   <Primitive.CheckboxItem
     ref={ref}
-    className={cx('nw-context-item nw-context-inset', className)}
+    className={cx('nw-context-menu__item nw-context-menu__item--inset', className)}
     {...props}
   >
-    <Primitive.CheckboxItemIndicator className="nw-context-indicator">
+    <Primitive.CheckboxItemIndicator className="nw-context-menu__indicator">
       <Icon name="check" size={14} />
     </Primitive.CheckboxItemIndicator>
     {children}
@@ -116,9 +116,9 @@ export const ContextMenuRadioItem = forwardRef<
   HTMLDivElement,
   Styled<ComponentProps<typeof Primitive.RadioItem>>
 >(({ className, children, ...props }, ref) => (
-  <Primitive.RadioItem ref={ref} className={cx('nw-context-item nw-context-inset', className)} {...props}>
-    <Primitive.RadioItemIndicator className="nw-context-indicator">
-      <span className="nw-context-dot" />
+  <Primitive.RadioItem ref={ref} className={cx('nw-context-menu__item nw-context-menu__item--inset', className)} {...props}>
+    <Primitive.RadioItemIndicator className="nw-context-menu__indicator">
+      <span className="nw-context-menu__dot" />
     </Primitive.RadioItemIndicator>
     {children}
   </Primitive.RadioItem>
@@ -128,16 +128,16 @@ export const ContextMenuLabel = forwardRef<
   HTMLDivElement,
   Styled<ComponentProps<typeof Primitive.GroupLabel>>
 >(({ className, ...props }, ref) => (
-  <Primitive.GroupLabel ref={ref} className={cx('nw-context-label', className)} {...props} />
+  <Primitive.GroupLabel ref={ref} className={cx('nw-context-menu__label', className)} {...props} />
 ));
 ContextMenuLabel.displayName = 'ContextMenuLabel';
 export type ContextMenuSeparatorProps = Styled<ComponentProps<typeof Primitive.Separator>>;
 export const ContextMenuSeparator: ForwardRefExoticComponent<
   ContextMenuSeparatorProps & RefAttributes<HTMLDivElement>
 > = forwardRef<HTMLDivElement, ContextMenuSeparatorProps>(({ className, ...props }, ref) => (
-  <Primitive.Separator ref={ref} className={cx('nw-context-separator', className)} {...props} />
+  <Primitive.Separator ref={ref} className={cx('nw-context-menu__separator', className)} {...props} />
 ));
 ContextMenuSeparator.displayName = 'ContextMenuSeparator';
 export function ContextMenuShortcut({ className, ...props }: HTMLAttributes<HTMLSpanElement>) {
-  return <span className={cx('nw-context-shortcut', className)} {...props} />;
+  return <span className={cx('nw-context-menu__shortcut', className)} {...props} />;
 }

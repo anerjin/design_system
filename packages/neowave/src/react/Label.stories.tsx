@@ -10,7 +10,7 @@ const meta: Meta<typeof Label> = {
     layout: 'padded',
     gallery: {
       description: '입력 필드의 이름. 값이 들어가면 떠오르는 FloatingLabel도 함께 제공한다.',
-      daisyui: 'label',
+      cssClass: 'nw-label',
       props: [
         { name: 'required', type: 'boolean', defaultValue: 'false', description: '필수 표시(*)' },
         { name: 'label', type: 'ReactNode', description: 'FloatingLabel에서 떠오르는 글자' },
@@ -39,18 +39,12 @@ export const Required: Story = {
   ),
 };
 
-/** 입력 안쪽에 붙는 접두·접미 글자로도 쓴다 */
+/** 입력 안쪽의 접두·접미 글자는 Input의 `leftIcon` / `rightIcon`에 넣는다 */
 export const InsideInput: Story = {
   render: () => (
     <div className="flex w-80 flex-col gap-3">
-      <label className="input w-full">
-        <span className="label">https://</span>
-        <input type="text" placeholder="example.com" />
-      </label>
-      <label className="input w-full">
-        <input type="text" placeholder="0" />
-        <span className="label">원</span>
-      </label>
+      <Input className="w-full" leftIcon="https://" placeholder="example.com" aria-label="웹사이트" />
+      <Input className="w-full" rightIcon="원" type="number" placeholder="0" aria-label="금액" />
     </div>
   ),
 };

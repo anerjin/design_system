@@ -1,3 +1,141 @@
-/* NEOWAVE Fieldset — owner: session-b5 */
+/* NEOWAVE Fieldset, Label & FloatingLabel — owner: session-b5
+ *
+ *   .nw-fieldset                 native <fieldset>
+ *   .nw-fieldset--bordered       card surface with padding
+ *   .nw-fieldset__legend         heading, floated inside the box (not on the border)
+ *   .nw-fieldset__content        grid of label / control / hint
+ *   .nw-fieldset__field          optional sub-group (label + control + hint)
+ *   .nw-fieldset__hint           helper text under a control
+ *   .nw-label                    field label (+ .nw-label__required star)
+ *   .nw-floating-label           label that floats onto the border once filled
+ */
 @layer components {
+  .nw-fieldset {
+    display: block;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: var(--nw-ink);
+    font-size: var(--nw-control-fs-md);
+    line-height: 1.5;
+  }
+
+  .nw-fieldset--bordered {
+    padding: clamp(1rem, 4vw, 1.5rem);
+    border: 1px solid var(--nw-line);
+    border-radius: var(--nw-radius-lg);
+    background: var(--nw-card);
+    box-shadow: var(--nw-shadow-sm);
+  }
+
+  .nw-fieldset__legend {
+    float: inline-start;
+    width: 100%;
+    margin: 0 0 1.25rem;
+    padding: 0;
+    color: var(--nw-ink);
+    font-size: 1rem;
+    font-weight: var(--nw-weight-strong);
+    letter-spacing: var(--nw-tracking-tight);
+    line-height: 1.5;
+  }
+
+  .nw-fieldset__content {
+    clear: both;
+    display: grid;
+    min-width: 0;
+    gap: 0.5rem;
+  }
+
+  .nw-fieldset__field {
+    display: grid;
+    min-width: 0;
+    gap: 0.5rem;
+  }
+  .nw-fieldset__field + .nw-fieldset__field {
+    margin-top: 0.75rem;
+  }
+
+  /* Text-like controls fill the row (checkbox, radio and range keep their size) */
+  .nw-fieldset__content :is(input:not([type='checkbox'], [type='radio'], [type='range']), select, textarea),
+  .nw-fieldset__content :is(label:has(> input:not([type='checkbox'], [type='radio'], [type='range']))) {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .nw-fieldset__hint {
+    margin: 0;
+    color: var(--nw-ink-muted);
+    font-size: 0.75rem;
+    line-height: 1.5;
+  }
+
+  .nw-fieldset:disabled {
+    opacity: 0.6;
+  }
+
+  /* ---- Label ---------------------------------------------------------- */
+  .nw-label {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.25rem;
+    color: var(--nw-ink);
+    font-size: var(--nw-control-fs-md);
+    font-weight: 600;
+    line-height: 1.5;
+    white-space: normal;
+  }
+
+  .nw-label__required {
+    color: var(--nw-error-strong);
+  }
+
+  /* ---- Floating label ------------------------------------------------- */
+  .nw-floating-label {
+    position: relative;
+    display: block;
+  }
+
+  .nw-floating-label__text {
+    position: absolute;
+    z-index: 2;
+    top: 50%;
+    inset-inline-start: 0.5rem;
+    padding-inline: 0.25rem;
+    border-radius: var(--nw-radius-xs);
+    background: var(--nw-card);
+    color: var(--nw-ink-muted);
+    font-size: var(--nw-control-fs-md);
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transform-origin: 0 50%;
+    translate: 0 -50%;
+    transition:
+      top var(--nw-transition-fast),
+      scale var(--nw-transition-fast),
+      opacity var(--nw-transition-fast),
+      color var(--nw-transition-fast);
+  }
+
+  .nw-floating-label :is(input, textarea)::placeholder {
+    transition: opacity var(--nw-transition-fast);
+  }
+
+  /* Focused or filled: float onto the top border, hide the placeholder */
+  .nw-floating-label:is(:focus-within, :not(:has(:placeholder-shown))) > .nw-floating-label__text {
+    top: 0;
+    opacity: 1;
+    scale: 0.8;
+  }
+  .nw-floating-label:focus-within > .nw-floating-label__text {
+    color: var(--nw-accent-strong);
+  }
+  .nw-floating-label:focus-within :is(input, textarea)::placeholder {
+    opacity: 0;
+  }
 }
