@@ -3,7 +3,7 @@ import { catalogHref, detailHref, docsHref, modulesHref, layoutHref } from '../r
 import { Glyph } from './Glyph';
 import { NavPill } from './NavPill';
 import { defaultModuleCategory, moduleCatalog, moduleCategories } from '../modules/catalog';
-import { layoutCatalog } from '../layouts/catalog';
+import { layoutCatalog, layoutGroups } from '../layouts/catalog';
 export function Sidebar({
   entries,
   activeId,
@@ -82,25 +82,28 @@ export function Sidebar({
           ))}
         </div>
       ) : page === 'layout' ? (
-        <div className="sidebar-group">
-          <p className="sidebar-label">레이아웃</p>
-          <a href={layoutHref} aria-current={!activeLayoutId ? 'page' : undefined} onClick={onNavigate}>
-            <NavPill on={!activeLayoutId} />
-            전체 레이아웃
-            <span className="sidebar-count">{layoutCatalog.length}</span>
-          </a>
-          {layoutCatalog.map((layout) => (
-            <a
-              key={layout.id}
-              href={`${layoutHref}?layout=${layout.pageId}`}
-              aria-current={activeLayoutId === layout.pageId ? 'page' : undefined}
-              onClick={onNavigate}
-            >
-              <NavPill on={activeLayoutId === layout.pageId} />
-              {layout.title}
-            </a>
-          ))}
-        </div>
+        // Layouts are listed by group; `#/layout` without an id shows the first layout, so it is current.
+        layoutGroups.map((group) => {
+          const current = activeLayoutId ?? layoutCatalog[0].pageId;
+          return (
+            <div className="sidebar-group" key={group}>
+              <p className="sidebar-label">{group}</p>
+              {layoutCatalog
+                .filter((layout) => layout.group === group)
+                .map((layout) => (
+                  <a
+                    key={layout.id}
+                    href={`${layoutHref}?layout=${layout.pageId}`}
+                    aria-current={current === layout.pageId ? 'page' : undefined}
+                    onClick={onNavigate}
+                  >
+                    <NavPill on={current === layout.pageId} />
+                    {layout.title}
+                  </a>
+                ))}
+            </div>
+          );
+        })
       ) : (
         CATEGORIES.map((category) => (
           <div className="sidebar-group" key={category}>
