@@ -31,3 +31,6 @@ npm-debug.log*
 
 # Storybook
 storybook-static/
+
+# Claude Code (local settings)
+.claude/settings.local.json
