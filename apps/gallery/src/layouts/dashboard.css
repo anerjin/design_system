@@ -158,7 +158,8 @@
 .dashboard-shell {
   display: grid;
   grid-template-columns: 240px minmax(0, 1fr);
-  min-height: max(800px, calc(100dvh - 144px));
+  /* Fill the viewport below the site header and the 72px page toolbar. */
+  min-height: max(800px, calc(100dvh - var(--shell-header, 56px) - 72px));
   min-width: 0;
   border-top: 1px solid var(--nw-line);
   background: var(--nw-elevated);
@@ -282,7 +283,7 @@
 }
 .dashboard-overview {
   padding: 28px 28px 0;
-  scroll-margin-top: 88px;
+  scroll-margin-top: calc(var(--shell-header, 56px) + 16px);
 }
 .dashboard-heading {
   display: flex;
@@ -498,7 +499,7 @@
 }
 .dashboard-section {
   min-width: 0;
-  scroll-margin-top: 88px;
+  scroll-margin-top: calc(var(--shell-header, 56px) + 16px);
 }
 .dashboard-panel > .dashboard-table-body {
   padding: 0;

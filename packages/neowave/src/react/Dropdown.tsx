@@ -200,10 +200,19 @@ export const Dropdown = forwardRef<HTMLDivElement, DropdownProps>(
                 return (
                   <li key={item.key} className={cx(item.disabled && 'is-disabled')}>
                     {item.href ? (
+                      // 링크에는 disabled 속성이 없다. 비활성이면 href를 빼서 Tab+Enter 이동을 막고,
+                      // 탭 순서에서 빼고, 클릭(프로그램 클릭 포함)을 막는다.
                       <a
-                        href={item.href}
+                        href={item.disabled ? undefined : item.href}
+                        role={item.disabled ? 'link' : undefined}
+                        aria-disabled={item.disabled || undefined}
+                        tabIndex={item.disabled ? -1 : undefined}
                         className={cx('nw-dropdown__item', item.active && 'is-active')}
-                        onClick={() => {
+                        onClick={(event) => {
+                          if (item.disabled) {
+                            event.preventDefault();
+                            return;
+                          }
                           item.onClick?.();
                           closeMenu();
                         }}

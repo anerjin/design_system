@@ -28,14 +28,14 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   render: (args) => (
-    <Stack {...args} className="h-24 w-64">
-      <div className="grid place-content-center rounded-box border border-line bg-card shadow-md">
+    <Stack {...args}  style={{ height: '96px', width: '256px' }}>
+      <div className="ex-grid ex-gap-0" style={{ background: 'var(--nw-card)', border: '1px solid var(--nw-line)', placeContent: 'center', borderRadius: 'var(--nw-radius-lg)', boxShadow: 'var(--nw-shadow-md)' }}>
         맨 앞
       </div>
-      <div className="grid place-content-center rounded-box border border-line bg-elevated shadow-sm">
+      <div className="ex-grid ex-gap-0" style={{ background: 'var(--nw-elevated)', border: '1px solid var(--nw-line)', placeContent: 'center', borderRadius: 'var(--nw-radius-lg)', boxShadow: 'var(--nw-shadow-sm)' }}>
         가운데
       </div>
-      <div className="grid place-content-center rounded-box border border-line bg-surface shadow-sm">
+      <div className="ex-grid ex-gap-0" style={{ background: 'var(--nw-surface)', border: '1px solid var(--nw-line)', placeContent: 'center', borderRadius: 'var(--nw-radius-lg)', boxShadow: 'var(--nw-shadow-sm)' }}>
         맨 뒤
       </div>
     </Stack>
@@ -45,15 +45,15 @@ export const Default: Story = {
 export const Alignments: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="flex flex-wrap gap-12">
+    <div className="ex-row ex-items-stretch" style={{ gap: '48px' }}>
       {ALIGNS.map((align) => (
-        <div key={align} className="flex flex-col items-center gap-2">
-          <Stack align={align} className="h-20 w-40">
-            <div className="grid place-content-center rounded-box bg-primary text-primary-content">1</div>
-            <div className="grid place-content-center rounded-box bg-secondary text-secondary-content">2</div>
-            <div className="grid place-content-center rounded-box bg-accent text-accent-content">3</div>
+        <div key={align} className="ex-stack ex-gap-2 ex-items-center">
+          <Stack align={align}  style={{ height: '80px', width: '160px' }}>
+            <div className="ex-grid ex-gap-0" style={{ background: 'var(--nw-primary)', placeContent: 'center', borderRadius: 'var(--nw-radius-lg)', color: 'var(--nw-primary-content)' }}>1</div>
+            <div className="ex-grid ex-gap-0" style={{ background: 'var(--nw-secondary)', placeContent: 'center', borderRadius: 'var(--nw-radius-lg)', color: 'var(--nw-secondary-content)' }}>2</div>
+            <div className="ex-grid ex-gap-0" style={{ background: 'var(--nw-accent)', placeContent: 'center', borderRadius: 'var(--nw-radius-lg)', color: 'var(--nw-accent-content)' }}>3</div>
           </Stack>
-          <span className="text-xs opacity-60">{align}</span>
+          <span className="ex-caption">{align}</span>
         </div>
       ))}
     </div>
@@ -64,16 +64,16 @@ export const Alignments: Story = {
 export const NotificationPile: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <Stack className="w-80">
-      <div className="rounded-box border border-line bg-card p-4 shadow-md">
-        <div className="font-semibold">새 메시지 3건</div>
-        <div className="text-sm opacity-60">방금 전</div>
+    <Stack className="ex-max-xs">
+      <div className="ex-p-4" style={{ background: 'var(--nw-card)', border: '1px solid var(--nw-line)', borderRadius: 'var(--nw-radius-lg)', boxShadow: 'var(--nw-shadow-md)' }}>
+        <div className="ex-strong">새 메시지 3건</div>
+        <div className="ex-note">방금 전</div>
       </div>
-      <div className="rounded-box border border-line bg-card p-4 shadow-sm">
-        <div className="font-semibold">배포 완료</div>
+      <div className="ex-card">
+        <div className="ex-strong">배포 완료</div>
       </div>
-      <div className="rounded-box border border-line bg-card p-4 shadow-sm">
-        <div className="font-semibold">리뷰 요청</div>
+      <div className="ex-card">
+        <div className="ex-strong">리뷰 요청</div>
       </div>
     </Stack>
   ),

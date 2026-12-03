@@ -5,14 +5,14 @@
 .layout-library {
   display: flex;
   flex-direction: column;
-  min-height: calc(100dvh - 72px);
+  min-height: calc(100dvh - var(--shell-header, 56px));
 }
 .layout-example {
   display: grid;
   flex: 1;
   min-width: 0;
   container-type: inline-size;
-  scroll-margin-top: 96px;
+  scroll-margin-top: calc(var(--shell-header, 56px) + 24px);
 }
 .layout-page-toolbar {
   display: flex;
@@ -38,7 +38,8 @@
   gap: 8px;
 }
 .layout-example > .three-column-demo {
-  min-height: max(580px, calc(100dvh - 144px));
+  /* Fill the viewport below the site header and the 72px page toolbar. */
+  min-height: max(580px, calc(100dvh - var(--shell-header, 56px) - 72px));
   border-radius: 0;
   border-inline: 0;
   border-bottom: 0;
@@ -310,7 +311,7 @@
 }
 @container (min-width: 960px) {
   .layout-example > .three-column-demo {
-    height: max(640px, calc(100dvh - 144px));
+    height: max(640px, calc(100dvh - var(--shell-header, 56px) - 72px));
   }
   .three-column-menu,
   .three-column-options {

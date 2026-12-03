@@ -59,7 +59,7 @@ export function StorageModule() {
       <FileInput
         ref={input}
         multiple
-        className="hidden"
+        hidden
         tabIndex={-1}
         aria-label="보관함 파일 선택"
         onChange={(event) => {

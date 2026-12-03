@@ -45,11 +45,11 @@ export const Default: Story = {
 export const Colors: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="flex flex-wrap items-center gap-5">
+    <div className="ex-row ex-gap-5">
       {(['기본', ...COLORS] as const).map((color) => (
-        <div key={color} className="flex flex-col items-center gap-1.5">
+        <div key={color} className="ex-stack ex-items-center" style={{ gap: 6 }}>
           <Status color={color === '기본' ? undefined : color} label={color} />
-          <span className="text-xs text-ink-muted">{color}</span>
+          <span className="ex-caption">{color}</span>
         </div>
       ))}
     </div>
@@ -59,11 +59,11 @@ export const Colors: Story = {
 export const Sizes: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="flex flex-wrap items-end gap-5">
+    <div className="ex-row ex-items-end ex-gap-5">
       {SIZES.map((size) => (
-        <div key={size} className="flex flex-col items-center gap-1.5">
+        <div key={size} className="ex-stack ex-items-center" style={{ gap: 6 }}>
           <Status size={size} color="success" label={size} />
-          <span className="text-xs text-ink-muted">{size}</span>
+          <span className="ex-caption">{size}</span>
         </div>
       ))}
     </div>
@@ -74,10 +74,10 @@ export const Sizes: Story = {
 export const Pulse: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="flex flex-wrap items-center gap-5">
+    <div className="ex-row ex-gap-5">
       {([['success', '연결됨'], ['warning', '배포 중'], ['error', '장애']] as const).map(
         ([color, text]) => (
-          <div key={text} className="flex items-center gap-2 text-sm">
+          <div key={text} className="ex-row ex-nowrap ex-gap-2 ex-text-sm">
             <Status color={color} pulse label={text} />
             {text}
           </div>
@@ -91,14 +91,14 @@ export const Pulse: Story = {
 export const WithText: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <ul className="flex flex-col gap-2 text-sm">
+    <ul className="ex-stack ex-gap-2 ex-text-sm">
       {([
         ['success', '운영 중', false],
         ['warning', '배포 중', true],
         ['error', '장애 발생', true],
         ['neutral', '중지됨', false],
       ] as const).map(([color, text, pulse]) => (
-        <li key={text} className="flex items-center gap-2">
+        <li key={text} className="ex-row ex-nowrap ex-gap-2">
           <Status color={color} pulse={pulse} label={text} />
           {text}
         </li>

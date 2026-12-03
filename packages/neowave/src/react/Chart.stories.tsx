@@ -64,10 +64,10 @@ export const Default: Story = {
   render: function AnimatedRevenueChart() {
     const [replay, setReplay] = useState(0);
     return (
-      <div className="grid gap-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="ex-grid ex-gap-4">
+        <div className="ex-row ex-gap-3 ex-items-center ex-justify-between">
           <Badge variant="outline">Chart.js</Badge>
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="ex-row ex-gap-3 ex-items-center">
             <Button size="sm" variant="surface" onClick={() => setReplay((value) => value + 1)}>
               <Icon name="refresh-cw" size={14} /> 다시 재생
             </Button>
@@ -96,7 +96,7 @@ export const Default: Story = {
 export const Types: Story = {
   name: '차트 유형',
   render: () => (
-    <div className="grid gap-8 lg:grid-cols-2">
+    <div className="ex-grid ex-gap-8" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(max(20rem, calc((100% - 32px) / 2)), 1fr))' }}>
       {TYPES.map((type) => (
         <Chart
           key={type}
@@ -150,8 +150,8 @@ export const Interactive: Story = {
     const [revision, setRevision] = useState(0);
     const [selected, setSelected] = useState('차트의 막대나 점을 클릭해 보세요.');
     return (
-      <div className="grid gap-4">
-        <div className="flex flex-wrap gap-3">
+      <div className="ex-grid ex-gap-4">
+        <div className="ex-row ex-gap-3 ex-items-stretch">
           <Select
             aria-label="차트 유형"
             size="sm"
@@ -172,10 +172,10 @@ export const Interactive: Story = {
             setSelected(point ? `${point.label}: ${point.value}` : '빈 영역을 선택했습니다.')
           }
         />
-        <p role="status" className="text-sm">
+        <p role="status" className="ex-text-sm">
           {selected}
         </p>
-        <p className="text-xs text-ink-muted">갱신 횟수: {revision}</p>
+        <p className="ex-caption">갱신 횟수: {revision}</p>
       </div>
     );
   },
@@ -183,7 +183,7 @@ export const Interactive: Story = {
 export const Themes: Story = {
   name: '색상 테마',
   render: () => (
-    <div className="grid gap-8 lg:grid-cols-2">
+    <div className="ex-grid ex-gap-8" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(max(20rem, calc((100% - 32px) / 2)), 1fr))' }}>
       {THEMES.map((theme) => (
         <Chart key={theme} type="doughnut" data={share} theme={theme} title={theme} height={260} />
       ))}

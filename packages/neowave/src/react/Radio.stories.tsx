@@ -42,7 +42,7 @@ export const Default: Story = {
 export const Colors: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="flex flex-wrap items-center gap-3">
+    <div className="ex-row">
       {COLORS.map((color) => (
         <Radio key={color} color={color} name={`c-${color}`} defaultChecked aria-label={color} />
       ))}
@@ -53,7 +53,7 @@ export const Colors: Story = {
 export const Sizes: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="flex flex-wrap items-center gap-3">
+    <div className="ex-row">
       {SIZES.map((size) => (
         <Radio key={size} size={size} color="primary" name={`s-${size}`} defaultChecked aria-label={size} />
       ))}
@@ -64,7 +64,7 @@ export const Sizes: Story = {
 export const States: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="flex flex-col gap-1">
+    <div className="ex-stack ex-gap-1">
       <Radio name="st" label="선택 안 함" />
       <Radio name="st" label="선택함" defaultChecked />
       <Radio name="st2" label="비활성" disabled />
@@ -80,7 +80,7 @@ export const Group: StoryObj<typeof RadioGroup> = {
     const [plan, setPlan] = useState('pro');
 
     return (
-      <div className="flex flex-col gap-6">
+      <div className="ex-stack ex-gap-6">
         <RadioGroup
           label="요금제"
           name="plan"
@@ -92,7 +92,7 @@ export const Group: StoryObj<typeof RadioGroup> = {
           <Radio value="pro" label="프로" description="월 19,900원" color="primary" />
           <Radio value="team" label="팀" description="월 49,000원" color="primary" />
         </RadioGroup>
-        <p className="text-sm opacity-60">선택된 값: {plan}</p>
+        <p className="ex-note">선택된 값: {plan}</p>
 
         <RadioGroup label="정렬" name="sort" inline>
           <Radio value="new" label="최신순" defaultChecked />

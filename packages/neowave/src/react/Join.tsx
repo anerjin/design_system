@@ -43,7 +43,7 @@ export interface JoinItemProps extends React.HTMLAttributes<HTMLDivElement> {
  * </Join>
  *
  * <Join>
- *   <Join.Item className="border border-line-strong bg-elevated px-3">https://</Join.Item>
+ *   <Join.Item style={{ paddingInline: '0.75rem', border: '1px solid var(--nw-line-strong)', background: 'var(--nw-elevated)' }}>https://</Join.Item>
  *   <Input placeholder="example.com" />
  * </Join>
  * ```

@@ -12,6 +12,7 @@ export function Sidebar({
   moduleCategory = '전체',
   onModuleCategoryChange,
   activeLayoutId,
+  primaryLinks = false,
 }: {
   entries: ComponentDoc[];
   activeId?: string;
@@ -21,35 +22,39 @@ export function Sidebar({
   moduleCategory?: string;
   onModuleCategoryChange?: (category: string) => void;
   activeLayoutId?: string;
+  /** The header's top nav repeats these links, so only the mobile menu (no top nav) shows them. */
+  primaryLinks?: boolean;
 }) {
   return (
     <nav
       className="docs-sidebar"
       aria-label={page === 'home' ? '모듈 탐색' : page === 'layout' ? '레이아웃 탐색' : '문서 탐색'}
     >
-      <div className="sidebar-group">
-        <p className="sidebar-label">Getting started</p>
-        <a href={docsHref} aria-current={docs ? 'page' : undefined} onClick={onNavigate}>
-          <Glyph name="book" />
-          소개 및 설치
-        </a>
-        <a
-          href={catalogHref}
-          aria-current={!activeId && !docs && !page ? 'page' : undefined}
-          onClick={onNavigate}
-        >
-          <Glyph name="grid" />
-          컴포넌트<span className="sidebar-count">{entries.length}</span>
-        </a>
-        <a href={modulesHref} aria-current={page === 'home' ? 'page' : undefined} onClick={onNavigate}>
-          <Glyph name="grid" />
-          모듈
-        </a>
-        <a href={layoutHref} aria-current={page === 'layout' ? 'page' : undefined} onClick={onNavigate}>
-          <Glyph name="monitor" />
-          레이아웃
-        </a>
-      </div>
+      {primaryLinks && (
+        <div className="sidebar-group">
+          <p className="sidebar-label">Getting started</p>
+          <a href={docsHref} aria-current={docs ? 'page' : undefined} onClick={onNavigate}>
+            <Glyph name="book" />
+            소개 및 설치
+          </a>
+          <a
+            href={catalogHref}
+            aria-current={!activeId && !docs && !page ? 'page' : undefined}
+            onClick={onNavigate}
+          >
+            <Glyph name="grid" />
+            컴포넌트<span className="sidebar-count">{entries.length}</span>
+          </a>
+          <a href={modulesHref} aria-current={page === 'home' ? 'page' : undefined} onClick={onNavigate}>
+            <Glyph name="grid" />
+            모듈
+          </a>
+          <a href={layoutHref} aria-current={page === 'layout' ? 'page' : undefined} onClick={onNavigate}>
+            <Glyph name="monitor" />
+            레이아웃
+          </a>
+        </div>
+      )}
       {page === 'home' ? (
         <div className="sidebar-group" role="group" aria-label="모듈 분류">
           <p className="sidebar-label">카테고리</p>

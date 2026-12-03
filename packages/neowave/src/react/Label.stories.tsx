@@ -32,7 +32,7 @@ export const Default: Story = {
 
 export const Required: Story = {
   render: () => (
-    <div className="flex w-80 flex-col gap-1">
+    <div className="ex-stack ex-gap-1 ex-max-xs">
       <Label htmlFor="email" required>이메일</Label>
       <Input id="email" type="email" placeholder="me@example.com" />
     </div>
@@ -42,9 +42,9 @@ export const Required: Story = {
 /** 입력 안쪽의 접두·접미 글자는 Input의 `leftIcon` / `rightIcon`에 넣는다 */
 export const InsideInput: Story = {
   render: () => (
-    <div className="flex w-80 flex-col gap-3">
-      <Input className="w-full" leftIcon="https://" placeholder="example.com" aria-label="웹사이트" />
-      <Input className="w-full" rightIcon="원" type="number" placeholder="0" aria-label="금액" />
+    <div className="ex-stack ex-gap-3 ex-max-xs">
+      <Input className="ex-w-full" leftIcon="https://" placeholder="example.com" aria-label="웹사이트" />
+      <Input className="ex-w-full" rightIcon="원" type="number" placeholder="0" aria-label="금액" />
     </div>
   ),
 };
@@ -52,7 +52,7 @@ export const InsideInput: Story = {
 /** 값이 들어가면 라벨이 위로 떠오른다 */
 export const Floating: StoryObj<typeof FloatingLabel> = {
   render: () => (
-    <div className="flex w-80 flex-col gap-4">
+    <div className="ex-stack ex-gap-4 ex-max-xs">
       <FloatingLabel label="이름">
         <Input placeholder="이름" />
       </FloatingLabel>

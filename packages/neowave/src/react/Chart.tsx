@@ -1,7 +1,54 @@
 import { forwardRef, useEffect, useId, useRef, useState } from 'react';
-import ChartJS from 'chart.js/auto';
+import {
+  ArcElement,
+  BarController,
+  BarElement,
+  CategoryScale,
+  Chart as ChartJS,
+  DoughnutController,
+  Filler,
+  Legend,
+  LinearScale,
+  LineController,
+  LineElement,
+  PieController,
+  PointElement,
+  PolarAreaController,
+  RadarController,
+  RadialLinearScale,
+  Title,
+  Tooltip,
+  type ChartConfiguration,
+  type ChartDataset as ChartJSDataset,
+  type ChartOptions,
+} from 'chart.js';
 import { color as parseColor, merge } from 'chart.js/helpers';
-import type { ChartConfiguration, ChartOptions } from 'chart.js';
+
+/**
+ * `chart.js/auto`는 모든 컨트롤러·스케일·플러그인을 등록해 번들이 커진다.
+ * `ChartKind`(+ area = line + Filler)에 필요한 것과 쓰는 플러그인만 등록한다.
+ * Title은 `options.plugins.title`로 넘길 수 있어 함께 등록한다.
+ * 그 밖의 스케일(logarithmic·time 등)이나 플러그인이 필요하면 앱에서 `Chart.register`한다.
+ */
+ChartJS.register(
+  BarController,
+  LineController,
+  PieController,
+  DoughnutController,
+  RadarController,
+  PolarAreaController,
+  BarElement,
+  LineElement,
+  PointElement,
+  ArcElement,
+  CategoryScale,
+  LinearScale,
+  RadialLinearScale,
+  Filler,
+  Legend,
+  Tooltip,
+  Title,
+);
 
 export type ChartKind = 'bar' | 'line' | 'pie' | 'doughnut' | 'radar' | 'polarArea';
 export interface ChartDataPoint {
@@ -95,6 +142,36 @@ const tint = (value: string, alpha: number) => {
   const base = parseColor(value);
   return base.valid ? base.alpha(alpha).rgbString() : value;
 };
+
+type Dataset = ChartJSDataset<ChartKind, number[]>;
+
+/**
+ * Chart.js keys a series' metadata (legend-hidden flag, elements) by the identity of its
+ * dataset object. Copies each next dataset onto the existing object with the same label —
+ * or, for a renamed series, the one at the same index — so that state survives an update.
+ * Keys Chart.js plugins keep on the object (`_*`) are left alone.
+ */
+function reuseDatasets(current: Dataset[], next: Dataset[]): Dataset[] {
+  const unused = new Set(current);
+  const byLabel = next.map((set) => {
+    const hit = current.find((old) => unused.has(old) && old.label === set.label);
+    if (hit) unused.delete(hit);
+    return hit;
+  });
+  return next.map((set, index) => {
+    let existing = byLabel[index];
+    if (!existing && current[index] && unused.has(current[index])) {
+      existing = current[index];
+      unused.delete(existing);
+    }
+    if (!existing) return set;
+    const target = existing as unknown as Record<string, unknown>;
+    for (const key of Object.keys(target)) {
+      if (!key.startsWith('_') && !(key in set)) delete target[key];
+    }
+    return Object.assign(existing, set);
+  });
+}
 
 /**
  * NEOWAVE Chart — `nw-chart`, rendered with Chart.js.
@@ -306,10 +383,14 @@ export const Chart = forwardRef<HTMLDivElement, ChartProps>(
         instance.current.destroy();
         instance.current = null;
       }
-      if (instance.current) {
-        instance.current.data = config.data;
-        instance.current.options = config.options!;
-        instance.current.update();
+      const chart = instance.current;
+      if (chart) {
+        // Update in place. Replacing the dataset objects would drop Chart.js's per-series
+        // state (series hidden from the legend, element positions to animate from).
+        chart.data.labels = config.data.labels;
+        chart.data.datasets = reuseDatasets(chart.data.datasets, config.data.datasets);
+        chart.options = config.options!;
+        chart.update();
       } else instance.current = new ChartJS(canvas.current, config);
     }, [
       type,

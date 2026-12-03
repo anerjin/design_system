@@ -84,7 +84,7 @@ export const Primary: Story = {
 export const Colors: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="flex flex-wrap gap-2">
+    <div className="ex-row ex-gap-2 ex-items-stretch">
       <Button>default</Button>
       {COLORS.map((color) => (
         <Button key={color} color={color}>
@@ -99,10 +99,10 @@ export const Colors: Story = {
 export const Variants: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="flex flex-col gap-3">
+    <div className="ex-stack ex-gap-3">
       {VARIANTS.map((variant) => (
-        <div key={variant} className="flex flex-wrap items-center gap-2">
-          <span className="w-16 shrink-0 text-xs opacity-60">{variant}</span>
+        <div key={variant} className="ex-row ex-gap-2 ex-items-center">
+          <span className="ex-shrink-0 ex-caption" style={{ width: '64px' }}>{variant}</span>
           {variant === 'surface' ? (
             <>
               <Button variant="surface">취소</Button>
@@ -126,7 +126,7 @@ export const Variants: Story = {
 export const Sizes: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="ex-row ex-gap-2 ex-items-center">
       {SIZES.map((size) => (
         <Button key={size} color="primary" size={size}>
           {size}
@@ -140,7 +140,7 @@ export const Sizes: Story = {
 export const Shapes: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="ex-row ex-gap-2 ex-items-center">
       <Button shape="square" color="primary" aria-label="검색">
         <Icon name="search" size="1em" />
       </Button>
@@ -160,7 +160,7 @@ export const Shapes: Story = {
 export const States: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="ex-row ex-gap-2 ex-items-center">
       <Button color="primary">기본</Button>
       <Button color="primary" active>
         active
@@ -179,7 +179,7 @@ export const States: Story = {
 export const WithIcons: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="ex-row ex-gap-2 ex-items-center">
       <Button color="primary" leftIcon={<Icon name="save" size="1em" />}>
         저장
       </Button>
@@ -197,7 +197,7 @@ export const WithIcons: Story = {
 export const Widths: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="flex w-full max-w-96 flex-col gap-2">
+    <div className="ex-stack ex-gap-2 ex-w-full ex-max-sm">
       <Button color="primary">기본</Button>
       <Button color="primary" wide>
         wide
@@ -216,7 +216,7 @@ export const Widths: Story = {
 export const AsLink: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="ex-row ex-gap-2 ex-items-center">
       <Button as="a" href="#" color="primary">
         링크 버튼
       </Button>
@@ -234,10 +234,14 @@ export const AsLink: Story = {
 export const OnSurfaces: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="flex flex-col gap-3">
-      {(['bg-canvas', 'bg-card', 'bg-elevated', 'bg-surface'] as const).map((bg) => (
-        <div key={bg} className={`${bg} flex flex-wrap gap-2 rounded-box p-4`}>
-          <span className="w-24 shrink-0 self-center text-xs opacity-60">{bg}</span>
+    <div className="ex-stack ex-gap-3">
+      {(['canvas', 'card', 'elevated', 'surface'] as const).map((surface) => (
+        <div
+          key={surface}
+          className="ex-row ex-gap-2 ex-p-4"
+          style={{ background: `var(--nw-${surface})`, borderRadius: 'var(--nw-radius-lg)' }}
+        >
+          <span className="ex-shrink-0 ex-caption" style={{ alignSelf: 'center', width: '96px' }}>{surface}</span>
           <Button color="primary">primary</Button>
           <Button color="secondary">secondary</Button>
           <Button variant="outline">outline</Button>

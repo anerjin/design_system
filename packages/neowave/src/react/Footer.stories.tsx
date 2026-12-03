@@ -29,7 +29,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   render: () => (
-    <Footer className="bg-elevated p-10">
+    <Footer style={{ background: 'var(--nw-elevated)', padding: '40px' }}>
       <nav>
         <Footer.Title>서비스</Footer.Title>
         <Link hoverOnly href="#">
@@ -69,7 +69,7 @@ export const Default: Story = {
 
 export const Dark: Story = {
   render: () => (
-    <Footer className="bg-neutral p-10 text-neutral-content">
+    <Footer style={{ background: 'var(--nw-neutral)', padding: '40px', color: 'var(--nw-neutral-content)' }}>
       <nav>
         <Footer.Title>제품</Footer.Title>
         <Link hoverOnly href="#">
@@ -95,9 +95,9 @@ export const Dark: Story = {
 /** 저작권 한 줄짜리 푸터 */
 export const Centered: Story = {
   render: () => (
-    <Footer center className="bg-surface p-4">
-      <aside className="flex items-center gap-2">
-        <Icon name="box" size="1em" className="text-xl" />
+    <Footer center className="ex-p-4" style={{ background: 'var(--nw-surface)' }}>
+      <aside className="ex-row ex-gap-2 ex-nowrap ex-items-center">
+        <Icon name="box" size="1em" className="ex-text-xl" />
         <p>NEOWAVE — © 2026 모든 권리 보유</p>
       </aside>
     </Footer>
@@ -106,7 +106,7 @@ export const Centered: Story = {
 
 export const Vertical: Story = {
   render: () => (
-    <Footer direction="vertical" className="bg-elevated p-10">
+    <Footer direction="vertical"  style={{ background: 'var(--nw-elevated)', padding: '40px' }}>
       <nav>
         <Footer.Title>링크</Footer.Title>
         <Link hoverOnly href="#">
@@ -124,7 +124,7 @@ export const Vertical: Story = {
 export const TwoRows: Story = {
   render: () => (
     <div>
-      <Footer className="bg-neutral p-10 text-neutral-content">
+      <Footer style={{ background: 'var(--nw-neutral)', padding: '40px', color: 'var(--nw-neutral-content)' }}>
         <nav>
           <Footer.Title>서비스</Footer.Title>
           <Link hoverOnly href="#">
@@ -144,7 +144,7 @@ export const TwoRows: Story = {
           </Link>
         </nav>
       </Footer>
-      <Footer center className="bg-neutral px-10 py-4 text-neutral-content">
+      <Footer center  style={{ background: 'var(--nw-neutral)', paddingInline: '40px', paddingBlock: '16px', color: 'var(--nw-neutral-content)' }}>
         <p>© 2026 NEOWAVE</p>
       </Footer>
     </div>

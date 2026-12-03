@@ -1,4 +1,4 @@
-import React, { forwardRef, useEffect, useState } from 'react';
+import React, { forwardRef, useEffect, useId, useState } from 'react';
 import { cx } from './utils';
 
 export type AccordionVariant = 'bordered' | 'ghost' | 'filled';
@@ -86,6 +86,8 @@ export const Accordion = forwardRef<HTMLDivElement, AccordionProps>(({
 }, ref) => {
   const isControlled = activeIds !== undefined;
   const [openIds, setOpenIds] = useState<string[]>(activeIds ?? defaultActiveIds);
+  // 같은 id를 쓰는 Accordion이 한 페이지에 둘 있어도 패널 id가 겹치지 않게 한다
+  const baseId = useId();
 
   useEffect(() => {
     if (isControlled && activeIds) setOpenIds(activeIds);
@@ -124,7 +126,7 @@ export const Accordion = forwardRef<HTMLDivElement, AccordionProps>(({
               role="button"
               tabIndex={item.disabled ? -1 : 0}
               aria-expanded={isOpen}
-              aria-controls={`accordion-panel-${item.id}`}
+              aria-controls={`${baseId}accordion-panel-${item.id}`}
               aria-disabled={item.disabled}
               onClick={() => !item.disabled && toggle(item.id)}
               onKeyDown={(event) => {
@@ -138,7 +140,7 @@ export const Accordion = forwardRef<HTMLDivElement, AccordionProps>(({
               {item.title}
             </div>
             <div
-              id={`accordion-panel-${item.id}`}
+              id={`${baseId}accordion-panel-${item.id}`}
               className="nw-accordion__panel"
               role="region"
             >

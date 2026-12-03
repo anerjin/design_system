@@ -54,7 +54,7 @@ export const Default: Story = {
 export const Opened: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="h-64">
+    <div className="ex-h-64">
       <Dropdown label="메뉴" items={items} open />
     </div>
   ),
@@ -63,7 +63,7 @@ export const Opened: Story = {
 export const Placements: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="flex flex-wrap gap-4 py-24">
+    <div className="ex-row ex-gap-4 ex-items-stretch" style={{ paddingBlock: 96 }}>
       {PLACEMENTS.map((placement) => (
         <Dropdown key={placement} label={placement} items={items.slice(0, 2)} placement={placement} />
       ))}
@@ -75,11 +75,11 @@ export const Placements: Story = {
 export const Sections: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="h-96">
+    <div className="ex-h-96">
       <Dropdown
         label="계정"
+        menuClassName="ex-w-64"
         open
-        menuClassName="w-64"
         items={[
           { key: 't1', type: 'title', label: '내 계정' },
           { key: 'profile', label: '프로필', icon: <Icon name="user-round" size="1em" />, active: true },
@@ -105,7 +105,7 @@ export const Sections: Story = {
 export const CustomTrigger: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="flex gap-4">
+    <div className="ex-row ex-nowrap ex-items-stretch ex-gap-4">
       <Dropdown
         items={items}
         trigger={
@@ -130,7 +130,7 @@ export const CustomTrigger: Story = {
 export const HoverToOpen: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="h-64">
+    <div className="ex-h-64">
       <Dropdown label="마우스를 올려보세요" items={items} hover />
     </div>
   ),

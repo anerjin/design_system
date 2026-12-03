@@ -46,7 +46,7 @@ export const Default: Story = {
   render: function DefaultStory(args) {
     const [date, setDate] = useState<Date | null>(null);
     return (
-      <div className="h-96">
+      <div className="ex-h-96">
         <DatePicker {...args} value={date} onChange={setDate} />
       </div>
     );
@@ -64,7 +64,7 @@ export const Opened: Story = {
     }, []);
 
     return (
-      <div className="h-[26rem]" ref={wrapper}>
+      <div style={{ height: '26rem' }} ref={wrapper}>
         <DatePicker value={date} onChange={setDate} />
       </div>
     );
@@ -73,7 +73,7 @@ export const Opened: Story = {
 
 export const Sizes: Story = {
   render: () => (
-    <div className="flex flex-col gap-3">
+    <div className="ex-stack ex-gap-3">
       {(['sm', 'md', 'lg'] as const).map((size) => (
         <DatePicker key={size} size={size} placeholder={`${size} 크기`} />
       ))}
@@ -83,7 +83,7 @@ export const Sizes: Story = {
 
 export const Formats: Story = {
   render: () => (
-    <div className="flex flex-col gap-3">
+    <div className="ex-stack ex-gap-3">
       {(['yyyy-MM-dd', 'MM/dd/yyyy', 'dd/MM/yyyy', 'yyyy년 MM월 dd일'] as const).map((format) => (
         <DatePicker key={format} format={format} value={new Date(2026, 8, 4)} placeholder={format} />
       ))}
@@ -93,7 +93,7 @@ export const Formats: Story = {
 
 export const Locales: Story = {
   render: () => (
-    <div className="flex flex-col gap-3">
+    <div className="ex-stack ex-gap-3">
       <DatePicker locale="ko" placeholder="한국어" />
       <DatePicker locale="en" format="MM/dd/yyyy" placeholder="English" />
     </div>
@@ -102,7 +102,7 @@ export const Locales: Story = {
 
 export const States: Story = {
   render: () => (
-    <div className="flex flex-col gap-3">
+    <div className="ex-stack ex-gap-3">
       <DatePicker placeholder="기본" />
       <DatePicker placeholder="비활성" disabled />
       <DatePicker value={new Date()} readOnly />
@@ -123,7 +123,7 @@ export const Constrained: Story = {
     const max = new Date(today.getFullYear(), today.getMonth() + 1, 0);
 
     return (
-      <div className="h-96">
+      <div className="ex-h-96">
         <DatePicker
           minDate={min}
           maxDate={max}

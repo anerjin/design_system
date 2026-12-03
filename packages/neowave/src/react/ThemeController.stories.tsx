@@ -41,11 +41,11 @@ export const Default: Story = {
 
 export const Variants: Story = {
   render: () => (
-    <div className="flex flex-wrap items-center gap-8">
+    <div className="ex-row ex-gap-8">
       {(['select', 'dropdown', 'toggle'] as const).map((variant) => (
-        <div key={variant} className="flex flex-col items-center gap-2">
+        <div key={variant} className="ex-stack ex-gap-2 ex-items-center">
           <ThemeController variant={variant} storageKey={null} />
-          <span className="text-xs opacity-60">{variant}</span>
+          <span className="ex-caption">{variant}</span>
         </div>
       ))}
     </div>
@@ -69,17 +69,17 @@ export const LightDarkToggle: Story = {
 /** 테마를 바꾸면 아래 컴포넌트들이 함께 바뀐다 */
 export const Preview: Story = {
   render: () => (
-    <div className="flex flex-col gap-4">
+    <div className="ex-stack ex-gap-4">
       <ThemeController variant="dropdown" storageKey={null} />
 
-      <div className="flex flex-wrap gap-2">
+      <div className="ex-row ex-gap-2">
         <Button color="primary">primary</Button>
         <Button color="secondary">secondary</Button>
         <Button color="accent">accent</Button>
         <Button variant="outline">outline</Button>
       </div>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="ex-row ex-gap-2">
         <Badge color="primary">primary</Badge>
         <Badge color="success" variant="soft">success</Badge>
         <Badge color="error" variant="outline">error</Badge>
@@ -87,10 +87,10 @@ export const Preview: Story = {
 
       <Alert color="info" description="테마를 바꾸면 색이 함께 바뀝니다." />
 
-      <Card variant="border" className="w-72">
+      <Card variant="border" style={{ width: '18rem' }}>
         <Card.Body>
           <Card.Title>카드 제목</Card.Title>
-          <p className="text-sm opacity-70">표면 색과 모서리도 테마를 따릅니다.</p>
+          <p className="ex-note">표면 색과 모서리도 테마를 따릅니다.</p>
         </Card.Body>
       </Card>
     </div>

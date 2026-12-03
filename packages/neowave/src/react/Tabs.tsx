@@ -1,4 +1,4 @@
-import React, { forwardRef, useEffect, useState } from 'react';
+import React, { forwardRef, useId, useState } from 'react';
 import { cx, type Size } from './utils';
 
 export type TabsVariant = 'plain' | 'box' | 'border' | 'lift';
@@ -48,10 +48,16 @@ export interface TabsProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'o
   /** 탭 목록 */
   items: TabItem[];
 
-  /** 활성 탭 키 (제어) */
+  /**
+   * 활성 탭 키 (제어). `items`에 없는 키면 값은 그대로 두고(`onChange`를 부르지 않는다)
+   * 첫 활성 탭을 보여 준다. 그 키가 `items`에 생기면 그 탭이 선택된다.
+   */
   activeKey?: string;
 
-  /** 처음 활성화될 탭 키 (비제어) */
+  /**
+   * 처음 활성화될 탭 키 (비제어). `items`에 없으면 첫 활성 탭을 보여 주고,
+   * `items`가 나중에 도착해 그 키가 생기면 그 탭이 선택된다.
+   */
   defaultActiveKey?: string;
 
   /**
@@ -120,16 +126,20 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(({
   ...props
 }, ref) => {
   const isControlled = activeKey !== undefined;
-  const [currentKey, setCurrentKey] = useState(
-    activeKey ?? defaultActiveKey ?? items[0]?.key ?? '',
-  );
-
-  useEffect(() => {
-    if (isControlled && activeKey) setCurrentKey(activeKey);
-  }, [activeKey, isControlled]);
+  const [innerKey, setInnerKey] = useState(defaultActiveKey ?? items[0]?.key ?? '');
+  const requestedKey = isControlled ? activeKey : innerKey;
+  // items가 비동기로 오거나 바뀌어 요청한 키가 없으면 첫 활성 탭을 보여 준다.
+  // 렌더 때 계산만 하므로 제어형의 값을 덮어쓰지 않고, 그 키가 다시 생기면 그 탭으로 돌아간다.
+  const currentKey = items.some((item) => item.key === requestedKey)
+    ? requestedKey
+    : items.find((item) => !item.disabled)?.key;
+  // 같은 키를 쓰는 Tabs가 한 페이지에 둘 있어도 id가 겹치지 않게 한다
+  const baseId = useId();
+  const tabId = (key: string) => `${baseId}tab-${key}`;
+  const panelId = (key: string) => `${baseId}tabpanel-${key}`;
 
   const select = (key: string) => {
-    if (!isControlled) setCurrentKey(key);
+    if (!isControlled) setInnerKey(key);
     onChange?.(key);
   };
 
@@ -140,9 +150,9 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(({
           key={item.key}
           type="button"
           role="tab"
-          id={`tab-${item.key}`}
+          id={tabId(item.key)}
           aria-selected={currentKey === item.key}
-          aria-controls={`tabpanel-${item.key}`}
+          aria-controls={panelId(item.key)}
           disabled={item.disabled}
           className={cx('nw-tabs__tab', currentKey === item.key && 'is-active')}
           onClick={() => !item.disabled && select(item.key)}
@@ -161,9 +171,9 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(({
         <div
           key={item.key}
           className="nw-tabs__panel"
-          id={`tabpanel-${item.key}`}
+          id={panelId(item.key)}
           role="tabpanel"
-          aria-labelledby={`tab-${item.key}`}
+          aria-labelledby={tabId(item.key)}
           hidden={currentKey !== item.key}
         >
           {item.content}

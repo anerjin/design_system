@@ -49,7 +49,7 @@ export function CartModule() {
                 <div className="module-member">
                   <strong>{item.name}</strong>
                   <span className="module-small">{item.detail}</span>
-                  <span className="text-sm">{won(item.price)}</span>
+                  <span className="module-price">{won(item.price)}</span>
                 </div>
               ),
               trailing: (
@@ -131,7 +131,7 @@ export function CartModule() {
           {ordered && <Alert color="success" description="예제 주문을 완료했습니다." />}
         </>
       ) : (
-        <div className="module-stack justify-items-center py-6">
+        <div className="module-stack module-placeholder">
           <Icon name="shopping-bag" size={28} />
           <p className="module-muted">장바구니가 비어 있습니다.</p>
           <Button size="sm" variant="surface" onClick={() => setItems(initial)}>
@@ -163,7 +163,7 @@ export function CartModule() {
         <p>
           상품 {items.reduce((sum, item) => sum + item.quantity, 0)}개 · 총 {won(subtotal + shipping)}
         </p>
-        <p className="mt-3 text-sm opacity-65">장바구니 예제입니다. 실제 결제나 배송은 진행되지 않습니다.</p>
+        <p className="module-note">장바구니 예제입니다. 실제 결제나 배송은 진행되지 않습니다.</p>
       </Modal>
     </>
   );

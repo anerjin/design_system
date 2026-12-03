@@ -201,11 +201,11 @@ export const Gallery: Story = {
 export const Sizes: Story = {
   name: '크기',
   render: () => (
-    <div className="flex flex-wrap items-end gap-8">
+    <div className="ex-row ex-gap-8 ex-items-end">
       {[16, 20, 24, 32].map((size) => (
-        <div key={size} className="flex flex-col items-center gap-3">
+        <div key={size} className="ex-stack ex-gap-3 ex-items-center">
           <Icon name="camera" size={size} />
-          <span className="text-xs opacity-60">{size}px</span>
+          <span className="ex-caption">{size}px</span>
         </div>
       ))}
     </div>
@@ -214,11 +214,11 @@ export const Sizes: Story = {
 export const StrokeWidths: Story = {
   name: '선 두께',
   render: () => (
-    <div className="flex flex-wrap gap-8">
+    <div className="ex-row ex-gap-8 ex-items-stretch">
       {[1, 1.5, 2, 2.5].map((strokeWidth) => (
-        <div key={strokeWidth} className="flex flex-col items-center gap-3">
+        <div key={strokeWidth} className="ex-stack ex-gap-3 ex-items-center">
           <Icon name="house" size={28} strokeWidth={strokeWidth} />
-          <span className="text-xs opacity-60">{strokeWidth}px</span>
+          <span className="ex-caption">{strokeWidth}px</span>
         </div>
       ))}
     </div>
@@ -227,8 +227,8 @@ export const StrokeWidths: Story = {
 export const InContext: Story = {
   name: '버튼과 상태 안내',
   render: () => (
-    <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap gap-3">
+    <div className="ex-stack ex-gap-5">
+      <div className="ex-row ex-gap-3 ex-items-stretch">
         <Button color="primary">
           <Icon name="plus" size={16} />새 프로젝트
         </Button>
@@ -240,11 +240,11 @@ export const InContext: Story = {
           <Icon name="settings" size={18} />
         </Button>
       </div>
-      <p className="flex items-center gap-2 text-sm">
+      <p className="ex-row ex-gap-2 ex-nowrap ex-items-center ex-text-sm">
         <Icon name="circle-check" size={18} />
         변경사항이 반영되었습니다.
       </p>
-      <p className="flex items-center gap-2 text-sm">
+      <p className="ex-row ex-gap-2 ex-nowrap ex-items-center ex-text-sm">
         <Icon name="sparkles" size={18} color="var(--nw-secondary)" />
         중요한 안내에만 보조 색상을 사용합니다.
       </p>

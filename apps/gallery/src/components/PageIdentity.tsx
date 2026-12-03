@@ -23,7 +23,7 @@ export function PageIdentity({ pageId, compact = false }: { pageId: string; comp
   return (
     <div className={'page-identity' + (compact ? ' page-identity-compact' : '')}>
       <div className="page-identity-control">
-        <label htmlFor="current-page-id" className={compact ? 'sr-only' : undefined}>
+        <label htmlFor="current-page-id" className={compact ? 'nw-sr-only' : undefined}>
           PAGE ID
         </label>
         <input
@@ -40,7 +40,7 @@ export function PageIdentity({ pageId, compact = false }: { pageId: string; comp
           {status === 'copied' ? '복사됨' : compact ? 'ID 복사' : '복사'}
         </button>
       </div>
-      <span className={compact ? 'sr-only' : 'page-id-help'} role="status" aria-live="polite">
+      <span className={compact ? 'nw-sr-only' : 'page-id-help'} role="status" aria-live="polite">
         {status === 'copied'
           ? '복사했습니다. 이 ID로 페이지를 정확히 전달할 수 있어요.'
           : status === 'error'

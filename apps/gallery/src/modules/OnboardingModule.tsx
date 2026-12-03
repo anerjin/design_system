@@ -8,7 +8,7 @@ export function OnboardingModule() {
   const [error, setError] = useState('');
   return (
     <>
-      <Steps className="w-full" currentStep={complete ? 2 : step} steps={['이름', '사용 목적', '완료']} />
+      <Steps className="module-fill" currentStep={complete ? 2 : step} steps={['이름', '사용 목적', '완료']} />
       {complete ? (
         <>
           <Alert
@@ -79,7 +79,7 @@ export function OnboardingModule() {
             <Fieldset legend="설정 확인">
               <div className="module-row">
                 <span className="module-muted">이름</span>
-                <strong className="break-all">{name}</strong>
+                <strong className="module-break">{name}</strong>
               </div>
               <div className="module-row">
                 <span className="module-muted">사용 목적</span>

@@ -16,12 +16,12 @@ export interface SkeletonProps extends Omit<React.AllHTMLAttributes<HTMLDivEleme
 /**
  * NEOWAVE Skeleton — `nw-skeleton`
  *
- * 크기는 스스로 정하지 않는다. `className`으로 `h-*` / `w-*`를 준다.
+ * 크기는 스스로 정하지 않는다. `style`이나 소비자 CSS로 `width` / `height`를 준다.
  *
  * @example
  * ```tsx
- * <Skeleton className="h-32 w-full" />
- * <Skeleton className="size-16 rounded-full" />
+ * <Skeleton style={{ width: '100%', height: '8rem' }} />
+ * <Skeleton style={{ width: '4rem', height: '4rem', borderRadius: '50%' }} />
  * ```
  */
 export const Skeleton = forwardRef<HTMLDivElement, SkeletonProps>(({

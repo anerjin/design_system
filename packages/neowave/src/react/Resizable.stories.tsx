@@ -1,13 +1,15 @@
+import type { CSSProperties } from 'react';
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { ResizablePanelGroup, ResizablePanel, ResizableHandle, usePanelRef } from './Resizable';
 import { Button } from './Button';
 import { Icon } from './Icon';
 
-/** 예제 틀과 칸. 스토리 전용 Tailwind 유틸리티 조합이다 */
-const DEMO = 'rounded-box border border-line bg-card shadow-sm';
-const CELL =
-  'grid h-full content-center justify-items-center gap-2 overflow-auto p-4 text-center text-sm';
+/** 예제 틀과 칸 (스토리 전용) */
+const DEMO = 'ex-card';
+const DEMO_STYLE: CSSProperties = { padding: 0 };
+const CELL = 'ex-grid ex-gap-2 ex-p-4 ex-center-text ex-text-sm';
+const CELL_STYLE: CSSProperties = { height: '100%', alignContent: 'center', justifyItems: 'center', overflow: 'auto' };
 
 const meta: Meta<typeof ResizablePanelGroup> = {
   title: 'Layout/Resizable',
@@ -47,19 +49,19 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   name: '가로 분할',
   render: () => (
-    <ResizablePanelGroup className={DEMO} style={{ height: 300 }}>
+    <ResizablePanelGroup className={DEMO} style={{ ...DEMO_STYLE, height: 300 }}>
       <ResizablePanel defaultSize="30%" minSize="20%">
-        <div className={CELL}>
+        <div className={CELL} style={CELL_STYLE}>
           <Icon name="folder" size={24} />
           <strong>사이드바</strong>
-          <span className="text-xs text-ink-muted">최소 20%</span>
+          <span className="ex-caption">최소 20%</span>
         </div>
       </ResizablePanel>
       <ResizableHandle withHandle />
       <ResizablePanel minSize="30%">
-        <div className={CELL}>
+        <div className={CELL} style={CELL_STYLE}>
           <strong>작업 영역</strong>
-          <span className="text-ink-muted">구분선을 드래그해 보세요.</span>
+          <span className="ex-muted">구분선을 드래그해 보세요.</span>
         </div>
       </ResizablePanel>
     </ResizablePanelGroup>
@@ -68,13 +70,13 @@ export const Default: Story = {
 export const Vertical: Story = {
   name: '세로 분할',
   render: () => (
-    <ResizablePanelGroup orientation="vertical" className={DEMO} style={{ height: 300 }}>
+    <ResizablePanelGroup orientation="vertical" className={DEMO} style={{ ...DEMO_STYLE, height: 300 }}>
       <ResizablePanel defaultSize="60%" minSize="25%">
-        <div className={CELL}>편집기</div>
+        <div className={CELL} style={CELL_STYLE}>편집기</div>
       </ResizablePanel>
       <ResizableHandle withHandle />
       <ResizablePanel minSize="20%">
-        <div className={CELL}>실행 결과</div>
+        <div className={CELL} style={CELL_STYLE}>실행 결과</div>
       </ResizablePanel>
     </ResizablePanelGroup>
   ),
@@ -82,19 +84,19 @@ export const Vertical: Story = {
 export const Nested: Story = {
   name: '중첩 레이아웃',
   render: () => (
-    <ResizablePanelGroup className={DEMO} style={{ height: 360 }}>
+    <ResizablePanelGroup className={DEMO} style={{ ...DEMO_STYLE, height: 360 }}>
       <ResizablePanel defaultSize="30%" minSize="20%">
-        <div className={CELL}>파일</div>
+        <div className={CELL} style={CELL_STYLE}>파일</div>
       </ResizablePanel>
       <ResizableHandle withHandle />
       <ResizablePanel minSize="40%">
         <ResizablePanelGroup orientation="vertical">
           <ResizablePanel defaultSize="60%" minSize="25%">
-            <div className={CELL}>코드 편집기</div>
+            <div className={CELL} style={CELL_STYLE}>코드 편집기</div>
           </ResizablePanel>
           <ResizableHandle withHandle />
           <ResizablePanel minSize="20%">
-            <div className={CELL}>터미널</div>
+            <div className={CELL} style={CELL_STYLE}>터미널</div>
           </ResizablePanel>
         </ResizablePanelGroup>
       </ResizablePanel>
@@ -106,8 +108,8 @@ export const Collapsible: Story = {
   render: function Collapse() {
     const panelRef = usePanelRef();
     return (
-      <div className="grid gap-4">
-        <div className="flex gap-2">
+      <div className="ex-grid ex-gap-4">
+        <div className="ex-row ex-gap-2 ex-nowrap ex-items-stretch">
           <Button variant="surface" size="sm" onClick={() => panelRef.current?.collapse()}>
             사이드바 접기
           </Button>
@@ -115,13 +117,13 @@ export const Collapsible: Story = {
             사이드바 펼치기
           </Button>
         </div>
-        <ResizablePanelGroup className={DEMO} style={{ height: 300 }}>
+        <ResizablePanelGroup className={DEMO} style={{ ...DEMO_STYLE, height: 300 }}>
           <ResizablePanel panelRef={panelRef} defaultSize="30%" minSize="20%" collapsible collapsedSize="0%">
-            <div className={CELL}>사이드바</div>
+            <div className={CELL} style={CELL_STYLE}>사이드바</div>
           </ResizablePanel>
           <ResizableHandle withHandle />
           <ResizablePanel minSize="30%">
-            <div className={CELL}>본문</div>
+            <div className={CELL} style={CELL_STYLE}>본문</div>
           </ResizablePanel>
         </ResizablePanelGroup>
       </div>
@@ -133,21 +135,21 @@ export const LayoutChange: Story = {
   render: function Layout() {
     const [ratio, setRatio] = useState(50);
     return (
-      <div className="grid gap-4">
+      <div className="ex-grid ex-gap-4">
         <ResizablePanelGroup
           className={DEMO}
-          style={{ height: 300 }}
+          style={{ ...DEMO_STYLE, height: 300 }}
           onLayoutChanged={(layout) => setRatio(Math.round(layout.left))}
         >
           <ResizablePanel id="left" defaultSize="50%" minSize="20%" maxSize="80%">
-            <div className={CELL}>왼쪽</div>
+            <div className={CELL} style={CELL_STYLE}>왼쪽</div>
           </ResizablePanel>
           <ResizableHandle withHandle />
           <ResizablePanel id="right" minSize="20%">
-            <div className={CELL}>오른쪽</div>
+            <div className={CELL} style={CELL_STYLE}>오른쪽</div>
           </ResizablePanel>
         </ResizablePanelGroup>
-        <p role="status" className="text-sm">
+        <p role="status" className="ex-text-sm">
           왼쪽 {ratio}% · 오른쪽 {100 - ratio}%
         </p>
       </div>

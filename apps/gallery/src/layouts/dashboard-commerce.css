@@ -168,7 +168,7 @@
 }
 .commerce-section {
   min-width: 0;
-  scroll-margin-top: 90px;
+  scroll-margin-top: calc(var(--shell-header, 56px) + 18px);
 }
 .commerce-heading {
   display: flex;

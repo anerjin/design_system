@@ -10,6 +10,8 @@
  *   .nw-mockup__address / __url     address bar pill (browser)
  *   .nw-mockup__body                content area (browser, window)
  *   .nw-mockup__line                one <pre> line (code); [data-prefix] shows a gutter mark
+ *   .nw-mockup__line--<status>      line text in info / success / warning / error (-strong)
+ *   .nw-mockup__line--highlight     highlighted line (accent-soft fill)
  *   .nw-mockup__camera / __display  phone parts
  */
 @layer components {
@@ -136,6 +138,16 @@
     color: var(--nw-ink-muted);
     text-align: right;
     user-select: none;
+  }
+
+  /* Line tones (MockupCodeLine.className): -strong text stays AA on the elevated surface */
+  .nw-mockup__line--info { color: var(--nw-info-strong); }
+  .nw-mockup__line--success { color: var(--nw-success-strong); }
+  .nw-mockup__line--warning { color: var(--nw-warning-strong); }
+  .nw-mockup__line--error { color: var(--nw-error-strong); }
+  .nw-mockup__line--highlight {
+    background: var(--nw-accent-soft);
+    color: var(--nw-accent-strong);
   }
 
   /* ---- Phone ---------------------------------------------------------- */

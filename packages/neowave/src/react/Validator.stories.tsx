@@ -34,7 +34,7 @@ type Story = StoryObj<typeof meta>;
  */
 export const Default: Story = {
   render: () => (
-    <div className="w-80">
+    <div className="ex-max-xs">
       <Validator hint="올바른 이메일을 입력하세요">
         <Input type="email" required placeholder="me@example.com" />
       </Validator>
@@ -44,7 +44,7 @@ export const Default: Story = {
 
 export const Types: Story = {
   render: () => (
-    <div className="flex w-80 flex-col gap-4">
+    <div className="ex-stack ex-gap-4 ex-max-xs">
       <Validator hint="올바른 이메일을 입력하세요">
         <Input type="email" required placeholder="이메일" />
       </Validator>
@@ -71,16 +71,16 @@ export const Types: Story = {
 /** `reserveSpace`를 끄면 오류일 때만 자리를 차지한다 */
 export const SpaceReservation: Story = {
   render: () => (
-    <div className="flex w-80 flex-col gap-4">
-      <div className="rounded-box border border-line p-3">
-        <p className="mb-2 text-xs opacity-60">reserveSpace (기본) — 자리를 미리 비워 둔다</p>
+    <div className="ex-stack ex-gap-4 ex-max-xs">
+      <div className="ex-p-3" style={{ border: '1px solid var(--nw-line)', borderRadius: 'var(--nw-radius-lg)' }}>
+        <p className="ex-caption" style={{ marginBottom: '8px' }}>reserveSpace (기본) — 자리를 미리 비워 둔다</p>
         <Validator hint="올바른 이메일을 입력하세요">
           <Input type="email" required placeholder="이메일" />
         </Validator>
       </div>
 
-      <div className="rounded-box border border-line p-3">
-        <p className="mb-2 text-xs opacity-60">reserveSpace 끔 — 오류일 때만 나타난다</p>
+      <div className="ex-p-3" style={{ border: '1px solid var(--nw-line)', borderRadius: 'var(--nw-radius-lg)' }}>
+        <p className="ex-caption" style={{ marginBottom: '8px' }}>reserveSpace 끔 — 오류일 때만 나타난다</p>
         <Validator reserveSpace={false} hint="올바른 이메일을 입력하세요">
           <Input type="email" required placeholder="이메일" />
         </Validator>
@@ -91,7 +91,7 @@ export const SpaceReservation: Story = {
 
 export const InForm: Story = {
   render: () => (
-    <form className="w-80" onSubmit={(e) => e.preventDefault()}>
+    <form className="ex-max-xs" onSubmit={(e) => e.preventDefault()}>
       <Fieldset bordered legend="가입">
         <Label required>이메일</Label>
         <Validator hint="올바른 이메일을 입력하세요">
@@ -121,7 +121,7 @@ export const InForm: Story = {
           />
         </Validator>
 
-        <Button type="submit" color="primary" className="mt-2">가입</Button>
+        <Button type="submit" color="primary"  style={{ marginTop: '8px' }}>가입</Button>
       </Fieldset>
     </form>
   ),

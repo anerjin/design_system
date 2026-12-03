@@ -44,7 +44,7 @@ export interface ListProps extends Omit<React.HTMLAttributes<HTMLUListElement>, 
  *     {
  *       id: '1',
  *       leading: <Avatar src="/a.jpg" size="xs" />,
- *       content: <><div>Dio Lupa</div><div className="text-xs opacity-60">Remaining Reason</div></>,
+ *       content: <><div>Dio Lupa</div><div style={{ fontSize: 'var(--nw-text-xs)', color: 'var(--nw-ink-muted)' }}>Remaining Reason</div></>,
  *       trailing: <Button variant="ghost" shape="circle" size="sm"><Icon name="play" size="1em"  /></Button>,
  *     },
  *   ]}

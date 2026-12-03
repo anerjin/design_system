@@ -38,12 +38,12 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   args: { defaultValue: 40 },
-  render: (args) => <div className="w-80"><Range {...args} /></div>,
+  render: (args) => <div className="ex-max-xs"><Range {...args} /></div>,
 };
 
 export const Colors: Story = {
   render: () => (
-    <div className="flex w-80 flex-col gap-4">
+    <div className="ex-stack ex-gap-4 ex-max-xs">
       <Range defaultValue={30} />
       {COLORS.map((color, i) => (
         <Range key={color} color={color} defaultValue={30 + i * 8} />
@@ -54,7 +54,7 @@ export const Colors: Story = {
 
 export const Sizes: Story = {
   render: () => (
-    <div className="flex w-80 flex-col gap-4">
+    <div className="ex-stack ex-gap-4 ex-max-xs">
       {SIZES.map((size) => (
         <Range key={size} size={size} color="primary" defaultValue={60} />
       ))}
@@ -65,7 +65,7 @@ export const Sizes: Story = {
 /** `step`과 함께 눈금을 표시한다 */
 export const WithTicks: Story = {
   render: () => (
-    <div className="w-80">
+    <div className="ex-max-xs">
       <Range
         color="primary"
         min={0}
@@ -84,10 +84,10 @@ export const Controlled: Story = {
     const [value, setValue] = useState(72);
 
     return (
-      <div className="flex w-80 flex-col gap-3">
-        <div className="flex items-center justify-between text-sm">
+      <div className="ex-stack ex-gap-3 ex-max-xs">
+        <div className="ex-row ex-gap-0 ex-nowrap ex-items-center ex-justify-between ex-text-sm">
           <span>볼륨</span>
-          <span className="tabular-nums opacity-60">{value}</span>
+          <span className="ex-muted" style={{ fontVariantNumeric: 'tabular-nums' }}>{value}</span>
         </div>
         <Range
           color="primary"
@@ -101,7 +101,7 @@ export const Controlled: Story = {
 
 export const Disabled: Story = {
   render: () => (
-    <div className="w-80">
+    <div className="ex-max-xs">
       <Range defaultValue={40} disabled />
     </div>
   ),

@@ -1,0 +1,12 @@
+{
+  // 테스트 파일 타입 검사 전용: npx tsc -p tests/tsconfig.json
+  // 패키지 tsconfig(rootDir: src)는 그대로 두고 범위만 넓힌다.
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "..",
+    "declaration": false,
+    "declarationMap": false
+  },
+  "include": ["./**/*", "../src/**/*", "../vitest.config.ts"],
+  "exclude": ["../src/**/*.stories.tsx"]
+}

@@ -45,7 +45,8 @@ export interface TooltipProps extends Omit<React.HTMLAttributes<HTMLDivElement>,
   open?: boolean;
 
   /**
-   * 툴팁을 끈다. 자식만 그대로 렌더된다.
+   * 툴팁을 끈다. 자식은 상자를 만들지 않는 래퍼(`display: contents`) 안에 그대로 렌더된다.
+   * `content`가 비어 있을 때(`undefined`·`null`·`false`·`''`)도 같다.
    * @default false
    */
   disabled?: boolean;
@@ -79,13 +80,13 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(({
   children,
   ...props
 }, ref) => {
-  if (disabled || content === undefined || content === null) {
-    return <>{children}</>;
-  }
-
+  const active = !disabled && content !== undefined && content !== null && content !== false && content !== '';
   const isPlainText = typeof content === 'string' || typeof content === 'number';
 
-  return (
+  // 꺼져 있어도 같은 <div>를 그리고 자식도 같은 자리에 둔다. 요소 종류나 자식 위치가 바뀌면
+  // React가 자식을 다시 마운트해 포커스와 비제어 입력값이 사라진다(예: content={error}).
+  // 꺼진 래퍼는 클래스·data-tip·전달 속성 없이 display: contents라 상자를 만들지 않는다.
+  return active ? (
     <div
       ref={ref}
       className={cx(
@@ -101,8 +102,15 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(({
       {!isPlainText && <div className="nw-tooltip__content">{content}</div>}
       {children}
     </div>
+  ) : (
+    <div ref={ref} style={INACTIVE_STYLE}>
+      {null}
+      {children}
+    </div>
   );
 });
+
+const INACTIVE_STYLE: React.CSSProperties = { display: 'contents' };
 
 Tooltip.displayName = 'Tooltip';
 
@@ -125,7 +133,7 @@ export interface TooltipShortcutProps {
  * ```
  */
 export const TooltipShortcut: React.FC<TooltipShortcutProps> = ({ label, keys }) => (
-  <span className="flex items-center gap-1.5 whitespace-nowrap">
+  <span className="nw-tooltip__shortcut">
     {label}
     {keys.map((key, index) => <kbd key={index} className="nw-tooltip__key">{key}</kbd>)}
   </span>

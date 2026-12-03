@@ -35,7 +35,7 @@ export const Default: Story = {
   render: function AccountStory(args) {
     const id = useId();
     return (
-      <Fieldset {...args} className="w-full max-w-lg" legend="계정">
+      <Fieldset {...args} className="ex-max-lg" legend="계정">
         <Label htmlFor={id + '-email'} required>
           이메일
         </Label>
@@ -58,7 +58,7 @@ export const Bordered: Story = {
   render: function ProfileStory() {
     const id = useId();
     return (
-      <Fieldset bordered className="w-full max-w-lg" legend="프로필">
+      <Fieldset bordered className="ex-max-lg" legend="프로필">
         <div className="nw-fieldset__field">
           <Label htmlFor={id + '-name'}>이름</Label>
           <Input id={id + '-name'} name="name" autoComplete="name" placeholder="홍길동" />
@@ -83,7 +83,7 @@ export const FullForm: Story = {
   render: function ShippingStory() {
     const id = useId();
     return (
-      <form className="flex w-full max-w-lg flex-col gap-6" onSubmit={(event) => event.preventDefault()}>
+      <form className="ex-stack ex-gap-6 ex-max-lg" onSubmit={(event) => event.preventDefault()}>
         <Fieldset bordered legend="배송 정보">
           <div className="nw-fieldset__field">
             <Label htmlFor={id + '-name'} required>
@@ -144,7 +144,7 @@ export const WithoutLegend: Story = {
   render: function SearchStory() {
     const id = useId();
     return (
-      <Fieldset className="w-full max-w-lg">
+      <Fieldset className="ex-max-lg">
         <Label htmlFor={id}>검색어</Label>
         <Input id={id} name="query" type="search" placeholder="무엇을 찾으시나요?" />
       </Fieldset>

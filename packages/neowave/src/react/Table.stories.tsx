@@ -39,9 +39,9 @@ const columns: TableColumn<Member>[] = [
     label: '이름',
     sortable: true,
     render: (_value, row) => (
-      <div className="flex items-center gap-3">
+      <div className="ex-row ex-gap-3 ex-nowrap ex-items-center">
         <Avatar initials={row.name.slice(1, 3)} size="xs" color="primary" />
-        <span className="font-medium">{row.name}</span>
+        <span style={{ fontWeight: 500 }}>{row.name}</span>
       </div>
     ),
   },
@@ -109,10 +109,10 @@ export const Zebra: Story = {
 
 export const Sizes: Story = {
   render: () => (
-    <div className="flex flex-col gap-6">
+    <div className="ex-stack ex-gap-6">
       {SIZES.map((size) => (
-        <div key={size} className="flex flex-col gap-1">
-          <span className="text-xs text-ink-muted">{size}</span>
+        <div key={size} className="ex-stack ex-gap-1">
+          <span className="ex-caption">{size}</span>
           <Table size={size} bordered columns={columns.slice(0, 3)} data={members.slice(0, 2)} />
         </div>
       ))}
@@ -130,7 +130,7 @@ export const Selectable: Story = {
     const [selected, setSelected] = useState<string[]>(['2']);
 
     return (
-      <div className="flex flex-col gap-3">
+      <div className="ex-stack ex-gap-3">
         <Table
           selectable
           hoverable
@@ -141,7 +141,7 @@ export const Selectable: Story = {
           columns={columns}
           data={members}
         />
-        <p className="text-sm text-ink-muted">선택된 행: {selected.join(', ') || '없음'}</p>
+        <p className="ex-note">선택된 행: {selected.join(', ') || '없음'}</p>
       </div>
     );
   },
@@ -188,7 +188,7 @@ export const WithFooterAndActions: Story = {
           label: '',
           align: 'right',
           render: () => (
-            <div className="flex justify-end gap-1">
+            <div className="ex-row ex-gap-1 ex-nowrap ex-items-stretch ex-justify-end">
               <Button size="xs" variant="surface" shape="square" aria-label="수정">
                 <Icon name="pencil" size="1em" />
               </Button>
@@ -200,7 +200,7 @@ export const WithFooterAndActions: Story = {
         },
       ]}
       data={members}
-      footer={<span className="text-sm">전체 {members.length}명</span>}
+      footer={<span className="ex-text-sm">전체 {members.length}명</span>}
     />
   ),
 };
@@ -208,12 +208,12 @@ export const WithFooterAndActions: Story = {
 /** 가로로 스크롤해도 첫 열(이름)이 붙어 있다 */
 export const PinnedColumn: Story = {
   render: () => (
-    <div className="max-w-md">
+    <div className="ex-max-md">
       <Table
         pinCols
         zebra
         bordered
-        className="min-w-200"
+         style={{ minWidth: '800px' }}
         rowKey={(row) => row.id}
         columns={columns}
         data={members}

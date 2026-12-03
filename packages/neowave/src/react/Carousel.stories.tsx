@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { CSSProperties } from 'react';
 import { Carousel } from './Carousel';
 
 /**
@@ -7,12 +8,12 @@ import { Carousel } from './Carousel';
  * 색을 직접 박지 않고 테마 색으로 칠한다 — 툴바에서 테마를 바꾸면 함께 바뀐다.
  * 이미지 대신 요소를 넣어도 캐러셀은 그대로 동작한다.
  */
-const SLIDE_COLORS = [
-  'bg-primary text-primary-content',
-  'bg-secondary text-secondary-content',
-  'bg-elevated text-ink',
-  'bg-surface text-ink',
-] as const;
+const SLIDE_COLORS: CSSProperties[] = [
+  { background: 'var(--nw-primary)', color: 'var(--nw-primary-content)' },
+  { background: 'var(--nw-secondary)', color: 'var(--nw-secondary-content)' },
+  { background: 'var(--nw-elevated)', color: 'var(--nw-ink)' },
+  { background: 'var(--nw-surface)', color: 'var(--nw-ink)' },
+];
 
 const slides = SLIDE_COLORS.map((color, index) => ({
   id: `slide-${index + 1}`,
@@ -21,8 +22,20 @@ const slides = SLIDE_COLORS.map((color, index) => ({
 }));
 
 /** 슬라이드 한 장 */
-const Slide = ({ color, label }: { color: string; label: string }) => (
-  <div className={`grid min-h-48 h-full w-full place-content-center text-4xl font-semibold ${color}`}>
+const Slide = ({ color, label }: { color: CSSProperties; label: string }) => (
+  <div
+    style={{
+      display: 'grid',
+      placeContent: 'center',
+      minHeight: '12rem',
+      height: '100%',
+      width: '100%',
+      fontSize: 'var(--nw-text-4xl)',
+      lineHeight: 'var(--nw-text-4xl-leading)',
+      fontWeight: 600,
+      ...color,
+    }}
+  >
     {label}
   </div>
 );
@@ -59,8 +72,8 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   render: () => (
     <Carousel
-      className="w-full max-w-xl rounded-box"
-      itemClassName="w-full"
+      className="ex-max-xl" style={{ borderRadius: 'var(--nw-radius-lg)' }}
+      itemClassName="ex-w-full"
       items={slides.map((s) => ({
         id: s.id,
         content: <Slide color={s.color} label={s.label} />,
@@ -74,8 +87,8 @@ export const WithControls: Story = {
   render: () => (
     <Carousel
       showControls
-      className="w-full max-w-xl rounded-box"
-      itemClassName="w-full"
+      className="ex-max-xl" style={{ borderRadius: 'var(--nw-radius-lg)' }}
+      itemClassName="ex-w-full"
       items={slides.map((s) => ({
         id: `ctl-${s.id}`,
         content: <Slide color={s.color} label={s.label} />,
@@ -88,11 +101,12 @@ export const WithControls: Story = {
 export const MultipleVisible: Story = {
   render: () => (
     <Carousel
-      className="w-full max-w-xl gap-4 rounded-box"
-      itemClassName="w-64"
+      className="ex-max-xl ex-gap-4" style={{ borderRadius: 'var(--nw-radius-lg)' }}
+
+      itemClassName="ex-w-64"
       items={slides.map((s) => ({
         id: `multi-${s.id}`,
-        content: <Slide color={`${s.color} rounded-box`} label={s.label} />,
+        content: <Slide color={{ ...s.color, borderRadius: 'var(--nw-radius-lg)' }} label={s.label} />,
       }))}
     />
   ),
@@ -102,8 +116,8 @@ export const Vertical: Story = {
   render: () => (
     <Carousel
       direction="vertical"
-      className="h-72 w-full max-w-md rounded-box"
-      itemClassName="h-full"
+      className="ex-max-md" style={{ height: '18rem', borderRadius: 'var(--nw-radius-lg)' }}
+      itemClassName="ex-h-full"
       items={slides.map((s) => ({
         id: `vert-${s.id}`,
         content: <Slide color={s.color} label={s.label} />,
@@ -116,11 +130,12 @@ export const SnapCenter: Story = {
   render: () => (
     <Carousel
       snap="center"
-      className="w-full max-w-xl gap-4 rounded-box"
-      itemClassName="w-64"
+      className="ex-max-xl ex-gap-4" style={{ borderRadius: 'var(--nw-radius-lg)' }}
+
+      itemClassName="ex-w-64"
       items={slides.map((s) => ({
         id: `center-${s.id}`,
-        content: <Slide color={`${s.color} rounded-box`} label={s.label} />,
+        content: <Slide color={{ ...s.color, borderRadius: 'var(--nw-radius-lg)' }} label={s.label} />,
       }))}
     />
   ),

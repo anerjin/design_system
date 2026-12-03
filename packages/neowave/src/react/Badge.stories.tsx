@@ -46,7 +46,7 @@ export const Default: Story = {
 export const Colors: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="flex flex-wrap gap-2">
+    <div className="ex-row ex-items-stretch ex-gap-2">
       <Badge>default</Badge>
       {COLORS.map((color) => <Badge key={color} color={color}>{color}</Badge>)}
     </div>
@@ -56,10 +56,10 @@ export const Colors: Story = {
 export const Variants: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="flex flex-col gap-3">
+    <div className="ex-stack">
       {VARIANTS.map((variant) => (
-        <div key={variant} className="flex flex-wrap items-center gap-2">
-          <span className="w-16 shrink-0 text-xs text-ink-muted">{variant}</span>
+        <div key={variant} className="ex-row ex-gap-2">
+          <span className="ex-caption ex-shrink-0" style={{ width: '4rem' }}>{variant}</span>
           {COLORS.map((color) => (
             <Badge key={color} variant={variant} color={color}>{color}</Badge>
           ))}
@@ -72,7 +72,7 @@ export const Variants: Story = {
 export const Sizes: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="ex-row ex-gap-2">
       {SIZES.map((size) => <Badge key={size} color="primary" size={size}>{size}</Badge>)}
     </div>
   ),
@@ -82,9 +82,9 @@ export const Sizes: Story = {
 export const Dots: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="flex flex-wrap items-center gap-3">
+    <div className="ex-row">
       {COLORS.map((color) => (
-        <span key={color} className="flex items-center gap-1.5 text-sm">
+        <span key={color} className="ex-row ex-nowrap ex-text-sm" style={{ gap: 6 }}>
           <Badge dot color={color} size="xs" />
           {color}
         </span>
@@ -96,7 +96,7 @@ export const Dots: Story = {
 export const Closable: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="flex flex-wrap gap-2">
+    <div className="ex-row ex-items-stretch ex-gap-2">
       <Badge closable color="primary">React</Badge>
       <Badge closable variant="outline">TypeScript</Badge>
       <Badge closable variant="soft" color="accent">Tailwind</Badge>
@@ -108,11 +108,11 @@ export const Closable: Story = {
 export const InContext: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="flex flex-col gap-3">
-      <h2 className="flex items-center gap-2 text-xl font-semibold">
+    <div className="ex-stack">
+      <h2 className="ex-row ex-nowrap ex-gap-2 ex-text-xl ex-strong">
         받은 편지함 <Badge color="error" size="sm">12</Badge>
       </h2>
-      <p className="text-sm">
+      <p className="ex-text-sm">
         이 기능은 <Badge variant="outline" size="sm">베타</Badge> 단계입니다.
       </p>
     </div>

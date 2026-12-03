@@ -52,10 +52,10 @@ export const Exclusive: Story = {
 
 export const Variants: Story = {
   render: () => (
-    <div className="flex flex-col gap-6">
+    <div className="ex-stack ex-gap-6">
       {VARIANTS.map((variant) => (
-        <div key={variant} className="flex flex-col gap-2">
-          <span className="text-xs text-ink-muted">{variant}</span>
+        <div key={variant} className="ex-stack ex-gap-2">
+          <span className="ex-caption">{variant}</span>
           <Accordion variant={variant} items={faq.slice(0, 2)} defaultActiveIds={['a']} />
         </div>
       ))}
@@ -65,10 +65,10 @@ export const Variants: Story = {
 
 export const Icons: Story = {
   render: () => (
-    <div className="flex flex-col gap-6">
+    <div className="ex-stack ex-gap-6">
       {ICONS.map((icon) => (
-        <div key={icon} className="flex flex-col gap-2">
-          <span className="text-xs text-ink-muted">{icon}</span>
+        <div key={icon} className="ex-stack ex-gap-2">
+          <span className="ex-caption">{icon}</span>
           <Accordion icon={icon} items={faq.slice(0, 2)} defaultActiveIds={['a']} />
         </div>
       ))}
@@ -91,8 +91,8 @@ export const Controlled: Story = {
     const [open, setOpen] = useState<string[]>(['b']);
 
     return (
-      <div className="flex flex-col gap-3">
-        <div className="flex gap-2">
+      <div className="ex-stack ex-gap-3">
+        <div className="ex-row ex-gap-2 ex-nowrap ex-items-stretch">
           <Button size="sm" variant="surface" onClick={() => setOpen(faq.map((f) => f.id))}>
             모두 열기
           </Button>
@@ -101,7 +101,7 @@ export const Controlled: Story = {
           </Button>
         </div>
         <Accordion items={faq} activeIds={open} onChange={setOpen} />
-        <p className="text-sm text-ink-muted">열린 항목: {open.join(', ') || '없음'}</p>
+        <p className="ex-note">열린 항목: {open.join(', ') || '없음'}</p>
       </div>
     );
   },

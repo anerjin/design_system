@@ -37,9 +37,17 @@ const VITE = path.join(path.dirname(require.resolve('vite/package.json')), 'bin/
 console.log('NEOWAVE JS 번들 빌드');
 console.log('='.repeat(40));
 
+// ES + CJS: 의존성은 external (소비자가 한 번만 설치·번들)
 execFileSync(
   process.execPath,
   [VITE, 'build', '--config', 'vite.config.lib.js'],
+  { cwd: ROOT, stdio: 'inherit' },
+);
+
+// UMD: CDN용이라 React만 external, 나머지는 함께 묶는다
+execFileSync(
+  process.execPath,
+  [VITE, 'build', '--config', 'vite.config.lib.js', '--mode', 'umd'],
   { cwd: ROOT, stdio: 'inherit' },
 );
 

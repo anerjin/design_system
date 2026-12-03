@@ -35,20 +35,20 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   args: { children: '또는' },
   render: (args) => (
-    <div className="w-full max-w-96">
-      <div className="rounded-box bg-elevated p-4">위쪽</div>
+    <div className="ex-max-sm">
+      <div className="ex-box">위쪽</div>
       <Divider {...args} />
-      <div className="rounded-box bg-elevated p-4">아래쪽</div>
+      <div className="ex-box">아래쪽</div>
     </div>
   ),
 };
 
 export const WithoutText: Story = {
   render: () => (
-    <div className="w-full max-w-96">
-      <div className="rounded-box bg-elevated p-4">위쪽</div>
+    <div className="ex-max-sm">
+      <div className="ex-box">위쪽</div>
       <Divider />
-      <div className="rounded-box bg-elevated p-4">아래쪽</div>
+      <div className="ex-box">아래쪽</div>
     </div>
   ),
 };
@@ -56,17 +56,17 @@ export const WithoutText: Story = {
 /** `horizontal`은 좌우로 놓인 요소 사이의 **세로선**이다 */
 export const Horizontal: Story = {
   render: () => (
-    <div className="flex w-full max-w-96">
-      <div className="grid flex-grow place-items-center rounded-box bg-elevated p-4">왼쪽</div>
+    <div className="ex-max-sm ex-row ex-nowrap ex-items-stretch ex-gap-0">
+      <div className="ex-box ex-center ex-grow">왼쪽</div>
       <Divider direction="horizontal">또는</Divider>
-      <div className="grid flex-grow place-items-center rounded-box bg-elevated p-4">오른쪽</div>
+      <div className="ex-box ex-center ex-grow">오른쪽</div>
     </div>
   ),
 };
 
 export const Placement: Story = {
   render: () => (
-    <div className="flex w-full max-w-96 flex-col">
+    <div className="ex-max-sm ex-stack ex-gap-0">
       {(['start', 'center', 'end'] as const).map((placement) => (
         <Divider key={placement} placement={placement}>{placement}</Divider>
       ))}
@@ -76,7 +76,7 @@ export const Placement: Story = {
 
 export const Colors: Story = {
   render: () => (
-    <div className="flex w-full max-w-96 flex-col">
+    <div className="ex-max-sm ex-stack ex-gap-0">
       {COLORS.map((color) => (
         <Divider key={color} color={color}>{color}</Divider>
       ))}

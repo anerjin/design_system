@@ -18,7 +18,7 @@ const meta: Meta<typeof Rating> = {
       props: [
         { name: 'max', type: 'number', defaultValue: '5' },
         { name: 'shape', type: 'star | star-2 | heart | squircle | circle | diamond', defaultValue: 'star' },
-        { name: 'color', type: 'string', defaultValue: "'bg-warning'", description: 'Tailwind 배경 클래스' },
+        { name: 'color', type: 'neutral | primary | … | error', defaultValue: "'warning'", description: '채워진 항목의 역할 색' },
         { name: 'half', type: 'boolean', defaultValue: 'false', description: '반 칸 단위' },
         { name: 'readOnly', type: 'boolean', defaultValue: 'false' },
       ],
@@ -38,16 +38,16 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
-  args: { defaultValue: 4, color: 'bg-warning' },
+  args: { defaultValue: 4, color: 'warning' },
 };
 
 export const Shapes: Story = {
   render: () => (
-    <div className="flex flex-col gap-3">
+    <div className="ex-stack ex-gap-3">
       {SHAPES.map((shape) => (
-        <div key={shape} className="flex items-center gap-4">
-          <span className="w-20 text-xs opacity-60">{shape}</span>
-          <Rating name={`shape-${shape}`} shape={shape} defaultValue={3} color="bg-warning" />
+        <div key={shape} className="ex-row ex-gap-4 ex-nowrap ex-items-center">
+          <span className="ex-caption" style={{ width: '80px' }}>{shape}</span>
+          <Rating name={`shape-${shape}`} shape={shape} defaultValue={3} color="warning" />
         </div>
       ))}
     </div>
@@ -56,9 +56,9 @@ export const Shapes: Story = {
 
 export const Sizes: Story = {
   render: () => (
-    <div className="flex flex-col gap-3">
+    <div className="ex-stack ex-gap-3">
       {SIZES.map((size) => (
-        <Rating key={size} name={`size-${size}`} size={size} defaultValue={4} color="bg-warning" />
+        <Rating key={size} name={`size-${size}`} size={size} defaultValue={4} color="warning" />
       ))}
     </div>
   ),
@@ -66,8 +66,8 @@ export const Sizes: Story = {
 
 export const Colors: Story = {
   render: () => (
-    <div className="flex flex-col gap-3">
-      {(['bg-warning', 'bg-primary', 'bg-neutral', 'bg-accent', 'bg-error'] as const).map((color) => (
+    <div className="ex-stack ex-gap-3">
+      {(['warning', 'primary', 'neutral', 'accent', 'error'] as const).map((color) => (
         <Rating key={color} name={`color-${color}`} color={color} defaultValue={4} />
       ))}
     </div>
@@ -77,9 +77,9 @@ export const Colors: Story = {
 /** 반 칸 단위로 고를 수 있다 */
 export const HalfSteps: Story = {
   render: () => (
-    <div className="flex flex-col gap-3">
-      <Rating name="half-1" half defaultValue={3.5} color="bg-warning" />
-      <Rating name="half-2" half defaultValue={4.5} color="bg-error" shape="heart" />
+    <div className="ex-stack ex-gap-3">
+      <Rating name="half-1" half defaultValue={3.5} color="warning" />
+      <Rating name="half-2" half defaultValue={4.5} color="error" shape="heart" />
     </div>
   ),
 };
@@ -87,9 +87,9 @@ export const HalfSteps: Story = {
 /** 점수만 보여주고 바꿀 수 없게 한다 */
 export const ReadOnly: Story = {
   render: () => (
-    <div className="flex items-center gap-3">
-      <Rating name="ro" value={4} readOnly color="bg-warning" />
-      <span className="text-sm opacity-60">4.0 (128개 평가)</span>
+    <div className="ex-row ex-gap-3 ex-nowrap ex-items-center">
+      <Rating name="ro" value={4} readOnly color="warning" />
+      <span className="ex-note">4.0 (128개 평가)</span>
     </div>
   ),
 };
@@ -99,9 +99,9 @@ export const Controlled: Story = {
     const [score, setScore] = useState(0);
 
     return (
-      <div className="flex flex-col gap-3">
-        <Rating name="ctl" value={score} onChange={setScore} color="bg-warning" size="lg" />
-        <p className="text-sm opacity-60">
+      <div className="ex-stack ex-gap-3">
+        <Rating name="ctl" value={score} onChange={setScore} color="warning" size="lg" />
+        <p className="ex-note">
           {score === 0 ? '아직 평가하지 않았습니다' : `${score}점을 주셨습니다`}
         </p>
       </div>

@@ -11,6 +11,13 @@ export interface DrawerProps extends React.HTMLAttributes<HTMLDivElement> {
   onOpenChange?: (open: boolean) => void;
 
   /**
+   * 숨은 토글 체크박스(`nw-drawer__toggle`)의 id. 비제어 Drawer를 바깥에서 열 때
+   * `<label htmlFor={toggleId}>`로 가리킨다. 생략하면 내부에서 만든 id를 쓴다.
+   * (`id`는 루트 `<div>`에 붙는다.)
+   */
+  toggleId?: string;
+
+  /**
    * 서랍이 나오는 쪽
    * @default 'start'
    */
@@ -39,11 +46,13 @@ export interface DrawerProps extends React.HTMLAttributes<HTMLDivElement> {
  * 서랍은 숨은 체크박스(`nw-drawer__toggle`)로 열고 닫는다. React에서는 그 체크박스를
  * 제어 컴포넌트로 다뤄 `open` / `onOpenChange`로 노출한다.
  *
- * 서랍을 여는 버튼은 본문 안에 두고 `htmlFor`로 토글을 가리키게 하거나,
- * `onOpenChange(true)`를 직접 호출하면 된다.
+ * 제어형(`open` + `onOpenChange`)이면 여는 버튼에서 `open`을 `true`로 바꾸면 된다.
+ * 비제어형이면 `toggleId`를 주고 `<label htmlFor={toggleId}>`로 토글을 가리킨다.
+ * 라벨은 페이지 어디에 있어도 되고, 눌리면 `onOpenChange`도 호출된다.
  *
  * @example
  * ```tsx
+ * // 제어형
  * const [open, setOpen] = useState(false);
  *
  * <Drawer
@@ -53,11 +62,17 @@ export interface DrawerProps extends React.HTMLAttributes<HTMLDivElement> {
  * >
  *   <Button onClick={() => setOpen(true)}>메뉴 열기</Button>
  * </Drawer>
+ *
+ * // 비제어형
+ * <Drawer toggleId="app-drawer" sidebar={<Menu items={navItems} />}>
+ *   <Button as="label" htmlFor="app-drawer">메뉴 열기</Button>
+ * </Drawer>
  * ```
  */
 export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(({
   open,
   onOpenChange,
+  toggleId: toggleIdProp,
   side = 'start',
   alwaysOpenOnDesktop = false,
   sidebar,
@@ -66,7 +81,8 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(({
   children,
   ...props
 }, ref) => {
-  const toggleId = useId();
+  const generatedId = useId();
+  const toggleId = toggleIdProp ?? generatedId;
   const isControlled = open !== undefined;
 
   return (

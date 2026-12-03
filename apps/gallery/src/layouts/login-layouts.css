@@ -1,6 +1,7 @@
 .login-layout {
   min-width: 0;
-  min-height: max(680px, calc(100dvh - 144px));
+  /* Fill the viewport below the site header and the 72px page toolbar. */
+  min-height: max(680px, calc(100dvh - var(--shell-header, 56px) - 72px));
   background: var(--nw-card);
   color: var(--nw-ink);
   border-top: 1px solid var(--nw-line);

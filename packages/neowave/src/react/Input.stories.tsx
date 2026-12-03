@@ -54,7 +54,7 @@ export const Default: Story = {
 export const Colors: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="flex flex-col gap-2">
+    <div className="ex-stack ex-gap-2">
       <Input placeholder="default" />
       {COLORS.map((color) => (
         <Input key={color} color={color} placeholder={color} />
@@ -66,7 +66,7 @@ export const Colors: Story = {
 export const Sizes: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="flex flex-col items-start gap-2">
+    <div className="ex-stack ex-gap-2 ex-items-start">
       {SIZES.map((size) => (
         <Input key={size} size={size} placeholder={size} />
       ))}
@@ -78,7 +78,7 @@ export const Sizes: Story = {
 export const WithIcons: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="flex flex-col gap-2">
+    <div className="ex-stack ex-gap-2">
       <Input leftIcon={<Icon name="search" size="1em" />} placeholder="검색" />
       <Input leftIcon={<Icon name="mail" size="1em" />} type="email" placeholder="이메일" />
       <Input rightIcon={<Kbd size="sm">⌘K</Kbd>} placeholder="명령 실행" />
@@ -96,7 +96,7 @@ export const WithIcons: Story = {
 export const Validation: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="flex flex-col gap-2">
+    <div className="ex-stack ex-gap-2">
       <Input color="success" defaultValue="사용 가능한 아이디" />
       <Input color="warning" defaultValue="보안이 약한 비밀번호" />
       <Input color="error" defaultValue="이미 사용 중인 이메일" />
@@ -107,7 +107,7 @@ export const Validation: Story = {
 export const States: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="flex flex-col gap-2">
+    <div className="ex-stack ex-gap-2">
       <Input placeholder="기본" />
       <Input placeholder="비활성" disabled />
       <Input defaultValue="읽기 전용" readOnly />
@@ -119,9 +119,9 @@ export const States: Story = {
 export const Joined: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="flex flex-col gap-3">
+    <div className="ex-stack ex-gap-3">
       <Join>
-        <Join.Item className="border border-line-strong bg-elevated px-3.5 text-sm text-ink-muted">
+        <Join.Item className="ex-note" style={{ background: 'var(--nw-elevated)', border: '1px solid var(--nw-line-strong)', paddingInline: '14px' }}>
           https://
         </Join.Item>
         <Input placeholder="example.com" />
@@ -138,7 +138,7 @@ export const TextareaSizes: StoryObj<typeof Textarea> = {
   name: 'Textarea',
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="flex flex-col gap-3">
+    <div className="ex-stack ex-gap-3">
       <Textarea placeholder="기본" rows={3} />
       <Textarea color="primary" placeholder="primary" rows={3} />
       <Textarea color="error" defaultValue="내용을 입력해주세요" rows={3} />

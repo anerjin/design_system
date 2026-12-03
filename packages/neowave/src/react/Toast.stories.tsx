@@ -39,8 +39,8 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   args: { placement: 'bottom-end' },
   render: (args) => (
-    <div className="relative h-72 w-full">
-      <Toast {...args} className="absolute">
+    <div className="ex-relative ex-w-full" style={{ height: '18rem' }}>
+      <Toast {...args} style={{ position: 'absolute' }}>
         <Alert color="info" description="새 메시지가 도착했습니다" />
       </Toast>
     </div>
@@ -49,9 +49,9 @@ export const Default: Story = {
 
 export const Placements: Story = {
   render: () => (
-    <div className="relative h-96 w-full bg-elevated">
+    <div className="ex-relative ex-h-96 ex-w-full" style={{ background: 'var(--nw-elevated)' }}>
       {PLACEMENTS.map((placement) => (
-        <Toast key={placement} placement={placement} className="absolute">
+        <Toast key={placement} placement={placement} style={{ position: 'absolute' }}>
           <Alert color="info" variant="soft" description={placement} />
         </Toast>
       ))}
@@ -62,7 +62,7 @@ export const Placements: Story = {
 /** 명령형 헬퍼로 띄우기 — 버튼을 눌러 확인한다 */
 export const Imperative: Story = {
   render: () => (
-    <div className="flex flex-wrap gap-2 p-6">
+    <div className="ex-row ex-gap-2 ex-p-6">
       <Button color="info" onClick={() => toast.info('정보 메시지입니다')}>info</Button>
       <Button color="success" onClick={() => toast.success('저장했습니다')}>success</Button>
       <Button color="warning" onClick={() => toast.warning('용량이 얼마 남지 않았습니다')}>warning</Button>

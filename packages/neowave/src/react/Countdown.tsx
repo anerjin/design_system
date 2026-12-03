@@ -1,4 +1,4 @@
-import React, { forwardRef, useEffect, useState } from 'react';
+import React, { forwardRef, useEffect, useRef, useState } from 'react';
 import { cx } from './utils';
 
 export interface CountdownProps extends React.HTMLAttributes<HTMLSpanElement> {
@@ -47,7 +47,10 @@ export const Countdown = forwardRef<HTMLSpanElement, CountdownProps>(({
 Countdown.displayName = 'Countdown';
 
 export interface CountdownTimerProps extends React.HTMLAttributes<HTMLDivElement> {
-  /** 목표 시각. 이 시점까지 남은 시간을 센다 */
+  /**
+   * 목표 시각. 이 시점까지 남은 시간을 센다.
+   * 시각 값(`getTime()`)으로 비교하므로 렌더마다 같은 시각의 새 `Date`를 넘겨도 다시 세지 않는다.
+   */
   target: Date;
 
   /**
@@ -56,7 +59,7 @@ export interface CountdownTimerProps extends React.HTMLAttributes<HTMLDivElement
    */
   showDays?: boolean;
 
-  /** 다 셌을 때 호출된다 */
+  /** 다 셌을 때 목표 시각마다 한 번 호출된다. 인라인 함수여도 된다 */
   onComplete?: () => void;
 }
 
@@ -67,8 +70,8 @@ const UNIT_LABEL: Record<'days' | 'hours' | 'minutes' | 'seconds', string> = {
   seconds: '초',
 };
 
-function remaining(target: Date) {
-  const diff = Math.max(target.getTime() - Date.now(), 0);
+function remaining(targetTime: number) {
+  const diff = Math.max(targetTime - Date.now(), 0);
   const totalSeconds = Math.floor(diff / 1000);
 
   return {
@@ -95,21 +98,30 @@ export const CountdownTimer = forwardRef<HTMLDivElement, CountdownTimerProps>(({
   className,
   ...props
 }, ref) => {
-  const [left, setLeft] = useState(() => remaining(target));
+  const targetTime = target.getTime();
+  const [left, setLeft] = useState(() => remaining(targetTime));
 
+  // 콜백은 ref로 들고 있다. 의존성에 넣으면 인라인 함수가 렌더마다 타이머를 다시 걸어
+  // 완료 뒤에도 1초마다 다시 불린다.
+  const onCompleteRef = useRef(onComplete);
   useEffect(() => {
-    setLeft(remaining(target));
+    onCompleteRef.current = onComplete;
+  });
+
+  // Date 객체가 아니라 시각 값에 걸어야 target={new Date(...)}가 렌더마다 처음부터 세지 않는다
+  useEffect(() => {
+    setLeft(remaining(targetTime));
     const timer = setInterval(() => {
-      const next = remaining(target);
+      const next = remaining(targetTime);
       setLeft(next);
       if (next.done) {
         clearInterval(timer);
-        onComplete?.();
+        onCompleteRef.current?.();
       }
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [target, onComplete]);
+  }, [targetTime]);
 
   const units = (showDays
     ? (['days', 'hours', 'minutes', 'seconds'] as const)

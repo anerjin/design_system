@@ -40,11 +40,11 @@ export const Default: Story = {
 
 export const Conversation: Story = {
   render: () => (
-    <div className="w-full max-w-lg">
+    <div className="ex-w-full ex-max-lg">
       <ChatBubble
         side="start"
         avatar={<Avatar initials="서준" size="xs" color="primary" />}
-        header={<>김서준 <time className="font-normal text-ink-muted">12:45</time></>}
+        header={<>김서준 <time className="ex-muted" style={{ fontWeight: 400 }}>12:45</time></>}
         footer="전달됨"
       >
         배포 준비 다 됐나요?
@@ -54,7 +54,7 @@ export const Conversation: Story = {
         side="end"
         color="primary"
         avatar={<Avatar initials="나" size="xs" color="accent" />}
-        header={<>나 <time className="font-normal text-ink-muted">12:46</time></>}
+        header={<>나 <time className="ex-muted" style={{ fontWeight: 400 }}>12:46</time></>}
         footer="읽음"
       >
         네, 테스트까지 통과했습니다.
@@ -63,7 +63,7 @@ export const Conversation: Story = {
       <ChatBubble
         side="start"
         avatar={<Avatar initials="서준" size="xs" color="primary" />}
-        header={<>김서준 <time className="font-normal text-ink-muted">12:46</time></>}
+        header={<>김서준 <time className="ex-muted" style={{ fontWeight: 400 }}>12:46</time></>}
       >
         좋아요, 바로 올릴게요.
       </ChatBubble>
@@ -73,7 +73,7 @@ export const Conversation: Story = {
 
 export const Colors: Story = {
   render: () => (
-    <div className="w-full max-w-lg">
+    <div className="ex-w-full ex-max-lg">
       {COLORS.map((color, i) => (
         <ChatBubble key={color} side={i % 2 === 0 ? 'start' : 'end'} color={color}>
           {color}
@@ -86,7 +86,7 @@ export const Colors: Story = {
 /** 아바타·머리말 없이 말풍선만 */
 export const BubbleOnly: Story = {
   render: () => (
-    <div className="w-full max-w-lg">
+    <div className="ex-w-full ex-max-lg">
       <ChatBubble side="start">이것도 되나요?</ChatBubble>
       <ChatBubble side="end" color="primary">네, 됩니다.</ChatBubble>
     </div>

@@ -23,7 +23,7 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   render: () => (
     <MockupCode
-      className="w-full max-w-xl"
+      className="ex-max-xl"
       lines={[{ prefix: '$', content: 'npm i @neowave/core' }]}
     />
   ),
@@ -33,11 +33,11 @@ export const Default: Story = {
 export const Terminal: Story = {
   render: () => (
     <MockupCode
-      className="w-full max-w-xl"
+      className="ex-max-xl"
       lines={[
-        { prefix: '$', content: 'npm i @neowave/core tailwindcss' },
-        { prefix: '>', content: '의존성 해결 중…', className: 'text-warning-strong' },
-        { prefix: '>', content: '패키지 2개 설치됨', className: 'text-success-strong' },
+        { prefix: '$', content: 'npm i @neowave/core' },
+        { prefix: '>', content: '의존성 해결 중…', className: 'nw-mockup__line--warning' },
+        { prefix: '>', content: '패키지 1개 설치됨', className: 'nw-mockup__line--success' },
         { prefix: '$', content: 'npm run build' },
       ]}
     />
@@ -48,7 +48,7 @@ export const Terminal: Story = {
 export const WithLineNumbers: Story = {
   render: () => (
     <MockupCode
-      className="w-full max-w-xl"
+      className="ex-max-xl"
       lines={[
         { prefix: '1', content: 'import { Button } from "@neowave/core";' },
         { prefix: '2', content: 'import "@neowave/core/styles";' },
@@ -65,14 +65,14 @@ export const WithLineNumbers: Story = {
 export const HighlightedLine: Story = {
   render: () => (
     <MockupCode
-      className="w-full max-w-xl"
+      className="ex-max-xl"
       lines={[
-        { prefix: '1', content: '@import "tailwindcss";' },
-        { prefix: '2', content: '@source "../react";' },
+        { prefix: '1', content: '/* app.css */' },
+        { prefix: '2', content: '@import "@neowave/core/styles";' },
         {
           prefix: '3',
-          content: '@import "@neowave/core/styles/tokens";',
-          className: 'bg-accent-soft text-accent-strong',
+          content: '.panel { background: var(--nw-card); }',
+          className: 'nw-mockup__line--highlight',
         },
         { prefix: '4', content: '' },
         { prefix: '5', content: '/* 앱 스타일 */' },
@@ -84,7 +84,7 @@ export const HighlightedLine: Story = {
 export const WithoutPrefix: Story = {
   render: () => (
     <MockupCode
-      className="w-full max-w-xl"
+      className="ex-max-xl"
       lines={[
         { content: '접두사 없이 코드만 보여줄 수도 있습니다.' },
         { content: 'prefix를 생략하면 됩니다.' },

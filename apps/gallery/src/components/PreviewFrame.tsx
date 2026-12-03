@@ -10,11 +10,11 @@ export type PreviewLayout = 'centered' | 'padded' | 'fullscreen';
 
 const LAYOUT: Record<PreviewLayout, string> = {
   /** 작은 컴포넌트를 판 가운데로 모은다 */
-  centered: 'p-6 flex flex-wrap items-center justify-center gap-3',
+  centered: 'preview-frame-centered',
   /** 여백을 두고 전체 폭을 쓴다. 스토리가 스스로 배치를 정한다 */
-  padded: 'p-6',
+  padded: 'preview-frame-padded',
   /** Navbar·Hero처럼 폭을 꽉 채우는 것은 여백 없이 판 끝까지 */
-  fullscreen: 'overflow-hidden',
+  fullscreen: 'preview-frame-fullscreen',
 };
 
 export interface PreviewFrameProps {
@@ -23,7 +23,7 @@ export interface PreviewFrameProps {
   /** @default 'padded' */
   layout?: PreviewLayout;
 
-  /** 최소 높이 (Tailwind 클래스) */
+  /** 최소 높이 (CSS 길이, 예: `12rem`). 생략하면 8rem */
   minHeight?: string;
 
   className?: string;
@@ -32,23 +32,19 @@ export interface PreviewFrameProps {
 /**
  * 컴포넌트를 얹어 보여주는 판.
  *
- * 배경을 흰 카드 표면(`bg-card`, `--nw-card`)으로 두어 어떤 테마에서도 컴포넌트가
+ * 배경을 흰 카드 표면(`--nw-card`)으로 두어 어떤 테마에서도 컴포넌트가
  * 실제 표면 위에 놓인 것처럼 보이게 한다.
  */
 export function PreviewFrame({
   children,
   layout = 'padded',
-  minHeight = 'min-h-32',
+  minHeight,
   className,
 }: PreviewFrameProps) {
   return (
     <div
-      className={[
-        'rounded-box border border-line bg-card',
-        LAYOUT[layout],
-        minHeight,
-        className ?? '',
-      ].filter(Boolean).join(' ')}
+      className={['preview-frame', LAYOUT[layout], className ?? ''].filter(Boolean).join(' ')}
+      style={minHeight ? { minHeight } : undefined}
     >
       {children}
     </div>

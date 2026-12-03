@@ -87,7 +87,7 @@ export const MixedControls: Story = {
 export const WithJoinItem: Story = {
   render: () => (
     <Join>
-      <Join.Item className="border border-line-strong bg-elevated px-3.5 text-sm text-ink-muted">https://</Join.Item>
+      <Join.Item style={{ border: '1px solid var(--nw-line-strong)', background: 'var(--nw-elevated)', paddingInline: 14, fontSize: 'var(--nw-text-sm)', color: 'var(--nw-ink-muted)' }}>https://</Join.Item>
       <Input placeholder="example.com" />
     </Join>
   ),

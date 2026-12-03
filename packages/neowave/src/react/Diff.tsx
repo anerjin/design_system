@@ -16,12 +16,12 @@ export interface DiffProps extends React.HTMLAttributes<HTMLElement> {
  * NEOWAVE Diff — `nw-diff`
  *
  * 가운데 손잡이를 끌어 두 내용을 겹쳐 비교한다.
- * 높이는 지정하지 않으니 `className`으로 `aspect-*`나 `h-*`를 준다.
+ * 높이는 지정하지 않으니 `aspect-ratio`나 `height`를 준다(`style={{ aspectRatio: '16 / 9' }}`).
  *
  * @example
  * ```tsx
  * <Diff
- *   className="aspect-16/9"
+ *   style={{ aspectRatio: '16 / 9' }}
  *   before={<img src="/before.jpg" alt="변경 전" />}
  *   after={<img src="/after.jpg" alt="변경 후" />}
  * />

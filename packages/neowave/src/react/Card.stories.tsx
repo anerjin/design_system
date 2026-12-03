@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import type { CSSProperties } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Card } from './Card';
 import type { CardVariant } from './Card';
@@ -18,8 +19,8 @@ const SIZES: Size[] = ['xs', 'sm', 'md', 'lg', 'xl'];
  * 색을 직접 박지 않고 테마 색으로 칠한다 — 툴바에서 테마를 바꾸면 함께 바뀐다.
  * `Card.Figure`는 이미지뿐 아니라 어떤 요소든 감쌀 수 있다.
  */
-const Cover = ({ className = 'h-40 w-full' }: { className?: string }) => (
-  <div className={`bg-tone-2 ${className}`} />
+const Cover = ({ className = 'ex-h-40 ex-w-full', style }: { className?: string; style?: CSSProperties }) => (
+  <div className={className} style={{ background: 'var(--nw-tone-2)', ...style }} />
 );
 
 const meta: Meta<typeof Card> = {
@@ -65,7 +66,7 @@ export const Default: Story = {
         </Button>
       );
     return (
-      <Card {...args} className="w-full max-w-md">
+      <Card {...args} className="ex-max-md">
         <Card.Header>
           <Card.Title>프로젝트 검토</Card.Title>
           <Button
@@ -80,14 +81,14 @@ export const Default: Story = {
         </Card.Header>
         <Card.Body>
           <p>웹사이트 리뉴얼의 최종 시안을 확인하고 검토를 완료해 주세요.</p>
-          <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
-            <dt className="text-ink-muted">담당 팀</dt>
+          <dl className="ex-text-sm" style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', columnGap: 24, rowGap: 8 }}>
+            <dt className="ex-muted">담당 팀</dt>
             <dd>디자인팀</dd>
-            <dt className="text-ink-muted">검토 항목</dt>
+            <dt className="ex-muted">검토 항목</dt>
             <dd>화면 12개 · 컴포넌트 8개</dd>
           </dl>
           {confirmed && (
-            <p role="status" className="text-sm">
+            <p role="status" className="ex-text-sm">
               검토를 완료했습니다.
             </p>
           )}
@@ -111,13 +112,13 @@ export const WithoutHeader: Story = {
   render: function WithoutHeaderCard() {
     const [saved, setSaved] = useState(false);
     return (
-      <Card className="w-full max-w-md">
+      <Card className="ex-max-md">
         <Card.Body>
-          <div className="flex size-10 items-center justify-center rounded-full bg-elevated">
+          <div className="ex-center" style={{ width: '2.5rem', height: '2.5rem', borderRadius: 'var(--nw-radius-pill)', background: 'var(--nw-elevated)' }}>
             <Icon name="folder" size={20} />
           </div>
           <Card.Title>새 프로젝트를 시작하세요</Card.Title>
-          <p className="text-ink-muted">작업과 파일을 한곳에 모으고 팀원과 함께 진행할 수 있습니다.</p>
+          <p className="ex-muted">작업과 파일을 한곳에 모으고 팀원과 함께 진행할 수 있습니다.</p>
           {saved && <p role="status">예제 프로젝트가 생성되었습니다.</p>}
         </Card.Body>
         <Card.Footer>
@@ -137,7 +138,7 @@ export const WithoutHeader: Story = {
 export const WithoutFooter: Story = {
   name: 'Footer 없음 · Header + Body',
   render: () => (
-    <Card className="w-full max-w-md">
+    <Card className="ex-max-md">
       <Card.Header>
         <Card.Title>프로젝트 정보</Card.Title>
         <Badge variant="outline" size="sm">
@@ -145,12 +146,12 @@ export const WithoutFooter: Story = {
         </Badge>
       </Card.Header>
       <Card.Body>
-        <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-3 text-sm">
-          <dt className="text-ink-muted">프로젝트</dt>
+        <dl className="ex-text-sm" style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', columnGap: 24, rowGap: 12 }}>
+          <dt className="ex-muted">프로젝트</dt>
           <dd>웹사이트 리뉴얼</dd>
-          <dt className="text-ink-muted">담당 팀</dt>
+          <dt className="ex-muted">담당 팀</dt>
           <dd>디자인팀</dd>
-          <dt className="text-ink-muted">참여 인원</dt>
+          <dt className="ex-muted">참여 인원</dt>
           <dd>4명</dd>
         </dl>
       </Card.Body>
@@ -161,16 +162,16 @@ export const WithoutFooter: Story = {
 export const BodyOnly: Story = {
   name: 'Body만 사용',
   render: () => (
-    <Card className="w-full max-w-sm">
+    <Card className="ex-max-sm">
       <Card.Body>
-        <div className="flex items-center justify-between gap-3">
-          <span className="text-sm text-ink-muted">이번 달 완료한 작업</span>
+        <div className="ex-row ex-nowrap ex-justify-between">
+          <span className="ex-note">이번 달 완료한 작업</span>
           <Icon name="check" size={18} />
         </div>
-        <strong className="text-3xl font-semibold tracking-tight">
-          128<span className="ml-1 text-sm font-normal text-ink-muted">개</span>
+        <strong className="ex-text-3xl ex-strong" style={{ letterSpacing: 'var(--nw-tracking-tight)' }}>
+          128<span className="ex-note" style={{ marginLeft: 4, fontWeight: 400 }}>개</span>
         </strong>
-        <p className="text-sm text-ink-muted">지난달보다 24개 더 완료했습니다.</p>
+        <p className="ex-note">지난달보다 24개 더 완료했습니다.</p>
       </Card.Body>
     </Card>
   ),
@@ -186,14 +187,14 @@ export const EditForm: Story = {
     const [name, setName] = useState(saved);
     const [message, setMessage] = useState('');
     return (
-      <Card className="w-full max-w-md">
+      <Card className="ex-max-md">
         <Card.Header>
           <Card.Title>프로젝트 설정</Card.Title>
         </Card.Header>
         <Card.Body>
           <form
             id={formId}
-            className="grid gap-3"
+            className="ex-grid ex-gap-3"
             onSubmit={(event) => {
               event.preventDefault();
               if (!name.trim()) return;
@@ -205,7 +206,7 @@ export const EditForm: Story = {
             <Label htmlFor={inputId}>프로젝트 이름</Label>
             <Input
               id={inputId}
-              className="w-full"
+              className="ex-w-full"
               required
               value={name}
               onChange={(event) => {
@@ -213,9 +214,9 @@ export const EditForm: Story = {
                 setMessage('');
               }}
             />
-            <p className="text-sm text-ink-muted">팀원에게 표시되는 이름입니다.</p>
+            <p className="ex-note">팀원에게 표시되는 이름입니다.</p>
             {message && (
-              <p role="status" className="text-sm">
+              <p role="status" className="ex-text-sm">
                 {message}
               </p>
             )}
@@ -243,14 +244,14 @@ export const EditForm: Story = {
 export const Variants: Story = {
   name: '표면과 테두리',
   render: () => (
-    <div className="flex flex-wrap gap-4">
+    <div className="ex-row ex-items-stretch ex-gap-4">
       {VARIANTS.map((variant) => (
-        <Card key={variant} variant={variant} className="w-64">
+        <Card key={variant} variant={variant} style={{ width: '16rem' }}>
           <Card.Header>
             <Card.Title>{variant}</Card.Title>
           </Card.Header>
           <Card.Body>
-            <p className="text-sm text-ink-muted">variant=&quot;{variant}&quot;</p>
+            <p className="ex-note">variant=&quot;{variant}&quot;</p>
           </Card.Body>
           <Card.Footer>
             <Badge variant="outline" size="sm">
@@ -266,9 +267,9 @@ export const Variants: Story = {
 export const Sizes: Story = {
   name: '영역별 여백',
   render: () => (
-    <div className="flex flex-wrap items-start gap-4">
+    <div className="ex-row ex-items-start ex-gap-4">
       {SIZES.map((size) => (
-        <Card key={size} variant="border" size={size} className="w-52">
+        <Card key={size} variant="border" size={size} style={{ width: '13rem' }}>
           <Card.Header>
             <Card.Title>{size}</Card.Title>
           </Card.Header>
@@ -276,7 +277,7 @@ export const Sizes: Story = {
             <p>여백이 달라집니다.</p>
           </Card.Body>
           <Card.Footer>
-            <span className="text-xs text-ink-muted">{size} 여백</span>
+            <span className="ex-caption">{size} 여백</span>
           </Card.Footer>
         </Card>
       ))}
@@ -287,7 +288,7 @@ export const Sizes: Story = {
 export const WithImage: Story = {
   name: '커버와 세 영역',
   render: () => (
-    <Card className="w-full max-w-96">
+    <Card className="ex-max-sm">
       <Card.Figure>
         <Cover />
       </Card.Figure>
@@ -313,11 +314,11 @@ export const WithImage: Story = {
 export const Side: Story = {
   name: '가로 배치',
   render: () => (
-    <Card side variant="border" className="w-full max-w-lg">
+    <Card side variant="border" className="ex-max-lg">
       <Card.Figure>
-        <Cover className="h-full w-16 sm:w-32" />
+        <Cover className="ex-h-full ex-w-16 ex-sm-w-32" />
       </Card.Figure>
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="ex-stack ex-grow ex-gap-0">
         <Card.Header>
           <Card.Title>가로 배치</Card.Title>
         </Card.Header>
@@ -337,14 +338,14 @@ export const Side: Story = {
 export const ActionAlignment: Story = {
   name: 'Footer 액션 정렬',
   render: () => (
-    <div className="flex flex-wrap gap-4">
+    <div className="ex-row ex-items-stretch ex-gap-4">
       {(['start', 'center', 'end', 'between'] as const).map((align) => (
-        <Card key={align} variant="border" className="w-64">
+        <Card key={align} variant="border" style={{ width: '16rem' }}>
           <Card.Header>
             <Card.Title>{align}</Card.Title>
           </Card.Header>
           <Card.Body>
-            <p className="text-sm text-ink-muted">Footer 버튼 정렬</p>
+            <p className="ex-note">Footer 버튼 정렬</p>
           </Card.Body>
           <Card.Footer align={align}>
             <Button size="sm" variant="surface">

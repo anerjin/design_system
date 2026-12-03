@@ -27,16 +27,16 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   render: () => (
-    <MockupWindow className="w-full max-w-2xl">
-      <div className="grid h-64 place-content-center bg-elevated">창 안의 내용</div>
+    <MockupWindow className="ex-max-2xl">
+      <div className="ex-center ex-h-64" style={{ background: 'var(--nw-elevated)' }}>창 안의 내용</div>
     </MockupWindow>
   ),
 };
 
 export const Borderless: Story = {
   render: () => (
-    <MockupWindow bordered={false} className="w-full max-w-2xl bg-elevated">
-      <div className="grid h-64 place-content-center">테두리 없음</div>
+    <MockupWindow bordered={false} className="ex-max-2xl" style={{ background: 'var(--nw-elevated)' }}>
+      <div className="ex-center ex-h-64">테두리 없음</div>
     </MockupWindow>
   ),
 };
@@ -44,18 +44,19 @@ export const Borderless: Story = {
 /** 데스크톱 앱 화면을 표현한다 */
 export const AppLayout: Story = {
   render: () => (
-    <MockupWindow className="w-full max-w-3xl">
-      <div className="flex h-72">
+    <MockupWindow className="ex-max-3xl">
+      <div className="ex-row ex-nowrap ex-items-stretch ex-gap-0" style={{ height: '18rem' }}>
         <Menu
           size="sm"
-          className="w-44 shrink-0 rounded-none bg-elevated"
+          className="ex-shrink-0"
+          style={{ width: '11rem', borderRadius: 0, background: 'var(--nw-elevated)' }}
           items={[
             { id: 'all', label: '전체', href: '#', active: true, icon: <Icon name="list" size="1em" /> },
             { id: 'mine', label: '내 항목', href: '#', icon: <Icon name="user-round" size="1em" /> },
             { id: 'trash', label: '휴지통', href: '#', icon: <Icon name="trash-2" size="1em" /> },
           ]}
         />
-        <div className="flex-1 overflow-auto p-4">
+        <div className="ex-grow ex-p-4" style={{ overflow: 'auto' }}>
           <Table
             size="sm"
             zebra

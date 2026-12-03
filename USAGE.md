@@ -1,11 +1,11 @@
 # NEOWAVE Design System 사용 가이드
 
-`@neowave/core`(Tailwind CSS 4 + NEOWAVE CSS, daisyUI 없음)를 다른 프로젝트에서 쓰는 방법입니다.
+`@neowave/core`(순수 CSS + React, daisyUI·Tailwind 없음)를 다른 프로젝트에서 쓰는 방법입니다.
 
 ## 목차
 
 - [설치 방법](#설치-방법)
-- [CSS 임포트 — 두 갈래](#css-임포트--두-갈래)
+- [CSS 임포트](#css-임포트)
 - [테마](#테마)
 - [아이콘](#아이콘)
 - [프레임워크별 설정](#프레임워크별-설정)
@@ -31,10 +31,9 @@ resolve: {
 ```css
 /* 앱의 CSS 진입점 */
 @import '../../packages/neowave/src/styles/neowave.css';
-@source "./";
 ```
 
-`neowave.css`가 자기 컴포넌트(`@source "../react"`)를, `@source "./"`가 앱 소스를 스캔합니다.
+`neowave.css`가 리셋·토큰·컴포넌트 CSS를 모두 불러옵니다. 별도 CSS 도구가 필요 없습니다.
 
 ### 2. 로컬 tarball (팀 내부 공유)
 
@@ -64,11 +63,9 @@ npm link @neowave/core
 
 ---
 
-## CSS 임포트 — 두 갈래
+## CSS 임포트
 
-소비하는 프로젝트가 Tailwind를 쓰는지에 따라 갈립니다.
-
-### A. Tailwind를 쓰지 않는 프로젝트 — 완성본을 가져온다
+### 전체 — 대부분은 이것 하나
 
 ```ts
 import '@neowave/core/styles';       // dist/neowave.css
@@ -76,20 +73,16 @@ import '@neowave/core/styles';       // dist/neowave.css
 import '@neowave/core/styles/min';   // 압축본
 ```
 
-Tailwind preflight + 컴포넌트가 쓰는 유틸리티 + NEOWAVE 토큰·테마·컴포넌트 CSS가 모두 들어 있습니다.
-설정이 필요 없습니다.
+리셋(브라우저 기본 스타일 초기화) + NEOWAVE 토큰·테마·컴포넌트 CSS가 모두 들어 있습니다. 설정이 필요 없습니다.
+NEOWAVE 규칙은 `@layer base, components` 안에 있어서, 앱의 일반 CSS(레이어 없음)가 항상 우선합니다.
 
-### B. 이미 Tailwind v4를 쓰는 프로젝트 — 소스 CSS를 가져온다
+### 토큰만
 
 ```css
-@import 'tailwindcss';
-@import '@neowave/core/styles/tokens';   /* dist/neowave-tokens.css */
-@source "../node_modules/@neowave/core/dist";
+@import '@neowave/core/styles/tokens';   /* dist/neowave-tokens.css — --nw-* 변수만 */
 ```
 
-`neowave-tokens.css`는 토큰, `@theme inline` 연결(`bg-card`, `text-ink` 같은 유틸리티), base,
-컴포넌트 CSS(`nw-*`)를 가공하지 않고 이어 붙인 파일이라 **소비자 쪽 Tailwind가 필요합니다.**
-컴포넌트 안에서 쓰는 Tailwind 유틸리티가 빠지지 않도록 `@source`로 패키지 산출물을 스캔합니다.
+컴포넌트 없이 NEOWAVE의 색·글자 크기·라운드·그림자 변수만 자체 CSS에서 쓰고 싶을 때 씁니다.
 
 ### 웹폰트
 
@@ -122,16 +115,17 @@ document.documentElement.dataset.theme = 'neowave-dark';
 
 토큰은 `--nw-*` 이름을 씁니다.
 
-| 묶음 | 토큰 | Tailwind 유틸리티 예 |
-| --- | --- | --- |
-| 표면 | `--nw-canvas` `--nw-elevated` `--nw-surface` `--nw-card` | `bg-canvas` `bg-card` |
-| 선 | `--nw-line` `--nw-line-strong` | `border-line` |
-| 글자 | `--nw-ink` `--nw-ink-muted` `--nw-ink-subtle` | `text-ink` `text-ink-muted` |
-| 역할 | `--nw-primary` `secondary` `accent` `neutral` `info` `success` `warning` `error` (+ `-content`, `-strong`) | `bg-primary` `text-error-strong` |
-| 장식 회색 | `--nw-tone-1` … `--nw-tone-4` (+ `-soft`, 1이 가장 짙음) | `bg-tone-2` `bg-tone-3-soft` |
-| 모양·모션 | `--nw-radius-*` `--nw-shadow-*` `--nw-ease-out-expo` | `rounded-box` `shadow-md` |
+| 묶음 | 토큰 |
+| --- | --- |
+| 표면 | `--nw-canvas` `--nw-elevated` `--nw-surface` `--nw-card` |
+| 선 | `--nw-line` `--nw-line-strong` |
+| 글자 | `--nw-ink` `--nw-ink-muted` `--nw-ink-subtle` |
+| 역할 | `--nw-primary` `secondary` `accent` `neutral` `info` `success` `warning` `error` (+ `-content`, `-strong`) |
+| 장식 회색 | `--nw-tone-1` … `--nw-tone-4` (+ `-soft`, 1이 가장 짙음) |
+| 글자 크기 | `--nw-text-xs` … `--nw-text-7xl` (+ `-leading`) |
+| 모양·모션 | `--nw-radius-*` `--nw-shadow-*` `--nw-ease-out-expo` `--nw-transition-fast` |
 
-자체 CSS에서는 `var(--nw-*)`를 쓰세요. Tailwind 테마가 `inline`이라 `var(--color-*)`는 정의되지 않습니다.
+자체 CSS에서 `var(--nw-*)`로 읽어 쓰세요. 예: `.my-panel { background: var(--nw-card); border: 1px solid var(--nw-line); }`
 
 ---
 
@@ -152,12 +146,6 @@ import { Icon } from '@neowave/core';
 ## 프레임워크별 설정
 
 ### Vite
-
-```ts
-// vite.config.ts
-import tailwindcss from '@tailwindcss/vite';
-export default defineConfig({ plugins: [react(), tailwindcss()] });
-```
 
 ```ts
 // main.tsx

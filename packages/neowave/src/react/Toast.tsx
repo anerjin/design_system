@@ -88,7 +88,7 @@ interface ToastHandle {
 
 /** 위치별 컨테이너를 한 번만 만들어 재사용한다 */
 const containers = new Map<ToastPlacement, HTMLDivElement>();
-const mounted = new Map<string, { root: Root; element: HTMLDivElement }>();
+const mounted = new Map<string, { root: Root; element: HTMLDivElement; close: () => void }>();
 
 function getContainer(placement: ToastPlacement): HTMLDivElement {
   const existing = containers.get(placement);
@@ -125,12 +125,17 @@ function show({
   getContainer(placement).appendChild(element);
 
   const root = createRoot(element);
-  mounted.set(id, { root, element });
 
+  // 토스트마다 한 번만 닫는다. 자동으로 닫힌 뒤 handle.close()나 closeAll()을 불러도
+  // onClose가 다시 불리지 않는다.
+  let closed = false;
   const close = () => {
+    if (closed) return;
+    closed = true;
     onClose?.();
     unmount(id);
   };
+  mounted.set(id, { root, element, close });
 
   root.render(createElement(Alert, {
     ...alertProps,
@@ -162,8 +167,9 @@ export const toast = {
   success: withColor('success'),
   warning: withColor('warning'),
   error: withColor('error'),
+  /** 떠 있는 토스트를 모두 닫는다. 각 토스트의 `onClose`가 한 번씩 불린다. */
   closeAll: () => {
-    Array.from(mounted.keys()).forEach(unmount);
+    Array.from(mounted.values()).forEach((entry) => entry.close());
   },
 };
 

@@ -67,7 +67,7 @@ export function KanbanModule() {
         {columns.map((column) => (
           <section key={column.value} aria-label={column.label} className="module-stack">
             <div className="module-row">
-              <strong className="text-sm">{column.label}</strong>
+              <strong className="module-column-title">{column.label}</strong>
               <Badge variant="outline" size="sm">
                 {tasks.filter((task) => task.status === column.value).length}
               </Badge>
@@ -79,14 +79,14 @@ export function KanbanModule() {
                   <ContextMenuTrigger aria-label={`${task.title} 작업 메뉴`}>
                     <Card variant="border" size="sm">
                       <Card.Body>
-                        <p className="text-sm font-medium">{task.title}</p>
+                        <p className="module-task-title">{task.title}</p>
                         <div className="module-row">
                           <Avatar initials={task.owner} size="xs" />
                           <span className="module-small">{task.owner}</span>
                         </div>
                         <Select
                           size="sm"
-                          className="w-full"
+                          className="module-fill"
                           aria-label={`${task.title} 상태`}
                           value={task.status}
                           options={columns}

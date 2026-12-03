@@ -56,7 +56,7 @@ function NavigationExample(props: NavbarProps) {
   // 잉크·뉴트럴 바탕에서는 잉크 버튼이 묻히므로 옅은 회색(secondary) 버튼으로 대비를 확보한다
   const inverse = props.variant === 'neutral' || props.variant === 'primary';
   return (
-    <div className={'grid gap-4' + (props.position === 'sticky' ? ' sticky top-0 z-30' : '')}>
+    <div className="ex-grid" style={props.position === 'sticky' ? { position: 'sticky', top: 0, zIndex: 30 } : undefined}>
       <Navbar
         brand={BRAND}
         items={navigation.items}
@@ -71,7 +71,7 @@ function NavigationExample(props: NavbarProps) {
         }
         {...props}
       />
-      <p role="status" className="px-4 text-sm text-ink-muted">
+      <p role="status" className="ex-note" style={{ paddingInline: 16 }}>
         {navigation.message}
       </p>
     </div>
@@ -124,10 +124,10 @@ export const Default: Story = {
 export const Variants: Story = {
   name: '배경별 메뉴와 버튼 대비',
   render: () => (
-    <div className="flex flex-col gap-4">
+    <div className="ex-stack ex-gap-4">
       {VARIANTS.map((variant) => (
-        <div key={variant} className="grid gap-2">
-          <p className="px-4 text-xs font-medium text-ink-muted">{variant}</p>
+        <div key={variant} className="ex-grid ex-gap-2">
+          <p className="ex-caption" style={{ paddingInline: 16, fontWeight: 500 }}>{variant}</p>
           <NavigationExample variant={variant} aria-label={`${variant} 내비게이션`} />
         </div>
       ))}
@@ -146,7 +146,7 @@ export const WithUserMenu: Story = {
   render: function UserNavigation() {
     const navigation = useDemoNavigation();
     return (
-      <div className="grid gap-4">
+      <div className="ex-grid">
         <Navbar
           brand={BRAND}
           items={navigation.items}
@@ -160,7 +160,7 @@ export const WithUserMenu: Story = {
                 onClick={() => navigation.setMessage('새로운 알림이 3개 있습니다.')}
               >
                 <Indicator item={<Badge dot color="error" size="xs" />}>
-                  <Icon name="bell" size="1em" className="text-xl" />
+                  <Icon name="bell" size="1em" className="ex-text-xl" />
                 </Indicator>
               </Button>
               <Dropdown
@@ -195,7 +195,7 @@ export const WithUserMenu: Story = {
             </>
           }
         />
-        <p role="status" className="px-4 text-sm text-ink-muted">
+        <p role="status" className="ex-note" style={{ paddingInline: 16 }}>
           {navigation.message}
         </p>
       </div>
@@ -206,7 +206,7 @@ export const WithUserMenu: Story = {
 export const MenuAlignment: Story = {
   name: '메뉴 정렬',
   render: () => (
-    <div className="flex flex-col gap-4">
+    <div className="ex-stack ex-gap-4">
       {(['start', 'center', 'end'] as const).map((align) => (
         <NavigationExample key={align} align={align} brand={align} collapsible={false} />
       ))}
@@ -218,11 +218,11 @@ export const MenuAlignment: Story = {
 export const Sticky: Story = {
   name: '스크롤 영역에 고정',
   render: () => (
-    <div className="h-96 overflow-y-auto bg-elevated">
+    <div className="ex-h-96" style={{ overflowY: 'auto', background: 'var(--nw-elevated)' }}>
       <NavigationExample position="sticky" />
-      <div className="p-6">
+      <div className="ex-p-6">
         {Array.from({ length: 20 }, (_, i) => (
-          <p key={i} className="mb-4">
+          <p key={i} style={{ marginBottom: 16 }}>
             스크롤 내용 {i + 1}
           </p>
         ))}
@@ -234,7 +234,7 @@ export const Sticky: Story = {
 export const NarrowContainer: Story = {
   name: '좁은 컨테이너',
   render: () => (
-    <div className="max-w-sm">
+    <div className="ex-max-sm">
       <NavigationExample />
     </div>
   ),

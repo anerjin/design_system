@@ -40,12 +40,12 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   args: { value: 60 },
-  render: (args) => <div className="w-full max-w-96"><Progress {...args} /></div>,
+  render: (args) => <div className="ex-max-sm"><Progress {...args} /></div>,
 };
 
 export const Colors: Story = {
   render: () => (
-    <div className="flex w-full max-w-96 flex-col gap-3">
+    <div className="ex-stack ex-max-sm">
       <Progress value={40} />
       {COLORS.map((color) => (
         <Progress key={color} value={40 + COLORS.indexOf(color) * 7} color={color} />
@@ -56,7 +56,7 @@ export const Colors: Story = {
 
 export const Sizes: Story = {
   render: () => (
-    <div className="flex w-full max-w-96 flex-col gap-3">
+    <div className="ex-stack ex-max-sm">
       {SIZES.map((size) => (
         <Progress key={size} value={65} size={size} color="primary" />
       ))}
@@ -67,7 +67,7 @@ export const Sizes: Story = {
 /** 값을 주지 않으면 진행률 미상 애니메이션이 된다 */
 export const Indeterminate: Story = {
   render: () => (
-    <div className="flex w-full max-w-96 flex-col gap-3">
+    <div className="ex-stack ex-max-sm">
       <Progress indeterminate />
       <Progress indeterminate color="primary" />
     </div>
@@ -76,7 +76,7 @@ export const Indeterminate: Story = {
 
 export const WithLabel: Story = {
   render: () => (
-    <div className="flex w-full max-w-96 flex-col gap-5">
+    <div className="ex-stack ex-max-sm ex-gap-5">
       <Progress value={72} label="업로드 중" showValue color="primary" />
       <Progress value={30} label="디스크 사용량" showValue color="warning" />
       <Progress
@@ -94,7 +94,7 @@ export const WithLabel: Story = {
 export const Steps_: Story = {
   name: 'Value range',
   render: () => (
-    <div className="flex w-full max-w-96 flex-col gap-3">
+    <div className="ex-stack ex-max-sm">
       {[0, 25, 50, 75, 100].map((v) => (
         <Progress key={v} value={v} color="primary" showValue label={`${v}%`} />
       ))}

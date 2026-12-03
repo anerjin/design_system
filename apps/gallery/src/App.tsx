@@ -178,6 +178,7 @@ export function App() {
           moduleCategory={moduleCategory}
           onModuleCategoryChange={setModuleCategory}
           onNavigate={() => menu.current?.close()}
+          primaryLinks
         />
       </dialog>
     </>

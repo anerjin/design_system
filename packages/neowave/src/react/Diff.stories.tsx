@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { CSSProperties } from 'react';
 import { Diff } from './Diff';
 
 /**
@@ -10,22 +11,36 @@ import { Diff } from './Diff';
  * `width: 100cqi`로 컨테이너 전체 폭까지 늘어나는데, 여기서 `w-full`을 주면
  * 그게 덮여 칸 너비에만 그려지고 반대쪽 판에 가려진다.
  */
-const Panel = ({ className, label, align }: {
-  className: string;
+const Panel = ({ style, label, align }: {
+  style: CSSProperties;
   label: string;
   /* 두 판 모두 전체 폭을 차지하므로 글자를 가운데 두면 서로 겹친다 */
   align: 'start' | 'end';
 }) => (
   <div
-    className={[
-      'grid items-center text-3xl font-bold',
-      align === 'start' ? 'justify-items-start ps-8' : 'justify-items-end pe-8',
-      className,
-    ].join(' ')}
+    style={{
+      display: 'grid',
+      alignItems: 'center',
+      fontSize: 'var(--nw-text-3xl)',
+      lineHeight: 'var(--nw-text-3xl-leading)',
+      fontWeight: 700,
+      ...(align === 'start'
+        ? { justifyItems: 'start', paddingInlineStart: 32 }
+        : { justifyItems: 'end', paddingInlineEnd: 32 }),
+      ...style,
+    }}
   >
     {label}
   </div>
 );
+
+const BIG: CSSProperties = {
+  display: 'grid',
+  placeContent: 'center',
+  fontSize: 'var(--nw-text-6xl)',
+  lineHeight: 'var(--nw-text-6xl-leading)',
+  fontWeight: 900,
+};
 
 const meta: Meta<typeof Diff> = {
   title: 'Data Display/Diff',
@@ -52,9 +67,9 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   render: () => (
     <Diff
-      className="aspect-16/9 w-full max-w-xl rounded-box"
-      before={<Panel align="start" className="bg-surface text-ink" label="BEFORE" />}
-      after={<Panel align="end" className="bg-primary text-primary-content" label="AFTER" />}
+      className="ex-max-xl" style={{ aspectRatio: '16 / 9', borderRadius: 'var(--nw-radius-lg)' }}
+      before={<Panel align="start" style={{ background: 'var(--nw-surface)', color: 'var(--nw-ink)' }} label="BEFORE" />}
+      after={<Panel align="end" style={{ background: 'var(--nw-primary)', color: 'var(--nw-primary-content)' }} label="AFTER" />}
     />
   ),
 };
@@ -63,15 +78,15 @@ export const Default: Story = {
 export const TextComparison: Story = {
   render: () => (
     <Diff
-      className="aspect-16/9 w-full max-w-xl rounded-box"
+      className="ex-max-xl" style={{ aspectRatio: '16 / 9', borderRadius: 'var(--nw-radius-lg)' }}
       label="글꼴 비교"
       before={(
-        <div className="grid place-content-center bg-elevated text-6xl font-black">
+        <div style={{ ...BIG, background: 'var(--nw-elevated)' }}>
           NEOWAVE
         </div>
       )}
       after={(
-        <div className="grid place-content-center bg-primary text-6xl font-black text-primary-content">
+        <div style={{ ...BIG, background: 'var(--nw-primary)', color: 'var(--nw-primary-content)' }}>
           NEOWAVE
         </div>
       )}

@@ -109,7 +109,7 @@ export interface CardActionsProps extends React.HTMLAttributes<HTMLDivElement> {
  *
  * @example
  * ```tsx
- * <Card className="w-96">
+ * <Card style={{ width: '24rem' }}>
  *   <Card.Header><Card.Title>카드 제목</Card.Title></Card.Header>
  *   <Card.Body>
  *     <p>카드 본문입니다.</p>

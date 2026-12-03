@@ -24,23 +24,23 @@ type Story = StoryObj<typeof meta>;
 
 /** 크기는 스스로 정하지 않는다. `className`으로 준다 */
 export const Default: Story = {
-  render: () => <Skeleton className="h-32 w-full max-w-sm" />,
+  render: () => <Skeleton className="ex-w-full ex-max-sm" style={{ height: '128px' }} />,
 };
 
 export const Shapes: Story = {
   render: () => (
-    <div className="flex flex-wrap items-center gap-4">
-      <Skeleton className="size-16 rounded-full" />
-      <Skeleton className="size-16 rounded-box" />
-      <Skeleton className="h-4 w-40" />
-      <Skeleton className="h-24 w-40 rounded-box" />
+    <div className="ex-row ex-gap-4 ex-items-center">
+      <Skeleton style={{ borderRadius: '9999px', width: '64px', height: '64px' }} />
+      <Skeleton style={{ borderRadius: 'var(--nw-radius-lg)', width: '64px', height: '64px' }} />
+      <Skeleton style={{ height: '16px', width: '160px' }} />
+      <Skeleton style={{ height: '96px', borderRadius: 'var(--nw-radius-lg)', width: '160px' }} />
     </div>
   ),
 };
 
 export const Text: StoryObj<typeof SkeletonText> = {
   render: () => (
-    <div className="flex w-full max-w-96 flex-col gap-6">
+    <div className="ex-stack ex-gap-6 ex-w-full ex-max-sm">
       <SkeletonText lines={3} />
       <SkeletonText lines={5} shortLastLine={false} />
     </div>
@@ -50,13 +50,13 @@ export const Text: StoryObj<typeof SkeletonText> = {
 /** 카드 하나가 불러와지는 동안의 모습 */
 export const CardPlaceholder: Story = {
   render: () => (
-    <div className="flex w-72 flex-col gap-4 rounded-box border border-line bg-card p-4">
-      <Skeleton className="h-40 w-full rounded-box" />
-      <div className="flex items-center gap-3">
-        <Skeleton className="size-10 shrink-0 rounded-full" />
-        <div className="flex w-full flex-col gap-2">
-          <Skeleton className="h-4 w-28" />
-          <Skeleton className="h-3 w-20" />
+    <div className="ex-stack ex-gap-4 ex-p-4" style={{ background: 'var(--nw-card)', border: '1px solid var(--nw-line)', borderRadius: 'var(--nw-radius-lg)', width: '288px' }}>
+      <Skeleton className="ex-w-full ex-h-40" style={{ borderRadius: 'var(--nw-radius-lg)' }} />
+      <div className="ex-row ex-gap-3 ex-nowrap ex-items-center">
+        <Skeleton className="ex-shrink-0" style={{ borderRadius: '9999px', width: '40px', height: '40px' }} />
+        <div className="ex-stack ex-gap-2 ex-w-full">
+          <Skeleton style={{ height: '16px', width: '112px' }} />
+          <Skeleton style={{ height: '12px', width: '80px' }} />
         </div>
       </div>
       <SkeletonText lines={2} />
@@ -67,13 +67,13 @@ export const CardPlaceholder: Story = {
 /** 목록이 불러와지는 동안의 모습 */
 export const ListPlaceholder: Story = {
   render: () => (
-    <div className="flex w-full max-w-96 flex-col gap-4">
+    <div className="ex-stack ex-gap-4 ex-w-full ex-max-sm">
       {Array.from({ length: 4 }, (_, i) => (
-        <div key={i} className="flex items-center gap-3">
-          <Skeleton className="size-12 shrink-0 rounded-full" />
-          <div className="flex w-full flex-col gap-2">
-            <Skeleton className="h-4 w-1/2" />
-            <Skeleton className="h-3 w-1/3" />
+        <div key={i} className="ex-row ex-gap-3 ex-nowrap ex-items-center">
+          <Skeleton className="ex-shrink-0" style={{ borderRadius: '9999px', width: '48px', height: '48px' }} />
+          <div className="ex-stack ex-gap-2 ex-w-full">
+            <Skeleton style={{ height: '16px', width: '50%' }} />
+            <Skeleton style={{ height: '12px', width: '33.3333%' }} />
           </div>
         </div>
       ))}

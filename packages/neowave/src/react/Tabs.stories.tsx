@@ -50,10 +50,10 @@ export const Default: Story = {
 
 export const Variants: Story = {
   render: () => (
-    <div className="flex flex-col gap-6">
+    <div className="ex-stack ex-gap-6">
       {VARIANTS.map((variant) => (
-        <div key={variant} className="flex flex-col gap-1">
-          <span className="text-xs opacity-60">{variant}</span>
+        <div key={variant} className="ex-stack ex-gap-1">
+          <span className="ex-caption">{variant}</span>
           <Tabs variant={variant} items={items} />
         </div>
       ))}
@@ -63,7 +63,7 @@ export const Variants: Story = {
 
 export const Sizes: Story = {
   render: () => (
-    <div className="flex flex-col gap-4">
+    <div className="ex-stack ex-gap-4">
       {SIZES.map((size) => (
         <Tabs key={size} variant="box" size={size} items={items} />
       ))}
@@ -126,9 +126,9 @@ export const Controlled: Story = {
     const [key, setKey] = useState('settings');
 
     return (
-      <div className="flex flex-col gap-3">
+      <div className="ex-stack ex-gap-3">
         <Tabs variant="border" items={items} activeKey={key} onChange={setKey} />
-        <p className="text-sm opacity-60">활성 탭: {key}</p>
+        <p className="ex-note">활성 탭: {key}</p>
       </div>
     );
   },

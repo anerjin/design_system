@@ -31,14 +31,14 @@ export function BookingModule() {
             setMessage('');
           }}
           placeholder="예약 날짜 선택"
-          className="w-full"
+          className="module-fill"
           size="sm"
         />
       </Fieldset>
       <Fieldset legend="회의실">
         <Select
           size="sm"
-          className="w-full"
+          className="module-fill"
           aria-label="예약 회의실"
           value={room}
           onChange={(event) => {

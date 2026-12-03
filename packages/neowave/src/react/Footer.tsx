@@ -35,7 +35,7 @@ export interface FooterTitleProps extends React.HTMLAttributes<HTMLElement> {
  *
  * @example
  * ```tsx
- * <Footer className="bg-elevated p-10">
+ * <Footer>
  *   <nav>
  *     <Footer.Title>서비스</Footer.Title>
  *     <Link hoverOnly href="/branding">브랜딩</Link>

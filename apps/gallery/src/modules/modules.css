@@ -37,7 +37,7 @@
 }
 .module-card {
   min-width: 0;
-  scroll-margin-top: 96px;
+  scroll-margin-top: calc(var(--shell-header, 56px) + 24px);
 }
 .module-card-heading {
   align-items: flex-start;
@@ -69,6 +69,50 @@
 .module-small {
   font-size: 12px;
   color: var(--nw-ink-muted);
+}
+/* Component stretched to the module width (Stat, Steps, Select, DatePicker, Input) */
+.module-fill {
+  width: 100%;
+}
+/* Long names / e-mail addresses break anywhere instead of overflowing */
+.module-break {
+  word-break: break-all;
+}
+/* 14px labels: product price, contact name, kanban column and task titles */
+.module-price,
+.module-contact-name,
+.module-column-title,
+.module-task-title {
+  font-size: var(--nw-text-sm);
+  line-height: var(--nw-text-sm-leading);
+}
+.module-task-title,
+.module-option-label {
+  font-weight: 500;
+}
+/* Small empty-state block (no activity, empty cart) */
+.module-placeholder {
+  justify-items: center;
+  padding-block: 1.5rem;
+  text-align: center;
+}
+/* Disclaimer line under a confirmation modal's summary */
+.module-note {
+  margin-top: 0.75rem;
+  font-size: var(--nw-text-sm);
+  line-height: var(--nw-text-sm-leading);
+  opacity: 0.65;
+}
+.module-divider {
+  margin-block: 0.25rem;
+}
+.module-role-select {
+  width: 6rem;
+}
+/* Result count badge next to the module search field */
+.module-count {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 .module-composition {
   display: grid;

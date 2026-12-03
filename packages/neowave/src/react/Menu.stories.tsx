@@ -78,25 +78,25 @@ function DemoMenu({
 }
 
 export const Default: Story = {
-  args: { items, title: '워크스페이스', className: 'w-80 border border-line shadow-sm' },
+  args: { items, title: '워크스페이스', className: 'ex-outline', style: { width: '20rem' } },
   render: (args) => <DemoMenu {...args} />,
 };
 
 export const Horizontal: Story = {
-  args: { items, direction: 'horizontal', className: 'w-fit border border-line shadow-sm' },
+  args: { items, direction: 'horizontal', className: 'ex-outline', style: { width: 'fit-content' } },
   render: (args) => <DemoMenu {...args} />,
 };
 
 export const Sizes: Story = {
   render: () => (
-    <div className="flex flex-wrap items-start gap-4">
+    <div className="ex-row ex-items-start ex-gap-4">
       {SIZES.map((size) => (
         <DemoMenu
           key={size}
           size={size}
           title={size}
           items={items.slice(0, 3)}
-          className="w-64 border border-line shadow-sm"
+          className="ex-outline" style={{ width: '16rem' }}
         />
       ))}
     </div>
@@ -108,7 +108,7 @@ export const Nested: Story = {
   render: () => (
     <DemoMenu
       title="문서 탐색"
-      className="w-80 border border-line shadow-sm"
+      className="ex-outline" style={{ width: '20rem' }}
       items={[
         { id: 'home', label: '홈', href: '#' },
         {
@@ -138,7 +138,7 @@ export const Nested: Story = {
 export const WithSectionTitles: Story = {
   render: () => (
     <DemoMenu
-      className="w-80 border border-line shadow-sm"
+      className="ex-outline" style={{ width: '20rem' }}
       items={[
         { id: 't1', type: 'title', label: '개인' },
         { id: 'profile', label: '프로필', href: '#', icon: <Icon name="user-round" size="1em" /> },
@@ -156,21 +156,24 @@ export const AsSidebar: Story = {
   render: function WorkspaceStory() {
     const [current, setCurrent] = useState(items[0]);
     return (
-      <div className="flex min-h-85 w-full max-w-200 flex-col overflow-hidden rounded-box border border-line bg-card shadow-sm sm:flex-row">
+      <div className="ex-stack ex-sm-row ex-gap-0 ex-items-stretch ex-w-full ex-outline"
+        style={{ minHeight: '21.25rem', maxWidth: '50rem', overflow: 'hidden', borderRadius: 'var(--nw-radius-lg)', background: 'var(--nw-card)' }}>
         <DemoMenu
           items={items}
           title="워크스페이스"
           onItemChange={setCurrent}
-          className="w-full shrink-0 rounded-none border-b border-line sm:w-65 sm:border-e sm:border-b-0"
+          className="ex-w-full ex-shrink-0 ex-border-b ex-sm-sidebar"
+          style={{ borderRadius: 0 }}
         />
-        <section className="min-w-0 flex-1 p-5 sm:p-7" aria-label="선택한 메뉴 내용">
-          <span className="text-xs text-ink-muted">내 작업 공간</span>
-          <h2 className="my-2 text-lg font-semibold">{current.label}</h2>
-          <p role="status" className="text-sm text-ink-muted">
+        <section className="ex-grow ex-p-5 ex-sm-p-7" aria-label="선택한 메뉴 내용">
+          <span className="ex-caption">내 작업 공간</span>
+          <h2 className="ex-text-lg ex-strong" style={{ marginBlock: 8 }}>{current.label}</h2>
+          <p role="status" className="ex-note">
             선택한 메뉴의 내용을 이 영역에서 확인할 수 있습니다.
           </p>
           <div
-            className="mt-6 grid min-h-30 place-items-center rounded-field border border-dashed border-line bg-elevated text-[28px] text-ink-subtle"
+            className="ex-center"
+            style={{ marginTop: 24, minHeight: '7.5rem', borderRadius: 'var(--nw-radius-md)', border: '1px dashed var(--nw-line)', background: 'var(--nw-elevated)', fontSize: 28, color: 'var(--nw-ink-subtle)' }}
             aria-hidden="true"
           >
             <Icon name="folder-open" size="1em" />

@@ -40,7 +40,7 @@ export const Default: Story = {
 
 export const Sizes: Story = {
   render: () => (
-    <div className="flex flex-col gap-2">
+    <div className="ex-stack ex-gap-2">
       {SIZES.map((size) => (
         <Breadcrumb key={size} items={items} size={size} />
       ))}
@@ -69,7 +69,7 @@ export const WithIcons: Story = {
 export const Overflow: Story = {
   render: () => (
     <Breadcrumb
-      className="max-w-xs"
+      className="ex-max-xs"
       items={[
         { id: '1', label: '아주 긴 최상위 경로', href: '/' },
         { id: '2', label: '두 번째 단계', href: '/2' },

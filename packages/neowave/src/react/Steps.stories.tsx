@@ -42,7 +42,7 @@ export const Default: Story = {
 
 export const Colors: Story = {
   render: () => (
-    <div className="flex flex-col gap-4">
+    <div className="ex-stack ex-gap-4">
       {COLORS.map((color) => (
         <Steps key={color} steps={checkout} currentStep={2} color={color} />
       ))}
@@ -75,9 +75,9 @@ export const Interactive: Story = {
     const [step, setStep] = useState(0);
 
     return (
-      <div className="flex flex-col gap-4">
+      <div className="ex-stack ex-gap-4">
         <Steps steps={checkout} currentStep={step} />
-        <div className="flex gap-2">
+        <div className="ex-row ex-gap-2 ex-nowrap ex-items-stretch">
           <Button variant="outline" size="sm" disabled={step === 0} onClick={() => setStep((s) => s - 1)}>
             이전
           </Button>

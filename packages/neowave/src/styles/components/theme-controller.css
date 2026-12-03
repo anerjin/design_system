@@ -1,3 +1,22 @@
-/* NEOWAVE ThemeController — owner: main */
+/* NEOWAVE ThemeController — owner: main
+ *
+ *   .nw-theme-controller            wrapper (every variant)
+ *   .nw-theme-controller--select    select variant; sits inline like the field it wraps
+ *   .nw-theme-controller__icon      sun / moon icon in the toggle variant
+ *   .nw-theme-controller__menu      dropdown variant menu; scrolls when the theme list is long
+ */
 @layer components {
+  .nw-theme-controller--select {
+    display: inline-block;
+  }
+
+  .nw-theme-controller__icon {
+    font-size: var(--nw-text-xl);
+  }
+
+  .nw-theme-controller__menu {
+    max-height: 20rem;
+    flex-wrap: nowrap;
+    overflow-y: auto;
+  }
 }

@@ -12,8 +12,10 @@
  *   ex-items-start/center/end/stretch, ex-justify-start/center/end/between
  *   ex-nowrap, ex-grow, ex-shrink-0
  *   ex-w-full; ex-max-xs/sm/md/lg/xl/2xl/3xl = 20/24/28/32/36/42/48rem (w-80, max-w-96, -md, -lg, -xl, -2xl, -3xl)
- *   ex-h-40/64/96     height 10/16/24rem                        (h-40, h-64, h-96)
- *   ex-p-2/3/4/6      padding 8/12/16/24px
+ *   ex-w-32/64, ex-h-full; ex-h-40/64/96 height 10/16/24rem         (w-32, w-64, h-full, h-40 …)
+ *   ex-p-2/3/4/6/7    padding 8/12/16/24/28px (declared after ex-box/ex-card, so it overrides them)
+ *   ex-outline (line border + shadow), ex-border-e, ex-stage (relative clipped elevated area)
+ *   responsive: ex-sm-row, ex-sm-grid-7, ex-sm-w-32, ex-sm-p-7, ex-sm-sidebar, ex-lg-hidden
  *   ex-box            elevated rounded box with padding        (rounded-box bg-elevated p-4)
  *   ex-card           card-colored box with border + shadow
  *   ex-relative / ex-absolute
@@ -40,7 +42,9 @@
 .ex-gap-2 { --ex-gap: 8px; gap: 8px; }
 .ex-gap-3 { --ex-gap: 12px; gap: 12px; }
 .ex-gap-4 { --ex-gap: 16px; gap: 16px; }
+.ex-gap-5 { --ex-gap: 20px; gap: 20px; }
 .ex-gap-6 { --ex-gap: 24px; gap: 24px; }
+.ex-gap-7 { --ex-gap: 28px; gap: 28px; }
 .ex-gap-8 { --ex-gap: 32px; gap: 32px; }
 .ex-items-start { align-items: flex-start; }
 .ex-items-center { align-items: center; }
@@ -60,6 +64,10 @@
 
 /* Size */
 .ex-w-full { width: 100%; }
+.ex-w-16 { width: 4rem; }
+.ex-w-32 { width: 8rem; }
+.ex-w-64 { width: 16rem; }
+.ex-h-full { height: 100%; }
 .ex-max-xs { width: 100%; max-width: 20rem; }
 .ex-max-sm { width: 100%; max-width: 24rem; }
 .ex-max-md { width: 100%; max-width: 28rem; }
@@ -70,10 +78,6 @@
 .ex-h-40 { height: 10rem; }
 .ex-h-64 { height: 16rem; }
 .ex-h-96 { height: 24rem; }
-.ex-p-2 { padding: 8px; }
-.ex-p-3 { padding: 12px; }
-.ex-p-4 { padding: 16px; }
-.ex-p-6 { padding: 24px; }
 .ex-relative { position: relative; }
 .ex-absolute { position: absolute; }
 
@@ -90,6 +94,20 @@
   background: var(--nw-card);
   box-shadow: var(--nw-shadow-sm);
 }
+
+/* Padding — declared after surfaces so `ex-card ex-p-6` overrides the default */
+.ex-p-2 { padding: 8px; }
+.ex-p-3 { padding: 12px; }
+.ex-p-4 { padding: 16px; }
+.ex-p-5 { padding: 20px; }
+.ex-p-6 { padding: 24px; }
+.ex-p-7 { padding: 28px; }
+
+/* Framing */
+.ex-outline { border: 1px solid var(--nw-line); box-shadow: var(--nw-shadow-sm); }
+.ex-border-e { border-inline-end: 1px solid var(--nw-line); }
+.ex-border-b { border-bottom: 1px solid var(--nw-line); }
+.ex-stage { position: relative; overflow: hidden; background: var(--nw-elevated); }
 
 /* Text */
 .ex-caption { font-size: var(--nw-text-xs); line-height: var(--nw-text-xs-leading); color: var(--nw-ink-muted); }
@@ -632,3 +650,16 @@
   opacity: 0.65;
 }
 
+
+/* Responsive helpers (sm ≥ 640px, lg ≥ 1024px) — only the few the stories need */
+@media (min-width: 640px) {
+  .ex-sm-row { flex-direction: row; }
+  .ex-sm-grid-7 { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .ex-sm-w-32 { width: 8rem; }
+  .ex-sm-p-7 { padding: 28px; }
+  /* Sidebar that stacks on top on mobile and sits to the left from sm up */
+  .ex-sm-sidebar { width: 16.25rem; flex-shrink: 0; border-bottom: 0; border-inline-end: 1px solid var(--nw-line); }
+}
+@media (min-width: 1024px) {
+  .ex-lg-hidden { display: none; }
+}

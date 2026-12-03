@@ -28,7 +28,7 @@ export interface StackProps extends React.HTMLAttributes<HTMLDivElement> {
  *
  * @example
  * ```tsx
- * <Stack className="w-64">
+ * <Stack style={{ width: '16rem' }}>
  *   <Card variant="border"><Card.Body>맨 앞</Card.Body></Card>
  *   <Card variant="border"><Card.Body>가운데</Card.Body></Card>
  *   <Card variant="border"><Card.Body>맨 뒤</Card.Body></Card>

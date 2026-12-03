@@ -21,8 +21,8 @@ export interface MockupBrowserProps extends React.HTMLAttributes<HTMLDivElement>
  * 창 버튼 세 개(밝기가 다른 회색 톤)와 알약 모양 주소 표시줄이 있는 브라우저 틀.
  * @example
  * ```tsx
- * <MockupBrowser url="https://example.com" className="w-full">
- *   <div className="grid h-64 place-content-center">안녕하세요</div>
+ * <MockupBrowser url="https://example.com">
+ *   <img src="/screenshot.png" alt="서비스 첫 화면" style={{ display: 'block', width: '100%' }} />
  * </MockupBrowser>
  * ```
  */
@@ -59,7 +59,10 @@ export interface MockupCodeLine {
   /** 줄 내용 */
   content: React.ReactNode;
 
-  /** 줄에 줄 색 (Tailwind 클래스). 예: `text-warning-strong`, `bg-success text-success-content` */
+  /**
+   * 줄에 붙일 클래스. 줄 색은 `nw-mockup__line--info` · `--success` · `--warning` · `--error`,
+   * 강조 줄은 `nw-mockup__line--highlight`를 준다.
+   */
   className?: string;
 }
 
@@ -72,15 +75,15 @@ export interface MockupCodeProps extends React.HTMLAttributes<HTMLDivElement> {
  * NEOWAVE MockupCode — `nw-mockup nw-mockup--code`
  *
  * 터미널 출력이나 코드 조각을 보여준다. 바탕은 테마의 `elevated` 면이라
- * 줄 색에는 밝은 바탕에서 읽히는 `text-<역할>-strong`을 쓴다.
+ * 줄 색 수정자(`nw-mockup__line--<역할>`)는 밝은 바탕에서 읽히는 `--nw-<역할>-strong`을 쓴다.
  *
  * @example
  * ```tsx
  * <MockupCode
  *   lines={[
  *     { prefix: '$', content: 'npm i @neowave/core' },
- *     { prefix: '>', content: '설치 중…', className: 'text-warning-strong' },
- *     { prefix: '>', content: '완료', className: 'text-success-strong' },
+ *     { prefix: '>', content: '설치 중…', className: 'nw-mockup__line--warning' },
+ *     { prefix: '>', content: '완료', className: 'nw-mockup__line--success' },
  *   ]}
  * />
  * ```
@@ -108,11 +111,11 @@ export interface MockupPhoneProps extends React.HTMLAttributes<HTMLDivElement> {
 /**
  * NEOWAVE MockupPhone — `nw-mockup nw-mockup--phone`
  *
- * 최대 너비 22rem의 휴대폰 틀. `className`으로 `max-w-*`를 주면 비율을 유지한 채 크기가 바뀐다.
+ * 최대 너비 22rem의 휴대폰 틀. `max-width`를 바꾸면(`style={{ maxWidth: '16rem' }}`) 비율을 유지한 채 크기가 바뀐다.
  * @example
  * ```tsx
  * <MockupPhone>
- *   <div className="grid h-full place-content-center bg-elevated">앱 화면</div>
+ *   <img src="/app-screen.png" alt="앱 화면" />
  * </MockupPhone>
  * ```
  */
@@ -145,8 +148,8 @@ export interface MockupWindowProps extends React.HTMLAttributes<HTMLDivElement> 
  * 주소 표시줄 없이 창 버튼만 있는 데스크톱 창 틀.
  * @example
  * ```tsx
- * <MockupWindow className="w-full">
- *   <div className="grid h-64 place-content-center">창 안의 내용</div>
+ * <MockupWindow>
+ *   <img src="/desktop-app.png" alt="데스크톱 앱 화면" style={{ display: 'block', width: '100%' }} />
  * </MockupWindow>
  * ```
  */

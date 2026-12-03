@@ -19,7 +19,7 @@ export function InlineCode({ children }: InlineCodeProps) {
       {parts.map((part, index) => (
         <Fragment key={index}>
           {index % 2 === 1
-            ? <code className="rounded bg-surface px-1.5 py-0.5 font-mono text-[0.9em]">{part}</code>
+            ? <code className="inline-code">{part}</code>
             : part}
         </Fragment>
       ))}

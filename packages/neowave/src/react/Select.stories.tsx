@@ -49,7 +49,7 @@ export const Default: Story = {
 export const Colors: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="flex flex-col gap-2">
+    <div className="ex-stack ex-gap-2">
       <Select placeholder="default" options={countries} />
       {COLORS.map((color) => (
         <Select key={color} color={color} placeholder={color} options={countries} />
@@ -61,7 +61,7 @@ export const Colors: Story = {
 export const Sizes: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="flex flex-col items-start gap-2">
+    <div className="ex-stack ex-gap-2 ex-items-start">
       {SIZES.map((size) => (
         <Select key={size} size={size} placeholder={size} options={countries} />
       ))}
@@ -89,7 +89,7 @@ export const WithOptGroups: Story = {
 export const States: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="flex flex-col gap-2">
+    <div className="ex-stack ex-gap-2">
       <Select options={countries} defaultValue="kr" />
       <Select options={countries} placeholder="비활성" disabled />
       <Select options={countries} color="error" placeholder="선택이 필요합니다" />

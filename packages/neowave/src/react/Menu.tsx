@@ -166,7 +166,7 @@ function renderItem(item: MenuItem): React.ReactNode {
  * @example
  * ```tsx
  * <Menu
- *   className="w-80"
+ *   style={{ width: '20rem' }}
  *   items={[
  *     { id: 'home', label: '홈', href: '#', active: true },
  *     { id: 'docs', label: '문서', defaultOpen: true, children: [

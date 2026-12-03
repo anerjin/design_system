@@ -49,18 +49,18 @@ export const Default: Story = {
     const [open, setOpen] = useState(false);
 
     return (
-      <div className="h-96">
+      <div className="ex-h-96">
         <Drawer
           {...args}
           open={open}
           onOpenChange={setOpen}
-          sidebar={<Menu items={navItems} className="p-4" />}
+          sidebar={<Menu items={navItems} style={{ padding: 16 }} />}
         >
-          <div className="grid h-96 place-content-center gap-4">
+          <div className="ex-h-96" style={{ display: 'grid', placeContent: 'center', gap: 16 }}>
             <Button color="primary" onClick={() => setOpen(true)}>
               메뉴 열기
             </Button>
-            <p className="text-sm opacity-60">배경을 누르면 닫힙니다.</p>
+            <p className="ex-note">배경을 누르면 닫힙니다.</p>
           </div>
         </Drawer>
       </div>
@@ -74,14 +74,14 @@ export const FromEnd: Story = {
     const [open, setOpen] = useState(false);
 
     return (
-      <div className="h-96">
+      <div className="ex-h-96">
         <Drawer
           side="end"
           open={open}
           onOpenChange={setOpen}
-          sidebar={<Menu items={navItems} className="p-4" />}
+          sidebar={<Menu items={navItems} style={{ padding: 16 }} />}
         >
-          <div className="grid h-96 place-content-center">
+          <div className="ex-center ex-h-96">
             <Button color="primary" onClick={() => setOpen(true)}>
               오른쪽에서 열기
             </Button>
@@ -98,13 +98,13 @@ export const SidebarLayout: Story = {
     const [open, setOpen] = useState(false);
 
     return (
-      <div className="h-[30rem]">
+      <div style={{ height: '30rem' }}>
         <Drawer
           alwaysOpenOnDesktop
           open={open}
           onOpenChange={setOpen}
-          sidebarClassName="w-64 border-e border-line"
-          sidebar={<Menu items={navItems} title="메뉴" className="p-4" />}
+          sidebarClassName="ex-w-64 ex-border-e"
+          sidebar={<Menu items={navItems} title="메뉴" style={{ padding: 16 }} />}
         >
           <Navbar
             brand="NEOWAVE"
@@ -113,15 +113,15 @@ export const SidebarLayout: Story = {
               <Button
                 variant="ghost"
                 shape="square"
-                className="lg:hidden"
                 aria-label="메뉴 열기"
                 onClick={() => setOpen(true)}
+                className="ex-lg-hidden"
               >
-                <Icon name="menu" size="1em" className="text-xl" />
+                <Icon name="menu" size="1em" className="ex-text-xl" />
               </Button>
             }
           />
-          <div className="p-6">
+          <div className="ex-p-6">
             <p>넓은 화면에서는 사이드바가 항상 보이고, 좁아지면 서랍으로 바뀝니다.</p>
           </div>
         </Drawer>

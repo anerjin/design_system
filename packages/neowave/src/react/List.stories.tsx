@@ -28,7 +28,7 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   render: () => (
     <List
-      className="w-full max-w-96"
+      className="ex-w-full ex-max-sm"
       title="최근 재생"
       items={[
         {
@@ -36,8 +36,8 @@ export const Default: Story = {
           leading: <Avatar initials="DL" color="primary" size="xs" shape="squircle" />,
           content: (
             <>
-              <div className="font-semibold">Dio Lupa</div>
-              <div className="text-xs text-ink-muted">Remaining Reason</div>
+              <div className="ex-strong">Dio Lupa</div>
+              <div className="ex-caption">Remaining Reason</div>
             </>
           ),
           trailing: (
@@ -51,8 +51,8 @@ export const Default: Story = {
           leading: <Avatar initials="EW" color="accent" size="xs" shape="squircle" />,
           content: (
             <>
-              <div className="font-semibold">Ellie Beilish</div>
-              <div className="text-xs text-ink-muted">Bears of a fever</div>
+              <div className="ex-strong">Ellie Beilish</div>
+              <div className="ex-caption">Bears of a fever</div>
             </>
           ),
           trailing: (
@@ -70,15 +70,15 @@ export const Default: Story = {
 export const WithWrappedContent: Story = {
   render: () => (
     <List
-      className="w-full max-w-96"
+      className="ex-w-full ex-max-sm"
       items={[
         {
           id: '1',
-          leading: <span className="text-4xl font-thin tabular-nums opacity-30">01</span>,
+          leading: <span style={{ fontSize: 'var(--nw-text-4xl)', lineHeight: 'var(--nw-text-4xl-leading)', fontWeight: 100, opacity: 0.3, fontVariantNumeric: 'tabular-nums' }}>01</span>,
           content: (
             <>
-              <div className="font-semibold">배포 실패</div>
-              <div className="text-xs uppercase text-ink-muted">3분 전</div>
+              <div className="ex-strong">배포 실패</div>
+              <div className="ex-caption" style={{ textTransform: 'uppercase' }}>3분 전</div>
             </>
           ),
           wrapped: '빌드 단계에서 타입 오류가 발생했습니다. 로그를 확인하세요.',
@@ -96,13 +96,13 @@ export const WithWrappedContent: Story = {
 export const WithBadges: Story = {
   render: () => (
     <List
-      className="w-full max-w-96"
+      className="ex-w-full ex-max-sm"
       title="팀 멤버"
       items={[
         {
           id: '1',
           leading: <Avatar initials="서준" color="primary" size="xs" />,
-          content: <div className="font-semibold">김서준</div>,
+          content: <div className="ex-strong">김서준</div>,
           trailing: (
             <Badge color="success" variant="soft" size="sm">
               활성
@@ -112,7 +112,7 @@ export const WithBadges: Story = {
         {
           id: '2',
           leading: <Avatar initials="하윤" color="secondary" size="xs" />,
-          content: <div className="font-semibold">이하윤</div>,
+          content: <div className="ex-strong">이하윤</div>,
           trailing: (
             <Badge color="warning" variant="soft" size="sm">
               초대됨
@@ -127,17 +127,17 @@ export const WithBadges: Story = {
 /** `items` 대신 직접 `li`를 작성할 수도 있다. `nw-list__row` · `nw-list__grow` 클래스를 붙인다 */
 export const CustomChildren: Story = {
   render: () => (
-    <List className="w-full max-w-96">
+    <List className="ex-w-full ex-max-sm">
       <li className="nw-list__title">직접 작성</li>
       <li className="nw-list__row">
-        <Icon name="folder" size="1em" className="text-2xl text-accent-strong" />
+        <Icon name="folder" size="1em" className="ex-text-2xl" style={{ color: 'var(--nw-accent-strong)' }} />
         <div className="nw-list__grow">문서</div>
-        <span className="text-xs text-ink-muted">12개</span>
+        <span className="ex-caption">12개</span>
       </li>
       <li className="nw-list__row">
-        <Icon name="image" size="1em" className="text-2xl text-accent-strong" />
+        <Icon name="image" size="1em" className="ex-text-2xl" style={{ color: 'var(--nw-accent-strong)' }} />
         <div className="nw-list__grow">사진</div>
-        <span className="text-xs text-ink-muted">340개</span>
+        <span className="ex-caption">340개</span>
       </li>
     </List>
   ),

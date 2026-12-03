@@ -57,7 +57,7 @@ export interface DividerProps extends React.HTMLAttributes<HTMLDivElement> {
  * @example
  * ```tsx
  * <Divider>또는</Divider>
- * <div className="flex"><div>왼쪽</div><Divider direction="horizontal" /><div>오른쪽</div></div>
+ * <div style={{ display: 'flex' }}><div>왼쪽</div><Divider direction="horizontal" /><div>오른쪽</div></div>
  * ```
  */
 export const Divider = forwardRef<HTMLDivElement, DividerProps>(({

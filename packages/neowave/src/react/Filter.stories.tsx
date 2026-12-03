@@ -45,9 +45,9 @@ export const Controlled: Story = {
     const [value, setValue] = useState('');
 
     return (
-      <div className="flex flex-col gap-3">
+      <div className="ex-stack">
         <Filter options={frameworks} value={value} onChange={setValue} name="controlled" />
-        <p className="text-sm opacity-60">
+        <p className="ex-note">
           선택: {value || '없음'}
         </p>
       </div>

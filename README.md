@@ -1,11 +1,11 @@
 # NEOWAVE Design System
 
 흰색·검은색 사이의 회색만으로 만든 모노크롬 React 디자인 시스템입니다(색상은 상태 4가지에만 씁니다).
-**컴포넌트 프레임워크 없이** Tailwind CSS 4(preflight + 유틸리티)와 NEOWAVE 자체 CSS(`nw-*`)로 만들었습니다.
+**프레임워크 없이** 순수 CSS(`--nw-*` 토큰 + `nw-*` 클래스)로 만들었습니다. daisyUI·Tailwind를 쓰지 않습니다.
 컴포넌트 62종과 `--nw-*` 토큰을 제공하고, `[data-theme]` 속성으로 테마를 전환합니다.
 
 - **React 컴포넌트 62종** — `forwardRef` + 내보낸 props 인터페이스
-- **테마** — `neowave-light`(기본) / `neowave-dark`(브랜드 다크 표면에서 파생)
+- **테마** — `neowave-light`(기본) / `neowave-dark`(반전된 회색)
 - **폰트** — Pretendard(본문), Varino(영문 헤드라인), Caveat(손글씨 포인트)
 - **접근성** — `Modal`은 네이티브 `<dialog>`, `ContextMenu`·`Navbar`는 `@base-ui/react`
 - **아이콘** — [Lucide](https://lucide.dev/) (`<Icon name="house" size={20} />`)
@@ -85,7 +85,7 @@ npm run storybook     # http://localhost:6006
 | 명령 | 설명 |
 |------|------|
 | `npm run build` | `tsc` — **타입 선언만** 내보낸다(`emitDeclarationOnly`) |
-| `npm run build:css` | Tailwind CLI → `dist/neowave.css`, `neowave.min.css`, `neowave-tokens.css` |
+| `npm run build:css` | esbuild로 @import를 묶어 `dist/neowave.css`, `neowave.min.css`, `neowave-tokens.css` 생성 |
 | `npm run build:js` | Vite 라이브러리 번들 → `dist/index.js`, `index.cjs`, `neowave.umd.js` |
 | `npm run build:bundle` | `build:css` + `build:js` |
 | `npm run build:all` | `build` + `build:bundle` (배포 전 전체) |
@@ -120,9 +120,9 @@ export function Example() {
 |-------------|------|-----------|
 | `@neowave/core` | `dist/index.js` (ESM) / `dist/index.cjs` (CJS) | React 컴포넌트 |
 | `@neowave/core/bundle` | `dist/neowave.umd.js` | 번들러 없이 쓸 때 |
-| `@neowave/core/styles` | `dist/neowave.css` | **Tailwind를 쓰지 않는 프로젝트** — preflight + 유틸리티 + 토큰·테마·컴포넌트 전체 |
+| `@neowave/core/styles` | `dist/neowave.css` | 리셋 + 토큰·테마 + 컴포넌트 전체 (어느 프로젝트든 이것 하나) |
 | `@neowave/core/styles/min` | `dist/neowave.min.css` | 위의 압축본 |
-| `@neowave/core/styles/tokens` | `dist/neowave-tokens.css` | **이미 Tailwind v4를 쓰는 프로젝트** — 토큰 + 테마 연결 + 컴포넌트 소스 CSS |
+| `@neowave/core/styles/tokens` | `dist/neowave-tokens.css` | `--nw-*` 토큰만 — 자체 CSS에서 NEOWAVE 색·크기만 쓰고 싶을 때 |
 
 웹폰트는 CSS에 묶지 않습니다. 문서 `<head>`에 다음을 넣으세요.
 
@@ -141,7 +141,7 @@ export function Example() {
 `forwardRef` + 내보낸 props 인터페이스 + **리터럴 클래스 룩업 맵** + `displayName`.
 
 ```tsx
-// 클래스는 리터럴로 둔다 — 검색이 쉽고, Tailwind 유틸리티도 스캐너가 읽을 수 있다.
+// 클래스는 리터럴로 둔다 — 코드에서 클래스 이름으로 바로 검색된다.
 const COLOR: Record<ButtonColor, string> = {
   primary: 'nw-button--primary',
   secondary: 'nw-button--secondary',
@@ -166,22 +166,21 @@ daisyUI 흔적이 다시 들어오지 않았는지 검사해 빌드를 실패시
 
 ```
 src/styles/
-├── neowave.css           진입점 — Tailwind + 아래 파일 import
-├── tokens.css            --nw-* 토큰, neowave-light / neowave-dark
-├── theme.css             Tailwind @theme inline 연결 (bg-card, text-ink, border-line …) + 글자 크기
-├── base.css              문서 기본값, 포커스, .nw-icon
+├── neowave.css           진입점 — @layer base, components 순서 + 아래 파일 import
+├── tokens.css            --nw-* 토큰(색·글자 크기·모양·모션), neowave-light / neowave-dark
+├── base.css              리셋(Tailwind preflight에서 옮김), 문서 기본값, 포커스, .nw-icon
 ├── components/           컴포넌트 하나당 CSS 하나 (nw-button, nw-card …) + index.css
-├── examples.css          갤러리·Storybook 예제 전용
+├── examples.css          갤러리·Storybook 예제 전용 (ex-row, ex-stack … 레이아웃 클래스) (ex-row, ex-stack … 레이아웃 클래스)
 └── README.md             클래스 이름·CSS 작성 규칙 (작업 전에 읽기)
 ```
 
 - **토큰** — 표면 `canvas`/`elevated`/`surface`/`card`, 선 `line`, 글자 `ink`/`ink-muted`/`ink-subtle`,
   역할 `primary`(검정 CTA)/`accent`(짙은 회색, 선택 상태)/`secondary`(옅은 회색)/`neutral`/`info`/`success`/`warning`/`error`
   (+ `-content`, `-strong`), 장식 회색 `tone-1`~`tone-4`
-- **CSS에서는 `--nw-*`** 를 씁니다. Tailwind 테마가 `inline`이라 `var(--color-*)`는 내보내지 않습니다.
+- **스타일은 `--nw-*` 토큰으로만** 씁니다. 유틸리티 클래스는 없습니다. 배치는 소비자 CSS에서 직접 작성합니다.
 - **테마 전환** — `[data-theme="neowave-dark"]`가 토큰 값을 재정의. 기본은 `neowave-light`. 어느 요소에나 걸 수 있습니다.
 - **클래스 이름** — BEM + `nw-` 접두사(`nw-card__body`, `nw-button--outline`), 상태는 `is-*`와 ARIA 속성
-- **글자 크기** — 16px rem 기준. UI 본문은 `text-sm`(14px), 캡션은 `text-xs`(12px)
+- **글자 크기** — 16px rem 기준 `--nw-text-*`. UI 본문은 `--nw-text-sm`(14px), 캡션은 `--nw-text-xs`(12px)
 
 ### 컴포넌트 모듈 62개
 

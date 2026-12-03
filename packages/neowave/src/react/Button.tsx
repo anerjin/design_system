@@ -18,8 +18,7 @@ export type ButtonShape = 'square' | 'circle';
 
 /**
  * 클래스는 반드시 리터럴 문자열이어야 한다.
- * Tailwind v4 스캐너는 `nw-button--${color}` 같은 템플릿 리터럴을 읽지 못하므로,
- * 템플릿으로 조립하면 해당 클래스가 빌드 산출 CSS에서 통째로 빠진다.
+ * `nw-button--${color}`처럼 템플릿으로 조립하면 CSS의 클래스 이름으로 사용처를 검색할 수 없다.
  */
 const COLOR: Record<ButtonColor, string> = {
   neutral: 'nw-button--neutral',
@@ -132,6 +131,13 @@ export interface ButtonProps extends ButtonBaseProps {
   loading?: boolean;
 
   /**
+   * 비활성화. `button`이 아닌 태그(`as="a"` 등)에서는 `href`를 빼고 `aria-disabled="true"`,
+   * `tabIndex={-1}`을 붙이며 `onClick`을 막는다. `tabIndex`를 직접 주면 그 값을 따른다.
+   * @default false
+   */
+  disabled?: boolean;
+
+  /**
    * 왼쪽 아이콘
    */
   leftIcon?: React.ReactNode;
@@ -174,6 +180,9 @@ export const Button = forwardRef<HTMLElement, ButtonProps>(({
   className,
   ...props
 }, ref) => {
+  const inactive = disabled || loading;
+  const isNativeButton = Component === 'button';
+
   const classes = [
     'nw-button',
     color ? COLOR[color] : '',
@@ -184,14 +193,28 @@ export const Button = forwardRef<HTMLElement, ButtonProps>(({
     block ? 'nw-button--block' : '',
     active ? 'is-active' : '',
     // <a>에는 disabled 속성이 없으므로 클래스로 대신 막는다
-    Component !== 'button' && (disabled || loading) ? 'is-disabled' : '',
+    !isNativeButton && inactive ? 'is-disabled' : '',
     className,
   ].filter(Boolean).join(' ');
 
   /** button이 아닐 때는 button 전용 속성을 붙이지 않는다 */
-  const elementProps = Component === 'button'
-    ? { type, disabled: disabled || loading }
-    : { 'aria-disabled': disabled || loading || undefined };
+  const elementProps = isNativeButton
+    ? { type, disabled: inactive }
+    : { 'aria-disabled': inactive || undefined };
+
+  /**
+   * CSS `pointer-events`는 마우스만 막는다. `<a href>`는 Tab+Enter로도 이동하므로
+   * 비활성이면 `href`를 빼고 탭 순서에서 빼고 클릭을 막는다. 호출자의 값보다 우선한다.
+   * `href`가 빠지면 `<a>`가 링크 역할을 잃으므로 `role="link"`를 대신 붙인다.
+   */
+  const inactiveProps = !isNativeButton && inactive
+    ? {
+        href: undefined,
+        tabIndex: props.tabIndex ?? -1,
+        role: props.role ?? (Component === 'a' ? 'link' : undefined),
+        onClick: (event: React.MouseEvent<HTMLElement>) => event.preventDefault(),
+      }
+    : undefined;
 
   return (
     <Component
@@ -200,6 +223,7 @@ export const Button = forwardRef<HTMLElement, ButtonProps>(({
       aria-busy={loading || undefined}
       {...elementProps}
       {...props}
+      {...inactiveProps}
     >
       {loading && <span className={['nw-loading', 'nw-loading--spinner', LOADING_SIZE[size]].join(' ')} />}
       {!loading && leftIcon}

@@ -37,7 +37,10 @@ export interface TableColumn<T = Record<string, unknown>> {
   /** 정렬 가능 여부 */
   sortable?: boolean;
 
-  /** 셀 렌더 함수 */
+  /**
+   * 셀 렌더 함수.
+   * `index`는 `data` 배열에서의 원래 위치다 — 정렬해도 바뀌지 않는다.
+   */
   render?: (value: unknown, row: T, index: number) => React.ReactNode;
 
   /** 커스텀 비교 함수 */
@@ -107,14 +110,20 @@ export interface TableProps<T = Record<string, unknown>> extends Omit<
    */
   selectable?: boolean;
 
-  /** 선택된 행 키 목록 (제어) */
+  /**
+   * 선택된 행 키 목록 (제어).
+   * 지금 `data`에 없는 키(서버 페이지네이션의 다른 쪽 등)가 섞여 있어도 된다 —
+   * 전체 선택 체크박스는 지금 보이는 행만 보고 판단하고, 그 키들은 그대로 남긴다.
+   */
   selectedRowKeys?: string[];
 
   /** 선택이 바뀔 때 호출된다 */
   onSelectionChange?: (selectedKeys: string[]) => void;
 
   /**
-   * 행 키 추출 함수
+   * 행 키 추출 함수.
+   * `index`는 `data` 배열에서의 원래 위치다 — 정렬해도 바뀌지 않는다.
+   * 데이터가 바뀌거나 페이지를 넘기는 표라면 행마다 고유한 값(id 등)을 돌려준다.
    * @default (row, index) => index
    */
   rowKey?: (row: T, index: number) => string | number;
@@ -137,10 +146,16 @@ export interface TableProps<T = Record<string, unknown>> extends Omit<
   /** 세로 스크롤을 위한 최대 높이 */
   maxHeight?: string | number;
 
-  /** 행 클릭 핸들러 */
+  /**
+   * 행 클릭 핸들러.
+   * `index`는 `data` 배열에서의 원래 위치다 — 정렬해도 바뀌지 않는다.
+   */
   onRowClick?: (row: T, index: number) => void;
 
-  /** 행별 추가 클래스 */
+  /**
+   * 행별 추가 클래스.
+   * `index`는 `data` 배열에서의 원래 위치다 — 정렬해도 바뀌지 않는다.
+   */
   rowClassName?: (row: T, index: number) => string;
 
   /** 표 아래 요약 영역 */
@@ -203,13 +218,16 @@ function TableImpl<T>(
   const selection = isSelectionControlled ? selectedRowKeys : innerSelection;
   const sort = isSortControlled ? sortConfig : innerSort;
 
-  const sortedData = useMemo(() => {
-    if (!sort) return data;
+  // 정렬해도 각 행의 원래 index를 함께 들고 다닌다. 기본 행 키와 콜백은 이 index를 쓴다 —
+  // 화면 위치를 쓰면 정렬할 때 선택이 다른 행으로 옮겨 간다.
+  const sortedRows = useMemo(() => {
+    const rows = data.map((row, index) => ({ row, index }));
+    if (!sort) return rows;
 
     const column = columns.find((col) => col.key === sort.key);
-    if (!column) return data;
+    if (!column) return rows;
 
-    const sorted = [...data].sort((a, b) => {
+    const sorted = rows.sort(({ row: a }, { row: b }) => {
       if (column.sortFn) return column.sortFn(a, b);
 
       const av = (a as Record<string, unknown>)[column.key];
@@ -225,13 +243,26 @@ function TableImpl<T>(
     return sort.direction === 'desc' ? sorted.reverse() : sorted;
   }, [data, columns, sort]);
 
+  // 전체 선택은 지금 보이는 행의 키로만 판단한다. 개수로 비교하면 다른 쪽(서버 페이지네이션)
+  // 키가 섞인 선택에서 틀린다.
   const allKeys = data.map((row, index) => String(rowKey(row, index)));
-  const allSelected = data.length > 0 && selection.length === data.length;
-  const someSelected = selection.length > 0 && selection.length < data.length;
+  const selectedSet = new Set(selection);
+  const allSelected = allKeys.length > 0 && allKeys.every((key) => selectedSet.has(key));
+  const someSelected = !allSelected && allKeys.some((key) => selectedSet.has(key));
 
   const applySelection = (next: string[]) => {
     if (!isSelectionControlled) setInnerSelection(next);
     onSelectionChange?.(next);
+  };
+
+  // 이 쪽 키만 빼거나 더한다. 다른 쪽에서 고른 키는 그대로 둔다.
+  const toggleAll = () => {
+    if (allSelected) {
+      const pageKeys = new Set(allKeys);
+      applySelection(selection.filter((key) => !pageKeys.has(key)));
+    } else {
+      applySelection([...selection, ...allKeys.filter((key) => !selectedSet.has(key))]);
+    }
   };
 
   const toggleSort = (key: string) => {
@@ -269,7 +300,7 @@ function TableImpl<T>(
                     size="sm"
                     checked={allSelected}
                     indeterminate={someSelected}
-                    onChange={() => applySelection(allSelected ? [] : allKeys)}
+                    onChange={toggleAll}
                     aria-label="전체 선택"
                   />
                 </th>
@@ -319,7 +350,7 @@ function TableImpl<T>(
             </tr>
           )}
 
-          {!loading && sortedData.length === 0 && (
+          {!loading && sortedRows.length === 0 && (
             <tr>
               <td colSpan={colSpan} className="nw-table__empty">
                 {emptyText}
@@ -328,9 +359,9 @@ function TableImpl<T>(
           )}
 
           {!loading &&
-            sortedData.map((row, index) => {
+            sortedRows.map(({ row, index }, position) => {
               const key = String(rowKey(row, index));
-              const isSelected = selection.includes(key);
+              const isSelected = selectedSet.has(key);
 
               return (
                 <tr
@@ -354,7 +385,7 @@ function TableImpl<T>(
                           )
                         }
                         onClick={(event) => event.stopPropagation()}
-                        aria-label={`${index + 1}행 선택`}
+                        aria-label={`${position + 1}행 선택`}
                       />
                     </td>
                   )}

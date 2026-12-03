@@ -124,7 +124,7 @@ export function InboxModule() {
             <ResizablePanel minSize="55%">
               <div className="module-inbox-thread">
                 <div className="module-row">
-                  <strong className="text-sm">{contact.name}</strong>
+                  <strong className="module-contact-name">{contact.name}</strong>
                   <Button
                     size="xs"
                     variant="surface"

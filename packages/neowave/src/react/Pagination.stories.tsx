@@ -54,7 +54,7 @@ export const Default: Story = {
 
 export const Sizes: Story = {
   render: () => (
-    <div className="flex flex-col gap-4">
+    <div className="ex-stack ex-gap-4">
       {SIZES.map((size) => (
         <Pagination
           key={size}
@@ -71,7 +71,7 @@ export const Sizes: Story = {
 
 export const Colors: Story = {
   render: () => (
-    <div className="flex flex-col gap-3">
+    <div className="ex-stack">
       {COLORS.map((color) => (
         <Pagination
           key={color}
@@ -119,7 +119,7 @@ export const WithInfoAndJump: Story = {
 
 export const Alignment: Story = {
   render: () => (
-    <div className="flex flex-col gap-4">
+    <div className="ex-stack ex-gap-4">
       {(['start', 'center', 'end'] as const).map((align) => (
         <Pagination
           key={align}
@@ -151,7 +151,7 @@ export const NarrowContainer: Story = {
   render: function NarrowStory() {
     const [page, setPage] = useState(8);
     return (
-      <div className="max-w-sm rounded-box border border-line bg-card p-4">
+      <div className="ex-card" style={{ maxWidth: '24rem' }}>
         <Pagination showFirstLast showPageInfo currentPage={page} totalPages={20} onPageChange={setPage} />
       </div>
     );

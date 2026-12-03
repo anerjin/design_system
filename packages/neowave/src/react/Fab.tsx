@@ -50,15 +50,15 @@ function hasContent(node: React.ReactNode): boolean {
  * NEOWAVE Fab — `nw-fab`
  *
  * `:focus-within`으로 펼쳐지므로 JS 상태가 없다.
- * 위치는 스스로 잡지 않으니 `className`에 `fixed bottom-6 end-6` 같은 값을 준다.
+ * 위치는 스스로 잡지 않으니 `style`이나 소비자 CSS로 `position: fixed` 등을 준다.
  *
  * @example
  * ```tsx
  * <Fab
- *   className="fixed bottom-6 end-6"
+ *   style={{ position: 'fixed', insetBlockEnd: '1.5rem', insetInlineEnd: '1.5rem' }}
  *   label="빠른 작업"
- *   icon={<Icon name="plus" size="1em" className="text-2xl"  />}
- *   closeIcon={<Icon name="x" size="1em" className="text-2xl"  />}
+ *   icon={<Icon name="plus" size={24} />}
+ *   closeIcon={<Icon name="x" size={24} />}
  *   actions={[
  *     { id: 'note', icon: <Icon name="sticky-note" size="1em"  />, label: '메모' },
  *     { id: 'photo', icon: <Icon name="image" size="1em"  />, label: '사진' },

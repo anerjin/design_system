@@ -44,11 +44,11 @@ export const Default: Story = {
 export const Variants: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="flex flex-wrap items-center gap-6">
+    <div className="ex-row ex-gap-6 ex-items-center">
       {VARIANTS.map((variant) => (
-        <div key={variant} className="flex flex-col items-center gap-2">
+        <div key={variant} className="ex-stack ex-gap-2 ex-items-center">
           <Loading variant={variant} size="lg" color="primary" />
-          <span className="text-xs opacity-60">{variant}</span>
+          <span className="ex-caption">{variant}</span>
         </div>
       ))}
     </div>
@@ -58,7 +58,7 @@ export const Variants: Story = {
 export const Sizes: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="flex flex-wrap items-end gap-4">
+    <div className="ex-row ex-gap-4 ex-items-end">
       {SIZES.map((size) => (
         <Loading key={size} size={size} color="primary" />
       ))}
@@ -69,7 +69,7 @@ export const Sizes: Story = {
 export const Colors: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="flex flex-wrap items-center gap-4">
+    <div className="ex-row ex-gap-4 ex-items-center">
       <Loading />
       {COLORS.map((color) => <Loading key={color} color={color} />)}
     </div>
@@ -79,7 +79,7 @@ export const Colors: Story = {
 export const WithLabel: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="flex flex-wrap items-center gap-8">
+    <div className="ex-row ex-gap-8 ex-items-center">
       {(['top', 'right', 'bottom', 'left'] as const).map((pos) => (
         <Loading key={pos} label={pos} labelPosition={pos} color="primary" />
       ))}
@@ -91,9 +91,9 @@ export const WithLabel: Story = {
 export const Overlay: StoryObj<typeof LoadingOverlay> = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="relative h-56 w-full max-w-96 overflow-hidden rounded-box border border-line p-4">
-      <h3 className="mb-2 font-semibold">주문 내역</h3>
-      <p className="text-sm opacity-70">
+    <div className="ex-w-full ex-max-sm ex-p-4 ex-relative" style={{ border: '1px solid var(--nw-line)', height: '224px', overflow: 'hidden', borderRadius: 'var(--nw-radius-lg)' }}>
+      <h3 className="ex-strong" style={{ marginBottom: '8px' }}>주문 내역</h3>
+      <p className="ex-text-sm" style={{ opacity: 0.7 }}>
         아래 내용은 오버레이에 가려집니다. 부모에 `relative`가 있어야 합니다.
       </p>
       <LoadingOverlay label="불러오는 중" />

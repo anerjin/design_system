@@ -42,7 +42,7 @@ export interface BreadcrumbProps extends React.HTMLAttributes<HTMLElement> {
  * NEOWAVE Breadcrumb — `nw-breadcrumb`
  *
  * 구분자는 CSS가 그리므로 별도로 지정하지 않는다.
- * 항목이 넘치면 가로 스크롤되며, `className`으로 `max-w-*`를 주면 폭을 제한할 수 있다.
+ * 항목이 넘치면 가로 스크롤되며, `max-width`를 주면(`style={{ maxWidth: '20rem' }}`) 폭을 제한할 수 있다.
  *
  * @example
  * ```tsx

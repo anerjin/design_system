@@ -614,7 +614,7 @@ export const NativeField: Story = {
     gallery: { description: '필드 모양의 기본 파일 선택. 크기와 색상, 비활성 상태를 지원한다.' },
   },
   render: () => (
-    <div className="flex w-full max-w-sm flex-col gap-3">
+    <div className="ex-stack ex-gap-3 ex-w-full ex-max-sm">
       <FileInput aria-label="파일 선택" />
       <FileInput color="accent" aria-label="파일 선택 (accent)" />
       <FileInput color="ghost" aria-label="파일 선택 (ghost)" />

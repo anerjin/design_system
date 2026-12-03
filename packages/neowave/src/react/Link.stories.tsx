@@ -37,7 +37,7 @@ export const Default: Story = {
 
 export const Colors: Story = {
   render: () => (
-    <div className="flex flex-wrap items-center gap-4">
+    <div className="ex-row ex-gap-4">
       <Link href="#">기본</Link>
       {COLORS.map((color) => (
         <Link key={color} href="#" color={color}>{color}</Link>
@@ -49,7 +49,7 @@ export const Colors: Story = {
 /** 평소엔 밑줄을 감추고 마우스를 올렸을 때만 보여준다 */
 export const HoverOnly: Story = {
   render: () => (
-    <div className="flex flex-col gap-2">
+    <div className="ex-stack ex-gap-2">
       <Link href="#">항상 밑줄</Link>
       <Link href="#" hoverOnly>마우스를 올려야 밑줄</Link>
       <Link href="#" hoverOnly color="primary">색상 + hoverOnly</Link>
@@ -60,7 +60,7 @@ export const HoverOnly: Story = {
 /** 문장 안에 섞어 쓰기 */
 export const InText: Story = {
   render: () => (
-    <p className="max-w-md text-sm leading-7">
+    <p className="ex-max-md ex-text-sm" style={{ lineHeight: '1.75rem' }}>
       자세한 내용은 <Link href="#" color="primary">설치 안내</Link>를 참고하세요.
       문제가 있으면 <Link href="#" color="error">이슈를 남겨</Link> 주시면 됩니다.
     </p>
@@ -70,7 +70,7 @@ export const InText: Story = {
 /** `as`로 라우터의 Link 컴포넌트를 끼워 넣을 수 있다 */
 export const CustomElement: Story = {
   render: () => (
-    <div className="flex flex-col gap-2">
+    <div className="ex-stack ex-gap-2">
       <Link as="button" color="primary" onClick={() => {}}>버튼으로 렌더</Link>
       <Link as="span" color="secondary">span으로 렌더</Link>
     </div>

@@ -33,11 +33,12 @@ const COLOR: Record<Color, string> = {
   error: 'nw-loading--error',
 };
 
-const LABEL_DIRECTION: Record<LabelPosition, string> = {
-  top: 'flex-col-reverse',
-  right: 'flex-row',
-  bottom: 'flex-col',
-  left: 'flex-row-reverse',
+/** 문구 위치 — 표시와 문구를 감싼 `nw-loading-field`의 배치 방향 */
+const LABEL_POSITION: Record<LabelPosition, string> = {
+  top: 'nw-loading-field--top',
+  right: 'nw-loading-field--right',
+  bottom: 'nw-loading-field--bottom',
+  left: 'nw-loading-field--left',
 };
 
 export interface LoadingProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -99,14 +100,14 @@ export const Loading = forwardRef<HTMLDivElement, LoadingProps>(({
       aria-live="polite"
       aria-label={typeof label === 'string' ? label : '불러오는 중'}
       className={cx(
-        'inline-flex items-center gap-2',
-        label && LABEL_DIRECTION[labelPosition],
+        'nw-loading-field',
+        label && LABEL_POSITION[labelPosition],
         className,
       )}
       {...props}
     >
       {indicator}
-      {label && <span className="text-sm opacity-70">{label}</span>}
+      {label && <span className="nw-loading-field__label">{label}</span>}
     </div>
   );
 });
@@ -136,12 +137,12 @@ export interface LoadingOverlayProps extends React.HTMLAttributes<HTMLDivElement
 /**
  * NEOWAVE LoadingOverlay — 영역을 덮는 로딩 표시
  *
- * NEOWAVE에 대응 컴포넌트가 없어 NEOWAVE 고유로 남긴다.
- * 다만 별도 CSS 없이 Tailwind 유틸리티와 NEOWAVE 토큰만으로 구성한다.
+ * `nw-loading-overlay`는 `position: relative`인 부모를 덮고,
+ * `fullScreen`이면 `nw-loading-overlay--fullscreen`이 화면 전체를 덮는다.
  *
  * @example
  * ```tsx
- * <div className="relative">
+ * <div style={{ position: 'relative' }}>
  *   …내용…
  *   <LoadingOverlay visible={loading} label="처리 중" />
  * </div>
@@ -162,8 +163,8 @@ export const LoadingOverlay = forwardRef<HTMLDivElement, LoadingOverlayProps>(({
       ref={ref}
       aria-busy="true"
       className={cx(
-        'z-50 flex items-center justify-center bg-card/80 backdrop-blur-xs',
-        fullScreen ? 'fixed inset-0' : 'absolute inset-0',
+        'nw-loading-overlay',
+        fullScreen && 'nw-loading-overlay--fullscreen',
         className,
       )}
       {...props}

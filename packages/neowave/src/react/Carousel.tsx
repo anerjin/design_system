@@ -60,8 +60,7 @@ export interface CarouselProps extends React.HTMLAttributes<HTMLDivElement> {
  * ```tsx
  * <Carousel
  *   showControls
- *   className="w-full rounded-box"
- *   itemClassName="w-full"
+ *   itemClassName="slide" // 소비자 CSS: .slide { width: 100%; }
  *   items={slides.map((s) => ({ id: s.id, content: <img src={s.src} alt="" /> }))}
  * />
  * ```

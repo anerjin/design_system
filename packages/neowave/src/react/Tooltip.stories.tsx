@@ -50,7 +50,7 @@ export const Default: Story = {
 export const Placements: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="flex flex-wrap items-center justify-center gap-16 py-20">
+    <div className="ex-row ex-justify-center" style={{ gap: 64, paddingBlock: 80 }}>
       {PLACEMENTS.map((placement) => (
         <Tooltip key={placement} content={placement} placement={placement} open>
           <Button variant="outline">{placement}</Button>
@@ -63,7 +63,7 @@ export const Placements: Story = {
 export const Colors: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="flex flex-wrap items-center gap-6 py-16">
+    <div className="ex-row ex-gap-6" style={{ paddingBlock: 64 }}>
       {COLORS.map((color) => (
         <Tooltip key={color} content={color} color={color} open>
           <Button variant="outline" size="sm">{color}</Button>
@@ -77,7 +77,7 @@ export const Colors: Story = {
 export const RichContent: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="flex flex-wrap items-center gap-8 py-24">
+    <div className="ex-row ex-gap-8" style={{ paddingBlock: 96 }}>
       <Tooltip
         open
         color="primary"
@@ -90,9 +90,9 @@ export const RichContent: Story = {
         open
         placement="bottom"
         content={(
-          <div className="text-left">
-            <div className="font-bold">배포 상태</div>
-            <div className="text-xs opacity-80">3분 전 · main 브랜치</div>
+          <div style={{ textAlign: 'left' }}>
+            <div style={{ fontWeight: 700 }}>배포 상태</div>
+            <div className="ex-text-xs" style={{ opacity: 0.8 }}>3분 전 · main 브랜치</div>
           </div>
         )}
       >

@@ -110,7 +110,7 @@ const DISPLAY: Record<TypographyDisplay, string> = {
 /**
  * 줄 수 제한.
  *
- * Tailwind 스캐너는 조립 문자열을 읽지 못하므로 지원하는 값을 여기에 모두 적어 둔다.
+ * 클래스는 조립하지 않고 지원하는 값을 여기에 모두 리터럴로 적어 둔다.
  */
 const CLAMP: Record<1 | 2 | 3 | 4 | 5 | 6, string> = {
   1: 'nw-typography--clamp-1',
@@ -172,7 +172,8 @@ export interface TypographyProps extends React.HTMLAttributes<HTMLElement> {
  *
  * 변형별 크기·굵기·자간을 NEOWAVE 타입 스케일로 묶는다(neowave.one 섹션 제목의 촘촘한 자간,
  * `overline`은 강조색 라벨). 큰 제목(display1~3, h1)은 화면 폭에 따라 줄어든다.
- * 나머지 속성도 모두 `nw-typography--*` 수정자로 붙으므로 `className`의 Tailwind 유틸리티가 이긴다.
+ * 나머지 속성도 모두 `@layer components` 안의 `nw-typography--*` 수정자로 붙으므로
+ * `className`으로 준 소비자 CSS(레이어 밖)가 이긴다.
  *
  * @example
  * ```tsx

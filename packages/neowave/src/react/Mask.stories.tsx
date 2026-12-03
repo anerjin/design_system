@@ -14,7 +14,7 @@ const SHAPES: MaskShape[] = [
  * 색을 직접 박지 않고 테마 색으로 칠한다 — 툴바에서 테마를 바꾸면 함께 바뀐다.
  * Mask는 이미지뿐 아니라 배경을 준 요소도 잘라내므로 div로 충분하다.
  */
-const FILL = 'bg-primary';
+const FILL = { background: 'var(--nw-primary)' };
 
 /**
  * 사진 자리표시자.
@@ -56,17 +56,17 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   args: { shape: 'squircle' },
-  render: (args) => <Mask {...args} className={`size-24 ${FILL}`} />,
+  render: (args) => <Mask {...args} style={{ width: '6rem', height: '6rem', ...FILL }} />,
 };
 
 export const Shapes: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="grid grid-cols-4 gap-6 sm:grid-cols-7">
+    <div className="ex-grid ex-grid--4 ex-sm-grid-7 ex-gap-6">
       {SHAPES.map((shape) => (
-        <div key={shape} className="flex flex-col items-center gap-1">
-          <Mask shape={shape} className={`size-16 ${FILL}`} />
-          <span className="text-center text-xs opacity-60">{shape}</span>
+        <div key={shape} className="ex-stack ex-items-center ex-gap-1">
+          <Mask shape={shape} style={{ width: '4rem', height: '4rem', ...FILL }} />
+          <span className="ex-caption ex-center-text">{shape}</span>
         </div>
       ))}
     </div>
@@ -77,10 +77,10 @@ export const Shapes: Story = {
 export const Halves: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="flex flex-wrap items-center gap-6">
-      <Mask shape="heart" className={`size-20 ${FILL}`} />
-      <Mask shape="heart" half={1} className={`size-20 ${FILL}`} />
-      <Mask shape="heart" half={2} className={`size-20 ${FILL}`} />
+    <div className="ex-row ex-gap-6">
+      <Mask shape="heart" style={{ width: '5rem', height: '5rem', ...FILL }} />
+      <Mask shape="heart" half={1} style={{ width: '5rem', height: '5rem', ...FILL }} />
+      <Mask shape="heart" half={2} style={{ width: '5rem', height: '5rem', ...FILL }} />
     </div>
   ),
 };
@@ -89,10 +89,10 @@ export const Halves: Story = {
 export const OnColorBlock: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="flex flex-wrap items-center gap-4">
-      <Mask shape="star" className="size-20 bg-warning" />
-      <Mask shape="hexagon" className="size-20 bg-primary" />
-      <Mask shape="squircle" className="grid size-20 place-content-center bg-accent text-accent-content">
+    <div className="ex-row ex-gap-4">
+      <Mask shape="star" style={{ width: '5rem', height: '5rem', background: 'var(--nw-warning)' }} />
+      <Mask shape="hexagon" style={{ width: '5rem', height: '5rem', background: 'var(--nw-primary)' }} />
+      <Mask shape="squircle" className="ex-center" style={{ width: '5rem', height: '5rem', background: 'var(--nw-accent)', color: 'var(--nw-accent-content)' }}>
         BR
       </Mask>
     </div>
@@ -103,10 +103,10 @@ export const OnColorBlock: Story = {
 export const OnImage: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="flex flex-wrap items-center gap-4">
-      <Mask shape="squircle" as="img" src={PHOTO} alt="" className="w-20" />
-      <Mask shape="circle" as="img" src={PHOTO} alt="" className="w-20" />
-      <Mask shape="hexagon" as="img" src={PHOTO} alt="" className="w-20" />
+    <div className="ex-row ex-gap-4">
+      <Mask shape="squircle" as="img" src={PHOTO} alt="" style={{ width: '5rem' }} />
+      <Mask shape="circle" as="img" src={PHOTO} alt="" style={{ width: '5rem' }} />
+      <Mask shape="hexagon" as="img" src={PHOTO} alt="" style={{ width: '5rem' }} />
     </div>
   ),
 };

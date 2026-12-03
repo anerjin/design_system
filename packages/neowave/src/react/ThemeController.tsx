@@ -19,6 +19,23 @@ export const DEFAULT_THEME: NeowaveTheme = 'neowave-light';
 
 const DEFAULT_STORAGE_KEY = 'neowave-theme';
 
+/**
+ * 처음 테마: 저장된 값 → 문서에 이미 적힌 `data-theme`(사전 스크립트 등) → `defaultValue`.
+ * 서버 렌더(`window` 없음)에서는 `defaultValue`를 쓴다.
+ */
+function readInitialTheme(storageKey: string | null, defaultValue: string): string {
+  if (typeof window === 'undefined') return defaultValue;
+  if (storageKey) {
+    try {
+      const saved = window.localStorage.getItem(storageKey);
+      if (saved) return saved;
+    } catch {
+      // 저장소를 막아 둔 브라우저에서는 문서의 값이나 기본값을 쓴다
+    }
+  }
+  return document.documentElement.getAttribute('data-theme') || defaultValue;
+}
+
 export interface ThemeControllerProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'onChange'> {
   /**
    * 고를 수 있는 테마 목록
@@ -30,7 +47,7 @@ export interface ThemeControllerProps extends Omit<React.HTMLAttributes<HTMLDivE
   value?: string;
 
   /**
-   * 처음 테마. 저장된 값이 있으면 그쪽이 우선한다.
+   * 처음 테마. 저장된 값이 있으면 그쪽이, 없으면 `<html>`에 이미 적힌 `data-theme`이 우선한다.
    * @default 'neowave-light'
    */
   defaultValue?: string;
@@ -84,23 +101,15 @@ export const ThemeController = forwardRef<HTMLDivElement, ThemeControllerProps>(
     ref,
   ) => {
     const isControlled = value !== undefined;
-    const [innerTheme, setInnerTheme] = useState(defaultValue);
+    // 첫 렌더부터 실제 테마로 시작한다. defaultValue로 먼저 칠한 뒤 저장값으로 바꾸면
+    // 어두운 테마가 밝게 깜빡이고, <head>에서 미리 data-theme를 정한 스크립트도 덮어쓴다.
+    const [innerTheme, setInnerTheme] = useState(() => readInitialTheme(storageKey, defaultValue));
     const theme = isControlled ? value : innerTheme;
 
-    // 저장된 테마를 처음 한 번 읽어 온다
+    // 실제 적용. 이미 같은 값이면 건드리지 않는다.
     useEffect(() => {
-      if (isControlled || !storageKey) return;
-      try {
-        const saved = localStorage.getItem(storageKey);
-        if (saved) setInnerTheme(saved);
-      } catch {
-        // 저장소를 막아 둔 브라우저에서는 그냥 기본값을 쓴다
-      }
-    }, [isControlled, storageKey]);
-
-    // 실제 적용
-    useEffect(() => {
-      document.documentElement.setAttribute('data-theme', theme);
+      const root = document.documentElement;
+      if (root.getAttribute('data-theme') !== theme) root.setAttribute('data-theme', theme);
     }, [theme]);
 
     const apply = useCallback(
@@ -122,14 +131,14 @@ export const ThemeController = forwardRef<HTMLDivElement, ThemeControllerProps>(
       const [lightTheme, darkTheme] = toggleThemes;
 
       return (
-        <div ref={ref} className={className} {...props}>
+        <div ref={ref} className={cx('nw-theme-controller', className)} {...props}>
           <Swap
             effect="rotate"
             label="테마 전환"
             checked={theme === darkTheme}
             onChange={(checked) => apply(checked ? darkTheme : lightTheme)}
-            on={<Icon name="moon" size="1em" className="text-xl" />}
-            off={<Icon name="sun" size="1em" className="text-xl" />}
+            on={<Icon name="moon" size="1em" className="nw-theme-controller__icon" />}
+            off={<Icon name="sun" size="1em" className="nw-theme-controller__icon" />}
           />
         </div>
       );
@@ -137,11 +146,11 @@ export const ThemeController = forwardRef<HTMLDivElement, ThemeControllerProps>(
 
     if (variant === 'dropdown') {
       return (
-        <div ref={ref} className={className} {...props}>
+        <div ref={ref} className={cx('nw-theme-controller', className)} {...props}>
           <Dropdown
             label={theme}
             align="end"
-            menuClassName="max-h-80 flex-nowrap overflow-y-auto"
+            menuClassName="nw-theme-controller__menu"
             items={themes.map((name) => ({
               key: name,
               label: name,
@@ -154,7 +163,7 @@ export const ThemeController = forwardRef<HTMLDivElement, ThemeControllerProps>(
     }
 
     return (
-      <div ref={ref} className={cx('inline-block', className)} {...props}>
+      <div ref={ref} className={cx('nw-theme-controller', 'nw-theme-controller--select', className)} {...props}>
         <Select
           aria-label="테마 선택"
           value={theme}

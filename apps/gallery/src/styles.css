@@ -16,9 +16,11 @@
   --shell-wash: color-mix(in srgb, var(--nw-ink) 4%, transparent);
   --shell-wash-strong: color-mix(in srgb, var(--nw-ink) 7%, transparent);
   --shell-grid-line: color-mix(in srgb, var(--nw-ink) 4%, transparent);
+  /* Header height; the sticky sidebar and anchor offsets follow it. */
+  --shell-header: 56px;
 }
 html {
-  scroll-padding-top: 90px;
+  scroll-padding-top: calc(var(--shell-header) + 18px);
 }
 body {
   margin: 0;
@@ -93,10 +95,10 @@ a {
 .site-footer > div {
   max-width: 1360px;
   margin: 0 auto;
-  padding-inline: 40px;
+  padding-inline: 28px;
 }
 .site-header {
-  height: 72px;
+  height: var(--shell-header);
   position: sticky;
   top: 0;
   z-index: var(--nw-z-sticky);
@@ -109,7 +111,7 @@ a {
   display: flex;
   height: 100%;
   align-items: center;
-  gap: 40px;
+  gap: 24px;
 }
 .site-container.page-fluid,
 .site-container.docs-fluid,
@@ -120,7 +122,8 @@ a {
 }
 .module-main {
   min-width: 0;
-  min-height: calc(100dvh - 160px);
+  /* Viewport minus the header and the 82px footer, so the footer sits at the bottom. */
+  min-height: calc(100dvh - var(--shell-header) - 82px);
 }
 .module-page-heading {
   padding: 44px 0 32px;
@@ -142,46 +145,31 @@ a {
   min-width: 0;
 }
 .layout-page {
-  min-height: calc(100dvh - 160px);
+  min-height: calc(100dvh - var(--shell-header) - 82px);
 }
 
-/* Brand: "NEO" + gradient "WAVE" in Varino (neowave.one .nav__logo-text), with a
- * handwritten "ui/ux" tag. Varino ships one weight — never bold it. */
+/* Brand: outlined SVG wordmark (Glyph.tsx BrandLogo) — "NEO" + gradient "WAVE" in Varino
+ * (neowave.one .nav__logo-text) with the handwritten "ui/ux" tag. The height sets the size;
+ * the width follows the viewBox. */
 .brand {
   display: flex;
   flex-shrink: 0;
-  align-items: baseline;
-  gap: 7px;
-  white-space: nowrap;
+  align-items: center;
   color: var(--nw-ink);
   line-height: 1;
 }
-.brand-logo {
-  font-family: var(--nw-font-display);
-  font-size: 1.5rem;
-  font-weight: 400;
-  letter-spacing: 0.02em;
-  line-height: 1;
-}
-.brand-logo em {
-  font-style: normal;
-  font-weight: 400;
-  background: linear-gradient(135deg, var(--nw-ink) 20%, var(--nw-accent) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+.brand-mark {
+  display: block;
+  height: 18px;
+  width: auto;
+  overflow: visible;
 }
 .brand-tag {
-  color: var(--nw-accent-strong);
-  font-family: var(--nw-font-hand);
-  font-size: 1.25rem;
-  font-weight: 700;
-  line-height: 1;
-  transform: rotate(-5deg);
+  fill: var(--nw-accent-strong);
   transition: transform var(--nw-transition-base);
 }
 .brand:hover .brand-tag {
-  transform: rotate(-5deg) translateY(-2px);
+  transform: translateY(-2px);
 }
 
 /* Pill navigation (neowave.one .nav__pill / .nav__link) */
@@ -190,14 +178,14 @@ a {
   flex-shrink: 0;
   align-items: center;
   gap: 4px;
-  padding: 4px;
+  padding: 3px;
   border: 1px solid var(--nw-line);
   border-radius: var(--nw-radius-pill);
   background: color-mix(in srgb, var(--nw-ink) 3%, transparent);
   font-size: 14px;
 }
 .top-nav a {
-  padding: 7px 16px;
+  padding: 5px 16px;
   border-radius: var(--nw-radius-pill);
   color: var(--nw-ink-muted);
   font-weight: 600;
@@ -436,17 +424,12 @@ kbd {
 }
 .footer-brand {
   display: flex;
-  align-items: baseline;
-  gap: 6px;
+  align-items: center;
   color: var(--nw-ink);
   line-height: 1;
-  white-space: nowrap;
 }
-.footer-brand .brand-logo {
-  font-size: 1.05rem;
-}
-.footer-brand .brand-tag {
-  font-size: 1.05rem;
+.footer-brand .brand-mark {
+  height: 14px;
 }
 .site-footer > div > span {
   margin-left: auto;
@@ -466,24 +449,24 @@ kbd {
 /* Documentation */
 .docs-layout {
   display: grid;
-  grid-template-columns: 205px minmax(0, 1fr);
-  gap: 48px;
+  grid-template-columns: 184px minmax(0, 1fr);
+  gap: 32px;
 }
 .desktop-sidebar {
   border-right: 1px solid var(--nw-line);
 }
 .docs-sidebar {
   position: sticky;
-  top: 72px;
-  height: calc(100dvh - 72px);
+  top: var(--shell-header);
+  height: calc(100dvh - var(--shell-header));
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--nw-line-strong) transparent;
-  padding: 30px 18px 32px 0;
+  padding: 16px 12px 24px 0;
   font-size: 14px;
 }
 .sidebar-group + .sidebar-group {
-  margin-top: 26px;
+  margin-top: 18px;
 }
 .sidebar-label {
   color: var(--nw-ink);
@@ -492,18 +475,18 @@ kbd {
   letter-spacing: 0.1em;
   text-transform: uppercase;
   padding: 0 12px;
-  margin-bottom: 8px;
+  margin-bottom: 4px;
 }
 .sidebar-group > a,
 .sidebar-group > button {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 6px 12px;
+  padding: 4px 12px;
   color: var(--nw-ink-muted);
   border-radius: var(--nw-radius-pill);
-  margin-block: 2px;
-  min-height: 34px;
+  margin-block: 1px;
+  min-height: 30px;
   transition:
     color var(--nw-transition-fast),
     background-color var(--nw-transition-fast);
@@ -872,7 +855,7 @@ kbd {
 }
 .doc-section {
   margin-top: 40px;
-  scroll-margin-top: 96px;
+  scroll-margin-top: calc(var(--shell-header) + 24px);
 }
 .doc-section > h2 {
   display: flex;
@@ -1131,6 +1114,35 @@ kbd {
 }
 .inline-doc-link:hover {
   gap: 10px;
+}
+/* `백틱` code inside example descriptions (InlineCode) */
+.inline-code {
+  padding: 0.125rem 0.375rem;
+  border-radius: var(--nw-radius-xs);
+  background: var(--nw-surface);
+  font-family: var(--nw-font-mono);
+  font-size: 0.9em;
+}
+/* Component preview board (PreviewFrame) */
+.preview-frame {
+  min-height: 8rem;
+  border: 1px solid var(--nw-line);
+  border-radius: var(--nw-radius-lg);
+  background: var(--nw-card);
+}
+.preview-frame-centered {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 1.5rem;
+}
+.preview-frame-padded {
+  padding: 1.5rem;
+}
+.preview-frame-fullscreen {
+  overflow: hidden;
 }
 .example-disclosure {
   border-bottom: 1px solid var(--nw-line);
@@ -1590,9 +1602,8 @@ dialog.mobile-dialog[open] {
   padding: 24px 8px 35px 0;
 }
 @media (forced-colors: active) {
-  .brand-logo em {
-    background: none;
-    -webkit-text-fill-color: currentColor;
+  .brand-mark path {
+    fill: currentColor;
   }
   .top-nav a[aria-current='page'],
   .sidebar-group > a[aria-current='page'],
@@ -1662,17 +1673,14 @@ dialog.mobile-dialog[open] {
   .site-footer > div {
     padding-inline: 20px;
   }
-  .site-header {
-    height: 60px;
+  :root {
+    --shell-header: 52px;
   }
   .header-inner {
     gap: 10px;
   }
-  .brand-logo {
-    font-size: 1.2rem;
-  }
-  .brand-tag {
-    font-size: 1.05rem;
+  .brand-mark {
+    height: 15px;
   }
   .mobile-menu {
     display: inline-flex;

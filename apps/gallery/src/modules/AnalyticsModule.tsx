@@ -26,7 +26,7 @@ export function AnalyticsModule() {
         />
       </div>
       <Stat
-        className="w-full"
+        className="module-fill"
         items={[
           {
             id: 'revenue',

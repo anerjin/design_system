@@ -1,18 +1,17 @@
 # NEOWAVE 스타일 규칙
 
-`@neowave/core`의 스타일은 **daisyUI 없이** Tailwind v4(preflight + 유틸리티)와 NEOWAVE 자체 CSS로 만듭니다.
+`@neowave/core`의 스타일은 **프레임워크 없는 순수 CSS**입니다(daisyUI·Tailwind 없음). 유틸리티 클래스는 없습니다.
 색은 **흰색과 검은색 사이의 순수 회색(R = G = B)만** 씁니다. 색상이 있는 것은 상태 4가지(info·success·warning·error)뿐입니다. Pretendard 본문, 중립 그림자, 큰 라운드를 씁니다(형태 기준은 neowave.one).
 
 ## 파일
 
 | 파일 | 역할 |
 | --- | --- |
-| `neowave.css` | 진입점. Tailwind → tokens → theme → base → components 순서로 import |
-| `tokens.css` | `--nw-*` 토큰. `neowave-light`(기본) / `neowave-dark` 테마 |
-| `theme.css` | Tailwind `@theme inline` 연결(`bg-card`, `text-ink`, `border-line` 등)과 글자 크기 |
-| `base.css` | 문서 기본값, 포커스, `.nw-icon`, `.nw-sr-only` |
+| `neowave.css` | 진입점. `@layer base, components` 선언 후 tokens → base → components 순서로 import |
+| `tokens.css` | `--nw-*` 토큰(색·글자 크기 `--nw-text-*`·라운드·그림자·모션). `neowave-light`(기본) / `neowave-dark` |
+| `base.css` | 리셋(Tailwind preflight에서 옮김), 문서 기본값, 포커스, `.nw-icon`, `.nw-sr-only` |
 | `components/<kebab>.css` | 컴포넌트 하나당 파일 하나. `components/index.css`에 등록 |
-| `examples.css` | 갤러리·Storybook 예제 박스 표현. 패키지 API가 아님 |
+| `examples.css` | 갤러리·Storybook 예제 전용 배치 클래스(`ex-row`, `ex-stack`, `ex-grid`, `ex-caption` …). 패키지 API가 아님 |
 
 ## 클래스 이름 (BEM + `nw-` 접두사)
 
@@ -35,10 +34,10 @@ const COLOR: Record<ButtonColor, string> = {
 
 ## CSS 작성 규칙
 
-1. 모든 규칙은 `@layer components { … }` 안에 둡니다. 그래야 소비자의 Tailwind 유틸리티(`className="mt-4"`)가 이깁니다.
+1. 모든 규칙은 `@layer components { … }` 안에 둡니다. 그래야 소비자가 레이어 없이 쓴 CSS(`.my-card { margin-top: 16px }`)가 항상 이깁니다.
 2. 색·그림자·라운드·모션은 **`--nw-*` 토큰만** 씁니다. 컴포넌트 CSS에 hex/rgb 값을 직접 쓰지 않습니다.
    투명도가 필요하면 `color-mix(in srgb, var(--nw-error) 14%, transparent)`처럼 섞습니다.
-3. `var(--color-*)`는 존재하지 않습니다(`@theme inline`이라 내보내지 않음). CSS에서는 항상 `--nw-*`를 씁니다.
+3. 글자 크기는 `var(--nw-text-sm)` / `var(--nw-text-sm-leading)`처럼 토큰으로 씁니다. 유틸리티 클래스(`text-sm`, `flex` …)는 존재하지 않습니다.
 4. 색 × 변형 조합은 **로컬 변수**로 풉니다. 색 수정자는 `--_tone`/`--_on-tone`만 바꾸고, 변형은 그 값을 소비합니다.
 
 ```css
@@ -90,5 +89,5 @@ const COLOR: Record<ButtonColor, string> = {
 
 ## 폰트
 
-Pretendard(본문), Varino(영문 헤드라인·로고: `font-display`), Caveat(손글씨 포인트: `font-hand`).
+Pretendard(본문, `--nw-font-sans`), Varino(영문 헤드라인·로고, `--nw-font-display`), Caveat(손글씨 포인트, `--nw-font-hand`).
 Storybook `preview-head.html`과 갤러리 `index.html`이 웹폰트를 불러옵니다. 소비자는 README의 `<link>`를 추가합니다.

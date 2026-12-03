@@ -30,16 +30,16 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   render: () => (
-    <MockupBrowser url="https://neowave.example.com" className="w-full max-w-2xl">
-      <div className="grid h-64 place-content-center bg-elevated">안녕하세요</div>
+    <MockupBrowser url="https://neowave.example.com" className="ex-w-full ex-max-2xl">
+      <div className="ex-grid ex-gap-0 ex-h-64" style={{ background: 'var(--nw-elevated)', placeContent: 'center' }}>안녕하세요</div>
     </MockupBrowser>
   ),
 };
 
 export const WithoutUrl: Story = {
   render: () => (
-    <MockupBrowser className="w-full max-w-2xl">
-      <div className="grid h-64 place-content-center bg-elevated">주소 표시줄 없음</div>
+    <MockupBrowser className="ex-w-full ex-max-2xl">
+      <div className="ex-grid ex-gap-0 ex-h-64" style={{ background: 'var(--nw-elevated)', placeContent: 'center' }}>주소 표시줄 없음</div>
     </MockupBrowser>
   ),
 };
@@ -47,7 +47,7 @@ export const WithoutUrl: Story = {
 /** 실제 컴포넌트를 안에 넣어 화면을 보여준다 */
 export const WithContent: Story = {
   render: () => (
-    <MockupBrowser url="https://neowave.example.com" className="w-full max-w-3xl">
+    <MockupBrowser url="https://neowave.example.com" className="ex-w-full ex-max-3xl">
       <Navbar
         brand={
           <>
@@ -61,8 +61,8 @@ export const WithContent: Story = {
         ]}
         actions={<Button size="sm" color="primary">시작하기</Button>}
       />
-      <Hero className="min-h-56 bg-elevated">
-        <div className="max-w-md">
+      <Hero style={{ background: 'var(--nw-elevated)', minHeight: '224px' }}>
+        <div className="ex-max-md">
           <Typography variant="h3" gutterBottom>흰색과 검은색의 디자인 시스템</Typography>
           <Button color="primary" size="sm">둘러보기</Button>
         </div>

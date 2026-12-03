@@ -1,5 +1,5 @@
 import React, { forwardRef, useId } from 'react';
-import { cx, type Size } from './utils';
+import { cx, type Color, type Size } from './utils';
 
 export type RatingShape = 'star' | 'star-2' | 'heart' | 'squircle' | 'circle' | 'diamond';
 
@@ -19,6 +19,27 @@ const SIZE: Record<Size, string> = {
   lg: 'nw-rating--lg',
   xl: 'nw-rating--xl',
 };
+
+/** 채움 색. 수정자가 `--_fill`을 역할색(`--nw-<역할>`)으로 바꾼다 */
+const COLOR: Record<Color, string> = {
+  neutral: 'nw-rating--neutral',
+  primary: 'nw-rating--primary',
+  secondary: 'nw-rating--secondary',
+  accent: 'nw-rating--accent',
+  info: 'nw-rating--info',
+  success: 'nw-rating--success',
+  warning: 'nw-rating--warning',
+  error: 'nw-rating--error',
+};
+
+/**
+ * `color` 값을 색 수정자로 바꾼다. 역할 이름(`warning`)과 예전 형식(`bg-warning`)을 받는다.
+ * 역할이 아니면 `undefined` — 그 문자열은 사용자 클래스로 쓴다.
+ */
+function colorModifier(color: string): string | undefined {
+  const role = color.startsWith('bg-') ? color.slice(3) : color;
+  return Object.prototype.hasOwnProperty.call(COLOR, role) ? COLOR[role as Color] : undefined;
+}
 
 export interface RatingProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'onChange'> {
   /** 선택된 점수 (제어) */
@@ -45,7 +66,14 @@ export interface RatingProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 
    */
   size?: Size;
 
-  /** 채워진 항목의 색 (Tailwind 클래스). 예: `bg-warning`, `bg-primary` */
+  /**
+   * 채워진 항목의 색. 역할 이름을 준다:
+   * `primary` · `secondary` · `accent` · `neutral` · `info` · `success` · `warning` · `error`.
+   * 예전 형식 `bg-<역할>`(예: `bg-warning`)도 같은 역할로 받는다.
+   * 그 밖의 문자열은 각 항목(`nw-rating__item`)에 붙는 사용자 클래스가 된다 —
+   * 소비자 CSS에서 그 클래스의 `background-color`를 정한다.
+   * @default 'warning'
+   */
   color?: string;
 
   /**
@@ -71,12 +99,13 @@ export interface RatingProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 
  * NEOWAVE Rating — `nw-rating`
  *
  * 라디오 버튼 묶음이라 키보드로도 조작할 수 있다.
+ * 폼 안에 두면 `name`으로 고른 점수(`"3"`, 반 칸이면 `"2.5"`, 없으면 `"0"`)가 제출된다.
  *
  * @example
  * ```tsx
- * <Rating defaultValue={4} color="bg-warning" />
- * <Rating value={3} onChange={setScore} shape="heart" color="bg-error" />
- * <Rating value={4.5} half readOnly color="bg-warning" />
+ * <Rating defaultValue={4} />
+ * <Rating value={3} onChange={setScore} shape="heart" color="error" />
+ * <Rating value={4.5} half readOnly color="primary" />
  * ```
  */
 export const Rating = forwardRef<HTMLDivElement, RatingProps>(({
@@ -85,7 +114,7 @@ export const Rating = forwardRef<HTMLDivElement, RatingProps>(({
   max = 5,
   shape = 'star',
   size = 'md',
-  color = 'bg-warning',
+  color = 'warning',
   half = false,
   readOnly = false,
   name,
@@ -101,10 +130,14 @@ export const Rating = forwardRef<HTMLDivElement, RatingProps>(({
   const steps = half ? max * 2 : max;
   const unit = half ? 0.5 : 1;
 
+  // 역할 색은 묶음의 수정자로, 그 밖의 값은 항목마다 붙는 사용자 클래스로 쓴다
+  const colorClass = colorModifier(color);
+  const itemClass = colorClass ? undefined : color;
+
   return (
     <div
       ref={ref}
-      className={cx('nw-rating', half && 'nw-rating--half', SIZE[size], className)}
+      className={cx('nw-rating', half && 'nw-rating--half', SIZE[size], colorClass, className)}
       role={readOnly ? 'img' : undefined}
       aria-label={readOnly ? `${value ?? defaultValue ?? 0}점 / ${max}점` : undefined}
       {...props}
@@ -114,6 +147,7 @@ export const Rating = forwardRef<HTMLDivElement, RatingProps>(({
         type="radio"
         name={groupName}
         className="nw-rating__clear"
+        value="0"
         aria-label="점수 없음"
         checked={isControlled ? value === 0 : undefined}
         defaultChecked={isControlled ? undefined : (defaultValue ?? 0) === 0}
@@ -133,8 +167,9 @@ export const Rating = forwardRef<HTMLDivElement, RatingProps>(({
               'nw-rating__item',
               SHAPE[shape],
               half && (index % 2 === 0 ? 'nw-rating__item--half-start' : 'nw-rating__item--half-end'),
-              color,
+              itemClass,
             )}
+            value={String(itemValue)}
             aria-label={`${itemValue}점`}
             checked={isControlled ? value === itemValue : undefined}
             defaultChecked={isControlled ? undefined : defaultValue === itemValue}

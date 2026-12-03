@@ -25,7 +25,7 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   render: () => (
     <MockupPhone>
-      <div className="grid h-full place-content-center bg-elevated">앱 화면</div>
+      <div className="ex-center" style={{ height: '100%', background: 'var(--nw-elevated)' }}>앱 화면</div>
     </MockupPhone>
   ),
 };
@@ -34,9 +34,9 @@ export const Default: Story = {
 export const WithChat: Story = {
   render: () => (
     <MockupPhone>
-      <div className="flex h-full flex-col bg-card">
-        <div className="border-b border-line px-4 pt-12 pb-3 text-center font-semibold">대화</div>
-        <div className="flex-1 overflow-y-auto p-3">
+      <div className="ex-stack ex-gap-0" style={{ height: '100%', background: 'var(--nw-card)' }}>
+        <div className="ex-center-text ex-strong" style={{ borderBottom: '1px solid var(--nw-line)', paddingInline: 16, paddingTop: 48, paddingBottom: 12 }}>대화</div>
+        <div className="ex-grow ex-p-3" style={{ overflowY: 'auto' }}>
           <ChatBubble side="start" avatar={<Avatar initials="서준" size="xs" color="primary" />}>
             지금 어디세요?
           </ChatBubble>
@@ -55,20 +55,20 @@ export const WithChat: Story = {
 export const WithDock: Story = {
   render: () => (
     <MockupPhone>
-      <div className="relative h-full bg-elevated">
-        <div className="px-6 pt-14 text-sm text-ink-muted">본문 영역</div>
+      <div className="ex-stage ex-h-full">
+        <div className="ex-note" style={{ paddingInline: 24, paddingTop: 56 }}>본문 영역</div>
         <Dock
           size="sm"
-          className="absolute"
+          className="ex-absolute"
           items={[
             {
               id: 'home',
-              icon: <Icon name="house" size="1em" className="text-lg" />,
+              icon: <Icon name="house" size="1em" className="ex-text-lg" />,
               label: '홈',
               active: true,
             },
-            { id: 'search', icon: <Icon name="search" size="1em" className="text-lg" />, label: '검색' },
-            { id: 'me', icon: <Icon name="user-round" size="1em" className="text-lg" />, label: '내 정보' },
+            { id: 'search', icon: <Icon name="search" size="1em" className="ex-text-lg" />, label: '검색' },
+            { id: 'me', icon: <Icon name="user-round" size="1em" className="ex-text-lg" />, label: '내 정보' },
           ]}
         />
       </div>

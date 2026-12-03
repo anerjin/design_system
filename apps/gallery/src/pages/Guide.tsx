@@ -119,8 +119,8 @@ export function Guide() {
             ))}
           </div>
           <p>
-            CSS에서는 var(--nw-canvas)처럼 토큰을 직접 읽고, 마크업에서는 bg-canvas, bg-card, text-ink,
-            border-line 같은 Tailwind 유틸리티를 씁니다.
+            프레임워크 없는 순수 CSS라 유틸리티 클래스는 없습니다. 자체 CSS에서 var(--nw-canvas),
+            var(--nw-text-sm)처럼 토큰을 직접 읽어 쓰고, 컴포넌트는 nw-* 클래스로 스타일이 완성됩니다.
           </p>
           <p>
             공통 rem 기준은 16px이며, 일반 UI 본문·버튼·라벨은 14px, 보조 문구는 12px입니다. 본문은 Pretendard

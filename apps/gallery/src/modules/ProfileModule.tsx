@@ -107,7 +107,7 @@ export function ProfileModule() {
       </div>
       <FileInput
         ref={input}
-        className="hidden"
+        hidden
         tabIndex={-1}
         accept="image/png,image/jpeg,image/webp"
         aria-label="프로필 이미지 파일"

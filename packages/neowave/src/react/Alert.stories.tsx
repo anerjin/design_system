@@ -66,7 +66,7 @@ export const Default: Story = {
 /** 상태는 제목과 아이콘으로 구분하고, 배경은 중립색을 유지한다. */
 export const Colors: Story = {
   render: () => (
-    <div className="flex w-full max-w-3xl flex-col gap-4">
+    <div className="ex-stack ex-gap-4 ex-w-full ex-max-3xl">
       <Alert title="기본 안내" description="계정 설정에서 알림 수신 방법을 변경할 수 있습니다." />
       {COLORS.map((color) => (
         <Alert key={color} color={color} {...STATUS_COPY[color]} />
@@ -77,10 +77,10 @@ export const Colors: Story = {
 
 export const Variants: Story = {
   render: () => (
-    <div className="flex w-full max-w-3xl flex-col gap-5">
+    <div className="ex-stack ex-w-full ex-max-3xl ex-gap-5">
       {VARIANTS.map((variant) => (
-        <div key={variant} className="flex flex-col gap-2">
-          <span className="text-xs text-ink-muted">{variant}</span>
+        <div key={variant} className="ex-stack ex-gap-2">
+          <span className="ex-caption">{variant}</span>
           <Alert
             variant={variant}
             color="info"
@@ -95,7 +95,7 @@ export const Variants: Story = {
 
 export const WithTitle: Story = {
   render: () => (
-    <div className="flex w-full max-w-3xl flex-col gap-4">
+    <div className="ex-stack ex-gap-4 ex-w-full ex-max-3xl">
       <Alert color="success" title="저장 완료" description="변경사항이 정상적으로 반영되었습니다." />
       <Alert color="error" variant="soft" title="업로드 실패" description="파일 크기가 10MB를 넘습니다." />
     </div>
@@ -107,7 +107,7 @@ export const WithActions: Story = {
     const [result, setResult] = useState<'saved' | 'discarded' | null>(null);
     const [showFeatures, setShowFeatures] = useState(false);
     return (
-      <div className="flex w-full max-w-3xl flex-col gap-4">
+      <div className="ex-stack ex-gap-4 ex-w-full ex-max-3xl">
         <Alert
           color={result ? 'success' : 'warning'}
           title={
@@ -169,8 +169,8 @@ export const Dismissible: Story = {
     const [manualVisible, setManualVisible] = useState(true);
     const [autoVisible, setAutoVisible] = useState(false);
     return (
-      <div className="flex w-full max-w-3xl flex-col gap-4">
-        <div className="flex flex-wrap gap-2">
+      <div className="ex-stack ex-gap-4 ex-w-full ex-max-3xl">
+        <div className="ex-row ex-gap-2 ex-items-stretch">
           <Button size="sm" variant="surface" disabled={manualVisible} onClick={() => setManualVisible(true)}>
             닫기 알림 다시 표시
           </Button>
@@ -197,7 +197,7 @@ export const Dismissible: Story = {
             description="버튼을 누른 시점부터 3초 뒤에 닫힙니다."
           />
         )}
-        <p className="text-xs text-ink-muted" role="status">
+        <p className="ex-caption" role="status">
           {autoVisible
             ? '자동 닫기 알림이 표시 중입니다.'
             : '3초 알림 표시 버튼을 눌러 자동 닫기를 확인하세요.'}
@@ -210,7 +210,7 @@ export const Dismissible: Story = {
 /** `icon={false}`로 기본 아이콘을 끌 수 있다 */
 export const Icons: Story = {
   render: () => (
-    <div className="flex w-full max-w-3xl flex-col gap-4">
+    <div className="ex-stack ex-gap-4 ex-w-full ex-max-3xl">
       <Alert color="info" description="기본 아이콘" />
       <Alert color="info" icon={false} description="아이콘 없음" />
       <Alert color="info" icon={<Icon name="rocket" size="1em" />} description="직접 지정한 아이콘" />

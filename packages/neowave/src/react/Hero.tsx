@@ -34,13 +34,13 @@ export interface HeroProps extends React.HTMLAttributes<HTMLDivElement> {
 /**
  * NEOWAVE Hero — `nw-hero`
  *
- * 높이는 지정하지 않는다. `className`으로 `min-h-screen` 등을 준다.
+ * 높이는 지정하지 않는다. `style={{ minHeight: '100vh' }}` 등으로 준다.
  * 오버레이는 테마 바탕색(`--nw-canvas`)을 반투명하게 깔고 글자를 `--nw-ink`로 칠하므로
  * 라이트·다크 테마 모두에서 사진 위 글자가 읽힌다.
  *
  * @example
  * ```tsx
- * <Hero className="min-h-96 bg-elevated">
+ * <Hero style={{ minHeight: '24rem' }}>
  *   <Typography variant="h1">안녕하세요</Typography>
  *   <Button color="primary">시작하기</Button>
  * </Hero>

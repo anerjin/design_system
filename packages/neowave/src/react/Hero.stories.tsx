@@ -46,8 +46,8 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   render: () => (
-    <Hero className="min-h-96 bg-elevated">
-      <div className="max-w-md">
+    <Hero style={{ background: 'var(--nw-elevated)', minHeight: '384px' }}>
+      <div className="ex-max-md">
         <Typography variant="h1" gutterBottom>안녕하세요</Typography>
         <Typography variant="body1" color="muted" gutterBottom>
           NEOWAVE는 흰색과 검은색으로 정돈한 React 디자인 시스템입니다.
@@ -60,8 +60,8 @@ export const Default: Story = {
 
 export const WithBackgroundImage: Story = {
   render: () => (
-    <Hero backgroundImage={PHOTO} className="min-h-96 bg-cover bg-center">
-      <div className="max-w-md">
+    <Hero backgroundImage={PHOTO} style={{ minHeight: 384 }}>
+      <div className="ex-max-md">
         <Typography variant="h1" gutterBottom>배경 위의 문구</Typography>
         <Typography variant="body1" gutterBottom>
           배경 이미지를 주면 테마 바탕색 오버레이가 함께 깔려 글자가 읽힙니다.
@@ -75,8 +75,8 @@ export const WithBackgroundImage: Story = {
 /** 사진 없이 테마 색만으로 배경을 만든다 — 테마를 바꾸면 함께 바뀐다 */
 export const SolidBackground: Story = {
   render: () => (
-    <Hero className="min-h-96 bg-primary">
-      <div className="max-w-md text-primary-content">
+    <Hero style={{ background: 'var(--nw-primary)', minHeight: '384px' }}>
+      <div className="ex-max-md" style={{ color: 'var(--nw-primary-content)' }}>
         <Typography variant="h1" gutterBottom>테마 색 배경</Typography>
         <Typography variant="body1" gutterBottom>
           `backgroundImage` 대신 클래스로 칠하면 테마를 그대로 따라갑니다.
@@ -90,8 +90,8 @@ export const SolidBackground: Story = {
 /** 이미지와 글을 나란히 놓는 배치 */
 export const SideBySide: Story = {
   render: () => (
-    <Hero className="min-h-96 bg-elevated" contentClassName="flex-col lg:flex-row">
-      <div className="h-48 w-full max-w-sm rounded-box bg-primary shadow-lg" />
+    <Hero style={{ background: 'var(--nw-elevated)', minHeight: '384px' }} contentClassName="ex-row ex-gap-8">
+      <div className="ex-w-full ex-max-sm" style={{ background: 'var(--nw-primary)', height: '192px', borderRadius: 'var(--nw-radius-lg)', boxShadow: 'var(--nw-shadow-lg)' }} />
       <div>
         <Typography variant="h2" gutterBottom>제품 소개</Typography>
         <Typography variant="body2" color="muted" gutterBottom>
@@ -105,10 +105,10 @@ export const SideBySide: Story = {
 
 export const Alignments: Story = {
   render: () => (
-    <div className="flex flex-col gap-2">
+    <div className="ex-stack ex-gap-2">
       {(['start', 'center', 'end'] as const).map((align) => (
-        <Hero key={align} align={align} className="min-h-32 bg-elevated">
-          <div className="w-full max-w-96">
+        <Hero key={align} align={align}  style={{ background: 'var(--nw-elevated)', minHeight: '128px' }}>
+          <div className="ex-w-full ex-max-sm">
             <Typography variant="h5">align=&quot;{align}&quot;</Typography>
           </div>
         </Hero>

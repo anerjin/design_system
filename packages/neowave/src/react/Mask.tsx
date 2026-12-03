@@ -57,8 +57,8 @@ export interface MaskProps extends Omit<React.AllHTMLAttributes<HTMLElement>, 'a
  *
  * @example
  * ```tsx
- * <Mask shape="squircle" as="img" src="/user.jpg" alt="" className="w-24" />
- * <Mask shape="heart" className="w-24 h-24 bg-primary" />
+ * <Mask shape="squircle" as="img" src="/user.jpg" alt="" width={96} height={96} />
+ * <Mask shape="heart" style={{ width: 96, height: 96, background: 'var(--nw-primary)' }} />
  * ```
  */
 export const Mask = forwardRef<HTMLElement, MaskProps>(({

@@ -35,7 +35,7 @@ export const Default: Story = {
 export const Sizes: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="flex flex-wrap items-center gap-3">
+    <div className="ex-row ex-gap-3 ex-items-center">
       {SIZES.map((size) => <Kbd key={size} size={size}>{size}</Kbd>)}
     </div>
   ),
@@ -44,7 +44,7 @@ export const Sizes: Story = {
 export const Combinations: StoryObj<typeof KbdGroup> = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="flex flex-col gap-3">
+    <div className="ex-stack ex-gap-3">
       <KbdGroup keys={['⌘', 'K']} />
       <KbdGroup keys={['Ctrl', 'Shift', 'P']} size="sm" />
       <KbdGroup keys={['⌥', '⇧', 'F']} size="lg" />
@@ -57,7 +57,7 @@ export const Combinations: StoryObj<typeof KbdGroup> = {
 export const InText: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <p className="max-w-md text-sm leading-7">
+    <p className="ex-text-sm ex-max-md" style={{ lineHeight: '28px' }}>
       명령 팔레트를 열려면 <KbdGroup keys={['⌘', 'K']} size="sm" />를 누르세요.
       저장은 <Kbd size="sm">⌘</Kbd> <Kbd size="sm">S</Kbd>입니다.
     </p>
@@ -68,9 +68,9 @@ export const InText: Story = {
 export const ArrowKeys: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="flex flex-col items-center gap-1">
+    <div className="ex-stack ex-gap-1 ex-items-center">
       <Kbd>▲</Kbd>
-      <div className="flex gap-1">
+      <div className="ex-row ex-gap-1 ex-nowrap ex-items-stretch">
         <Kbd>◀</Kbd>
         <Kbd>▼</Kbd>
         <Kbd>▶</Kbd>

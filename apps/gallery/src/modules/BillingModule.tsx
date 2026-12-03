@@ -41,7 +41,7 @@ export function BillingModule() {
                 size="sm"
                 color="primary"
                 label={
-                  <span className="font-medium">
+                  <span className="module-option-label">
                     {item.name} · ₩{Math.round(item.price * (annual ? 0.8 : 1)).toLocaleString()} / 월
                   </span>
                 }
@@ -91,7 +91,7 @@ export function BillingModule() {
           <strong>{plan.name}</strong> ·{' '}
           {annual ? `연 ₩${(price * 12).toLocaleString()}` : `월 ₩${price.toLocaleString()}`}
         </p>
-        <p className="mt-3 text-sm opacity-65">요금제 선택 예제입니다. 실제 결제는 진행되지 않습니다.</p>
+        <p className="module-note">요금제 선택 예제입니다. 실제 결제는 진행되지 않습니다.</p>
       </Modal>
     </>
   );

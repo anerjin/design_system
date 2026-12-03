@@ -1,7 +1,45 @@
 /* NEOWAVE Loading — owner: main
  * Pure-CSS indicators that follow currentColor. Size via --_size.
+ *
+ *   .nw-loading-field                          Loading wrapper (indicator + label), role="status"
+ *   .nw-loading-field--top/right/bottom/left   label position
+ *   .nw-loading-field__label                   label text
+ *   .nw-loading-overlay                        LoadingOverlay; covers a position: relative parent
+ *   .nw-loading-overlay--fullscreen            covers the viewport
  */
 @layer components {
+  /* ---- Loading wrapper ------------------------------------------------ */
+  .nw-loading-field {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .nw-loading-field--top { flex-direction: column-reverse; }
+  .nw-loading-field--right { flex-direction: row; }
+  .nw-loading-field--bottom { flex-direction: column; }
+  .nw-loading-field--left { flex-direction: row-reverse; }
+
+  .nw-loading-field__label {
+    font-size: var(--nw-text-sm);
+    line-height: var(--nw-text-sm-leading);
+    opacity: 0.7;
+  }
+
+  /* ---- LoadingOverlay ------------------------------------------------- */
+  .nw-loading-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: var(--nw-z-overlay);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: color-mix(in srgb, var(--nw-card) 80%, transparent);
+    backdrop-filter: blur(4px);
+  }
+  .nw-loading-overlay--fullscreen {
+    position: fixed;
+  }
+
   .nw-loading {
     --_size: 1.5rem;
     --_dot: radial-gradient(circle closest-side, currentColor 92%, transparent) no-repeat;

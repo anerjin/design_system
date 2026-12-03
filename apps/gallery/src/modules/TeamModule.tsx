@@ -61,12 +61,12 @@ export function TeamModule() {
           ),
           wrapped: (
             <div className="module-row">
-              <span className="module-small break-all">{member.email}</span>
+              <span className="module-small module-break">{member.email}</span>
               <Select
                 size="sm"
                 aria-label={`${member.name} 역할`}
                 value={member.role}
-                className="w-24"
+                className="module-role-select"
                 onChange={(event) =>
                   setMembers((current) =>
                     current.map((item) =>

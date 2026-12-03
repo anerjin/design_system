@@ -6,12 +6,14 @@ import { cx } from './utils';
 
 export interface DatePickerProps {
   /**
-   * 선택된 날짜
+   * 선택된 날짜 (제어). 주면 화면은 항상 이 값을 따른다 — `onChange`에서 값을 바꾸지 않으면
+   * 고른 날짜도 표시되지 않는다. 생략하면 비제어로 동작한다.
    */
   value?: Date | null;
 
   /**
-   * 날짜 변경 핸들러
+   * 날짜 변경 핸들러. 날짜는 시각이 없는 지역 자정 값으로 보낸다.
+   * 입력을 비우거나 지우기 버튼을 누르면 `null`을 보낸다.
    */
   onChange?: (date: Date | null) => void;
 
@@ -22,12 +24,12 @@ export interface DatePickerProps {
   format?: 'yyyy-MM-dd' | 'MM/dd/yyyy' | 'dd/MM/yyyy' | 'yyyy년 MM월 dd일';
 
   /**
-   * 최소 날짜
+   * 최소 날짜. 시각은 무시하고 날짜로만 비교한다 (`new Date()`면 오늘부터 고를 수 있다).
    */
   minDate?: Date;
 
   /**
-   * 최대 날짜
+   * 최대 날짜. 시각은 무시하고 날짜로만 비교한다.
    */
   maxDate?: Date;
 
@@ -113,6 +115,11 @@ const BUTTON_SIZE: Record<NonNullable<DatePickerProps['size']>, 'xs' | 'sm' | 'm
   lg: 'md',
 };
 
+/** 시각을 버린 같은 날의 지역 자정 */
+function startOfDay(date: Date): Date {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+}
+
 /**
  * NEOWAVE DatePicker — `nw-date-picker`
  *
@@ -152,10 +159,15 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
     },
     ref,
   ) => {
+    const isControlled = value !== undefined;
     const [isOpen, setIsOpen] = useState(false);
     const [currentMonth, setCurrentMonth] = useState(() => value || new Date());
-    const [selectedDate, setSelectedDate] = useState<Date | null>(value || null);
-    const [inputValue, setInputValue] = useState('');
+    // 비제어일 때만 쓰는 선택값. 제어형이면 항상 `value`로 그린다 —
+    // 부모가 onChange에서 값을 받지 않으면 화면도 바뀌지 않는다.
+    const [innerDate, setInnerDate] = useState<Date | null>(null);
+    const selectedDate = isControlled ? (value ?? null) : innerDate;
+    // 사용자가 입력창에 치고 있는 글자. null이면 선택된 날짜를 형식에 맞춰 보여준다.
+    const [draft, setDraft] = useState<string | null>(null);
     const inputRef = useRef<HTMLInputElement>(null);
     const pickerRef = useRef<HTMLDivElement>(null);
     const popupRef = useRef<HTMLDivElement>(null);
@@ -219,11 +231,18 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
           [, year, month, day] = match;
       }
 
-      const date = new Date(Number(year), Number(month) - 1, Number(day));
-      if (isNaN(date.getTime())) return null;
+      const y = Number(year);
+      const m = Number(month) - 1;
+      const d = Number(day);
+      const date = new Date(y, m, d);
+      // new Date는 넘치는 값을 다음 달·해로 넘긴다(2025-02-30 → 3월 2일, 2024-13-01 → 2025-01-01).
+      // 연·월·일이 입력 그대로 돌아오지 않으면 없는 날짜다.
+      if (date.getFullYear() !== y || date.getMonth() !== m || date.getDate() !== d) return null;
 
       return date;
     };
+
+    const inputValue = draft ?? formatDate(selectedDate);
 
     const getDaysInMonth = (date: Date): number => {
       return new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
@@ -233,9 +252,11 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
       return new Date(date.getFullYear(), date.getMonth(), 1).getDay();
     };
 
+    // 날짜로만 비교한다. 시각까지 비교하면 minDate={new Date()}일 때 오늘이 막힌다.
     const isDateDisabled = (date: Date): boolean => {
-      if (minDate && date < minDate) return true;
-      if (maxDate && date > maxDate) return true;
+      const day = startOfDay(date).getTime();
+      if (minDate && day < startOfDay(minDate).getTime()) return true;
+      if (maxDate && day > startOfDay(maxDate).getTime()) return true;
       return disabledDates.some(
         (d) =>
           d.getFullYear() === date.getFullYear() &&
@@ -256,19 +277,30 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
     const handleDateSelect = (date: Date) => {
       if (isDateDisabled(date)) return;
 
-      setSelectedDate(date);
-      setInputValue(formatDate(date));
+      // 달력 칸·오늘 버튼·직접 입력 모두 시각 없는 지역 자정 값을 보낸다
+      const day = startOfDay(date);
+      if (!isControlled) setInnerDate(day);
+      setDraft(null);
       setIsOpen(false);
-      onChange?.(date);
+      onChange?.(day);
     };
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-      const value = e.target.value;
-      setInputValue(value);
+      const text = e.target.value;
+      setDraft(text);
 
-      const date = parseDate(value);
+      // 입력을 비우면 선택도 지운다. 그러지 않으면 폼에 옛 날짜가 남는다.
+      if (text.trim() === '') {
+        if (selectedDate) {
+          if (!isControlled) setInnerDate(null);
+          onChange?.(null);
+        }
+        return;
+      }
+
+      const date = parseDate(text);
       if (date && !isDateDisabled(date)) {
-        setSelectedDate(date);
+        if (!isControlled) setInnerDate(date);
         setCurrentMonth(date);
         onChange?.(date);
       }
@@ -283,15 +315,12 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
     };
 
     const handleToday = () => {
-      const today = new Date();
-      if (!isDateDisabled(today)) {
-        handleDateSelect(today);
-      }
+      handleDateSelect(new Date());
     };
 
     const handleClear = () => {
-      setSelectedDate(null);
-      setInputValue('');
+      if (!isControlled) setInnerDate(null);
+      setDraft(null);
       onChange?.(null);
     };
 
@@ -347,14 +376,15 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
       };
     }, [isOpen]);
 
-    // Sync input value with value prop
+    // 바깥에서 value가 바뀌면 입력 중인 글자를 버리고 새 값과 그 달을 보여준다.
+    // 같은 날을 새 Date 객체로 다시 넘겨도 달 이동이 풀리지 않게 시각 값으로 비교한다.
+    const valueTime = value ? value.getTime() : null;
     useEffect(() => {
-      setInputValue(formatDate(value || null));
-      setSelectedDate(value || null);
+      setDraft(null);
       if (value) {
         setCurrentMonth(value);
       }
-    }, [value]);
+    }, [valueTime]);
 
     return (
       <div ref={ref} className={cx('nw-date-picker', SIZE[size], className)} {...props}>

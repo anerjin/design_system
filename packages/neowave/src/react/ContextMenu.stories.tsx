@@ -60,10 +60,10 @@ function MenuExample({ children, disabled = false }: { children: ReactNode; disa
   const trigger = useRef<HTMLDivElement>(null);
   return (
     <ContextMenu disabled={disabled}>
-      <ContextMenuTrigger ref={trigger} className="flex min-h-[200px] w-full flex-col items-center justify-center gap-3 rounded-box border border-dashed border-line-strong bg-card p-6 text-center" aria-label="파일 작업 영역">
+      <ContextMenuTrigger ref={trigger} className="ex-stack ex-items-center ex-justify-center ex-w-full ex-center-text" style={{ minHeight: 200, borderRadius: 'var(--nw-radius-lg)', border: '1px dashed var(--nw-line-strong)', background: 'var(--nw-card)', padding: 24 }} aria-label="파일 작업 영역">
         <Icon name="folder" size={28} />
         <strong>프로젝트 파일</strong>
-        <span className="text-sm opacity-60">우클릭 또는 길게 누르기 · Shift+F10</span>
+        <span className="ex-note">우클릭 또는 길게 누르기 · Shift+F10</span>
         <Button
           size="sm"
           variant="surface"
@@ -92,7 +92,7 @@ export const Default: Story = {
   render: function Basic() {
     const [action, setAction] = useState('파일을 선택해 작업을 실행해 보세요.');
     return (
-      <div className="grid gap-4">
+      <div className="ex-grid">
         <MenuExample>
           <ContextMenuGroup>
             <ContextMenuLabel>파일 작업</ContextMenuLabel>
@@ -112,7 +112,7 @@ export const Default: Story = {
             휴지통으로 이동
           </ContextMenuItem>
         </MenuExample>
-        <p role="status" className="text-sm opacity-70">
+        <p role="status" className="ex-note">
           {action}
         </p>
       </div>
@@ -125,7 +125,7 @@ export const Submenu: Story = {
   render: function Nested() {
     const [action, setAction] = useState('내보낼 형식을 선택하세요.');
     return (
-      <div className="grid gap-4">
+      <div className="ex-grid">
         <MenuExample>
           <ContextMenuItem onClick={() => setAction('미리보기를 선택했습니다.')}>미리보기</ContextMenuItem>
           <ContextMenuSub>
@@ -151,7 +151,7 @@ export const Checkboxes: Story = {
     const [grid, setGrid] = useState(true);
     const [guides, setGuides] = useState(false);
     return (
-      <div className="grid gap-4">
+      <div className="ex-grid">
         <MenuExample>
           <ContextMenuGroup>
             <ContextMenuLabel>화면 표시</ContextMenuLabel>
@@ -175,7 +175,7 @@ export const Radio: Story = {
   render: function Sort() {
     const [sort, setSort] = useState('이름순');
     return (
-      <div className="grid gap-4">
+      <div className="ex-grid">
         <MenuExample>
           <ContextMenuGroup>
             <ContextMenuLabel>정렬 기준</ContextMenuLabel>

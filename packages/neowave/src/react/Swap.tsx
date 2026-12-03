@@ -45,8 +45,8 @@ export interface SwapProps extends Omit<React.LabelHTMLAttributes<HTMLLabelEleme
  * <Swap
  *   effect="rotate"
  *   label="테마 전환"
- *   on={<Icon name="sun" size="1em" className="text-2xl"  />}
- *   off={<Icon name="moon" size="1em" className="text-2xl"  />}
+ *   on={<Icon name="sun" size={24} />}
+ *   off={<Icon name="moon" size={24} />}
  * />
  * ```
  */

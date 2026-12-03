@@ -30,15 +30,15 @@ type Story = StoryObj<typeof meta>;
 /** 버튼을 눌러(포커스를 줘) 펼친다. 위치는 `className`으로 잡는다 */
 export const Default: Story = {
   render: () => (
-    <div className="relative h-72 rounded-box bg-elevated">
+    <div className="ex-box ex-relative" style={{ padding: 0, height: '288px' }}>
       <Fab
-        className="absolute bottom-6 end-6"
+        className="ex-absolute" style={{ bottom: '24px', insetInlineEnd: '24px' }}
         label="빠른 작업"
-        icon={<Icon name="plus" size="1em" className="text-2xl" />}
+        icon={<Icon name="plus" size="1em" className="ex-text-2xl" />}
         actions={[
-          { id: 'note', icon: <Icon name="sticky-note" size="1em" className="text-xl" />, label: '메모' },
-          { id: 'photo', icon: <Icon name="image" size="1em" className="text-xl" />, label: '사진' },
-          { id: 'file', icon: <Icon name="file" size="1em" className="text-xl" />, label: '파일' },
+          { id: 'note', icon: <Icon name="sticky-note" size="1em" className="ex-text-xl" />, label: '메모' },
+          { id: 'photo', icon: <Icon name="image" size="1em" className="ex-text-xl" />, label: '사진' },
+          { id: 'file', icon: <Icon name="file" size="1em" className="ex-text-xl" />, label: '파일' },
         ]}
       />
     </div>
@@ -48,15 +48,15 @@ export const Default: Story = {
 /** 펼쳤을 때 메인 버튼 자리에 닫기 버튼을 둔다 */
 export const WithCloseButton: Story = {
   render: () => (
-    <div className="relative h-72 rounded-box bg-elevated">
+    <div className="ex-box ex-relative" style={{ padding: 0, height: '288px' }}>
       <Fab
-        className="absolute bottom-6 end-6"
+        className="ex-absolute" style={{ bottom: '24px', insetInlineEnd: '24px' }}
         label="빠른 작업"
-        icon={<Icon name="plus" size="1em" className="text-2xl" />}
-        closeIcon={<Icon name="x" size="1em" className="text-2xl" />}
+        icon={<Icon name="plus" size="1em" className="ex-text-2xl" />}
+        closeIcon={<Icon name="x" size="1em" className="ex-text-2xl" />}
         actions={[
-          { id: 'note', icon: <Icon name="sticky-note" size="1em" className="text-xl" />, label: '메모' },
-          { id: 'photo', icon: <Icon name="image" size="1em" className="text-xl" />, label: '사진' },
+          { id: 'note', icon: <Icon name="sticky-note" size="1em" className="ex-text-xl" />, label: '메모' },
+          { id: 'photo', icon: <Icon name="image" size="1em" className="ex-text-xl" />, label: '사진' },
         ]}
       />
     </div>
@@ -66,19 +66,19 @@ export const WithCloseButton: Story = {
 /** 펼쳤을 때 주요 동작을 그 자리에서 바로 실행한다 */
 export const WithMainAction: Story = {
   render: () => (
-    <div className="relative h-72 rounded-box bg-elevated">
+    <div className="ex-box ex-relative" style={{ padding: 0, height: '288px' }}>
       <Fab
-        className="absolute bottom-6 end-6"
+        className="ex-absolute" style={{ bottom: '24px', insetInlineEnd: '24px' }}
         label="글쓰기"
-        icon={<Icon name="pencil" size="1em" className="text-2xl" />}
+        icon={<Icon name="pencil" size="1em" className="ex-text-2xl" />}
         mainAction={{
           id: 'write',
-          icon: <Icon name="check" size="1em" className="text-2xl" />,
+          icon: <Icon name="check" size="1em" className="ex-text-2xl" />,
           label: '작성',
         }}
         actions={[
-          { id: 'draft', icon: <Icon name="save" size="1em" className="text-xl" />, label: '임시 저장' },
-          { id: 'discard', icon: <Icon name="trash-2" size="1em" className="text-xl" />, label: '버리기' },
+          { id: 'draft', icon: <Icon name="save" size="1em" className="ex-text-xl" />, label: '임시 저장' },
+          { id: 'discard', icon: <Icon name="trash-2" size="1em" className="ex-text-xl" />, label: '버리기' },
         ]}
       />
     </div>
@@ -88,16 +88,16 @@ export const WithMainAction: Story = {
 /** 부채꼴로 펼친다 */
 export const Flower: Story = {
   render: () => (
-    <div className="relative h-72 rounded-box bg-elevated">
+    <div className="ex-box ex-relative" style={{ padding: 0, height: '288px' }}>
       <Fab
         flower
-        className="absolute bottom-6 end-6"
+        className="ex-absolute" style={{ bottom: '24px', insetInlineEnd: '24px' }}
         label="공유"
-        icon={<Icon name="share-2" size="1em" className="text-2xl" />}
+        icon={<Icon name="share-2" size="1em" className="ex-text-2xl" />}
         actions={[
-          { id: 'a', icon: <Icon name="link" size="1em" className="text-xl" /> },
-          { id: 'b', icon: <Icon name="mail" size="1em" className="text-xl" /> },
-          { id: 'c', icon: <Icon name="message-circle" size="1em" className="text-xl" /> },
+          { id: 'a', icon: <Icon name="link" size="1em" className="ex-text-xl" /> },
+          { id: 'b', icon: <Icon name="mail" size="1em" className="ex-text-xl" /> },
+          { id: 'c', icon: <Icon name="message-circle" size="1em" className="ex-text-xl" /> },
         ]}
       />
     </div>

@@ -42,7 +42,7 @@ export const Default: Story = {
 export const Colors: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="flex flex-wrap items-center gap-3">
+    <div className="ex-row">
       <Toggle defaultChecked />
       {COLORS.map((color) => (
         <Toggle key={color} color={color} defaultChecked aria-label={color} />
@@ -54,7 +54,7 @@ export const Colors: Story = {
 export const Sizes: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="flex flex-wrap items-center gap-3">
+    <div className="ex-row">
       {SIZES.map((size) => (
         <Toggle key={size} size={size} color="primary" defaultChecked aria-label={size} />
       ))}
@@ -65,7 +65,7 @@ export const Sizes: Story = {
 export const States: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="flex flex-col gap-2">
+    <div className="ex-stack ex-gap-2">
       <Toggle label="꺼짐" />
       <Toggle label="켜짐" defaultChecked />
       <Toggle label="비활성" disabled />
@@ -78,7 +78,7 @@ export const States: Story = {
 export const WithIcons: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="flex flex-wrap items-center gap-4">
+    <div className="ex-row ex-gap-4">
       <Toggle size="lg" offIcon={<Icon name="moon" size="1em" />} onIcon={<Icon name="sun" size="1em" />} />
       <Toggle
         size="lg"
@@ -98,9 +98,9 @@ export const Controlled: Story = {
     const [on, setOn] = useState(false);
 
     return (
-      <div className="flex flex-col gap-3">
+      <div className="ex-stack">
         <Toggle color="primary" label="다크 모드" checked={on} onChange={(e) => setOn(e.target.checked)} />
-        <p className="text-sm opacity-60">현재 상태: {on ? '켜짐' : '꺼짐'}</p>
+        <p className="ex-note">현재 상태: {on ? '켜짐' : '꺼짐'}</p>
       </div>
     );
   },

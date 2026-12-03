@@ -5,14 +5,18 @@
  *   .nw-rating__item             one radio, painted through a shape mask
  *   .nw-rating__item--<shape>    star, star-2, heart, squircle, circle, diamond
  *   .nw-rating__item--half-start / --half-end   left / right half in half mode
+ *   .nw-rating--<role>           fill color: primary, secondary, accent, neutral,
+ *                                info, success, warning (default), error
  *
- * The fill color comes from a background utility on each item (the `color`
- * prop, e.g. bg-warning). Items after the checked one fade to 20%.
+ * The fill color is --_fill, set by the color modifier on the group (the `color`
+ * prop). A non-role `color` value lands on each item as a consumer class that sets
+ * its own background-color. Items after the checked one fade to 20%.
  * Mask images are shape outlines only (alpha), not colors.
  */
 @layer components {
   .nw-rating {
     --_size: 1.5rem;
+    --_fill: var(--nw-ink);
     position: relative;
     display: inline-flex;
     align-items: center;
@@ -40,7 +44,7 @@
   }
 
   .nw-rating__item {
-    background-color: var(--nw-ink);
+    background-color: var(--_fill);
     mask-repeat: no-repeat;
     mask-position: center;
     mask-size: contain;
@@ -116,4 +120,14 @@
   .nw-rating--md { --_size: 1.5rem; }
   .nw-rating--lg { --_size: 1.75rem; }
   .nw-rating--xl { --_size: 2rem; }
+
+  /* ---- Fill colors ---------------------------------------------------- */
+  .nw-rating--primary { --_fill: var(--nw-primary); }
+  .nw-rating--secondary { --_fill: var(--nw-secondary); }
+  .nw-rating--accent { --_fill: var(--nw-accent); }
+  .nw-rating--neutral { --_fill: var(--nw-neutral); }
+  .nw-rating--info { --_fill: var(--nw-info); }
+  .nw-rating--success { --_fill: var(--nw-success); }
+  .nw-rating--warning { --_fill: var(--nw-warning); }
+  .nw-rating--error { --_fill: var(--nw-error); }
 }

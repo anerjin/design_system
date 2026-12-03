@@ -42,16 +42,16 @@ export const Default: Story = {
 export const Effects: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="flex flex-wrap items-center gap-8">
+    <div className="ex-row ex-gap-8 ex-items-center">
       {EFFECTS.map((effect) => (
-        <div key={effect} className="flex flex-col items-center gap-2">
+        <div key={effect} className="ex-stack ex-gap-2 ex-items-center">
           <Swap
             effect={effect}
             label={effect}
-            on={<Icon name="sun" size="1em" className="text-3xl" />}
-            off={<Icon name="moon" size="1em" className="text-3xl" />}
+            on={<Icon name="sun" size="1em" className="ex-text-3xl" />}
+            off={<Icon name="moon" size="1em" className="ex-text-3xl" />}
           />
-          <span className="text-xs opacity-60">{effect}</span>
+          <span className="ex-caption">{effect}</span>
         </div>
       ))}
     </div>
@@ -64,7 +64,7 @@ export const TextSwap: Story = {
   render: () => (
     <Swap
       label="켜짐/꺼짐"
-      className="h-9 min-w-64 rounded-pill border border-line bg-elevated px-4 text-sm font-semibold text-ink"
+      className="ex-text-sm ex-strong" style={{ background: 'var(--nw-elevated)', border: '1px solid var(--nw-line)', height: '36px', minWidth: '256px', paddingInline: '16px', borderRadius: '9999px', color: 'var(--nw-ink)' }}
       on={<span>ON</span>}
       off={<span>OFF</span>}
     />
@@ -74,15 +74,27 @@ export const TextSwap: Story = {
 /** 햄버거 ↔ 닫기 아이콘 */
 export const MenuIcon: Story = {
   parameters: { layout: 'padded' },
-  render: () => (
-    <Swap
-      effect="rotate"
-      label="메뉴 열기"
-      className="size-10 rounded-full text-ink transition-colors hover:bg-elevated"
-      on={<Icon name="x" size="1em" className="text-2xl" />}
-      off={<Icon name="menu" size="1em" className="text-2xl" />}
-    />
-  ),
+  render: function MenuIconStory() {
+    const [hover, setHover] = useState(false);
+    return (
+      <Swap
+        effect="rotate"
+        label="메뉴 열기"
+        onMouseEnter={() => setHover(true)}
+        onMouseLeave={() => setHover(false)}
+        style={{
+          width: 40,
+          height: 40,
+          borderRadius: 9999,
+          color: 'var(--nw-ink)',
+          background: hover ? 'var(--nw-elevated)' : 'transparent',
+          transition: 'background-color var(--nw-transition-fast)',
+        }}
+        on={<Icon name="x" size="1em" className="ex-text-2xl" />}
+        off={<Icon name="menu" size="1em" className="ex-text-2xl" />}
+      />
+    );
+  },
 };
 
 export const Controlled: Story = {
@@ -91,16 +103,16 @@ export const Controlled: Story = {
     const [on, setOn] = useState(false);
 
     return (
-      <div className="flex flex-col items-center gap-3">
+      <div className="ex-stack ex-gap-3 ex-items-center">
         <Swap
           effect="flip"
           label="좋아요"
           checked={on}
           onChange={setOn}
-          on={<Icon name="heart" size="1em" className="text-3xl text-error" fill="currentColor" />}
-          off={<Icon name="heart" size="1em" className="text-3xl" />}
+          on={<Icon name="heart" size="1em" className="ex-text-3xl" style={{ color: 'var(--nw-error)' }} fill="currentColor" />}
+          off={<Icon name="heart" size="1em" className="ex-text-3xl" />}
         />
-        <span className="text-sm opacity-60">{on ? '좋아요 누름' : '아직 안 누름'}</span>
+        <span className="ex-note">{on ? '좋아요 누름' : '아직 안 누름'}</span>
       </div>
     );
   },

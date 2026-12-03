@@ -29,7 +29,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   args: { value: 42 },
-  render: (args) => <span className="font-mono text-5xl"><Countdown {...args} /></span>,
+  render: (args) => <span className="ex-mono" style={{ fontSize: 'var(--nw-text-5xl)', lineHeight: 'var(--nw-text-5xl-leading)' }}><Countdown {...args} /></span>,
 };
 
 /** 숫자가 바뀔 때 굴러가는 애니메이션이 붙는다 */
@@ -43,7 +43,7 @@ export const Ticking: Story = {
     }, []);
 
     return (
-      <span className="font-mono text-6xl">
+      <span className="ex-mono" style={{ fontSize: 'var(--nw-text-6xl)', lineHeight: 'var(--nw-text-6xl-leading)' }}>
         <Countdown value={n} label={`${n}초 남음`} />
       </span>
     );
@@ -74,8 +74,8 @@ export const Styled: Story = {
     const [target] = useState(() => new Date(Date.now() + 5 * 3600_000));
 
     return (
-      <div className="w-fit rounded-box bg-neutral p-6 text-neutral-content">
-        <p className="mb-3 text-sm opacity-70">할인 종료까지</p>
+      <div className="ex-p-6" style={{ background: 'var(--nw-neutral)', borderRadius: 'var(--nw-radius-lg)', color: 'var(--nw-neutral-content)', width: 'fit-content' }}>
+        <p className="ex-text-sm" style={{ marginBottom: '12px', opacity: 0.7 }}>할인 종료까지</p>
         <CountdownTimer target={target} showDays={false} />
       </div>
     );

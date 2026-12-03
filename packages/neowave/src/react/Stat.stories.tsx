@@ -56,14 +56,14 @@ export const WithFigure: Story = {
       items={[
         {
           id: 'likes',
-          figure: <Icon name="heart" size="1em" className="text-3xl text-tone-1" />,
+          figure: <Icon name="heart" size="1em" className="ex-text-3xl" style={{ color: 'var(--nw-tone-1)' }} />,
           title: '좋아요',
           value: '25.6K',
           description: '지난주 대비 +21%',
         },
         {
           id: 'views',
-          figure: <Icon name="eye" size="1em" className="text-3xl text-accent-strong" />,
+          figure: <Icon name="eye" size="1em" className="ex-text-3xl" style={{ color: 'var(--nw-accent-strong)' }} />,
           title: '조회수',
           value: '2.6M',
           description: '지난주 대비 +8%',
@@ -100,7 +100,7 @@ export const WithActions: Story = {
           title: '남은 초대권',
           value: '3장',
           actions: (
-            <div className="flex gap-2">
+            <div className="ex-row ex-gap-2 ex-nowrap ex-items-stretch">
               <Button size="sm" variant="outline">
                 보기
               </Button>

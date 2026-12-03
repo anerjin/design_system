@@ -2,7 +2,7 @@
  * 클래스 문자열 조립 헬퍼.
  *
  * 주의: 클래스는 반드시 리터럴 문자열이어야 한다.
- * Tailwind v4 스캐너는 `btn-${color}` 같은 템플릿 리터럴을 읽지 못하므로,
+ * `nw-button--${color}`처럼 조립하면 CSS에 정의된 클래스를 TSX에서 검색으로 찾을 수 없으므로,
  * 조건부 클래스는 항상 리터럴 룩업 맵(`Record<T, string>`)을 거쳐서 넣는다.
  */
 export function cx(...parts: unknown[]): string {

@@ -86,14 +86,14 @@ export function Modules({
           <div className="module-search">
             <Input
               size="sm"
-              className="w-full"
+              className="module-fill"
               leftIcon={<Icon name="search" size={16} />}
               aria-label="모듈 검색"
               placeholder="모듈, 컴포넌트, ID 검색"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
             />
-            <Badge variant="outline" className="shrink-0 whitespace-nowrap" aria-live="polite">
+            <Badge variant="outline" className="module-count" aria-live="polite">
               {visible.length}개
             </Badge>
           </div>

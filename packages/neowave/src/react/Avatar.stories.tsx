@@ -61,11 +61,11 @@ export const Default: Story = {
 export const Sizes: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="flex flex-wrap items-end gap-3">
+    <div className="ex-row ex-items-end">
       {SIZES.map((size) => (
-        <div key={size} className="flex flex-col items-center gap-1">
+        <div key={size} className="ex-stack ex-gap-1 ex-items-center">
           <Avatar initials="서준" color="primary" size={size} />
-          <span className="text-xs text-ink-muted">{size}</span>
+          <span className="ex-caption">{size}</span>
         </div>
       ))}
     </div>
@@ -75,11 +75,11 @@ export const Sizes: Story = {
 export const Shapes: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="flex flex-wrap items-end gap-3">
+    <div className="ex-row ex-items-end">
       {SHAPES.map((shape) => (
-        <div key={shape} className="flex flex-col items-center gap-1">
+        <div key={shape} className="ex-stack ex-gap-1 ex-items-center">
           <Avatar initials="서준" color="accent" shape={shape} />
-          <span className="text-xs text-ink-muted">{shape}</span>
+          <span className="ex-caption">{shape}</span>
         </div>
       ))}
     </div>
@@ -90,7 +90,7 @@ export const Shapes: Story = {
 export const WithImage: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="flex flex-wrap items-center gap-3">
+    <div className="ex-row">
       {SHAPES.map((shape) => (
         <Avatar key={shape} src={PHOTO} shape={shape} alt="사용자" />
       ))}
@@ -102,7 +102,7 @@ export const WithImage: Story = {
 export const Placeholder: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="ex-row ex-gap-2">
       {COLORS.map((color) => (
         <Avatar key={color} initials={color.slice(0, 2)} color={color} />
       ))}
@@ -114,7 +114,7 @@ export const Placeholder: Story = {
 export const Status: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="flex flex-wrap items-center gap-4">
+    <div className="ex-row ex-gap-4">
       <Avatar initials="서준" color="primary" status="online" alt="접속 중" />
       <Avatar initials="하윤" color="neutral" status="offline" alt="오프라인" />
       <Avatar src={PHOTO} status="online" alt="접속 중" />
@@ -125,7 +125,7 @@ export const Status: Story = {
 export const Group: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="flex flex-col gap-6">
+    <div className="ex-stack ex-gap-6">
       <AvatarGroup>
         {NAMES.slice(0, 3).map((name, i) => (
           <Avatar key={name} initials={name} color={COLORS[i + 1]} />

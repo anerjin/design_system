@@ -73,7 +73,7 @@ export function ActivityModule() {
         }))}
       />
     ) : (
-      <p role="status" className="module-small py-6 text-center">
+      <p role="status" className="module-small module-placeholder">
         확인하지 않은 활동이 없습니다.
       </p>
     );

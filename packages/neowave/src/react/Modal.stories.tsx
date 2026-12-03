@@ -67,7 +67,7 @@ export const Default: Story = {
           모달 열기
         </Button>
         {deleted && (
-          <p role="status" className="text-sm">
+          <p role="status" className="ex-text-sm">
             예제 프로젝트를 삭제했습니다.
           </p>
         )}
@@ -94,11 +94,12 @@ export const Default: Story = {
           }
         >
           <p>프로젝트와 연결된 파일이 함께 삭제됩니다. 삭제된 항목은 복구할 수 없습니다.</p>
-          <div className="mt-4 flex items-center gap-3 rounded-lg border border-line bg-elevated/40 p-4">
+          <div className="ex-row ex-nowrap ex-p-4"
+            style={{ marginTop: 16, border: '1px solid var(--nw-line)', borderRadius: 'var(--nw-radius-sm)', background: 'color-mix(in srgb, var(--nw-elevated) 40%, transparent)' }}>
             <Icon name="folder" size={20} />
             <div>
-              <p className="font-medium">웹사이트 리뉴얼</p>
-              <p className="text-xs opacity-60">파일 12개 · 팀원 4명</p>
+              <p style={{ fontWeight: 500 }}>웹사이트 리뉴얼</p>
+              <p className="ex-caption">파일 12개 · 팀원 4명</p>
             </div>
           </div>
         </Modal>
@@ -133,11 +134,12 @@ export const WithoutHeader: Story = {
             </>
           }
         >
-          <div className="mb-4 flex size-10 items-center justify-center rounded-full bg-elevated">
+          <div className="ex-center"
+            style={{ marginBottom: 16, width: '2.5rem', height: '2.5rem', borderRadius: 'var(--nw-radius-pill)', background: 'var(--nw-elevated)' }}>
             <Icon name="check" size={20} />
           </div>
-          <h2 className="text-base font-semibold">변경사항을 저장했습니다</h2>
-          <p className="mt-2 opacity-70">새로운 설정이 적용되었습니다. 이제 작업을 이어갈 수 있습니다.</p>
+          <h2 className="ex-text-base ex-strong">변경사항을 저장했습니다</h2>
+          <p className="ex-muted" style={{ marginTop: 8 }}>새로운 설정이 적용되었습니다. 이제 작업을 이어갈 수 있습니다.</p>
         </Modal>
       </>
     );
@@ -155,14 +157,14 @@ export const WithoutFooter: Story = {
           Footer 없는 모달
         </Button>
         <Modal open={open} onClose={() => setOpen(false)} title="프로젝트 정보">
-          <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-4">
-            <dt className="opacity-60">프로젝트</dt>
+          <dl className="ex-grid" style={{ gridTemplateColumns: 'auto 1fr', columnGap: 24, rowGap: 16 }}>
+            <dt className="ex-muted">프로젝트</dt>
             <dd>웹사이트 리뉴얼</dd>
-            <dt className="opacity-60">담당 팀</dt>
+            <dt className="ex-muted">담당 팀</dt>
             <dd>디자인팀</dd>
-            <dt className="opacity-60">진행 상태</dt>
+            <dt className="ex-muted">진행 상태</dt>
             <dd>디자인 검토 중</dd>
-            <dt className="opacity-60">마지막 수정</dt>
+            <dt className="ex-muted">마지막 수정</dt>
             <dd>오늘 오후 2:30</dd>
           </dl>
         </Modal>
@@ -182,15 +184,16 @@ export const BodyOnly: Story = {
           Body만 있는 모달
         </Button>
         <Modal open={open} onClose={() => setOpen(false)} header={false} size="sm" aria-label="동기화 완료">
-          <div className="py-4 text-center">
-            <div className="mx-auto mb-5 flex size-12 items-center justify-center rounded-full bg-primary text-primary-content">
+          <div className="ex-center-text" style={{ paddingBlock: 16 }}>
+            <div className="ex-center"
+              style={{ marginInline: 'auto', marginBottom: 20, width: '3rem', height: '3rem', borderRadius: 'var(--nw-radius-pill)', background: 'var(--nw-primary)', color: 'var(--nw-primary-content)' }}>
               <Icon name="check" size={24} />
             </div>
-            <h2 className="text-base font-semibold" tabIndex={-1} autoFocus>
+            <h2 className="ex-text-base ex-strong" tabIndex={-1} autoFocus>
               모든 파일이 최신 상태입니다
             </h2>
-            <p className="mt-2 opacity-70">팀의 변경사항을 모두 동기화했습니다.</p>
-            <p className="mt-6 text-xs opacity-60">바깥 영역을 누르거나 Esc 키로 닫을 수 있습니다.</p>
+            <p className="ex-muted" style={{ marginTop: 8 }}>팀의 변경사항을 모두 동기화했습니다.</p>
+            <p className="ex-caption" style={{ marginTop: 24 }}>바깥 영역을 누르거나 Esc 키로 닫을 수 있습니다.</p>
           </div>
         </Modal>
       </>
@@ -208,7 +211,7 @@ export const EditForm: Story = {
     const formId = useId();
     const inputId = useId();
     return (
-      <div className="grid justify-items-center gap-3">
+      <div className="ex-grid ex-gap-3" style={{ justifyItems: 'center' }}>
         <Button
           variant="outline"
           onClick={() => {
@@ -218,7 +221,7 @@ export const EditForm: Story = {
         >
           프로젝트 수정
         </Button>
-        <p role="status" className="text-sm">
+        <p role="status" className="ex-text-sm">
           프로젝트: {saved}
         </p>
         <Modal
@@ -238,7 +241,7 @@ export const EditForm: Story = {
         >
           <form
             id={formId}
-            className="grid gap-3"
+            className="ex-grid ex-gap-3"
             onSubmit={(event) => {
               event.preventDefault();
               if (!name.trim()) return;
@@ -246,14 +249,14 @@ export const EditForm: Story = {
               setOpen(false);
             }}
           >
-            <p className="mb-2 opacity-70">팀원에게 표시되는 프로젝트 이름을 변경합니다.</p>
+            <p className="ex-muted" style={{ marginBottom: 8 }}>팀원에게 표시되는 프로젝트 이름을 변경합니다.</p>
             <Label htmlFor={inputId}>프로젝트 이름</Label>
             <Input
               id={inputId}
               value={name}
               onChange={(event) => setName(event.target.value)}
               required
-              className="w-full"
+              className="ex-w-full"
             />
           </form>
         </Modal>
@@ -269,7 +272,7 @@ export const Sizes: Story = {
 
     return (
       <>
-        <div className="flex flex-wrap gap-2">
+        <div className="ex-row ex-items-stretch ex-gap-2">
           {SIZES.map((s) => (
             <Button key={s} variant="outline" onClick={() => setSize(s)}>
               {s}
@@ -301,7 +304,7 @@ export const Placements: Story = {
 
     return (
       <>
-        <div className="flex flex-wrap gap-2">
+        <div className="ex-row ex-items-stretch ex-gap-2">
           {PLACEMENTS.map((p) => (
             <Button key={p} variant="outline" onClick={() => setPlacement(p)}>
               {p}
@@ -371,7 +374,7 @@ export const Composed: Story = {
         <Modal open={open} onClose={() => setOpen(false)} size="lg">
           <Modal.Title>배포 요약</Modal.Title>
           <Modal.Body>
-            <ul className="list-disc ps-5 text-sm">
+            <ul className="ex-text-sm" style={{ listStyle: 'disc', paddingInlineStart: 20 }}>
               <li>커밋 12개</li>
               <li>변경 파일 34개</li>
               <li>테스트 통과</li>
@@ -416,7 +419,7 @@ export const LongContent: Story = {
           }
         >
           {Array.from({ length: 20 }, (_, i) => (
-            <p key={i} className="mb-3 text-sm">
+            <p key={i} className="ex-text-sm" style={{ marginBottom: 12 }}>
               제{i + 1}조 — 본 약관은 서비스 이용에 관한 사항을 규정합니다.
             </p>
           ))}

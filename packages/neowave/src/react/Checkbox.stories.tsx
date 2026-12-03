@@ -43,7 +43,7 @@ export const Default: Story = {
 export const Colors: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="flex flex-wrap items-center gap-3">
+    <div className="ex-row ex-gap-3 ex-items-center">
       <Checkbox defaultChecked />
       {COLORS.map((color) => (
         <Checkbox key={color} color={color} defaultChecked aria-label={color} />
@@ -55,7 +55,7 @@ export const Colors: Story = {
 export const Sizes: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="flex flex-wrap items-center gap-3">
+    <div className="ex-row ex-gap-3 ex-items-center">
       {SIZES.map((size) => (
         <Checkbox key={size} size={size} color="primary" defaultChecked aria-label={size} />
       ))}
@@ -66,7 +66,7 @@ export const Sizes: Story = {
 export const States: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="flex flex-col gap-1">
+    <div className="ex-stack ex-gap-1">
       <Checkbox label="선택 안 함" />
       <Checkbox label="선택함" defaultChecked />
       <Checkbox label="부분 선택" indeterminate />
@@ -79,7 +79,7 @@ export const States: Story = {
 export const WithDescription: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="flex flex-col gap-2">
+    <div className="ex-stack ex-gap-2">
       <Checkbox
         color="primary"
         label="마케팅 정보 수신"
@@ -97,7 +97,7 @@ export const WithDescription: Story = {
 export const Group: StoryObj<typeof CheckboxGroup> = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="flex flex-col gap-6">
+    <div className="ex-stack ex-gap-6">
       <CheckboxGroup label="관심 분야" required>
         <Checkbox label="프론트엔드" value="fe" defaultChecked />
         <Checkbox label="백엔드" value="be" />

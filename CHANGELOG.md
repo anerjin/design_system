@@ -6,8 +6,8 @@
 
 ## [3.0.0] — 2026-12-03
 
-**NEOWAVE 디자인 시스템으로 전면 교체**했습니다. daisyUI를 제거하고 모노크롬 시각 언어
-(흰색·검은색 사이 순수 회색, 상태 4색만 유채색, 중립 그림자, 큰 라운드, Pretendard·Varino·Caveat)를 자체 CSS로 만들었습니다.
+**NEOWAVE 디자인 시스템으로 전면 교체**했습니다. daisyUI와 Tailwind를 모두 제거하고, 모노크롬 시각 언어
+(흰색·검은색 사이 순수 회색, 상태 4색만 유채색, 중립 그림자, 큰 라운드, Pretendard·Varino·Caveat)를 순수 CSS로 만들었습니다.
 
 ### 💥 호환성이 깨지는 변경
 
@@ -25,20 +25,24 @@
 - **daisyUI 제거** — 의존성, `@plugin "daisyui"`, 내장 테마 35종을 모두 뺐습니다. 컴포넌트 클래스는
   `btn`/`card-body` 같은 daisyUI 이름 대신 NEOWAVE BEM(`nw-button`, `nw-button--primary`, `nw-card__body`)입니다.
   React 컴포넌트의 props는 그대로입니다. 클래스를 직접 쓰던 마크업은 바꿔야 합니다.
+- **Tailwind 제거** — `tailwindcss`·`@tailwindcss/*` 의존성과 Vite 플러그인을 뺐습니다. 리셋은 `base.css`(Tailwind preflight에서 옮김)가,
+  CSS 번들은 esbuild가 맡습니다. 유틸리티 클래스(`flex`, `gap-2`, `bg-card` …)는 더 이상 제공하지 않습니다.
+  `@neowave/core/styles/tokens`(`neowave-tokens.css`)는 이제 `--nw-*` 토큰만 담습니다.
+- **`Rating` `color` prop** — 기본값이 Tailwind 클래스 `'bg-warning'`에서 역할 이름 `'warning'`으로 바뀌었습니다.
+  옛 `'bg-<역할>'` 값도 계속 받습니다.
 - **토큰 교체** — daisyUI 시멘틱 변수(`--color-primary`, `--color-base-100/200/300`, `--color-base-content`)를
   `--nw-*`로 바꿨습니다(`--nw-primary`, `--nw-card`/`--nw-elevated`/`--nw-surface`, `--nw-ink`).
-  Tailwind 유틸리티도 `bg-base-100` → `bg-card`, `bg-base-200` → `bg-elevated`, `border-base-300` → `border-line`,
-  `text-base-content` → `text-ink`로 바뀌었습니다.
+  글자 크기는 Tailwind `--text-*` 대신 `--nw-text-*` / `--nw-text-*-leading`입니다.
 - **`ThemeController` export 변경** — `DAISY_THEMES`/`DaisyTheme` → `NEOWAVE_THEMES`/`NeowaveTheme`.
   기본 테마 목록은 `neowave-light`, `neowave-dark` 두 가지입니다.
 
 ### ✨ 추가
 
 - `tokens.css` — 표면·선·글자·역할색(+ `-content`, AA 대비를 맞춘 `-strong`)·장식 회색(tone-1~4)·
-  라운드(8/12/20/28/pill)·중립 그림자·모션·z-index 토큰, 파생 다크 테마
-- `theme.css` — Tailwind `@theme inline` 연결(`bg-canvas`, `text-ink-muted`, `font-display`, `font-hand`, `rounded-box` …)
+  글자 크기·라운드(8/12/20/28/pill)·중립 그림자·모션·z-index 토큰, 반전 회색 다크 테마
 - `src/styles/components/` — 컴포넌트 하나당 CSS 하나, 작성 규칙은 `src/styles/README.md`
-- `build-css.js` — 대표 클래스 누락과 daisyUI 흔적을 검사
+- `build-css.js` — esbuild 번들, 대표 클래스 누락과 daisyUI·Tailwind 흔적을 검사
+- `examples.css` — 스토리·갤러리 예제 전용 배치 클래스(`ex-row`, `ex-stack`, `ex-grid`, `ex-caption` …)
 
 ## [2.0.0] — 2026-09-08
 
