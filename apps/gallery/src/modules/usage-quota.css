@@ -1,1 +1,294 @@
-/* 사용량과 한도 (UsageQuotaModule) — owner: 41. Scope every rule under .usage-quota-… classes; tokens only. */
+/* 사용량과 한도 (UsageQuotaModule) — owner: 41. Scope every rule under .usage-quota-… classes; tokens only.
+ *
+ * Motion:
+ *   - RadialProgress and Progress fill from their previous value when the period, item or plan
+ *     changes (built in, --nw-duration-count); the percentage and API count count along
+ *     (CountingNumber) and the threshold value rolls (SlidingNumber).
+ *   - one background glides to the selected item (Highlight, .3s ease-out × motion).
+ *   - the threshold marker on every bar slides with the Range: translate on base ease-out with
+ *     the duration × --nw-motion (README rule 9), so reduced motion moves it instantly.
+ *   - the explanation fades and rises in when it changes; the notice slot (alert / upgrade
+ *     confirmation / success) changes height with AutoHeight.
+ * Reduced motion: values and heights jump, text only fades.
+ */
+.usage-quota {
+  display: grid;
+  gap: 16px;
+}
+
+/* ---- Period ------------------------------------------------------------- */
+.usage-quota-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+.usage-quota-period {
+  width: auto;
+  min-width: 8.5rem;
+}
+.usage-quota-range {
+  flex: 1 1 100%;
+  margin: 0;
+}
+
+/* ---- Selected item ------------------------------------------------------ */
+.usage-quota-detail {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--nw-line);
+  border-radius: var(--nw-radius-md);
+  background: var(--nw-card);
+  transition: border-color var(--nw-transition-base);
+}
+.usage-quota-detail[data-level='warning'] {
+  border-color: color-mix(in srgb, var(--nw-warning) 45%, var(--nw-line));
+}
+.usage-quota-detail[data-level='error'] {
+  border-color: color-mix(in srgb, var(--nw-error) 45%, var(--nw-line));
+}
+.usage-quota-radial {
+  flex-shrink: 0;
+}
+.usage-quota-radial-value {
+  display: inline-flex;
+  align-items: baseline;
+  font-size: var(--nw-text-lg);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--nw-tracking-tight);
+}
+.usage-quota-radial-value small {
+  font-size: var(--nw-text-xs);
+  font-weight: 600;
+}
+.usage-quota-detail-body {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.usage-quota-detail-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+.usage-quota-detail-amount {
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-sm);
+  line-height: var(--nw-text-sm-leading);
+  font-variant-numeric: tabular-nums;
+}
+.usage-quota-detail-amount strong {
+  color: var(--nw-ink);
+  font-size: var(--nw-text-base);
+}
+.usage-quota-detail-text {
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-sm);
+  line-height: var(--nw-text-sm-leading);
+  overflow-wrap: anywhere;
+  animation: usage-quota-text-in var(--nw-transition-base);
+}
+[data-level='error'] > .usage-quota-detail-body > .usage-quota-detail-text {
+  color: var(--nw-error-strong);
+}
+@keyframes usage-quota-text-in {
+  from {
+    opacity: 0;
+    translate: 0 calc(var(--nw-motion) * var(--nw-shift-sm));
+  }
+}
+
+/* ---- Item list ---------------------------------------------------------- */
+.usage-quota-items {
+  display: grid;
+  gap: 2px;
+}
+.usage-quota-item {
+  display: grid;
+  gap: 8px;
+  padding: 10px 8px 12px;
+  border-radius: var(--nw-radius-sm);
+  cursor: pointer;
+}
+.usage-quota-item:has(.usage-quota-radio:focus-visible) {
+  box-shadow: var(--nw-focus-ring);
+}
+.usage-quota-item-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  cursor: pointer;
+}
+.usage-quota-item-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--nw-radius-sm);
+  background: var(--nw-elevated);
+  color: var(--nw-ink-muted);
+  transition: background-color var(--nw-transition-fast), color var(--nw-transition-fast);
+}
+.usage-quota-item[data-active] .usage-quota-item-icon {
+  background: var(--nw-card);
+  color: var(--nw-ink);
+}
+.usage-quota-item-name {
+  font-size: var(--nw-text-sm);
+  line-height: var(--nw-text-sm-leading);
+  font-weight: 600;
+}
+.usage-quota-item-amount {
+  margin-inline-start: auto;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.usage-quota-item[data-level='warning'] .usage-quota-item-pct {
+  color: var(--nw-warning-strong);
+  font-weight: 600;
+}
+.usage-quota-item[data-level='error'] .usage-quota-item-pct {
+  color: var(--nw-error-strong);
+  font-weight: 600;
+}
+
+/* Bar + threshold marker. The marker box is as wide as the bar and moves by its own
+ * width × threshold %, so its left edge (the line) lands on the threshold. */
+.usage-quota-bar {
+  position: relative;
+  display: grid;
+  overflow-x: clip;
+  overflow-y: visible;
+  padding-inline-start: 36px;
+}
+.usage-quota-marker {
+  position: absolute;
+  inset: -4px 0 -4px 36px;
+  pointer-events: none;
+  translate: calc(var(--usage-quota-threshold) * 1%) 0;
+  transition: translate calc(var(--nw-duration-base) * var(--nw-motion)) var(--nw-ease-out);
+}
+.usage-quota-marker::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -1px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--nw-ink);
+  box-shadow: 0 0 0 1px var(--nw-card);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .usage-quota-item:not([data-active]):hover .usage-quota-item-icon {
+    color: var(--nw-ink);
+  }
+}
+
+/* ---- Threshold ---------------------------------------------------------- */
+.usage-quota-threshold {
+  display: grid;
+  gap: 8px;
+}
+.usage-quota-threshold-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.usage-quota-label {
+  font-size: var(--nw-text-sm);
+  line-height: var(--nw-text-sm-leading);
+  font-weight: 600;
+}
+.usage-quota-threshold-value {
+  display: inline-flex;
+  font-size: var(--nw-text-sm);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.usage-quota-threshold .module-small {
+  margin: 0;
+}
+
+/* ---- Notice slot (alert, upgrade confirmation, success) ------------------ */
+.usage-quota-notice,
+.usage-quota-confirm,
+.usage-quota-calm {
+  animation: nw-fade-in var(--nw-transition-base);
+}
+.usage-quota-notice:focus-visible,
+.usage-quota-confirm:focus-visible {
+  outline: none;
+  box-shadow: var(--nw-focus-ring);
+}
+.usage-quota-notice {
+  border-radius: var(--nw-radius-md);
+}
+.usage-quota-calm {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+.usage-quota-confirm {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--nw-line-strong);
+  border-radius: var(--nw-radius-md);
+  background: var(--nw-elevated);
+}
+.usage-quota-confirm-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-weight: 700;
+}
+.usage-quota-compare {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  font-size: var(--nw-text-sm);
+  line-height: var(--nw-text-sm-leading);
+}
+.usage-quota-compare > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.usage-quota-compare dt {
+  color: var(--nw-ink-muted);
+}
+.usage-quota-compare dd {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.usage-quota-compare-old {
+  color: var(--nw-ink-subtle);
+  text-decoration: line-through;
+}
+.usage-quota-confirm .module-small {
+  margin: 0;
+}
+.usage-quota-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}

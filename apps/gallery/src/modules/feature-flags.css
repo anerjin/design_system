@@ -1,1 +1,208 @@
-/* 기능 플래그 (FeatureFlagsModule) — owner: 41. Scope every rule under .feature-flags-… classes; tokens only. */
+/* 기능 플래그 (FeatureFlagsModule) — owner: 41. Scope every rule under .feature-flags-… classes; tokens only.
+ *
+ * Motion: Tabs slide their indicator and panel, toggles spring, the rollout percentage rolls
+ * (SlidingNumber). A rollout row fades between its on/off strength (opacity, base). Each new
+ * history entry rises in at the top with a short background fade, and the log's height follows
+ * through AutoHeight. Distances are multiplied by --nw-motion — reduced motion keeps the fades only.
+ */
+.feature-flags {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.feature-flags-tabs {
+  min-width: 0;
+}
+/* Count pill that reads on both the resting and the selected (filled) tab */
+.feature-flags-tab-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  margin-inline-start: 2px;
+  padding-inline: 5px;
+  border-radius: var(--nw-radius-pill);
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  font-size: var(--nw-text-xs);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.feature-flags-panel {
+  display: grid;
+  gap: 10px;
+}
+.feature-flags-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.feature-flags-summary strong {
+  color: var(--nw-ink);
+  font-weight: 600;
+}
+.feature-flags-guard {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--nw-warning-strong);
+  font-size: var(--nw-text-xs);
+  line-height: var(--nw-text-xs-leading);
+}
+
+/* ---- Flag list --------------------------------------------------------- */
+.feature-flags-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--nw-line);
+  border-radius: var(--nw-radius-lg);
+  background: var(--nw-card);
+}
+.feature-flags-item {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 14px 16px;
+}
+.feature-flags-item + .feature-flags-item {
+  border-top: 1px solid var(--nw-line);
+}
+.feature-flags-main {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.feature-flags-main > .nw-toggle {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.feature-flags-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.feature-flags-key {
+  font-family: var(--nw-font-mono);
+  font-size: var(--nw-text-sm);
+  line-height: var(--nw-text-sm-leading);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.feature-flags-desc {
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  line-height: var(--nw-text-xs-leading);
+}
+
+.feature-flags-rollout {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: opacity var(--nw-transition-base);
+}
+.feature-flags-item:not([data-on]) .feature-flags-rollout {
+  opacity: 0.55;
+}
+.feature-flags-rollout > .nw-range-field {
+  flex: 1;
+  min-width: 0;
+}
+.feature-flags-percent {
+  flex-shrink: 0;
+  min-width: 3.25rem;
+  font-size: var(--nw-text-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+.feature-flags-changed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  line-height: var(--nw-text-xs-leading);
+}
+
+/* ---- History ----------------------------------------------------------- */
+.feature-flags-history {
+  display: grid;
+  gap: 8px;
+}
+.feature-flags-history-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.feature-flags-history-title {
+  margin: 0;
+  font-size: var(--nw-text-sm);
+  line-height: var(--nw-text-sm-leading);
+  font-weight: 600;
+}
+.feature-flags-log {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.feature-flags-log-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-width: 0;
+  padding: 6px 8px;
+  border-radius: var(--nw-radius-sm);
+  font-size: var(--nw-text-xs);
+  line-height: var(--nw-text-xs-leading);
+}
+.feature-flags-log-text {
+  flex: 1 1 12rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.feature-flags-log-text code {
+  font-family: var(--nw-font-mono);
+  font-weight: 600;
+}
+.feature-flags-log-meta {
+  flex-shrink: 0;
+  margin-inline-start: auto;
+  color: var(--nw-ink-muted);
+  white-space: nowrap;
+}
+.feature-flags-log-item[data-fresh] {
+  animation:
+    nw-rise-in var(--nw-duration-slow) var(--nw-ease-out),
+    feature-flags-flash 1.6s var(--nw-ease-out);
+}
+@keyframes feature-flags-flash {
+  from {
+    background-color: var(--nw-elevated);
+  }
+}
+
+/* ---- Confirm modal ----------------------------------------------------- */
+.feature-flags-confirm {
+  display: grid;
+  gap: 8px;
+}
+.feature-flags-confirm-flag {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.feature-flags-confirm-impact {
+  margin: 4px 0 0;
+}

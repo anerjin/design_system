@@ -1,1 +1,103 @@
-/* 로그인 기기 (SessionsModule) — owner: b5. Scope every rule under .sessions-… classes; tokens only. */
+/* 로그인 기기 (SessionsModule) — owner: b5. Scope every rule under .sessions-… classes; tokens only.
+ *
+ * Motion: a signed-out device's row fades and slides toward the end quickly (instant),
+ * then its height and padding close (--nw-transition-height, interpolate-size; elsewhere
+ * the row just goes) so the list closes up; the suspicious row's warning icon pulses
+ * gently (nw-pulse, an attention cue — still under reduced motion it only fades).
+ * Distances are multiplied by --nw-motion.
+ */
+.sessions {
+  display: grid;
+  gap: 12px;
+  interpolate-size: allow-keywords;
+}
+
+.sessions-device-icon {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--nw-radius-md);
+  background: var(--nw-elevated);
+  color: var(--nw-ink);
+}
+.sessions-device-icon[data-suspicious] {
+  background: color-mix(in srgb, var(--nw-warning) 18%, transparent);
+  color: var(--nw-warning-strong);
+}
+
+.sessions-row {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.sessions-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  font-size: var(--nw-text-sm);
+}
+.sessions-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 4px;
+  color: var(--nw-warning-strong);
+  font-size: var(--nw-text-xs);
+  line-height: 1.5;
+}
+.sessions-warning > svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  animation: nw-pulse 2s var(--nw-ease-in-out) infinite;
+}
+.sessions-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+/* The suspicious row gets a soft warning wash */
+.sessions .nw-list__row:has(.sessions-row[data-suspicious]) {
+  background: color-mix(in srgb, var(--nw-warning) 7%, transparent);
+}
+
+/* ---- Leaving row ------------------------------------------------------- */
+.sessions .nw-list__row {
+  transition:
+    opacity var(--nw-transition-instant),
+    translate var(--nw-transition-instant),
+    height var(--nw-transition-height) var(--nw-duration-instant),
+    padding-block var(--nw-transition-height) var(--nw-duration-instant);
+}
+.sessions .nw-list__row:has(.sessions-row[data-leaving]) {
+  height: 0;
+  padding-block: 0;
+  overflow: clip;
+  opacity: 0;
+  translate: calc(var(--nw-motion) * var(--nw-shift-lg)) 0;
+  pointer-events: none;
+}
+
+.sessions-status:empty {
+  display: none;
+}
+.sessions-status {
+  animation: nw-fade-in var(--nw-transition-fast);
+}
+
+.sessions-confirm-list {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--nw-text-sm);
+}
+.sessions-confirm-list > li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}

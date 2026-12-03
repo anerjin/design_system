@@ -1,1 +1,393 @@
-/* 사용자 관리 (UsersAdminModule) — owner: 41. Scope every rule under .users-admin-… classes; tokens only. */
+/* 사용자 관리 (UsersAdminModule) — owner: 41. Scope every rule under .users-admin-… classes; tokens only.
+ *
+ * Layout: toolbar (search · role filter · invite), status Tabs, the Table inside an AutoHeight
+ * (row count changes glide), a summary/result line, and a bulk-action bar. Under 560px of card
+ * width the table turns into stacked two-line rows (container query); the header keeps only
+ * the select-all checkbox.
+ *
+ * Motion:
+ *  - Bulk bar: a zero-height sticky dock at the end of the module holds the bar. It rises from
+ *    below (translate 100% × --nw-motion on --nw-spring-pop, opacity fast) and drops away on
+ *    --nw-transition-instant; visibility flips after the exit so it leaves the tab order.
+ *  - Rows: a changed row (role, status, undo) flashes a neutral tint; an invited row also rises
+ *    in; a deleted row fades and slides toward the end (instant) before it is removed.
+ *  - Built in: Tabs panel slide, Badge count pop, SlidingNumber in the bar, Table sort
+ *    (animateSort), AutoHeight, Modal.
+ *  Reduced motion: --nw-motion is 0, so nothing moves; fades and the tint flash remain.
+ */
+.users-admin {
+  container: users-admin / inline-size;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* never wider than the card, whatever the input's intrinsic width */
+  gap: 12px;
+}
+
+/* ---- Toolbar ----------------------------------------------------------- */
+.users-admin-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.users-admin-search {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+.users-admin-role-filter {
+  flex: none;
+  width: 8.5rem;
+}
+/* The module draws its own clear button (Chrome's native one ignores the theme) */
+.users-admin-search input::-webkit-search-cancel-button {
+  appearance: none;
+}
+.users-admin-clear {
+  margin-inline-end: -6px;
+  animation: nw-pop var(--nw-spring-pop);
+}
+
+.users-admin-panels {
+  padding-block: 12px 0;
+}
+
+/* ---- Cells -------------------------------------------------------------- */
+.users-admin-person {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  max-width: 100%;
+}
+.users-admin-person > .nw-avatar {
+  flex-shrink: 0;
+}
+.users-admin-name {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.users-admin-email {
+  display: block;
+  overflow: hidden;
+  color: var(--nw-ink-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.users-admin-role {
+  width: 6.5rem;
+}
+.users-admin-status {
+  white-space: nowrap;
+}
+.users-admin-seen {
+  color: var(--nw-ink-muted);
+  white-space: nowrap;
+}
+.users-admin-mark {
+  padding-inline: 1px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--nw-ink) 14%, transparent);
+  color: inherit;
+}
+.users-admin-row-inactive .users-admin-person,
+.users-admin-row-inactive .users-admin-email {
+  opacity: 0.55;
+}
+
+/* ---- Row motion --------------------------------------------------------- */
+/* Two identical keyframes: alternating the name restarts the flash on a row that flashed before */
+.users-admin-table > tbody > tr.users-admin-flash-a {
+  animation: users-admin-flash-a 1.4s var(--nw-ease-out);
+}
+.users-admin-table > tbody > tr.users-admin-flash-b {
+  animation: users-admin-flash-b 1.4s var(--nw-ease-out);
+}
+.users-admin-table > tbody > tr.users-admin-row-new {
+  animation:
+    users-admin-flash-a 1.6s var(--nw-ease-out),
+    nw-rise-in var(--nw-transition-slow);
+}
+.users-admin-table > tbody > tr.users-admin-row-leaving {
+  opacity: 0;
+  translate: calc(var(--nw-motion) * var(--nw-shift-lg)) 0;
+  transition:
+    opacity var(--nw-transition-instant),
+    translate var(--nw-transition-instant);
+}
+@keyframes users-admin-flash-a {
+  from,
+  25% {
+    background-color: color-mix(in srgb, var(--nw-accent) 22%, var(--nw-card));
+  }
+}
+@keyframes users-admin-flash-b {
+  from,
+  25% {
+    background-color: color-mix(in srgb, var(--nw-accent) 22%, var(--nw-card));
+  }
+}
+
+/* ---- Empty results ------------------------------------------------------ */
+.users-admin-empty {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 40px 16px;
+  border: 1px dashed var(--nw-line-strong);
+  border-radius: var(--nw-radius-lg);
+  text-align: center;
+  animation: nw-rise-in var(--nw-transition-slow);
+}
+.users-admin-empty > .module-muted {
+  margin-bottom: 4px;
+  font-size: var(--nw-text-sm);
+}
+.users-admin-empty-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 4px;
+  border-radius: var(--nw-radius-pill);
+  background: var(--nw-elevated);
+  color: var(--nw-ink-muted);
+}
+
+/* ---- Summary / result line (the bulk bar covers it while rows are selected) */
+.users-admin-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  min-height: 48px;
+}
+.users-admin-summary,
+.users-admin-result {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.users-admin-count,
+.users-admin-message {
+  margin: 0;
+  font-size: var(--nw-text-sm);
+  line-height: var(--nw-text-sm-leading);
+}
+.users-admin-count {
+  color: var(--nw-ink-muted);
+}
+.users-admin-message-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  animation: nw-rise-in var(--nw-transition-base);
+}
+.users-admin-message-text > .nw-icon {
+  flex-shrink: 0;
+  color: var(--nw-success-strong);
+}
+
+/* ---- Bulk action bar ----------------------------------------------------- */
+.users-admin-dock {
+  position: sticky;
+  bottom: 12px;
+  z-index: 5;
+  height: 0;
+  margin-top: -12px; /* cancels the grid gap: the bar sits exactly over the summary line */
+}
+.users-admin-bulk {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 6px 6px 6px 8px;
+  border: 1px solid var(--nw-line-strong);
+  border-radius: var(--nw-radius-lg);
+  background: var(--nw-card);
+  box-shadow: var(--nw-shadow-lg);
+  opacity: 0;
+  translate: 0 calc(var(--nw-motion) * 100%);
+  visibility: hidden;
+  transition:
+    opacity var(--nw-transition-instant),
+    translate var(--nw-transition-instant),
+    visibility 0s linear var(--nw-duration-instant);
+}
+.users-admin-bulk[data-open] {
+  opacity: 1;
+  translate: 0 0;
+  visibility: visible;
+  transition:
+    opacity var(--nw-transition-fast),
+    translate var(--nw-spring-pop),
+    visibility 0s;
+}
+.users-admin-bulk-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--nw-text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.users-admin-bulk-num {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.75rem;
+  height: 1.5rem;
+  padding-inline: 6px;
+  border-radius: var(--nw-radius-pill);
+  background: var(--nw-primary);
+  color: var(--nw-primary-content);
+  font-variant-numeric: tabular-nums;
+}
+.users-admin-bulk-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: auto;
+}
+.users-admin-role-menu {
+  width: 10rem;
+}
+
+/* ---- Modals ------------------------------------------------------------- */
+.users-admin-confirm-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.users-admin-confirm-list > li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.users-admin-confirm-name {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.users-admin-error {
+  color: var(--nw-error-strong);
+}
+/* Shake once per failed submit; alternating names restart it */
+.users-admin-field[data-shake='a'] {
+  animation: nw-shake 0.4s var(--nw-ease-out);
+}
+.users-admin-field[data-shake='b'] {
+  animation: users-admin-shake 0.4s var(--nw-ease-out);
+}
+@keyframes users-admin-shake {
+  20%,
+  60% {
+    translate: calc(var(--nw-motion) * -3px) 0;
+  }
+  40%,
+  80% {
+    translate: calc(var(--nw-motion) * 3px) 0;
+  }
+}
+
+/* ---- Narrow card: stacked rows ------------------------------------------- */
+@container users-admin (max-width: 560px) {
+  .users-admin-search {
+    flex-basis: 100%;
+  }
+  .users-admin-role-filter {
+    flex: 1 1 auto;
+    width: auto;
+  }
+  /* four status tabs fit a phone-width card without scrolling */
+  .users-admin-tabs {
+    --_px: 0.5rem;
+  }
+
+  .users-admin-table,
+  .users-admin-table > thead,
+  .users-admin-table > tbody {
+    display: block;
+  }
+  .users-admin-table > thead > tr {
+    display: flex;
+  }
+  .users-admin-table > thead > tr > th:not(.nw-table__select) {
+    display: none;
+  }
+  .users-admin-table > thead > tr > th.nw-table__select {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 12px;
+    width: auto;
+    padding: 8px 12px;
+  }
+  .users-admin-table > thead > tr > th.nw-table__select::after {
+    content: '전체 선택' / '';
+    font-weight: 500;
+  }
+  .users-admin-table > tbody > tr {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'check name   status'
+      'check email  email'
+      'check role   seen';
+    align-items: center;
+    gap: 2px 10px;
+    padding: 10px 12px 12px;
+    border-bottom: 1px solid var(--nw-line);
+  }
+  .users-admin-table > tbody > tr:last-child {
+    border-bottom: 0;
+  }
+  .users-admin-table > tbody > tr > td {
+    display: block;
+    width: auto;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  /* email and role line up with the name, past the 32px avatar */
+  .users-admin-table > tbody > tr > td:nth-child(1) {
+    grid-area: check;
+    align-self: start;
+    padding-top: 8px;
+  }
+  .users-admin-table > tbody > tr > td:nth-child(2) {
+    grid-area: name;
+  }
+  .users-admin-table > tbody > tr > td:nth-child(3) {
+    grid-area: email;
+    padding-inline-start: 42px;
+    font-size: var(--nw-control-fs-xs);
+  }
+  .users-admin-table > tbody > tr > td:nth-child(4) {
+    grid-area: role;
+    padding: 6px 0 0 42px;
+  }
+  .users-admin-table > tbody > tr > td:nth-child(5) {
+    grid-area: status;
+    justify-self: end;
+  }
+  .users-admin-table > tbody > tr > td:nth-child(6) {
+    grid-area: seen;
+    align-self: end;
+    padding-bottom: 6px;
+    font-size: var(--nw-control-fs-xs);
+    text-align: end;
+  }
+  .users-admin-role {
+    width: 7rem;
+  }
+}

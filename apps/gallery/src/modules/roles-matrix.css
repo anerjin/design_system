@@ -1,1 +1,381 @@
-/* 권한 매트릭스 (RolesMatrixModule) — owner: 41. Scope every rule under .roles-matrix-… classes; tokens only. */
+/* 권한 매트릭스 (RolesMatrixModule) — owner: 41. Scope every rule under .roles-matrix-… classes; tokens only.
+ *
+ * Layout: an ARIA table built from CSS grid rows that share one column template
+ * (--roles-matrix-cols). The matrix scrolls sideways inside .roles-matrix-scroll and the
+ * permission column stays put (position: sticky). Group bodies clip with overflow: clip, not
+ * hidden, so the sticky column still sticks to the outer scroller.
+ *
+ * Motion:
+ *   - group bodies open and close with grid rows 0fr → 1fr on --nw-transition-height; the rows
+ *     fade in after the height starts and fade out faster (instant); the chevron turns on
+ *     --nw-spring-pop. Closed bodies are visibility: hidden, so their checkboxes leave the tab order.
+ *   - a changed cell tints (base) and its dot pops in on --nw-spring-bounce from scale 1 - motion.
+ *   - role counts roll (SlidingNumber); the pending badge pops when its text changes (Badge).
+ *   - the save bar rises in (shift-lg × motion, slow ease-out) and leaves instantly; the saved
+ *     message fades in.
+ * Reduced motion: heights snap, the dot and bar only fade, numbers swap in place.
+ */
+.roles-matrix {
+  display: grid;
+  gap: 14px;
+  container-type: inline-size;
+}
+
+/* ---- Toolbar ------------------------------------------------------------ */
+.roles-matrix-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.roles-matrix-search {
+  flex: 1 1 13rem;
+  min-width: 0;
+}
+.roles-matrix-toolbar-end {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+/* ---- Matrix ------------------------------------------------------------- */
+.roles-matrix-scroll {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  border: 1px solid var(--nw-line);
+  border-radius: var(--nw-radius-md);
+  background: var(--nw-card);
+}
+.roles-matrix-scroll:focus-visible {
+  outline: none;
+  box-shadow: var(--nw-focus-ring);
+}
+.roles-matrix-table {
+  --roles-matrix-cols: minmax(9.5rem, 1fr) repeat(4, minmax(4.75rem, 6.5rem));
+  min-width: 28.5rem;
+  font-size: var(--nw-text-sm);
+  line-height: var(--nw-text-sm-leading);
+}
+.roles-matrix-row {
+  --roles-matrix-bg: var(--nw-card);
+  display: grid;
+  grid-template-columns: var(--roles-matrix-cols);
+  background: var(--roles-matrix-bg);
+  transition: background-color var(--nw-transition-fast);
+}
+.roles-matrix-row > * {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 2.5rem;
+  padding: 6px 10px;
+  border-top: 1px solid var(--nw-line);
+}
+.roles-matrix-head .roles-matrix-row > * {
+  border-top: 0;
+  min-height: 3rem;
+}
+
+/* The permission column stays visible while the roles scroll under it */
+.roles-matrix-row > .roles-matrix-feature {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  justify-content: flex-start;
+  gap: 8px;
+  background: var(--roles-matrix-bg);
+  box-shadow: inset -1px 0 0 var(--nw-line);
+  transition: background-color var(--nw-transition-fast);
+}
+.roles-matrix-head .roles-matrix-feature,
+.roles-matrix-role {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-weight: 600;
+}
+.roles-matrix-row > .roles-matrix-role {
+  flex-direction: column;
+  gap: 2px;
+  padding-inline: 4px;
+}
+.roles-matrix-role-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  color: var(--nw-ink);
+  font-size: var(--nw-text-sm);
+}
+.roles-matrix-role-count {
+  display: inline-flex;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+.roles-matrix-lock {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--nw-radius-xs);
+  background: transparent;
+  color: var(--nw-ink-muted);
+  cursor: help;
+  transition: background-color var(--nw-transition-fast), color var(--nw-transition-fast);
+}
+.roles-matrix-lock:focus-visible {
+  outline: none;
+  box-shadow: var(--nw-focus-ring);
+}
+.roles-matrix-lock[aria-expanded='true'] {
+  background: var(--nw-elevated);
+  color: var(--nw-ink);
+}
+
+/* ---- Group rows --------------------------------------------------------- */
+.roles-matrix-group-row {
+  --roles-matrix-bg: var(--nw-elevated);
+}
+.roles-matrix-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin: -4px -6px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: var(--nw-radius-sm);
+  background: transparent;
+  color: var(--nw-ink);
+  font: inherit;
+  font-weight: 600;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color var(--nw-transition-fast);
+}
+.roles-matrix-toggle:focus-visible {
+  outline: none;
+  box-shadow: var(--nw-focus-ring);
+}
+.roles-matrix-chevron {
+  flex-shrink: 0;
+  color: var(--nw-ink-muted);
+  transition: rotate var(--nw-spring-pop);
+}
+.roles-matrix-toggle[aria-expanded='false'] .roles-matrix-chevron {
+  rotate: -90deg;
+}
+.roles-matrix-group-icon {
+  flex-shrink: 0;
+  color: var(--nw-ink-muted);
+}
+.roles-matrix-group-name {
+  min-width: 0;
+  white-space: nowrap;
+}
+.roles-matrix-group-size {
+  color: var(--nw-ink-subtle);
+  font-size: var(--nw-text-xs);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.roles-matrix-group-changes {
+  flex-shrink: 0;
+  margin-inline-start: 2px;
+  animation: nw-fade-in var(--nw-transition-base);
+}
+
+/* Group body: the Collapse pattern (grid rows 0fr → 1fr) */
+.roles-matrix-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows var(--nw-transition-height),
+    visibility var(--nw-transition-base);
+}
+.roles-matrix-body[data-open] {
+  grid-template-rows: 1fr;
+  visibility: visible;
+}
+.roles-matrix-body-inner {
+  min-height: 0;
+  overflow: clip;
+  opacity: 0;
+  transition: opacity var(--nw-transition-instant);
+}
+.roles-matrix-body[data-open] > .roles-matrix-body-inner {
+  opacity: 1;
+  transition: opacity var(--nw-transition-base) 50ms;
+}
+.roles-matrix-permission {
+  padding-inline-start: 34px;
+  color: var(--nw-ink);
+  overflow-wrap: anywhere;
+}
+.roles-matrix-mark {
+  border-radius: 2px;
+  background: var(--nw-accent-soft);
+  color: inherit;
+  box-shadow: 0 1px 0 var(--nw-ink);
+}
+
+/* ---- Cells -------------------------------------------------------------- */
+.roles-matrix-cell {
+  position: relative;
+  transition: background-color var(--nw-transition-base);
+}
+/* Changed (not yet saved): warm tint + a dot in the corner */
+.roles-matrix-cell::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--nw-warning);
+  opacity: 0;
+  scale: calc(1 - var(--nw-motion));
+  pointer-events: none;
+  transition:
+    opacity var(--nw-transition-instant),
+    scale var(--nw-transition-instant);
+}
+.roles-matrix-cell[data-changed] {
+  background: color-mix(in srgb, var(--nw-warning) 14%, var(--roles-matrix-bg));
+}
+.roles-matrix-cell[data-changed]::after {
+  opacity: 1;
+  scale: 1;
+  transition:
+    opacity var(--nw-transition-fast),
+    scale var(--nw-spring-bounce);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .roles-matrix-body .roles-matrix-row:hover {
+    --roles-matrix-bg: var(--nw-card-hover);
+  }
+  .roles-matrix-toggle:hover {
+    background: var(--nw-surface);
+  }
+  .roles-matrix-lock:hover {
+    background: var(--nw-elevated);
+    color: var(--nw-ink);
+  }
+}
+
+/* ---- Empty search, hints ------------------------------------------------ */
+.roles-matrix-empty {
+  border: 1px dashed var(--nw-line-strong);
+  border-radius: var(--nw-radius-md);
+  color: var(--nw-ink-muted);
+  animation: nw-fade-in var(--nw-transition-base);
+}
+.roles-matrix-scroll-hint {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: -6px 0 0;
+}
+/* Narrow cards: a slimmer sticky column so more of the role columns show */
+@container (max-width: 27rem) {
+  .roles-matrix-scroll-hint {
+    display: flex;
+  }
+  .roles-matrix-table {
+    --roles-matrix-cols: minmax(8rem, 1fr) repeat(4, 4.75rem);
+    min-width: 27rem;
+  }
+  .roles-matrix-row > .roles-matrix-feature {
+    padding-inline: 8px;
+  }
+  .roles-matrix-group-icon,
+  .roles-matrix-group-size {
+    display: none;
+  }
+  .roles-matrix-row > .roles-matrix-permission {
+    padding-inline-start: 28px;
+  }
+}
+.roles-matrix-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.roles-matrix-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.roles-matrix-legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--nw-warning);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--nw-warning) 20%, transparent);
+}
+
+/* ---- Save bar ----------------------------------------------------------- */
+.roles-matrix-savebar {
+  position: sticky;
+  bottom: 16px;
+  z-index: var(--nw-z-sticky);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  min-height: 3.25rem;
+  padding: 8px 8px 8px 16px;
+  border: 1px solid var(--nw-line-strong);
+  border-radius: var(--nw-radius-lg);
+  background: var(--nw-card);
+  box-shadow: var(--nw-shadow-lg);
+  animation: roles-matrix-bar-in var(--nw-transition-slow);
+}
+.roles-matrix-savebar-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  font-size: var(--nw-text-sm);
+  line-height: var(--nw-text-sm-leading);
+}
+.roles-matrix-savebar-text strong {
+  display: inline-flex;
+  font-variant-numeric: tabular-nums;
+}
+.roles-matrix-savebar-actions {
+  display: flex;
+  gap: 6px;
+  margin-inline-start: auto;
+}
+.roles-matrix-savebar-pending {
+  margin-inline-start: 4px;
+  color: var(--nw-ink-muted);
+  animation: nw-fade-in var(--nw-transition-fast);
+}
+.roles-matrix-savebar-done {
+  gap: 8px;
+  animation: nw-fade-in var(--nw-transition-base);
+}
+.roles-matrix-savebar-done > svg {
+  color: var(--nw-success);
+}
+@keyframes roles-matrix-bar-in {
+  from {
+    opacity: 0;
+    translate: 0 calc(var(--nw-motion) * var(--nw-shift-lg));
+  }
+}

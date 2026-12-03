@@ -1,1 +1,282 @@
-/* 감사 로그 (AuditLogModule) — owner: 41. Scope every rule under .audit-log-… classes; tokens only. */
+/* 감사 로그 (AuditLogModule) — owner: 41. Scope every rule under .audit-log-… classes; tokens only.
+ *
+ * Motion: entries appended by "더 보기" rise in one after another (nw-rise-in, ease-out, staggered by
+ * --i × --nw-stagger) while their markers pop (scale on spring-pop). Changing the action or period
+ * fades the day groups in again. An entry's before/after table opens with AutoHeight (height on
+ * --nw-transition-height) and fades in; closing is instant. The chevron turns on spring-pop.
+ * Distances and scale differences are multiplied by --nw-motion — reduced motion keeps the fades only.
+ */
+.audit-log {
+  display: grid;
+  gap: 16px;
+  container-type: inline-size;
+}
+
+/* ---- Toolbar ----------------------------------------------------------- */
+.audit-log-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.audit-log-search {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+.audit-log-action {
+  flex: 0 1 9rem;
+  min-width: 7.5rem;
+}
+.audit-log-period {
+  flex-shrink: 0;
+}
+.audit-log-export {
+  margin-inline-start: auto;
+}
+@container (max-width: 520px) {
+  .audit-log-search {
+    flex-basis: 100%;
+  }
+  .audit-log-action {
+    flex: 1 1 8rem;
+  }
+  .audit-log-export {
+    flex: 1 1 100%;
+  }
+}
+
+.audit-log-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: var(--nw-control-xs);
+}
+.audit-log-count-value {
+  display: inline-flex;
+  align-items: baseline;
+  font-variant-numeric: tabular-nums;
+}
+.audit-log-count {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+
+/* ---- Day groups -------------------------------------------------------- */
+.audit-log-days {
+  display: grid;
+  gap: 20px;
+  animation: nw-fade-in var(--nw-transition-base);
+}
+.audit-log-day {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.audit-log-day-title {
+  margin: 0;
+  font-size: var(--nw-text-xs);
+  line-height: var(--nw-text-xs-leading);
+  font-weight: 600;
+  color: var(--nw-ink-muted);
+}
+/* Wide content column; the marker keeps its own narrow track */
+.audit-log-timeline > .nw-timeline__item > .nw-timeline__content {
+  justify-self: stretch;
+  align-items: stretch;
+  margin-block: 6px;
+}
+.audit-log-timeline .nw-timeline__box {
+  padding: 10px 12px;
+}
+.audit-log-timeline > .nw-timeline__item:has(.audit-log-entry[data-failed]) > .nw-timeline__middle {
+  color: var(--nw-error-strong);
+}
+
+/* ---- Entry ------------------------------------------------------------- */
+.audit-log-entry {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  border-radius: var(--nw-radius-sm);
+}
+.audit-log-entry:focus-visible {
+  outline: none;
+  box-shadow: var(--nw-focus-ring);
+}
+.audit-log-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+/* Name, role and action badge wrap inside the middle column; the time stays top-right */
+.audit-log-who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-width: 0;
+}
+.audit-log-name {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+.audit-log-time {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.audit-log-target {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.audit-log-target-type {
+  flex-shrink: 0;
+  padding: 0 6px;
+  border-radius: var(--nw-radius-xs);
+  background: var(--nw-elevated);
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  line-height: var(--nw-text-xs-leading);
+}
+.audit-log-target-name {
+  font-weight: 600;
+}
+.audit-log-note {
+  color: var(--nw-ink-muted);
+}
+.audit-log-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  min-width: 0;
+}
+.audit-log-ip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--nw-ink-muted);
+  font-family: var(--nw-font-mono);
+  font-size: var(--nw-text-xs);
+}
+.audit-log-toggle {
+  margin-inline-start: auto;
+}
+.audit-log-chevron {
+  transition: rotate var(--nw-spring-pop);
+}
+.audit-log-toggle[aria-expanded='true'] .audit-log-chevron {
+  rotate: 180deg;
+}
+
+/* Wide card: target on the left, network details and the toggle on the right of the same line */
+@container (min-width: 720px) {
+  .audit-log-entry {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 16px;
+  }
+  .audit-log-head,
+  .audit-log-detail {
+    grid-column: 1 / -1;
+  }
+  .audit-log-meta {
+    justify-content: flex-end;
+  }
+}
+
+/* ---- Before / after ---------------------------------------------------- */
+.audit-log-detail .nw-table {
+  margin-top: 4px;
+  border: 1px solid var(--nw-line);
+  animation: nw-fade-in var(--nw-transition-base);
+}
+.audit-log-changes {
+  width: 100%;
+}
+.audit-log-changes :is(th, td) {
+  vertical-align: top;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+/* Field names are short: keep them on one line so the values get the width */
+.audit-log-changes :is(th, td):first-child {
+  width: 1%;
+  white-space: nowrap;
+}
+.audit-log-before,
+.audit-log-after {
+  padding: 1px 4px;
+  border-radius: var(--nw-radius-xs);
+  text-decoration: none;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.audit-log-before {
+  background: color-mix(in srgb, var(--nw-error) 10%, transparent);
+  color: var(--nw-error-strong);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--nw-error-strong) 50%, transparent);
+}
+.audit-log-after {
+  background: color-mix(in srgb, var(--nw-success) 12%, transparent);
+  color: var(--nw-success-strong);
+}
+.audit-log-empty-value {
+  color: var(--nw-ink-subtle);
+}
+
+/* ---- Entries added by "더 보기" ---------------------------------------- */
+.audit-log-entry[data-fresh] {
+  animation: nw-rise-in var(--nw-duration-slow) var(--nw-ease-out) both;
+  animation-delay: calc(var(--i, 0) * var(--nw-stagger) * 2);
+}
+.audit-log-timeline > .nw-timeline__item:has(.audit-log-entry[data-fresh]) > .nw-timeline__middle > .nw-icon {
+  animation: audit-log-marker var(--nw-spring-pop) both;
+  animation-delay: calc(var(--i, 0) * var(--nw-stagger) * 2);
+}
+@keyframes audit-log-marker {
+  from {
+    scale: calc(1 - var(--nw-motion) * 0.6);
+    opacity: 0;
+  }
+}
+
+/* ---- Empty / footer ---------------------------------------------------- */
+.audit-log-empty {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 40px 16px;
+  border: 1px dashed var(--nw-line-strong);
+  border-radius: var(--nw-radius-lg);
+  color: var(--nw-ink-muted);
+  text-align: center;
+  animation: nw-fade-in var(--nw-transition-base);
+}
+.audit-log-empty p {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  color: var(--nw-ink);
+}
+.audit-log-more {
+  justify-self: center;
+}
+.audit-log-end {
+  justify-self: center;
+  margin: 0;
+}

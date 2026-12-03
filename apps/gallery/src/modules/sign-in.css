@@ -1,1 +1,124 @@
-/* 로그인 (SignInModule) — owner: b5. Scope every rule under .sign-in-… classes; tokens only. */
+/* 로그인 (SignInModule) — owner: b5. Scope every rule under .sign-in-… classes; tokens only.
+ *
+ * Motion: the tab indicator glides (Tabs); a failed sign-in shakes the form once
+ * (nw-shake, x --nw-motion) and the error Alert enters; the Caps Lock warning and the
+ * "메일함을 확인하세요" state rise in; success swaps the form for the welcome card inside
+ * AutoHeight with the avatar popping (spring-bounce). Reduced motion: fades only.
+ */
+.sign-in {
+  display: grid;
+  gap: 16px;
+}
+
+.sign-in-form {
+  display: grid;
+  gap: 14px;
+  padding: 2px; /* focus rings stay inside AutoHeight's clip while it moves */
+}
+.sign-in-form[data-shake] {
+  animation: nw-shake 0.4s var(--nw-ease-out);
+}
+
+.sign-in-label-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.sign-in-password {
+  display: flex;
+  width: 100%;
+}
+.sign-in-password > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+.sign-in-password > .nw-button {
+  gap: 6px;
+}
+
+.sign-in-caps {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--nw-warning-strong);
+  font-size: var(--nw-text-xs);
+  animation: nw-rise-in var(--nw-spring-pop);
+}
+
+.sign-in-demo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+}
+
+.sign-in-social {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (max-width: 400px) {
+  .sign-in-social {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---- Magic link sent --------------------------------------------------- */
+.sign-in-sent {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 16px 8px;
+  text-align: center;
+  animation: nw-rise-in var(--nw-spring-pop);
+}
+.sign-in-sent-icon {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--nw-elevated);
+  color: var(--nw-ink);
+  animation: nw-pop var(--nw-spring-bounce);
+}
+.sign-in-break {
+  overflow-wrap: anywhere;
+}
+.sign-in-sent-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px 8px;
+}
+.sign-in-wait {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.sign-in-wait .nw-countdown {
+  color: var(--nw-ink);
+  font-family: var(--nw-font-mono);
+  font-weight: 600;
+}
+
+/* ---- Signed in --------------------------------------------------------- */
+.sign-in-welcome {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 28px 12px;
+  text-align: center;
+  animation: nw-fade-in var(--nw-transition-base);
+}
+.sign-in-welcome strong {
+  font-size: var(--nw-text-lg);
+}
+.sign-in-avatar {
+  display: inline-grid;
+  animation: nw-pop var(--nw-spring-bounce);
+}

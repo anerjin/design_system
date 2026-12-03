@@ -1,1 +1,135 @@
-/* 계정 삭제 (DangerZoneModule) — owner: b5. Scope every rule under .danger-zone-… classes; tokens only. */
+/* 계정 삭제 (DangerZoneModule) — owner: b5. Scope every rule under .danger-zone-… classes; tokens only.
+ *
+ * Motion: the export's progress fills (Progress) and its states swap inside AutoHeight —
+ * the "ready" line rises in and its check pops; the delete dialog enters/leaves (Modal);
+ * the confirmation hint rises in once the account name matches; the scheduled-deletion
+ * notice replaces the delete row inside AutoHeight. Reduced motion: fades and snaps.
+ */
+.danger-zone {
+  display: grid;
+  gap: 14px;
+}
+
+.danger-zone-card {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--nw-line);
+  border-radius: var(--nw-radius-lg);
+  background: var(--nw-card);
+}
+.danger-zone-card--danger {
+  border-color: color-mix(in srgb, var(--nw-error) 45%, var(--nw-line));
+  background: color-mix(in srgb, var(--nw-error) 4%, var(--nw-card));
+}
+.danger-zone-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.danger-zone-card-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--nw-radius-md);
+  background: var(--nw-elevated);
+  color: var(--nw-ink);
+}
+.danger-zone-card--danger .danger-zone-card-icon {
+  background: color-mix(in srgb, var(--nw-error) 12%, transparent);
+  color: var(--nw-error-strong);
+}
+.danger-zone-title {
+  margin: 0 0 2px;
+  font-size: var(--nw-text-sm);
+  font-weight: 600;
+}
+.danger-zone-card--danger .danger-zone-title {
+  color: var(--nw-error-strong);
+}
+
+.danger-zone-progress {
+  display: grid;
+  gap: 6px;
+  padding: 2px 0;
+}
+.danger-zone-ready {
+  display: grid;
+  gap: 10px;
+  animation: nw-rise-in var(--nw-spring-pop);
+}
+.danger-zone-ready-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--nw-success-strong);
+  font-size: var(--nw-text-sm);
+}
+.danger-zone-ready-text > svg {
+  flex-shrink: 0;
+  animation: nw-pop var(--nw-spring-bounce);
+}
+.danger-zone-ready-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.danger-zone-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding-top: 12px;
+  border-top: 1px solid color-mix(in srgb, var(--nw-error) 25%, var(--nw-line));
+}
+.danger-zone-label {
+  font-size: var(--nw-text-sm);
+}
+.danger-zone-scheduled {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  animation: nw-rise-in var(--nw-spring-pop);
+}
+.danger-zone-notice:empty {
+  display: none;
+}
+
+/* ---- Confirm dialog ---------------------------------------------------- */
+.danger-zone-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-inline-start: 1.1rem;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-sm);
+  line-height: 1.6;
+}
+.danger-zone-code {
+  padding: 1px 6px;
+  border-radius: var(--nw-radius-xs);
+  background: var(--nw-elevated);
+  color: var(--nw-ink);
+  font-family: var(--nw-font-mono);
+  font-size: 0.92em;
+}
+.danger-zone-confirm {
+  display: grid;
+  gap: 6px;
+}
+.danger-zone-match {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 1.25rem;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.danger-zone-match[data-ok] {
+  color: var(--nw-error-strong);
+  animation: nw-rise-in var(--nw-spring-pop);
+}
