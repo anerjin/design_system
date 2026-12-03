@@ -1,1 +1,407 @@
-/* 프롬프트 라이브러리 (PromptLibraryModule) — owner: ai. Scope every rule under .prompt-library-… classes; tokens only. */
+/* 프롬프트 라이브러리 (PromptLibraryModule) — owner: ai. Scope every rule under .prompt-library-… classes; tokens only.
+ *
+ * Motion
+ *  - list: cards rise in turn (stagger) whenever the tag / favorite filter changes; a hovered card
+ *    lifts (fine pointers); a newly saved card rises in and its background fades from a soft highlight.
+ *  - star: turning it on fills the star and pops it with a small twist (spring-bounce); the pressed
+ *    filter badge pops the same way.
+ *  - dialog (Modal's own entry): the progress bar fills as variables are entered; a filled value
+ *    fades into the preview; missing variables shake once when copying is refused.
+ * Reduced motion: no lift, twist, shake or rise — fades and color changes only (× --nw-motion).
+ */
+.prompt-library {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+}
+
+/* ---- Toolbar & filters ------------------------------------------------- */
+.prompt-library-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.prompt-library-search {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+/* Our own clear button replaces the browser's (which ignores the theme) */
+.prompt-library-search input::-webkit-search-cancel-button {
+  appearance: none;
+}
+.prompt-library-clear {
+  animation: nw-pop var(--nw-spring-pop);
+  margin-inline-end: -6px;
+}
+.prompt-library-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.prompt-library-filter {
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  border-radius: var(--nw-radius-pill);
+  background: none;
+  font: inherit;
+  cursor: pointer;
+  transition: scale var(--nw-spring-press);
+}
+.prompt-library-filter > .nw-badge {
+  --_h: 1.75rem;
+  --_px: 0.75rem;
+  gap: 6px;
+  transition:
+    background-color var(--nw-transition-fast),
+    border-color var(--nw-transition-fast),
+    color var(--nw-transition-fast);
+}
+.prompt-library-filter[aria-pressed='false'] > .nw-badge {
+  --_border: var(--nw-line-strong);
+  --_fg: var(--nw-ink-muted);
+}
+.prompt-library-filter[aria-pressed='true'] > .nw-badge {
+  animation: nw-pop var(--nw-spring-bounce);
+}
+.prompt-library-filter:active {
+  scale: var(--nw-scale-press);
+}
+.prompt-library-filter:focus-visible {
+  outline: none;
+  box-shadow: var(--nw-focus-ring);
+}
+@media (hover: hover) and (pointer: fine) {
+  .prompt-library-filter[aria-pressed='false']:hover > .nw-badge {
+    --_border: var(--nw-ink-muted);
+    --_fg: var(--nw-ink);
+  }
+}
+.prompt-library-filter-count {
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  opacity: 0.7;
+}
+.prompt-library-filter-fav[aria-pressed='true'] svg {
+  fill: currentColor;
+}
+.prompt-library-summary {
+  margin: 0;
+}
+
+/* ---- Cards ------------------------------------------------------------- */
+.prompt-library-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+  align-content: start;
+  gap: 10px;
+  max-height: 476px;
+  margin: 0 -4px;
+  padding: 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+.prompt-library-list > li {
+  display: grid;
+  min-width: 0;
+  animation: nw-rise-in var(--nw-duration-slow) var(--nw-ease-out) both;
+  animation-delay: calc(var(--i) * var(--nw-stagger));
+}
+.prompt-library-card {
+  position: relative;
+  transition:
+    border-color var(--nw-transition-fast),
+    box-shadow var(--nw-transition-fast),
+    translate var(--nw-transition-base),
+    scale var(--nw-spring-press);
+}
+.prompt-library-card > .nw-card__body {
+  gap: 8px;
+}
+.prompt-library-card:focus-within {
+  border-color: var(--nw-line-strong);
+}
+@media (hover: hover) and (pointer: fine) {
+  .prompt-library-card:hover {
+    border-color: var(--nw-line-strong);
+    box-shadow: var(--nw-shadow-sm);
+    translate: 0 calc(var(--nw-motion) * -2px);
+  }
+}
+.prompt-library-card[data-fresh] {
+  animation: prompt-library-flash 1.8s var(--nw-ease-out);
+}
+@keyframes prompt-library-flash {
+  from {
+    background-color: var(--nw-elevated);
+    box-shadow: 0 0 0 2px var(--nw-line-strong);
+  }
+}
+.prompt-library-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+/* The title button covers the whole card (::after) so any click opens it; the star sits above */
+.prompt-library-open {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--nw-ink);
+  font: inherit;
+  font-size: var(--nw-text-sm);
+  font-weight: 600;
+  line-height: var(--nw-text-sm-leading);
+  text-align: start;
+  cursor: pointer;
+}
+.prompt-library-open::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.prompt-library-open:focus-visible {
+  outline: none;
+}
+.prompt-library-open:focus-visible::after {
+  box-shadow: var(--nw-focus-ring);
+}
+.prompt-library-card:has(.prompt-library-open:active) {
+  scale: var(--nw-scale-press);
+}
+
+.prompt-library-star {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin: -4px -6px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--nw-radius-pill);
+  background: none;
+  color: var(--nw-ink-subtle);
+  cursor: pointer;
+  transition:
+    color var(--nw-transition-fast),
+    background-color var(--nw-transition-fast);
+}
+.prompt-library-star > svg {
+  transition: fill var(--nw-transition-fast);
+}
+.prompt-library-star[aria-pressed='true'] {
+  color: var(--nw-ink);
+}
+.prompt-library-star[aria-pressed='true'] > svg {
+  fill: currentColor;
+  animation: prompt-library-star-pop var(--nw-spring-bounce);
+}
+@keyframes prompt-library-star-pop {
+  from {
+    scale: calc(1 - var(--nw-motion) * 0.5);
+    rotate: calc(var(--nw-motion) * -40deg);
+  }
+}
+.prompt-library-star:focus-visible {
+  outline: none;
+  box-shadow: var(--nw-focus-ring);
+}
+@media (hover: hover) and (pointer: fine) {
+  .prompt-library-star:hover {
+    background: var(--nw-elevated);
+    color: var(--nw-ink);
+  }
+}
+
+.prompt-library-preview {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  color: var(--nw-ink-muted);
+  font-size: 13px;
+  line-height: 1.6;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+/* {변수}: a dashed chip in the card and in the preview until it is filled */
+.prompt-library-var {
+  padding: 0 5px;
+  border: 1px dashed var(--nw-line-strong);
+  border-radius: var(--nw-radius-xs);
+  background: var(--nw-elevated);
+  color: var(--nw-ink);
+  font-weight: 500;
+  white-space: nowrap;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.prompt-library-var::before {
+  content: '{';
+  color: var(--nw-ink-subtle);
+}
+.prompt-library-var::after {
+  content: '}';
+  color: var(--nw-ink-subtle);
+}
+.prompt-library-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  color: var(--nw-ink-muted);
+  font-size: 12px;
+}
+.prompt-library-meta > .nw-badge {
+  margin-inline-end: 2px;
+}
+
+/* ---- Empty ------------------------------------------------------------- */
+.prompt-library-empty {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 40px 16px;
+  border: 1px dashed var(--nw-line-strong);
+  border-radius: var(--nw-radius-lg);
+  text-align: center;
+  animation: nw-rise-in var(--nw-duration-slow) var(--nw-ease-out);
+}
+.prompt-library-empty-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 4px;
+  border-radius: var(--nw-radius-pill);
+  background: var(--nw-elevated);
+  color: var(--nw-ink-muted);
+}
+.prompt-library-empty > .nw-button {
+  margin-top: 8px;
+}
+
+/* ---- Use dialog -------------------------------------------------------- */
+.prompt-library-dialog-title {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.prompt-library-use {
+  display: grid;
+  gap: 20px;
+}
+.prompt-library-fields {
+  display: grid;
+  gap: 12px;
+}
+.prompt-library-fields-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.prompt-library-fields-head > .module-small {
+  font-variant-numeric: tabular-nums;
+}
+.prompt-library-section-title {
+  margin: 0;
+  font-size: var(--nw-text-sm);
+  line-height: var(--nw-text-sm-leading);
+}
+.prompt-library-missing {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  color: var(--nw-error-strong);
+  font-size: 13px;
+  animation: nw-rise-in var(--nw-duration-base) var(--nw-ease-out);
+}
+.prompt-library-missing > svg {
+  flex: none;
+  margin-top: 2px;
+}
+.prompt-library-result {
+  display: grid;
+  gap: 8px;
+}
+.prompt-library-result > .module-small {
+  justify-self: end;
+  font-variant-numeric: tabular-nums;
+}
+.prompt-library-filled {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--nw-line);
+  border-radius: var(--nw-radius-md);
+  background: var(--nw-canvas);
+  font-size: 14px;
+  line-height: 1.75;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.prompt-library-filled:focus-visible {
+  outline: none;
+  box-shadow: var(--nw-focus-ring);
+}
+.prompt-library-filled .prompt-library-var {
+  white-space: pre-wrap;
+}
+.prompt-library-filled .prompt-library-var[data-missing] {
+  display: inline-block;
+  border-color: var(--nw-error);
+  color: var(--nw-error-strong);
+  animation: nw-shake var(--nw-duration-slow) var(--nw-ease-out);
+}
+.prompt-library-fill {
+  padding: 0 3px;
+  border-radius: var(--nw-radius-xs);
+  background: var(--nw-accent-soft);
+  color: var(--nw-ink);
+  font-weight: 600;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  transition:
+    opacity var(--nw-transition-base),
+    background-color var(--nw-transition-slow);
+}
+@starting-style {
+  .prompt-library-fill {
+    opacity: 0;
+    background-color: var(--nw-accent-glow);
+  }
+}
+
+/* ---- Create dialog ----------------------------------------------------- */
+.prompt-library-hint {
+  margin: 0;
+}
+.prompt-library-detected {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-height: 1.5rem;
+}
+.prompt-library-detected-var {
+  animation: nw-pop var(--nw-spring-bounce);
+}
+.prompt-library-detected-var::before {
+  content: '{';
+  opacity: 0.5;
+}
+.prompt-library-detected-var::after {
+  content: '}';
+  opacity: 0.5;
+}

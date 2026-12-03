@@ -4,7 +4,7 @@ Claude Code가 이 저장소에서 작업할 때 참고하는 안내입니다.
 
 ## 무엇인가
 
-**NEOWAVE** React 디자인 시스템(`@neowave/core` v3.1.0)과 그 카탈로그 사이트(`apps/gallery`)를 담은
+**NEOWAVE** React 디자인 시스템(`@neowave/core` v3.2.0)과 그 카탈로그 사이트(`apps/gallery`)를 담은
 npm workspaces 모노레포입니다. 색은 **흰색~검은색 사이 순수 회색만** 쓰고, 유채색은 상태 4색(info·success·warning·error)뿐입니다.
 **daisyUI도 Tailwind도 쓰지 않습니다.** 순수 CSS(`--nw-*` 토큰 + `nw-*` BEM 클래스)로 만듭니다.
 유틸리티 클래스는 없습니다. Tailwind 클래스(`flex gap-2`, `bg-card` …)를 새로 쓰지 마세요 — 아무 효과가 없습니다.

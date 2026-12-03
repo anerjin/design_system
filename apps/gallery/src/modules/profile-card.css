@@ -1,1 +1,419 @@
-/* 프로필 카드 (ProfileCardModule) — owner: sm. Scope every rule under .profile-card-… classes; tokens only. */
+/* 프로필 카드 (ProfileCardModule) — owner: sm. Scope every rule under .profile-card-… classes; tokens only.
+ *
+ * Motion
+ *  - cover rings settle in on mount; stats count up when the card scrolls into view (CountingNumber).
+ *  - follow button: the label morphs (팔로우 → 팔로잉) with a blur + small rise (--nw-spring-pop);
+ *    hovering a followed button (fine pointers, after the pointer has left once) or focusing it with the
+ *    keyboard turns it into "언팔로우" in the error tone. A Shine sweep crosses it on hover.
+ *    The follower count counts on to the new value.
+ *  - tabs: Tabs slides its indicator; the grid tiles pop in staggered every time a panel is shown.
+ * Reduced motion: shifts / scales are × --nw-motion and blur is 0, so labels and tiles only fade;
+ * CountingNumber jumps to the value and Shine is off.
+ */
+.profile-card {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+/* ---- Cover ------------------------------------------------------------- */
+.profile-card-cover {
+  position: relative;
+  height: 104px;
+  margin-bottom: -60px;
+  overflow: hidden;
+  border-radius: var(--nw-radius-lg);
+  background:
+    linear-gradient(115deg, var(--nw-surface) 0%, var(--nw-elevated) 55%, var(--nw-tone-4-soft) 100%);
+}
+.profile-card-cover-rings {
+  position: absolute;
+  inset: -60% -10% -60% 30%;
+  background:
+    repeating-radial-gradient(circle at 70% 60%, transparent 0 11px, var(--nw-line-strong) 11px 12px),
+    radial-gradient(circle at 70% 60%, var(--nw-tone-3-soft), transparent 60%);
+  mask-image: linear-gradient(90deg, transparent, var(--nw-ink) 45%);
+  animation: profile-card-rings-in 1.2s var(--nw-ease-out) both;
+}
+@keyframes profile-card-rings-in {
+  from {
+    opacity: 0;
+    scale: calc(1 - var(--nw-motion) * 0.15);
+  }
+}
+
+/* ---- Head: avatar + buttons ------------------------------------------- */
+.profile-card-head {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding-inline: 14px;
+}
+.profile-card-avatar > .nw-avatar__frame {
+  box-shadow: 0 0 0 4px var(--nw-card);
+}
+.profile-card-avatar::after {
+  /* status dot sits on the ring, not under it */
+  z-index: 1;
+}
+.profile-card-buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 2px;
+}
+.profile-card-shine {
+  display: inline-flex;
+}
+
+.profile-card-follow {
+  min-width: 7.25rem;
+  transition:
+    background-color var(--nw-transition-fast),
+    border-color var(--nw-transition-fast),
+    color var(--nw-transition-fast),
+    scale var(--nw-spring-press);
+}
+.profile-card-follow-labels {
+  display: inline-grid;
+}
+.profile-card-follow-labels > span {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+  opacity: 0;
+  filter: blur(var(--nw-blur-sm));
+  translate: 0 calc(var(--nw-motion) * 6px);
+  transition:
+    opacity var(--nw-transition-instant),
+    filter var(--nw-transition-instant),
+    translate var(--nw-transition-instant);
+}
+.profile-card-follow[data-state='idle'] [data-label='follow'],
+.profile-card-follow[data-state='following'] [data-label='following'] {
+  opacity: 1;
+  filter: none;
+  translate: 0 0;
+  transition:
+    opacity var(--nw-transition-fast),
+    filter var(--nw-transition-fast),
+    translate var(--nw-spring-pop);
+}
+.profile-card-follow[data-state='following'] [data-label='following'] > svg {
+  animation: nw-pop var(--nw-spring-bounce);
+}
+/* Followed: offer "언팔로우" on keyboard focus or hover (fine pointers) — only once the pointer left / focus
+ * moved after the click, so the 팔로우 → 팔로잉 morph is seen first */
+.profile-card-follow[data-state='following'][data-settled]:focus-visible {
+  border-color: var(--nw-error);
+  background: color-mix(in srgb, var(--nw-error) 8%, transparent);
+  color: var(--nw-error-strong);
+}
+.profile-card-follow[data-state='following'][data-settled]:focus-visible [data-label='following'] {
+  opacity: 0;
+  filter: blur(var(--nw-blur-sm));
+  translate: 0 calc(var(--nw-motion) * -6px);
+}
+.profile-card-follow[data-state='following'][data-settled]:focus-visible [data-label='unfollow'] {
+  opacity: 1;
+  filter: none;
+  translate: 0 0;
+  transition:
+    opacity var(--nw-transition-fast),
+    filter var(--nw-transition-fast),
+    translate var(--nw-spring-pop);
+}
+@media (hover: hover) and (pointer: fine) {
+  .profile-card-follow[data-state='following'][data-settled]:hover {
+    border-color: var(--nw-error);
+    background: color-mix(in srgb, var(--nw-error) 8%, transparent);
+    color: var(--nw-error-strong);
+  }
+  .profile-card-follow[data-state='following'][data-settled]:hover [data-label='following'] {
+    opacity: 0;
+    filter: blur(var(--nw-blur-sm));
+    translate: 0 calc(var(--nw-motion) * -6px);
+    transition:
+      opacity var(--nw-transition-instant),
+      filter var(--nw-transition-instant),
+      translate var(--nw-transition-instant);
+  }
+  .profile-card-follow[data-state='following'][data-settled]:hover [data-label='unfollow'] {
+    opacity: 1;
+    filter: none;
+    translate: 0 0;
+    transition:
+      opacity var(--nw-transition-fast),
+      filter var(--nw-transition-fast),
+      translate var(--nw-spring-pop);
+  }
+}
+
+/* ---- Identity ---------------------------------------------------------- */
+.profile-card-identity {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.profile-card-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: var(--nw-text-lg);
+  line-height: var(--nw-text-lg-leading);
+  font-weight: var(--nw-weight-strong);
+  letter-spacing: var(--nw-tracking-tight);
+}
+.profile-card-verified {
+  color: var(--nw-info);
+}
+.profile-card-identity > p {
+  margin: 0;
+}
+.profile-card-bio {
+  margin: 0;
+  font-size: var(--nw-text-sm);
+  line-height: 1.65;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.profile-card-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--nw-text-xs);
+  color: var(--nw-ink-muted);
+}
+.profile-card-facts > li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.profile-card-link {
+  color: var(--nw-ink);
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: var(--nw-radius-xs);
+}
+.profile-card-link:focus-visible {
+  outline: none;
+  box-shadow: var(--nw-focus-ring);
+}
+@media (hover: hover) and (pointer: fine) {
+  .profile-card-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+.profile-card-strong {
+  color: var(--nw-ink);
+  font-weight: 600;
+}
+
+/* ---- Stats ------------------------------------------------------------- */
+.profile-card-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  border: 1px solid var(--nw-line);
+  border-radius: var(--nw-radius-md);
+}
+.profile-card-stats > div {
+  display: flex;
+  flex-direction: column-reverse; /* number above its label, label read first */
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 10px 4px;
+}
+.profile-card-stats > div + div {
+  border-inline-start: 1px solid var(--nw-line);
+}
+.profile-card-stats dt {
+  font-size: var(--nw-text-xs);
+  color: var(--nw-ink-muted);
+}
+.profile-card-stats dd {
+  margin: 0;
+  font-size: var(--nw-text-lg);
+  line-height: 1.3;
+  font-weight: var(--nw-weight-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Mutual followers -------------------------------------------------- */
+.profile-card-mutuals {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.profile-card-mutuals .nw-avatar {
+  --_size: 1.5rem;
+  --_fs: 0.5625rem;
+}
+.profile-card-mutuals > p {
+  margin: 0;
+  min-width: 0;
+  word-break: keep-all;
+}
+
+/* ---- Tabs + grid ------------------------------------------------------- */
+.profile-card-tabs .nw-tabs__panels {
+  padding-top: 12px;
+}
+.profile-card-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.profile-card-tile {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--nw-radius-sm);
+  animation: profile-card-tile-in var(--nw-duration-slow) var(--nw-ease-out) both;
+  animation-delay: calc(var(--i) * var(--nw-stagger) * 1.5);
+}
+@keyframes profile-card-tile-in {
+  from {
+    opacity: 0;
+    scale: calc(1 - var(--nw-motion) * 0.1);
+  }
+}
+.profile-card-art {
+  position: absolute;
+  inset: 0;
+  background-color: var(--nw-surface);
+  transition: scale var(--nw-transition-slow);
+}
+.profile-card-art[data-pattern='arch'] {
+  background:
+    radial-gradient(circle at 50% 100%, var(--nw-tone-2) 0 34%, transparent 34.5%),
+    radial-gradient(circle at 50% 100%, var(--nw-tone-3) 0 46%, transparent 46.5%),
+    linear-gradient(180deg, var(--nw-tone-4), var(--nw-elevated));
+}
+.profile-card-art[data-pattern='grid'] {
+  background:
+    radial-gradient(circle at 50% 50%, transparent 0 26%, var(--nw-tone-1) 26.5% 28.5%, transparent 29%),
+    linear-gradient(var(--nw-line-strong) 1px, transparent 1px) 0 0 / 14px 14px,
+    linear-gradient(90deg, var(--nw-line-strong) 1px, transparent 1px) 0 0 / 14px 14px,
+    var(--nw-card);
+}
+.profile-card-art[data-pattern='night'] {
+  background:
+    radial-gradient(circle at 22% 24%, var(--nw-card) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 70% 18%, var(--nw-card) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 48% 36%, var(--nw-tone-4) 0 1px, transparent 1.5px),
+    linear-gradient(180deg, transparent 62%, var(--nw-tone-3) 62% 64%, transparent 64%),
+    repeating-linear-gradient(90deg, var(--nw-tone-2) 0 2px, transparent 2px 18px) 0 62% / 100% 14% no-repeat,
+    linear-gradient(180deg, var(--nw-ink), var(--nw-accent) 62%, var(--nw-tone-1));
+}
+.profile-card-art[data-pattern='type'] {
+  background:
+    linear-gradient(90deg, var(--nw-ink) 0 62%, transparent 62%) 12% 22% / 80% 12% no-repeat,
+    linear-gradient(90deg, var(--nw-ink) 0 40%, transparent 40%) 12% 40% / 80% 12% no-repeat,
+    repeating-linear-gradient(180deg, var(--nw-tone-3) 0 2px, transparent 2px 7px) 12% 82% / 76% 26% no-repeat,
+    var(--nw-tone-4);
+}
+.profile-card-art[data-pattern='dots'] {
+  background:
+    radial-gradient(circle, var(--nw-tone-2) 0 3px, transparent 3.5px) 0 0 / 14px 14px,
+    var(--nw-elevated);
+}
+.profile-card-art[data-pattern='rain'] {
+  background:
+    repeating-linear-gradient(105deg, transparent 0 9px, color-mix(in srgb, var(--nw-card) 45%, transparent) 9px 10px),
+    linear-gradient(180deg, var(--nw-tone-2), var(--nw-tone-1));
+}
+.profile-card-art[data-pattern='rings'] {
+  background: repeating-radial-gradient(circle at 50% 50%, var(--nw-tone-1) 0 2px, var(--nw-tone-4) 2px 9px);
+}
+.profile-card-art[data-pattern='stripes'] {
+  background: repeating-linear-gradient(135deg, var(--nw-tone-3) 0 10px, var(--nw-tone-4) 10px 20px);
+}
+.profile-card-duration {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px;
+  border-radius: var(--nw-radius-pill);
+  background: color-mix(in srgb, var(--nw-ink) 72%, transparent);
+  color: var(--nw-card);
+  font-size: 10px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.profile-card-duration > svg {
+  fill: currentColor;
+}
+.profile-card-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: color-mix(in srgb, var(--nw-ink) 45%, transparent);
+  color: var(--nw-card);
+  font-size: var(--nw-text-xs);
+  font-weight: 700;
+  opacity: 0;
+  transition: opacity var(--nw-transition-instant);
+}
+.profile-card-overlay > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.profile-card-overlay svg {
+  fill: currentColor;
+}
+@media (hover: hover) and (pointer: fine) {
+  .profile-card-tile:hover .profile-card-overlay {
+    opacity: 1;
+    transition: opacity var(--nw-transition-fast);
+  }
+  .profile-card-tile:hover .profile-card-art {
+    scale: calc(1 + var(--nw-motion) * 0.06);
+  }
+}
+
+.profile-card-locked {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 24px 12px;
+  text-align: center;
+  font-size: var(--nw-text-sm);
+  animation: nw-rise-in var(--nw-duration-base) var(--nw-ease-out) both;
+}
+.profile-card-locked > p {
+  margin: 0;
+  word-break: keep-all;
+}
+.profile-card-locked-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 4px;
+  border-radius: 50%;
+  background: var(--nw-elevated);
+  color: var(--nw-ink-muted);
+}

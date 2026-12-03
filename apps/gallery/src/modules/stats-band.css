@@ -1,1 +1,286 @@
-/* 숫자로 보는 성과 (StatsBandModule) — owner: mk. Scope every rule under .stats-band-… classes; tokens only. */
+/* 숫자로 보는 성과 (StatsBandModule) — owner: mk. Scope every rule under .stats-band-… classes; tokens only.
+ *
+ * Motion
+ *  - each figure waits at 0 and counts up (CountingNumber) the first time its cell is 60% visible;
+ *    the cell's label, figure and caption rise in, staggered across the row.
+ *  - the dividers between cells are drawn from their middle as the cells appear.
+ *  - the trend badge pops in after the figure; on a period change it pops again with the new value.
+ *  - 2026년 ↔ 3분기: the active segment glides (Highlight), every figure rolls digit by digit to the
+ *    new value (SlidingNumber, after the first count-up), captions cross-fade.
+ * Reduced motion: figures show their final values and swap without rolling, cells and dividers fade
+ * in place, the segment jumps, no pop.
+ */
+.stats-band {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+/* ---- Header ------------------------------------------------------------- */
+.stats-band-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 24px;
+}
+.stats-band-intro {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  min-width: 0;
+}
+.stats-band-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 4px 12px;
+  border: 1px solid var(--nw-line);
+  border-radius: var(--nw-radius-pill);
+  background: var(--nw-elevated);
+  color: var(--nw-ink-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.stats-band-title {
+  margin: 0;
+  font-size: clamp(1.5rem, 1rem + 2.4cqi, 2.125rem);
+  font-weight: 800;
+  line-height: 1.22;
+  letter-spacing: var(--nw-tracking-display);
+  word-break: keep-all;
+}
+
+/* Segmented period switch: native radios, one card-colored pill glides between them */
+.stats-band-periods {
+  --_bg: var(--nw-card);
+  --_radius: var(--nw-radius-pill);
+  display: inline-flex;
+  flex: none;
+  padding: 3px;
+  border: 1px solid var(--nw-line);
+  border-radius: var(--nw-radius-pill);
+  background: var(--nw-elevated);
+}
+.stats-band-periods::before {
+  box-shadow: var(--nw-shadow-sm);
+}
+.stats-band-period {
+  position: relative;
+  padding: 6px 16px;
+  border-radius: var(--nw-radius-pill);
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-sm);
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: color var(--nw-transition-fast);
+}
+.stats-band-period[data-active] {
+  color: var(--nw-ink);
+}
+.stats-band-period:has(:focus-visible) {
+  box-shadow: var(--nw-focus-ring);
+}
+@media (hover: hover) and (pointer: fine) {
+  .stats-band-period:hover {
+    color: var(--nw-ink);
+  }
+}
+.stats-band-radio {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.stats-band-divider {
+  height: 1px;
+  margin-block: 0;
+}
+
+/* ---- Figures ------------------------------------------------------------ */
+.stats-band-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+}
+.stats-band-cell {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  min-width: 0;
+  padding: 20px 0;
+}
+.stats-band-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-sm);
+  font-weight: 600;
+}
+.stats-band-icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--nw-radius-sm);
+  background: var(--nw-elevated);
+  color: var(--nw-ink);
+}
+.stats-band-figure {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 6px;
+  margin: 0;
+}
+.stats-band-value {
+  font-size: clamp(1.75rem, 1rem + 2.6cqi, 2.75rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: var(--nw-tracking-tight);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.stats-band-unit {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-base);
+  font-weight: 700;
+}
+.stats-band-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin: 0;
+}
+.stats-band-trend {
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.stats-band-caption {
+  color: var(--nw-ink-muted);
+  font-size: 12px;
+  line-height: 1.5;
+  word-break: keep-all;
+  animation: nw-fade-in var(--nw-duration-base) var(--nw-ease-out);
+}
+
+/* Dividers between cells: ::before vertical, ::after horizontal — which ones show depends on the layout */
+.stats-band-cell::before,
+.stats-band-cell::after {
+  content: '';
+  position: absolute;
+  display: none;
+  background: var(--nw-line-strong);
+  opacity: 0;
+  transition:
+    scale var(--nw-duration-slow) var(--nw-ease-out) var(--_stats-band-delay, 0s),
+    opacity var(--nw-duration-slow) var(--nw-ease-out) var(--_stats-band-delay, 0s);
+}
+.stats-band-cell::before {
+  inset-block: 20px;
+  inset-inline-start: 0;
+  width: 1px;
+  scale: 1 calc(1 - var(--nw-motion));
+}
+.stats-band-cell::after {
+  inset-inline: 0;
+  top: 0;
+  height: 1px;
+  scale: calc(1 - var(--nw-motion)) 1;
+}
+.stats-band-cell[data-shown]::before,
+.stats-band-cell[data-shown]::after {
+  opacity: 1;
+  scale: 1;
+}
+/* 1 column: lines above every cell but the first */
+.stats-band-cell + .stats-band-cell::after {
+  display: block;
+}
+
+@container (min-width: 460px) {
+  .stats-band-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .stats-band-cell:nth-child(even) {
+    padding-inline-start: 24px;
+  }
+  .stats-band-cell:nth-child(odd) {
+    padding-inline-end: 24px;
+  }
+  .stats-band-cell + .stats-band-cell::after {
+    display: none;
+  }
+  .stats-band-cell:nth-child(n + 3)::after,
+  .stats-band-cell:nth-child(even)::before {
+    display: block;
+  }
+}
+@container (min-width: 800px) {
+  .stats-band-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .stats-band-cell:nth-child(n) {
+    padding-inline: 24px;
+  }
+  .stats-band-cell:first-child {
+    padding-inline-start: 0;
+  }
+  .stats-band-cell:last-child {
+    padding-inline-end: 0;
+  }
+  .stats-band-cell:nth-child(n + 3)::after {
+    display: none;
+  }
+  .stats-band-cell:not(:first-child)::before {
+    display: block;
+  }
+}
+
+/* ---- Reveal ------------------------------------------------------------- */
+.stats-band-cell {
+  --_stats-band-delay: calc(var(--stats-band-i, 0) * var(--nw-stagger) * 3);
+}
+.stats-band-cell > * {
+  opacity: 0;
+  translate: 0 calc(var(--nw-motion) * var(--nw-shift-md));
+}
+.stats-band-cell[data-shown] > * {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity var(--nw-duration-slow) var(--nw-ease-out) var(--_stats-band-delay),
+    translate var(--nw-duration-slow) var(--nw-ease-out) var(--_stats-band-delay);
+}
+.stats-band-cell[data-shown] > .stats-band-figure {
+  transition-delay: calc(var(--_stats-band-delay) + 60ms);
+}
+.stats-band-cell[data-shown] > .stats-band-meta {
+  transition-delay: calc(var(--_stats-band-delay) + 120ms);
+}
+.stats-band-cell[data-shown] .stats-band-trend {
+  animation: nw-pop var(--nw-spring-bounce) both;
+  animation-delay: calc(var(--_stats-band-delay) + 200ms);
+}
+/* A period change remounts the badge: pop again right away */
+.stats-band-cell[data-shown][data-settled] .stats-band-trend {
+  animation-delay: 0s;
+}
+
+.stats-band-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: 12px;
+}

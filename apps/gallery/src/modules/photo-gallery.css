@@ -1,1 +1,582 @@
-/* 사진 갤러리 (PhotoGalleryModule) — owner: sm. Scope every rule under .photo-gallery-… classes; tokens only. */
+/* 사진 갤러리 (PhotoGalleryModule) — owner: sm. Scope every rule under .photo-gallery-… classes; tokens only.
+ *
+ * Motion
+ *  - grid: tiles rise in staggered on mount; changing the album runs a View Transition in which every tile
+ *    glides to its new place (others fade in/out). Without View Transitions new tiles simply rise in.
+ *  - album chips: one pill glides between them (Highlight); counts roll (SlidingNumber).
+ *  - open / close: the tile's photo flies into the lightbox and back (shared-element View Transition named
+ *    photo-gallery-hero). Fallback: the Modal's fade/scale plus the photo's own fade-scale.
+ *  - lightbox: next/prev slides the photo in from that side, the counter rolls, the thumbnail strip scrolls
+ *    to the current one; zoom scales the photo at the pointer and pans with it.
+ *  - selection: picked photos shrink inside a ring (--nw-spring-pop); the toolbar swaps with a rise.
+ * Reduced motion: no View Transitions, no slides/scales/stagger (× --nw-motion), zoom is instant; fades stay.
+ */
+.photo-gallery {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+/* ---- Toolbar ----------------------------------------------------------- */
+.photo-gallery-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+.photo-gallery-albums {
+  --_bg: var(--nw-accent-soft);
+  --_radius: var(--nw-radius-pill);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  min-width: 0;
+}
+.photo-gallery-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--nw-control-sm);
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--nw-radius-pill);
+  background: transparent;
+  color: var(--nw-ink-muted);
+  font: inherit;
+  font-size: var(--nw-control-fs-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color var(--nw-transition-fast),
+    scale var(--nw-spring-press);
+}
+.photo-gallery-chip[aria-pressed='true'] {
+  color: var(--nw-ink);
+  font-weight: 600;
+}
+.photo-gallery-chip:active {
+  scale: var(--nw-scale-press);
+}
+.photo-gallery-chip:focus-visible {
+  outline: none;
+  box-shadow: var(--nw-focus-ring);
+}
+@media (hover: hover) and (pointer: fine) {
+  .photo-gallery-chip:hover {
+    color: var(--nw-ink);
+  }
+}
+.photo-gallery-chip-count {
+  font-size: var(--nw-text-xs);
+  font-weight: 500;
+  color: var(--nw-ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+.photo-gallery-actions {
+  display: flex;
+  margin-inline-start: auto;
+}
+.photo-gallery-bulk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  animation: nw-rise-in var(--nw-duration-base) var(--nw-ease-out);
+}
+.photo-gallery-selected {
+  margin-inline-end: 4px;
+  font-size: var(--nw-text-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.photo-gallery-progress {
+  animation: nw-fade-in var(--nw-transition-fast);
+}
+
+/* ---- Grid (masonry-ish: row spans + dense packing) ------------------- */
+.photo-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 120px), 1fr));
+  grid-auto-rows: 60px;
+  grid-auto-flow: row dense;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.photo-gallery-item {
+  position: relative;
+  grid-row: span 2;
+  overflow: hidden;
+  border-radius: var(--nw-radius-md);
+  background: var(--nw-elevated);
+  animation: photo-gallery-in var(--nw-duration-slow) var(--nw-ease-out) both;
+  animation-delay: calc(var(--i) * var(--nw-stagger));
+  transition: box-shadow var(--nw-transition-fast);
+}
+.photo-gallery-item[data-shape='tall'] {
+  grid-row: span 3;
+}
+.photo-gallery-item[data-shape='wide'] {
+  grid-column: span 2;
+}
+@container (max-width: 260px) {
+  .photo-gallery-item[data-shape='wide'] {
+    grid-column: auto;
+  }
+}
+@keyframes photo-gallery-in {
+  from {
+    opacity: 0;
+    translate: 0 calc(var(--nw-motion) * var(--nw-shift-md));
+    scale: calc(1 - var(--nw-motion) * 0.04);
+  }
+}
+/* Album change: every tile is its own View Transition group for the duration */
+.photo-gallery-grid[data-vt] .photo-gallery-item {
+  view-transition-name: var(--photo-gallery-vt);
+  view-transition-class: photo-gallery-tile;
+}
+.photo-gallery-item:has(.photo-gallery-hit:focus-visible) {
+  box-shadow: var(--nw-focus-ring);
+}
+
+/* Drawn photo */
+.photo-gallery-art {
+  position: absolute;
+  inset: 0;
+  display: block;
+  background-color: var(--nw-surface);
+  transition:
+    scale var(--nw-transition-slow),
+    border-radius var(--nw-transition-base);
+}
+.photo-gallery-caption {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  gap: 1px;
+  padding: 24px 10px 8px;
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--nw-ink) 70%, transparent));
+  color: var(--nw-card);
+  font-size: var(--nw-text-xs);
+  line-height: 1.35;
+  pointer-events: none;
+}
+.photo-gallery-caption > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.photo-gallery-caption > strong {
+  font-size: var(--nw-text-sm);
+  font-weight: 600;
+}
+.photo-gallery-caption > span {
+  opacity: 0.8;
+}
+.photo-gallery-fav {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--nw-ink) 60%, transparent);
+  color: var(--nw-card);
+  animation: nw-pop var(--nw-spring-bounce);
+}
+.photo-gallery-fav > svg {
+  fill: currentColor;
+}
+/* Captions wait for hover / focus where hovering exists */
+@media (hover: hover) and (pointer: fine) {
+  .photo-gallery-caption {
+    opacity: 0;
+    translate: 0 calc(var(--nw-motion) * var(--nw-shift-sm));
+    transition:
+      opacity var(--nw-transition-instant),
+      translate var(--nw-transition-instant);
+  }
+  .photo-gallery-item:is(:hover, :focus-within) .photo-gallery-caption {
+    opacity: 1;
+    translate: 0 0;
+    transition:
+      opacity var(--nw-transition-fast),
+      translate var(--nw-transition-base);
+  }
+  .photo-gallery-grid:not([data-selecting]) .photo-gallery-item:hover .photo-gallery-art {
+    scale: calc(1 + var(--nw-motion) * 0.04);
+  }
+}
+
+.photo-gallery-hit {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  cursor: zoom-in;
+  outline: none;
+}
+.photo-gallery-select {
+  cursor: pointer;
+}
+.photo-gallery-check {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  box-shadow: var(--nw-shadow-sm);
+  animation: nw-pop var(--nw-spring-pop);
+}
+.photo-gallery-item[data-selected] {
+  background: var(--nw-accent-soft);
+}
+.photo-gallery-item[data-selected] .photo-gallery-art {
+  scale: calc(1 - var(--nw-motion) * 0.08);
+  border-radius: var(--nw-radius-sm);
+  transition:
+    scale var(--nw-spring-pop),
+    border-radius var(--nw-transition-base);
+}
+.photo-gallery-item[data-selected]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 2px var(--nw-accent);
+  pointer-events: none;
+  animation: nw-fade-in var(--nw-transition-fast);
+}
+
+/* ---- Empty ------------------------------------------------------------- */
+.photo-gallery-empty {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 48px 16px;
+  border: 1px dashed var(--nw-line-strong);
+  border-radius: var(--nw-radius-lg);
+  text-align: center;
+  font-size: var(--nw-text-sm);
+  animation: nw-rise-in var(--nw-duration-base) var(--nw-ease-out);
+}
+.photo-gallery-empty > p {
+  margin: 0 0 6px;
+  word-break: keep-all;
+}
+.photo-gallery-empty-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 4px;
+  border-radius: 50%;
+  background: var(--nw-elevated);
+  color: var(--nw-ink-muted);
+}
+
+/* ---- Lightbox ---------------------------------------------------------- */
+.photo-gallery-box > .nw-modal__body {
+  padding: 16px;
+}
+.photo-gallery-head {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.photo-gallery-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-size: var(--nw-text-base);
+  line-height: 1.4;
+}
+.photo-gallery-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+.photo-gallery-keys {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-end: auto;
+}
+@media (max-width: 520px) {
+  .photo-gallery-keys {
+    display: none;
+  }
+}
+.photo-gallery-like[aria-pressed='true'] {
+  color: var(--nw-error-strong);
+}
+.photo-gallery-like[aria-pressed='true'] > svg {
+  fill: currentColor;
+  animation: nw-pop var(--nw-spring-bounce);
+}
+
+.photo-gallery-viewer {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.photo-gallery-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  border-radius: var(--nw-radius-md);
+  background: var(--nw-elevated);
+}
+.photo-gallery-frame {
+  position: relative;
+  width: min(100%, calc(min(56dvh, 540px) * var(--photo-gallery-ratio)));
+  aspect-ratio: var(--photo-gallery-ratio);
+  overflow: hidden;
+  border-radius: var(--nw-radius-sm);
+  cursor: zoom-in;
+  touch-action: manipulation;
+}
+.photo-gallery-frame[data-zoomed] {
+  cursor: zoom-out;
+}
+.photo-gallery-full {
+  transform-origin: var(--photo-gallery-origin, 50% 50%);
+  transition:
+    scale calc(var(--nw-duration-slow) * var(--nw-motion)) var(--nw-ease-out),
+    transform-origin calc(var(--nw-duration-fast) * var(--nw-motion)) var(--nw-ease-out);
+}
+.photo-gallery-frame[data-zoomed] .photo-gallery-full {
+  scale: 2.2;
+}
+.photo-gallery-full[data-dir='next'] {
+  animation: photo-gallery-from-right var(--nw-duration-base) var(--nw-ease-out);
+}
+.photo-gallery-full[data-dir='prev'] {
+  animation: photo-gallery-from-left var(--nw-duration-base) var(--nw-ease-out);
+}
+.photo-gallery-full[data-dir='open'] {
+  animation: photo-gallery-open var(--nw-duration-slow) var(--nw-ease-out);
+}
+@keyframes photo-gallery-from-right {
+  from {
+    opacity: 0;
+    translate: calc(var(--nw-motion) * var(--nw-shift-lg)) 0;
+  }
+}
+@keyframes photo-gallery-from-left {
+  from {
+    opacity: 0;
+    translate: calc(var(--nw-motion) * var(--nw-shift-lg) * -1) 0;
+  }
+}
+@keyframes photo-gallery-open {
+  from {
+    opacity: 0;
+    scale: calc(1 - var(--nw-motion) * 0.06);
+  }
+}
+.photo-gallery-counter {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  translate: -50% 0;
+  padding: 3px 10px;
+  border-radius: var(--nw-radius-pill);
+  background: color-mix(in srgb, var(--nw-ink) 62%, transparent);
+  color: var(--nw-card);
+  font-size: var(--nw-text-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+  pointer-events: none;
+}
+.photo-gallery-nav {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  box-shadow: var(--nw-shadow-md);
+}
+.photo-gallery-prev {
+  left: 12px;
+}
+.photo-gallery-next {
+  right: 12px;
+}
+.photo-gallery-zoom {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  box-shadow: var(--nw-shadow-md);
+}
+
+.photo-gallery-strip {
+  display: flex;
+  gap: 6px;
+  padding: 4px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.photo-gallery-thumb {
+  position: relative;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--nw-radius-sm);
+  background: var(--nw-surface);
+  cursor: pointer;
+  opacity: 0.5;
+  transition:
+    opacity var(--nw-transition-fast),
+    box-shadow var(--nw-transition-fast),
+    scale var(--nw-spring-press);
+}
+.photo-gallery-thumb[aria-current='true'] {
+  opacity: 1;
+  box-shadow: 0 0 0 2px var(--nw-card), 0 0 0 4px var(--nw-ink);
+}
+.photo-gallery-thumb:active {
+  scale: var(--nw-scale-press);
+}
+.photo-gallery-thumb:focus-visible {
+  outline: none;
+  opacity: 1;
+  box-shadow: var(--nw-focus-ring);
+}
+@media (hover: hover) and (pointer: fine) {
+  .photo-gallery-thumb:hover {
+    opacity: 1;
+  }
+}
+
+/* ---- View Transitions (only when motion is welcome) --------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(photo-gallery-hero) {
+    animation-duration: var(--nw-duration-slow);
+    animation-timing-function: var(--nw-ease-out);
+  }
+  ::view-transition-old(photo-gallery-hero),
+  ::view-transition-new(photo-gallery-hero) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    animation-duration: var(--nw-duration-base);
+  }
+  /* Open / close: the page swaps without a cross-fade (the dialog fades itself) while the photo flies */
+  .photo-gallery-morph::view-transition-old(root),
+  .photo-gallery-morph::view-transition-new(root) {
+    animation: none;
+  }
+  ::view-transition-group(*.photo-gallery-tile) {
+    animation-duration: var(--nw-duration-slow);
+    animation-timing-function: var(--nw-ease-out);
+  }
+}
+
+/* ---- Photos (drawn scenes, light-scoped) ------------------------------- */
+.photo-gallery-art[data-scene='sea'] {
+  background:
+    radial-gradient(circle at 74% 34%, var(--nw-card) 0 5%, transparent 5.5%),
+    linear-gradient(180deg, transparent 52%, var(--nw-tone-4) 52% 53%, transparent 53%),
+    repeating-linear-gradient(180deg, var(--nw-tone-2) 0 2px, var(--nw-tone-1) 2px 9px) 0 100% / 100% 48% no-repeat,
+    linear-gradient(180deg, var(--nw-tone-3), var(--nw-surface) 52%);
+}
+.photo-gallery-art[data-scene='mountain'] {
+  background:
+    conic-gradient(from 145deg at 62% 38%, var(--nw-ink) 0 70deg, transparent 0),
+    conic-gradient(from 150deg at 32% 24%, var(--nw-tone-1) 0 60deg, transparent 0),
+    conic-gradient(from 150deg at 32% 24%, var(--nw-card) 0 60deg, transparent 0) 0 0 / 100% 34% no-repeat,
+    linear-gradient(180deg, var(--nw-tone-3), var(--nw-surface));
+}
+.photo-gallery-art[data-scene='city'] {
+  background:
+    radial-gradient(circle, var(--nw-tone-3) 0 1px, transparent 1.5px) 0 0 / 10px 12px,
+    linear-gradient(var(--nw-ink), var(--nw-ink)) 8% 100% / 16% 58% no-repeat,
+    linear-gradient(var(--nw-accent-strong), var(--nw-accent-strong)) 30% 100% / 18% 78% no-repeat,
+    linear-gradient(var(--nw-ink), var(--nw-ink)) 52% 100% / 14% 46% no-repeat,
+    linear-gradient(var(--nw-accent-strong), var(--nw-accent-strong)) 74% 100% / 20% 66% no-repeat,
+    linear-gradient(var(--nw-ink), var(--nw-ink)) 100% 100% / 12% 40% no-repeat,
+    linear-gradient(180deg, var(--nw-tone-1), var(--nw-tone-2));
+}
+.photo-gallery-art[data-scene='plate'] {
+  background:
+    radial-gradient(circle at 44% 46%, var(--nw-tone-3) 0 9%, transparent 9.5%),
+    radial-gradient(ellipse 14% 9% at 60% 56%, var(--nw-tone-1) 0 98%, transparent),
+    radial-gradient(circle at 52% 52%, var(--nw-card) 0 30%, var(--nw-surface) 30.5% 34%, var(--nw-card) 34.5% 36%, transparent 36.5%),
+    radial-gradient(circle at 86% 18%, var(--nw-card) 0 11%, var(--nw-tone-4) 11.5% 13%, transparent 13.5%),
+    repeating-linear-gradient(90deg, var(--nw-tone-2) 0 18px, var(--nw-tone-1) 18px 20px);
+}
+.photo-gallery-art[data-scene='window'] {
+  background:
+    radial-gradient(ellipse 22% 9% at 50% 96%, var(--nw-ink) 0 98%, transparent),
+    radial-gradient(ellipse 18% 26% at 36% 66%, var(--nw-tone-1) 0 98%, transparent),
+    radial-gradient(ellipse 20% 22% at 64% 60%, var(--nw-accent-strong) 0 98%, transparent),
+    linear-gradient(90deg, transparent 47%, var(--nw-tone-2) 47% 53%, transparent 53%),
+    linear-gradient(180deg, transparent 38%, var(--nw-tone-2) 38% 41%, transparent 41%),
+    repeating-linear-gradient(115deg, var(--nw-card) 0 14px, var(--nw-elevated) 14px 26px);
+}
+.photo-gallery-art[data-scene='curve'] {
+  background:
+    repeating-radial-gradient(ellipse 160% 120% at 0% 120%, var(--nw-tone-4) 0 10px, var(--nw-tone-3) 11px 12px, var(--nw-tone-4) 13px 22px),
+    var(--nw-tone-4);
+}
+.photo-gallery-art[data-scene='hills'] {
+  background:
+    radial-gradient(ellipse 40% 34% at 26% 100%, var(--nw-tone-1) 0 98%, transparent),
+    radial-gradient(ellipse 46% 42% at 74% 100%, var(--nw-tone-2) 0 98%, transparent),
+    radial-gradient(ellipse 70% 30% at 50% 100%, var(--nw-tone-3) 0 98%, transparent),
+    linear-gradient(180deg, var(--nw-elevated), var(--nw-tone-4));
+}
+.photo-gallery-art[data-scene='rain'] {
+  background:
+    radial-gradient(circle at 24% 70%, color-mix(in srgb, var(--nw-card) 55%, transparent) 0 7%, transparent 12%),
+    radial-gradient(circle at 70% 58%, color-mix(in srgb, var(--nw-card) 40%, transparent) 0 9%, transparent 15%),
+    radial-gradient(circle at 52% 84%, color-mix(in srgb, var(--nw-card) 35%, transparent) 0 5%, transparent 10%),
+    repeating-linear-gradient(102deg, transparent 0 9px, color-mix(in srgb, var(--nw-card) 30%, transparent) 9px 10px),
+    linear-gradient(180deg, var(--nw-tone-1), var(--nw-ink));
+}
+.photo-gallery-art[data-scene='pan'] {
+  background:
+    radial-gradient(circle at 40% 42%, var(--nw-tone-1) 0 3%, transparent 3.5%),
+    radial-gradient(circle at 58% 56%, var(--nw-tone-1) 0 4%, transparent 4.5%),
+    radial-gradient(circle at 50% 34%, var(--nw-tone-2) 0 3%, transparent 3.5%),
+    radial-gradient(circle at 50% 48%, var(--nw-tone-3) 0 30%, var(--nw-tone-2) 31%, var(--nw-ink) 34% 40%, transparent 40.5%),
+    linear-gradient(135deg, var(--nw-tone-2), var(--nw-tone-1));
+}
+.photo-gallery-art[data-scene='terrace'] {
+  background:
+    repeating-radial-gradient(ellipse 140% 60% at 50% -20%, var(--nw-tone-2) 0 12px, var(--nw-tone-1) 13px 14px, var(--nw-tone-3) 15px 26px),
+    var(--nw-tone-2);
+}
+.photo-gallery-art[data-scene='cup'] {
+  background:
+    radial-gradient(circle at 50% 50%, var(--nw-tone-4) 0 6%, transparent 6.5%),
+    radial-gradient(circle at 50% 50%, var(--nw-tone-1) 0 20%, var(--nw-card) 21% 25%, var(--nw-surface) 26% 38%, transparent 38.5%),
+    radial-gradient(ellipse 6% 9% at 78% 50%, transparent 0 50%, var(--nw-card) 55% 98%, transparent),
+    repeating-linear-gradient(0deg, var(--nw-tone-3) 0 22px, var(--nw-tone-2) 22px 24px);
+}
+.photo-gallery-art[data-scene='sunset'] {
+  background:
+    radial-gradient(circle at 50% 64%, var(--nw-card) 0 10%, transparent 10.5%),
+    linear-gradient(180deg, transparent 64%, var(--nw-tone-1) 64%),
+    repeating-linear-gradient(180deg, transparent 0 6px, color-mix(in srgb, var(--nw-card) 20%, transparent) 6px 7px) 0 100% / 100% 36% no-repeat,
+    linear-gradient(180deg, var(--nw-tone-2), var(--nw-tone-3) 40%, var(--nw-tone-4) 64%);
+}

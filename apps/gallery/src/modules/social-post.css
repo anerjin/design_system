@@ -1,1 +1,335 @@
-/* 소셜 피드 (SocialPostModule) — owner: sm. Scope every rule under .social-post-… classes; tokens only. */
+/* 소셜 피드 (SocialPostModule) — owner: sm. Scope every rule under .social-post-… classes; tokens only.
+ *
+ * Motion
+ *  - like: the heart fills and springs in (--nw-spring-bounce) while a ring bursts out; the count rolls
+ *    (SlidingNumber). Double tap on the photo drops a big heart that pops at the tap point and floats away.
+ *  - bookmark: the icon fills and pops.
+ *  - comments: "모두 보기" grows the list (AutoHeight) and the older comments rise in staggered;
+ *    a new comment rises in with a short highlight wash.
+ * Reduced motion: every scale / shift is × --nw-motion (springs are short ease-outs), so the hearts,
+ * ring and comments only fade; AutoHeight snaps.
+ */
+.social-post {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  min-width: 0;
+}
+
+/* ---- Header ------------------------------------------------------------- */
+.social-post-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.social-post-author {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.social-post-name {
+  font-size: var(--nw-text-sm);
+  line-height: var(--nw-text-sm-leading);
+  font-weight: 600;
+}
+.social-post-meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.social-post-header > time {
+  flex-shrink: 0;
+}
+.social-post-strong {
+  font-weight: 600;
+  color: var(--nw-ink);
+}
+
+/* ---- Caption ------------------------------------------------------------ */
+.social-post-caption {
+  margin: 0;
+  font-size: var(--nw-text-sm);
+  line-height: 1.65;
+  word-break: keep-all; /* Korean words wrap whole */
+  overflow-wrap: anywhere;
+}
+.social-post-tag {
+  color: var(--nw-accent-strong);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ---- Photo (drawn: Seongsan peak at sunset). Light-scoped so it looks the same in both themes ---- */
+.social-post-photo {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: var(--nw-radius-md);
+  background:
+    radial-gradient(circle at 64% 58%, var(--nw-card) 0 5%, color-mix(in srgb, var(--nw-card) 55%, transparent) 7%, transparent 22%),
+    linear-gradient(180deg, var(--nw-tone-2) 0%, var(--nw-tone-3) 34%, var(--nw-surface) 60%);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation; /* no double-tap zoom delay on phones */
+}
+.social-post-sun {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 30% 9% at 64% 62%, color-mix(in srgb, var(--nw-card) 70%, transparent), transparent);
+}
+/* Sea: dark water, glittering lines and the sun's reflection */
+.social-post-sea {
+  position: absolute;
+  inset: 62% 0 0;
+  background:
+    radial-gradient(ellipse 7% 70% at 64% 0%, color-mix(in srgb, var(--nw-card) 70%, transparent), transparent),
+    repeating-linear-gradient(180deg, transparent 0 7px, color-mix(in srgb, var(--nw-card) 18%, transparent) 7px 8px),
+    linear-gradient(180deg, var(--nw-tone-1), var(--nw-ink));
+}
+/* The flat-topped peak on the horizon */
+.social-post-peak {
+  position: absolute;
+  left: 6%;
+  bottom: 38%;
+  width: 40%;
+  height: 22%;
+  background: linear-gradient(180deg, var(--nw-accent-strong), var(--nw-ink));
+  clip-path: polygon(0 100%, 18% 46%, 30% 14%, 58% 8%, 72% 30%, 86% 70%, 100% 100%);
+}
+
+/* Big heart dropped at the tap point */
+.social-post-burst {
+  position: absolute;
+  z-index: 1;
+  translate: -50% -50%;
+  color: var(--nw-card);
+  pointer-events: none;
+  filter: drop-shadow(0 6px 16px color-mix(in srgb, var(--nw-ink) 35%, transparent));
+}
+.social-post-burst > svg {
+  display: block;
+  fill: currentColor;
+  animation: social-post-burst 0.9s var(--nw-ease-out) both;
+}
+@keyframes social-post-burst {
+  0% {
+    opacity: 0;
+    scale: calc(1 - var(--nw-motion) * 0.7);
+  }
+  18% {
+    opacity: 1;
+    scale: calc(1 + var(--nw-motion) * 0.18);
+  }
+  32% {
+    scale: calc(1 - var(--nw-motion) * 0.06);
+  }
+  45% {
+    scale: 1;
+    translate: 0 0;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: calc(1 - var(--nw-motion) * 0.1);
+    translate: 0 calc(var(--nw-motion) * -28px);
+  }
+}
+
+/* ---- Actions ------------------------------------------------------------ */
+.social-post-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin: -4px -6px 0;
+}
+.social-post-action {
+  gap: 6px;
+  padding-inline: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.social-post-save {
+  margin-inline-start: auto;
+}
+.social-post-heart {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+}
+.social-post-like[aria-pressed='true'] .social-post-heart {
+  color: var(--nw-error);
+}
+.social-post-like[aria-pressed='true'] .social-post-heart > svg {
+  fill: currentColor;
+  animation: social-post-heart-pop var(--nw-spring-bounce);
+}
+/* The ring that bursts out of the heart */
+.social-post-heart::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border: 2px solid var(--nw-error);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+.social-post-like[aria-pressed='true'] .social-post-heart::after {
+  animation: social-post-ring 0.55s var(--nw-ease-out);
+}
+@keyframes social-post-heart-pop {
+  from {
+    scale: calc(1 - var(--nw-motion) * 0.55);
+  }
+}
+@keyframes social-post-ring {
+  from {
+    opacity: 0.7;
+    scale: calc(1 - var(--nw-motion) * 0.6);
+  }
+  to {
+    opacity: 0;
+    scale: calc(1 + var(--nw-motion) * 0.5);
+  }
+}
+.social-post-save[aria-pressed='true'] > svg {
+  fill: currentColor;
+  animation: nw-pop var(--nw-spring-bounce);
+}
+.social-post-share .nw-dropdown__content {
+  width: 12rem;
+}
+
+/* ---- Likers ------------------------------------------------------------- */
+.social-post-likers {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.social-post-likers .nw-avatar {
+  --_size: 1.5rem;
+  --_fs: 0.5625rem;
+}
+.social-post-likers .nw-avatar:first-child {
+  animation: nw-pop var(--nw-spring-pop);
+}
+
+/* ---- Comments ----------------------------------------------------------- */
+.social-post-thread {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.social-post-toggle {
+  justify-self: start;
+  height: auto;
+  padding: 0;
+  color: var(--nw-ink-muted);
+}
+.social-post-comments {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.social-post-comment {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 10px;
+  margin-inline: -8px;
+  padding: 6px 8px;
+  border-radius: var(--nw-radius-sm);
+}
+.social-post-comment .nw-avatar {
+  --_size: 1.75rem;
+  --_fs: 0.625rem;
+}
+.social-post-comment[data-reveal] {
+  animation: nw-rise-in var(--nw-duration-base) var(--nw-ease-out) both;
+  animation-delay: calc(var(--i) * var(--nw-stagger) * 2);
+}
+.social-post-comment[data-fresh] {
+  animation: social-post-comment-in 1.4s var(--nw-ease-out) both;
+}
+@keyframes social-post-comment-in {
+  from {
+    opacity: 0;
+    translate: 0 calc(var(--nw-motion) * var(--nw-shift-md));
+    background-color: var(--nw-accent-soft);
+  }
+  25% {
+    opacity: 1;
+    translate: 0 0;
+    background-color: var(--nw-accent-soft);
+  }
+  to {
+    background-color: transparent;
+  }
+}
+.social-post-comment-body {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.social-post-comment-text {
+  margin: 0;
+  font-size: var(--nw-text-sm);
+  line-height: 1.55;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.social-post-comment-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  font-size: var(--nw-text-xs);
+  color: var(--nw-ink-muted);
+}
+.social-post-delete {
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  font-size: inherit;
+  color: inherit;
+}
+.social-post-comment-like {
+  margin-top: 2px;
+  color: var(--nw-ink-muted);
+}
+.social-post-comment-like[aria-pressed='true'] {
+  color: var(--nw-error);
+}
+.social-post-comment-like[aria-pressed='true'] > svg {
+  fill: currentColor;
+  animation: social-post-heart-pop var(--nw-spring-bounce);
+}
+.social-post-empty {
+  padding-block: 4px;
+}
+
+/* ---- Composer ----------------------------------------------------------- */
+.social-post-composer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--nw-line);
+}
+.social-post-composer .nw-avatar {
+  --_size: 1.75rem;
+  --_fs: 0.625rem;
+}
+.social-post-input {
+  flex: 1;
+  min-width: 0;
+}
+.social-post-count {
+  justify-self: end;
+  animation: nw-fade-in var(--nw-transition-fast);
+}

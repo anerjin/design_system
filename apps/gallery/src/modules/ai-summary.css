@@ -1,1 +1,257 @@
-/* 문서 요약 (AiSummaryModule) — owner: ai. Scope every rule under .ai-summary-… classes; tokens only. */
+/* 문서 요약 (AiSummaryModule) — owner: ai. Scope every rule under .ai-summary-… classes; tokens only.
+ *
+ * Motion
+ *  - 요약하기: the panel shows a ShimmeringText phase (읽는 중 → 고르는 중 → 다듬는 중, each phase
+ *    fades in) over SkeletonText while the sparkle twinkles.
+ *  - result: the summary types in (TypingText); once it is typed the key points rise in turn
+ *    (stagger, delayed by the typing time) with their checks popping; the percentage counts up.
+ *  - too short / empty: the field shakes once per attempt and the error rises in.
+ *  - length tabs: Tabs' own sliding pill and side entry; a finished length shows a popping check.
+ * Reduced motion: the summary appears whole, the points fade in without delay or movement,
+ * no shake (× --nw-motion), the sparkle pulses its opacity.
+ */
+.ai-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  min-width: 0;
+}
+
+/* ---- Input ------------------------------------------------------------- */
+.ai-summary-input {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.ai-summary-label {
+  font-size: var(--nw-text-sm);
+  font-weight: 600;
+}
+.ai-summary-textarea {
+  width: 100%;
+  min-height: 9.5rem;
+  max-height: 22rem;
+  font-size: 14px;
+  line-height: 1.65;
+  resize: vertical;
+}
+.ai-summary-textarea[data-shake='0'] {
+  animation: ai-summary-shake-a var(--nw-duration-slow) var(--nw-ease-out);
+}
+.ai-summary-textarea[data-shake='1'] {
+  animation: ai-summary-shake-b var(--nw-duration-slow) var(--nw-ease-out);
+}
+/* Two copies of nw-shake: swapping the name restarts it on every refused attempt */
+@keyframes ai-summary-shake-a {
+  20%,
+  60% {
+    translate: calc(var(--nw-motion) * -4px) 0;
+  }
+  40%,
+  80% {
+    translate: calc(var(--nw-motion) * 4px) 0;
+  }
+}
+@keyframes ai-summary-shake-b {
+  20%,
+  60% {
+    translate: calc(var(--nw-motion) * -4px) 0;
+  }
+  40%,
+  80% {
+    translate: calc(var(--nw-motion) * 4px) 0;
+  }
+}
+.ai-summary-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.ai-summary-count {
+  margin-inline-start: auto;
+  color: var(--nw-ink-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  transition: color var(--nw-transition-fast);
+}
+.ai-summary-count[data-short] {
+  color: var(--nw-warning-strong);
+}
+.ai-summary-error {
+  animation: nw-rise-in var(--nw-duration-base) var(--nw-ease-out);
+}
+.ai-summary-submit svg {
+  transition: rotate var(--nw-spring-pop), scale var(--nw-spring-pop);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ai-summary-submit:not(:disabled):hover svg {
+    rotate: calc(var(--nw-motion) * 20deg);
+    scale: calc(1 + var(--nw-motion) * 0.15);
+  }
+}
+
+/* ---- Length tabs + result panels -------------------------------------- */
+.ai-summary-tabs > .nw-tabs__panels {
+  padding-block: 12px 0;
+}
+.ai-summary-tabs .nw-tabs__badge {
+  color: var(--nw-success-strong);
+  animation: nw-pop var(--nw-spring-bounce);
+}
+.ai-summary-idle,
+.ai-summary-loading,
+.ai-summary-result {
+  min-height: 11rem;
+  padding: 14px 16px;
+  border: 1px solid var(--nw-line);
+  border-radius: var(--nw-radius-md);
+  background: var(--nw-canvas);
+}
+.ai-summary-idle {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  border-style: dashed;
+  color: var(--nw-ink-muted);
+  font-size: 13px;
+  text-align: center;
+}
+.ai-summary-idle strong {
+  color: var(--nw-ink);
+}
+
+.ai-summary-loading {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+}
+.ai-summary-loading-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+}
+.ai-summary-spark {
+  flex: none;
+  animation: ai-summary-twinkle 1.4s var(--nw-ease-in-out) infinite;
+}
+@keyframes ai-summary-twinkle {
+  50% {
+    opacity: 0.45;
+    scale: calc(1 - var(--nw-motion) * 0.2);
+    rotate: calc(var(--nw-motion) * 20deg);
+  }
+}
+.ai-summary-phase {
+  font-size: var(--nw-text-sm);
+  font-weight: 600;
+  animation: nw-fade-in var(--nw-duration-base) var(--nw-ease-out);
+}
+.ai-summary-cancel {
+  margin-inline-start: auto;
+}
+
+.ai-summary-result {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  transition: opacity var(--nw-transition-base);
+}
+.ai-summary-result[data-stale] > :not(.ai-summary-stale, .ai-summary-foot) {
+  opacity: 0.55;
+}
+.ai-summary-stale {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  color: var(--nw-info-strong);
+  font-size: 12px;
+  animation: nw-rise-in var(--nw-duration-base) var(--nw-ease-out);
+}
+.ai-summary-stale > svg {
+  flex: none;
+  margin-top: 1px;
+}
+.ai-summary-text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+  transition: opacity var(--nw-transition-base);
+}
+/* The caret only shows while typing */
+.ai-summary-text .nw-typing-text[data-state='idle'] .nw-typing-text__caret {
+  opacity: 0;
+  animation: none;
+  transition: opacity var(--nw-transition-fast);
+}
+.ai-summary-points {
+  display: grid;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--nw-line);
+}
+.ai-summary-points-title {
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.ai-summary-points ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ai-summary-points li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.55;
+  animation: nw-rise-in var(--nw-duration-slow) var(--nw-ease-out) both;
+  animation-delay: calc(var(--after, 0ms) + 120ms + var(--i) * var(--nw-stagger) * 3);
+}
+.ai-summary-points li > svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--nw-success-strong);
+  animation: nw-pop var(--nw-spring-bounce) both;
+  animation-delay: inherit;
+}
+.ai-summary-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+.ai-summary-meta {
+  font-variant-numeric: tabular-nums;
+}
+.ai-summary-actions {
+  display: flex;
+  gap: 2px;
+  margin-inline-end: -6px;
+}
+.ai-summary-again svg {
+  transition: rotate var(--nw-transition-slow);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ai-summary-again:hover svg {
+    rotate: calc(var(--nw-motion) * 90deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-summary-points li {
+    animation-delay: 0ms;
+  }
+  .ai-summary-spark {
+    animation: nw-pulse 2s var(--nw-ease-in-out) infinite;
+  }
+}

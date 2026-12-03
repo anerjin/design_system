@@ -1,1 +1,695 @@
-/* 이미지 생성 대기열 (AiGenerateModule) — owner: ai. Scope every rule under .ai-generate-… classes; tokens only. */
+/* 이미지 생성 대기열 (AiGenerateModule) — owner: ai. Scope every rule under .ai-generate-… classes; tokens only.
+ *
+ * Motion
+ *  - form: the style pill slides between choices (Highlight), the count pill slides inside Join.
+ *  - queue: a new job rises in, a cancelled / deleted job fades and shrinks out (instant exit);
+ *    the status badge pops whenever the status changes; the running dot pulses; Progress fills.
+ *  - tiles: a running job's tiles shimmer (Skeleton, staggered); when it finishes every image
+ *    develops from blurred and slightly zoomed to sharp, tile after tile.
+ *  - compare: the panel's height follows its content (AutoHeight), picked images rise in,
+ *    the A/B letter pops; tallies roll (SlidingNumber).
+ * Reduced motion: images and tiles only fade (blur, zoom and distances × --nw-motion), the
+ * running dot keeps a slow opacity pulse, the skeleton pulses instead of sweeping.
+ *
+ * Generated images are content, not UI: they render in the light palette in both themes
+ * (data-theme="neowave-light" on .ai-generate-art), like a photo would.
+ */
+.ai-generate {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+/* ---- Form -------------------------------------------------------------- */
+.ai-generate-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--nw-line);
+  border-radius: var(--nw-radius-lg);
+  background: var(--nw-canvas);
+}
+.ai-generate-label {
+  font-size: var(--nw-text-sm);
+  font-weight: 600;
+}
+.ai-generate-prompt-row {
+  display: flex;
+  gap: 8px;
+}
+.ai-generate-prompt {
+  flex: 1;
+  min-width: 0;
+}
+.ai-generate-submit svg {
+  transition: rotate var(--nw-spring-pop), scale var(--nw-spring-pop);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ai-generate-submit:hover svg {
+    rotate: calc(var(--nw-motion) * -8deg);
+    scale: calc(1 + var(--nw-motion) * 0.12);
+  }
+}
+.ai-generate-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  color: var(--nw-error-strong);
+  font-size: 13px;
+  animation: nw-rise-in var(--nw-duration-base) var(--nw-ease-out);
+}
+.ai-generate-error > svg {
+  flex: none;
+  margin-top: 2px;
+}
+.ai-generate-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.ai-generate-styles {
+  --_bg: var(--nw-accent);
+  --_radius: var(--nw-radius-pill);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+.ai-generate-style {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--nw-control-sm);
+  padding-inline: 4px 12px;
+  border: 1px solid var(--nw-line);
+  border-radius: var(--nw-radius-pill);
+  background: transparent;
+  color: var(--nw-ink-muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    color var(--nw-transition-fast),
+    border-color var(--nw-transition-fast),
+    scale var(--nw-spring-press);
+}
+.ai-generate-style[aria-pressed='true'] {
+  border-color: transparent;
+  color: var(--nw-accent-content);
+}
+/* Until Highlight has measured (first paint) the pressed chip paints its own pill */
+.ai-generate-styles:not([data-indicator]) .ai-generate-style[aria-pressed='true'] {
+  background: var(--nw-accent);
+}
+.ai-generate-style:active {
+  scale: var(--nw-scale-press);
+}
+.ai-generate-style:focus-visible {
+  outline: none;
+  box-shadow: var(--nw-focus-ring);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ai-generate-style[aria-pressed='false']:hover {
+    border-color: var(--nw-line-strong);
+    color: var(--nw-ink);
+  }
+}
+.ai-generate-swatch {
+  position: relative;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  overflow: hidden;
+  border-radius: var(--nw-radius-pill);
+  box-shadow: 0 0 0 1px var(--nw-line);
+}
+.ai-generate-count .nw-button {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Tallies ----------------------------------------------------------- */
+.ai-generate-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  color: var(--nw-ink-muted);
+  font-size: 13px;
+}
+.ai-generate-tally {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ai-generate-tally strong {
+  color: var(--nw-ink);
+  font-variant-numeric: tabular-nums;
+}
+.ai-generate-tally-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--nw-radius-pill);
+  background: var(--nw-ink-subtle);
+}
+.ai-generate-tally[data-status='running'] .ai-generate-tally-dot {
+  background: var(--nw-info);
+}
+.ai-generate-tally[data-status='done'] .ai-generate-tally-dot {
+  background: var(--nw-success);
+}
+.ai-generate-tally[data-status='failed'] .ai-generate-tally-dot {
+  background: var(--nw-error);
+}
+
+/* ---- Compare ----------------------------------------------------------- */
+/* The shell is always there (AutoHeight); a negative margin cancels the empty grid gap */
+.ai-generate-compare-shell {
+  margin-top: -16px;
+}
+.ai-generate-compare {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 14px;
+  border: 1px solid var(--nw-line-strong);
+  border-radius: var(--nw-radius-lg);
+  background: var(--nw-elevated);
+}
+.ai-generate-compare-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  font-size: var(--nw-text-sm);
+}
+.ai-generate-compare-head > .module-small {
+  margin-inline-end: auto;
+  font-variant-numeric: tabular-nums;
+}
+.ai-generate-compare-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.ai-generate-compare-item {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  animation: nw-rise-in var(--nw-duration-slow) var(--nw-ease-out);
+}
+.ai-generate-compare-frame {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: var(--nw-radius-md);
+  box-shadow: var(--nw-shadow-sm);
+}
+.ai-generate-compare-item figcaption {
+  display: grid;
+  gap: 2px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.ai-generate-letter {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--nw-radius-pill);
+  background: var(--nw-primary);
+  color: var(--nw-primary-content);
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: var(--nw-shadow-sm);
+  animation: nw-pop var(--nw-spring-bounce);
+}
+.ai-generate-compare-empty {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 6px;
+  aspect-ratio: 4 / 3;
+  border: 1px dashed var(--nw-line-strong);
+  border-radius: var(--nw-radius-md);
+  color: var(--nw-ink-subtle);
+  font-weight: 700;
+}
+
+/* ---- Queue ------------------------------------------------------------- */
+.ai-generate-queue {
+  display: grid;
+  gap: 10px;
+  max-height: 640px;
+  margin: 0 -4px;
+  padding: 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+.ai-generate-queue:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--nw-focus-color);
+  border-radius: var(--nw-radius-lg);
+}
+.ai-generate-job {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px 18px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--nw-line);
+  border-radius: var(--nw-radius-lg);
+  background: var(--nw-card);
+  transition:
+    opacity var(--nw-transition-base),
+    translate var(--nw-transition-base),
+    scale var(--nw-transition-base),
+    border-color var(--nw-transition-base);
+}
+@starting-style {
+  .ai-generate-job {
+    opacity: 0;
+    translate: 0 calc(var(--nw-motion) * var(--nw-shift-md));
+  }
+}
+.ai-generate-job[data-leaving] {
+  opacity: 0;
+  scale: calc(1 - var(--nw-motion) * 0.03);
+  transition:
+    opacity var(--nw-transition-instant),
+    scale var(--nw-transition-instant);
+}
+.ai-generate-job[data-status='failed'] {
+  border-color: color-mix(in srgb, var(--nw-error) 35%, var(--nw-line));
+}
+.ai-generate-job-info {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+}
+.ai-generate-job-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ai-generate-status {
+  animation: nw-pop var(--nw-spring-bounce);
+}
+.ai-generate-live {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--nw-radius-pill);
+  background: currentColor;
+  animation: ai-generate-live 1.2s var(--nw-ease-in-out) infinite;
+}
+@keyframes ai-generate-live {
+  50% {
+    opacity: 0.35;
+    scale: calc(1 - var(--nw-motion) * 0.4);
+  }
+}
+.ai-generate-job-prompt {
+  margin: 0;
+  font-size: var(--nw-text-sm);
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.ai-generate-job-meta,
+.ai-generate-job-state {
+  margin: 0;
+}
+.ai-generate-job-state {
+  font-variant-numeric: tabular-nums;
+}
+.ai-generate-job-state[data-status='failed'] {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  color: var(--nw-error-strong);
+}
+.ai-generate-job-state[data-status='failed'] > svg {
+  flex: none;
+  margin-top: 3px;
+}
+.ai-generate-job-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.ai-generate-job-actions:empty {
+  display: none;
+}
+.ai-generate-retry svg {
+  transition: rotate var(--nw-transition-slow);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ai-generate-retry:hover svg {
+    rotate: calc(var(--nw-motion) * 90deg);
+  }
+}
+
+/* ---- Tiles ------------------------------------------------------------- */
+.ai-generate-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-content: start;
+  gap: 8px;
+}
+.ai-generate-tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--nw-radius-md);
+}
+.ai-generate-tile-wait {
+  color: var(--nw-ink-subtle);
+}
+.ai-generate-tile-wait::after {
+  animation-delay: calc(var(--i) * 140ms);
+}
+.ai-generate-tile-idle {
+  border: 1px dashed var(--nw-line-strong);
+  color: var(--nw-ink-subtle);
+}
+.ai-generate-tile-idle[data-status='failed'] {
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--nw-error) 30%, transparent);
+  background: repeating-linear-gradient(
+    135deg,
+    transparent 0 8px,
+    color-mix(in srgb, var(--nw-error) 7%, transparent) 8px 16px
+  );
+  color: var(--nw-error-strong);
+}
+
+/* A finished image: a button that picks it for comparison */
+button.ai-generate-tile {
+  padding: 0;
+  border: 0;
+  background: var(--nw-surface);
+  cursor: pointer;
+  transition:
+    box-shadow var(--nw-transition-fast),
+    scale var(--nw-spring-press);
+}
+button.ai-generate-tile:active {
+  scale: var(--nw-scale-press);
+}
+button.ai-generate-tile:focus-visible {
+  outline: none;
+  box-shadow: var(--nw-focus-ring);
+}
+button.ai-generate-tile[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 2px var(--nw-card),
+    0 0 0 4px var(--nw-ink);
+}
+.ai-generate-check {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--nw-radius-pill);
+  background: color-mix(in srgb, var(--nw-card) 85%, transparent);
+  color: var(--nw-ink);
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: var(--nw-shadow-sm);
+  opacity: 0;
+  scale: calc(1 - var(--nw-motion) * 0.3);
+  transition:
+    opacity var(--nw-transition-fast),
+    scale var(--nw-spring-pop),
+    background-color var(--nw-transition-fast);
+}
+button.ai-generate-tile:focus-visible .ai-generate-check,
+button.ai-generate-tile[aria-pressed='true'] .ai-generate-check {
+  opacity: 1;
+  scale: 1;
+}
+button.ai-generate-tile[aria-pressed='true'] .ai-generate-check {
+  background: var(--nw-primary);
+  color: var(--nw-primary-content);
+  animation: nw-pop var(--nw-spring-bounce);
+}
+@media (hover: hover) and (pointer: fine) {
+  button.ai-generate-tile:hover .ai-generate-check {
+    opacity: 1;
+    scale: 1;
+  }
+}
+@media (hover: none) {
+  .ai-generate-check {
+    opacity: 0.9;
+    scale: 1;
+  }
+}
+
+/* ---- Generated art ------------------------------------------------------ */
+.ai-generate-art {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  background: var(--nw-surface);
+  transition:
+    opacity var(--nw-duration-slow) var(--nw-ease-out),
+    filter 0.9s var(--nw-ease-out),
+    scale 0.9s var(--nw-ease-out);
+  transition-delay: calc(var(--i, 0) * 120ms);
+}
+/* Develops from blurred and zoomed to sharp */
+@starting-style {
+  .ai-generate-art {
+    opacity: 0;
+    filter: blur(calc(var(--nw-motion) * 14px));
+    scale: calc(1 + var(--nw-motion) * 0.08);
+  }
+}
+.ai-generate-art > * {
+  position: absolute;
+  display: block;
+}
+
+/* Photo: sky, sun, three ridges and a fog band */
+.ai-generate-art[data-style='photo'] {
+  background:
+    radial-gradient(
+      circle at var(--sun-x) var(--sun-y),
+      var(--nw-card) calc(var(--sun-r) * 0.45),
+      color-mix(in srgb, var(--nw-card) 45%, transparent) calc(var(--sun-r) * 0.55),
+      transparent var(--sun-r)
+    ),
+    linear-gradient(to bottom, var(--nw-tone-3), var(--nw-tone-4) 55%, var(--nw-surface));
+}
+.ai-generate-ridge {
+  inset: 0;
+}
+.ai-generate-ridge[data-depth='3'] {
+  background: var(--nw-tone-2);
+  opacity: 0.75;
+}
+.ai-generate-ridge[data-depth='2'] {
+  background: var(--nw-tone-1);
+}
+.ai-generate-ridge[data-depth='1'] {
+  background: linear-gradient(to bottom, var(--nw-ink-muted), var(--nw-ink));
+}
+.ai-generate-fog {
+  inset: 45% 0 22%;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    color-mix(in srgb, var(--nw-card) 70%, transparent) 50%,
+    transparent
+  );
+}
+
+/* Illustration: flat blob, dot, an arc and a stripe ground */
+.ai-generate-art[data-style='illust'] {
+  background:
+    repeating-linear-gradient(var(--stripe), transparent 0 10px, var(--nw-tone-4-soft) 10px 20px),
+    var(--nw-elevated);
+}
+.ai-generate-blob {
+  left: var(--blob-x);
+  top: var(--blob-y);
+  width: 56%;
+  aspect-ratio: 1;
+  border-radius: var(--blob-r);
+  background: var(--nw-tone-1);
+  rotate: var(--blob-turn);
+}
+.ai-generate-dot {
+  left: var(--dot-x);
+  top: var(--dot-y);
+  width: 24%;
+  aspect-ratio: 1;
+  border-radius: var(--nw-radius-pill);
+  background: var(--nw-ink);
+  translate: -50% -50%;
+}
+.ai-generate-wave {
+  left: -12%;
+  bottom: -36%;
+  width: 70%;
+  aspect-ratio: 1;
+  border: 9px solid var(--nw-tone-3);
+  border-radius: var(--nw-radius-pill);
+}
+
+/* 3D render: horizon, floor glow, a shaded ball, its shadow and a tilted ring */
+.ai-generate-art[data-style='render'] {
+  background:
+    radial-gradient(ellipse at 50% 70%, var(--nw-card), transparent 60%),
+    linear-gradient(to bottom, var(--nw-tone-4) 0 62%, var(--nw-surface) 62% 100%);
+}
+.ai-generate-ball {
+  left: var(--ball-x);
+  bottom: 24%;
+  width: var(--ball-size);
+  aspect-ratio: 1;
+  border-radius: var(--nw-radius-pill);
+  background: radial-gradient(
+    circle at var(--light) 30%,
+    var(--nw-card) 0,
+    var(--nw-tone-3) 34%,
+    var(--nw-tone-1) 68%,
+    var(--nw-ink) 100%
+  );
+}
+.ai-generate-shadow {
+  left: calc(var(--ball-x) - var(--ball-size) * 0.1);
+  bottom: 18%;
+  width: calc(var(--ball-size) * 1.3);
+  height: 12%;
+  border-radius: var(--nw-radius-pill);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--nw-ink) 45%, transparent), transparent);
+}
+.ai-generate-ring {
+  left: calc(var(--ball-x) + var(--ball-size) / 2);
+  bottom: calc(24% + var(--ball-size) * 0.38);
+  width: calc(var(--ball-size) * 1.6);
+  height: calc(var(--ball-size) * 0.4);
+  border: 3px solid var(--nw-tone-2);
+  border-radius: var(--nw-radius-pill);
+  translate: -50% 0;
+  rotate: var(--ring-turn);
+}
+.ai-generate-floor {
+  inset: 62% 0 0;
+  background: repeating-linear-gradient(90deg, transparent 0 18%, var(--nw-tone-4-soft) 18% 19%);
+}
+
+/* Watercolor: soft washes on paper */
+.ai-generate-art[data-style='watercolor'] {
+  background:
+    repeating-linear-gradient(45deg, transparent 0 3px, var(--nw-tone-4-soft) 3px 4px),
+    var(--nw-canvas);
+}
+.ai-generate-wash {
+  filter: blur(6px);
+  mix-blend-mode: multiply;
+  opacity: 0.8;
+}
+.ai-generate-wash[data-tone='1'] {
+  background: color-mix(in srgb, var(--nw-tone-1) 55%, transparent);
+}
+.ai-generate-wash[data-tone='2'] {
+  background: color-mix(in srgb, var(--nw-tone-2) 50%, transparent);
+}
+.ai-generate-wash[data-tone='3'] {
+  background: color-mix(in srgb, var(--nw-tone-3) 60%, transparent);
+}
+
+/* Pixel art: a mirrored 8×8 sprite */
+.ai-generate-art[data-style='pixel'] {
+  background: var(--nw-tone-4);
+}
+.ai-generate-pixels {
+  inset: 14%;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+}
+.ai-generate-pixels > [data-tone='1'] {
+  background: var(--nw-tone-2);
+}
+.ai-generate-pixels > [data-tone='2'] {
+  background: var(--nw-tone-1);
+}
+.ai-generate-pixels > [data-tone='3'] {
+  background: var(--nw-ink);
+}
+
+/* ---- Empty ------------------------------------------------------------- */
+.ai-generate-empty {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 48px 16px;
+  border: 1px dashed var(--nw-line-strong);
+  border-radius: var(--nw-radius-lg);
+  text-align: center;
+  animation: nw-rise-in var(--nw-duration-slow) var(--nw-ease-out);
+}
+.ai-generate-empty-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 4px;
+  border-radius: var(--nw-radius-pill);
+  background: var(--nw-elevated);
+  color: var(--nw-ink-muted);
+}
+.ai-generate-empty > .nw-button {
+  margin-top: 8px;
+}
+
+/* ---- Narrow ------------------------------------------------------------ */
+@container (min-width: 640px) {
+  .ai-generate-job {
+    grid-template-columns: minmax(200px, 300px) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+@container (max-width: 460px) {
+  .ai-generate-tiles {
+    gap: 6px;
+  }
+  .ai-generate-compare-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ai-generate-compare-empty {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-generate-art {
+    transition-delay: 0ms;
+  }
+}

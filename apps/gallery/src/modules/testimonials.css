@@ -1,1 +1,422 @@
-/* 고객 후기 (TestimonialsModule) — owner: mk. Scope every rule under .testimonials-… classes; tokens only. */
+/* 고객 후기 (TestimonialsModule) — owner: mk. Scope every rule under .testimonials-… classes; tokens only.
+ *
+ * Motion
+ *  - summary: the average and the review count count up, the star bars fill (Progress) when the
+ *    section first scrolls into view.
+ *  - featured carousel: slides shrink and fade as they leave the center (Carousel effect="focus",
+ *    scroll-driven); the "n / 4" counter rolls (SlidingNumber); the active dot stretches into a pill;
+ *    the result badge pops when its slide becomes current.
+ *  - marquee: the one-line reviews drift sideways in a seamless loop. It pauses on hover, on keyboard
+ *    focus inside, and with the pause button (WCAG 2.2.2).
+ * Reduced motion: no drift — the marquee becomes a static grid (duplicate copy and pause button
+ * hidden); carousel slides stay full size and jump; numbers and bars show their final values.
+ */
+.testimonials {
+  display: grid;
+  gap: 28px;
+  min-width: 0;
+  container-type: inline-size;
+}
+.testimonials-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'head'
+    'summary'
+    'feature';
+  gap: 20px;
+}
+@container (min-width: 720px) {
+  .testimonials-main {
+    grid-template-columns: minmax(0, 1.7fr) minmax(240px, 1fr);
+    grid-template-areas:
+      'head summary'
+      'feature summary';
+    grid-template-rows: auto 1fr;
+    gap: 20px 24px;
+  }
+}
+
+/* ---- Header ------------------------------------------------------------- */
+.testimonials-head {
+  grid-area: head;
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  min-width: 0;
+}
+.testimonials-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 4px 12px;
+  border: 1px solid var(--nw-line);
+  border-radius: var(--nw-radius-pill);
+  background: var(--nw-elevated);
+  color: var(--nw-ink-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.testimonials-title {
+  margin: 0;
+  font-size: clamp(1.5rem, 1rem + 2.4cqi, 2.125rem);
+  font-weight: 800;
+  line-height: 1.22;
+  letter-spacing: var(--nw-tracking-display);
+  word-break: keep-all;
+}
+
+/* ---- Aggregate rating --------------------------------------------------- */
+.testimonials-summary {
+  grid-area: summary;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--nw-line);
+  border-radius: var(--nw-radius-lg);
+  background: var(--nw-elevated);
+}
+.testimonials-score {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+.testimonials-average {
+  font-size: var(--nw-text-5xl);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: var(--nw-tracking-tight);
+}
+.testimonials-score-meta {
+  display: grid;
+  gap: 4px;
+}
+.testimonials-count {
+  color: var(--nw-ink-muted);
+  font-size: 12px;
+}
+.testimonials-bars {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.testimonials-bar {
+  display: grid;
+  grid-template-columns: 2.25em minmax(0, 1fr) 3.25em;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+}
+.testimonials-bar-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--nw-ink-muted);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.testimonials-progress {
+  width: 100%;
+}
+.testimonials-bar-value {
+  color: var(--nw-ink-muted);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.testimonials-sources {
+  display: grid;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--nw-line);
+}
+.testimonials-sources > p {
+  margin: 0;
+}
+.testimonials-awards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.testimonials-awards .nw-badge {
+  gap: 4px;
+}
+
+/* ---- Featured carousel -------------------------------------------------- */
+.testimonials-feature {
+  grid-area: feature;
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+}
+.testimonials-carousel {
+  border-radius: var(--nw-radius-lg);
+}
+.testimonials-slide {
+  width: 100%;
+}
+.testimonials-quote {
+  position: relative;
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 16px;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 24px;
+  border: 1px solid var(--nw-line);
+  border-radius: var(--nw-radius-lg);
+  background: var(--nw-card);
+  box-sizing: border-box;
+}
+/* Decorative opening quote mark */
+.testimonials-quote::before {
+  content: '\201C';
+  position: absolute;
+  top: 6px;
+  right: 20px;
+  color: var(--nw-line-strong);
+  font-family: var(--nw-font-hand);
+  font-size: 112px;
+  font-weight: 700;
+  line-height: 0.9;
+  pointer-events: none;
+}
+.testimonials-result {
+  gap: 4px;
+}
+.testimonials-quote[data-current] .testimonials-result {
+  animation: nw-pop var(--nw-spring-bounce);
+}
+.testimonials-quote-text {
+  margin: 0;
+}
+.testimonials-quote-text > p {
+  margin: 0;
+  font-size: clamp(1rem, 0.85rem + 1.1cqi, 1.3rem);
+  font-weight: 600;
+  line-height: 1.6;
+  word-break: keep-all;
+}
+.testimonials-person {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  width: 100%;
+  min-width: 0;
+}
+.testimonials-who {
+  display: grid;
+  min-width: 0;
+  line-height: 1.4;
+}
+.testimonials-who > strong {
+  font-size: var(--nw-text-sm);
+}
+.testimonials-who > span {
+  color: var(--nw-ink-muted);
+  font-size: 12px;
+}
+.testimonials-stars {
+  margin-inline-start: auto;
+}
+
+.testimonials-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.testimonials-position {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  min-width: 3.5em;
+  justify-content: center;
+  font-size: var(--nw-text-sm);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.testimonials-position-total {
+  color: var(--nw-ink-muted);
+  font-weight: 500;
+}
+.testimonials-dots {
+  display: flex;
+  align-items: center;
+  margin-inline-start: auto;
+}
+.testimonials-dot {
+  display: grid;
+  place-items: center;
+  height: 24px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: var(--nw-radius-pill);
+  background: none;
+  cursor: pointer;
+}
+.testimonials-dot::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: var(--nw-radius-pill);
+  background: var(--nw-line-strong);
+  transition:
+    width var(--nw-transition-base),
+    background-color var(--nw-transition-fast);
+}
+.testimonials-dot[aria-current]::before {
+  width: 22px;
+  background: var(--nw-ink);
+}
+.testimonials-dot:focus-visible {
+  outline: none;
+  box-shadow: var(--nw-focus-ring);
+}
+@media (hover: hover) and (pointer: fine) {
+  .testimonials-dot:hover:not([aria-current])::before {
+    background: var(--nw-ink-muted);
+  }
+}
+
+/* ---- Marquee ------------------------------------------------------------ */
+.testimonials-marquee {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.testimonials-marquee-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.testimonials-pause-glyph {
+  display: inline-block;
+  width: 9px;
+  height: 10px;
+  border-inline: 3px solid currentColor;
+  box-sizing: border-box;
+}
+.testimonials-marquee-viewport {
+  overflow: hidden;
+  padding-block: 4px;
+  /* Opaque token as mask alpha: cards fade out at both edges */
+  mask-image: linear-gradient(90deg, transparent, var(--nw-ink) 6%, var(--nw-ink) 94%, transparent);
+}
+.testimonials-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: testimonials-marquee calc(var(--testimonials-count, 8) * 6s) linear infinite;
+}
+.testimonials-marquee-list {
+  display: flex;
+  gap: 12px;
+  margin: 0;
+  /* Same as the gap so two copies tile seamlessly at -50% */
+  padding: 0 12px 0 0;
+  list-style: none;
+}
+@keyframes testimonials-marquee {
+  to {
+    translate: -50% 0;
+  }
+}
+.testimonials-marquee[data-paused] .testimonials-marquee-track,
+.testimonials-marquee:focus-within .testimonials-marquee-track {
+  animation-play-state: paused;
+}
+@media (hover: hover) and (pointer: fine) {
+  .testimonials-marquee-viewport:hover .testimonials-marquee-track {
+    animation-play-state: paused;
+  }
+}
+.testimonials-card {
+  display: flex;
+  flex: none;
+  width: 272px;
+}
+.testimonials-card-figure {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  width: 100%;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--nw-line);
+  border-radius: var(--nw-radius-lg);
+  background: var(--nw-card);
+}
+.testimonials-card-quote {
+  flex: 1;
+  margin: 0;
+}
+.testimonials-card-quote > p {
+  margin: 0;
+  font-size: var(--nw-text-sm);
+  line-height: var(--nw-text-sm-leading);
+  word-break: keep-all;
+}
+.testimonials-card-figure .testimonials-stars {
+  margin-inline-start: 0;
+}
+.testimonials-person-sm {
+  align-self: end;
+  margin-top: 2px;
+}
+
+/* Reduced motion: nothing drifts — the reviews sit in a static grid */
+@media (prefers-reduced-motion: reduce) {
+  .testimonials-marquee-track {
+    display: block;
+    width: auto;
+    animation: none;
+  }
+  .testimonials-marquee-viewport {
+    overflow: visible;
+    mask-image: none;
+  }
+  .testimonials-marquee-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+    padding: 0;
+  }
+  .testimonials-marquee-list[data-copy],
+  .testimonials-marquee-toggle {
+    display: none;
+  }
+  .testimonials-card {
+    width: auto;
+  }
+}
+
+@container (max-width: 420px) {
+  .testimonials-quote {
+    padding: 20px 18px;
+  }
+  .testimonials-quote::before {
+    font-size: 72px;
+    right: 14px;
+  }
+  .testimonials-card {
+    width: 240px;
+  }
+  .testimonials-average {
+    font-size: var(--nw-text-4xl);
+  }
+}

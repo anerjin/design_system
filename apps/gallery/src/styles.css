@@ -54,9 +54,13 @@ button {
 svg {
   flex-shrink: 0;
 }
-a {
-  color: inherit;
-  text-decoration: none;
+/* In the base layer so component rules win: unlayered, this beat `.nw-button` and left filled
+ * `<Button as="a">` labels without their text color. */
+@layer base {
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
 }
 
 /* Decorative backdrop: the neowave.one 20px hero grid fading out below the header,

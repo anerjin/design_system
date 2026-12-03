@@ -124,6 +124,15 @@ import {
   Users,
   X,
   Zap,
+  Repeat,
+  Shuffle,
+  SkipBack,
+  SkipForward,
+  ZoomIn,
+  ZoomOut,
+  ThumbsUp,
+  ThumbsDown,
+  Square,
 } from 'lucide-react';
 
 export const ICONS = {
@@ -251,6 +260,15 @@ export const ICONS = {
   users: Users,
   x: X,
   zap: Zap,
+  repeat: Repeat,
+  shuffle: Shuffle,
+  'skip-back': SkipBack,
+  'skip-forward': SkipForward,
+  'zoom-in': ZoomIn,
+  'zoom-out': ZoomOut,
+  'thumbs-up': ThumbsUp,
+  'thumbs-down': ThumbsDown,
+  square: Square,
 } as const;
 export type IconName = keyof typeof ICONS;
 export const ICON_NAMES = Object.keys(ICONS).sort() as IconName[];

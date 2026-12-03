@@ -1,1 +1,377 @@
-/* CTA 배너 (CtaBannerModule) — owner: mk. Scope every rule under .cta-banner-… classes; tokens only. */
+/* CTA 배너 (CtaBannerModule) — owner: mk. Scope every rule under .cta-banner-… classes; tokens only.
+ *
+ * The main banner carries data-theme="neowave-dark", so its tokens resolve to the dark palette in both
+ * page themes: a near-black band on the light page, a deeper panel with a hairline border on the dark one.
+ *
+ * Motion
+ *  - background: light rays (a conic gradient) turn slowly, two soft glows drift, a dot grain sits on top.
+ *  - first view: eyebrow, lead, actions and trust row rise in one after another; each headline line slides
+ *    up out of its own clip.
+ *  - eyebrow shimmers (ShimmeringText); the live dot pings; Shine sweeps the primary CTA every 4s
+ *    (tuned here as a soft glint, because a white pill cannot be brightened).
+ *  - CTA arrow nudges forward on hover/focus.
+ *  - promotion strip: closing collapses its height (ease-out) while it fades out quickly; "다시 보기"
+ *    brings it back.
+ * Reduced motion: the background stands still, nothing rises (fades only), the shimmer and shine are off,
+ * the live dot pulses softly, the strip's height snaps.
+ */
+.cta-banner {
+  display: grid;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+/* ---- Main banner -------------------------------------------------------- */
+.cta-banner-main {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(40px, 8cqi, 80px) clamp(20px, 6cqi, 64px);
+  border: 1px solid var(--nw-line);
+  border-radius: var(--nw-radius-xl);
+  background: var(--nw-canvas);
+  color: var(--nw-ink);
+  box-shadow: var(--nw-shadow-lg);
+}
+
+/* ---- Background --------------------------------------------------------- */
+.cta-banner-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.cta-banner-aurora {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(160%, 900px);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    var(--nw-accent-glow) 40deg,
+    transparent 95deg,
+    transparent 170deg,
+    var(--nw-tone-1-soft) 215deg,
+    transparent 260deg,
+    var(--nw-accent-glow) 310deg,
+    transparent 350deg
+  );
+  /* Opaque token as mask alpha: rays fade out from the middle */
+  mask-image: radial-gradient(closest-side, var(--nw-ink) 10%, transparent 75%);
+  opacity: 0.7;
+  animation: cta-banner-turn 48s linear infinite;
+}
+@keyframes cta-banner-turn {
+  to {
+    rotate: calc(var(--nw-motion) * 360deg);
+  }
+}
+.cta-banner-glow {
+  position: absolute;
+  width: 65%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--nw-accent-glow), transparent);
+}
+.cta-banner-glow-a {
+  top: -45%;
+  left: -15%;
+  animation: cta-banner-drift-a 17s var(--nw-ease-in-out) infinite alternate;
+}
+.cta-banner-glow-b {
+  right: -20%;
+  bottom: -50%;
+  animation: cta-banner-drift-b 23s var(--nw-ease-in-out) infinite alternate;
+}
+@keyframes cta-banner-drift-a {
+  to {
+    translate: calc(var(--nw-motion) * 22%) calc(var(--nw-motion) * 18%);
+    scale: calc(1 + var(--nw-motion) * 0.15);
+  }
+}
+@keyframes cta-banner-drift-b {
+  to {
+    translate: calc(var(--nw-motion) * -18%) calc(var(--nw-motion) * -14%);
+    scale: calc(1 + var(--nw-motion) * 0.2);
+  }
+}
+.cta-banner-grain {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(var(--nw-line-strong) 0.6px, transparent 0.9px);
+  background-size: 4px 4px;
+  mask-image: radial-gradient(ellipse 90% 80% at 50% 50%, transparent 20%, var(--nw-ink) 100%);
+  opacity: 0.6;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cta-banner-aurora,
+  .cta-banner-glow {
+    animation-play-state: paused;
+  }
+}
+
+/* ---- Content ------------------------------------------------------------ */
+.cta-banner-content {
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+  max-width: 680px;
+  min-width: 0;
+  margin-inline: auto;
+  text-align: center;
+}
+.cta-banner-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  margin: 0;
+  padding: 5px 14px 5px 12px;
+  border: 1px solid var(--nw-line-strong);
+  border-radius: var(--nw-radius-pill);
+  background: color-mix(in srgb, var(--nw-card) 70%, transparent);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: start;
+}
+.cta-banner-live {
+  position: relative;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--nw-success);
+}
+.cta-banner-live::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--nw-success);
+  animation: cta-banner-ping 2s var(--nw-ease-out) infinite;
+}
+@keyframes cta-banner-ping {
+  from {
+    opacity: 0.7;
+  }
+  to {
+    opacity: 0;
+    scale: calc(1 + var(--nw-motion) * 1.6);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cta-banner-live::after {
+    display: none;
+  }
+  .cta-banner-live {
+    animation: nw-pulse 2s var(--nw-ease-in-out) infinite;
+  }
+  /* ShimmeringText falls back to ink-muted, which is right for the dark scope too */
+}
+
+.cta-banner-title {
+  margin: 0;
+  font-size: clamp(1.875rem, 1rem + 4.4cqi, 3.5rem);
+  font-weight: 800;
+  line-height: 1.16;
+  letter-spacing: var(--nw-tracking-display);
+  word-break: keep-all;
+}
+/* Each line slides up out of its own clip */
+.cta-banner-line {
+  display: inline-block;
+  overflow: clip;
+  padding-block: 0.04em 0.08em;
+  vertical-align: top;
+}
+.cta-banner-line > span {
+  display: inline-block;
+  opacity: 0;
+  translate: 0 calc(var(--nw-motion) * 105%);
+}
+.cta-banner-lead {
+  max-width: 520px;
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-base);
+  line-height: var(--nw-text-base-leading);
+  word-break: keep-all;
+}
+
+.cta-banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 4px;
+}
+.cta-banner-primary {
+  /* The gallery's unlayered `a { color: inherit }` would beat the layered button text color */
+  color: var(--_on-tone);
+  box-shadow: 0 8px 32px var(--nw-accent-glow);
+}
+.cta-banner-primary .nw-icon {
+  transition: translate var(--nw-spring-pop);
+}
+.cta-banner-primary:focus-visible .nw-icon {
+  translate: calc(var(--nw-motion) * 4px) 0;
+}
+@media (hover: hover) and (pointer: fine) {
+  .cta-banner-primary:hover .nw-icon {
+    translate: calc(var(--nw-motion) * 4px) 0;
+  }
+}
+/* Shine brightens dark surfaces; on this white pill a soft gray glint reads instead */
+.cta-banner-shine {
+  --_shine: color-mix(in srgb, var(--nw-tone-3) 40%, transparent);
+}
+.cta-banner-shine::after {
+  mix-blend-mode: multiply;
+}
+
+.cta-banner-trust {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-sm);
+}
+.cta-banner-trust > li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.cta-banner-check {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--nw-success) 22%, transparent);
+  color: var(--nw-success);
+}
+
+/* ---- First-view reveal -------------------------------------------------- */
+.cta-banner-rise {
+  opacity: 0;
+  translate: 0 calc(var(--nw-motion) * var(--nw-shift-md));
+}
+.cta-banner-main[data-shown] .cta-banner-rise,
+.cta-banner-main[data-shown] .cta-banner-line > span {
+  --_cta-banner-delay: calc(var(--cta-banner-i, 0) * var(--nw-stagger) * 3);
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity var(--nw-duration-slow) var(--nw-ease-out) var(--_cta-banner-delay),
+    translate calc(var(--nw-duration-slow) * 1.6) var(--nw-ease-out) var(--_cta-banner-delay);
+}
+
+/* ---- Dismissible promotion strip ---------------------------------------- */
+.cta-banner-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  /* Exit: fade out quickly while the height eases shut, then leave the accessibility tree */
+  transition:
+    grid-template-rows var(--nw-transition-height),
+    opacity var(--nw-transition-instant),
+    visibility 0s linear var(--nw-duration-base);
+}
+.cta-banner-collapse[data-open] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    grid-template-rows var(--nw-transition-height),
+    opacity var(--nw-transition-base),
+    visibility 0s;
+}
+.cta-banner-collapse-inner {
+  min-height: 0;
+  overflow: clip;
+  overflow-clip-margin: 4px; /* keeps focus rings visible */
+}
+.cta-banner-strip {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'icon text close'
+    '. cta cta';
+  align-items: center;
+  gap: 10px 12px;
+  margin-top: 12px;
+  padding: 12px 10px 12px 14px;
+  border: 1px solid var(--nw-line);
+  border-radius: var(--nw-radius-lg);
+  background: var(--nw-elevated);
+}
+.cta-banner-strip-icon {
+  grid-area: icon;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--nw-line);
+  border-radius: var(--nw-radius-sm);
+  background: var(--nw-card);
+}
+.cta-banner-strip-text {
+  grid-area: text;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 0;
+  font-size: var(--nw-text-sm);
+  line-height: var(--nw-text-sm-leading);
+  word-break: keep-all;
+}
+.cta-banner-strip-cta {
+  grid-area: cta;
+  justify-self: start;
+}
+.cta-banner-close {
+  grid-area: close;
+  color: var(--nw-ink-muted);
+}
+@container (min-width: 600px) {
+  .cta-banner-strip {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-areas: 'icon text cta close';
+  }
+}
+.cta-banner-restore {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: 12px;
+  animation: nw-fade-in var(--nw-duration-base) var(--nw-ease-out);
+}
+
+@container (max-width: 480px) {
+  .cta-banner-actions,
+  .cta-banner-actions > * {
+    width: 100%;
+  }
+  .cta-banner-actions .nw-button {
+    width: 100%;
+  }
+  .cta-banner-lead {
+    font-size: var(--nw-text-sm);
+    line-height: var(--nw-text-sm-leading);
+  }
+  .cta-banner-trust {
+    flex-direction: column;
+    align-items: center;
+  }
+}

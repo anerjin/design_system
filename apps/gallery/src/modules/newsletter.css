@@ -1,1 +1,296 @@
-/* 뉴스레터 구독 (NewsletterModule) — owner: mk. Scope every rule under .newsletter-… classes; tokens only. */
+/* 뉴스레터 구독 (NewsletterModule) — owner: mk. Scope every rule under .newsletter-… classes; tokens only.
+ *
+ * Motion
+ *  - subscriber count counts up when visible and ticks on to the new total after subscribing.
+ *  - topic chips: the chip border/fill eases in, the check mark is drawn (Checkbox).
+ *  - invalid / duplicate e-mail: the field shakes once and the hint slides in (Validator).
+ *  - sending: the envelope mark turns into a paper plane that lifts off and comes back.
+ *  - success: AutoHeight eases the height; the ring is drawn, then the check, then the mark pops;
+ *    the chosen topics rise in one after another. No confetti.
+ * Reduced motion: no lift or pop, ring and check appear whole (fade only), the sending mark pulses,
+ * heights snap, the counter shows its final value.
+ */
+.newsletter {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+/* ---- Header ------------------------------------------------------------- */
+.newsletter-head {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+.newsletter-mark {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 6px;
+  overflow: hidden;
+  border-radius: var(--nw-radius-md);
+  background: var(--nw-primary);
+  color: var(--nw-primary-content);
+  box-shadow: var(--nw-shadow-sm);
+}
+.newsletter-mark > .nw-icon {
+  animation: newsletter-swap var(--nw-duration-base) var(--nw-ease-out);
+}
+.newsletter-mark[data-state='sending'] > .nw-icon {
+  animation: newsletter-fly 1.1s var(--nw-ease-in-out) infinite;
+}
+.newsletter-mark[data-state='done'] {
+  animation: nw-pop var(--nw-spring-bounce) 0.5s both;
+}
+@keyframes newsletter-swap {
+  from {
+    opacity: 0;
+    scale: calc(1 - var(--nw-motion) * 0.4);
+    filter: blur(var(--nw-blur-sm));
+  }
+}
+@keyframes newsletter-fly {
+  0% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  45% {
+    opacity: 0;
+    translate: calc(var(--nw-motion) * 22px) calc(var(--nw-motion) * -22px);
+  }
+  55% {
+    opacity: 0;
+    translate: calc(var(--nw-motion) * -22px) calc(var(--nw-motion) * 22px);
+  }
+  100% {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .newsletter-mark[data-state='sending'] > .nw-icon {
+    animation: nw-pulse 1.4s var(--nw-ease-in-out) infinite;
+  }
+}
+.newsletter-eyebrow {
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.newsletter-title {
+  margin: 0;
+  font-size: clamp(1.25rem, 0.9rem + 2.2cqi, 1.625rem);
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: var(--nw-tracking-tight);
+  word-break: keep-all;
+}
+.newsletter-lead {
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-sm);
+  line-height: var(--nw-text-sm-leading);
+  word-break: keep-all;
+}
+.newsletter-readers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin-top: 4px;
+  color: var(--nw-ink-muted);
+  font-size: 12px;
+}
+.newsletter-readers strong {
+  color: var(--nw-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Form --------------------------------------------------------------- */
+.newsletter-body {
+  min-width: 0;
+}
+.newsletter-form {
+  display: grid;
+  gap: 16px;
+  padding: 2px; /* room for focus rings inside AutoHeight's clip */
+  animation: nw-fade-in var(--nw-duration-base) var(--nw-ease-out);
+}
+.newsletter-label {
+  margin-bottom: -8px;
+  font-size: var(--nw-text-sm);
+  font-weight: 600;
+}
+.newsletter-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+}
+.newsletter-validator {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+.newsletter-validator .nw-input {
+  width: 100%;
+}
+.newsletter-submit {
+  flex: none;
+}
+@container (max-width: 400px) {
+  .newsletter-submit {
+    flex: 1 1 100%;
+  }
+}
+
+/* Topic checkboxes as selectable chips */
+.newsletter-topics .nw-checkbox-group__legend {
+  font-size: var(--nw-text-sm);
+}
+.newsletter-topics .nw-checkbox-group__items {
+  gap: 8px;
+}
+.newsletter-topics .nw-checkbox-label {
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 6px 10px;
+  border: 1px solid var(--nw-line);
+  border-radius: var(--nw-radius-pill);
+  background: var(--nw-card);
+  font-size: var(--nw-text-sm);
+  transition:
+    border-color var(--nw-transition-fast),
+    background-color var(--nw-transition-fast);
+}
+.newsletter-topics .nw-checkbox-label > .nw-checkbox {
+  margin: 0;
+}
+.newsletter-topics .nw-checkbox-label:has(> .nw-checkbox:checked) {
+  border-color: var(--nw-ink-muted);
+  background: var(--nw-elevated);
+}
+.newsletter-topics .nw-checkbox-label:has(> .nw-checkbox:focus-visible) {
+  border-color: var(--nw-ink);
+}
+@media (hover: hover) and (pointer: fine) {
+  .newsletter-topics .nw-checkbox-label:hover {
+    border-color: var(--nw-line-strong);
+  }
+}
+.newsletter-topics .nw-checkbox-group__error {
+  animation: nw-rise-in var(--nw-duration-base) var(--nw-ease-out);
+}
+
+.newsletter-privacy,
+.newsletter-demo {
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.newsletter-privacy {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+.newsletter-privacy > .nw-icon {
+  flex: none;
+  margin-top: 2px;
+}
+.newsletter-demo {
+  padding: 8px 12px;
+  border: 1px dashed var(--nw-line-strong);
+  border-radius: var(--nw-radius-md);
+}
+.newsletter-demo code {
+  font-family: var(--nw-font-mono);
+  font-size: 11px;
+  word-break: break-all;
+}
+.newsletter-demo .nw-button {
+  height: auto;
+  padding: 0 2px;
+}
+
+/* ---- Success ------------------------------------------------------------ */
+.newsletter-done {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 20px 16px;
+  border: 1px solid var(--nw-line);
+  border-radius: var(--nw-radius-lg);
+  background: color-mix(in srgb, var(--nw-success) 8%, var(--nw-card));
+  text-align: center;
+  animation: nw-rise-in var(--nw-duration-slow) var(--nw-ease-out);
+}
+.newsletter-check {
+  width: 56px;
+  height: 56px;
+  overflow: visible;
+  animation: nw-pop var(--nw-spring-bounce) 0.6s both;
+}
+.newsletter-check-ring,
+.newsletter-check-mark {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+}
+.newsletter-check-ring {
+  stroke: var(--nw-success);
+  stroke-width: 3;
+  animation: newsletter-draw var(--nw-duration-slow) var(--nw-ease-out) both;
+}
+.newsletter-check-mark {
+  stroke: var(--nw-success-strong);
+  stroke-width: 4;
+  animation: newsletter-draw var(--nw-duration-base) var(--nw-ease-out) 0.35s both;
+}
+@keyframes newsletter-draw {
+  from {
+    /* Reduced motion: offset 0 — the stroke is whole and only fades */
+    stroke-dashoffset: calc(var(--nw-motion) * 1);
+    opacity: 0;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+.newsletter-done-title {
+  margin: 4px 0 0;
+  font-size: var(--nw-text-lg);
+  font-weight: 800;
+  outline: none;
+}
+.newsletter-done-text {
+  max-width: 360px;
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-sm);
+  line-height: var(--nw-text-sm-leading);
+  word-break: keep-all;
+}
+.newsletter-done-text strong {
+  color: var(--nw-ink);
+}
+.newsletter-chosen {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 2px 0 6px;
+  padding: 0;
+  list-style: none;
+}
+.newsletter-chosen > li {
+  animation: nw-rise-in var(--nw-duration-base) var(--nw-ease-out) both;
+}
+.newsletter-chosen .nw-badge {
+  gap: 4px;
+}
