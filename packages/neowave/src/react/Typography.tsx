@@ -171,7 +171,7 @@ export interface TypographyProps extends React.HTMLAttributes<HTMLElement> {
  * NEOWAVE Typography — `nw-typography`
  *
  * 변형별 크기·굵기·자간을 NEOWAVE 타입 스케일로 묶는다(neowave.one 섹션 제목의 촘촘한 자간,
- * `overline`은 카라멜 라벨). 큰 제목(display1~3, h1)은 화면 폭에 따라 줄어든다.
+ * `overline`은 강조색 라벨). 큰 제목(display1~3, h1)은 화면 폭에 따라 줄어든다.
  * 나머지 속성도 모두 `nw-typography--*` 수정자로 붙으므로 `className`의 Tailwind 유틸리티가 이긴다.
  *
  * @example

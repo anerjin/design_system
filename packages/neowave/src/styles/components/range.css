@@ -90,7 +90,8 @@
 
   /* ---- Color roles ---------------------------------------------------- */
   .nw-range--primary { --_tone: var(--nw-primary); }
-  .nw-range--secondary { --_tone: var(--nw-secondary); }
+  /* secondary is light gray; its strong shade keeps the fill visible against the track */
+  .nw-range--secondary { --_tone: var(--nw-secondary-strong); }
   .nw-range--accent { --_tone: var(--nw-accent); }
   .nw-range--neutral { --_tone: var(--nw-neutral); }
   .nw-range--info { --_tone: var(--nw-info); }

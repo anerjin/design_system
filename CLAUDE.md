@@ -5,7 +5,7 @@ Claude Code가 이 저장소에서 작업할 때 참고하는 안내입니다.
 ## 무엇인가
 
 **NEOWAVE** React 디자인 시스템(`@neowave/core` v3.0.0)과 그 카탈로그 사이트(`apps/gallery`)를 담은
-npm workspaces 모노레포입니다. 시각 기준은 neowave.one(크림 바탕, 카라멜 포인트, 웜톤 그림자)입니다.
+npm workspaces 모노레포입니다. 색은 **흰색~검은색 사이 순수 회색만** 쓰고, 유채색은 상태 4색(info·success·warning·error)뿐입니다.
 **daisyUI는 쓰지 않습니다.** Tailwind CSS 4(preflight + 유틸리티)와 자체 `nw-*` CSS로 만듭니다.
 
 > **이력.** v1(BEM + `--ds-*`, `html_markup/`에만 남음) → v2(Tailwind + daisyUI, `@bricks/core`, DOI INC)

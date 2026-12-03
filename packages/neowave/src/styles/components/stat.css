@@ -4,7 +4,7 @@
  *
  *   .nw-stat                       card holding the items
  *     --horizontal | --vertical    item flow
- *     --shadow                     warm card shadow
+ *     --shadow                     neutral card shadow
  *   .nw-stat__item                 one metric (grid: text column + figure column)
  *   .nw-stat__figure               icon / chart on the trailing side
  *   .nw-stat__title

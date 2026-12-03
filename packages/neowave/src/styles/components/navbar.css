@@ -1,6 +1,6 @@
 /* NEOWAVE Navbar — owner: session-41
  *
- * Visual reference: neowave.one `.nav` — blurred cream bar, Varino logo with a
+ * Visual reference: neowave.one `.nav` — blurred light bar, Varino logo with a
  * gradient <em>, links as pills inside a hairline pill container.
  *
  *   .nw-navbar                        nav root
@@ -130,9 +130,10 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  /* neowave.one .nav__logo-text em: ink → caramel gradient text */
+  /* neowave.one .nav__logo-text em: gradient text that fades from the bar's text color.
+     Built from currentColor so it stays readable on every surface (light, neutral, primary). */
   .nw-navbar__brand em {
-    background: linear-gradient(135deg, currentColor 20%, var(--nw-accent) 100%);
+    background: linear-gradient(135deg, currentColor 20%, color-mix(in srgb, currentColor 60%, transparent) 100%);
     -webkit-background-clip: text;
     background-clip: text;
     font-style: normal;

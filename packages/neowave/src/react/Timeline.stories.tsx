@@ -16,7 +16,7 @@ const meta: Meta<typeof Timeline> = {
   parameters: {
     layout: 'padded',
     gallery: {
-      description: '시간 순서를 따라가는 목록. 가로·세로 모두 가능하며, 완료 구간은 카라멜 선으로 이어진다.',
+      description: '시간 순서를 따라가는 목록. 가로·세로 모두 가능하며, 완료 구간은 짙은 회색 선으로 이어진다.',
       cssClass: 'nw-timeline',
       props: [
         { name: 'items', type: 'TimelineItem[]', description: 'start · end · icon · done · box' },

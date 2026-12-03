@@ -133,7 +133,7 @@
     --_border-hover: var(--_bg-hover);
   }
 
-  /* neowave.one CTA: ink pill that warms to caramel on hover */
+  /* neowave.one CTA: ink pill that shifts to the dark-gray accent on hover */
   .nw-button.nw-button--primary {
     --_bg-hover: var(--nw-accent);
     --_fg-hover: var(--nw-accent-content);

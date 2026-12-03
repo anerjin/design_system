@@ -12,10 +12,10 @@ import { Typography } from './Typography';
  */
 const PHOTO = 'data:image/svg+xml,' + encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400">'
-  + '<rect width="800" height="400" fill="#6b7280"/>'
-  + '<circle cx="640" cy="90" r="46" fill="#9ca3af"/>'
-  + '<path d="M0 400 L230 190 L420 400z" fill="#4b5563"/>'
-  + '<path d="M300 400 L560 150 L800 400z" fill="#374151"/></svg>',
+  + '<rect width="800" height="400" fill="#737373"/>'
+  + '<circle cx="640" cy="90" r="46" fill="#a3a3a3"/>'
+  + '<path d="M0 400 L230 190 L420 400z" fill="#525252"/>'
+  + '<path d="M300 400 L560 150 L800 400z" fill="#404040"/></svg>',
 );
 
 const meta: Meta<typeof Hero> = {
@@ -50,7 +50,7 @@ export const Default: Story = {
       <div className="max-w-md">
         <Typography variant="h1" gutterBottom>안녕하세요</Typography>
         <Typography variant="body1" color="muted" gutterBottom>
-          NEOWAVE는 따뜻한 크림 톤의 React 디자인 시스템입니다.
+          NEOWAVE는 흰색과 검은색으로 정돈한 React 디자인 시스템입니다.
         </Typography>
         <Button color="primary">시작하기</Button>
       </div>
@@ -81,7 +81,7 @@ export const SolidBackground: Story = {
         <Typography variant="body1" gutterBottom>
           `backgroundImage` 대신 클래스로 칠하면 테마를 그대로 따라갑니다.
         </Typography>
-        <Button color="neutral">시작하기</Button>
+        <Button color="secondary">시작하기</Button>
       </div>
     </Hero>
   ),

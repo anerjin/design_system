@@ -4,15 +4,15 @@
  *   .nw-radio-label           clickable <label> wrapper with text
  *   .nw-radio-group           <fieldset> of radios
  *
- * Checked state is a bullseye: tone ring + card gap + tone dot. The gap is an
- * inset shadow, so focus combines it with the focus ring.
+ * Checked state is a filled circle in the tone with a dot in the tone's content
+ * color (like the checkbox mark), so even a light-gray tone reads as checked.
  */
 @layer components {
   .nw-radio {
     --_size: 1rem;
     --_tone: var(--nw-accent);
+    --_on-tone: var(--nw-accent-content);
     --_border: color-mix(in srgb, var(--nw-ink-muted) 65%, transparent);
-    --_gap: 0 0 0 calc(var(--_size) / 2) var(--nw-card) inset;
 
     appearance: none;
     display: inline-block;
@@ -25,7 +25,6 @@
     background: var(--nw-card);
     vertical-align: middle;
     cursor: pointer;
-    box-shadow: var(--_gap);
     transition:
       background-color var(--nw-transition-fast),
       border-color var(--nw-transition-fast),
@@ -37,14 +36,13 @@
   }
 
   .nw-radio:checked {
-    --_gap: 0 0 0 calc(var(--_size) / 5) var(--nw-card) inset;
     border-color: var(--_tone);
-    background: var(--_tone);
+    background: radial-gradient(circle, var(--_on-tone) 0 30%, var(--_tone) calc(30% + 0.5px));
   }
 
   .nw-radio:focus-visible {
     outline: none;
-    box-shadow: var(--_gap), var(--nw-focus-ring);
+    box-shadow: var(--nw-focus-ring);
   }
 
   .nw-radio[aria-invalid='true'] {
@@ -57,14 +55,14 @@
   }
 
   /* ---- Color roles ---------------------------------------------------- */
-  .nw-radio--primary { --_tone: var(--nw-primary); }
-  .nw-radio--secondary { --_tone: var(--nw-secondary); }
-  .nw-radio--accent { --_tone: var(--nw-accent); }
-  .nw-radio--neutral { --_tone: var(--nw-neutral); }
-  .nw-radio--info { --_tone: var(--nw-info); }
-  .nw-radio--success { --_tone: var(--nw-success); }
-  .nw-radio--warning { --_tone: var(--nw-warning); }
-  .nw-radio--error { --_tone: var(--nw-error); }
+  .nw-radio--primary { --_tone: var(--nw-primary); --_on-tone: var(--nw-primary-content); }
+  .nw-radio--secondary { --_tone: var(--nw-secondary); --_on-tone: var(--nw-secondary-content); }
+  .nw-radio--accent { --_tone: var(--nw-accent); --_on-tone: var(--nw-accent-content); }
+  .nw-radio--neutral { --_tone: var(--nw-neutral); --_on-tone: var(--nw-neutral-content); }
+  .nw-radio--info { --_tone: var(--nw-info); --_on-tone: var(--nw-info-content); }
+  .nw-radio--success { --_tone: var(--nw-success); --_on-tone: var(--nw-success-content); }
+  .nw-radio--warning { --_tone: var(--nw-warning); --_on-tone: var(--nw-warning-content); }
+  .nw-radio--error { --_tone: var(--nw-error); --_on-tone: var(--nw-error-content); }
 
   /* ---- Sizes (12 / 14 / 16 / 20 / 24px) ------------------------------- */
   .nw-radio--xs { --_size: 0.75rem; }

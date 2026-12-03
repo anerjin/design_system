@@ -54,7 +54,7 @@ export function DashboardType02() {
   );
   const revenueDatasets = useMemo(
     () => [
-      // 색은 Chart의 NEOWAVE 팔레트(accent → sage …)를 따른다
+      // 색은 Chart의 NEOWAVE 팔레트(accent → tone-2 …)를 따른다
       {
         label: '선택 기간',
         data: report.revenue,

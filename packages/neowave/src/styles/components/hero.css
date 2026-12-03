@@ -7,7 +7,7 @@
  *
  * The overlay is a veil of the theme canvas rather than a dark scrim, and content
  * on top of it is painted with --nw-ink: readable in light and dark themes alike
- * (neowave.one `.portfolio-card__overlay` uses the same cream veil).
+ * (neowave.one `.portfolio-card__overlay` uses the same light veil).
  */
 @layer components {
   .nw-hero {

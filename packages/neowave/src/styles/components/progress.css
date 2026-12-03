@@ -80,8 +80,9 @@
   .nw-progress--primary {
     --_tone: var(--nw-primary);
   }
+  /* secondary is light gray; its strong shade keeps the fill visible against the track */
   .nw-progress--secondary {
-    --_tone: var(--nw-secondary);
+    --_tone: var(--nw-secondary-strong);
   }
   .nw-progress--accent {
     --_tone: var(--nw-accent);

@@ -18,7 +18,7 @@ export interface MockupBrowserProps extends React.HTMLAttributes<HTMLDivElement>
 /**
  * NEOWAVE MockupBrowser — `nw-mockup nw-mockup--browser`
  *
- * 창 버튼 세 개(로즈·샌드·세이지)와 알약 모양 주소 표시줄이 있는 브라우저 틀.
+ * 창 버튼 세 개(밝기가 다른 회색 톤)와 알약 모양 주소 표시줄이 있는 브라우저 틀.
  * @example
  * ```tsx
  * <MockupBrowser url="https://example.com" className="w-full">

@@ -17,7 +17,7 @@ const meta: Meta<typeof ResizablePanelGroup> = {
     layout: 'padded',
     gallery: {
       description:
-        'react-resizable-panels 기반 패널 레이아웃. 구분선을 드래그하거나 방향키로 가로·세로 크기를 조절하며, 조절 중인 구분선은 카라멜 강조색으로 표시됩니다. 최소 크기, 중첩 분할, 접기를 지원합니다.',
+        'react-resizable-panels 기반 패널 레이아웃. 구분선을 드래그하거나 방향키로 가로·세로 크기를 조절하며, 조절 중인 구분선은 짙은 회색 강조색으로 표시됩니다. 최소 크기, 중첩 분할, 접기를 지원합니다.',
       cssClass: 'nw-resizable',
       props: [
         { name: 'orientation', type: 'horizontal | vertical', defaultValue: 'horizontal' },

@@ -19,7 +19,7 @@ const SIZES: Size[] = ['xs', 'sm', 'md', 'lg', 'xl'];
  * `Card.Figure`는 이미지뿐 아니라 어떤 요소든 감쌀 수 있다.
  */
 const Cover = ({ className = 'h-40 w-full' }: { className?: string }) => (
-  <div className={`bg-sand ${className}`} />
+  <div className={`bg-tone-2 ${className}`} />
 );
 
 const meta: Meta<typeof Card> = {

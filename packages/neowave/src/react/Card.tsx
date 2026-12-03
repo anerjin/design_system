@@ -4,7 +4,7 @@ import { cx, type Size } from './utils';
 export type CardVariant = 'normal' | 'border' | 'dash' | 'ghost';
 
 /**
- * normal  흰 카드 + 옅은 테두리 + 웜 그림자 (neowave.one 카드)
+ * normal  흰 카드 + 옅은 테두리 + 중립 그림자 (neowave.one 카드)
  * border  그림자 없이 진한 테두리
  * dash    점선 테두리 (빈 슬롯, 업로드 영역 등)
  * ghost   표면·테두리 없음

@@ -17,9 +17,9 @@ const COLORS: Color[] = [
  */
 const PHOTO = 'data:image/svg+xml,' + encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
-  + '<rect width="64" height="64" fill="#9ca3af"/>'
-  + '<circle cx="32" cy="25" r="11" fill="#e5e7eb"/>'
-  + '<path d="M9 64c0-13 10-21 23-21s23 8 23 21z" fill="#e5e7eb"/></svg>',
+  + '<rect width="64" height="64" fill="#a3a3a3"/>'
+  + '<circle cx="32" cy="25" r="11" fill="#e5e5e5"/>'
+  + '<path d="M9 64c0-13 10-21 23-21s23 8 23 21z" fill="#e5e5e5"/></svg>',
 );
 
 /** 데모용 이름 — 이니셜 아바타의 시드로 쓴다 */

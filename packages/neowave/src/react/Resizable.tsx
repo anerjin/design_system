@@ -17,7 +17,7 @@ export type ResizableHandleProps = SeparatorProps & { withHandle?: boolean };
  * NEOWAVE Resizable — `nw-resizable`
  *
  * react-resizable-panels 위에 NEOWAVE 스타일을 입힌다.
- * 구분선(`nw-resizable__handle`)은 1px 선이며, 끌거나 포커스하면 카라멜 강조색이 된다.
+ * 구분선(`nw-resizable__handle`)은 1px 선이며, 끌거나 포커스하면 짙은 회색 강조색이 된다.
  */
 export function ResizablePanelGroup({ className, ...props }: ResizablePanelGroupProps) {
   return <Group className={cx('nw-resizable', className)} {...props} />;

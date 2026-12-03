@@ -1,7 +1,7 @@
 # NEOWAVE 스타일 규칙
 
 `@neowave/core`의 스타일은 **daisyUI 없이** Tailwind v4(preflight + 유틸리티)와 NEOWAVE 자체 CSS로 만듭니다.
-시각 기준은 neowave.one입니다. 라이트 + 웜톤(크림 바탕, 카라멜 포인트), Pretendard 본문, 부드러운 웜 그림자, 큰 라운드를 씁니다.
+색은 **흰색과 검은색 사이의 순수 회색(R = G = B)만** 씁니다. 색상이 있는 것은 상태 4가지(info·success·warning·error)뿐입니다. Pretendard 본문, 중립 그림자, 큰 라운드를 씁니다(형태 기준은 neowave.one).
 
 ## 파일
 
@@ -65,12 +65,13 @@ const COLOR: Record<ButtonColor, string> = {
 
 | 역할 | 라이트 | 용도 |
 | --- | --- | --- |
-| `primary` | 잉크 `#3D3229` / 흰 글자 | 주요 CTA (neowave.one `.nav__cta`) |
-| `accent` | 카라멜 `#C4956A` / 진한 잉크 글자 | 브랜드 강조, 선택·진행 표시 |
-| `secondary` | 세이지 `#A8B5A0` | 보조 강조 |
-| `neutral` | `#6B5D50` | 무채색 강조 |
-| `info` `success` `warning` `error` | 뮤트 블루/세이지/오커/테라코타 레드 | 상태 |
-| `canvas` `elevated` `surface` `card` | 크림 → 흰색 | 바탕 → 카드 |
+| `primary` | 검정 `#171717` / 흰 글자 | 주요 CTA |
+| `accent` | 짙은 회색 `#404040` / 흰 글자 | 선택·체크·진행·활성 표시 |
+| `secondary` | 옅은 회색 `#D4D4D4` / 검정 글자 | 보조 버튼 |
+| `neutral` | 중간 회색 `#525252` / 흰 글자 | 무채색 강조 |
+| `info` `success` `warning` `error` | 파랑/초록/앰버/빨강 | 상태 (**유일한 유채색**) |
+| `canvas` `elevated` `surface` `card` | `#FAFAFA` `#F3F3F3` `#E5E5E5` `#FFFFFF` | 바탕 → 카드 |
+| `tone-1` … `tone-4` | `#525252` → `#D4D4D4` | 차트·아바타·태그용 장식 회색 (1이 가장 짙음) |
 | `ink` `ink-muted` `ink-subtle` | 본문 / 보조 / 플레이스홀더 전용 | 텍스트 |
 | `<역할>-strong` | 역할색의 진한 버전 | 밝은 바탕 위 역할색 **텍스트·아이콘** (outline·soft·ghost·link). `accent`는 `accent-strong` |
 

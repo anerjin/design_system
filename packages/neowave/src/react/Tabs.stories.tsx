@@ -21,7 +21,7 @@ const meta: Meta<typeof Tabs> = {
   parameters: {
     layout: 'padded',
     gallery: {
-      description: '내용을 나눠 보여주는 탭. 선택한 탭은 카라멜 밑줄·알약으로 표시되며, 활성 표시가 CSS라 위치를 재는 JS가 없다.',
+      description: '내용을 나눠 보여주는 탭. 선택한 탭은 짙은 회색 밑줄·알약으로 표시되며, 활성 표시가 CSS라 위치를 재는 JS가 없다.',
       cssClass: 'nw-tabs',
       props: [
         { name: 'items', type: 'TabItem[]', description: 'key · label · content · icon · badge' },

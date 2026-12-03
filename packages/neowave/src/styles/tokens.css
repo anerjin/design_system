@@ -1,16 +1,19 @@
 /**
  * NEOWAVE design tokens.
  *
- * Source: neowave.one (light + warm tone: cream base, caramel/terracotta accent).
- * Every component reads these `--nw-*` custom properties — never hard-code a hex
- * value in component CSS. Themes switch with `[data-theme]` on any element.
+ * Monochrome: every surface, line, text, accent and decorative tone is a pure gray
+ * (R = G = B) between white and black. The only hues are the four status roles
+ * (info, success, warning, error), kept clean and non-warm so state stays readable.
+ * Every component reads these `--nw-*` custom properties — never hard-code a color
+ * in component CSS. Themes switch with `[data-theme]` on any element.
  *
  *   neowave-light  default (also used when no data-theme is set)
- *   neowave-dark   derived from the brand's dark surfaces (#3D3229 / #4A3F35)
+ *   neowave-dark   inverted gray scale
  *
  * Text contrast: every `--nw-<role>-content` meets WCAG AA (4.5:1) on its role
- * color. `--nw-ink-subtle` does NOT — use it only for placeholders, disabled text
- * and decorative captions, never for body copy.
+ * color, and every `--nw-<role>-strong` meets AA on canvas, elevated and card.
+ * `--nw-ink-subtle` does NOT — use it only for placeholders, disabled text and
+ * decorative captions, never for body copy.
  */
 
 :root,
@@ -18,133 +21,133 @@
   color-scheme: light;
 
   /* Surfaces */
-  --nw-canvas: #faf6f1; /* page background */
-  --nw-elevated: #f5ede3; /* alternate sections, sidebars, hover fills */
-  --nw-surface: #f0e8dd; /* sunken fills: tracks, skeletons, inactive segments */
+  --nw-canvas: #fafafa; /* page background */
+  --nw-elevated: #f3f3f3; /* alternate sections, sidebars, hover fills, zebra rows */
+  --nw-surface: #e5e5e5; /* sunken fills: tracks, skeletons, inactive segments */
   --nw-card: #ffffff; /* cards, popovers, inputs, menus */
-  --nw-card-hover: #fbf7f2;
-  --nw-overlay: rgba(61, 50, 41, 0.42); /* modal / drawer backdrop */
+  --nw-card-hover: #fafafa;
+  --nw-overlay: rgba(0, 0, 0, 0.4); /* modal / drawer backdrop */
 
   /* Lines */
-  --nw-line: rgba(168, 145, 120, 0.18); /* default border */
-  --nw-line-strong: rgba(168, 145, 120, 0.34); /* hover border, input border */
+  --nw-line: rgba(0, 0, 0, 0.1); /* default border */
+  --nw-line-strong: rgba(0, 0, 0, 0.2); /* hover border, input border */
 
   /* Text */
-  --nw-ink: #3d3229;
-  --nw-ink-muted: #6b5d50;
-  --nw-ink-subtle: #a89882;
+  --nw-ink: #171717;
+  --nw-ink-muted: #525252;
+  --nw-ink-subtle: #a3a3a3;
 
-  /* Brand accent */
-  --nw-accent: #c4956a;
-  --nw-accent-hover: #b5845a;
-  --nw-accent-strong: #8b6039; /* accent-colored text/icons on light surfaces (AA) */
-  --nw-accent-soft: rgba(196, 149, 106, 0.12);
-  --nw-accent-glow: rgba(196, 149, 106, 0.25);
+  /* Accent — selected / checked / progress / active states */
+  --nw-accent: #404040;
+  --nw-accent-hover: #525252;
+  --nw-accent-strong: #262626; /* accent-colored text/icons on light surfaces */
+  --nw-accent-soft: rgba(0, 0, 0, 0.06);
+  --nw-accent-glow: rgba(0, 0, 0, 0.12);
 
-  /* Sub-accent palette (decorative: tags, avatars, charts, illustrations) */
-  --nw-sage: #a8b5a0;
-  --nw-sage-soft: rgba(168, 181, 160, 0.15);
-  --nw-rose: #c9a09a;
-  --nw-rose-soft: rgba(201, 160, 154, 0.15);
-  --nw-sand: #d4c4a8;
-  --nw-sand-soft: rgba(212, 196, 168, 0.15);
-  --nw-terracotta: #c08b70;
-  --nw-terracotta-soft: rgba(192, 139, 112, 0.15);
+  /* Decorative gray tones (charts, avatars, tags, illustrations). 1 = darkest. */
+  --nw-tone-1: #525252;
+  --nw-tone-1-soft: rgba(82, 82, 82, 0.12);
+  --nw-tone-2: #737373;
+  --nw-tone-2-soft: rgba(115, 115, 115, 0.12);
+  --nw-tone-3: #a3a3a3;
+  --nw-tone-3-soft: rgba(163, 163, 163, 0.16);
+  --nw-tone-4: #d4d4d4;
+  --nw-tone-4-soft: rgba(212, 212, 212, 0.24);
 
   /* Semantic roles — what a component `color` prop maps to */
-  --nw-primary: #3d3229; /* brand CTA is dark ink (neowave.one .nav__cta) */
+  --nw-primary: #171717; /* main CTA: black */
   --nw-primary-content: #ffffff;
-  --nw-secondary: #a8b5a0;
-  --nw-secondary-content: #2e3829;
-  --nw-accent-content: #2b211a;
-  --nw-neutral: #6b5d50;
+  --nw-secondary: #d4d4d4; /* light gray */
+  --nw-secondary-content: #171717;
+  --nw-accent-content: #ffffff;
+  --nw-neutral: #525252;
   --nw-neutral-content: #ffffff;
-  --nw-info: #557592;
+  --nw-info: #2563eb;
   --nw-info-content: #ffffff;
-  --nw-success: #5e7a55;
+  --nw-success: #15803d;
   --nw-success-content: #ffffff;
-  --nw-warning: #b7832f;
-  --nw-warning-content: #2b211a;
-  --nw-error: #b4574a;
+  --nw-warning: #f59e0b;
+  --nw-warning-content: #171717;
+  --nw-error: #dc2626;
   --nw-error-content: #ffffff;
 
   /* Role color as text/icon on canvas/card (outline, soft, ghost, link variants) — AA */
-  --nw-primary-strong: #3d3229;
-  --nw-secondary-strong: #56664e;
-  --nw-neutral-strong: #6b5d50;
-  --nw-info-strong: #4a6884;
-  --nw-success-strong: #4d6845;
-  --nw-warning-strong: #8a6020;
-  --nw-error-strong: #9e4a3e;
+  --nw-primary-strong: #171717;
+  --nw-secondary-strong: #404040;
+  --nw-neutral-strong: #525252;
+  --nw-info-strong: #1d4ed8;
+  --nw-success-strong: #166534;
+  --nw-warning-strong: #bc3f0c;
+  --nw-error-strong: #b91c1c;
 
-  /* Focus — 2px gap + 2px ring, >= 3:1 against canvas and card */
-  --nw-focus-color: #8b6039;
+  /* Focus — 2px gap + 2px ring */
+  --nw-focus-color: #171717;
   --nw-focus-ring: 0 0 0 2px var(--nw-card), 0 0 0 4px var(--nw-focus-color);
 
-  /* Elevation (warm-tinted shadows) */
-  --nw-shadow-sm: 0 1px 3px rgba(100, 80, 60, 0.06), 0 1px 2px rgba(100, 80, 60, 0.04);
-  --nw-shadow-md: 0 4px 12px rgba(100, 80, 60, 0.08), 0 2px 4px rgba(100, 80, 60, 0.04);
-  --nw-shadow-lg: 0 12px 32px rgba(100, 80, 60, 0.1), 0 4px 8px rgba(100, 80, 60, 0.05);
-  --nw-shadow-hover: 0 8px 24px rgba(100, 80, 60, 0.14), 0 4px 8px rgba(100, 80, 60, 0.06);
+  /* Elevation (neutral shadows) */
+  --nw-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --nw-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.04);
+  --nw-shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.1), 0 4px 8px rgba(0, 0, 0, 0.05);
+  --nw-shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.12), 0 4px 8px rgba(0, 0, 0, 0.06);
 }
 
 [data-theme='neowave-dark'] {
   color-scheme: dark;
 
-  --nw-canvas: #211b16;
-  --nw-elevated: #362d26;
-  --nw-surface: #40362d;
-  --nw-card: #2c251f;
-  --nw-card-hover: #322a23;
-  --nw-overlay: rgba(10, 8, 6, 0.6);
+  --nw-canvas: #0a0a0a;
+  --nw-elevated: #262626;
+  --nw-surface: #303030;
+  --nw-card: #171717;
+  --nw-card-hover: #1f1f1f;
+  --nw-overlay: rgba(0, 0, 0, 0.6);
 
-  --nw-line: rgba(232, 214, 190, 0.12);
-  --nw-line-strong: rgba(232, 214, 190, 0.24);
+  --nw-line: rgba(255, 255, 255, 0.1);
+  --nw-line-strong: rgba(255, 255, 255, 0.2);
 
-  --nw-ink: #f3ebe1;
-  --nw-ink-muted: #cdbeae;
-  --nw-ink-subtle: #94846f;
+  --nw-ink: #fafafa;
+  --nw-ink-muted: #a3a3a3;
+  --nw-ink-subtle: #737373;
 
-  --nw-accent: #d4a57a;
-  --nw-accent-hover: #ddb38b;
-  --nw-accent-strong: #e2bc95;
-  --nw-accent-soft: rgba(212, 165, 122, 0.14);
-  --nw-accent-glow: rgba(212, 165, 122, 0.28);
+  --nw-accent: #c8c8c8;
+  --nw-accent-hover: #d9d9d9;
+  --nw-accent-strong: #e5e5e5;
+  --nw-accent-soft: rgba(255, 255, 255, 0.08);
+  --nw-accent-glow: rgba(255, 255, 255, 0.16);
 
-  --nw-sage: #b8c4b0;
-  --nw-sage-soft: rgba(184, 196, 176, 0.14);
-  --nw-rose: #d6b0aa;
-  --nw-rose-soft: rgba(214, 176, 170, 0.14);
-  --nw-sand: #dccfb6;
-  --nw-sand-soft: rgba(220, 207, 182, 0.12);
-  --nw-terracotta: #d09c82;
-  --nw-terracotta-soft: rgba(208, 156, 130, 0.14);
+  --nw-tone-1: #e5e5e5;
+  --nw-tone-1-soft: rgba(229, 229, 229, 0.12);
+  --nw-tone-2: #a3a3a3;
+  --nw-tone-2-soft: rgba(163, 163, 163, 0.12);
+  --nw-tone-3: #737373;
+  --nw-tone-3-soft: rgba(115, 115, 115, 0.16);
+  --nw-tone-4: #525252;
+  --nw-tone-4-soft: rgba(82, 82, 82, 0.24);
 
-  --nw-primary: #f3ebe1;
-  --nw-primary-content: #211b16;
-  --nw-secondary: #b8c4b0;
-  --nw-secondary-content: #232b20;
-  --nw-accent-content: #211b16;
-  --nw-neutral: #cdbeae;
-  --nw-neutral-content: #211b16;
-  --nw-info: #8fb0cc;
-  --nw-info-content: #14202b;
-  --nw-success: #9db894;
-  --nw-success-content: #18221a;
-  --nw-warning: #e0b25c;
-  --nw-warning-content: #2a1f0e;
-  --nw-error: #e58c7c;
-  --nw-error-content: #2a1210;
+  --nw-primary: #fafafa;
+  --nw-primary-content: #0a0a0a;
+  --nw-secondary: #404040;
+  --nw-secondary-content: #fafafa;
+  --nw-accent-content: #0a0a0a;
+  --nw-neutral: #a3a3a3;
+  --nw-neutral-content: #0a0a0a;
+  --nw-info: #60a5fa;
+  --nw-info-content: #0a0a0a;
+  --nw-success: #4ade80;
+  --nw-success-content: #0a0a0a;
+  --nw-warning: #fbbf24;
+  --nw-warning-content: #0a0a0a;
+  --nw-error: #f87171;
+  --nw-error-content: #0a0a0a;
 
-  --nw-primary-strong: #f3ebe1;
-  --nw-secondary-strong: #c8d3c0;
-  --nw-neutral-strong: #cdbeae;
-  --nw-info-strong: #a8c3da;
-  --nw-success-strong: #b2c9aa;
-  --nw-warning-strong: #e8c27a;
-  --nw-error-strong: #eea597;
+  --nw-primary-strong: #fafafa;
+  --nw-secondary-strong: #d4d4d4;
+  --nw-neutral-strong: #a3a3a3;
+  --nw-info-strong: #93c5fd;
+  --nw-success-strong: #86efac;
+  --nw-warning-strong: #fcd34d;
+  --nw-error-strong: #fca5a5;
 
-  --nw-focus-color: #e2bc95;
+  --nw-focus-color: #fafafa;
   /* Re-declared so nested [data-theme] scopes resolve their own --nw-card */
   --nw-focus-ring: 0 0 0 2px var(--nw-card), 0 0 0 4px var(--nw-focus-color);
 
@@ -168,7 +171,7 @@
   --nw-tracking-tight: -0.02em;
   --nw-tracking-display: -0.04em;
 
-  /* Radius (neowave.one: 8 / 12 / 20 / 28 / pill) */
+  /* Radius: 8 / 12 / 20 / 28 / pill */
   --nw-radius-xs: 4px;
   --nw-radius-sm: 8px;
   --nw-radius-md: 12px;

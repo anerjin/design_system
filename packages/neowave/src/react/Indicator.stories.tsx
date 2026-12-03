@@ -198,7 +198,7 @@ export const OnButton: Story = {
         </div>
         <figcaption>
           <strong className="block text-sm font-medium">상품 수</strong>
-          <span className="mt-1.5 block text-xs text-ink-muted">보조 강조에는 세이지</span>
+          <span className="mt-1.5 block text-xs text-ink-muted">보조 강조에는 옅은 회색(secondary)</span>
         </figcaption>
       </figure>
     </div>

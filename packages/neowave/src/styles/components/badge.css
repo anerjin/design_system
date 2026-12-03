@@ -16,7 +16,7 @@
     --_px: 0.5rem;
     --_fs: 0.75rem;
 
-    /* Color role. Default is a quiet warm neutral. */
+    /* Color role. Default is a quiet neutral gray. */
     --_tone: var(--nw-ink-subtle);
     --_on-tone: var(--nw-ink);
     --_tone-text: var(--nw-ink-muted);

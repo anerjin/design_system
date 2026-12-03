@@ -3,7 +3,7 @@
 
 /*
  * Gallery shell (docs site chrome) in the NEOWAVE look — neowave.one:
- * cream canvas, white 20px cards with warm shadows, caramel accent, pill navigation,
+ * light-gray canvas, white 20px cards with neutral shadows, dark-gray accent, pill navigation,
  * Varino logo, Pretendard 500 body, expo easing.
  *
  * Only `--nw-*` tokens here. Dark mode is handled by the tokens themselves, so there
@@ -340,7 +340,7 @@ kbd {
   border-color: color-mix(in srgb, var(--nw-ink) 30%, transparent);
   transform: translateY(-2px);
 }
-/* neowave.one .nav__cta: dark ink pill that warms to caramel on hover */
+/* neowave.one .nav__cta: black ink pill that lightens to the dark-gray accent on hover */
 .ui-button.primary {
   background: var(--nw-primary);
   color: var(--nw-primary-content);
@@ -405,7 +405,7 @@ kbd {
   font-weight: 600;
   white-space: nowrap;
 }
-/* neowave.one .section__label: tracked caps with a short caramel rule */
+/* neowave.one .section__label: tracked caps with a short accent rule */
 .eyebrow {
   display: flex;
   align-items: center;

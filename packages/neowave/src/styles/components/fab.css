@@ -87,7 +87,7 @@
     --_size: var(--nw-control-xl);
   }
 
-  /* neowave.one CTA: ink circle that warms to caramel on hover */
+  /* neowave.one CTA: ink circle that shifts to the dark-gray accent on hover */
   .nw-fab__button--primary {
     --_tone: var(--nw-primary);
     --_on-tone: var(--nw-primary-content);

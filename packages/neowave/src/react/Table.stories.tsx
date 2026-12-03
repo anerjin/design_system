@@ -70,7 +70,7 @@ const meta: Meta<typeof Table<Member>> = {
     layout: 'padded',
     gallery: {
       description:
-        '정렬·선택·고정 헤더를 갖춘 표. 둥근 카드 컨테이너 안에 담기며, 선택한 행과 정렬 표시는 카라멜 강조색을 쓴다. 행 타입이 제네릭으로 유지된다.',
+        '정렬·선택·고정 헤더를 갖춘 표. 둥근 카드 컨테이너 안에 담기며, 선택한 행과 정렬 표시는 짙은 회색 강조색을 쓴다. 행 타입이 제네릭으로 유지된다.',
       cssClass: 'nw-table',
       props: [
         { name: 'columns', type: 'TableColumn<T>[]', description: 'key · label · align · sortable · render' },

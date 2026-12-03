@@ -128,7 +128,7 @@ document.documentElement.dataset.theme = 'neowave-dark';
 | 선 | `--nw-line` `--nw-line-strong` | `border-line` |
 | 글자 | `--nw-ink` `--nw-ink-muted` `--nw-ink-subtle` | `text-ink` `text-ink-muted` |
 | 역할 | `--nw-primary` `secondary` `accent` `neutral` `info` `success` `warning` `error` (+ `-content`, `-strong`) | `bg-primary` `text-error-strong` |
-| 장식 | `--nw-sage` `--nw-rose` `--nw-sand` `--nw-terracotta` (+ `-soft`) | `bg-sage-soft` |
+| 장식 회색 | `--nw-tone-1` … `--nw-tone-4` (+ `-soft`, 1이 가장 짙음) | `bg-tone-2` `bg-tone-3-soft` |
 | 모양·모션 | `--nw-radius-*` `--nw-shadow-*` `--nw-ease-out-expo` | `rounded-box` `shadow-md` |
 
 자체 CSS에서는 `var(--nw-*)`를 쓰세요. Tailwind 테마가 `inline`이라 `var(--color-*)`는 정의되지 않습니다.

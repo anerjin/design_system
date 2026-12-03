@@ -9,13 +9,13 @@ const theme = create({
   brandUrl: 'https://github.com/anerjin/design_system',
   brandTarget: '_self',
 
-  colorPrimary: '#c4956a',
-  colorSecondary: '#8b6039',
+  colorPrimary: '#171717',
+  colorSecondary: '#404040',
 
   // UI
-  appBg: '#f5ede3',
-  appContentBg: '#faf6f1',
-  appBorderColor: 'rgba(168, 145, 120, 0.24)',
+  appBg: '#f3f3f3',
+  appContentBg: '#fafafa',
+  appBorderColor: 'rgba(0, 0, 0, 0.1)',
   appBorderRadius: 12,
 
   // Typography
@@ -23,19 +23,19 @@ const theme = create({
   fontCode: '"SF Mono", Monaco, Consolas, "Liberation Mono", "Courier New", monospace',
 
   // Text colors
-  textColor: '#3d3229',
+  textColor: '#171717',
   textInverseColor: '#ffffff',
-  textMutedColor: '#6b5d50',
+  textMutedColor: '#525252',
 
   // Toolbar default and active colors
-  barTextColor: '#6b5d50',
-  barSelectedColor: '#8b6039',
-  barBg: '#faf6f1',
+  barTextColor: '#525252',
+  barSelectedColor: '#171717',
+  barBg: '#fafafa',
 
   // Form colors
   inputBg: '#ffffff',
-  inputBorder: 'rgba(168, 145, 120, 0.34)',
-  inputTextColor: '#3d3229',
+  inputBorder: 'rgba(0, 0, 0, 0.2)',
+  inputTextColor: '#171717',
   inputBorderRadius: 12,
 });
 

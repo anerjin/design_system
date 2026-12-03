@@ -63,7 +63,7 @@ export const WithContent: Story = {
       />
       <Hero className="min-h-56 bg-elevated">
         <div className="max-w-md">
-          <Typography variant="h3" gutterBottom>따뜻한 크림 톤의 디자인 시스템</Typography>
+          <Typography variant="h3" gutterBottom>흰색과 검은색의 디자인 시스템</Typography>
           <Button color="primary" size="sm">둘러보기</Button>
         </div>
       </Hero>

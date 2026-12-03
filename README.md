@@ -1,6 +1,6 @@
 # NEOWAVE Design System
 
-neowave.one의 시각 언어(크림 바탕, 카라멜 포인트, 웜톤 그림자, 큰 라운드)를 옮긴 React 디자인 시스템입니다.
+흰색·검은색 사이의 회색만으로 만든 모노크롬 React 디자인 시스템입니다(색상은 상태 4가지에만 씁니다).
 **컴포넌트 프레임워크 없이** Tailwind CSS 4(preflight + 유틸리티)와 NEOWAVE 자체 CSS(`nw-*`)로 만들었습니다.
 컴포넌트 62종과 `--nw-*` 토큰을 제공하고, `[data-theme]` 속성으로 테마를 전환합니다.
 
@@ -176,8 +176,8 @@ src/styles/
 ```
 
 - **토큰** — 표면 `canvas`/`elevated`/`surface`/`card`, 선 `line`, 글자 `ink`/`ink-muted`/`ink-subtle`,
-  역할 `primary`(잉크 CTA)/`accent`(카라멜)/`secondary`(세이지)/`neutral`/`info`/`success`/`warning`/`error`
-  (+ `-content`, `-strong`), 장식 팔레트 `sage`/`rose`/`sand`/`terracotta`
+  역할 `primary`(검정 CTA)/`accent`(짙은 회색, 선택 상태)/`secondary`(옅은 회색)/`neutral`/`info`/`success`/`warning`/`error`
+  (+ `-content`, `-strong`), 장식 회색 `tone-1`~`tone-4`
 - **CSS에서는 `--nw-*`** 를 씁니다. Tailwind 테마가 `inline`이라 `var(--color-*)`는 내보내지 않습니다.
 - **테마 전환** — `[data-theme="neowave-dark"]`가 토큰 값을 재정의. 기본은 `neowave-light`. 어느 요소에나 걸 수 있습니다.
 - **클래스 이름** — BEM + `nw-` 접두사(`nw-card__body`, `nw-button--outline`), 상태는 `is-*`와 ARIA 속성

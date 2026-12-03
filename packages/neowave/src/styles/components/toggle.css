@@ -140,7 +140,8 @@
 
   /* ---- Color roles ---------------------------------------------------- */
   .nw-toggle--primary { --_tone: var(--nw-primary); --_tone-text: var(--nw-primary-strong); }
-  .nw-toggle--secondary { --_tone: var(--nw-secondary); --_tone-text: var(--nw-secondary-strong); }
+  /* secondary is light gray; its strong shade keeps the fill visible against the track */
+  .nw-toggle--secondary { --_tone: var(--nw-secondary-strong); --_tone-text: var(--nw-secondary-strong); }
   .nw-toggle--accent { --_tone: var(--nw-accent); --_tone-text: var(--nw-accent-strong); }
   .nw-toggle--neutral { --_tone: var(--nw-neutral); --_tone-text: var(--nw-neutral-strong); }
   .nw-toggle--info { --_tone: var(--nw-info); --_tone-text: var(--nw-info-strong); }

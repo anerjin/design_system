@@ -478,13 +478,14 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--nw-primary);
+  /* Same order as the doughnut's default Chart palette */
+  background: var(--nw-accent);
 }
 .dashboard-status-list i[data-index='1'] {
-  background: var(--nw-secondary);
+  background: var(--nw-tone-2);
 }
 .dashboard-status-list i[data-index='2'] {
-  background: var(--nw-neutral);
+  background: var(--nw-tone-4);
 }
 .dashboard-status-list small {
   color: var(--nw-ink-muted);

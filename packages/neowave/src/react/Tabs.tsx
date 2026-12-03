@@ -91,7 +91,7 @@ export interface TabsProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'o
 /**
  * NEOWAVE Tabs — `nw-tabs`
  *
- * 활성 표시는 CSS가 그린다(밑줄·알약 모두 카라멜 강조색). 위치를 재는 측정 코드나
+ * 활성 표시는 CSS가 그린다(밑줄·알약 모두 짙은 회색 강조색). 위치를 재는 측정 코드나
  * resize 리스너가 없다.
  *
  * @example

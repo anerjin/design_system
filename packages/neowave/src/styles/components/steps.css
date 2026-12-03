@@ -11,7 +11,7 @@
  *   .nw-steps__icon / __label
  *
  * Visual reference: neowave.one `.process-step__number` (ring on hover) and the
- * caramel process line.
+ * dark-gray accent process line.
  */
 @layer components {
   .nw-steps {

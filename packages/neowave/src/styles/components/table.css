@@ -4,7 +4,7 @@
  *   .nw-table--xs … --xl            cell padding + font size (default md)
  *   .nw-table--bordered             hairline border + soft shadow around the card
  *   .nw-table--zebra                even rows on --nw-elevated
- *   .nw-table--hover                warm row highlight on hover
+ *   .nw-table--hover                neutral row highlight on hover
  *   .nw-table--pin-rows             sticky header (and footer)
  *   .nw-table--pin-cols             sticky first column
  *   .nw-table__table                <table>

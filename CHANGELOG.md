@@ -6,8 +6,8 @@
 
 ## [3.0.0] — 2026-12-03
 
-**NEOWAVE 디자인 시스템으로 전면 교체**했습니다. daisyUI를 제거하고 neowave.one의 시각 언어
-(크림 바탕, 카라멜 포인트, 웜톤 그림자, 큰 라운드, Pretendard·Varino·Caveat)를 자체 CSS로 옮겼습니다.
+**NEOWAVE 디자인 시스템으로 전면 교체**했습니다. daisyUI를 제거하고 모노크롬 시각 언어
+(흰색·검은색 사이 순수 회색, 상태 4색만 유채색, 중립 그림자, 큰 라운드, Pretendard·Varino·Caveat)를 자체 CSS로 만들었습니다.
 
 ### 💥 호환성이 깨지는 변경
 
@@ -34,8 +34,8 @@
 
 ### ✨ 추가
 
-- `tokens.css` — 표면·선·글자·역할색(+ `-content`, AA 대비를 맞춘 `-strong`)·장식 팔레트(sage, rose, sand, terracotta)·
-  라운드(8/12/20/28/pill)·웜톤 그림자·모션·z-index 토큰, 파생 다크 테마
+- `tokens.css` — 표면·선·글자·역할색(+ `-content`, AA 대비를 맞춘 `-strong`)·장식 회색(tone-1~4)·
+  라운드(8/12/20/28/pill)·중립 그림자·모션·z-index 토큰, 파생 다크 테마
 - `theme.css` — Tailwind `@theme inline` 연결(`bg-canvas`, `text-ink-muted`, `font-display`, `font-hand`, `rounded-box` …)
 - `src/styles/components/` — 컴포넌트 하나당 CSS 하나, 작성 규칙은 `src/styles/README.md`
 - `build-css.js` — 대표 클래스 누락과 daisyUI 흔적을 검사

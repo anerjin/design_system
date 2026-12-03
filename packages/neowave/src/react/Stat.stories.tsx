@@ -56,7 +56,7 @@ export const WithFigure: Story = {
       items={[
         {
           id: 'likes',
-          figure: <Icon name="heart" size="1em" className="text-3xl text-terracotta" />,
+          figure: <Icon name="heart" size="1em" className="text-3xl text-tone-1" />,
           title: '좋아요',
           value: '25.6K',
           description: '지난주 대비 +21%',

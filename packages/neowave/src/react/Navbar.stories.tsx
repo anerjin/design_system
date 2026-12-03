@@ -11,7 +11,7 @@ import { Indicator } from './Indicator';
 
 const VARIANTS: NavbarVariant[] = ['default', 'ghost', 'neutral', 'primary'];
 
-/** neowave.one 로고처럼 `<em>` 부분이 잉크→카라멜 그라디언트로 칠해진다 */
+/** neowave.one 로고처럼 `<em>` 부분이 글자색에서 옅어지는 그라디언트로 칠해진다 */
 const BRAND = (
   <>
     NEO<em>WAVE</em>
@@ -53,7 +53,7 @@ function useDemoNavigation() {
 function NavigationExample(props: NavbarProps) {
   const navigation = useDemoNavigation();
   const [signedIn, setSignedIn] = useState(false);
-  // 잉크·뉴트럴 바탕에서는 잉크 버튼이 묻히므로 카라멜 버튼으로 대비를 확보한다
+  // 잉크·뉴트럴 바탕에서는 잉크 버튼이 묻히므로 옅은 회색(secondary) 버튼으로 대비를 확보한다
   const inverse = props.variant === 'neutral' || props.variant === 'primary';
   return (
     <div className={'grid gap-4' + (props.position === 'sticky' ? ' sticky top-0 z-30' : '')}>
@@ -62,7 +62,7 @@ function NavigationExample(props: NavbarProps) {
         items={navigation.items}
         actions={
           <Button
-            color={inverse ? 'accent' : 'primary'}
+            color={inverse ? 'secondary' : 'primary'}
             size="sm"
             onClick={() => setSignedIn((value) => !value)}
           >
@@ -85,7 +85,7 @@ const meta: Meta<typeof Navbar> = {
     layout: 'fullscreen',
     gallery: {
       description:
-        'neowave.one 상단 바를 따른 내비게이션. 반투명 크림 바탕 위 알약 컨테이너에 메뉴를 담고, 현재 메뉴는 카라멜로 강조합니다. 실제 컨테이너 너비에 맞춰 메뉴가 접히며, 하위 메뉴는 클릭과 키보드로 탐색할 수 있습니다.',
+        'neowave.one 상단 바를 따른 내비게이션. 반투명 밝은 바탕 위 알약 컨테이너에 메뉴를 담고, 현재 메뉴는 짙은 회색으로 강조합니다. 실제 컨테이너 너비에 맞춰 메뉴가 접히며, 하위 메뉴는 클릭과 키보드로 탐색할 수 있습니다.',
       cssClass: 'nw-navbar',
       props: [
         { name: 'brand', type: 'ReactNode', description: '로고 · 서비스명' },

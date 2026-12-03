@@ -1,6 +1,6 @@
 /* NEOWAVE Card — owner: session-41
  *
- * neowave.one card: white surface, 1.5px warm line, 20px radius, warm shadow.
+ * neowave.one card: white surface, 1.5px neutral line, 20px radius, neutral shadow.
  *
  *   .nw-card                                  flex column
  *     --bordered | --dash | --ghost           surface variant (normal is the default)

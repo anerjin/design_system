@@ -67,7 +67,7 @@ export const Sizes: Story = {
 export const Colors: Story = {
   render: () => (
     <div className="flex flex-col gap-3">
-      {(['bg-warning', 'bg-primary', 'bg-secondary', 'bg-accent', 'bg-error'] as const).map((color) => (
+      {(['bg-warning', 'bg-primary', 'bg-neutral', 'bg-accent', 'bg-error'] as const).map((color) => (
         <Rating key={color} name={`color-${color}`} color={color} defaultValue={4} />
       ))}
     </div>

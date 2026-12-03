@@ -5,9 +5,9 @@
   --commerce-shadow: var(--nw-shadow-sm);
   --commerce-muted: var(--nw-ink-muted);
   --commerce-violet: var(--nw-accent);
-  --commerce-teal: var(--nw-sage);
-  --commerce-orange: var(--nw-terracotta);
-  --commerce-pink: var(--nw-rose);
+  --commerce-teal: var(--nw-tone-3);
+  --commerce-orange: var(--nw-tone-1);
+  --commerce-pink: var(--nw-tone-4);
   color: var(--nw-ink);
   background: var(--nw-canvas);
   min-width: 0;
@@ -210,16 +210,17 @@
   --commerce-ink: var(--nw-accent-strong);
 }
 .commerce-tone-teal {
-  --commerce-tone: var(--nw-sage);
+  --commerce-tone: var(--nw-tone-3);
   --commerce-ink: var(--nw-secondary-strong);
 }
+/* Decorative tones stay gray: status colors are reserved for status meaning. */
 .commerce-tone-orange {
-  --commerce-tone: var(--nw-terracotta);
-  --commerce-ink: var(--nw-warning-strong);
+  --commerce-tone: var(--nw-tone-1);
+  --commerce-ink: var(--nw-tone-1);
 }
 .commerce-tone-pink {
-  --commerce-tone: var(--nw-rose);
-  --commerce-ink: var(--nw-error-strong);
+  --commerce-tone: var(--nw-tone-4);
+  --commerce-ink: var(--nw-neutral-strong);
 }
 .commerce-metric {
   border-radius: var(--nw-radius-lg);

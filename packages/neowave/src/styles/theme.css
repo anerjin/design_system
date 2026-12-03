@@ -10,7 +10,7 @@
  *   text-ink  text-ink-muted  text-ink-subtle        text
  *   bg-primary text-primary-content … error          semantic roles
  *   bg-accent-soft  text-accent-strong               brand accent helpers
- *   bg-sage bg-rose bg-sand bg-terracotta (+ -soft)  decorative palette
+ *   bg-tone-1 … bg-tone-4 (+ -soft)                 decorative grays (1 = darkest)
  *   rounded-box (20) rounded-field (12) rounded-selector (8) rounded-pill
  *   font-sans font-display font-hand                 Pretendard / Varino / Caveat
  */
@@ -56,14 +56,14 @@
   --color-warning-strong: var(--nw-warning-strong);
   --color-error-strong: var(--nw-error-strong);
 
-  --color-sage: var(--nw-sage);
-  --color-sage-soft: var(--nw-sage-soft);
-  --color-rose: var(--nw-rose);
-  --color-rose-soft: var(--nw-rose-soft);
-  --color-sand: var(--nw-sand);
-  --color-sand-soft: var(--nw-sand-soft);
-  --color-terracotta: var(--nw-terracotta);
-  --color-terracotta-soft: var(--nw-terracotta-soft);
+  --color-tone-1: var(--nw-tone-1);
+  --color-tone-1-soft: var(--nw-tone-1-soft);
+  --color-tone-2: var(--nw-tone-2);
+  --color-tone-2-soft: var(--nw-tone-2-soft);
+  --color-tone-3: var(--nw-tone-3);
+  --color-tone-3-soft: var(--nw-tone-3-soft);
+  --color-tone-4: var(--nw-tone-4);
+  --color-tone-4-soft: var(--nw-tone-4-soft);
 
   --font-sans: var(--nw-font-sans);
   --font-display: var(--nw-font-display);

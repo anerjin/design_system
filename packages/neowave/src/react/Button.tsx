@@ -85,7 +85,7 @@ export interface ButtonProps extends ButtonBaseProps {
   type?: 'button' | 'submit' | 'reset';
 
   /**
-   * 시맨틱 색상. 생략하면 기본 버튼(크림 표면 + 잉크 글자)으로 렌더된다.
+   * 시맨틱 색상. 생략하면 기본 버튼(옅은 회색 표면 + 잉크 글자)으로 렌더된다.
    */
   color?: ButtonColor;
 

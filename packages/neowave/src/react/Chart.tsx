@@ -41,8 +41,13 @@ export interface ChartProps {
 
 type ChartTheme = NonNullable<ChartProps['theme']>;
 
-/** NEOWAVE brand palette: caramel, sage, terracotta, rose, sand, muted blue. */
-const BRAND_TOKENS = ['--nw-accent', '--nw-sage', '--nw-terracotta', '--nw-rose', '--nw-sand', '--nw-info'];
+/**
+ * NEOWAVE brand palette: the accent, then gray tones ordered so neighbouring series
+ * differ in lightness in BOTH themes (the tone scale inverts in dark), then info blue.
+ *   light  #262626 #737373 #d4d4d4 #a3a3a3 #525252
+ *   dark   #e5e5e5 #a3a3a3 #525252 #737373 #d4d4d4
+ */
+const BRAND_TOKENS = ['--nw-accent', '--nw-tone-2', '--nw-tone-4', '--nw-tone-3', '--nw-tone-1', '--nw-info'];
 
 /**
  * Series colors per `theme`, as token names. They are resolved with getComputedStyle
@@ -50,13 +55,13 @@ const BRAND_TOKENS = ['--nw-accent', '--nw-sage', '--nw-terracotta', '--nw-rose'
  *   default  brand palette
  *   pastel   brand palette mixed toward the lighter of card / ink (soft in both themes)
  *   vivid    semantic role colors
- *   dark     deep ink tones with a caramel accent
+ *   dark     sequential ramp from the ink toward the lightest tone
  */
 const PALETTE_TOKENS: Record<ChartTheme, string[]> = {
   default: BRAND_TOKENS,
   pastel: BRAND_TOKENS,
   vivid: ['--nw-info', '--nw-accent', '--nw-success', '--nw-warning', '--nw-error', '--nw-neutral'],
-  dark: ['--nw-ink', '--nw-accent-strong', '--nw-ink-muted', '--nw-terracotta', '--nw-ink-subtle'],
+  dark: ['--nw-ink', '--nw-tone-1', '--nw-tone-2', '--nw-tone-3', '--nw-tone-4'],
 };
 
 /** Every token the chart paints with. A change in any of them redraws the chart. */
@@ -166,7 +171,7 @@ export const Chart = forwardRef<HTMLDivElement, ChartProps>(
       const fallback = String(ChartJS.defaults.color);
       const token = (name: string) => style.getPropertyValue(name).trim() || fallback;
       const surface = token('--nw-card');
-      // Pastel always lightens: toward the white card in light mode, toward the cream ink in dark
+      // Pastel always lightens: toward the white card in light mode, toward the light ink in dark
       // mode (mixing toward a dark card made the dark-theme pastel muddy).
       const pastelTarget = brightness(token('--nw-ink')) > brightness(surface) ? token('--nw-ink') : surface;
       const palette = PALETTE_TOKENS[theme].map((name) =>

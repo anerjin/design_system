@@ -63,7 +63,7 @@ const DEFAULT_ICON = <Icon name="circle-check" size="1em" />;
 /**
  * NEOWAVE Timeline — `nw-timeline`
  *
- * `done`인 구간의 선과 표식은 카라멜 강조색으로 칠해진다.
+ * `done`인 구간의 선과 표식은 짙은 회색 강조색으로 칠해진다.
  *
  * @example
  * ```tsx

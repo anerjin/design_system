@@ -12,10 +12,14 @@ const SWATCHES = [
   'primary',
   'accent',
   'secondary',
-  'sage',
-  'rose',
-  'sand',
-  'terracotta',
+  'tone-1',
+  'tone-2',
+  'tone-3',
+  'tone-4',
+  'info',
+  'success',
+  'warning',
+  'error',
 ] as const;
 
 export function Guide() {
@@ -94,9 +98,10 @@ export function Guide() {
             전환하며, 속성이 없으면 neowave-light가 적용됩니다.
           </p>
           <p>
-            크림색 canvas 위에 elevated·surface 단계와 흰 card로 표면을 구분합니다. 주요 동작(primary)은 짙은
-            잉크색, 브랜드 강조(accent)는 카라멜이며, 선택·진행처럼 켜진 상태에도 accent를 씁니다. sage·rose·sand·
-            terracotta는 태그, 아바타, 차트에 쓰는 장식용 보조색입니다. 다크 모드에서는 같은 토큰이 어두운 웜톤
+            색은 흰색과 검은색 사이의 순수 회색만 씁니다. 옅은 회색 canvas 위에 elevated·surface 단계와 흰
+            card로 표면을 구분하고, 주요 동작(primary)은 검정, 선택·체크·진행 같은 켜진 상태(accent)도 짙은
+            회색입니다. tone-1~tone-4는 차트·아바타·태그에 쓰는 장식용 회색 단계(1이 가장 짙음)입니다. 색상이
+            있는 것은 info·success·warning·error 상태 4가지뿐입니다. 다크 모드에서는 같은 토큰이 반전된 회색
             값으로 바뀝니다.
           </p>
           <CodeBlock
