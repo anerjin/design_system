@@ -115,9 +115,13 @@
     pointer-events: none;
     transform-origin: 0 50%;
     translate: 0 -50%;
+    /* The label travels between the field's middle and its top border. That distance
+       depends on the field height, so it stays on `top` (only this absolutely placed
+       label lays out again). Travel time is multiplied by --nw-motion: under reduced
+       motion the label lands on the border at once and only fades in. */
     transition:
-      top var(--nw-transition-fast),
-      scale var(--nw-transition-fast),
+      top calc(var(--nw-duration-fast) * var(--nw-motion)) var(--nw-ease-out),
+      scale calc(var(--nw-duration-fast) * var(--nw-motion)) var(--nw-ease-out),
       opacity var(--nw-transition-fast),
       color var(--nw-transition-fast);
   }

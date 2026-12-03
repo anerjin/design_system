@@ -1,4 +1,5 @@
-import React, { forwardRef } from 'react';
+import React, { forwardRef, useRef } from 'react';
+import { useCountUp } from './motion';
 import { cx } from './utils';
 
 export type StatsDirection = 'horizontal' | 'vertical';
@@ -26,6 +27,9 @@ export interface StatItem {
 
   /** 아래쪽 액션 영역 */
   actions?: React.ReactNode;
+
+  /** 이 항목만 카운트업을 켜거나 끈다. 생략하면 Stat의 `countUp`을 따른다 */
+  countUp?: boolean;
 }
 
 export interface StatProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -43,16 +47,82 @@ export interface StatProps extends React.HTMLAttributes<HTMLDivElement> {
    * @default true
    */
   shadow?: boolean;
+
+  /**
+   * 값이 화면에 보이면 0부터 세어 올린다(값이 바뀌면 지금 값에서 새 값까지).
+   * 숫자이거나 숫자 하나를 담은 문자열(`4,200` `₩128,400,000` `31.4K` `1.2%` `148건`)이고,
+   * 다 센 모습이 원래 표기와 글자 하나까지 같을 때만 센다. 나머지 값은 그대로 보여 준다.
+   * reduced motion에서는 바로 최종값.
+   * @default false
+   */
+  countUp?: boolean;
+}
+
+/** 셀 때 쓰는 로캘 — 아래 검사로 원래 표기(쉼표 묶음, 점 소수)와 같은지 확인한다 */
+const COUNT_LOCALE = 'en-US';
+
+/** 앞뒤 글자(숫자 아님) + 숫자 하나 */
+const COUNTABLE = /^(\D*?)(-?\d[\d,]*(?:\.\d+)?)(\D*)$/;
+
+interface Countable {
+  /** 원래 표기 — 보조기기가 읽고, 다 세면 이것만 남는다 */
+  text: string;
+  prefix: string;
+  suffix: string;
+  value: number;
+  format: Intl.NumberFormatOptions;
+}
+
+/** 표기를 바꾸지 않고 셀 수 있으면 나눠 준다. 아니면 null (그대로 보여 준다) */
+function toCountable(node: React.ReactNode): Countable | null {
+  if (typeof node !== 'number' && typeof node !== 'string') return null;
+  const text = String(node);
+  const match = COUNTABLE.exec(text);
+  if (!match) return null;
+  const [, prefix, digits, suffix] = match;
+  const value = Number(digits.replace(/,/g, ''));
+  // -0과 지수 표기(1e-7)는 카운트업 결과가 원래 글자와 달라진다
+  if (!Number.isFinite(value) || Object.is(value, -0) || /e/i.test(String(value))) return null;
+  const decimals = digits.split('.')[1]?.length ?? 0;
+  const format: Intl.NumberFormatOptions = {
+    useGrouping: digits.includes(','),
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  };
+  // 되살린 글자가 원래와 다르면(007, 1,00,000, 정밀도 손실) 세지 않는다
+  if (new Intl.NumberFormat(COUNT_LOCALE, format).format(value) !== digits) return null;
+  return { text, prefix, suffix, value, format };
+}
+
+/**
+ * 세는 동안에는 원래 표기(투명 — 폭을 잡고 보조기기가 읽는다) 위에 세는 숫자(aria-hidden)를 겹친다.
+ * 다 세면 원래 표기만 남는다. 화면에 30% 보일 때 시작한다.
+ */
+function StatCount({ text, prefix, suffix, value, format }: Countable) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const shown = prefix + useCountUp(value, { format, locale: COUNT_LOCALE, start: 'visible', ref }) + suffix;
+  const counting = shown !== text;
+  return (
+    <span ref={ref} className={cx('nw-stat__count', counting && 'is-counting')}>
+      <span className="nw-stat__count-final">{text}</span>
+      {counting && (
+        <span className="nw-stat__count-live" aria-hidden="true">
+          {shown}
+        </span>
+      )}
+    </span>
+  );
 }
 
 /**
  * NEOWAVE Stat — `nw-stat`
  *
- * 지표 여러 개를 한 카드 안에 구분선으로 나눠 놓는다.
+ * 지표 여러 개를 한 카드 안에 구분선으로 나눠 놓는다. `countUp`이면 숫자 값이 보일 때 세어 올라간다.
  *
  * @example
  * ```tsx
  * <Stat
+ *   countUp
  *   items={[
  *     { id: 'v', title: '방문자', value: '31K', description: '지난달 대비 +12%' },
  *     { id: 'o', title: '주문', value: '4,200', description: '오늘 +38' },
@@ -64,6 +134,7 @@ export const Stat = forwardRef<HTMLDivElement, StatProps>(({
   items,
   direction = 'horizontal',
   shadow = true,
+  countUp = false,
   className,
   ...props
 }, ref) => (
@@ -72,15 +143,18 @@ export const Stat = forwardRef<HTMLDivElement, StatProps>(({
     className={cx('nw-stat', DIRECTION[direction], shadow && 'nw-stat--shadow', className)}
     {...props}
   >
-    {items.map((item) => (
-      <div key={item.id} className="nw-stat__item">
-        {item.figure && <div className="nw-stat__figure">{item.figure}</div>}
-        <div className="nw-stat__title">{item.title}</div>
-        <div className="nw-stat__value">{item.value}</div>
-        {item.description && <div className="nw-stat__desc">{item.description}</div>}
-        {item.actions && <div className="nw-stat__actions">{item.actions}</div>}
-      </div>
-    ))}
+    {items.map((item) => {
+      const count = (item.countUp ?? countUp) ? toCountable(item.value) : null;
+      return (
+        <div key={item.id} className="nw-stat__item">
+          {item.figure && <div className="nw-stat__figure">{item.figure}</div>}
+          <div className="nw-stat__title">{item.title}</div>
+          <div className="nw-stat__value">{count ? <StatCount {...count} /> : item.value}</div>
+          {item.description && <div className="nw-stat__desc">{item.description}</div>}
+          {item.actions && <div className="nw-stat__actions">{item.actions}</div>}
+        </div>
+      );
+    })}
   </div>
 ));
 

@@ -21,6 +21,7 @@ import {
   type ChartConfiguration,
   type ChartDataset as ChartJSDataset,
   type ChartOptions,
+  type ScriptableContext,
 } from 'chart.js';
 import { color as parseColor, merge } from 'chart.js/helpers';
 
@@ -145,6 +146,18 @@ const tint = (value: string, alpha: number) => {
 
 type Dataset = ChartJSDataset<ChartKind, number[]>;
 
+/** Entry animation: --nw-duration-slow, and one --nw-stagger step per point / bar / slice. */
+const ENTRY_MS = 450;
+const STAGGER_MS = 30;
+/** The fields the delay reads; narrow so the callback fits every chart type's option type. */
+type StaggerContext = Pick<ScriptableContext<ChartKind>, 'type' | 'mode' | 'dataIndex' | 'datasetIndex'>;
+
+/** SSR- and jsdom-safe `prefers-reduced-motion` check. */
+const prefersReducedMotion = () =>
+  typeof window !== 'undefined' &&
+  typeof window.matchMedia === 'function' &&
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 /**
  * Chart.js keys a series' metadata (legend-hidden flag, elements) by the identity of its
  * dataset object. Copies each next dataset onto the existing object with the same label —
@@ -204,6 +217,8 @@ export const Chart = forwardRef<HTMLDivElement, ChartProps>(
   ) => {
     const canvas = useRef<HTMLCanvasElement>(null);
     const instance = useRef<ChartJS<ChartKind, number[], string> | null>(null);
+    /** True once the chart's first animation has finished: later updates are not staggered. */
+    const entered = useRef(false);
     const click = useRef(onClick);
     click.current = onClick;
     const summaryId = useId();
@@ -242,7 +257,9 @@ export const Chart = forwardRef<HTMLDivElement, ChartProps>(
       [],
     );
     useEffect(() => {
-      if (!canvas.current) return;
+      // Wait for the first token sync: creating the chart before it would update it again at once,
+      // and an update turns the entry delays into longer durations.
+      if (!canvas.current || !appearance) return;
       const style = getComputedStyle(canvas.current);
       // Without the NEOWAVE stylesheet the tokens are empty: fall back to Chart.js defaults.
       const fallback = String(ChartJS.defaults.color);
@@ -320,18 +337,31 @@ export const Chart = forwardRef<HTMLDivElement, ChartProps>(
               },
             };
       merge(scales, options?.scales ?? {});
+      const animate = animated && !prefersReducedMotion();
       const config: ChartConfiguration<ChartKind, number[], string> = {
         type: actualType,
         data: chartData,
         options: {
           responsive,
           maintainAspectRatio: false,
-          animation: { duration: 300 },
+          animation: {
+            duration: ENTRY_MS,
+            easing: 'easeOutQuart',
+            // Staggered entry, only until the first animation ends: points / bars / slices by
+            // index (series by series), dataset-level elements by series.
+            delay: (context: StaggerContext) => {
+              if (entered.current || context.mode !== 'default') return 0;
+              if (context.type === 'data') return (context.dataIndex + context.datasetIndex) * STAGGER_MS;
+              if (context.type === 'dataset') return context.datasetIndex * STAGGER_MS;
+              return 0;
+            },
+            onComplete: () => {
+              entered.current = true;
+            },
+          },
           interaction: { mode: 'nearest', intersect: true },
           ...options,
-          ...(!animated || matchMedia('(prefers-reduced-motion: reduce)').matches
-            ? { animation: false as const }
-            : {}),
+          ...(!animate ? { animation: false as const } : {}),
           scales,
           onResize: (chart, size) => {
             // Stop an in-flight data animation before Chart.js recalculates pixel positions.
@@ -391,7 +421,10 @@ export const Chart = forwardRef<HTMLDivElement, ChartProps>(
         chart.data.datasets = reuseDatasets(chart.data.datasets, config.data.datasets);
         chart.options = config.options!;
         chart.update();
-      } else instance.current = new ChartJS(canvas.current, config);
+      } else {
+        entered.current = !animate;
+        instance.current = new ChartJS(canvas.current, config);
+      }
     }, [
       type,
       data,

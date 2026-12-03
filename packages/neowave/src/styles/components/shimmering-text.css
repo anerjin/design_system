@@ -1,0 +1,55 @@
+/* NEOWAVE ShimmeringText — owner: effects
+ *
+ * A light band sweeps across the glyphs: a 250%-wide gradient clipped to the text moves from
+ * off-left to off-right, so both loop ends show the plain ink color (no seam).
+ * Override --_base / --_shine to change the two tones.
+ * Reduced motion and forced colors: static --nw-ink-muted text (no sweep).
+ */
+@layer components {
+  .nw-shimmering-text {
+    --_base: var(--nw-ink);
+    --_shine: var(--nw-ink-subtle);
+
+    display: inline-block;
+    background-image: linear-gradient(
+      100deg,
+      var(--_base) 40%,
+      var(--_shine) 50%,
+      var(--_base) 60%
+    );
+    background-size: 250% 100%;
+    background-position: 100% 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    animation: nw-shimmering-text var(--_duration, 2s) var(--nw-ease-in-out) infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nw-shimmering-text {
+      animation: none;
+      background: none;
+      color: var(--nw-ink-muted);
+      -webkit-text-fill-color: currentColor;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .nw-shimmering-text {
+      animation: none;
+      background: none;
+      color: CanvasText;
+      -webkit-text-fill-color: currentColor;
+    }
+  }
+}
+
+@keyframes nw-shimmering-text {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0% 0;
+  }
+}

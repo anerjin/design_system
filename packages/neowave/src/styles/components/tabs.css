@@ -197,6 +197,112 @@
     min-width: 0;
   }
 
+  /* ---- Motion: one indicator slides between tabs ----------------------
+   * Tabs.tsx (useActiveIndicator) writes --_ind-x/-y/-w/-h and data-indicator on the list.
+   * Until then (SSR, first paint) the per-tab ::after / background above marks the tab.
+   * The pseudo-element sits at z-index -1 inside the isolated list: above the list's own
+   * background and hairline, below the tab labels. */
+  .nw-tabs__list[data-indicator] {
+    position: relative;
+    isolation: isolate;
+  }
+  .nw-tabs__list[data-indicator]::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: -1;
+    width: var(--_ind-w);
+    height: var(--_ind-h);
+    translate: var(--_ind-x) var(--_ind-y);
+    pointer-events: none;
+    /* README rule 9: the slide's duration × --nw-motion, so it jumps under reduced motion */
+    transition:
+      translate calc(var(--nw-duration-base) * var(--nw-motion)) var(--nw-ease-out),
+      width calc(var(--nw-duration-base) * var(--nw-motion)) var(--nw-ease-out),
+      height calc(var(--nw-duration-base) * var(--nw-motion)) var(--nw-ease-out),
+      opacity var(--nw-transition-fast);
+  }
+  .nw-tabs__list[data-indicator='init']::before {
+    transition: none;
+  }
+  .nw-tabs__list[data-indicator='hidden']::before {
+    opacity: 0;
+  }
+
+  /* border / lift: a 2px accent line, inset like the per-tab one. It is drawn above the tabs —
+     the selected lift tab has an opaque card background — and only touches their edge. */
+  :where(.nw-tabs--border, .nw-tabs--lift) > .nw-tabs__list[data-indicator]::before {
+    z-index: 1;
+    width: calc(var(--_ind-w) - 2 * var(--_px));
+    height: 2px;
+    border-radius: 2px;
+    background: var(--nw-accent);
+    translate: calc(var(--_ind-x) + var(--_px)) calc(var(--_ind-y) + var(--_ind-h) - 2px);
+  }
+  :where(.nw-tabs--border, .nw-tabs--lift) > .nw-tabs__list[data-indicator] > .nw-tabs__tab.is-active::after {
+    background: transparent;
+  }
+  /* lift draws the line on top; bottom placement flips both */
+  .nw-tabs--lift > .nw-tabs__list[data-indicator]::before,
+  .nw-tabs--bottom.nw-tabs--border > .nw-tabs__list[data-indicator]::before {
+    translate: calc(var(--_ind-x) + var(--_px)) var(--_ind-y);
+  }
+  .nw-tabs--bottom.nw-tabs--lift > .nw-tabs__list[data-indicator]::before {
+    translate: calc(var(--_ind-x) + var(--_px)) calc(var(--_ind-y) + var(--_ind-h) - 2px);
+  }
+
+  /* box: the accent pill slides; the tab itself turns transparent */
+  .nw-tabs--box > .nw-tabs__list[data-indicator]::before {
+    border-radius: var(--nw-radius-pill);
+    background: var(--nw-accent);
+    box-shadow: var(--nw-shadow-sm);
+  }
+  .nw-tabs--box > .nw-tabs__list[data-indicator] > .nw-tabs__tab.is-active {
+    background: transparent;
+    box-shadow: none;
+  }
+
+  /* plain: nothing at rest; a faint wash follows the pointer (hover mode) or keyboard focus */
+  .nw-tabs--plain > .nw-tabs__list[data-indicator]::before {
+    border-radius: var(--nw-radius-sm);
+    background: color-mix(in srgb, var(--nw-ink) 5%, transparent);
+    opacity: 0;
+  }
+  .nw-tabs--plain > .nw-tabs__list[data-indicator='ready']:has(.nw-tabs__tab:focus-visible)::before {
+    opacity: 1;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .nw-tabs--plain > .nw-tabs__list[data-indicator='ready']:hover::before {
+      opacity: 1;
+    }
+  }
+
+  /* ---- Motion: the new panel enters from the side it came from -------
+   * data-direction is set only after a selection, so the first panel does not animate.
+   * The old panel leaves instantly (hidden). */
+  .nw-tabs[data-direction='next'] {
+    --_dir: 1;
+  }
+  .nw-tabs[data-direction='prev'] {
+    --_dir: -1;
+  }
+  .nw-tabs[data-direction]:dir(rtl) {
+    --_dir-sign: -1;
+  }
+  .nw-tabs[data-direction] > .nw-tabs__panels > .nw-tabs__panel:not([hidden]) {
+    transition:
+      opacity var(--nw-transition-base),
+      translate var(--nw-transition-base);
+  }
+  @starting-style {
+    .nw-tabs[data-direction] > .nw-tabs__panels > .nw-tabs__panel:not([hidden]) {
+      opacity: 0;
+      translate: calc(var(--_dir) * var(--_dir-sign, 1) * var(--nw-motion) * var(--nw-shift-md)) 0;
+    }
+  }
+
+
   /* ---- Sizes ---------------------------------------------------------- */
   .nw-tabs--xs {
     --_h: var(--nw-control-xs);

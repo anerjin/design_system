@@ -1,6 +1,7 @@
-import React, { createElement, forwardRef } from 'react';
+import React, { forwardRef, useRef } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { Alert, type AlertProps } from './Alert';
+import { useSwipeDismiss, type SwipeDirection } from './motion';
 import { cx } from './utils';
 
 export type ToastPlacement =
@@ -102,15 +103,63 @@ function getContainer(placement: ToastPlacement): HTMLDivElement {
   return container;
 }
 
+/** 가장자리 쪽으로 밀어 닫는다. 가운데 정렬이면 양옆 어느 쪽이든 */
+function swipeDirections(placement: ToastPlacement, slot: HTMLElement): SwipeDirection[] {
+  if (placement.endsWith('center')) return ['left', 'right'];
+  const rtl = getComputedStyle(slot).direction === 'rtl';
+  return placement.endsWith('end') !== rtl ? ['right'] : ['left'];
+}
+
+/** 토스트 칸(명령형으로 만든 div)을 끌어서 닫게 한다. 키보드로는 Alert의 닫기 버튼을 쓴다. */
+function SwipeToDismiss({
+  slot,
+  placement,
+  onDismiss,
+  children,
+}: {
+  slot: HTMLElement;
+  placement: ToastPlacement;
+  onDismiss: () => void;
+  children: React.ReactNode;
+}) {
+  const ref = useRef<HTMLElement | null>(slot);
+  useSwipeDismiss(ref, { direction: (element) => swipeDirections(placement, element), onDismiss });
+  return <>{children}</>;
+}
+
+/** Alert의 퇴장이 이보다 길면 기다리지 않고 치운다 */
+const EXIT_TIMEOUT = 1500;
+
+/**
+ * 토스트 칸을 치운다. Alert가 퇴장 애니메이션을 마치고 스스로 빠져 칸이 비면 그때 언마운트한다
+ * (퇴장이 없는 Alert면 곧바로 빈다). 칸에는 data-leaving을 붙여 toast.css가 사이 간격을 함께 접게 한다.
+ */
 function unmount(id: string) {
   const entry = mounted.get(id);
   if (!entry) return;
   mounted.delete(id);
-  // 렌더 중 unmount를 피하려고 다음 틱으로 미룬다
-  setTimeout(() => {
-    entry.root.unmount();
-    entry.element.remove();
-  }, 0);
+  const { root, element } = entry;
+  element.setAttribute('data-leaving', '');
+
+  let done = false;
+  let timer = 0;
+  const observer = new MutationObserver(() => {
+    if (!element.firstElementChild) finish();
+  });
+  function finish() {
+    if (done) return;
+    done = true;
+    observer.disconnect();
+    window.clearTimeout(timer);
+    // 렌더 중 unmount를 피하려고 다음 틱으로 미룬다
+    window.setTimeout(() => {
+      root.unmount();
+      element.remove();
+    }, 0);
+  }
+  observer.observe(element, { childList: true });
+  timer = window.setTimeout(finish, EXIT_TIMEOUT);
+  if (!element.firstElementChild) finish();
 }
 
 function show({
@@ -129,20 +178,29 @@ function show({
   // 토스트마다 한 번만 닫는다. 자동으로 닫힌 뒤 handle.close()나 closeAll()을 불러도
   // onClose가 다시 불리지 않는다.
   let closed = false;
-  const close = () => {
+  const render = (visible: boolean) => {
+    root.render(
+      <SwipeToDismiss slot={element} placement={placement} onDismiss={close}>
+        <Alert
+          {...alertProps}
+          dismissible={dismissible}
+          autoClose={autoClose > 0 ? autoClose : undefined}
+          visible={visible}
+          onClose={close}
+        />
+      </SwipeToDismiss>,
+    );
+  };
+  function close() {
     if (closed) return;
     closed = true;
     onClose?.();
+    // 밖에서 닫을 때(handle.close, closeAll)도 Alert가 자기 퇴장을 보이도록 visible을 내린다
+    render(false);
     unmount(id);
-  };
+  }
   mounted.set(id, { root, element, close });
-
-  root.render(createElement(Alert, {
-    ...alertProps,
-    dismissible,
-    autoClose: autoClose > 0 ? autoClose : undefined,
-    onClose: close,
-  }));
+  render(true);
 
   return { id, close };
 }

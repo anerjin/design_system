@@ -1,4 +1,5 @@
-import React, { forwardRef } from 'react';
+import React, { forwardRef, useCallback, useRef } from 'react';
+import { useActiveIndicator } from './motion';
 import { cx, type Size } from './utils';
 
 const SIZE: Record<Size, string> = {
@@ -58,22 +59,38 @@ export const Dock = forwardRef<HTMLDivElement, DockProps>(({
   size = 'md',
   className,
   ...props
-}, ref) => (
-  <div ref={ref} className={cx('nw-dock', SIZE[size], className)} {...props}>
-    {items.map((item) => (
-      <button
-        key={item.id}
-        type="button"
-        className={cx('nw-dock__item', item.active && 'is-active')}
-        aria-current={item.active ? 'page' : undefined}
-        onClick={item.onClick}
-      >
-        {item.icon}
-        {item.label && <span className="nw-dock__label">{item.label}</span>}
-      </button>
-    ))}
-  </div>
-));
+}, ref) => {
+  const innerRef = useRef<HTMLDivElement | null>(null);
+  const setRefs = useCallback(
+    (node: HTMLDivElement | null) => {
+      innerRef.current = node;
+      if (typeof ref === 'function') ref(node);
+      else if (ref) ref.current = node;
+    },
+    [ref],
+  );
+
+  // 현재 항목 표시 막대가 항목 사이를 미끄러진다 (dock.css의 ::before)
+  const activeId = items.find((item) => item.active)?.id;
+  useActiveIndicator(innerRef, { active: '.nw-dock__item.is-active', deps: [activeId, size] });
+
+  return (
+    <div ref={setRefs} className={cx('nw-dock', SIZE[size], className)} {...props}>
+      {items.map((item) => (
+        <button
+          key={item.id}
+          type="button"
+          className={cx('nw-dock__item', item.active && 'is-active')}
+          aria-current={item.active ? 'page' : undefined}
+          onClick={item.onClick}
+        >
+          {item.icon}
+          {item.label && <span className="nw-dock__label">{item.label}</span>}
+        </button>
+      ))}
+    </div>
+  );
+});
 
 Dock.displayName = 'Dock';
 

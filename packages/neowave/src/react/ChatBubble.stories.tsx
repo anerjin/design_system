@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { ChatBubble } from './ChatBubble';
 import { Avatar } from './Avatar';
+import { Button } from './Button';
 import type { Color } from './utils';
 
 const COLORS: Color[] = [
@@ -91,4 +93,32 @@ export const BubbleOnly: Story = {
       <ChatBubble side="end" color="primary">네, 됩니다.</ChatBubble>
     </div>
   ),
+};
+
+/** 새 메시지는 꼬리 쪽 모서리에서 떠오르며 나타난다 */
+export const NewMessages: Story = {
+  name: '새 메시지 진입',
+  render: function NewMessagesChat() {
+    const [messages, setMessages] = useState<{ id: number; side: 'start' | 'end' }[]>([]);
+    const add = (side: 'start' | 'end') => setMessages((list) => [...list, { id: list.length + 1, side }]);
+    return (
+      <div className="ex-stack ex-w-full ex-max-lg">
+        <div className="ex-row ex-gap-2">
+          <Button size="sm" variant="surface" onClick={() => add('start')}>
+            받기
+          </Button>
+          <Button size="sm" color="primary" onClick={() => add('end')}>
+            보내기
+          </Button>
+        </div>
+        <div>
+          {messages.map(({ id, side }) => (
+            <ChatBubble key={id} side={side} color={side === 'end' ? 'primary' : undefined}>
+              {side === 'end' ? `보낸 메시지 ${id}` : `받은 메시지 ${id}`}
+            </ChatBubble>
+          ))}
+        </div>
+      </div>
+    );
+  },
 };

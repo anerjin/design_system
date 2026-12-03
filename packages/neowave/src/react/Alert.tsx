@@ -1,7 +1,8 @@
 import { Icon, type IconName } from './Icon';
 import { Button } from './Button';
-import React, { forwardRef, useCallback, useEffect, useState } from 'react';
+import React, { forwardRef, useCallback, useEffect, useRef, useState } from 'react';
 import { cx, type StatusColor } from './utils';
+import { usePresence } from './motion';
 
 export type AlertVariant = 'solid' | 'outline' | 'dash' | 'soft';
 export type AlertLayout = 'horizontal' | 'vertical';
@@ -120,9 +121,10 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>(
     useEffect(() => setIsVisible(visible), [visible]);
 
     const handleClose = useCallback(() => {
+      if (!isVisible) return; // 퇴장 중에 다시 눌러도 onClose는 한 번
       setIsVisible(false);
       onClose?.();
-    }, [onClose]);
+    }, [isVisible, onClose]);
 
     useEffect(() => {
       if (!autoClose || !isVisible) return undefined;
@@ -130,14 +132,27 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>(
       return () => clearTimeout(timer);
     }, [autoClose, isVisible, handleClose]);
 
-    if (!isVisible) return null;
+    // 진입은 CSS(@starting-style). 닫히면(닫기 버튼·autoClose·visible=false) 바로 빼지 않고
+    // data-ending-style로 퇴장(흐려짐 → 높이 접힘)을 보여 준 뒤 언마운트한다.
+    const rootRef = useRef<HTMLDivElement | null>(null);
+    const { isMounted, presenceProps } = usePresence(isVisible, rootRef);
+    const setRootRef = useCallback(
+      (node: HTMLDivElement | null) => {
+        rootRef.current = node;
+        if (typeof ref === 'function') ref(node);
+        else if (ref) ref.current = node;
+      },
+      [ref],
+    );
+
+    if (!isMounted) return null;
 
     const resolvedIcon =
       icon === false ? null : (icon ?? (color ? <Icon name={DEFAULT_ICON[color]} size="1em" /> : null));
 
     return (
       <div
-        ref={ref}
+        ref={setRootRef}
         role="alert"
         className={cx(
           'nw-alert',
@@ -147,6 +162,7 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>(
           className,
         )}
         {...props}
+        {...presenceProps}
       >
         {resolvedIcon && (
           <span className="nw-alert__icon" aria-hidden="true">

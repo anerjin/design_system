@@ -2,6 +2,7 @@ import { Icon } from './Icon';
 import React, { forwardRef, useEffect, useRef, useState } from 'react';
 import { Menu as MenuPrimitive } from '@base-ui/react/menu';
 import { cx } from './utils';
+import { useActiveIndicator } from './motion';
 
 export type NavbarVariant = 'default' | 'ghost' | 'neutral' | 'primary';
 export type NavbarPosition = 'static' | 'sticky' | 'fixed-top' | 'fixed-bottom';
@@ -115,18 +116,20 @@ function NavbarPopup({ children, nested = false }: { children: React.ReactNode; 
   );
 }
 
-function PopupItem({ item }: { item: NavItem }) {
+function PopupItem({ item, index }: { item: NavItem; index: number }) {
+  // --i staggers the items' fade-in when the popup opens
+  const style = { '--i': index } as React.CSSProperties;
   if (item.children?.length) {
     return (
       <MenuPrimitive.SubmenuRoot>
-        <MenuPrimitive.SubmenuTrigger className="nw-navbar__popup-item" disabled={item.disabled}>
+        <MenuPrimitive.SubmenuTrigger className="nw-navbar__popup-item" style={style} disabled={item.disabled}>
           {item.icon}
           <span className="nw-navbar__popup-label">{item.label}</span>
           <Icon name="chevron-right" size={14} className="nw-navbar__chevron" />
         </MenuPrimitive.SubmenuTrigger>
         <NavbarPopup nested>
-          {item.children.map((child) => (
-            <PopupItem key={child.id} item={child} />
+          {item.children.map((child, i) => (
+            <PopupItem key={child.id} item={child} index={i} />
           ))}
         </NavbarPopup>
       </MenuPrimitive.SubmenuRoot>
@@ -135,6 +138,7 @@ function PopupItem({ item }: { item: NavItem }) {
   return (
     <MenuPrimitive.Item
       className="nw-navbar__popup-item"
+      style={style}
       disabled={item.disabled}
       render={
         <a
@@ -181,8 +185,8 @@ function NavbarMenu({
         {!mobile && <Icon name="chevron-down" size={14} className="nw-navbar__caret" />}
       </MenuPrimitive.Trigger>
       <NavbarPopup>
-        {items.map((item) => (
-          <PopupItem key={item.id} item={item} />
+        {items.map((item, i) => (
+          <PopupItem key={item.id} item={item} index={i} />
         ))}
       </NavbarPopup>
     </MenuPrimitive.Root>
@@ -257,6 +261,14 @@ export const Navbar = forwardRef<HTMLElement, NavbarProps>(
       measure();
       return () => observer.disconnect();
     }, [hasItems, align, brand, actions, items]);
+
+    // 현재 메뉴의 알약은 항목 사이를 미끄러진다 — 위치·크기를 메뉴(ul)에 --_ind-*로 쓴다.
+    // 항목별 배경은 JS가 붙기 전(SSR·첫 페인트)의 대체로 남는다.
+    const activeId = items.find((item) => item.active)?.id;
+    useActiveIndicator(menuRef, {
+      active: ".nw-navbar__link:is([aria-current='page'], .is-active)",
+      deps: [activeId, compact, items.length],
+    });
 
     return (
       <nav

@@ -1,5 +1,5 @@
 import { Icon } from './Icon';
-import React, { forwardRef } from 'react';
+import React, { forwardRef, useState } from 'react';
 import { cx, type Color, type Size } from './utils';
 
 export type BadgeVariant = 'solid' | 'outline' | 'dash' | 'soft' | 'ghost';
@@ -90,6 +90,16 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
     },
     ref,
   ) => {
+    // 글자·숫자 내용은 key로 다시 마운트해 바뀔 때마다 pop한다. 첫 렌더에서는 pop하지 않는다.
+    const label =
+      typeof children === 'number' || (typeof children === 'string' && children !== '') ? String(children) : null;
+    const [prevLabel, setPrevLabel] = useState(label);
+    const [changed, setChanged] = useState(false);
+    if (label !== prevLabel) {
+      setPrevLabel(label);
+      setChanged(true);
+    }
+
     const classes = cx(
       'nw-badge',
       color && COLOR[color],
@@ -105,7 +115,13 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
 
     return (
       <span ref={ref} className={classes} {...props}>
-        {children}
+        {label === null ? (
+          children
+        ) : (
+          <span key={label} className={cx('nw-badge__label', changed && 'nw-badge__label--pop')}>
+            {children}
+          </span>
+        )}
         {closable && (
           <button
             type="button"

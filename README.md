@@ -4,7 +4,8 @@
 **프레임워크 없이** 순수 CSS(`--nw-*` 토큰 + `nw-*` 클래스)로 만들었습니다. daisyUI·Tailwind를 쓰지 않습니다.
 컴포넌트 62종과 `--nw-*` 토큰을 제공하고, `[data-theme]` 속성으로 테마를 전환합니다.
 
-- **React 컴포넌트 62종** — `forwardRef` + 내보낸 props 인터페이스
+- **React 컴포넌트 72종** — 62종 + 효과 컴포넌트 10종, `forwardRef` + 내보낸 props 인터페이스
+- **모션이 기본** — 모든 컴포넌트에 진입·퇴장·상태 전환 애니메이션(CSS 스프링, 미끄러지는 하이라이트, 카운트업). 모션 라이브러리 없이 CSS + 작은 훅. 동작 줄이기 설정을 존중
 - **테마** — `neowave-light`(기본) / `neowave-dark`(반전된 회색)
 - **폰트** — Pretendard(본문), Varino(영문 헤드라인), Caveat(손글씨 포인트)
 - **접근성** — `Modal`은 네이티브 `<dialog>`, `ContextMenu`·`Navbar`는 `@base-ui/react`
@@ -182,7 +183,7 @@ src/styles/
 - **클래스 이름** — BEM + `nw-` 접두사(`nw-card__body`, `nw-button--outline`), 상태는 `is-*`와 ARIA 속성
 - **글자 크기** — 16px rem 기준 `--nw-text-*`. UI 본문은 `--nw-text-sm`(14px), 캡션은 `--nw-text-xs`(12px)
 
-### 컴포넌트 모듈 62개
+### 컴포넌트 모듈 72개
 
 | 분류 | 컴포넌트 |
 |------|----------|
@@ -192,8 +193,9 @@ src/styles/
 | Navigation | Breadcrumb, Dock, Drawer, Fab, Footer, Hero, Link, Menu, Navbar, Pagination, Steps, Tabs |
 | Data Entry | Checkbox, DatePicker, Dropdown, Fieldset, FileInput, Filter, Input, Radio, Range, Rating, Select, Toggle, Validator |
 | Foundation | ContextMenu, Icon, Resizable, ThemeController, Typography |
+| Effects | AutoHeight, CountingNumber, Highlight, RotatingText, ScrollProgress, Shine, ShimmeringText, SlidingNumber, Tilt, TypingText |
 
-공개 API는 `src/react/index.ts` 한 곳에서 관리합니다(모듈 62개). `src/index.ts`는 재export만 합니다.
+공개 API는 `src/react/index.ts` 한 곳에서 관리합니다(모듈 72개). `src/index.ts`는 재export만 합니다.
 `Mockup`은 `MockupBrowser`·`MockupCode`·`MockupPhone`·`MockupWindow` 4종을 제공합니다.
 
 ---

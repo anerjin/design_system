@@ -1,4 +1,4 @@
-import React, { forwardRef } from 'react';
+import React, { forwardRef, useEffect, useRef, useState } from 'react';
 import { cx } from './utils';
 
 export type IndicatorPlacement =
@@ -43,20 +43,40 @@ export interface IndicatorProps extends React.HTMLAttributes<HTMLDivElement> {
  * </Indicator>
  * ```
  */
+/** 모서리 항목. 마운트될 때 튈지(`data-pop`)를 한 번 정해 두어, 다시 그려져도 다시 튀지 않는다 */
+function IndicatorItem({ pop, className, children }: { pop: boolean; className: string; children: React.ReactNode }) {
+  const [popOnMount] = useState(pop);
+  return (
+    <span className={className} data-pop={popOnMount ? '' : undefined}>
+      {children}
+    </span>
+  );
+}
+
 export const Indicator = forwardRef<HTMLDivElement, IndicatorProps>(({
   item,
   placement = 'top-end',
   className,
   children,
   ...props
-}, ref) => (
-  <div ref={ref} className={cx('nw-indicator', className)} {...props}>
-    {item && (
-      <span className={cx('nw-indicator__item', PLACEMENT[placement])}>{item}</span>
-    )}
-    {children}
-  </div>
-));
+}, ref) => {
+  // 첫 렌더(페이지 로드)에 이미 있던 항목은 튀지 않고, 그 뒤에 새로 나타난 항목만 튄다
+  const mounted = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+  }, []);
+
+  return (
+    <div ref={ref} className={cx('nw-indicator', className)} {...props}>
+      {item && (
+        <IndicatorItem pop={mounted.current} className={cx('nw-indicator__item', PLACEMENT[placement])}>
+          {item}
+        </IndicatorItem>
+      )}
+      {children}
+    </div>
+  );
+});
 
 Indicator.displayName = 'Indicator';
 

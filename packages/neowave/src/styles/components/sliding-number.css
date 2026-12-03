@@ -1,0 +1,64 @@
+/* NEOWAVE SlidingNumber — owner: effects
+ *
+ * Odometer: every digit is a 1em window over a 0–9 reel moved with
+ *   translate: 0 calc(var(--d) * -1em)
+ * Rolling uses --nw-ease-in-out (moving between two places). The duration is multiplied by
+ * --nw-motion, so reduced motion swaps digits instantly. Places that appear later (99 → 100)
+ * unfold from width 0 and roll up from 0; [data-ready] keeps that off on first mount.
+ * Width uses interpolate-size where supported; elsewhere new places simply appear.
+ */
+@layer components {
+  .nw-sliding-number {
+    position: relative; /* contains the sr-only sibling */
+    display: inline-block;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    white-space: nowrap;
+    interpolate-size: allow-keywords;
+  }
+
+  .nw-sliding-number__track {
+    display: inline-block;
+  }
+
+  .nw-sliding-number__digit,
+  .nw-sliding-number__symbol {
+    display: inline-block;
+    vertical-align: top; /* the line box is 1em tall, so top alignment keeps glyphs on the baseline */
+    height: 1em;
+    /* rule 9: size × --nw-motion — under reduced motion new places appear without unfolding */
+    transition:
+      width calc(var(--nw-duration-base) * var(--nw-motion)) var(--nw-ease-out),
+      opacity var(--nw-transition-fast);
+  }
+
+  .nw-sliding-number__digit {
+    overflow: clip;
+  }
+
+  .nw-sliding-number__reel {
+    display: flex;
+    flex-direction: column;
+    translate: 0 calc(var(--d, 0) * -1em);
+    transition: translate calc(var(--nw-motion) * var(--nw-duration-slow)) var(--nw-ease-in-out);
+  }
+
+  .nw-sliding-number__reel > span {
+    display: block;
+    height: 1em;
+    line-height: 1;
+    text-align: center;
+  }
+
+  /* A place that appears after mount unfolds and rolls up from 0 */
+  @starting-style {
+    .nw-sliding-number[data-ready] .nw-sliding-number__digit,
+    .nw-sliding-number[data-ready] .nw-sliding-number__symbol {
+      width: 0;
+      opacity: 0;
+    }
+    .nw-sliding-number[data-ready] .nw-sliding-number__reel {
+      translate: 0 0;
+    }
+  }
+}

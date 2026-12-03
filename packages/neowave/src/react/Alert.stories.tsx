@@ -164,6 +164,10 @@ export const WithActions: Story = {
   },
 };
 
+/**
+ * 닫기 버튼·autoClose·`visible={false}` 모두 같은 퇴장을 보여 준다: 빠르게 흐려진 뒤 차지하던 높이가 접힌다.
+ * (reduced motion에서는 바로 사라진다)
+ */
 export const Dismissible: Story = {
   render: function DismissibleExample() {
     const [manualVisible, setManualVisible] = useState(true);
@@ -171,32 +175,37 @@ export const Dismissible: Story = {
     return (
       <div className="ex-stack ex-gap-4 ex-w-full ex-max-3xl">
         <div className="ex-row ex-gap-2 ex-items-stretch">
-          <Button size="sm" variant="surface" disabled={manualVisible} onClick={() => setManualVisible(true)}>
-            닫기 알림 다시 표시
+          <Button size="sm" variant="surface" onClick={() => setManualVisible((value) => !value)}>
+            {manualVisible ? '바깥에서 숨기기 (visible=false)' : '닫기 알림 다시 표시'}
           </Button>
           <Button size="sm" color="primary" disabled={autoVisible} onClick={() => setAutoVisible(true)}>
             3초 알림 표시
           </Button>
         </div>
-        <Alert
-          color="info"
-          title="직접 닫는 알림"
-          dismissible
-          visible={manualVisible}
-          onClose={() => setManualVisible(false)}
-          description="오른쪽 닫기 버튼을 누르세요. 위 버튼으로 다시 표시할 수 있습니다."
-        />
-        {autoVisible && (
+        {/* 알림이 접히면 아래 내용이 부드럽게 올라온다. 부모의 gap은 언마운트 순간에 한 번에 빠지므로
+            알림 사이 간격은 감싼 요소의 여백으로 둔다. */}
+        <div>
+          <div style={{ paddingBlockEnd: 16 }}>
+            <Alert
+              color="info"
+              title="직접 닫는 알림"
+              dismissible
+              visible={manualVisible}
+              onClose={() => setManualVisible(false)}
+              description="오른쪽 닫기 버튼을 누르세요. 위 버튼으로 다시 표시할 수 있습니다."
+            />
+          </div>
           <Alert
             color="success"
             variant="soft"
             title="저장 완료"
             dismissible
             autoClose={3000}
+            visible={autoVisible}
             onClose={() => setAutoVisible(false)}
             description="버튼을 누른 시점부터 3초 뒤에 닫힙니다."
           />
-        )}
+        </div>
         <p className="ex-caption" role="status">
           {autoVisible
             ? '자동 닫기 알림이 표시 중입니다.'

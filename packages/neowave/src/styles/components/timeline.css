@@ -13,10 +13,23 @@
  *   .nw-timeline__content                compact only: start + end stacked in one cell
  *   .nw-timeline__middle                 marker (icon)
  *   .nw-timeline__box                    card box around start / end content
+ *
+ * Motion:
+ *  - A segment that becomes done fills from the start side (background-size, --nw-transition-base;
+ *    vertical from the top, horizontal from the inline start). The segment above the next marker
+ *    follows after a short delay and the marker colors in last. Undoing is instant.
+ *  - Vertical timelines reveal on scroll (Chromium, Safari 26+): each item's content fades in and
+ *    rises 24px × --nw-motion, its marker fades in and its done segments draw, driven by the item's
+ *    view timeline. Only with (prefers-reduced-motion: no-preference) and
+ *    @supports (animation-timeline: view()); Firefox and reduced motion stay static.
+ *    The range ends at `entry 100%` so an item that is fully in view is always fully revealed
+ *    (also at the page bottom or inside a container that does not scroll).
  */
 @layer components {
   .nw-timeline {
     --_line: 2px;
+    --_line-start: top; /* where a done segment starts filling */
+    --_line-empty: 100% 0%; /* background-size of an empty segment */
 
     position: relative;
     display: flex;
@@ -37,15 +50,23 @@
     align-items: center;
   }
 
+  /* A done segment is an accent layer grown to full size over the base line */
   .nw-timeline__line {
     margin: 0;
     border: 0;
     border-radius: var(--_line);
-    background: var(--nw-line-strong);
-    transition: background-color var(--nw-transition-base);
+    background: linear-gradient(var(--nw-accent), var(--nw-accent)) no-repeat var(--nw-line-strong);
+    background-position: var(--_line-start);
+    background-size: var(--_line-empty);
+    transition: background-size var(--nw-transition-instant);
   }
   .nw-timeline__line.is-active {
-    background: var(--nw-accent);
+    background-size: 100% 100%;
+    transition: background-size var(--nw-transition-base);
+  }
+  /* The segment above (before) a marker continues the one below the previous marker */
+  .nw-timeline__line--before.is-active {
+    transition-delay: var(--nw-duration-fast);
   }
 
   .nw-timeline__middle {
@@ -57,9 +78,12 @@
     padding: 0.25rem;
     color: var(--nw-ink-muted);
     font-size: 1.125rem;
+    transition: color var(--nw-transition-instant);
   }
   .nw-timeline__item.is-active > .nw-timeline__middle {
     color: var(--nw-accent-strong);
+    /* colors in when the filling segment reaches it */
+    transition: color var(--nw-transition-base) var(--nw-duration-base);
   }
 
   .nw-timeline__start,
@@ -108,10 +132,16 @@
 
   /* ---- Horizontal ----------------------------------------------------- */
   .nw-timeline--horizontal {
+    --_line-start: left;
+    --_line-empty: 0% 100%;
+
     flex-direction: row;
     max-width: 100%;
     overflow-x: auto;
     border-radius: var(--nw-radius-md);
+  }
+  .nw-timeline--horizontal:dir(rtl) {
+    --_line-start: right;
   }
   .nw-timeline--horizontal:focus-visible {
     outline: none;
@@ -191,5 +221,44 @@
   .nw-timeline--snap-icon.nw-timeline--horizontal > .nw-timeline__item > .nw-timeline__content {
     justify-self: start;
     align-items: flex-start;
+  }
+
+  /* ---- Scroll reveal (vertical) --------------------------------------- */
+  @keyframes nw-timeline-reveal {
+    from {
+      opacity: 0;
+      translate: 0 calc(var(--nw-motion) * var(--nw-shift-lg));
+    }
+  }
+  @keyframes nw-timeline-fill {
+    from {
+      background-size: var(--_line-empty);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      /* The item is the subject: it is never transformed, and its content, marker and
+       * segments share one progress. */
+      .nw-timeline--vertical > .nw-timeline__item {
+        view-timeline-name: --nw-timeline-item;
+      }
+      /* `animation` resets animation-timeline / -range, so it comes first */
+      .nw-timeline--vertical > .nw-timeline__item > :is(.nw-timeline__start, .nw-timeline__end, .nw-timeline__content) {
+        animation: nw-timeline-reveal linear both;
+        animation-timeline: --nw-timeline-item;
+        animation-range: entry 10% entry 100%;
+      }
+      .nw-timeline--vertical > .nw-timeline__item > .nw-timeline__middle {
+        animation: nw-fade-in linear both;
+        animation-timeline: --nw-timeline-item;
+        animation-range: entry 10% entry 100%;
+      }
+      .nw-timeline--vertical > .nw-timeline__item > .nw-timeline__line.is-active {
+        animation: nw-timeline-fill linear both;
+        animation-timeline: --nw-timeline-item;
+        animation-range: entry 10% entry 100%;
+      }
+    }
   }
 }

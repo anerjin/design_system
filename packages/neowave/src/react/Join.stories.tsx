@@ -1,4 +1,5 @@
 import { Icon } from './Icon';
+import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Join } from './Join';
 import { Button } from './Button';
@@ -91,4 +92,36 @@ export const WithJoinItem: Story = {
       <Input placeholder="example.com" />
     </Join>
   ),
+};
+
+/** 토글 그룹 — 선택된 자식(`aria-pressed`·`aria-selected`·체크된 radio)의 뒤로 하이라이트가 미끄러진다 */
+export const ToggleGroup: Story = {
+  render: function ToggleGroupStory() {
+    const views = [
+      { id: 'day', label: '일' },
+      { id: 'week', label: '주' },
+      { id: 'month', label: '월' },
+      { id: 'year', label: '연' },
+    ];
+    const [view, setView] = useState('week');
+    const [sort, setSort] = useState('최신순');
+    return (
+      <div className="ex-stack ex-gap-4">
+        <Join aria-label="보기 단위">
+          {views.map((v) => (
+            <Button key={v.id} variant="outline" aria-pressed={view === v.id} onClick={() => setView(v.id)}>
+              {v.label}
+            </Button>
+          ))}
+        </Join>
+        <Join direction="vertical" aria-label="정렬">
+          {['최신순', '인기순', '이름순'].map((label) => (
+            <Button key={label} variant="ghost" aria-pressed={sort === label} onClick={() => setSort(label)}>
+              {label}
+            </Button>
+          ))}
+        </Join>
+      </div>
+    );
+  },
 };

@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Badge } from './Badge';
+import { Button } from './Button';
 import type { BadgeVariant } from './Badge';
 import type { Color, Size } from './utils';
 
@@ -117,4 +119,26 @@ export const InContext: Story = {
       </p>
     </div>
   ),
+};
+
+/** 글자·숫자 내용이 바뀌면 새 값이 살짝 튀어 오른다 (첫 렌더에서는 움직이지 않는다) */
+export const ValueChange: Story = {
+  name: '값이 바뀔 때',
+  parameters: { layout: 'padded' },
+  render: function ValueChangeBadge() {
+    const [count, setCount] = useState(3);
+    return (
+      <div className="ex-row ex-gap-3">
+        <span className="ex-row ex-nowrap ex-gap-2 ex-text-sm">
+          알림 <Badge color="error" size="sm">{count}</Badge>
+        </span>
+        <Button size="sm" variant="surface" onClick={() => setCount((n) => n + 1)}>
+          하나 더
+        </Button>
+        <Button size="sm" variant="ghost" onClick={() => setCount(0)}>
+          모두 읽음
+        </Button>
+      </div>
+    );
+  },
 };

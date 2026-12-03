@@ -7,6 +7,7 @@ export const CATEGORIES = [
   'Feedback',
   'Layout',
   'Mockup',
+  'Effects',
   'Extras',
 ] as const;
 
@@ -21,6 +22,7 @@ export const CATEGORY_ICON: Record<Category, string> = {
   Feedback: 'message-square-more',
   Layout: 'panels-top-left',
   Mockup: 'monitor-smartphone',
+  Effects: 'sparkles',
   Extras: 'puzzle',
 };
 

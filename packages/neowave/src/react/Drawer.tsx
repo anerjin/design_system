@@ -1,4 +1,5 @@
-import React, { forwardRef, useId } from 'react';
+import React, { forwardRef, useId, useRef } from 'react';
+import { resetSwipe, useSwipeDismiss, type SwipeDirection } from './motion';
 import { cx } from './utils';
 
 export type DrawerSide = 'start' | 'end';
@@ -85,6 +86,47 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(({
   const toggleId = toggleIdProp ?? generatedId;
   const isControlled = open !== undefined;
 
+  // 패널을 닫는 쪽으로 끌어 닫는다. 열린 오버레이일 때만(넓은 화면에 붙은 사이드바는 제외).
+  const toggleRef = useRef<HTMLInputElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  useSwipeDismiss(panelRef, {
+    direction: (panel): SwipeDirection => {
+      const rtl = getComputedStyle(panel).direction === 'rtl';
+      return (side === 'end') !== rtl ? 'right' : 'left';
+    },
+    canStart: () => {
+      const sideLayer = panelRef.current?.parentElement;
+      return !!toggleRef.current?.checked && !!sideLayer && getComputedStyle(sideLayer).position === 'fixed';
+    },
+    onDismiss: () => {
+      const panel = panelRef.current;
+      const toggle = toggleRef.current;
+      if (!panel || !toggle) return;
+      // 체크박스를 누른 것처럼 닫는다 — onChange → onOpenChange(false)
+      toggle.click();
+      requestAnimationFrame(() => {
+        // 제어형에서 부모가 닫지 않았다 → 끈 거리를 지워 제자리로 돌아온다
+        if (toggle.checked) {
+          resetSwipe(panel);
+          return;
+        }
+        // 닫히는 동안은 놓은 자리에서 이어서 나가고, 다 닫힌 뒤에 끈 거리를 지운다
+        let done = false;
+        const clear = () => {
+          if (done) return;
+          done = true;
+          panel.removeEventListener('transitionend', onEnd);
+          resetSwipe(panel);
+        };
+        const onEnd = (event: TransitionEvent) => {
+          if (event.target === panel && event.propertyName !== 'transform') clear();
+        };
+        panel.addEventListener('transitionend', onEnd);
+        window.setTimeout(clear, 600);
+      });
+    },
+  });
+
   return (
     <div
       ref={ref}
@@ -97,6 +139,7 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(({
       {...props}
     >
       <input
+        ref={toggleRef}
         id={toggleId}
         type="checkbox"
         className="nw-drawer__toggle"
@@ -109,7 +152,7 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(({
       <div className="nw-drawer__side">
         {/* 배경을 누르면 닫힌다 */}
         <label htmlFor={toggleId} aria-label="닫기" className="nw-drawer__overlay" />
-        <div className={cx('nw-drawer__panel', sidebarClassName)}>
+        <div ref={panelRef} className={cx('nw-drawer__panel', sidebarClassName)}>
           {sidebar}
         </div>
       </div>

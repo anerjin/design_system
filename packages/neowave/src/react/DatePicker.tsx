@@ -1,6 +1,7 @@
 import { Icon } from './Icon';
 import React, { forwardRef, useState, useRef, useEffect } from 'react';
 import { Button } from './Button';
+import { usePresence } from './motion';
 import { usePopupBounds } from './usePopupBounds';
 import { cx } from './utils';
 
@@ -172,6 +173,10 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
     const pickerRef = useRef<HTMLDivElement>(null);
     const popupRef = useRef<HTMLDivElement>(null);
     usePopupBounds(popupRef, isOpen);
+    // 닫혀도 퇴장 애니메이션이 끝날 때까지 달력을 남긴다 (data-starting-style / data-ending-style)
+    const { isMounted: isCalendarMounted, presenceProps } = usePresence(isOpen, popupRef);
+    // 이전·다음 달 버튼으로 옮긴 달만 그 방향으로 미끄러져 들어온다 (직접 입력·value 변경은 그냥 바뀐다)
+    const [slide, setSlide] = useState<{ dir: 'prev' | 'next'; month: number } | null>(null);
 
 
     const monthNames =
@@ -306,11 +311,16 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
       }
     };
 
+    const monthKey = currentMonth.getFullYear() * 12 + currentMonth.getMonth();
+    const slideDir = slide && slide.month === monthKey ? slide.dir : undefined;
+
     const handlePrevMonth = () => {
+      setSlide({ dir: 'prev', month: monthKey - 1 });
       setCurrentMonth((prev) => new Date(prev.getFullYear(), prev.getMonth() - 1, 1));
     };
 
     const handleNextMonth = () => {
+      setSlide({ dir: 'next', month: monthKey + 1 });
       setCurrentMonth((prev) => new Date(prev.getFullYear(), prev.getMonth() + 1, 1));
     };
 
@@ -420,8 +430,8 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
             )}
           </label>
 
-          {isOpen && (
-            <div ref={popupRef} className="nw-date-picker__calendar">
+          {isCalendarMounted && (
+            <div ref={popupRef} className="nw-date-picker__calendar" {...presenceProps}>
               <div className="nw-date-picker__header">
                 <Button
                   variant="ghost"
@@ -432,7 +442,7 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
                 >
                   <Icon name="chevron-left" size="1em" />
                 </Button>
-                <span className="nw-date-picker__month">
+                <span key={monthKey} className="nw-date-picker__month" data-slide={slideDir}>
                   {locale === 'ko'
                     ? `${currentMonth.getFullYear()}년 ${monthNames[currentMonth.getMonth()]}`
                     : `${monthNames[currentMonth.getMonth()]} ${currentMonth.getFullYear()}`}
@@ -456,7 +466,9 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
                 ))}
               </div>
 
-              <div className="nw-date-picker__days">{renderCalendar()}</div>
+              <div key={monthKey} className="nw-date-picker__days" data-slide={slideDir}>
+                {renderCalendar()}
+              </div>
 
               {showToday && (
                 <div className="nw-date-picker__footer">

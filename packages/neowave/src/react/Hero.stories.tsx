@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Hero } from './Hero';
 import { Button } from './Button';
@@ -31,6 +32,7 @@ const meta: Meta<typeof Hero> = {
         { name: 'overlay', type: 'boolean', defaultValue: 'true' },
         { name: 'align', type: 'center | start | end', defaultValue: 'center' },
         { name: 'contentClassName', type: 'string', description: '내용 영역 배치 조절' },
+        { name: 'reveal', type: 'boolean', defaultValue: 'false', description: '처음 나타날 때 내용이 차례로 떠오름' },
       ],
     },
   },
@@ -38,6 +40,7 @@ const meta: Meta<typeof Hero> = {
   argTypes: {
     align: { control: 'select', options: ['center', 'start', 'end'] },
     overlay: { control: 'boolean' },
+    reveal: { control: 'boolean' },
   },
 };
 
@@ -101,6 +104,37 @@ export const SideBySide: Story = {
       </div>
     </Hero>
   ),
+};
+
+/**
+ * `reveal` — 처음 나타날 때 자식이 60ms 간격으로 흐림에서 선명해지며 24px 떠오른다.
+ * 내용을 감싼 `<div>` 하나는 건너뛰고 그 안의 제목·본문·버튼이 차례로 나온다.
+ * 동작 줄이기 설정에서는 이동·흐림 없이 함께 페이드인한다.
+ */
+export const Reveal: Story = {
+  render: function RevealStory() {
+    // key를 바꿔 다시 마운트하면 등장 애니메이션을 다시 볼 수 있다
+    const [run, setRun] = useState(0);
+
+    return (
+      <div className="ex-stack ex-gap-2">
+        <Hero key={run} reveal style={{ background: 'var(--nw-elevated)', minHeight: '384px' }}>
+          <div className="ex-max-md">
+            <Typography variant="h1" gutterBottom>차례로 등장</Typography>
+            <Typography variant="body1" color="muted" gutterBottom>
+              제목, 본문, 버튼이 60ms 간격으로 떠오릅니다.
+            </Typography>
+            <Button color="primary">시작하기</Button>
+          </div>
+        </Hero>
+        <div className="ex-row ex-p-4">
+          <Button size="sm" variant="outline" onClick={() => setRun((n) => n + 1)}>
+            다시 재생
+          </Button>
+        </div>
+      </div>
+    );
+  },
 };
 
 export const Alignments: Story = {

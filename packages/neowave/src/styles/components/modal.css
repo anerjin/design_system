@@ -4,6 +4,10 @@
  * focus trap, Escape and ::backdrop. The dialog itself is a transparent full-screen
  * grid that places .nw-modal__box; .nw-modal__backdrop is a <form method="dialog">
  * behind the box so a click outside closes it.
+ *
+ * Motion: entry from @starting-style, exit by keeping the dialog displayed and in the
+ * top layer (display / overlay allow-discrete) while the box fades back out. Exit is
+ * faster than entry. Distances are multiplied by --nw-motion, so reduced motion fades only.
  */
 @layer components {
   :root:has(.nw-modal[open]) {
@@ -35,10 +39,24 @@
   .nw-modal:not([open]) {
     display: none;
   }
+  /* Stay displayed and in the top layer until the exit has played */
+  .nw-modal {
+    transition:
+      display var(--nw-duration-instant) allow-discrete,
+      overlay var(--nw-duration-instant) allow-discrete;
+  }
 
   .nw-modal::backdrop {
-    background: var(--nw-overlay);
-    transition: background-color var(--nw-transition-base);
+    background-color: transparent;
+    transition: background-color var(--nw-transition-instant);
+    transition:
+      background-color var(--nw-transition-instant),
+      display var(--nw-duration-instant) allow-discrete,
+      overlay var(--nw-duration-instant) allow-discrete;
+  }
+  .nw-modal[open]::backdrop {
+    background-color: var(--nw-overlay);
+    transition: background-color var(--nw-transition-slow);
   }
 
   /* ---- Box ------------------------------------------------------------ */
@@ -58,17 +76,29 @@
     color: var(--nw-ink);
     box-shadow: var(--nw-shadow-lg);
     font-size: var(--nw-control-fs-md);
+    /* Exit: quick rewind of the entry */
     transition:
-      opacity var(--nw-transition-base),
-      translate var(--nw-transition-base),
-      scale var(--nw-transition-base);
+      opacity var(--nw-transition-instant),
+      translate var(--nw-transition-instant),
+      scale var(--nw-transition-instant);
+  }
+  .nw-modal[open] > .nw-modal__box {
+    transition:
+      opacity var(--nw-transition-slow),
+      translate var(--nw-transition-slow),
+      scale var(--nw-transition-slow);
+  }
+  .nw-modal:not([open]) > .nw-modal__box {
+    opacity: 0;
+    translate: 0 calc(var(--nw-motion) * var(--nw-shift-sm));
+    scale: calc(1 - var(--nw-motion) * 0.02);
   }
 
   @starting-style {
     .nw-modal[open] > .nw-modal__box {
       opacity: 0;
-      translate: 0 0.75rem;
-      scale: 0.98;
+      translate: 0 calc(var(--nw-motion) * var(--nw-shift-md));
+      scale: calc(1 - var(--nw-motion) * 0.04);
     }
     .nw-modal[open]::backdrop {
       background-color: transparent;
@@ -175,9 +205,13 @@
     border-end-start-radius: 0;
     border-end-end-radius: 0;
   }
+  .nw-modal--bottom:not([open]) > .nw-modal__box {
+    translate: 0 calc(var(--nw-motion) * var(--nw-shift-lg));
+    scale: 1;
+  }
   @starting-style {
     .nw-modal--bottom[open] > .nw-modal__box {
-      translate: 0 2rem;
+      translate: 0 calc(var(--nw-motion) * var(--nw-shift-lg) * 1.5);
       scale: 1;
     }
   }
@@ -210,13 +244,21 @@
     border-start-end-radius: 0;
     border-end-end-radius: 0;
   }
+  .nw-modal--start:not([open]) > .nw-modal__box {
+    translate: calc(var(--nw-motion) * var(--nw-shift-lg) * -1) 0;
+    scale: 1;
+  }
+  .nw-modal--end:not([open]) > .nw-modal__box {
+    translate: calc(var(--nw-motion) * var(--nw-shift-lg)) 0;
+    scale: 1;
+  }
   @starting-style {
     .nw-modal--start[open] > .nw-modal__box {
-      translate: -2rem 0;
+      translate: calc(var(--nw-motion) * var(--nw-shift-lg) * -1.5) 0;
       scale: 1;
     }
     .nw-modal--end[open] > .nw-modal__box {
-      translate: 2rem 0;
+      translate: calc(var(--nw-motion) * var(--nw-shift-lg) * 1.5) 0;
       scale: 1;
     }
   }

@@ -1,0 +1,35 @@
+/* NEOWAVE Tilt — owner: effects
+ *
+ * usePointerVars writes --_px/--_py (0..1) and data-pointer='in' on fine pointers only.
+ * The side under the pointer leans away; the angle is multiplied by --nw-motion.
+ * While the pointer moves the transform follows on a short ease-out (smooths rAF steps);
+ * on leave it springs home on --nw-spring-pop (springs only on transforms).
+ * Reduced motion: no tilt at all.
+ */
+@layer components {
+  .nw-tilt {
+    --_max: 6deg;
+    --_perspective: 800px;
+
+    display: block;
+    transform: perspective(var(--_perspective)) rotateX(0deg) rotateY(0deg);
+    transition: transform var(--nw-spring-pop);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .nw-tilt[data-pointer='in'] {
+      transform: perspective(var(--_perspective))
+        rotateX(calc((0.5 - var(--_py, 0.5)) * 2 * var(--_max) * var(--nw-motion)))
+        rotateY(calc((var(--_px, 0.5) - 0.5) * 2 * var(--_max) * var(--nw-motion)));
+      transition: transform var(--nw-transition-instant);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nw-tilt,
+    .nw-tilt[data-pointer='in'] {
+      transform: none;
+      transition: none;
+    }
+  }
+}

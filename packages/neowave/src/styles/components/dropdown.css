@@ -5,6 +5,9 @@
  * clickable; usePopupBounds reads that to skip measuring a closed menu.
  * Centering uses the `translate` property and the open motion uses `scale`, because
  * usePopupBounds writes the `transform` property inline.
+ *
+ * Motion: the menu grows from the trigger corner (scale from --nw-scale-menu on
+ * --nw-spring-pop) and closes faster than it opens (instant).
  */
 @layer components {
   .nw-dropdown {
@@ -12,6 +15,7 @@
     --_item-h: 2rem;
     --_item-px: 0.75rem;
     --_fs: var(--nw-control-fs-md);
+    --_ox: 0%; /* transform-origin x: the trigger edge the menu is aligned to */
 
     position: relative;
     display: inline-block;
@@ -38,14 +42,14 @@
     font-size: var(--_fs);
     line-height: 1.4;
     list-style: none;
-    transform-origin: top;
+    transform-origin: var(--_ox) 0;
     visibility: hidden;
     opacity: 0;
-    scale: 0.96;
+    scale: var(--nw-scale-menu);
     transition:
-      opacity var(--nw-transition-fast),
-      scale var(--nw-transition-fast),
-      visibility 0s linear var(--nw-duration-fast);
+      opacity var(--nw-transition-instant),
+      scale var(--nw-transition-instant),
+      visibility 0s linear var(--nw-duration-instant);
   }
 
   .nw-dropdown:focus-within > .nw-dropdown__content,
@@ -56,7 +60,7 @@
     scale: 1;
     transition:
       opacity var(--nw-transition-fast),
-      scale var(--nw-transition-fast),
+      scale var(--nw-spring-pop),
       visibility 0s;
   }
 
@@ -78,7 +82,7 @@
     top: auto;
     bottom: 100%;
     margin: 0 0 var(--_gap);
-    transform-origin: bottom;
+    transform-origin: var(--_ox) 100%;
   }
   .nw-dropdown--left > .nw-dropdown__content {
     top: 0;
@@ -86,24 +90,33 @@
     inset-inline-end: 100%;
     margin: 0;
     margin-inline-end: var(--_gap);
-    transform-origin: right;
+    transform-origin: right top;
   }
   .nw-dropdown--right > .nw-dropdown__content {
     top: 0;
     inset-inline-start: 100%;
     margin: 0;
     margin-inline-start: var(--_gap);
-    transform-origin: left;
+    transform-origin: left top;
+  }
+  [dir='rtl'] .nw-dropdown {
+    --_ox: 100%;
   }
 
   /* Alignment along the trigger edge */
   .nw-dropdown:not(.nw-dropdown--left, .nw-dropdown--right).nw-dropdown--end
     > .nw-dropdown__content {
+    --_ox: 100%;
     inset-inline-start: auto;
     inset-inline-end: 0;
   }
+  [dir='rtl'] .nw-dropdown:not(.nw-dropdown--left, .nw-dropdown--right).nw-dropdown--end
+    > .nw-dropdown__content {
+    --_ox: 0%;
+  }
   .nw-dropdown:not(.nw-dropdown--left, .nw-dropdown--right).nw-dropdown--center
     > .nw-dropdown__content {
+    --_ox: 50%;
     inset-inline-start: 50%;
     translate: -50% 0;
   }

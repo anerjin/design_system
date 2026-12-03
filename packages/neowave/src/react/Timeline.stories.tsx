@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { Icon } from './Icon';
+import { Button } from './Button';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Timeline } from './Timeline';
 
@@ -108,4 +110,35 @@ export const OneSided: Story = {
 /** 상자를 없애고 글자만 남긴다 */
 export const WithoutBox: Story = {
   render: () => <Timeline items={history.map((item) => ({ ...item, box: false }))} />,
+};
+
+const releases = [
+  '매킨토시', 'PowerBook', 'iMac', 'iPod', 'MacBook', 'iPhone', 'iPad', 'Apple Watch', 'AirPods', 'Vision Pro',
+].map((name, index) => ({ id: String(index), start: `${index + 1}단계`, end: `${name} 출시` }));
+
+/**
+ * 모션: 세로 타임라인은 스크롤하면 항목이 아래에서 떠오르고, 완료 구간 선이 위에서부터 그려진다
+ * (Chromium · Safari 26+, 동작 줄이기 설정이면 정적). `done`이 바뀌면 선이 시작 쪽부터 채워진다.
+ */
+export const Motion: Story = {
+  render: function MotionStory() {
+    const [done, setDone] = useState(3);
+
+    return (
+      <div className="ex-stack ex-gap-4">
+        <div className="ex-row ex-gap-2 ex-nowrap">
+          <Button variant="outline" size="sm" disabled={done === 0} onClick={() => setDone((n) => n - 1)}>
+            이전
+          </Button>
+          <Button color="primary" size="sm" disabled={done === releases.length} onClick={() => setDone((n) => n + 1)}>
+            다음
+          </Button>
+        </div>
+        <div className="ex-card" style={{ height: '20rem', overflowY: 'auto' }}>
+          <Timeline items={releases.map((item, index) => ({ ...item, done: index < done }))} />
+        </div>
+        <Timeline direction="horizontal" items={history.map((item, index) => ({ ...item, done: index < done }))} />
+      </div>
+    );
+  },
 };

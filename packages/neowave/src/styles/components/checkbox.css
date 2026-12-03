@@ -6,6 +6,11 @@
  *
  * Checked fill defaults to accent; color modifiers swap --_tone / --_on-tone.
  * The check mark is a rotated border in currentColor, so it follows the theme.
+ *
+ * Motion: the mark is "drawn" — a clip-path half-plane sweeps along the L-shaped
+ * path (short leg, then long leg) because every point's distance from the start
+ * corner is x + (h - y). Unchecking rewinds it quickly. Under reduced motion the
+ * sweep starts complete (--nw-motion = 0) so the mark just fades in.
  */
 @layer components {
   .nw-checkbox {
@@ -13,6 +18,10 @@
     --_tone: var(--nw-accent);
     --_on-tone: var(--nw-accent-content);
     --_border: color-mix(in srgb, var(--nw-ink-muted) 65%, transparent);
+    /* Check mark box (before rotation) and the sweep that reveals it */
+    --_mark-w: calc(var(--_size) * 0.3);
+    --_mark-h: calc(var(--_size) * 0.55);
+    --_draw: calc(var(--_size) * (1 - var(--nw-motion)));
 
     appearance: none;
     display: inline-grid;
@@ -30,23 +39,39 @@
     transition:
       background-color var(--nw-transition-fast),
       border-color var(--nw-transition-fast),
-      box-shadow var(--nw-transition-fast);
+      box-shadow var(--nw-transition-fast),
+      scale var(--nw-spring-press);
+  }
+
+  .nw-checkbox:active:not(:disabled) {
+    scale: calc(1 - var(--nw-motion) * 0.1);
   }
 
   /* Check mark */
   .nw-checkbox::before {
     content: '';
     box-sizing: border-box;
-    width: calc(var(--_size) * 0.3);
-    height: calc(var(--_size) * 0.55);
+    width: var(--_mark-w);
+    height: var(--_mark-h);
     border: solid currentColor;
     border-width: 0 max(1.5px, calc(var(--_size) / 8)) max(1.5px, calc(var(--_size) / 8)) 0;
-    transform: translateY(-12%) rotate(45deg) scale(0);
-    transition: transform var(--nw-transition-fast);
+    transform: translateY(-12%) rotate(45deg);
+    opacity: 0;
+    /* Half-plane y >= x + h - d, as a triangle much larger than the mark; d = --_draw */
+    clip-path: polygon(
+      calc(var(--_size) * -1) calc(var(--_mark-h) - var(--_draw) - var(--_size)),
+      calc(var(--_draw) + var(--_size)) calc(var(--_mark-h) + var(--_size)),
+      calc(var(--_size) * -1) calc(var(--_mark-h) + var(--_size))
+    );
+    transition:
+      clip-path var(--nw-transition-instant),
+      opacity var(--nw-transition-instant);
   }
 
-  .nw-checkbox:hover:not(:disabled) {
-    border-color: var(--_tone);
+  @media (hover: hover) and (pointer: fine) {
+    .nw-checkbox:hover:not(:disabled) {
+      border-color: var(--_tone);
+    }
   }
 
   .nw-checkbox:checked,
@@ -55,7 +80,11 @@
     background: var(--_tone);
   }
   .nw-checkbox:checked::before {
-    transform: translateY(-12%) rotate(45deg) scale(1);
+    --_draw: var(--_size);
+    opacity: 1;
+    transition:
+      clip-path var(--nw-duration-base) cubic-bezier(0, 0, 0.58, 1),
+      opacity var(--nw-transition-fast);
   }
 
   /* Indeterminate: a short bar */
@@ -64,6 +93,8 @@
     height: 0;
     border-width: 0 0 max(1.5px, calc(var(--_size) / 8)) 0;
     transform: none;
+    opacity: 1;
+    clip-path: none;
   }
 
   .nw-checkbox:focus-visible {

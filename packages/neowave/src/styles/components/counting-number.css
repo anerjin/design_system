@@ -1,0 +1,14 @@
+/* NEOWAVE CountingNumber — owner: effects
+ *
+ * Count-up text from useCountUp. Digits are tabular so the width does not jitter while counting.
+ * The animated digits are aria-hidden; the final value lives in a .nw-sr-only sibling.
+ * Reduced motion is handled by the hook (final value at once).
+ */
+@layer components {
+  .nw-counting-number {
+    position: relative; /* contains the sr-only sibling */
+    display: inline-block;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+}

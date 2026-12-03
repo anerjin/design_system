@@ -1,0 +1,56 @@
+/* NEOWAVE Highlight — owner: effects
+ *
+ * One background glides between items. useActiveIndicator writes --_ind-x/-y/-w/-h and
+ * data-indicator on the container; ::before reads them.
+ *   init   first placement (or after hidden): no slide, only the fade in
+ *   ready  slides .3s ease-out × --nw-motion (rule 9: reduced motion jumps; never a spring)
+ *   hidden fades out in place
+ * isolation + z-index: -1 keep the background under the items but above the container fill.
+ * Override --_bg / --_radius for a different look.
+ */
+@layer components {
+  .nw-highlight {
+    --_bg: var(--nw-accent-soft);
+    --_radius: var(--nw-radius-sm);
+
+    position: relative;
+    isolation: isolate;
+  }
+
+  .nw-highlight::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: -1;
+    width: var(--_ind-w, 0);
+    height: var(--_ind-h, 0);
+    border-radius: var(--_radius);
+    background: var(--_bg);
+    opacity: 0;
+    pointer-events: none;
+    translate: var(--_ind-x, 0) var(--_ind-y, 0);
+    /* README rule 9: position/size × --nw-motion, so reduced motion jumps instantly */
+    --_glide: calc(var(--nw-duration-base) * var(--nw-motion)) var(--nw-ease-out);
+    transition:
+      translate var(--_glide),
+      width var(--_glide),
+      height var(--_glide),
+      opacity var(--nw-transition-fast);
+  }
+
+  .nw-highlight[data-indicator='init']::before,
+  .nw-highlight[data-indicator='ready']::before {
+    opacity: 1;
+  }
+
+  .nw-highlight[data-indicator='init']::before {
+    transition: opacity var(--nw-transition-fast);
+  }
+
+  @media (forced-colors: active) {
+    .nw-highlight::before {
+      outline: 1px solid CanvasText;
+    }
+  }
+}

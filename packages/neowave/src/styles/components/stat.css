@@ -9,6 +9,8 @@
  *   .nw-stat__figure               icon / chart on the trailing side
  *   .nw-stat__title
  *   .nw-stat__value                large tabular number
+ *     .nw-stat__count              count-up (countUp prop): __count-final (real text) + __count-live (counting copy)
+ *       .is-counting               while the live copy differs from the final text
  *   .nw-stat__desc
  *   .nw-stat__actions
  */
@@ -81,6 +83,24 @@
     letter-spacing: var(--nw-tracking-display);
     line-height: 1.15;
     white-space: nowrap;
+  }
+
+  /* Count-up (useCountUp, `countUp` prop). Both copies share one grid cell: the final text keeps the
+   * width (no reflow while digits are added) and stays readable by assistive tech at opacity 0; the
+   * counting copy is aria-hidden. Once it lands, only the final text is rendered. Under reduced motion
+   * the hook returns the final value at once, so nothing overlaps. */
+  .nw-stat__count {
+    display: inline-grid;
+  }
+  .nw-stat__count-final,
+  .nw-stat__count-live {
+    grid-area: 1 / 1;
+  }
+  .nw-stat__count.is-counting > .nw-stat__count-final {
+    opacity: 0;
+  }
+  .nw-stat__count-live {
+    user-select: none;
   }
 
   .nw-stat__desc {

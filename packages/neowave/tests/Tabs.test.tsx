@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { Tabs, type TabItem } from '../src/react/Tabs';
 import { Accordion } from '../src/react/Accordion';
 
@@ -71,5 +71,62 @@ describe('Tabs — items가 나중에 와도 탭이 보인다 (audit #14)', () =
 
     rerender(<Tabs items={items} activeKey="b" onChange={onChange} />);
     expect(visiblePanels(container)).toEqual(['내용 B']);
+  });
+});
+
+describe('Tabs — 키보드 탐색 (WAI-ARIA Tabs 패턴)', () => {
+  const keyItems: TabItem[] = [
+    { key: 'a', label: 'A', content: '내용 A' },
+    { key: 'b', label: 'B', content: '내용 B' },
+    { key: 'off', label: 'Off', content: '내용 Off', disabled: true },
+    { key: 'c', label: 'C', content: '내용 C' },
+  ];
+  const selected = () => screen.getByRole('tab', { selected: true }).textContent;
+  const press = (key: string) => fireEvent.keyDown(screen.getByRole('tablist'), { key });
+
+  it('선택된 탭만 Tab 순서에 있다 (roving tabindex)', () => {
+    render(<Tabs items={keyItems} defaultActiveKey="b" />);
+    const tabIndexes = screen.getAllByRole('tab').map((tab) => tab.tabIndex);
+    expect(tabIndexes).toEqual([-1, 0, -1, -1]);
+  });
+
+  it('→는 다음 활성 탭을 고르고 포커스를 옮긴다 — 비활성 탭은 건너뛰고 끝에서 처음으로 돈다', () => {
+    const onChange = vi.fn();
+    render(<Tabs items={keyItems} onChange={onChange} />);
+    press('ArrowRight');
+    expect(selected()).toBe('B');
+    expect(document.activeElement).toBe(screen.getByRole('tab', { name: 'B' }));
+    press('ArrowRight');
+    expect(selected()).toBe('C');
+    press('ArrowRight');
+    expect(selected()).toBe('A');
+    expect(onChange.mock.calls.map(([key]) => key)).toEqual(['b', 'c', 'a']);
+  });
+
+  it('←는 처음에서 끝으로 돌고, Home·End는 양 끝의 활성 탭으로 간다', () => {
+    render(<Tabs items={keyItems} />);
+    press('ArrowLeft');
+    expect(selected()).toBe('C');
+    press('Home');
+    expect(selected()).toBe('A');
+    press('End');
+    expect(selected()).toBe('C');
+  });
+
+  it('RTL에서는 ←가 다음 탭이다', () => {
+    render(
+      <div dir="rtl" style={{ direction: 'rtl' }}>
+        <Tabs items={keyItems} />
+      </div>,
+    );
+    press('ArrowLeft');
+    expect(selected()).toBe('B');
+  });
+
+  it('이미 선택된 탭을 다시 눌러도 onChange를 부르지 않는다', () => {
+    const onChange = vi.fn();
+    render(<Tabs items={keyItems} onChange={onChange} />);
+    fireEvent.click(screen.getByRole('tab', { name: 'A' }));
+    expect(onChange).not.toHaveBeenCalled();
   });
 });

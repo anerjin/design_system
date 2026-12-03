@@ -1,0 +1,55 @@
+/* NEOWAVE RotatingText — owner: effects
+ *
+ * Both words share one grid cell. The incoming word rises in from below and un-blurs
+ * (--nw-duration-slow, ease-out); the outgoing word lifts out faster (--nw-duration-fast).
+ * The box width is measured in JS and transitions .3s ease-out × --nw-motion ([data-ready] skips
+ * the first measurement); overflow-x: clip turns a growing box into a reveal.
+ * Distances use em so the move scales with the type size, and are multiplied by --nw-motion;
+ * --nw-blur-sm is 0 under reduced motion → a plain crossfade.
+ */
+@layer components {
+  .nw-rotating-text {
+    position: relative; /* contains the sr-only sibling */
+    display: inline-grid;
+    overflow-x: clip;
+    white-space: nowrap;
+  }
+
+  .nw-rotating-text[data-ready] {
+    transition: width calc(var(--nw-duration-base) * var(--nw-motion)) var(--nw-ease-out);
+  }
+
+  .nw-rotating-text__viewport {
+    display: inline-grid;
+    justify-items: start;
+  }
+
+  .nw-rotating-text__word {
+    grid-area: 1 / 1;
+  }
+
+  .nw-rotating-text__word--entering {
+    animation: nw-rotating-text-in var(--nw-duration-slow) var(--nw-ease-out) both;
+  }
+
+  .nw-rotating-text__word--leaving {
+    pointer-events: none;
+    animation: nw-rotating-text-out var(--nw-duration-fast) var(--nw-ease-out) both;
+  }
+}
+
+@keyframes nw-rotating-text-in {
+  from {
+    opacity: 0;
+    translate: 0 calc(var(--nw-motion) * 0.45em);
+    filter: blur(var(--nw-blur-sm));
+  }
+}
+
+@keyframes nw-rotating-text-out {
+  to {
+    opacity: 0;
+    translate: 0 calc(var(--nw-motion) * -0.45em);
+    filter: blur(var(--nw-blur-sm));
+  }
+}

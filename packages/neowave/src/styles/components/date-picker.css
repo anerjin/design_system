@@ -113,7 +113,36 @@
     box-shadow: var(--nw-shadow-lg);
     font-size: var(--nw-control-fs-md);
     transform-origin: top left;
-    animation: nw-date-picker-in var(--nw-duration-fast) var(--nw-ease-out-expo);
+    transition:
+      opacity var(--nw-transition-fast),
+      scale var(--nw-spring-pop);
+  }
+  /* Enter / exit (usePresence). Exit is quicker and ignores the pointer. */
+  .nw-date-picker__calendar:is([data-starting-style], [data-ending-style]) {
+    opacity: 0;
+    scale: var(--nw-scale-menu);
+  }
+  .nw-date-picker__calendar[data-ending-style] {
+    pointer-events: none;
+    transition:
+      opacity var(--nw-transition-instant),
+      scale var(--nw-transition-instant);
+  }
+
+  /* Month change from the arrows: the grid slides in from that side */
+  .nw-date-picker__days[data-slide='next'] {
+    --_from: 1;
+    animation: nw-date-picker-month var(--nw-transition-base);
+  }
+  .nw-date-picker__days[data-slide='prev'] {
+    --_from: -1;
+    animation: nw-date-picker-month var(--nw-transition-base);
+  }
+  .nw-date-picker__days[data-slide]:dir(rtl) {
+    --_from-dir: -1;
+  }
+  .nw-date-picker__month[data-slide] {
+    animation: nw-fade-in var(--nw-transition-base);
   }
 
   .nw-date-picker__header {
@@ -233,10 +262,10 @@
     --_calendar-w: 20rem;
   }
 
-  @keyframes nw-date-picker-in {
+  @keyframes nw-date-picker-month {
     from {
       opacity: 0;
-      scale: 0.97;
+      translate: calc(var(--_from) * var(--_from-dir, 1) * var(--nw-motion) * var(--nw-shift-md)) 0;
     }
   }
 }

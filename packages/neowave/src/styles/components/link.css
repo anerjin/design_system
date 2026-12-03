@@ -2,10 +2,14 @@
  *
  *   .nw-link                 inherits the surrounding text color, underlined
  *   .nw-link--<color>        AA-safe role text (--nw-<role>-strong)
- *   .nw-link--hover          underline only on hover / focus
+ *   .nw-link--hover          underline only on hover / focus, drawn from the inline start
  *
  * No color is set on the block itself so a link inside a footer, navbar or
  * colored surface keeps that surface's text color.
+ *
+ * Motion (--hover): the underline is a currentColor gradient whose background-size grows
+ * 0 → 100% on hover (fine pointers only) or keyboard focus, on --nw-transition-base, and
+ * retracts toward the inline end on instant. Under reduced motion it fades in instead.
  */
 @layer components {
   .nw-link {
@@ -48,11 +52,53 @@
   .nw-link--warning { color: var(--nw-warning-strong); }
   .nw-link--error { color: var(--nw-error-strong); }
 
-  /* ---- Hover-only underline ------------------------------------------- */
+  /* ---- Hover-only underline (drawn) ----------------------------------- */
+  /* A 1px currentColor line at the bottom of the text box; it follows color changes
+   * and draws across wrapped lines one after another. */
   .nw-link.nw-link--hover {
-    text-decoration-color: transparent;
+    --_line-start: 0%;
+    --_line-end: 100%;
+    --_line-transition: var(--nw-transition-instant); /* retract */
+
+    text-decoration-line: none;
+    background-image: linear-gradient(currentColor, currentColor);
+    background-position: var(--_line-end) 100%;
+    background-repeat: no-repeat;
+    background-size: 0% 1px;
+    transition:
+      color var(--nw-transition-fast),
+      background-size var(--_line-transition);
   }
-  .nw-link.nw-link--hover:is(:hover, :focus-visible) {
-    text-decoration-color: currentColor;
+  .nw-link.nw-link--hover:dir(rtl) {
+    --_line-start: 100%;
+    --_line-end: 0%;
+  }
+  .nw-link.nw-link--hover:focus-visible {
+    --_line-transition: var(--nw-transition-base); /* draw */
+
+    background-position: var(--_line-start) 100%;
+    background-size: 100% 1px;
+    text-decoration-color: currentColor; /* reduced motion */
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .nw-link.nw-link--hover:hover {
+      --_line-transition: var(--nw-transition-base); /* draw */
+
+      background-position: var(--_line-start) 100%;
+      background-size: 100% 1px;
+      text-decoration-color: currentColor; /* reduced motion */
+    }
+  }
+
+  /* Reduced motion: the line does not travel — the text-decoration underline fades in */
+  @media (prefers-reduced-motion: reduce) {
+    .nw-link.nw-link--hover {
+      background-image: none;
+      text-decoration-line: underline;
+      text-decoration-color: transparent;
+      transition:
+        color var(--nw-transition-fast),
+        text-decoration-color var(--nw-transition-fast);
+    }
   }
 }

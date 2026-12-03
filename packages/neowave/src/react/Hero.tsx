@@ -28,6 +28,14 @@ export interface HeroProps extends React.HTMLAttributes<HTMLDivElement> {
   /** 내용 영역에 적용할 추가 클래스 */
   contentClassName?: string;
 
+  /**
+   * 처음 나타날 때 내용을 하나씩 떠오르게 한다 (60ms 간격, 흐림 → 선명).
+   * 내용이 `<div>` 하나로 감싸여 있으면 그 안의 자식들이 차례로 나온다.
+   * 동작 줄이기 설정에서는 함께 페이드인만 한다.
+   * @default false
+   */
+  reveal?: boolean;
+
   children: React.ReactNode;
 }
 
@@ -50,6 +58,7 @@ export const Hero = forwardRef<HTMLDivElement, HeroProps>(({
   backgroundImage,
   overlay = true,
   align = 'center',
+  reveal = false,
   className,
   contentClassName,
   style,
@@ -58,7 +67,7 @@ export const Hero = forwardRef<HTMLDivElement, HeroProps>(({
 }, ref) => (
   <div
     ref={ref}
-    className={cx('nw-hero', ALIGN[align], className)}
+    className={cx('nw-hero', ALIGN[align], reveal && 'nw-hero--reveal', className)}
     style={backgroundImage ? { backgroundImage: `url(${backgroundImage})`, ...style } : style}
     {...props}
   >

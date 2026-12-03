@@ -53,6 +53,12 @@ const meta: Meta<typeof Carousel> = {
         { name: 'direction', type: 'horizontal | vertical', defaultValue: 'horizontal' },
         { name: 'snap', type: 'start | center | end', defaultValue: 'start' },
         { name: 'showControls', type: 'boolean', defaultValue: 'false', description: '앞뒤 화살표' },
+        {
+          name: 'effect',
+          type: 'none | focus',
+          defaultValue: 'none',
+          description: 'focus: 가운데에서 멀어지는 슬라이드를 줄이고 흐리게 한다',
+        },
         { name: 'itemClassName', type: 'string', description: '각 슬라이드의 폭 지정' },
       ],
     },
@@ -62,6 +68,7 @@ const meta: Meta<typeof Carousel> = {
     direction: { control: 'select', options: ['horizontal', 'vertical'] },
     snap: { control: 'select', options: ['start', 'center', 'end'] },
     showControls: { control: 'boolean' },
+    effect: { control: 'select', options: ['none', 'focus'] },
   },
 };
 
@@ -135,6 +142,27 @@ export const SnapCenter: Story = {
       itemClassName="ex-w-64"
       items={slides.map((s) => ({
         id: `center-${s.id}`,
+        content: <Slide color={{ ...s.color, borderRadius: 'var(--nw-radius-lg)' }} label={s.label} />,
+      }))}
+    />
+  ),
+};
+
+/**
+ * `effect="focus"` — 가운데에서 멀어지는 슬라이드가 0.8배로 줄고 흐려진다(스크롤에 연동).
+ * 양 끝 슬라이드도 가운데에 올 수 있게 좌우 여백(슬라이드 폭의 절반만큼)을 둔다.
+ * Chromium · Safari 26+에서 움직이며, 동작 줄이기 설정이나 Firefox에서는 평범한 슬라이드로 보인다.
+ */
+export const FocusEffect: Story = {
+  render: () => (
+    <Carousel
+      effect="focus"
+      snap="center"
+      className="ex-max-xl ex-gap-4"
+      style={{ paddingInline: 'calc(50% - 8rem)', borderRadius: 'var(--nw-radius-lg)' }}
+      itemClassName="ex-w-64"
+      items={slides.map((s) => ({
+        id: `focus-${s.id}`,
         content: <Slide color={{ ...s.color, borderRadius: 'var(--nw-radius-lg)' }} label={s.label} />,
       }))}
     />

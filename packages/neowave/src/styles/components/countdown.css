@@ -6,6 +6,10 @@
  * The tens column fades out and the width shrinks for single-digit values.
  * Line height is pinned to 1em on the moving parts so text utilities such as
  * `text-4xl` on the wrapper cannot misalign the column.
+ *
+ * Motion: the columns roll with `translate` (compositor only) on --nw-ease-in-out.
+ * The roll time is multiplied by --nw-motion, so under reduced motion the digits
+ * change in place.
  */
 @layer components {
   .nw-countdown {
@@ -26,7 +30,7 @@
     direction: ltr;
     line-height: 1em;
     visibility: hidden;
-    transition: width var(--nw-duration-base) var(--nw-ease-out-quart) 0.2s;
+    transition: width var(--nw-transition-height) 0.2s;
   }
 
   .nw-countdown > *::before,
@@ -40,9 +44,10 @@
     line-height: 1em;
     text-align: end;
     white-space: pre;
+    top: 0;
     visibility: visible;
     transition:
-      top var(--nw-duration-slow) var(--nw-ease-in-out),
+      translate calc(var(--nw-duration-slow) * var(--nw-motion)) var(--nw-ease-in-out),
       width 0.2s var(--nw-ease-out-quart) 0.2s,
       opacity 0.2s var(--nw-ease-out-quart) 0.2s;
   }
@@ -50,7 +55,7 @@
   /* Tens: line N of the column shows "0N", clipped to its last digit */
   .nw-countdown > *::before {
     inset-inline-end: 0;
-    top: calc(var(--_tens) * -1em);
+    translate: 0 calc(var(--_tens) * -1em);
     width: 1ch;
     opacity: var(--_show-tens);
   }
@@ -58,7 +63,7 @@
   /* Ones: line N shows the two-digit value, clipped to its last digit */
   .nw-countdown > *::after {
     inset-inline-start: 0;
-    top: calc(var(--_v) * -1em);
+    translate: 0 calc(var(--_v) * -1em);
     width: 1ch;
   }
 }

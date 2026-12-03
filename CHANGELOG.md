@@ -4,6 +4,37 @@
 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.0.0/)를 기반으로 하며,
 이 프로젝트는 [Semantic Versioning](https://semver.org/spec/v2.0.0.html)을 준수합니다.
 
+## [3.1.0] — 2026-12-04
+
+**모션을 시스템의 핵심 특징으로** 만들었습니다. 모든 컴포넌트에 진입·퇴장·상태 전환 애니메이션을 넣었고,
+효과 컴포넌트 10종을 추가했습니다. 모션 라이브러리 없이 CSS와 작은 내부 훅으로 구현했습니다.
+
+### ✨ 추가
+
+- **모션 토큰** — 지속 시간 4단계(`--nw-duration-instant/fast/base/slow`), 이징(`--nw-ease-out`, `--nw-ease-in-out`,
+  `--nw-ease-drawer`), CSS `linear()` 스프링 3종(`--nw-spring-press/pop/bounce`), `--nw-stagger`, `--nw-shift-*`,
+  `--nw-blur-*`, `--nw-scale-*`, `--nw-transition-height`, 그리고 동작 줄이기 스위치 `--nw-motion`
+- **효과 컴포넌트(Effects)** — CountingNumber, SlidingNumber, ShimmeringText, TypingText, RotatingText, Highlight,
+  AutoHeight, ScrollProgress, Tilt, Shine
+- **컴포넌트 애니메이션** — Modal·Drawer·DatePicker·Toast·Alert 퇴장, Toggle 스프링, Checkbox 그리기, Radio 점,
+  Tooltip·Dropdown·Select 원점 scale, Tabs·Navbar·Pagination·Dock·Join 미끄러지는 하이라이트, Accordion·Collapse·Menu
+  드러남, RadialProgress·Progress 채움, Stat 카운트업, Steps·Timeline 순차, Carousel `effect="focus"`, Card press 등
+- 새 opt-in prop: Hero `reveal`, Card `zoom`, Stat `countUp`, Carousel `effect`, Table `animateSort`, Drawer·Toast 끌어서 닫기(명령형 toast)
+- Tabs 화살표·Home·End 키 탐색(WAI-ARIA)
+- 갤러리: 페이지 전환, nav pill 이동, 테마 원형 전환(View Transition)
+
+### 🔄 변경
+
+- **reduced motion 처리** — 전역 `0.01ms !important` 규칙을 없애고 토큰으로 전환: 움직임은 없어지고
+  페이드·색 피드백은 남으며, 스피너 같은 무한 루프는 멈추지 않고 느린 펄스로 바뀝니다.
+- 기존 지속 시간 토큰 값이 짧아졌습니다(fast .25→.2s, base .4→.3s, slow .7→.45s).
+- Tooltip은 hover 시 0.3초 뒤에 열립니다(키보드 포커스는 즉시).
+- Progress는 `span.nw-progress` 안에 투명한 `<progress>`를 두는 구조가 됐고, `formatValue`는 카운트 중 중간 값으로도 불립니다.
+- RadialProgress는 채움과 숫자를 함께 카운트합니다(`aria-valuetext` 추가, 최종 % 텍스트는 DOM에 남음).
+- Tabs는 이미 선택된 탭을 다시 눌러도 `onChange`를 부르지 않습니다(문서의 "탭이 바뀔 때"와 일치).
+- Toast는 3개를 넘으면 오래된 것이 접힌 스택이 되고, hover·focus로 펼쳐집니다.
+- Resizable은 접기·펼치기 애니메이션 중 `onResize`·`getSize`가 중간 크기를 보고합니다.
+
 ## [3.0.0] — 2026-12-03
 
 **NEOWAVE 디자인 시스템으로 전면 교체**했습니다. daisyUI와 Tailwind를 모두 제거하고, 모노크롬 시각 언어

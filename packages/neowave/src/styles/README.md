@@ -175,3 +175,11 @@ CSS 쪽 예 — 미끄러지는 하이라이트:
 .nw-tabs__list[data-indicator='init']::before { transition: none; }
 .nw-tabs__list[data-indicator='hidden']::before { opacity: 0; }
 ```
+
+### 추가 규칙 (구현 중 정한 것)
+
+9. **미끄러지는 하이라이트**(useActiveIndicator): 위치·크기 transition의 지속 시간에 `--nw-motion`을 곱합니다.
+   `transition: translate calc(var(--nw-duration-base) * var(--nw-motion)) var(--nw-ease-out), width calc(var(--nw-duration-base) * var(--nw-motion)) var(--nw-ease-out), opacity var(--nw-transition-fast);`
+   reduced에서는 즉시 옮겨 가고, 나타나고 사라지는 opacity 페이드만 남습니다. 모든 컴포넌트(Tabs, Navbar, Pagination, Menu, Dock, Join, Highlight)가 같은 방식을 씁니다.
+10. **높이 변화**(grid-template-rows 0fr→1fr, `::details-content`, AutoHeight)는 `var(--nw-transition-height)`를 씁니다. reduced에서는 `0s`라 바로 바뀝니다.
+11. **`@property`로 등록하는 변수는 문서 전체에서 이름이 하나입니다.** 반드시 컴포넌트 이름을 붙입니다: `--_radial-v`, `--_progress-v`, `--_countdown-v`. `--_v`처럼 짧은 이름은 `@property`로 등록하지 않습니다.

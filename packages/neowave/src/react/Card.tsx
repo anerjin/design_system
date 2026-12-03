@@ -44,6 +44,12 @@ export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
    */
   side?: boolean;
 
+  /**
+   * 마우스를 올리면 Card.Figure 안의 이미지가 살짝 커진다 (영역 밖은 잘린다)
+   * @default false
+   */
+  zoom?: boolean;
+
   children: React.ReactNode;
 }
 
@@ -122,10 +128,17 @@ export interface CardActionsProps extends React.HTMLAttributes<HTMLDivElement> {
  * ```
  */
 const Card = forwardRef<HTMLDivElement, CardProps>(
-  ({ variant = 'normal', size = 'md', side = false, className, children, ...props }, ref) => (
+  ({ variant = 'normal', size = 'md', side = false, zoom = false, className, children, ...props }, ref) => (
     <div
       ref={ref}
-      className={cx('nw-card', VARIANT[variant], SIZE[size], side && 'nw-card--side', className)}
+      className={cx(
+        'nw-card',
+        VARIANT[variant],
+        SIZE[size],
+        side && 'nw-card--side',
+        zoom && 'nw-card--zoom',
+        className,
+      )}
       {...props}
     >
       {children}

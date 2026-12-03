@@ -36,6 +36,7 @@ const meta: Meta<typeof Card> = {
         { name: 'variant', type: 'normal | border | dash | ghost', defaultValue: 'normal' },
         { name: 'size', type: 'xs | sm | md | lg | xl', defaultValue: 'md', description: '안쪽 여백' },
         { name: 'side', type: 'boolean', defaultValue: 'false', description: '이미지를 옆에 붙인다' },
+        { name: 'zoom', type: 'boolean', defaultValue: 'false', description: '마우스를 올리면 커버 이미지가 살짝 커진다' },
         { name: 'Card.Header', type: 'ReactNode', description: '선택 영역. 제목·설명·닫기 버튼 등' },
         { name: 'Card.Body', type: 'ReactNode', description: '본문 영역. Header와 Footer의 형제로 배치' },
         { name: 'Card.Footer', type: 'ReactNode', description: '선택 영역. 취소·삭제·확인 등 하단 액션' },
@@ -48,6 +49,7 @@ const meta: Meta<typeof Card> = {
     variant: { control: 'select', options: VARIANTS },
     size: { control: 'select', options: SIZES },
     side: { control: 'boolean' },
+    zoom: { control: 'boolean' },
   },
 };
 
@@ -308,6 +310,48 @@ export const WithImage: Story = {
       </Card.Footer>
     </Card>
   ),
+};
+
+/**
+ * 클릭할 수 있는 카드(role="link" · role="button" · tabIndex)는 마우스를 올리면 떠오르고 누르면 살짝 눌린다.
+ * `zoom`을 켜면 커버 이미지가 카드 안에서 살짝 커진다.
+ */
+export const Clickable: Story = {
+  name: '클릭할 수 있는 카드 · zoom',
+  render: function ClickableCards() {
+    const [opened, setOpened] = useState<string | null>(null);
+    return (
+      <div className="ex-stack">
+        <div className="ex-row ex-items-stretch ex-gap-4">
+          {(['기본', 'zoom'] as const).map((name) => (
+            <Card
+              key={name}
+              zoom={name === 'zoom'}
+              role="link"
+              tabIndex={0}
+              aria-label={`${name} 카드 열기`}
+              style={{ width: '16rem' }}
+              onClick={() => setOpened(name)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') setOpened(name);
+              }}
+            >
+              <Card.Figure>
+                <Cover />
+              </Card.Figure>
+              <Card.Body>
+                <Card.Title>{name}</Card.Title>
+                <p className="ex-note">{name === 'zoom' ? 'zoom · 이미지가 커진다' : '떠오르고 눌린다'}</p>
+              </Card.Body>
+            </Card>
+          ))}
+        </div>
+        <p role="status" className="ex-text-sm">
+          {opened ? `${opened} 카드를 열었습니다.` : '카드를 눌러 보세요.'}
+        </p>
+      </div>
+    );
+  },
 };
 
 /** 이미지를 옆에 붙이는 가로 배치 */

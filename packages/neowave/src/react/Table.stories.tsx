@@ -80,6 +80,12 @@ const meta: Meta<typeof Table<Member>> = {
         { name: 'pinRows', type: 'boolean', defaultValue: 'false', description: '헤더 고정' },
         { name: 'pinCols', type: 'boolean', defaultValue: 'false', description: '첫 열 고정' },
         { name: 'loading', type: 'boolean', defaultValue: 'false' },
+        {
+          name: 'animateSort',
+          type: 'boolean',
+          defaultValue: 'false',
+          description: '정렬할 때 행이 새 자리로 미끄러진다 (View Transition)',
+        },
       ],
     },
   },
@@ -93,6 +99,7 @@ const meta: Meta<typeof Table<Member>> = {
     pinCols: { control: 'boolean' },
     selectable: { control: 'boolean' },
     loading: { control: 'boolean' },
+    animateSort: { control: 'boolean' },
   },
 };
 
@@ -123,6 +130,14 @@ export const Sizes: Story = {
 /** 헤더를 눌러 정렬한다 */
 export const Sortable: Story = {
   args: { columns, data: members, zebra: true, hoverable: true },
+};
+
+/**
+ * `animateSort` — 헤더를 눌러 정렬하면 행이 새 자리로 미끄러져 간다(View Transition, 위쪽 50행까지).
+ * 행마다 고유한 `rowKey`를 준다. 미지원 브라우저·동작 줄이기 설정에서는 바로 정렬된다.
+ */
+export const AnimatedSort: Story = {
+  args: { columns, data: members, animateSort: true, hoverable: true, rowKey: (row) => row.id },
 };
 
 export const Selectable: Story = {

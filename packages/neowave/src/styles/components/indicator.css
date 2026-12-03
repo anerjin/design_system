@@ -3,6 +3,11 @@
  * Pins `nw-indicator__item` to one of nine anchor points on its wrapper and
  * centers it on that point. Placement modifiers only change the local
  * variables; logical insets keep start/end correct in RTL.
+ *
+ * Motion: an item that appears after the first render pops in ([data-pop], set by
+ * Indicator.tsx; nw-pop on --nw-spring-bounce, scale difference x --nw-motion). Items
+ * already there on page load do not. Content changes are animated by the item itself
+ * (e.g. Badge), so the indicator does not pop twice.
  */
 @layer components {
   .nw-indicator {
@@ -31,6 +36,9 @@
     white-space: nowrap;
     translate: var(--_x) var(--_y);
     pointer-events: auto;
+  }
+  .nw-indicator__item[data-pop] {
+    animation: nw-pop var(--nw-spring-bounce);
   }
   .nw-indicator__item:dir(rtl) {
     translate: calc(var(--_x) * -1) var(--_y);

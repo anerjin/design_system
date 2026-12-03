@@ -70,6 +70,10 @@ export const CustomContent: Story = {
   ),
 };
 
+/**
+ * 다음 단계로 가면 연결선이 시작 쪽에서 채워진 뒤 마커가 튀어 오른다.
+ * 가로 · 오른쪽에서 왼쪽(RTL) · 세로를 함께 본다.
+ */
 export const Interactive: Story = {
   render: function InteractiveStory() {
     const [step, setStep] = useState(0);
@@ -77,6 +81,8 @@ export const Interactive: Story = {
     return (
       <div className="ex-stack ex-gap-4">
         <Steps steps={checkout} currentStep={step} />
+        <Steps steps={checkout} currentStep={step} dir="rtl" />
+        <Steps steps={checkout} currentStep={step} direction="vertical" />
         <div className="ex-row ex-gap-2 ex-nowrap ex-items-stretch">
           <Button variant="outline" size="sm" disabled={step === 0} onClick={() => setStep((s) => s - 1)}>
             이전

@@ -1,4 +1,5 @@
-import React, { forwardRef } from 'react';
+import React, { forwardRef, useRef, useSyncExternalStore } from 'react';
+import { useActiveIndicator } from './motion';
 import { cx, type Size } from './utils';
 
 export type MenuDirection = 'vertical' | 'horizontal';
@@ -7,6 +8,33 @@ const DIRECTION: Record<MenuDirection, string> = {
   vertical: 'nw-menu--vertical',
   horizontal: 'nw-menu--horizontal',
 };
+
+// Sliding highlight targets (menu.css "Sliding highlight").
+// Resting place: the current item, unless it sits in a closed group (not laid out). A horizontal
+// menu's floating panel paints over the list, so its items keep their own fills instead.
+const INDICATOR_ACTIVE: Record<MenuDirection, string> = {
+  vertical:
+    ".nw-menu__item:is(.is-active, [aria-current='page']):not(.nw-menu__group:not([open]) > .nw-menu__submenu *)",
+  horizontal: ".nw-menu__item:is(.is-active, [aria-current='page']):not(.nw-menu__submenu *)",
+};
+// Followed on hover / focus. Disabled items are never targets.
+const INDICATOR_HOVER: Record<MenuDirection, string> = {
+  vertical: ".nw-menu__item:not(:disabled, [aria-disabled='true'])",
+  horizontal: ".nw-menu__item:not(:disabled, [aria-disabled='true'], .nw-menu__submenu *)",
+};
+
+// Hover-follow only with a real hover pointer: on touch a tap would slide the highlight over
+// and straight back. There the highlight stays on the current item.
+const HOVER_QUERY = '(hover: hover) and (pointer: fine)';
+function subscribeHover(onChange: () => void): () => void {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return () => {};
+  const query = window.matchMedia(HOVER_QUERY);
+  query.addEventListener?.('change', onChange);
+  return () => query.removeEventListener?.('change', onChange);
+}
+const canHover = () =>
+  typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(HOVER_QUERY).matches;
+const canHoverOnServer = () => false;
 
 const SIZE: Record<Size, string> = {
   xs: 'nw-menu--xs',
@@ -160,6 +188,7 @@ function renderItem(item: MenuItem): React.ReactNode {
  *
  * 사이드바 · 드롭다운 · 가로 네비게이션에 두루 쓴다.
  * 하위 항목은 `<details>`로 접히므로 JS 없이 동작한다.
+ * 강조 배경 하나가 현재 항목과 마우스·포커스가 간 항목 사이를 미끄러진다(터치 기기에서는 현재 항목에만).
  * `items` 대신 `children`으로 직접 그릴 때는 `<li><a className="nw-menu__item">…</a></li>`처럼
  * 같은 클래스를 붙인다.
  *
@@ -177,12 +206,32 @@ function renderItem(item: MenuItem): React.ReactNode {
  * ```
  */
 export const Menu = forwardRef<HTMLUListElement, MenuProps>(
-  ({ items, direction = 'vertical', size = 'md', title, className, children, ...props }, ref) => (
-    <ul ref={ref} className={cx('nw-menu', DIRECTION[direction], SIZE[size], className)} {...props}>
-      {title && <li className="nw-menu__title">{title}</li>}
-      {items ? items.map(renderItem) : children}
-    </ul>
-  ),
+  ({ items, direction = 'vertical', size = 'md', title, className, children, ...props }, ref) => {
+    // One highlight on the list slides between items (its ::before). Each item's own
+    // hover / active fill stays as the fallback until the hook marks the list.
+    const listRef = useRef<HTMLUListElement | null>(null);
+    const hoverable = useSyncExternalStore(subscribeHover, canHover, canHoverOnServer);
+    useActiveIndicator(listRef, {
+      active: INDICATOR_ACTIVE[direction],
+      hover: hoverable ? INDICATOR_HOVER[direction] : undefined,
+      deps: [items, children, size],
+    });
+
+    return (
+      <ul
+        ref={(node) => {
+          listRef.current = node;
+          if (typeof ref === 'function') ref(node);
+          else if (ref) ref.current = node;
+        }}
+        className={cx('nw-menu', DIRECTION[direction], SIZE[size], className)}
+        {...props}
+      >
+        {title && <li className="nw-menu__title">{title}</li>}
+        {items ? items.map(renderItem) : children}
+      </ul>
+    );
+  },
 );
 
 Menu.displayName = 'Menu';

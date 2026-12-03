@@ -4,6 +4,9 @@
  *     --neutral … --error      color role
  *     --xs … --xl              diameter 4 / 6 / 8 / 10 / 12px
  *     --pulse                  expanding ring for "live" states
+ *
+ * Motion: the pulse ring grows (scale, × --nw-motion) and fades, 1.8s ease-out-quart, infinite.
+ * Reduced motion: no ring; the dot itself pulses its opacity.
  */
 @layer components {
   .nw-status {
@@ -77,12 +80,21 @@
   @keyframes nw-status-ping {
     0% {
       opacity: 0.55;
-      transform: scale(1);
+      scale: 1;
     }
     80%,
     100% {
       opacity: 0;
-      transform: scale(2.6);
+      scale: calc(1 + var(--nw-motion) * 1.6);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nw-status--pulse {
+      animation: nw-pulse 2s var(--nw-ease-in-out) infinite;
+    }
+    .nw-status--pulse::after {
+      content: none;
     }
   }
 }

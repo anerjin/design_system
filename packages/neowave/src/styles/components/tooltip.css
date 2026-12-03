@@ -3,6 +3,11 @@
  * Pure CSS. Plain-text tips render from [data-tip] into ::before; rich content uses
  * .nw-tooltip__content. ::after is the arrow. Opens on :hover, keyboard focus inside
  * (:has(:focus-visible)) or .is-open.
+ *
+ * Motion: the bubble grows out of its arrow side (scale from --nw-scale-tooltip,
+ * a short shift and a light blur) on --nw-spring-pop. Hover waits --_delay before
+ * opening so passing the pointer over a toolbar does not flash tips; keyboard focus
+ * and .is-open open at once. Closing is quicker (instant) and never delayed.
  */
 @layer components {
   .nw-tooltip {
@@ -10,8 +15,10 @@
     --_on-tone: var(--nw-card);
     --_gap: 0.5rem;
     --_arrow: 0.3125rem;
-    --_shift-x: 0;
-    --_shift-y: 0.25rem;
+    --_shift-x: 0px;
+    --_shift-y: calc(var(--nw-motion) * var(--nw-shift-sm));
+    --_origin: 50% 100%;
+    --_delay: 0.3s;
 
     position: relative;
     display: inline-block;
@@ -27,10 +34,20 @@
     visibility: hidden;
     opacity: 0;
     transform: translate(var(--_shift-x), var(--_shift-y));
+    transform-origin: var(--_origin);
+    scale: var(--nw-scale-tooltip);
+    filter: blur(var(--nw-blur-sm));
     transition:
-      opacity var(--nw-transition-fast),
-      transform var(--nw-transition-fast),
-      visibility 0s linear var(--nw-duration-fast);
+      opacity var(--nw-transition-instant),
+      transform var(--nw-transition-instant),
+      scale var(--nw-transition-instant),
+      filter var(--nw-transition-instant),
+      visibility 0s linear var(--nw-duration-instant);
+  }
+  /* The arrow only fades and shifts */
+  .nw-tooltip::after {
+    scale: 1;
+    filter: none;
   }
 
   .nw-tooltip > .nw-tooltip__content,
@@ -67,10 +84,18 @@
     visibility: visible;
     opacity: 1;
     transform: none;
+    scale: 1;
+    filter: none;
     transition:
-      opacity var(--nw-transition-fast),
-      transform var(--nw-transition-fast),
-      visibility 0s;
+      opacity var(--nw-transition-fast) var(--_delay),
+      transform var(--nw-spring-pop) var(--_delay),
+      scale var(--nw-spring-pop) var(--_delay),
+      filter var(--nw-transition-fast) var(--_delay),
+      visibility 0s var(--_delay);
+  }
+  /* Keyboard focus and controlled opening skip the hover delay */
+  :is(.nw-tooltip:has(:focus-visible), .nw-tooltip.is-open) {
+    --_delay: 0s;
   }
 
   /* ---- Placement ------------------------------------------------------ */
@@ -89,7 +114,8 @@
   }
 
   .nw-tooltip--bottom {
-    --_shift-y: -0.25rem;
+    --_shift-y: calc(var(--nw-motion) * var(--nw-shift-sm) * -1);
+    --_origin: 50% 0;
   }
   .nw-tooltip--bottom > .nw-tooltip__content,
   .nw-tooltip--bottom[data-tip]::before {
@@ -105,13 +131,15 @@
 
   .nw-tooltip--left,
   .nw-tooltip--right {
-    --_shift-y: 0;
+    --_shift-y: 0px;
   }
   .nw-tooltip--left {
-    --_shift-x: 0.25rem;
+    --_shift-x: calc(var(--nw-motion) * var(--nw-shift-sm));
+    --_origin: 100% 50%;
   }
   .nw-tooltip--right {
-    --_shift-x: -0.25rem;
+    --_shift-x: calc(var(--nw-motion) * var(--nw-shift-sm) * -1);
+    --_origin: 0 50%;
   }
   :is(.nw-tooltip--left, .nw-tooltip--right) > .nw-tooltip__content,
   :is(.nw-tooltip--left, .nw-tooltip--right)[data-tip]::before,

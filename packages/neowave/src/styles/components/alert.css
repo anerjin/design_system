@@ -14,6 +14,11 @@
  *   .nw-alert__description
  *   .nw-alert__actions
  *   .nw-alert__close                            placement for the composed close Button
+ *
+ * Motion: enters with @starting-style (fade + 8px drop + 0.98 scale, × --nw-motion) on
+ * --nw-transition-base. On close, [data-ending-style] (usePresence) fades it out on
+ * --nw-transition-instant, then collapses height / padding / margin on --nw-transition-base
+ * (interpolate-size; elsewhere it fades and goes). Reduced motion unmounts at once.
  */
 @layer components {
   .nw-alert {
@@ -34,6 +39,51 @@
     font-size: var(--nw-control-fs-md);
     line-height: 1.5;
     text-align: start;
+    transform-origin: 50% 0;
+    transition:
+      opacity var(--nw-transition-base),
+      translate var(--nw-transition-base),
+      scale var(--nw-transition-base);
+  }
+
+  /* Enter: drops in from just above. Alerts inside a Toast use the toast's own enter. */
+  @starting-style {
+    .nw-alert:not(.nw-toast *) {
+      opacity: 0;
+      translate: 0 calc(var(--nw-motion) * -8px);
+      scale: calc(1 - var(--nw-motion) * 0.02);
+    }
+  }
+
+  /* Exit (Alert.tsx keeps the element mounted with data-ending-style via usePresence):
+     a quick fade, then the space it took collapses so the stack closes up.
+     Toast overrides the transform from a more specific selector — keep this one at
+     `.nw-alert[data-ending-style]`. */
+  .nw-alert[data-ending-style] {
+    opacity: 0;
+    scale: calc(1 - var(--nw-motion) * 0.02);
+    transition:
+      opacity var(--nw-transition-instant),
+      translate var(--nw-transition-instant),
+      scale var(--nw-transition-instant),
+      height var(--nw-transition-base) var(--nw-duration-instant),
+      padding-block var(--nw-transition-base) var(--nw-duration-instant),
+      margin-block var(--nw-transition-base) var(--nw-duration-instant);
+  }
+  /* height: auto → 0 needs interpolate-size; without it the alert just fades and goes.
+     The 1px top + bottom border is not animated: browsers round any width between 0 and 1px
+     up to 1px, so it would hold 2px until unmount. The end margin pulls those 2px back in
+     step with the height instead. */
+  @supports (interpolate-size: allow-keywords) {
+    .nw-alert {
+      interpolate-size: allow-keywords;
+    }
+    .nw-alert[data-ending-style] {
+      height: 0;
+      margin-block: 0 -2px;
+      padding-block: 0;
+      overflow: hidden;
+    }
   }
 
   /* ---- Status (icon only) --------------------------------------------- */

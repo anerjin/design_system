@@ -9,6 +9,9 @@
  *   .nw-avatar__image
  *   .nw-avatar__initials
  *   .nw-avatar-group                         overlapping row (AvatarGroup)
+ *
+ * Motion: in a group, the hovered avatar rises (fine pointers only, --nw-spring-pop,
+ * distance × --nw-motion) and sits above its neighbours.
  */
 @layer components {
   .nw-avatar {
@@ -161,5 +164,20 @@
   }
   .nw-avatar-group > .nw-avatar > .nw-avatar__frame {
     box-shadow: 0 0 0 2.5px var(--nw-card);
+  }
+
+  /* Hover raises one face above its neighbours. On the way down it stays on top
+     until it has mostly settled (z-index flips after --nw-duration-fast). */
+  .nw-avatar-group > .nw-avatar {
+    transition:
+      translate var(--nw-spring-pop),
+      z-index 0s linear var(--nw-duration-fast) allow-discrete;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .nw-avatar-group > .nw-avatar:hover {
+      z-index: 1;
+      translate: 0 calc(var(--nw-motion) * -4px);
+      transition: translate var(--nw-spring-pop);
+    }
   }
 }

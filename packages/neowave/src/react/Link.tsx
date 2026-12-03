@@ -17,7 +17,8 @@ export interface LinkProps extends React.AnchorHTMLAttributes<HTMLAnchorElement>
   color?: Color;
 
   /**
-   * 평소엔 밑줄을 감추고 마우스를 올렸을 때만 보여준다
+   * 평소엔 밑줄을 감추고, 마우스를 올리거나 키보드로 포커스하면 글자 시작 쪽부터 밑줄을 그린다.
+   * 동작 줄이기 설정에서는 그리지 않고 페이드인한다.
    * @default false
    */
   hoverOnly?: boolean;

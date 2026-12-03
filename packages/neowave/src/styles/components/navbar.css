@@ -20,6 +20,12 @@
  *   .nw-navbar__actions               right-hand slot
  *   .nw-navbar__positioner / __popup / __popup-item / __popup-label / __chevron
  *                                     Base UI submenu (portaled to <body>)
+ *
+ * Motion: the popup grows from the trigger (opacity + scale from --nw-scale-menu) on
+ * --nw-transition-fast and leaves on --nw-transition-instant (Base UI data-starting-style /
+ * data-ending-style). Items fade in --nw-stagger apart via --i. The caret turns on --nw-spring-pop.
+ * The current-item pill slides between links (useActiveIndicator, --nw-transition-base);
+ * under reduced motion it jumps.
  */
 @layer components {
   .nw-navbar {
@@ -198,13 +204,50 @@
     background: var(--_active-bg);
     color: var(--_active-fg);
   }
+  /* ---- Motion: one pill slides to the current item --------------------
+   * Navbar.tsx (useActiveIndicator) writes --_ind-x/-y/-w/-h and data-indicator on the menu.
+   * Until then (SSR, first paint) the per-link background above marks the current item.
+   * The pill sits at z-index -1 inside the isolated menu: above its tint, below the labels. */
+  .nw-navbar__menu[data-indicator] {
+    position: relative;
+    isolation: isolate;
+  }
+  .nw-navbar__menu[data-indicator]::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: -1;
+    width: var(--_ind-w);
+    height: var(--_ind-h);
+    border-radius: var(--nw-radius-pill);
+    background: var(--_active-bg);
+    translate: var(--_ind-x) var(--_ind-y);
+    pointer-events: none;
+    /* README rule 9: the slide's duration × --nw-motion, so it jumps under reduced motion */
+    transition:
+      translate calc(var(--nw-duration-base) * var(--nw-motion)) var(--nw-ease-out),
+      width calc(var(--nw-duration-base) * var(--nw-motion)) var(--nw-ease-out),
+      height calc(var(--nw-duration-base) * var(--nw-motion)) var(--nw-ease-out),
+      opacity var(--nw-transition-fast);
+  }
+  .nw-navbar__menu[data-indicator='init']::before {
+    transition: none;
+  }
+  .nw-navbar__menu[data-indicator='hidden']::before {
+    opacity: 0;
+  }
+  .nw-navbar__menu[data-indicator] .nw-navbar__link:is([aria-current='page'], .is-active) {
+    background: transparent;
+  }
+
   .nw-navbar__link:is(:disabled, [aria-disabled='true'], [data-disabled]) {
     opacity: 0.45;
     pointer-events: none;
   }
 
   .nw-navbar__caret {
-    transition: rotate var(--nw-transition-fast);
+    transition: rotate var(--nw-spring-pop);
   }
   .nw-navbar__link[data-popup-open] .nw-navbar__caret {
     rotate: 180deg;
@@ -287,13 +330,23 @@
     line-height: 1.4;
     outline: none;
     transform-origin: var(--transform-origin);
+    /* Enter: grows from the trigger. Exit is a quicker rewind. */
     transition:
       opacity var(--nw-transition-fast),
       scale var(--nw-transition-fast);
   }
   .nw-navbar__popup:is([data-starting-style], [data-ending-style]) {
     opacity: 0;
-    scale: 0.96;
+    scale: var(--nw-scale-menu);
+  }
+  .nw-navbar__popup[data-ending-style] {
+    transition:
+      opacity var(--nw-transition-instant),
+      scale var(--nw-transition-instant);
+  }
+  /* Items fade in one after another (--i is the item's index, set by React) */
+  .nw-navbar__popup[data-starting-style] .nw-navbar__popup-item {
+    opacity: 0;
   }
 
   .nw-navbar__popup-item {
@@ -310,7 +363,8 @@
     user-select: none;
     transition:
       background-color var(--nw-transition-fast),
-      color var(--nw-transition-fast);
+      color var(--nw-transition-fast),
+      opacity var(--nw-transition-fast) calc(var(--i, 0) * var(--nw-stagger));
   }
   .nw-navbar__popup-item:is([data-highlighted], [data-popup-open]) {
     background: var(--nw-elevated);

@@ -5,9 +5,17 @@
  *   .nw-filter__option    radio drawn as a pill chip; its text is aria-label
  *
  * Picking an option collapses the others; the reset chip brings them back.
+ *
+ * Motion: collapsing chips shrink away (scale on --nw-spring-pop, fade) while their
+ * width closes. width: auto -> 0 only animates where interpolate-size is supported;
+ * elsewhere the width snaps and the rest still plays. Size changes use
+ * --nw-transition-height, so they snap under reduced motion.
  */
 @layer components {
   .nw-filter {
+    --_resize: var(--nw-transition-height);
+
+    interpolate-size: allow-keywords;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -41,9 +49,11 @@
       color var(--nw-transition-fast),
       box-shadow var(--nw-transition-fast),
       opacity var(--nw-transition-fast),
-      scale var(--nw-transition-fast),
-      padding var(--nw-transition-fast),
-      margin var(--nw-transition-fast);
+      scale var(--nw-spring-pop),
+      width var(--_resize),
+      padding var(--_resize),
+      margin var(--_resize),
+      border-width var(--_resize);
   }
 
   .nw-filter__option::after {
@@ -89,6 +99,6 @@
     padding-inline: 0;
     border-width: 0;
     opacity: 0;
-    scale: 0;
+    scale: calc(1 - var(--nw-motion));
   }
 }

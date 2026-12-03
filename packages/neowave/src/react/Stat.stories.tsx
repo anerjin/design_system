@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Icon } from './Icon';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Stat } from './Stat';
@@ -16,6 +17,12 @@ const meta: Meta<typeof Stat> = {
         { name: 'items', type: 'StatItem[]', description: 'title · value · description · figure · actions' },
         { name: 'direction', type: 'horizontal | vertical', defaultValue: 'horizontal' },
         { name: 'shadow', type: 'boolean', defaultValue: 'true' },
+        {
+          name: 'countUp',
+          type: 'boolean',
+          defaultValue: 'false',
+          description: '보이면 숫자 값을 세어 올린다 (항목별 item.countUp으로 덮어쓴다)',
+        },
       ],
     },
   },
@@ -23,6 +30,7 @@ const meta: Meta<typeof Stat> = {
   argTypes: {
     direction: { control: 'select', options: ['horizontal', 'vertical'] },
     shadow: { control: 'boolean' },
+    countUp: { control: 'boolean' },
   },
 };
 
@@ -118,5 +126,44 @@ export const WithActions: Story = {
 export const SingleValue: Story = {
   args: {
     items: [{ id: 'only', title: '총 매출', value: '₩128,400,000' }],
+  },
+};
+
+const PERIODS = {
+  week: [
+    { id: 'revenue', title: '총 매출', value: '₩28,400,000', description: '이번 주 합계' },
+    { id: 'orders', title: '주문', value: '148건', description: '하루 평균 21건' },
+    { id: 'conversion', title: '전환율', value: '3.2%', description: '지난주 대비 +0.4%p' },
+    { id: 'done', title: '처리', value: '31개 중 27개', description: '숫자가 둘이면 세지 않는다' },
+  ],
+  month: [
+    { id: 'revenue', title: '총 매출', value: '₩128,400,000', description: '이번 달 합계' },
+    { id: 'orders', title: '주문', value: '624건', description: '하루 평균 20건' },
+    { id: 'conversion', title: '전환율', value: '2.8%', description: '지난달 대비 -0.4%p' },
+    { id: 'done', title: '처리', value: '120개 중 113개', description: '숫자가 둘이면 세지 않는다' },
+  ],
+};
+
+/**
+ * `countUp` — 값이 화면에 보이면 0부터 세어 올라가고, 값이 바뀌면 지금 값에서 새 값까지 센다.
+ * 다 센 모습은 원래 표기와 같고, 셀 수 없는 값("31개 중 27개")은 그대로 둔다. 화면 낭독기는 최종값만 읽는다.
+ * reduced motion에서는 바로 최종값.
+ */
+export const CountUp: Story = {
+  render: function CountUpStory() {
+    const [period, setPeriod] = useState<keyof typeof PERIODS>('week');
+    return (
+      <div className="ex-stack ex-gap-4">
+        <div className="ex-row ex-gap-2">
+          <Button size="sm" variant={period === 'week' ? 'solid' : 'outline'} onClick={() => setPeriod('week')}>
+            이번 주
+          </Button>
+          <Button size="sm" variant={period === 'month' ? 'solid' : 'outline'} onClick={() => setPeriod('month')}>
+            이번 달
+          </Button>
+        </div>
+        <Stat countUp items={PERIODS[period]} />
+      </div>
+    );
   },
 };

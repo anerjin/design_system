@@ -258,6 +258,7 @@
   --nw-transition-fast: var(--nw-duration-fast) var(--nw-ease-out);
   --nw-transition-base: var(--nw-duration-base) var(--nw-ease-out);
   --nw-transition-slow: var(--nw-duration-slow) var(--nw-ease-out);
+  --nw-transition-height: var(--nw-duration-base) var(--nw-ease-out); /* grid rows, ::details-content, AutoHeight */
 
   /* Choreography — multiply distances by --nw-motion */
   --nw-stagger: 30ms; /* sibling delay: calc(var(--i) * var(--nw-stagger)) */
@@ -297,5 +298,6 @@
     --nw-scale-tooltip: 1;
     --nw-blur-sm: 0px;
     --nw-blur-md: 0px;
+    --nw-transition-height: 0s linear; /* heights snap: no layout movement */
   }
 }

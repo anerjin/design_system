@@ -12,6 +12,11 @@
  * The block does not position itself on the page: pass `fixed bottom-6 end-6`
  * (or `absolute …`) through `className`. Actions stack upward from the trigger;
  * `--flower` fans them out on a quarter circle instead.
+ *
+ * Motion: actions pop out one after another from the trigger outward
+ * (--nw-stagger, --nw-spring-pop) and fold back in reverse order, faster.
+ * Under reduced motion they only fade (start scale and the flower radius are
+ * multiplied by --nw-motion).
  */
 @layer components {
   .nw-fab {
@@ -66,8 +71,8 @@
       border-color var(--nw-transition-fast),
       box-shadow var(--nw-transition-fast),
       opacity var(--nw-transition-fast),
-      rotate var(--nw-transition-fast),
-      scale var(--nw-transition-fast);
+      rotate var(--nw-spring-pop),
+      scale var(--nw-spring-press);
   }
   .nw-fab__button:hover {
     border-color: var(--_border-hover);
@@ -76,7 +81,7 @@
     box-shadow: var(--nw-shadow-hover);
   }
   .nw-fab__button:active {
-    scale: 0.96;
+    scale: calc(1 - var(--nw-motion) * 0.04);
   }
   .nw-fab__button:focus-visible {
     outline: none;
@@ -135,27 +140,46 @@
     inset-inline-end: 0;
   }
 
-  .nw-fab > :not(.nw-fab__trigger) {
-    visibility: hidden;
-    opacity: 0;
-    scale: 0.8;
-    transition:
-      opacity var(--nw-transition-fast),
-      scale var(--nw-transition-fast),
-      translate var(--nw-transition-base),
-      visibility var(--nw-transition-fast);
+  /* --_n: number of actions, --_i: index from the trigger outward */
+  .nw-fab {
+    --_n: 1;
   }
-  .nw-fab > :is(.nw-fab__close, .nw-fab__main) {
-    scale: 1;
+  .nw-fab:has(> :nth-child(2 of .nw-fab__action)) {
+    --_n: 2;
+  }
+  .nw-fab:has(> :nth-child(3 of .nw-fab__action)) {
+    --_n: 3;
+  }
+  .nw-fab:has(> :nth-child(4 of .nw-fab__action)) {
+    --_n: 4;
   }
   .nw-fab > :nth-child(2 of .nw-fab__action) {
-    transition-delay: 30ms;
+    --_i: 1;
   }
   .nw-fab > :nth-child(3 of .nw-fab__action) {
-    transition-delay: 60ms;
+    --_i: 2;
   }
   .nw-fab > :nth-child(4 of .nw-fab__action) {
-    transition-delay: 90ms;
+    --_i: 3;
+  }
+
+  /* Closed: fold back outermost first, quickly */
+  .nw-fab > :not(.nw-fab__trigger) {
+    --_d: calc((var(--_n) - 1 - var(--_i, 0)) * var(--nw-stagger));
+
+    visibility: hidden;
+    opacity: 0;
+    scale: calc(1 - var(--nw-motion) * 0.2);
+    transition:
+      opacity var(--nw-transition-instant) var(--_d),
+      scale var(--nw-transition-instant) var(--_d),
+      translate var(--nw-transition-fast) var(--_d),
+      visibility 0s linear calc(var(--_d) + var(--nw-duration-instant));
+  }
+  .nw-fab > :is(.nw-fab__close, .nw-fab__main) {
+    --_d: 0s;
+
+    scale: 1;
   }
 
   .nw-fab:focus-within > .nw-fab__trigger {
@@ -164,12 +188,20 @@
   /* Keep the trigger focusable (focus must stay inside), only hide it */
   .nw-fab:focus-within:has(> .nw-fab__close, > .nw-fab__main) > .nw-fab__trigger {
     opacity: 0;
-    rotate: 90deg;
+    rotate: calc(var(--nw-motion) * 90deg);
   }
+  /* Open: from the trigger outward */
   .nw-fab:focus-within > :not(.nw-fab__trigger) {
+    --_d: calc(var(--_i, 0) * var(--nw-stagger));
+
     visibility: visible;
     opacity: 1;
     scale: 1;
+    transition:
+      opacity var(--nw-transition-fast) var(--_d),
+      scale var(--nw-spring-pop) var(--_d),
+      translate var(--nw-spring-pop) var(--_d),
+      visibility 0s;
   }
 
   /* ---- Flower: fan the actions out on a quarter circle ----------------- */
@@ -184,7 +216,8 @@
   }
   .nw-fab--flower > .nw-fab__action {
     --_angle: 135deg;
-    --_r: 0rem;
+    /* Closed radius: 0, or already in place under reduced motion (fade only) */
+    --_r: calc(var(--_radius) * (1 - var(--nw-motion)));
 
     padding: 0;
     translate: calc(cos(var(--_angle)) * var(--_r)) calc(sin(var(--_angle)) * var(--_r) * -1);

@@ -135,6 +135,55 @@ export const Nested: Story = {
   ),
 };
 
+/**
+ * 강조 배경 하나가 마우스·키보드 포커스를 따라 항목 사이를 미끄러지고, 목록을 떠나면 현재 항목으로 돌아간다.
+ * 현재 항목이 없으면(왼쪽, 항목을 누르기 전) 그 자리에서 사라진다. 펼친 하위 항목도 따라가고, 비활성 항목은 건너뛴다.
+ * 가로 메뉴에서 떠 있는 하위 패널의 항목은 자기 배경을 쓴다. 터치 기기에서는 현재 항목에만 머물고,
+ * 동작 줄이기 설정에서는 미끄러지지 않고 바로 옮겨 간다.
+ */
+export const SlidingHighlight: Story = {
+  render: () => (
+    <div className="ex-row ex-items-start ex-gap-4">
+      <DemoMenu
+        title="현재 항목 없음"
+        className="ex-outline" style={{ width: '16rem' }}
+        items={[
+          { id: 'overview', label: '개요', icon: <Icon name="house" size="1em" /> },
+          {
+            id: 'projects',
+            label: '프로젝트',
+            icon: <Icon name="folder" size="1em" />,
+            defaultOpen: true,
+            children: [
+              { id: 'alpha', label: '알파' },
+              { id: 'beta', label: '베타' },
+            ],
+          },
+          { id: 'locked', label: '잠긴 항목', icon: <Icon name="settings" size="1em" />, disabled: true },
+          { id: 'help', label: '도움말', icon: <Icon name="mail" size="1em" /> },
+        ]}
+      />
+      <DemoMenu
+        direction="horizontal"
+        className="ex-outline" style={{ width: 'fit-content' }}
+        items={[
+          { id: 'home', label: '홈', active: true },
+          { id: 'products', label: '제품' },
+          {
+            id: 'more',
+            label: '더 보기',
+            children: [
+              { id: 'blog', label: '블로그' },
+              { id: 'careers', label: '채용' },
+            ],
+          },
+          { id: 'contact', label: '문의' },
+        ]}
+      />
+    </div>
+  ),
+};
+
 export const WithSectionTitles: Story = {
   render: () => (
     <DemoMenu

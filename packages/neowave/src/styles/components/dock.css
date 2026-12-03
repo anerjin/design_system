@@ -4,6 +4,11 @@
  * `position` utility such as `absolute` overrides it) and padded for the
  * home-indicator safe area. The current item is marked with
  * `aria-current="page"` (or `.is-active`) and gets an accent bar.
+ *
+ * Motion: once Dock has measured the current item (useActiveIndicator writes
+ * --_ind-x/y/w/h and data-indicator), one bar on the dock itself slides between
+ * items (.3s ease-out, x --nw-motion) and the per-item bars are hidden. Without
+ * that measurement the per-item bar still marks the current item.
  */
 @layer components {
   .nw-dock {
@@ -48,7 +53,11 @@
     transition:
       color var(--nw-transition-fast),
       background-color var(--nw-transition-fast),
-      box-shadow var(--nw-transition-fast);
+      box-shadow var(--nw-transition-fast),
+      scale var(--nw-spring-press);
+  }
+  .nw-dock__item:active {
+    scale: var(--nw-scale-press);
   }
 
   @media (hover: hover) {
@@ -83,6 +92,37 @@
   .nw-dock__item:is([aria-current='page'], .is-active)::after {
     width: 1.75rem;
     background: var(--nw-accent);
+  }
+
+  /* ---- Sliding bar (measured by useActiveIndicator) -------------------- */
+  .nw-dock[data-indicator]::before {
+    --_bar-w: 1.75rem;
+    --_bar-h: 3px;
+    --_slide: calc(var(--nw-duration-base) * var(--nw-motion)) var(--nw-ease-out);
+
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--_bar-w);
+    height: var(--_bar-h);
+    border-radius: var(--nw-radius-pill);
+    background: var(--nw-accent);
+    pointer-events: none;
+    translate: calc(var(--_ind-x) + (var(--_ind-w) - var(--_bar-w)) / 2)
+      calc(var(--_ind-y) + var(--_ind-h) - 0.125rem - var(--_bar-h));
+    transition:
+      translate var(--_slide),
+      opacity var(--nw-transition-fast);
+  }
+  .nw-dock[data-indicator='init']::before {
+    transition: none;
+  }
+  .nw-dock[data-indicator='hidden']::before {
+    opacity: 0;
+  }
+  .nw-dock[data-indicator] > .nw-dock__item::after {
+    display: none;
   }
 
   .nw-dock__item:disabled,

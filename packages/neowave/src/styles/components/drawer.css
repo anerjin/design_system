@@ -3,6 +3,15 @@
  * A hidden checkbox (.nw-drawer__toggle) holds the open state; the side panel and
  * overlay follow it with sibling selectors. .nw-drawer--open-lg docks the panel as
  * a sticky sidebar from the `lg` breakpoint (64rem) up.
+ *
+ * Motion: the panel slides in on --nw-ease-drawer (a hint of overshoot) and slides
+ * out faster on ease-out. Under reduced motion the slide distance is 0 and the
+ * closed panel's opacity is --nw-motion (0), so it fades in place instead.
+ *
+ * Drag to close (Drawer.tsx, useSwipeDismiss): the panel follows the pointer through
+ * --_swipe-x on `transform` (the open/close slide uses `translate`), springs back on
+ * --nw-spring-pop when let go short of the threshold, and otherwise closes from where
+ * it was dropped.
  */
 @layer components {
   /* Lock page scroll while an overlay drawer is open */
@@ -54,7 +63,7 @@
     overscroll-behavior: contain;
     visibility: hidden;
     pointer-events: none;
-    transition: visibility 0s linear var(--nw-duration-base);
+    transition: visibility 0s linear var(--nw-duration-fast);
   }
   .nw-drawer__side > * {
     grid-area: 1 / 1;
@@ -67,7 +76,7 @@
     background: var(--nw-overlay);
     cursor: pointer;
     opacity: 0;
-    transition: opacity var(--nw-transition-base);
+    transition: opacity var(--nw-transition-fast);
   }
 
   .nw-drawer__panel {
@@ -79,12 +88,18 @@
     box-shadow: var(--nw-shadow-lg);
     border-start-end-radius: var(--nw-radius-lg);
     border-end-end-radius: var(--nw-radius-lg);
-    translate: -100% 0;
+    translate: calc(var(--nw-motion) * -100%) 0;
+    transform: translateX(var(--_swipe-x, 0px));
+    opacity: var(--nw-motion);
+    touch-action: pan-y;
     will-change: translate;
-    transition: translate var(--nw-transition-base);
+    transition:
+      translate var(--nw-transition-fast),
+      opacity var(--nw-transition-fast),
+      transform var(--nw-spring-pop);
   }
   [dir='rtl'] .nw-drawer__panel {
-    translate: 100% 0;
+    translate: calc(var(--nw-motion) * 100%) 0;
   }
 
   /* Open */
@@ -96,9 +111,19 @@
   }
   .nw-drawer__toggle:checked ~ .nw-drawer__side > .nw-drawer__overlay {
     opacity: 1;
+    transition: opacity var(--nw-transition-slow);
   }
   .nw-drawer__toggle:checked ~ .nw-drawer__side > .nw-drawer__panel {
     translate: 0 0;
+    opacity: 1;
+    transition:
+      translate var(--nw-duration-slow) var(--nw-ease-drawer),
+      opacity var(--nw-transition-fast),
+      transform var(--nw-spring-pop);
+  }
+  .nw-drawer__toggle:checked ~ .nw-drawer__side > .nw-drawer__panel[data-swiping] {
+    user-select: none;
+    transition: none;
   }
 
   /* ---- End side ------------------------------------------------------- */
@@ -116,10 +141,10 @@
     border-radius: 0;
     border-start-start-radius: var(--nw-radius-lg);
     border-end-start-radius: var(--nw-radius-lg);
-    translate: 100% 0;
+    translate: calc(var(--nw-motion) * 100%) 0;
   }
   [dir='rtl'] .nw-drawer--end > .nw-drawer__side > .nw-drawer__panel {
-    translate: -100% 0;
+    translate: calc(var(--nw-motion) * -100%) 0;
   }
   .nw-drawer--end > .nw-drawer__toggle:checked ~ .nw-drawer__side > .nw-drawer__panel {
     translate: 0 0;
@@ -145,6 +170,7 @@
       border-radius: 0;
       box-shadow: none;
       translate: 0 0;
+      opacity: 1;
     }
   }
 }

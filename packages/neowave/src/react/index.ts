@@ -57,7 +57,7 @@ export type {
 } from './Card';
 
 export { Carousel } from './Carousel';
-export type { CarouselProps, CarouselItem, CarouselDirection, CarouselSnap } from './Carousel';
+export type { CarouselProps, CarouselItem, CarouselDirection, CarouselSnap, CarouselEffect } from './Carousel';
 
 export { ChatBubble } from './ChatBubble';
 export type { ChatBubbleProps, ChatSide } from './ChatBubble';
@@ -240,3 +240,36 @@ export type {
   TypographyDecoration,
   TypographyDisplay,
 } from './Typography';
+
+/* ------------------------------------------------------------------ */
+/* Effects — 다른 컴포넌트에 얹어 쓰는 모션 효과 (opt-in)               */
+/* ------------------------------------------------------------------ */
+export { AutoHeight } from './AutoHeight';
+export type { AutoHeightProps } from './AutoHeight';
+
+export { CountingNumber } from './CountingNumber';
+export type { CountingNumberProps } from './CountingNumber';
+
+export { Highlight } from './Highlight';
+export type { HighlightProps, HighlightMode } from './Highlight';
+
+export { RotatingText } from './RotatingText';
+export type { RotatingTextProps } from './RotatingText';
+
+export { ScrollProgress } from './ScrollProgress';
+export type { ScrollProgressProps, ScrollProgressPosition } from './ScrollProgress';
+
+export { ShimmeringText } from './ShimmeringText';
+export type { ShimmeringTextProps } from './ShimmeringText';
+
+export { Shine } from './Shine';
+export type { ShineProps, ShineTrigger, ShineRadius } from './Shine';
+
+export { SlidingNumber } from './SlidingNumber';
+export type { SlidingNumberProps } from './SlidingNumber';
+
+export { Tilt } from './Tilt';
+export type { TiltProps } from './Tilt';
+
+export { TypingText } from './TypingText';
+export type { TypingTextProps } from './TypingText';

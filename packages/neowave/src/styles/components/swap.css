@@ -2,6 +2,8 @@
  *
  * Two layers stacked in one grid cell; a visually hidden checkbox picks which
  * one shows. `--rotate` and `--flip` add a transition between them.
+ * Motion: the outgoing layer shrinks and blurs away while the incoming one pops in
+ * (scale from 0.5 x --nw-motion, --nw-blur-sm) — quick, because swaps are frequent.
  */
 @layer components {
   .nw-swap {
@@ -40,36 +42,45 @@
     place-items: center;
     transition:
       opacity var(--nw-transition-fast),
-      rotate var(--nw-transition-fast),
+      scale var(--nw-spring-pop),
+      filter var(--nw-transition-fast),
+      rotate var(--nw-spring-pop),
       transform var(--nw-transition-fast);
   }
 
-  /* ---- Plain fade ----------------------------------------------------- */
-  .nw-swap__on {
+  /* ---- Hidden layer: shrunk, blurred, transparent ---------------------- */
+  .nw-swap__on,
+  .nw-swap__input:checked ~ .nw-swap__off {
     opacity: 0;
+    scale: calc(1 - var(--nw-motion) * 0.5);
+    filter: blur(var(--nw-blur-sm));
   }
   .nw-swap__input:checked ~ .nw-swap__on {
     opacity: 1;
-  }
-  .nw-swap__input:checked ~ .nw-swap__off {
-    opacity: 0;
+    scale: 1;
+    filter: none;
   }
 
   /* ---- Rotate --------------------------------------------------------- */
   .nw-swap--rotate .nw-swap__on {
-    rotate: 45deg;
+    rotate: calc(var(--nw-motion) * 45deg);
   }
   .nw-swap--rotate .nw-swap__input:checked ~ .nw-swap__on {
     rotate: 0deg;
   }
   .nw-swap--rotate .nw-swap__input:checked ~ .nw-swap__off {
-    rotate: -45deg;
+    rotate: calc(var(--nw-motion) * -45deg);
   }
 
   /* ---- Flip (3D card turn) -------------------------------------------- */
   .nw-swap--flip {
     perspective: 20rem;
     transform-style: preserve-3d;
+  }
+  /* Flip turns the card instead of shrinking it */
+  .nw-swap--flip :is(.nw-swap__on, .nw-swap__off) {
+    scale: 1;
+    filter: none;
   }
   .nw-swap--flip .nw-swap__on {
     backface-visibility: hidden;
@@ -82,5 +93,16 @@
     opacity: 1;
     backface-visibility: hidden;
     transform: rotateY(-180deg);
+  }
+
+  /* Reduced motion: no card turn, the faces cross-fade */
+  @media (prefers-reduced-motion: reduce) {
+    .nw-swap--flip :is(.nw-swap__on, .nw-swap__off),
+    .nw-swap--flip .nw-swap__input:checked ~ :is(.nw-swap__on, .nw-swap__off) {
+      transform: none;
+    }
+    .nw-swap--flip .nw-swap__input:checked ~ .nw-swap__off {
+      opacity: 0;
+    }
   }
 }

@@ -6,6 +6,12 @@
  *   .nw-collapse__trigger              role="button" title row, aria-expanded
  *   .nw-collapse__panel                grid row 0fr → 1fr
  *   .nw-collapse__content              clipped body
+ *
+ * Motion: the panel height (grid rows 0fr → 1fr, and the padding that goes with it) uses
+ * --nw-transition-height (base ease-out, never a spring; 0s under reduced motion). The body
+ * fades in out of a light blur and a small drop 50ms after the panel starts opening (base),
+ * and fades out faster than it came (instant).
+ * The arrow / plus turn on --nw-spring-pop.
  */
 @layer components {
   .nw-collapse {
@@ -14,6 +20,7 @@
     --_shadow: none;
     --_hover: var(--nw-elevated);
     --_pad-x: 1.25rem;
+    --_reveal-delay: 50ms;
 
     overflow: hidden;
     border: 1px solid var(--_border);
@@ -84,11 +91,15 @@
     border-right: 1.5px solid currentColor;
     border-bottom: 1.5px solid currentColor;
     color: var(--nw-ink-muted);
-    transform: translateY(-25%) rotate(45deg);
-    transition: transform var(--nw-transition-base);
+    translate: 0 -25%;
+    rotate: 45deg;
+    transition:
+      translate var(--nw-spring-pop),
+      rotate var(--nw-spring-pop);
   }
   .nw-collapse--arrow.is-open > .nw-collapse__trigger::after {
-    transform: translateY(25%) rotate(225deg);
+    translate: 0 25%;
+    rotate: 225deg;
   }
 
   /* Plus: the vertical bar collapses into a minus when open */
@@ -104,13 +115,13 @@
     color: var(--nw-ink-muted);
     transition:
       background-size var(--nw-transition-base),
-      transform var(--nw-transition-base);
+      rotate var(--nw-spring-pop);
   }
   .nw-collapse--plus.is-open > .nw-collapse__trigger::after {
     background-size:
       100% 1.5px,
       1.5px 0;
-    transform: rotate(180deg);
+    rotate: 180deg;
   }
 
   /* ---- Panel ---------------------------------------------------------- */
@@ -119,7 +130,7 @@
     grid-template-rows: 0fr;
     visibility: hidden;
     transition:
-      grid-template-rows var(--nw-transition-base),
+      grid-template-rows var(--nw-transition-height),
       visibility var(--nw-transition-base);
   }
   .nw-collapse.is-open > .nw-collapse__panel {
@@ -135,9 +146,26 @@
     font-size: var(--nw-control-fs-md);
     line-height: 1.7;
     overflow-wrap: anywhere;
-    transition: padding-bottom var(--nw-transition-base);
+    /* Closed: faded, softly blurred, a few px up. Closing runs on instant (faster than open). */
+    opacity: 0;
+    filter: blur(var(--nw-blur-sm));
+    translate: 0 calc(var(--nw-motion) * -4px);
+    transition:
+      padding-bottom var(--nw-transition-height),
+      opacity var(--nw-transition-instant),
+      filter var(--nw-transition-instant),
+      translate var(--nw-transition-instant);
   }
+  /* Open: none (not blur(0) / 0) so no filter or transform is left behind on the body */
   .nw-collapse.is-open > .nw-collapse__panel > .nw-collapse__content {
     padding-bottom: 1rem;
+    opacity: 1;
+    filter: none;
+    translate: none;
+    transition:
+      padding-bottom var(--nw-transition-height),
+      opacity var(--nw-transition-base) var(--_reveal-delay),
+      filter var(--nw-transition-base) var(--_reveal-delay),
+      translate var(--nw-transition-base) var(--_reveal-delay);
   }
 }

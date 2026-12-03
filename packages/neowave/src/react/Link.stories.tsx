@@ -16,7 +16,7 @@ const meta: Meta<typeof Link> = {
       cssClass: 'nw-link',
       props: [
         { name: 'color', type: 'neutral | primary | … | error' },
-        { name: 'hoverOnly', type: 'boolean', defaultValue: 'false', description: '올렸을 때만 밑줄' },
+        { name: 'hoverOnly', type: 'boolean', defaultValue: 'false', description: '올리거나 포커스하면 밑줄을 그린다' },
         { name: 'as', type: 'ElementType', defaultValue: "'a'", description: 'Next.js Link 등' },
       ],
     },
@@ -46,13 +46,20 @@ export const Colors: Story = {
   ),
 };
 
-/** 평소엔 밑줄을 감추고 마우스를 올렸을 때만 보여준다 */
+/**
+ * 평소엔 밑줄을 감추고, 마우스를 올리거나 Tab으로 포커스하면 글자 시작 쪽부터 밑줄을 그린다.
+ * 떠나면 끝 쪽으로 더 빨리 걷힌다. 여러 줄로 넘어간 링크는 줄을 따라 이어서 그린다.
+ * 동작 줄이기 설정에서는 그리지 않고 밑줄이 페이드인한다.
+ */
 export const HoverOnly: Story = {
   render: () => (
     <div className="ex-stack ex-gap-2">
       <Link href="#">항상 밑줄</Link>
       <Link href="#" hoverOnly>마우스를 올려야 밑줄</Link>
       <Link href="#" hoverOnly color="primary">색상 + hoverOnly</Link>
+      <p className="ex-max-xs ex-text-sm" style={{ lineHeight: '1.75rem' }}>
+        긴 링크도 <Link href="#" hoverOnly color="primary">여러 줄로 넘어가면 줄을 따라 이어서 밑줄을 그립니다</Link>.
+      </p>
     </div>
   ),
 };

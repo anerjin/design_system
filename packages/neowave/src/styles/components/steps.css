@@ -12,6 +12,12 @@
  *
  * Visual reference: neowave.one `.process-step__number` (ring on hover) and the
  * dark-gray accent process line.
+ *
+ * Motion: when a step becomes active its connector fills from the start side
+ * (background-size, --nw-transition-base; RTL fills from the right, vertical from the top),
+ * then the marker colors in after the line (delay = --nw-duration-base) and the current marker
+ * pops (nw-pop on --nw-spring-bounce). Going back is quicker (instant, no delay).
+ * Reduced motion: nw-pop has no scale (--nw-motion 0); the 2px line still fills.
  */
 @layer components {
   .nw-steps {
@@ -46,7 +52,7 @@
     counter-increment: nw-step;
   }
 
-  /* Connector from the previous marker to this one */
+  /* Connector from the previous marker to this one. The tone layer grows from the start side. */
   .nw-steps__step::before {
     content: '';
     grid-row: 1;
@@ -55,11 +61,12 @@
     width: calc(100% + 0.75rem);
     height: var(--_line);
     border-radius: var(--_line);
-    background: var(--nw-line-strong);
+    background: linear-gradient(var(--_tone), var(--_tone)) left / 0% 100% no-repeat var(--nw-line-strong);
     translate: -50% 0;
-    transition: background-color var(--nw-transition-base);
+    transition: background-size var(--nw-transition-instant);
   }
   .nw-steps__step:dir(rtl)::before {
+    background-position: right;
     translate: 50% 0;
   }
   .nw-steps__step:first-child::before {
@@ -84,11 +91,10 @@
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     line-height: 1;
-    transition:
-      background-color var(--nw-transition-base),
-      border-color var(--nw-transition-base),
-      color var(--nw-transition-base),
-      box-shadow var(--nw-transition-base);
+    /* Leaving the active state: quick, no delay */
+    transition-property: background-color, border-color, color, box-shadow;
+    transition-duration: var(--nw-duration-instant);
+    transition-timing-function: var(--nw-ease-out);
   }
   .nw-steps__step::after {
     content: counter(nw-step);
@@ -109,20 +115,27 @@
 
   /* ---- Reached / current ---------------------------------------------- */
   .nw-steps__step.is-active::before {
-    background: var(--_tone);
+    background-size: 100% 100%;
+    transition: background-size var(--nw-transition-base);
   }
+  /* The marker fills once the connector has arrived */
   .nw-steps__step.is-active::after,
   .nw-steps__step.is-active > .nw-steps__icon {
     border-color: var(--_tone);
     background: var(--_tone);
     color: var(--_on-tone);
+    transition-duration: var(--nw-duration-base);
+    transition-delay: var(--nw-duration-base);
   }
   .nw-steps__step.is-active > .nw-steps__label {
     color: var(--nw-ink);
   }
+  /* Current marker: ring + pop once the connector has arrived (aria-current moves to it,
+   * so the keyframes start on the new element) */
   .nw-steps__step[aria-current='step']::after,
   .nw-steps__step[aria-current='step'] > .nw-steps__icon {
     box-shadow: 0 0 0 4px color-mix(in srgb, var(--_tone) 18%, transparent);
+    animation: nw-pop var(--nw-spring-bounce) var(--nw-duration-base);
   }
   .nw-steps__step[aria-current='step'] > .nw-steps__label {
     font-weight: 600;
@@ -150,7 +163,12 @@
     align-self: stretch;
     width: var(--_line);
     height: 100%;
+    background-position: top;
+    background-size: 100% 0%;
     translate: 0 -50%;
+  }
+  .nw-steps--vertical > .nw-steps__step.is-active::before {
+    background-size: 100% 100%;
   }
   .nw-steps--vertical > .nw-steps__step::after,
   .nw-steps--vertical > .nw-steps__step > .nw-steps__icon {

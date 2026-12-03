@@ -1,0 +1,65 @@
+/* NEOWAVE ScrollProgress — owner: effects
+ *
+ * A thin accent bar scaled on X (transform only, never width).
+ *  - Page scroll ([data-source='root']): pure CSS scroll-driven animation, only inside
+ *    @supports (animation-timeline: scroll()) and (prefers-reduced-motion: no-preference).
+ *  - Otherwise (no support, reduced motion, or a container target) the component writes
+ *    --_progress (0..1) from a scroll listener + rAF. It is a direct mapping, never transitioned.
+ * Decorative: the component sets aria-hidden.
+ */
+@layer components {
+  .nw-scroll-progress {
+    --_size: 3px;
+
+    height: var(--_size);
+    pointer-events: none;
+  }
+
+  .nw-scroll-progress--fixed {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: var(--nw-z-sticky);
+  }
+
+  .nw-scroll-progress--inline {
+    position: relative;
+    width: 100%;
+  }
+
+  .nw-scroll-progress__bar {
+    height: 100%;
+    border-radius: 0 var(--nw-radius-pill) var(--nw-radius-pill) 0;
+    background: var(--nw-accent);
+    transform-origin: 0 50%;
+    scale: var(--_progress, 0) 1;
+  }
+
+  [dir='rtl'] .nw-scroll-progress__bar {
+    border-radius: var(--nw-radius-pill) 0 0 var(--nw-radius-pill);
+    transform-origin: 100% 50%;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .nw-scroll-progress[data-source='root'] .nw-scroll-progress__bar {
+        animation: nw-scroll-progress linear both;
+        animation-timeline: scroll(root block);
+      }
+    }
+  }
+
+  @media (forced-colors: active) {
+    .nw-scroll-progress__bar {
+      background: Highlight;
+    }
+  }
+}
+
+@keyframes nw-scroll-progress {
+  from {
+    scale: 0 1;
+  }
+  to {
+    scale: 1 1;
+  }
+}

@@ -6,6 +6,10 @@
  *   .nw-loading-field__label                   label text
  *   .nw-loading-overlay                        LoadingOverlay; covers a position: relative parent
  *   .nw-loading-overlay--fullscreen            covers the viewport
+ *
+ * Motion: the loops never stop. Under reduced motion each indicator holds still in
+ * a readable pose and breathes with a slow opacity pulse (nw-pulse) instead, so
+ * "still working" stays visible without movement.
  */
 @layer components {
   /* ---- Loading wrapper ------------------------------------------------ */
@@ -35,6 +39,7 @@
     justify-content: center;
     background: color-mix(in srgb, var(--nw-card) 80%, transparent);
     backdrop-filter: blur(4px);
+    animation: nw-fade-in var(--nw-transition-fast) both;
   }
   .nw-loading-overlay--fullscreen {
     position: fixed;
@@ -127,6 +132,29 @@
       var(--_dot) 0% 50% / 30% 60%,
       linear-gradient(color-mix(in srgb, currentColor 18%, transparent) 0 0) 50% 50% / 100% 30% no-repeat;
     animation: nw-loading-infinity 1.4s var(--nw-ease-in-out) infinite;
+  }
+
+  /* Reduced motion: hold a readable pose and pulse instead of moving */
+  @media (prefers-reduced-motion: reduce) {
+    .nw-loading:is(
+        .nw-loading--spinner,
+        .nw-loading--ring,
+        .nw-loading--dots,
+        .nw-loading--ball,
+        .nw-loading--bars,
+        .nw-loading--infinity
+      ) {
+      animation: nw-pulse 2s var(--nw-ease-in-out) infinite;
+    }
+    .nw-loading--ball {
+      background-position: 50% 50%;
+    }
+    .nw-loading--bars {
+      background-size: 22% 100%, 22% 65%, 22% 30%;
+    }
+    .nw-loading--infinity {
+      background-position: 50% 50%, 50% 50%;
+    }
   }
 
   @keyframes nw-loading-spin {

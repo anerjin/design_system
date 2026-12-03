@@ -8,7 +8,12 @@
  *     --outline | --dash | --soft | --ghost    variant (solid is the default)
  *     --xs … --xl                              size
  *     --dot                                    empty round marker
+ *   .nw-badge__label                           text / number content (React wraps it)
+ *     --pop                                    set after the first change: plays nw-pop on --nw-spring-bounce
  *   .nw-badge__close                           remove button
+ *
+ * Motion: a changed value pops in (scale × --nw-motion, so reduced motion shows no movement).
+ * No exit animation yet — that needs usePresence (hook phase).
  */
 @layer components {
   .nw-badge {
@@ -47,6 +52,11 @@
 
   .nw-badge :where(svg, .nw-icon) {
     flex-shrink: 0;
+  }
+
+  /* Text / number content (Badge wraps it so a new value remounts and pops) */
+  .nw-badge__label--pop {
+    animation: nw-pop var(--nw-spring-bounce);
   }
 
   /* ---- Color roles ---------------------------------------------------- */

@@ -7,6 +7,9 @@
  *   .nw-chat-bubble__header            name · time above the message
  *   .nw-chat-bubble__message           the bubble
  *   .nw-chat-bubble__footer            delivery state below the message
+ *
+ * Motion: each row enters with @starting-style (fade + 8px rise + 0.96 scale, × --nw-motion)
+ * from the tail corner. Messages already there on first render enter too.
  */
 @layer components {
   .nw-chat-bubble {
@@ -15,18 +18,41 @@
     --_border: var(--nw-line);
     --_shadow: var(--nw-shadow-sm);
     --_tail: var(--nw-radius-xs);
+    --_origin-x: 0%; /* tail side: bottom-start */
 
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     column-gap: 0.75rem;
     padding-block: 0.25rem;
     justify-items: start;
+    transform-origin: var(--_origin-x) 100%;
+    transition:
+      opacity var(--nw-transition-fast),
+      translate var(--nw-transition-base),
+      scale var(--nw-transition-base);
+  }
+
+  /* Enter: rises out of the tail corner. Short, because a whole history mounts at once. */
+  @starting-style {
+    .nw-chat-bubble {
+      opacity: 0;
+      translate: 0 calc(var(--nw-motion) * 8px);
+      scale: calc(1 - var(--nw-motion) * 0.04);
+    }
   }
 
   /* ---- Sides ---------------------------------------------------------- */
   .nw-chat-bubble--end {
+    --_origin-x: 100%;
+
     grid-template-columns: minmax(0, 1fr) auto;
     justify-items: end;
+  }
+  .nw-chat-bubble:dir(rtl) {
+    --_origin-x: 100%;
+  }
+  .nw-chat-bubble--end:dir(rtl) {
+    --_origin-x: 0%;
   }
 
   .nw-chat-bubble__header,

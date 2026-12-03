@@ -13,11 +13,23 @@
  *     .is-selected                  row is checked (accent tint)
  *   .nw-table__cell--left|center|right   column alignment (th and td)
  *   .nw-table__sortable             sortable header cell
- *   .nw-table__head-label / __sort-icon (.is-active when sorted)
+ *   .nw-table__head-label
+ *   .nw-table__sort                 stack of the two sort icons (sortable columns)
+ *   .nw-table__sort-icon            --idle (unsorted) / --dir (sorted; .is-active, flipped when descending)
  *   .nw-table__select               checkbox column
  *   .nw-table__empty / __loading    placeholder cells
  *
  * Rows are separated by --nw-line; the header by --nw-line-strong.
+ *
+ * Motion: th[aria-sort] swaps the stacked sort icons — the incoming one grows from
+ * scale .5 × --nw-motion and unblurs (--nw-blur-sm) on --nw-transition-fast, the outgoing one
+ * leaves on --nw-transition-instant; descending rotates the chevron 180° on --nw-spring-pop.
+ * Reduced motion: a plain cross-fade (scale and blur are 0), the flip is a short ease-out.
+ * Row reordering (animateSort, opt-in): the sort runs inside a View Transition and, only while it
+ * runs, the first 50 body rows carry an inline view-transition-name (unique per table and row key).
+ * Their groups share view-transition-class nw-table-row and slide on --nw-duration-base ease-out
+ * (browsers without view-transition-class keep the default .25s). Unsupported browsers, reduced
+ * motion and tables that scroll inside themselves just re-sort.
  */
 @layer components {
   .nw-table {
@@ -77,17 +89,47 @@
     user-select: none;
     transition: color var(--nw-transition-fast);
   }
-  .nw-table__sortable:hover,
   .nw-table__sortable[aria-sort] {
     color: var(--nw-ink);
   }
+  @media (hover: hover) and (pointer: fine) {
+    .nw-table__sortable:hover {
+      color: var(--nw-ink);
+    }
+  }
 
+  /* Both icons share one cell; th[aria-sort] decides which one shows */
+  .nw-table__sort {
+    display: inline-grid;
+    flex-shrink: 0;
+  }
   .nw-table__sort-icon {
+    grid-area: 1 / 1;
     opacity: 0.45;
+    transition:
+      opacity var(--nw-transition-fast),
+      scale var(--nw-transition-fast),
+      filter var(--nw-transition-fast),
+      rotate var(--nw-spring-pop);
   }
   .nw-table__sort-icon.is-active {
     color: var(--nw-accent-strong);
     opacity: 1;
+  }
+  .nw-table__sortable[aria-sort='descending'] .nw-table__sort-icon--dir {
+    rotate: 180deg;
+  }
+  /* Outgoing icon: shrinks and blurs away, faster than the incoming one arrives */
+  .nw-table__sortable:not([aria-sort]) .nw-table__sort-icon--dir,
+  .nw-table__sortable[aria-sort] .nw-table__sort-icon--idle {
+    opacity: 0;
+    scale: calc(1 - var(--nw-motion) * 0.5);
+    filter: blur(var(--nw-blur-sm));
+    transition:
+      opacity var(--nw-transition-instant),
+      scale var(--nw-transition-instant),
+      filter var(--nw-transition-instant),
+      rotate var(--nw-spring-pop);
   }
 
   /* ---- Body ----------------------------------------------------------- */
@@ -107,19 +149,31 @@
     --_row-bg: var(--nw-elevated);
   }
 
-  .nw-table--hover .nw-table__table > tbody > .nw-table__row:hover {
-    --_row-bg: color-mix(in srgb, var(--nw-accent) 8%, var(--nw-card));
-  }
-
   .nw-table .nw-table__table > tbody > .nw-table__row.is-selected {
     --_row-bg: color-mix(in srgb, var(--nw-accent) 12%, var(--nw-card));
   }
-  .nw-table--hover .nw-table__table > tbody > .nw-table__row.is-selected:hover {
-    --_row-bg: color-mix(in srgb, var(--nw-accent) 18%, var(--nw-card));
+
+  /* Touch screens keep :hover after a tap, so the highlight only follows a real pointer */
+  @media (hover: hover) and (pointer: fine) {
+    .nw-table--hover .nw-table__table > tbody > .nw-table__row:hover {
+      --_row-bg: color-mix(in srgb, var(--nw-accent) 8%, var(--nw-card));
+    }
+    .nw-table--hover .nw-table__table > tbody > .nw-table__row.is-selected:hover {
+      --_row-bg: color-mix(in srgb, var(--nw-accent) 18%, var(--nw-card));
+    }
   }
 
   .nw-table__row--clickable {
     cursor: pointer;
+  }
+
+  /* animateSort: rows get a view-transition-name only during the sort transition (see Table.tsx) */
+  .nw-table__table > tbody > .nw-table__row {
+    view-transition-class: nw-table-row;
+  }
+  ::view-transition-group(*.nw-table-row) {
+    animation-duration: var(--nw-duration-base);
+    animation-timing-function: var(--nw-ease-out);
   }
 
   /* ---- Footer --------------------------------------------------------- */

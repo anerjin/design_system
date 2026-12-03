@@ -37,12 +37,18 @@
     transform-origin: var(--transform-origin);
     transition:
       opacity var(--nw-transition-fast),
-      scale var(--nw-transition-fast);
+      scale var(--nw-spring-pop);
   }
   .nw-context-menu[data-starting-style],
   .nw-context-menu[data-ending-style] {
     opacity: 0;
-    scale: 0.96;
+    scale: var(--nw-scale-menu);
+  }
+  /* Closing is quicker than opening */
+  .nw-context-menu[data-ending-style] {
+    transition:
+      opacity var(--nw-transition-instant),
+      scale var(--nw-transition-instant);
   }
 
   /* ---- Items ---------------------------------------------------------- */

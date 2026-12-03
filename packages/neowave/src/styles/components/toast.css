@@ -3,12 +3,31 @@
  * Fixed stack of notifications (usually Alert) pinned to a screen edge.
  * Vertical (--top/--middle/--bottom) and horizontal (--start/--center/--end)
  * modifiers combine; centering is resolved through --_tx / --_ty.
+ *
+ * Motion: each toast rises in from the screen edge on --nw-spring-pop (distance and
+ * start scale multiplied by --nw-motion). Leaving (imperative toasts): the Alert plays
+ * its own exit and height collapse (usePresence, data-ending-style); here its exit is
+ * pointed at the nearest screen edge, and the leaving slot ([data-leaving]) pulls the
+ * stack gap in with a negative margin so the others close up without a jump.
+ *
+ * Swipe (imperative toasts, useSwipeDismiss): the slot follows the pointer through
+ * --_swipe-x on `transform` (entry and stack use `translate` / `scale`), springs back
+ * when let go short of the threshold, and flies out past its width on
+ * [data-swipe-out] (x --nw-motion: under reduced motion it only fades where it is).
+ *
+ * Stack: past three toasts the older ones fold into slivers behind the newest three
+ * (height, scale, opacity by depth). Hover or focus inside the region opens them;
+ * they stay in the accessibility tree the whole time.
  */
 @layer components {
   .nw-toast {
     --_tx: 0;
     --_ty: 0;
-    --_enter-y: 0.5rem;
+    --_enter-y: var(--nw-shift-md);
+    --_gap: 0.5rem;
+    /* exit direction: toward the horizontal edge, or the vertical one when centered */
+    --_exit-x: 1;
+    --_exit-y: 0;
 
     position: fixed;
     inset-block: auto 0;
@@ -16,20 +35,74 @@
     z-index: var(--nw-z-toast);
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: var(--_gap);
     width: max-content;
     max-width: min(28rem, calc(100vw - 2rem));
     margin: 1rem;
     translate: var(--_tx) var(--_ty);
+    interpolate-size: allow-keywords; /* folded toasts reopen to height: auto (Chromium 129+) */
   }
 
   .nw-toast > * {
-    animation: nw-toast-in var(--nw-duration-base) var(--nw-ease-out-expo) both;
+    transform: translate(var(--_swipe-x, 0px), var(--_swipe-y, 0px));
+    transform-origin: 50% 0;
+    touch-action: pan-y;
+    animation: nw-toast-in var(--nw-spring-pop);
+    transition:
+      transform var(--nw-spring-pop),
+      scale var(--nw-transition-fast),
+      opacity var(--nw-transition-fast),
+      height var(--nw-transition-height),
+      margin-block-end var(--nw-transition-height);
+  }
+  .nw-toast > [data-swiping] {
+    cursor: grabbing;
+    user-select: none;
+    transition: none;
+  }
+
+  /* ---- Stack: older than the newest three fold away -------------------- */
+  .nw-toast:not(:hover, :focus-within) > :nth-last-child(n + 4 of :not([data-leaving])) {
+    height: 0.75rem;
+    /* overlap the next toast so only a 6px edge peeks out */
+    margin-block-end: calc(var(--_gap) * -1 - 0.375rem);
+    overflow: clip;
+    scale: 0.94;
+    opacity: 0.75;
+  }
+  .nw-toast:not(:hover, :focus-within) > :nth-last-child(n + 5 of :not([data-leaving])) {
+    scale: 0.88;
+    opacity: 0.5;
+  }
+  .nw-toast:not(:hover, :focus-within) > :nth-last-child(n + 6 of :not([data-leaving])) {
+    height: 0;
+    margin-block-end: calc(var(--_gap) * -1);
+    opacity: 0;
+  }
+
+  /* ---- Leaving -------------------------------------------------------- */
+  .nw-toast > [data-leaving] {
+    margin-block-start: calc(var(--_gap) * -1);
+    pointer-events: none;
+    /* the gap closes with the Alert's own height collapse (after its quick fade) */
+    transition:
+      margin-block-start var(--nw-transition-height) var(--nw-duration-instant),
+      transform var(--nw-transition-fast);
+  }
+  .nw-toast > [data-swipe-out='right'] {
+    transform: translate(calc(var(--_swipe-x, 0px) + 100% * var(--nw-motion)), 0);
+  }
+  .nw-toast > [data-swipe-out='left'] {
+    transform: translate(calc(var(--_swipe-x, 0px) - 100% * var(--nw-motion)), 0);
+  }
+  .nw-toast > * > .nw-alert[data-ending-style] {
+    translate: calc(var(--_exit-x) * var(--nw-motion) * var(--nw-shift-lg))
+      calc(var(--_exit-y) * var(--nw-motion) * var(--nw-shift-md));
   }
 
   /* Vertical */
   .nw-toast--top {
-    --_enter-y: -0.5rem;
+    --_enter-y: calc(var(--nw-shift-md) * -1);
     inset-block: 0 auto;
   }
   .nw-toast--middle {
@@ -44,10 +117,16 @@
 
   /* Horizontal */
   .nw-toast--start {
+    --_exit-x: -1;
     inset-inline: 0 auto;
+  }
+  .nw-toast--start:dir(rtl) {
+    --_exit-x: 1;
   }
   .nw-toast--center {
     --_tx: -50%;
+    --_exit-x: 0;
+    --_exit-y: 1;
     inset-inline: 50% auto;
     margin-inline: 0;
   }
@@ -57,11 +136,21 @@
   .nw-toast--end {
     inset-inline: auto 0;
   }
+  .nw-toast--end:dir(rtl) {
+    --_exit-x: -1;
+  }
+  .nw-toast--top.nw-toast--center {
+    --_exit-y: -1;
+  }
+  .nw-toast--middle.nw-toast--center {
+    --_exit-y: 0;
+  }
 
   @keyframes nw-toast-in {
     from {
       opacity: 0;
-      transform: translateY(var(--_enter-y)) scale(0.98);
+      translate: 0 calc(var(--_enter-y) * var(--nw-motion));
+      scale: calc(1 - var(--nw-motion) * 0.04);
     }
   }
 }

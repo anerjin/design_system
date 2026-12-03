@@ -1,5 +1,10 @@
-import React, { forwardRef } from 'react';
+import React, { forwardRef, useCallback, useRef, useState } from 'react';
+import { useActiveIndicator } from './motion';
 import { cx } from './utils';
+
+/** 토글 그룹처럼 쓸 때 "선택된" 직접 자식. 하이라이트가 이 자식 뒤로 미끄러진다 */
+const SELECTED =
+  ':scope > :is([aria-pressed="true"], [aria-selected="true"], input:checked, :has(> input:is([type="radio"], [type="checkbox"]):checked))';
 
 export type JoinDirection = 'horizontal' | 'vertical';
 
@@ -52,12 +57,38 @@ const Join = forwardRef<HTMLDivElement, JoinProps>(({
   direction = 'horizontal',
   className,
   children,
+  onChange,
   ...props
-}, ref) => (
-  <div ref={ref} className={cx('nw-join', DIRECTION[direction], className)} {...props}>
-    {children}
-  </div>
-));
+}, ref) => {
+  const innerRef = useRef<HTMLDivElement | null>(null);
+  const setRefs = useCallback(
+    (node: HTMLDivElement | null) => {
+      innerRef.current = node;
+      if (typeof ref === 'function') ref(node);
+      else if (ref) ref.current = node;
+    },
+    [ref],
+  );
+
+  // 선택된 자식이 있으면 그 뒤의 하이라이트가 미끄러진다(join.css ::before). 없으면 data-indicator="hidden".
+  // 부모가 aria-pressed 등을 바꾸면 children이 바뀌어 다시 재고, 비제어 radio/checkbox는 change로 다시 잰다.
+  const [changes, setChanges] = useState(0);
+  useActiveIndicator(innerRef, { active: SELECTED, deps: [children, direction, changes] });
+
+  return (
+    <div
+      ref={setRefs}
+      className={cx('nw-join', DIRECTION[direction], className)}
+      onChange={(event) => {
+        setChanges((count) => count + 1);
+        onChange?.(event);
+      }}
+      {...props}
+    >
+      {children}
+    </div>
+  );
+});
 
 Join.displayName = 'Join';
 

@@ -8,6 +8,10 @@
  * after the user has changed the value (or tried to submit), so untouched
  * fields stay neutral. Works for a bare input/select/textarea and for a
  * <label> shell that wraps the input.
+ *
+ * Motion: when a control turns invalid it shakes once (nw-shake; its distance is
+ * multiplied by --nw-motion) and the hint slides in. The collapsing hint also grows
+ * its height where interpolate-size is supported (elsewhere it simply appears).
  */
 @layer components {
   .nw-validator {
@@ -25,20 +29,65 @@
     border-color: var(--nw-success);
   }
 
+  /* One shake each time the control turns invalid */
+  .nw-validator:has(:user-invalid) > :not(.nw-validator__hint) {
+    animation: nw-shake 0.4s var(--nw-ease-out);
+  }
+
   .nw-validator__hint {
     margin: 0.375rem 0 0;
     color: var(--nw-error-strong);
     font-size: 0.75rem;
     line-height: 1.5;
     visibility: hidden;
+    opacity: 0;
+    translate: 0 calc(var(--nw-motion) * var(--nw-shift-sm) * -1);
+    transition:
+      opacity var(--nw-transition-instant),
+      translate var(--nw-transition-instant),
+      visibility 0s linear var(--nw-duration-instant);
   }
 
   .nw-validator__hint--collapse {
     display: none;
+    height: 0;
+    margin-top: 0;
+    overflow: clip;
+    interpolate-size: allow-keywords;
+    transition:
+      opacity var(--nw-transition-instant),
+      translate var(--nw-transition-instant),
+      height var(--nw-transition-height),
+      margin-top var(--nw-transition-height),
+      display var(--nw-duration-base) allow-discrete;
   }
 
   .nw-validator:has(:user-invalid) > .nw-validator__hint {
     display: block;
     visibility: visible;
+    opacity: 1;
+    translate: 0 0;
+    transition:
+      opacity var(--nw-transition-fast),
+      translate var(--nw-spring-pop),
+      visibility 0s;
+  }
+  .nw-validator:has(:user-invalid) > .nw-validator__hint--collapse {
+    height: auto;
+    margin-top: 0.375rem;
+    transition:
+      opacity var(--nw-transition-fast),
+      translate var(--nw-spring-pop),
+      height var(--nw-transition-height),
+      margin-top var(--nw-transition-height),
+      display var(--nw-duration-base) allow-discrete;
+  }
+  @starting-style {
+    .nw-validator:has(:user-invalid) > .nw-validator__hint--collapse {
+      height: 0;
+      margin-top: 0;
+      opacity: 0;
+      translate: 0 calc(var(--nw-motion) * var(--nw-shift-sm) * -1);
+    }
   }
 }

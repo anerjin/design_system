@@ -6,6 +6,7 @@
  *     --bordered | --dash | --ghost           surface variant (normal is the default)
  *     --xs … --xl                             section padding + type scale
  *     --side                                  figure beside the content (row)
+ *     --zoom                                  opt-in: figure content zooms on hover
  *   .nw-card__figure                          cover; corners follow the card
  *   .nw-card__header                          title row with a divider below
  *   .nw-card__body                            main content
@@ -13,7 +14,9 @@
  *   .nw-card__actions  --start|--center|--end|--between   inline action group
  *   .nw-card__footer   --start|--center|--end|--between   divided bottom actions
  *
- * Interactive cards (role="button" / role="link" / focusable) lift on hover.
+ * Motion: interactive cards (role="button" / role="link" / focusable) lift on hover
+ * (fine pointers only, so it never sticks after a tap) and press in on :active with
+ * --nw-spring-press. Distances and scales are multiplied by --nw-motion.
  */
 @layer components {
   .nw-card {
@@ -37,7 +40,8 @@
     font-size: var(--_fs);
     line-height: 1.6;
     transition:
-      transform var(--nw-transition-base),
+      translate var(--nw-transition-base),
+      scale var(--nw-spring-press),
       box-shadow var(--nw-transition-base),
       border-color var(--nw-transition-base);
   }
@@ -65,10 +69,25 @@
   .nw-card:where([role='button'], [role='link'], [tabindex]:not([tabindex='-1'])) {
     cursor: pointer;
   }
-  .nw-card:where([role='button'], [role='link'], [tabindex]:not([tabindex='-1'])):hover {
-    border-color: var(--nw-line-strong);
-    box-shadow: var(--nw-shadow-hover);
-    transform: translateY(-4px);
+  @media (hover: hover) and (pointer: fine) {
+    .nw-card:where([role='button'], [role='link'], [tabindex]:not([tabindex='-1'])):hover {
+      border-color: var(--nw-line-strong);
+      box-shadow: var(--nw-shadow-hover);
+    }
+    /* A pressed card does not keep its lift */
+    .nw-card:where([role='button'], [role='link'], [tabindex]:not([tabindex='-1'])):hover:not(:active) {
+      translate: 0 calc(var(--nw-motion) * -4px);
+    }
+  }
+  /* Press (touch too) */
+  .nw-card:where([role='button'], [role='link'], [tabindex]:not([tabindex='-1'])):active {
+    scale: var(--nw-scale-press);
+  }
+  /* …but not when the press lands on a control inside the card */
+  .nw-card:where([role='button'], [role='link'], [tabindex]:not([tabindex='-1'])):active:has(
+      :is(button, a[href], input, select, textarea, [role='button']):active
+    ) {
+    scale: none;
   }
   .nw-card:focus-visible {
     outline: none;
@@ -114,6 +133,19 @@
   .nw-card__figure > img {
     width: 100%;
     object-fit: cover;
+  }
+
+  /* Opt-in zoom: the figure content grows inside its clipped frame on hover */
+  .nw-card--zoom > .nw-card__figure {
+    isolation: isolate; /* keeps the rounded clip while the child scales (WebKit) */
+  }
+  .nw-card--zoom > .nw-card__figure > :not(figcaption) {
+    transition: scale var(--nw-transition-base);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .nw-card--zoom:hover > .nw-card__figure > :not(figcaption) {
+      scale: calc(1 + var(--nw-motion) * 0.04);
+    }
   }
   .nw-card__figure:first-child {
     border-start-start-radius: var(--_inner-radius);

@@ -1,0 +1,40 @@
+/* NEOWAVE TypingText — owner: effects
+ *
+ * Characters are revealed by the component; CSS only draws the caret.
+ * The caret is solid while typing (data-state='typing') and blinks when idle.
+ * Reduced motion: the full text is rendered by the component and the caret stays solid.
+ */
+@layer components {
+  .nw-typing-text {
+    position: relative; /* contains the sr-only sibling */
+    display: inline-block;
+    white-space: pre-wrap;
+  }
+
+  .nw-typing-text__caret {
+    display: inline-block;
+    width: 0.08em;
+    min-width: 1px;
+    height: 1.05em;
+    margin-inline-start: 0.06em;
+    vertical-align: -0.15em;
+    border-radius: var(--nw-radius-pill);
+    background: currentColor;
+  }
+
+  .nw-typing-text[data-state='idle'] .nw-typing-text__caret {
+    animation: nw-typing-text-blink calc(var(--nw-duration-slow) * 2.4) steps(1, end) infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nw-typing-text[data-state='idle'] .nw-typing-text__caret {
+      animation: none;
+    }
+  }
+}
+
+@keyframes nw-typing-text-blink {
+  50% {
+    opacity: 0;
+  }
+}

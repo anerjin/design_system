@@ -1,0 +1,75 @@
+/* NEOWAVE Shine — owner: effects
+ *
+ * A diagonal light band (::after) parked off the start edge sweeps across once:
+ *  - hover: on :hover (fine pointers only) or when something inside has :focus-visible
+ *  - loop:  the component re-applies [data-shine] every `interval`
+ * The sweep transition lives only on the "on" state, so leaving snaps back invisibly
+ * (the band is off-box at both ends) and every trigger replays from the start.
+ * Light comes from mix-blend-mode: screen on a mid gray (--nw-tone-3), so it brightens dark
+ * surfaces in both themes. Reduced motion: off.
+ */
+@layer components {
+  .nw-shine {
+    --_radius: var(--nw-radius-lg);
+    --_shine: color-mix(in srgb, var(--nw-tone-3) 70%, transparent);
+
+    position: relative;
+    display: inline-flex;
+    overflow: hidden;
+    isolation: isolate;
+    border-radius: var(--_radius);
+  }
+
+  .nw-shine::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(
+      105deg,
+      transparent 30%,
+      var(--_shine) 50%,
+      transparent 70%
+    );
+    mix-blend-mode: screen;
+    pointer-events: none;
+    translate: -100% 0;
+  }
+
+  .nw-shine--radius-none { --_radius: 0; }
+  .nw-shine--radius-sm { --_radius: var(--nw-radius-sm); }
+  .nw-shine--radius-md { --_radius: var(--nw-radius-md); }
+  .nw-shine--radius-lg { --_radius: var(--nw-radius-lg); }
+  .nw-shine--radius-xl { --_radius: var(--nw-radius-xl); }
+  .nw-shine--radius-pill { --_radius: var(--nw-radius-pill); }
+
+  .nw-shine--loop[data-shine]::after {
+    translate: 100% 0;
+    transition: translate calc(var(--nw-duration-slow) * 2) var(--nw-ease-in-out);
+  }
+
+  /* Separate rule: an unsupported :has() must not drop the loop rule with it */
+  .nw-shine--hover:has(:focus-visible)::after {
+    translate: 100% 0;
+    transition: translate calc(var(--nw-duration-slow) * 2) var(--nw-ease-in-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .nw-shine--hover:hover::after {
+      translate: 100% 0;
+      transition: translate calc(var(--nw-duration-slow) * 2) var(--nw-ease-in-out);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nw-shine::after {
+      display: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .nw-shine::after {
+      display: none;
+    }
+  }
+}

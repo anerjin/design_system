@@ -121,6 +121,12 @@ export const Default: Story = {
   render: (args) => <NavigationExample {...args} />,
 };
 
+/** 메뉴를 누르면 현재 메뉴 알약이 그 자리로 미끄러진다. 하위 메뉴 항목을 고르면 부모 메뉴로 간다. reduced motion에서는 바로 옮겨 간다. */
+export const ActivePill: Story = {
+  name: '현재 메뉴 알약 이동',
+  render: () => <NavigationExample />,
+};
+
 export const Variants: Story = {
   name: '배경별 메뉴와 버튼 대비',
   render: () => (

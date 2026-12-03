@@ -32,6 +32,7 @@ export interface RadialProgressProps extends React.HTMLAttributes<HTMLDivElement
  *
  * 둥근 SVG 선 하나가 양 끝 둥근 캡까지 그린다. 배경 링은 가라앉은 표면색이다.
  * 지름·두께·값은 인라인 변수(`--size`, `--thickness`, `--value`)로 CSS에 넘긴다.
+ * 링은 마운트 때 0부터, 값이 바뀌면 이전 값부터 채워지고 가운데 숫자(CSS 카운터)가 함께 센다.
  */
 export const RadialProgress = forwardRef<HTMLDivElement, RadialProgressProps>(
   (
@@ -65,24 +66,26 @@ export const RadialProgress = forwardRef<HTMLDivElement, RadialProgressProps>(
         role="progressbar"
         aria-label={ariaLabel}
         aria-valuenow={clamped}
+        aria-valuetext={`${Math.round(clamped)}%`}
         aria-valuemin={0}
         aria-valuemax={100}
         {...props}
       >
         <svg className="nw-radial-progress__ring" aria-hidden="true" focusable="false">
           <circle className="nw-radial-progress__track" cx="50%" cy="50%" />
-          {clamped > 0 && (
-            <circle
-              className="nw-radial-progress__fill"
-              cx="50%"
-              cy="50%"
-              data-complete={clamped === 100 ? '' : undefined}
-              strokeLinecap="round"
-            />
-          )}
+          {/* Always rendered so it can shrink back to 0; CSS hides it at 0 and closes it at 100 */}
+          <circle className="nw-radial-progress__fill" cx="50%" cy="50%" strokeLinecap="round" />
         </svg>
-        {(children != null || showValue) && (
-          <span className="nw-radial-progress__value">{children ?? `${Math.round(clamped)}%`}</span>
+        {children != null ? (
+          <span className="nw-radial-progress__value">{children}</span>
+        ) : (
+          showValue && (
+            // The real text stays in the DOM (copy, find-in-page) under a CSS counter that counts
+            // along with the ring. aria-hidden: aria-valuenow / aria-valuetext already speak the value.
+            <span className="nw-radial-progress__value nw-radial-progress__value--count" aria-hidden="true">
+              <span className="nw-radial-progress__final">{`${Math.round(clamped)}%`}</span>
+            </span>
+          )
         )}
       </div>
     );

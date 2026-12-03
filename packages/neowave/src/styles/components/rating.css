@@ -12,6 +12,10 @@
  * prop). A non-role `color` value lands on each item as a consumer class that sets
  * its own background-color. Items after the checked one fade to 20%.
  * Mask images are shape outlines only (alpha), not colors.
+ *
+ * Motion: an item squeezes while pressed and the newly chosen one pops back with
+ * --nw-spring-bounce (nw-pop). The pop only runs while the group has focus, so a
+ * value set on first render does not animate.
  */
 @layer components {
   .nw-rating {
@@ -51,7 +55,13 @@
     opacity: 0.2;
     transition:
       opacity var(--nw-transition-fast),
-      scale var(--nw-transition-fast);
+      scale var(--nw-spring-press);
+  }
+  .nw-rating:not(:has(:disabled)) > .nw-rating__item:active {
+    scale: calc(1 - var(--nw-motion) * 0.15);
+  }
+  .nw-rating:focus-within > .nw-rating__item:checked {
+    animation: nw-pop var(--nw-spring-bounce);
   }
 
   /* Lit up to and including the checked item */
@@ -108,10 +118,12 @@
   .nw-rating__item--half-start {
     mask-position: left center;
     mask-size: 200% auto;
+    transform-origin: right center; /* halves scale toward the shape's center */
   }
   .nw-rating__item--half-end {
     mask-position: right center;
     mask-size: 200% auto;
+    transform-origin: left center;
   }
 
   /* ---- Sizes ---------------------------------------------------------- */

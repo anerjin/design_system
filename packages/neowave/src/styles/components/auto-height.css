@@ -1,0 +1,22 @@
+/* NEOWAVE AutoHeight — owner: effects
+ *
+ * The component measures .nw-auto-height__content (ResizeObserver) and writes an explicit
+ * height on the box. Heights are sizes, so they use --nw-transition-height (ease-out), never a
+ * spring. [data-ready] skips the first measurement; [data-animating] clips only while the
+ * height moves so focus rings and popovers are not cut off at rest.
+ * --nw-transition-height is 0s under reduced motion: the height jumps (no layout movement).
+ */
+@layer components {
+  .nw-auto-height[data-ready] {
+    transition: height var(--nw-transition-height);
+  }
+
+  .nw-auto-height[data-animating] {
+    overflow: clip;
+  }
+
+  /* flow-root keeps child margins inside the measured box */
+  .nw-auto-height__content {
+    display: flow-root;
+  }
+}

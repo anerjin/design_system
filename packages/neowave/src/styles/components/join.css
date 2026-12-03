@@ -8,10 +8,16 @@
  * 1px, and only the outer corners keep a radius. Horizontal groups read as one
  * pill (matching the pill buttons); vertical stacks use the field radius.
  * The doubled class raises specificity above each control's own radius.
+ *
+ * Toggle group: when a direct child is selected (aria-pressed / aria-selected /
+ * a checked radio or checkbox), Join measures it (useActiveIndicator) and a soft
+ * highlight slides behind it (.3s ease-out, x --nw-motion). Give the children a
+ * transparent background (ghost/outline) to see it.
  */
 @layer components {
   .nw-join {
     --_radius: var(--nw-radius-pill);
+    position: relative;
     display: inline-flex;
     align-items: stretch;
     isolation: isolate;
@@ -66,5 +72,35 @@
   .nw-join__item {
     display: inline-flex;
     align-items: center;
+  }
+
+  /* ---- Sliding selection highlight ------------------------------------- */
+  .nw-join[data-indicator]::before {
+    --_slide: calc(var(--nw-duration-base) * var(--nw-motion)) var(--nw-ease-out);
+
+    --_inset: 3px; /* a thumb inside the segment, clear of the 1px dividers */
+
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: -1;
+    width: calc(var(--_ind-w) - var(--_inset) * 2);
+    height: calc(var(--_ind-h) - var(--_inset) * 2);
+    border-radius: max(0px, calc(var(--_radius) - var(--_inset)));
+    background: color-mix(in srgb, var(--nw-ink) 10%, transparent);
+    pointer-events: none;
+    translate: calc(var(--_ind-x) + var(--_inset)) calc(var(--_ind-y) + var(--_inset));
+    transition:
+      translate var(--_slide),
+      width var(--_slide),
+      height var(--_slide),
+      opacity var(--nw-transition-fast);
+  }
+  .nw-join[data-indicator='init']::before {
+    transition: none;
+  }
+  .nw-join[data-indicator='hidden']::before {
+    opacity: 0;
   }
 }

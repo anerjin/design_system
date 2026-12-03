@@ -1,7 +1,8 @@
+import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { Table, type TableColumn } from '../src/react/Table';
+import { Table, type SortConfig, type TableColumn } from '../src/react/Table';
 
 interface Row {
   id: string;
@@ -131,5 +132,68 @@ describe('Table — 전체 선택 (audit #15)', () => {
     const onSelect = renderPage(['1', '4', '5']);
     await user.click(headerCheckbox());
     expect(onSelect).toHaveBeenLastCalledWith(['1']);
+  });
+});
+
+describe('Table — animateSort', () => {
+  const data: Row[] = [
+    { id: 'b', name: 'B' },
+    { id: 'a', name: 'A' },
+    { id: 'c', name: 'C' },
+  ];
+  const bodyOrder = (table: HTMLElement) =>
+    within(table)
+      .getAllByRole('row')
+      .slice(1)
+      .map((tr) => tr.textContent);
+
+  it('View Transition으로 감싸도 정렬 결과는 같다 (비제어·제어)', async () => {
+    const user = userEvent.setup();
+    // jsdom에는 startViewTransition이 없다 — 콜백을 바로 실행하는 대역으로 실제 경로를 탄다
+    const start = vi.fn((update: () => void) => {
+      update();
+      const done = Promise.resolve();
+      return { finished: done, ready: done, updateCallbackDone: done, skipTransition: () => {} };
+    });
+    Object.defineProperty(document, 'startViewTransition', { configurable: true, value: start });
+
+    function Controlled() {
+      const [sort, setSort] = useState<SortConfig>({ key: 'name', direction: 'desc' });
+      return (
+        <Table<Row>
+          animateSort
+          aria-label="제어"
+          columns={columns}
+          data={data}
+          rowKey={(row) => row.id}
+          sortConfig={sort}
+          onSortChange={(key, direction) => setSort({ key, direction })}
+        />
+      );
+    }
+
+    try {
+      render(
+        <>
+          <Table<Row> animateSort aria-label="비제어" columns={columns} data={data} rowKey={(row) => row.id} />
+          <Controlled />
+        </>,
+      );
+      const uncontrolled = screen.getByRole('table', { name: '비제어' });
+      const controlled = screen.getByRole('table', { name: '제어' });
+
+      await user.click(within(uncontrolled).getByText('이름'));
+      expect(bodyOrder(uncontrolled)).toEqual(['A', 'B', 'C']);
+      await user.click(within(uncontrolled).getByText('이름'));
+      expect(bodyOrder(uncontrolled)).toEqual(['C', 'B', 'A']);
+
+      expect(bodyOrder(controlled)).toEqual(['C', 'B', 'A']);
+      await user.click(within(controlled).getByText('이름'));
+      expect(bodyOrder(controlled)).toEqual(['A', 'B', 'C']);
+
+      expect(start).toHaveBeenCalledTimes(3);
+    } finally {
+      delete (document as { startViewTransition?: unknown }).startViewTransition;
+    }
   });
 });

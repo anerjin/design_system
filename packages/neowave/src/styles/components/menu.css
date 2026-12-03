@@ -12,6 +12,14 @@
  *   .nw-menu__submenu            nested ul
  *
  * Active item = accent role: --nw-accent-soft fill + --nw-accent-strong text.
+ *
+ * Motion: one highlight (the list's ::before, placed by useActiveIndicator) slides between
+ * the current item and the hovered / focused one on base ease-out × --nw-motion — see "Sliding
+ * highlight". A group's chevron turns on --nw-spring-pop. Its submenu grows through the
+ * <details> ::details-content box (grid rows 0fr → 1fr on --nw-transition-height) and fades in
+ * (fast) / out (instant); a horizontal menu's floating panel only fades. Browsers without
+ * ::details-content (before Chrome 131 / Safari 18.4 / Firefox 143) open the group instantly.
+ * Under reduced motion the slide and the height change are instant; fades stay.
  */
 @layer components {
   .nw-menu {
@@ -92,6 +100,61 @@
     cursor: not-allowed;
   }
 
+  /* ---- Sliding highlight ---------------------------------------------- */
+  /* Menu.tsx (useActiveIndicator) writes --_ind-x/-y/-w/-h (px from the list's padding box, so
+   * physical top/left also in RTL) and data-indicator = init | ready | hidden on the list. One
+   * ::before then rests on the current item and, with a fine hover pointer, follows the hovered
+   * or focused item, returning when the pointer leaves; with no current item it fades out.
+   * The li are positioned and come after ::before in the tree, so they paint above it without a
+   * z-index or a new stacking context — a horizontal menu's floating panel keeps its z-index.
+   * That panel paints over the list, so its items are not targets and keep their own fills.
+   * Before the hook runs (SSR, no JS) the items' own hover / active fills are the fallback. */
+  .nw-menu[data-indicator] {
+    position: relative;
+  }
+  .nw-menu[data-indicator]::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--_ind-w, 0px);
+    height: var(--_ind-h, 0px);
+    translate: var(--_ind-x, 0px) var(--_ind-y, 0px);
+    border-radius: var(--nw-radius-md);
+    background-color: var(--nw-accent-soft); /* the active fill; hover fill below */
+    pointer-events: none;
+    transition:
+      translate calc(var(--nw-duration-base) * var(--nw-motion)) var(--nw-ease-out),
+      width calc(var(--nw-duration-base) * var(--nw-motion)) var(--nw-ease-out),
+      height calc(var(--nw-duration-base) * var(--nw-motion)) var(--nw-ease-out),
+      background-color var(--nw-transition-fast),
+      opacity var(--nw-transition-fast);
+  }
+  /* First placement and return from hidden: appear in place (fade only), no slide */
+  .nw-menu[data-indicator='init']::before {
+    transition: opacity var(--nw-transition-fast);
+  }
+  .nw-menu[data-indicator='hidden']::before {
+    opacity: 0;
+  }
+
+  /* The highlight paints the fills now. No background transition, so the active item's own
+   * fill does not linger under the highlight when the hook first marks the list. */
+  .nw-menu[data-indicator]:not(.nw-menu--horizontal) .nw-menu__item,
+  .nw-menu--horizontal[data-indicator] .nw-menu__item:not(.nw-menu__submenu *) {
+    background-color: transparent;
+    transition: color var(--nw-transition-fast);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    /* Pointer in the list but not on the current item, or keyboard focus on another item:
+     * the highlight takes the hover fill */
+    .nw-menu[data-indicator]:hover:not(:has(.nw-menu__item:is(.is-active, [aria-current='page']):hover))::before,
+    .nw-menu[data-indicator]:has(.nw-menu__item:focus-visible:not(.is-active, [aria-current='page']))::before {
+      background-color: var(--nw-elevated);
+    }
+  }
+
   /* ---- Item parts ----------------------------------------------------- */
   .nw-menu__icon {
     display: inline-flex;
@@ -155,11 +218,46 @@
     border-bottom: 1.5px solid currentColor;
     translate: 0 -0.1em;
     rotate: 45deg;
-    transition: rotate var(--nw-transition-fast), translate var(--nw-transition-fast);
+    transition:
+      rotate var(--nw-spring-pop),
+      translate var(--nw-spring-pop);
   }
   .nw-menu__group[open] > summary::after {
     translate: 0 0.1em;
     rotate: 225deg;
+  }
+
+  /* Submenu height. The grid row is minmax(0, Nfr) rather than Nfr so the submenu's own
+   * margins cannot hold a closed row open (no jump when content-visibility hides it at the end).
+   * 2px of padding (cancelled by a negative margin, so the layout is unchanged) keeps the focus
+   * ring of the first / last item inside the clip; only the block axis clips, so rings and the
+   * floating panel are never cut sideways. The box overlaps its summary by those 2px, so it lets
+   * pointers through and the submenu takes them back. Separate rules: browsers that do not know
+   * ::details-content drop only these. */
+  .nw-menu__group::details-content {
+    display: grid;
+    grid-template-rows: minmax(0, 0fr);
+    margin-block: -2px;
+    padding-block: 2px;
+    overflow-x: visible;
+    overflow-y: clip;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      grid-template-rows var(--nw-transition-height),
+      opacity var(--nw-transition-instant),
+      content-visibility var(--nw-duration-base) allow-discrete;
+  }
+  .nw-menu__group[open]::details-content {
+    grid-template-rows: minmax(0, 1fr);
+    opacity: 1;
+    transition:
+      grid-template-rows var(--nw-transition-height),
+      opacity var(--nw-transition-fast),
+      content-visibility var(--nw-duration-base) allow-discrete;
+  }
+  .nw-menu__group > .nw-menu__submenu {
+    pointer-events: auto;
   }
 
   .nw-menu__submenu {

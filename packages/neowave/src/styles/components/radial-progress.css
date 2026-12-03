@@ -8,14 +8,35 @@
  *     --neutral … --error         ring color (default primary)
  *   .nw-radial-progress__ring     rotated so progress starts at 12 o'clock
  *   .nw-radial-progress__track    sunken background ring
- *   .nw-radial-progress__fill     progress arc; [data-complete] draws a full circle
+ *   .nw-radial-progress__fill     progress arc; closes into a full ring at 100
  *   .nw-radial-progress__value    centered label
+ *     --count                     default percentage: the real text (__final, transparent) with a CSS
+ *                                 counter drawn over it in the same grid cell (aria-hidden; AT reads
+ *                                 aria-valuenow / aria-valuetext)
+ *
+ * Motion: --_radial-v follows --value. It starts at 0 (@starting-style) and transitions over
+ * --nw-duration-count with --nw-ease-out, so the ring fills on mount and between values while the
+ * counter counts along. Reduced motion: no transition, the final value shows at once.
+ * Without @property / @starting-style (Firefox < 128 / 129) the final value shows at once.
  */
+@property --_radial-v {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+/* Integer copy of the value for the counter (calc() rounds a number to the nearest integer) */
+@property --_radial-n {
+  syntax: '<integer>';
+  inherits: false;
+  initial-value: 0;
+}
+
 @layer components {
   .nw-radial-progress {
     --_tone: var(--nw-primary);
     --_stroke: clamp(1px, var(--thickness), calc(var(--size) / 3));
     --_length: calc((var(--size) - var(--_stroke) - 2px) * 3.14159265359);
+    --_radial-v: var(--value, 0);
 
     position: relative;
     display: inline-grid;
@@ -28,6 +49,12 @@
     font-size: var(--nw-control-fs-md);
     line-height: 1;
     vertical-align: middle;
+    transition: --_radial-v var(--nw-duration-count) var(--nw-ease-out);
+  }
+  @starting-style {
+    .nw-radial-progress {
+      --_radial-v: 0;
+    }
   }
 
   /* ---- Colors --------------------------------------------------------- */
@@ -78,17 +105,20 @@
   }
 
   .nw-radial-progress__fill {
+    /* 0 → 1 over the last half percent: the dash grows by one stroke and starts at 12 o'clock,
+     * so both round caps meet there and the ring closes without a seam */
+    --_close: clamp(0, (var(--_radial-v) - 99.5) * 2, 1);
+
     stroke: var(--_tone);
     /* Include the two half-width caps in the visible progress length */
-    stroke-dasharray: max(0px, calc(var(--_length) * var(--value) / 100 - var(--_stroke))) var(--_length);
-    stroke-dashoffset: calc(var(--_stroke) / -2);
-    transition:
-      stroke-dasharray var(--nw-transition-base),
-      stroke var(--nw-transition-fast);
-  }
-  .nw-radial-progress__fill[data-complete] {
-    stroke-dasharray: none;
-    stroke-dashoffset: 0;
+    stroke-dasharray: calc(
+        max(0px, var(--_length) * var(--_radial-v) / 100 - var(--_stroke)) + var(--_stroke) * var(--_close)
+      )
+      var(--_length);
+    stroke-dashoffset: calc(var(--_stroke) / -2 * (1 - var(--_close)));
+    /* A zero-length dash still draws its round caps as a dot: fade it out below 0.5 */
+    opacity: clamp(0, var(--_radial-v) * 2, 1);
+    transition: stroke var(--nw-transition-fast);
   }
 
   /* ---- Value ---------------------------------------------------------- */
@@ -103,5 +133,32 @@
     font-variant-numeric: tabular-nums;
     letter-spacing: var(--nw-tracking-tight);
     text-align: center;
+  }
+  /* The final text keeps its place in the DOM (selectable, found by find-in-page) and the width of
+   * the cell; the counter sits on top of it and lands on the same number. */
+  .nw-radial-progress__value--count {
+    --_radial-n: calc(var(--_radial-v));
+
+    display: grid;
+    place-items: center;
+    counter-reset: nw-radial-progress var(--_radial-n);
+  }
+  .nw-radial-progress__final,
+  .nw-radial-progress__value--count::after {
+    grid-area: 1 / 1;
+  }
+  .nw-radial-progress__final {
+    opacity: 0;
+  }
+  .nw-radial-progress__value--count::after {
+    content: counter(nw-radial-progress) '%';
+    pointer-events: none;
+    user-select: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nw-radial-progress {
+      transition: none;
+    }
   }
 }

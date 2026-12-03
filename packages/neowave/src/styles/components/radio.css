@@ -6,6 +6,8 @@
  *
  * Checked state is a filled circle in the tone with a dot in the tone's content
  * color (like the checkbox mark), so even a light-gray tone reads as checked.
+ * Motion: the dot (::before) springs in on --nw-spring-bounce and shrinks away fast.
+ * Its start scale is multiplied by --nw-motion, so reduced motion only fades it.
  */
 @layer components {
   .nw-radio {
@@ -15,8 +17,9 @@
     --_border: color-mix(in srgb, var(--nw-ink-muted) 65%, transparent);
 
     appearance: none;
-    display: inline-block;
+    display: inline-grid;
     flex-shrink: 0;
+    place-content: center;
     width: var(--_size);
     height: var(--_size);
     margin: 0;
@@ -28,16 +31,44 @@
     transition:
       background-color var(--nw-transition-fast),
       border-color var(--nw-transition-fast),
-      box-shadow var(--nw-transition-fast);
+      box-shadow var(--nw-transition-fast),
+      scale var(--nw-spring-press);
   }
 
-  .nw-radio:hover:not(:disabled) {
-    border-color: var(--_tone);
+  /* Dot */
+  .nw-radio::before {
+    content: '';
+    width: calc((var(--_size) - 3px) * 0.42);
+    height: calc((var(--_size) - 3px) * 0.42);
+    border-radius: 50%;
+    background: var(--_on-tone);
+    opacity: 0;
+    scale: calc(1 - var(--nw-motion));
+    transition:
+      scale var(--nw-transition-instant),
+      opacity var(--nw-transition-instant);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .nw-radio:hover:not(:disabled) {
+      border-color: var(--_tone);
+    }
+  }
+
+  .nw-radio:active:not(:disabled) {
+    scale: calc(1 - var(--nw-motion) * 0.1);
   }
 
   .nw-radio:checked {
     border-color: var(--_tone);
-    background: radial-gradient(circle, var(--_on-tone) 0 30%, var(--_tone) calc(30% + 0.5px));
+    background: var(--_tone);
+  }
+  .nw-radio:checked::before {
+    opacity: 1;
+    scale: 1;
+    transition:
+      scale var(--nw-spring-bounce),
+      opacity var(--nw-transition-fast);
   }
 
   .nw-radio:focus-visible {

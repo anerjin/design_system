@@ -4,10 +4,17 @@
  *   .nw-hero--center|start|end   content alignment (default center)
  *   .nw-hero__overlay            translucent canvas veil over a background image
  *   .nw-hero__content            flex row, max 80rem wide
+ *   .nw-hero--reveal             opt-in: content enters on mount (see Motion below)
  *
  * The overlay is a veil of the theme canvas rather than a dark scrim, and content
  * on top of it is painted with --nw-ink: readable in light and dark themes alike
  * (neowave.one `.portfolio-card__overlay` uses the same light veil).
+ *
+ * Motion (--reveal): on mount each child of the content rises 24px (--nw-shift-lg × --nw-motion)
+ * out of a --nw-blur-md blur, 60ms apart (2 × --nw-stagger), on --nw-duration-slow ease-out.
+ * A lone wrapper <div> (with element children) is looked through, so its children stagger. Under reduced
+ * motion the shift, blur and stagger tokens are 0: everything fades in together. The keyframe
+ * fills backwards only, so no filter / translate stays on the children afterwards.
  */
 @layer components {
   .nw-hero {
@@ -54,5 +61,48 @@
   .nw-hero--end > .nw-hero__content {
     justify-content: flex-end;
     text-align: end;
+  }
+
+  /* ---- Reveal (opt-in) ------------------------------------------------ */
+  @keyframes nw-hero-reveal {
+    from {
+      opacity: 0;
+      filter: blur(var(--nw-blur-md));
+      translate: 0 calc(var(--nw-motion) * var(--nw-shift-lg));
+    }
+  }
+
+  .nw-hero--reveal {
+    --_reveal-step: calc(2 * var(--nw-stagger)); /* 60ms; 0 under reduced motion */
+  }
+
+  /* A lone wrapper div with element children is looked through (Firefox < 121 has no :has()
+   * and drops this rule: content simply shows) */
+  .nw-hero--reveal > .nw-hero__content > :not(div:only-child:has(> *)),
+  .nw-hero--reveal > .nw-hero__content > div:only-child:has(> *) > * {
+    animation: nw-hero-reveal var(--nw-duration-slow) var(--nw-ease-out) backwards;
+    animation-delay: calc(var(--_reveal-i, 0) * var(--_reveal-step));
+  }
+
+  /* Stagger index; the sixth child on shares the last step */
+  .nw-hero--reveal > .nw-hero__content > :nth-child(2),
+  .nw-hero--reveal > .nw-hero__content > div:only-child > :nth-child(2) {
+    --_reveal-i: 1;
+  }
+  .nw-hero--reveal > .nw-hero__content > :nth-child(3),
+  .nw-hero--reveal > .nw-hero__content > div:only-child > :nth-child(3) {
+    --_reveal-i: 2;
+  }
+  .nw-hero--reveal > .nw-hero__content > :nth-child(4),
+  .nw-hero--reveal > .nw-hero__content > div:only-child > :nth-child(4) {
+    --_reveal-i: 3;
+  }
+  .nw-hero--reveal > .nw-hero__content > :nth-child(5),
+  .nw-hero--reveal > .nw-hero__content > div:only-child > :nth-child(5) {
+    --_reveal-i: 4;
+  }
+  .nw-hero--reveal > .nw-hero__content > :nth-child(n + 6),
+  .nw-hero--reveal > .nw-hero__content > div:only-child > :nth-child(n + 6) {
+    --_reveal-i: 5;
   }
 }

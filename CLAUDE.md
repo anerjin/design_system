@@ -4,7 +4,7 @@ Claude Code가 이 저장소에서 작업할 때 참고하는 안내입니다.
 
 ## 무엇인가
 
-**NEOWAVE** React 디자인 시스템(`@neowave/core` v3.0.0)과 그 카탈로그 사이트(`apps/gallery`)를 담은
+**NEOWAVE** React 디자인 시스템(`@neowave/core` v3.1.0)과 그 카탈로그 사이트(`apps/gallery`)를 담은
 npm workspaces 모노레포입니다. 색은 **흰색~검은색 사이 순수 회색만** 쓰고, 유채색은 상태 4색(info·success·warning·error)뿐입니다.
 **daisyUI도 Tailwind도 쓰지 않습니다.** 순수 CSS(`--nw-*` 토큰 + `nw-*` BEM 클래스)로 만듭니다.
 유틸리티 클래스는 없습니다. Tailwind 클래스(`flex gap-2`, `bg-card` …)를 새로 쓰지 마세요 — 아무 효과가 없습니다.
@@ -90,6 +90,21 @@ Button.displayName = 'Button';
 | `dist/neowave-tokens.css` | `--nw-*` 토큰만 |
 | `dist/index.js` / `.cjs` / `neowave.umd.js` | Vite 라이브러리 번들 (ESM/CJS/UMD) |
 | `dist/*.d.ts` | `tsc`가 내보내는 타입 선언 — `build`는 JS를 내보내지 않는다 |
+
+### 모션 — 이 시스템의 핵심 특징
+
+- 모든 컴포넌트에 애니메이션이 있습니다. **모션 라이브러리(Motion 등)는 쓰지 않습니다.** CSS(`@starting-style`,
+  `transition-behavior: allow-discrete`, `linear()` 스프링, `grid-template-rows`, scroll-driven, View Transition)와
+  `src/react/motion/`의 내부 훅(usePresence, useActiveIndicator, withViewTransition, useCountUp, usePointerVars,
+  useReducedMotion)으로 만듭니다. 훅은 `index.ts`로 공개하지 않습니다.
+- **작업 전에 `src/styles/README.md`의 "모션" 절(토큰표, 규칙 1~11)을 읽을 것.** 핵심:
+  진입 `--nw-ease-out`·퇴장은 더 빠르게(`instant`), 스프링(`--nw-spring-press/pop/bounce`)은 transform에만,
+  이동 거리·시작 scale에는 `--nw-motion`을 곱함(reduced에서 0), 높이는 `--nw-transition-height`,
+  하이라이트는 `calc(var(--nw-duration-base) * var(--nw-motion))`, hover는 `(hover:hover) and (pointer:fine)` 안,
+  무한 루프는 reduced에서 `nw-pulse` 같은 대체, `@property` 이름에 컴포넌트 접두사.
+- 효과 컴포넌트(Effects 분류): CountingNumber, SlidingNumber, ShimmeringText, TypingText, RotatingText, Highlight,
+  AutoHeight, ScrollProgress, Tilt, Shine.
+- 수치는 Animate UI 공개 문서를 참고했지만 **코드는 가져오지 않습니다**(MIT + Commons Clause, 재배포 금지).
 
 ### 접근성
 

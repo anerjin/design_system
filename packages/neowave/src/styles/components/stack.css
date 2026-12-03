@@ -3,11 +3,17 @@
  * Overlaps children in one grid like a pile of cards. The first child sits on
  * top; the next two peek out behind it toward the `--top/--bottom/--start/--end`
  * side. A 5-track grid gives each layer its own inset.
+ *
+ * Motion: on hover (fine pointers only) the back layers fan out further toward the
+ * peek side, one after another (--nw-stagger, --nw-spring-pop). --_dx / --_dy hold
+ * that side's direction; the distance is multiplied by --nw-motion.
  */
 @layer components {
   .nw-stack {
     --_o1: 4px;
     --_o2: 5px;
+    --_dx: 0;
+    --_dy: 1;
 
     display: inline-grid;
     grid-template-columns: var(--_o1) var(--_o2) 1fr var(--_o2) var(--_o1);
@@ -17,6 +23,27 @@
   .nw-stack > * {
     width: 100%;
     height: 100%;
+    transition:
+      translate var(--nw-spring-pop),
+      opacity var(--nw-transition-fast);
+  }
+  .nw-stack > :nth-child(2) {
+    transition-delay: var(--nw-stagger);
+  }
+  .nw-stack > :nth-child(n + 3) {
+    transition-delay: calc(var(--nw-stagger) * 2);
+  }
+
+  /* Fan out on hover */
+  @media (hover: hover) and (pointer: fine) {
+    .nw-stack:hover > :nth-child(2) {
+      translate: calc(var(--_dx) * var(--nw-motion) * var(--nw-shift-sm))
+        calc(var(--_dy) * var(--nw-motion) * var(--nw-shift-sm));
+    }
+    .nw-stack:hover > :nth-child(n + 3) {
+      translate: calc(var(--_dx) * var(--nw-motion) * var(--nw-shift-md))
+        calc(var(--_dy) * var(--nw-motion) * var(--nw-shift-md));
+    }
   }
   .nw-stack > :nth-child(n + 2) {
     opacity: 0.7;
@@ -45,6 +72,9 @@
   }
 
   /* Top */
+  .nw-stack.nw-stack--top {
+    --_dy: -1;
+  }
   .nw-stack.nw-stack--top > * {
     grid-area: 1 / 3 / 4 / 4;
   }
@@ -56,6 +86,13 @@
   }
 
   /* Start */
+  .nw-stack.nw-stack--start {
+    --_dx: -1;
+    --_dy: 0;
+  }
+  .nw-stack.nw-stack--start:dir(rtl) {
+    --_dx: 1;
+  }
   .nw-stack.nw-stack--start > * {
     grid-area: 3 / 1 / 4 / 4;
   }
@@ -67,6 +104,13 @@
   }
 
   /* End */
+  .nw-stack.nw-stack--end {
+    --_dx: 1;
+    --_dy: 0;
+  }
+  .nw-stack.nw-stack--end:dir(rtl) {
+    --_dx: -1;
+  }
   .nw-stack.nw-stack--end > * {
     grid-area: 3 / 3 / 4 / 6;
   }

@@ -111,7 +111,7 @@
       background: var(--_chevron);
       mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
         center / 1em 1em no-repeat;
-      transition: rotate var(--nw-transition-fast);
+      transition: rotate var(--nw-spring-pop);
     }
     .nw-select:open::picker-icon {
       rotate: 180deg;
@@ -133,25 +133,31 @@
       background: var(--nw-card);
       color: var(--nw-ink);
       box-shadow: var(--nw-shadow-lg);
+      /* Closed / exit: a quick rewind of the entry */
       opacity: 0;
-      transform: translateY(-4px) scale(0.98);
+      transform: translateY(calc(var(--nw-motion) * var(--nw-shift-sm) * -1)) scale(var(--nw-scale-menu));
       transform-origin: top center;
       transition:
-        opacity var(--nw-transition-fast),
-        transform var(--nw-transition-fast),
-        display var(--nw-duration-fast) allow-discrete,
-        overlay var(--nw-duration-fast) allow-discrete;
+        opacity var(--nw-transition-instant),
+        transform var(--nw-transition-instant),
+        display var(--nw-duration-instant) allow-discrete,
+        overlay var(--nw-duration-instant) allow-discrete;
     }
 
     .nw-select:not([multiple]):open::picker(select) {
       opacity: 1;
       transform: translateY(0) scale(1);
+      transition:
+        opacity var(--nw-transition-fast),
+        transform var(--nw-spring-pop),
+        display var(--nw-duration-fast) allow-discrete,
+        overlay var(--nw-duration-fast) allow-discrete;
     }
 
     @starting-style {
       .nw-select:not([multiple]):open::picker(select) {
         opacity: 0;
-        transform: translateY(-4px) scale(0.98);
+        transform: translateY(calc(var(--nw-motion) * var(--nw-shift-sm) * -1)) scale(var(--nw-scale-menu));
       }
     }
 

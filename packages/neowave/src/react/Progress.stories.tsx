@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Button } from './Button';
 import { Progress } from './Progress';
 import type { Color, Size } from './utils';
 
@@ -100,4 +102,28 @@ export const Steps_: Story = {
       ))}
     </div>
   ),
+};
+
+/** 마운트 때 0부터, 값이 바뀌면 이전 값부터 차오른다. 오른쪽에서 왼쪽으로 쓰는 문서에서는 오른쪽부터 찬다 */
+export const ValueChange: Story = {
+  name: '값 변경 · RTL',
+  render: function ValueChangeExample() {
+    const [value, setValue] = useState(30);
+    return (
+      <div className="ex-stack ex-max-sm ex-gap-4">
+        <Progress value={value} color="primary" label="LTR" showValue />
+        <div dir="rtl">
+          <Progress value={value} color="primary" label="RTL" showValue />
+        </div>
+        <div className="ex-row ex-gap-2">
+          <Button size="sm" variant="surface" onClick={() => setValue(0)}>
+            0%
+          </Button>
+          <Button size="sm" color="primary" onClick={() => setValue((v) => Math.min(100, v + 20))}>
+            +20%
+          </Button>
+        </div>
+      </div>
+    );
+  },
 };

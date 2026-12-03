@@ -2,33 +2,52 @@
  *
  * Sunken placeholder with a soft sheen. Size comes from the consumer (h-* / w-*).
  *
- *   .nw-skeleton
+ *   .nw-skeleton                       ::after is the sheen band
  *   .nw-skeleton-text                  stacked lines (SkeletonText)
  *   .nw-skeleton-text__line            one 16px line
  *   .nw-skeleton-text__line--short     shorter last line
+ *
+ * Motion: the sheen slides across with translate (-100% → 100%, 1.8s --nw-ease-in-out, infinite),
+ * clipped by the placeholder. Reduced motion: no sheen; the placeholder pulses its opacity.
  */
 @layer components {
   .nw-skeleton {
+    position: relative;
+    overflow: hidden;
     border-radius: var(--nw-radius-sm);
     background-color: var(--nw-surface);
+  }
+
+  .nw-skeleton::after {
+    content: '';
+    position: absolute;
+    inset: 0;
     background-image: linear-gradient(
       105deg,
-      transparent 0% 40%,
+      transparent 0% 30%,
       color-mix(in srgb, var(--nw-card) 70%, transparent) 50%,
-      transparent 60% 100%
+      transparent 70% 100%
     );
-    background-repeat: no-repeat;
-    background-size: 200% 100%;
-    background-position-x: -50%;
+    pointer-events: none;
+    translate: -100% 0;
     animation: nw-skeleton-sheen 1.8s var(--nw-ease-in-out) infinite;
   }
 
   @keyframes nw-skeleton-sheen {
-    0% {
-      background-position-x: 150%;
+    from {
+      translate: -100% 0;
     }
-    100% {
-      background-position-x: -50%;
+    to {
+      translate: 100% 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nw-skeleton {
+      animation: nw-pulse 2s var(--nw-ease-in-out) infinite;
+    }
+    .nw-skeleton::after {
+      content: none;
     }
   }
 

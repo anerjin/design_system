@@ -5,6 +5,7 @@ import { cx } from './utils';
 
 export type CarouselDirection = 'horizontal' | 'vertical';
 export type CarouselSnap = 'start' | 'center' | 'end';
+export type CarouselEffect = 'none' | 'focus';
 
 const DIRECTION: Record<CarouselDirection, string> = {
   horizontal: 'nw-carousel--horizontal',
@@ -15,6 +16,11 @@ const SNAP: Record<CarouselSnap, string> = {
   start: 'nw-carousel--snap-start',
   center: 'nw-carousel--snap-center',
   end: 'nw-carousel--snap-end',
+};
+
+const EFFECT: Record<CarouselEffect, string | undefined> = {
+  none: undefined,
+  focus: 'nw-carousel--focus',
 };
 
 export interface CarouselItem {
@@ -47,6 +53,14 @@ export interface CarouselProps extends React.HTMLAttributes<HTMLDivElement> {
    */
   showControls?: boolean;
 
+  /**
+   * 스크롤 효과. `focus`는 가운데에서 멀어지는 슬라이드를 0.8배로 줄이고 흐리게 한다
+   * (scroll-driven 애니메이션 — Chromium · Safari 26+, 동작 줄이기 설정이나 Firefox에서는 정적).
+   * 슬라이드가 가운데에 멈추도록 `snap="center"`와 함께 쓴다.
+   * @default 'none'
+   */
+  effect?: CarouselEffect;
+
   /** 각 슬라이드에 적용할 추가 클래스 (폭 지정 등) */
   itemClassName?: string;
 }
@@ -72,6 +86,7 @@ export const Carousel = forwardRef<HTMLDivElement, CarouselProps>(
       direction = 'horizontal',
       snap = 'start',
       showControls = false,
+      effect = 'none',
       itemClassName,
       className,
       ...props
@@ -83,7 +98,7 @@ export const Carousel = forwardRef<HTMLDivElement, CarouselProps>(
       role="region"
       aria-roledescription="캐러셀"
       aria-label="슬라이드"
-      className={cx('nw-carousel', DIRECTION[direction], SNAP[snap], className)}
+      className={cx('nw-carousel', DIRECTION[direction], SNAP[snap], EFFECT[effect], className)}
       {...props}
     >
       {items.map((item, index) => {

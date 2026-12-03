@@ -1,19 +1,38 @@
 /* NEOWAVE Progress — owner: session-41
  *
- * Native <progress> on a sunken track (neowave.one .assessment__progress).
+ * Pill bar on a sunken track (neowave.one .assessment__progress).
  *
- *   .nw-progress                     the bar; :indeterminate slides a segment
+ *   .nw-progress                     the track. In React a <span> holding an invisible native
+ *                                    <progress> (semantics); the fill is its ::before.
+ *                                    A bare <progress class="nw-progress"> still works (native fill).
  *     --neutral … --error            fill color (default accent: "on" state color)
  *     --xs … --xl                    thickness 4 / 6 / 8 / 12 / 16px
+ *     --indeterminate                a segment sweeps across (set by the `indeterminate` prop)
+ *   .nw-progress__native             the <progress>, transparent over the track
  *   .nw-progress-field               label row + bar (rendered when label/showValue is set)
  *   .nw-progress-field__header
  *   .nw-progress-field__label
- *   .nw-progress-field__value
+ *   .nw-progress-field__value        value label; counts up with the bar (showValue)
+ *     .is-counting                   while __live (aria-hidden counting copy) covers __final (real text)
+ *
+ * Motion: --_progress-v follows --value (0–100, inline from Progress.tsx). It starts at 0
+ * (@starting-style) and transitions over --nw-duration-count with --nw-ease-out; the fill is a
+ * full-width pill translated in from the inline start, clipped by the track. The indeterminate
+ * segment sweeps with translate. Reduced motion: the fill jumps to its value; the indeterminate
+ * segment rests in the middle and pulses. Without @property (Firefox < 128) value changes jump.
  */
+@property --_progress-v {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
 @layer components {
   .nw-progress {
     --_h: 0.5rem;
     --_tone: var(--nw-accent);
+    --_dir: 1;
+    --_progress-v: calc(var(--value, 0) / 100);
 
     appearance: none;
     position: relative;
@@ -26,9 +45,40 @@
     background: var(--nw-surface);
     color: var(--_tone);
     vertical-align: middle;
+    transition: --_progress-v var(--nw-duration-count) var(--nw-ease-out);
+  }
+  @starting-style {
+    .nw-progress {
+      --_progress-v: 0;
+    }
+  }
+  .nw-progress:dir(rtl) {
+    --_dir: -1;
   }
 
-  /* Each vendor pseudo-element needs its own rule: an unknown one drops the whole rule. */
+  /* Fill: the track's round clip shapes its start, its own radius the end cap */
+  .nw-progress:not(progress)::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--_tone);
+    translate: calc((var(--_progress-v) - 1) * var(--_dir) * 100%) 0;
+  }
+
+  .nw-progress__native {
+    appearance: none;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    border: 0;
+    opacity: 0;
+  }
+
+  /* Bare <progress class="nw-progress">. Each vendor pseudo-element needs its own rule:
+   * an unknown one drops the whole rule. */
   .nw-progress::-webkit-progress-bar {
     border-radius: var(--nw-radius-pill);
     background: transparent;
@@ -44,7 +94,24 @@
   }
 
   /* ---- Indeterminate -------------------------------------------------- */
-  .nw-progress:indeterminate {
+  .nw-progress.nw-progress--indeterminate::before {
+    inset-inline-end: auto;
+    width: 40%;
+    translate: calc(var(--_dir) * -100%) 0;
+    animation: nw-progress-sweep 1.4s var(--nw-ease-in-out) infinite;
+  }
+
+  @keyframes nw-progress-sweep {
+    from {
+      translate: calc(var(--_dir) * -100%) 0;
+    }
+    to {
+      translate: calc(var(--_dir) * 250%) 0;
+    }
+  }
+
+  /* Bare <progress> without a value: the native element can only paint, so a background slides */
+  progress.nw-progress:indeterminate {
     background:
       linear-gradient(var(--_tone) 0 0) no-repeat,
       var(--nw-surface);
@@ -70,6 +137,23 @@
       background-position:
         170% 0,
         0 0;
+    }
+  }
+
+  /* Reduced motion: the fill jumps; a loading segment rests in the middle and pulses */
+  @media (prefers-reduced-motion: reduce) {
+    .nw-progress {
+      transition: none;
+    }
+    .nw-progress.nw-progress--indeterminate::before {
+      translate: calc(var(--_dir) * 75%) 0;
+      animation: nw-pulse 2s var(--nw-ease-in-out) infinite;
+    }
+    progress.nw-progress:indeterminate {
+      background-position:
+        50% 0,
+        0 0;
+      animation: nw-pulse 2s var(--nw-ease-in-out) infinite;
     }
   }
 
@@ -141,8 +225,22 @@
   }
 
   .nw-progress-field__value {
+    display: grid;
     flex-shrink: 0;
+    justify-items: end;
     color: var(--nw-ink-muted);
     font-variant-numeric: tabular-nums;
+  }
+  /* Count-up (useCountUp): both copies share one cell; the final text keeps the width and stays
+   * readable by assistive tech at opacity 0. Reduced motion: the hook returns the final value at once. */
+  .nw-progress-field__final,
+  .nw-progress-field__live {
+    grid-area: 1 / 1;
+  }
+  .nw-progress-field__value.is-counting > .nw-progress-field__final {
+    opacity: 0;
+  }
+  .nw-progress-field__live {
+    user-select: none;
   }
 }

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Pagination } from './Pagination';
+import { Pagination, type PaginationProps } from './Pagination';
 import type { Color, Size } from './utils';
 
 const SIZES: Size[] = ['xs', 'sm', 'md', 'lg', 'xl'];
@@ -44,7 +44,19 @@ const meta: Meta<typeof Pagination> = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** 실제로 눌러 페이지가 바뀌는지 확인할 수 있다 */
+/** 눌러 볼 수 있는 Pagination — 현재 페이지 알약이 미끄러지는 것을 크기·색마다 확인한다 */
+function LivePagination({
+  initialPage = 3,
+  ...props
+}: Omit<PaginationProps, 'currentPage' | 'onPageChange'> & { initialPage?: number }) {
+  const [page, setPage] = useState(initialPage);
+  return <Pagination {...props} currentPage={page} onPageChange={setPage} />;
+}
+
+/**
+ * 실제로 눌러 페이지가 바뀌는지 확인할 수 있다. 현재 페이지 알약 하나가 버튼 사이를 미끄러지고
+ * (reduced motion에서는 바로 옮겨 간다), 생략 부호와 이전/다음 버튼은 건너뛴다.
+ */
 export const Default: Story = {
   render: function DefaultStory(args) {
     const [page, setPage] = useState(3);
@@ -56,14 +68,7 @@ export const Sizes: Story = {
   render: () => (
     <div className="ex-stack ex-gap-4">
       {SIZES.map((size) => (
-        <Pagination
-          key={size}
-          size={size}
-          align="start"
-          currentPage={3}
-          totalPages={10}
-          onPageChange={() => {}}
-        />
+        <LivePagination key={size} size={size} align="start" totalPages={10} />
       ))}
     </div>
   ),
@@ -73,15 +78,7 @@ export const Colors: Story = {
   render: () => (
     <div className="ex-stack">
       {COLORS.map((color) => (
-        <Pagination
-          key={color}
-          color={color}
-          size="sm"
-          align="start"
-          currentPage={3}
-          totalPages={7}
-          onPageChange={() => {}}
-        />
+        <LivePagination key={color} color={color} size="sm" align="start" totalPages={7} />
       ))}
     </div>
   ),
@@ -121,14 +118,7 @@ export const Alignment: Story = {
   render: () => (
     <div className="ex-stack ex-gap-4">
       {(['start', 'center', 'end'] as const).map((align) => (
-        <Pagination
-          key={align}
-          align={align}
-          size="sm"
-          currentPage={2}
-          totalPages={5}
-          onPageChange={() => {}}
-        />
+        <LivePagination key={align} align={align} size="sm" initialPage={2} totalPages={5} />
       ))}
     </div>
   ),

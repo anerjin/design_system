@@ -1,6 +1,8 @@
 import { Icon } from './Icon';
-import React, { forwardRef, useMemo } from 'react';
+import React, { forwardRef, useMemo, useRef } from 'react';
 import { Input } from './Input';
+import { useActiveIndicator } from './motion';
+import { SlidingNumber } from './SlidingNumber';
 import { cx, type Color, type Size } from './utils';
 
 export type PaginationAlign = 'start' | 'center' | 'end';
@@ -117,7 +119,8 @@ export interface PaginationProps extends Omit<React.HTMLAttributes<HTMLElement>,
 /**
  * NEOWAVE Pagination — `nw-pagination`
  *
- * 페이지 버튼을 알약 모양 묶음(`nw-pagination__group`) 안에 담는다.
+ * 페이지 버튼을 알약 모양 묶음(`nw-pagination__group`) 안에 담는다. 현재 페이지 표시는 알약 하나가
+ * 버튼 사이를 미끄러진다(`useActiveIndicator`; JS 전에는 버튼 자신의 배경).
  * 폭이 좁으면(컨테이너 기준 40rem 이하) 번호 대신 "N / M" 표시로 접힌다.
  *
  * @example
@@ -179,6 +182,13 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
       return result;
     }, [currentPage, totalPages, visiblePages, showEllipsis]);
 
+    // 현재 페이지 알약 — 묶음의 ::before가 이 버튼 자리로 미끄러진다 (pagination.css)
+    const groupRef = useRef<HTMLDivElement>(null);
+    useActiveIndicator(groupRef, {
+      active: '.nw-pagination__item--number[aria-current="page"]',
+      deps: [currentPage, pages],
+    });
+
     const go = (page: number) => {
       if (disabled || page === currentPage || page < 1 || page > totalPages) return;
       onPageChange(page);
@@ -207,7 +217,7 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
           </span>
         )}
 
-        <div className="nw-pagination__group">
+        <div ref={groupRef} className="nw-pagination__group">
           {showFirstLast && (
             <button
               type="button"
@@ -259,7 +269,10 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
           )}
 
           <span className={cx(item, 'nw-pagination__item--count')} aria-live="polite">
-            <strong>{currentPage}</strong>
+            {/* 자리마다 숫자 띠가 굴러간다. 마운트 때와 reduced motion에서는 바로 바뀐다 */}
+            <strong>
+              <SlidingNumber value={currentPage} format={{ useGrouping: false }} />
+            </strong>
             <span className="nw-pagination__total">/ {totalPages}</span>
           </span>
 

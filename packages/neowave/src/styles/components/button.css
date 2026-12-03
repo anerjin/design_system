@@ -50,7 +50,7 @@
       color var(--nw-transition-fast),
       border-color var(--nw-transition-fast),
       box-shadow var(--nw-transition-fast),
-      transform var(--nw-transition-fast);
+      scale var(--nw-spring-press);
   }
 
   .nw-button:hover {
@@ -59,9 +59,10 @@
     color: var(--_fg-hover);
   }
 
+  /* Press: a quick spring down to --nw-scale-press (1 under reduced motion) */
   .nw-button:active,
   .nw-button.is-active {
-    transform: scale(0.98);
+    scale: var(--nw-scale-press);
   }
 
   .nw-button:focus-visible {
@@ -197,7 +198,7 @@
     text-decoration-color: currentColor;
   }
   .nw-button.nw-button--link:active {
-    transform: none;
+    scale: none;
   }
 
   /* ---- Sizes ---------------------------------------------------------- */
@@ -253,7 +254,7 @@
     cursor: not-allowed;
     opacity: 0.45;
     box-shadow: none;
-    transform: none;
+    scale: none;
   }
   /* Anchors have no disabled attribute — block activation explicitly */
   .nw-button[aria-disabled='true'],

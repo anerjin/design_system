@@ -1,8 +1,20 @@
 import { Icon } from './Icon';
-import React, { forwardRef, useMemo, useState } from 'react';
+import React, { forwardRef, useId, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { Checkbox } from './Checkbox';
 import { Loading } from './Loading';
+import { prefersReducedMotion, withViewTransition } from './motion';
 import { cx, type Size } from './utils';
+
+/** animateSort에서 이름을 붙여 움직이는 최대 행 수 (화면 위쪽부터). 넘는 행은 페이지와 함께 교차 페이드된다. */
+const MAX_ANIMATED_ROWS = 50;
+
+/**
+ * view-transition-name에 쓸 수 있는 식별자 조각으로 바꾼다.
+ * 영숫자·하이픈 밖의 글자(`_` 포함)는 `_코드_`로 적는다 — 서로 다른 키가 같은 이름이 되지 않는다.
+ */
+const toIdent = (value: string) =>
+  value.replace(/[^a-zA-Z0-9-]/gu, (char) => `_${(char.codePointAt(0) ?? 0).toString(36)}_`);
 
 export type TableAlign = 'left' | 'center' | 'right';
 export type SortDirection = 'asc' | 'desc';
@@ -143,6 +155,16 @@ export interface TableProps<T = Record<string, unknown>> extends Omit<
   /** 정렬이 바뀔 때 호출된다 */
   onSortChange?: (key: string, direction: SortDirection) => void;
 
+  /**
+   * 헤더로 정렬할 때 행이 새 자리로 미끄러져 간다 (View Transition).
+   * 위쪽 50행까지만 움직이고 나머지는 페이지와 함께 교차 페이드된다. 미지원 브라우저·동작 줄이기 설정,
+   * 스크롤되는 표(`maxHeight`로 넘치거나 가로로 넘침)에서는 바로 정렬한다.
+   * 제어 정렬이면 `onSortChange` 안에서 상태를 동기로 바꿔야 새 순서가 찍힌다.
+   * 행 키는 `rowKey`로 행마다 고유하게 준다.
+   * @default false
+   */
+  animateSort?: boolean;
+
   /** 세로 스크롤을 위한 최대 높이 */
   maxHeight?: string | number;
 
@@ -200,6 +222,7 @@ function TableImpl<T>(
     emptyText = '데이터가 없습니다',
     sortConfig,
     onSortChange,
+    animateSort = false,
     maxHeight,
     onRowClick,
     rowClassName,
@@ -214,6 +237,13 @@ function TableImpl<T>(
 
   const [innerSelection, setInnerSelection] = useState<string[]>([]);
   const [innerSort, setInnerSort] = useState<SortConfig | undefined>(sortConfig);
+
+  // animateSort: 정렬 View Transition이 도는 동안에만 행에 이름을 붙인다 — 평소에 붙여 두면
+  // 페이지 전환 같은 다른 View Transition에도 행이 따로 끼어든다. useId로 표마다 이름이 겹치지 않게 한다.
+  const [namedRows, setNamedRows] = useState(false);
+  const sortTransition = useRef<ViewTransition>();
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const namePrefix = `nw-row${toIdent(useId())}-`;
 
   const selection = isSelectionControlled ? selectedRowKeys : innerSelection;
   const sort = isSortControlled ? sortConfig : innerSort;
@@ -265,20 +295,46 @@ function TableImpl<T>(
     }
   };
 
+  // 모션: 정렬 아이콘 교체는 CSS(table.css)가 맡는다. 행 재정렬은 animateSort일 때 View Transition으로 움직인다.
   const toggleSort = (key: string) => {
     const column = columns.find((col) => col.key === key);
     if (!column?.sortable) return;
 
     const direction: SortDirection = sort?.key === key && sort.direction === 'asc' ? 'desc' : 'asc';
+    const update = () => {
+      if (!isSortControlled) setInnerSort({ key, direction });
+      onSortChange?.(key, direction);
+    };
 
-    if (!isSortControlled) setInnerSort({ key, direction });
-    onSortChange?.(key, direction);
+    // 이름 붙은 행은 조상의 잘림(overflow)을 벗어나 그려진다 — 스크롤되는 표는 바로 정렬한다.
+    const wrapper = wrapperRef.current;
+    const scrolls =
+      !!wrapper &&
+      (wrapper.scrollHeight > wrapper.clientHeight + 1 || wrapper.scrollWidth > wrapper.clientWidth + 1);
+    if (!animateSort || scrolls || typeof document.startViewTransition !== 'function' || prefersReducedMotion()) {
+      update();
+      return;
+    }
+
+    // 브라우저가 옛 화면을 찍기 전에 행 이름이 DOM에 있어야 한다
+    flushSync(() => setNamedRows(true));
+    const transition = withViewTransition(update);
+    sortTransition.current = transition;
+    if (!transition) {
+      setNamedRows(false);
+      return;
+    }
+    const clear = () => {
+      if (sortTransition.current === transition) setNamedRows(false);
+    };
+    transition.finished.then(clear, clear);
   };
 
   const colSpan = columns.length + (selectable ? 1 : 0);
 
   return (
     <div
+      ref={wrapperRef}
       className={cx(
         'nw-table',
         SIZE[size],
@@ -324,16 +380,22 @@ function TableImpl<T>(
                 >
                   <span className="nw-table__head-label">
                     {column.label}
-                    {column.sortable &&
-                      (sort?.key === column.key ? (
+                    {/* 두 아이콘을 겹쳐 두고 th[aria-sort]로 바꿔 보인다 — 교체가 transition으로 움직인다.
+                        내림차순은 같은 화살표를 CSS로 뒤집는다. */}
+                    {column.sortable && (
+                      <span className="nw-table__sort">
+                        <Icon name="arrow-up-down" size="1em" className="nw-table__sort-icon nw-table__sort-icon--idle" />
                         <Icon
-                          name={sort.direction === 'asc' ? 'chevron-up' : 'chevron-down'}
+                          name="chevron-up"
                           size="1em"
-                          className="nw-table__sort-icon is-active"
+                          className={cx(
+                            'nw-table__sort-icon',
+                            'nw-table__sort-icon--dir',
+                            sort?.key === column.key && 'is-active',
+                          )}
                         />
-                      ) : (
-                        <Icon name="arrow-up-down" size="1em" className="nw-table__sort-icon" />
-                      ))}
+                      </span>
+                    )}
                   </span>
                 </th>
               ))}
@@ -372,6 +434,11 @@ function TableImpl<T>(
                     isSelected && 'is-selected',
                     rowClassName?.(row, index),
                   )}
+                  style={
+                    namedRows && position < MAX_ANIMATED_ROWS
+                      ? { viewTransitionName: namePrefix + toIdent(key) }
+                      : undefined
+                  }
                   onClick={() => onRowClick?.(row, index)}
                 >
                   {selectable && (
