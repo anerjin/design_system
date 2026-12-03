@@ -1,1 +1,258 @@
-/* 랜딩 히어로 (LandingHeroModule) — owner: agent. Scope every rule under .landing-hero-… classes; tokens only. */
+/* 랜딩 히어로 (LandingHeroModule) — owner: agent. Scope every rule under .landing-hero-… classes; tokens only.
+ *
+ * Motion
+ *  - Hero reveal: eyebrow, headline, lead, actions and social proof rise out of a blur one after another
+ *    when the hero first scrolls into view ("다시 보기" replays it).
+ *  - headline word rotates (RotatingText), eyebrow shimmers, primary CTA is swept by Shine.
+ *  - the background grid drifts slowly; a soft spotlight follows a fine pointer.
+ *  - CTA → e-mail form → sent: AutoHeight eases the height while each state rises in.
+ *  - the user count counts up (CountingNumber) once visible.
+ * Reduced motion: no drift, no rise/blur (Hero fades everything in together), the spotlight stays put,
+ * RotatingText cross-fades, the counter shows its final value.
+ */
+.landing-hero {
+  --landing-hero-x: 50%;
+  --landing-hero-y: 18%;
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--nw-line);
+  border-radius: var(--nw-radius-xl);
+  background: var(--nw-canvas);
+  container-type: inline-size;
+}
+
+/* ---- Background --------------------------------------------------------- */
+.landing-hero-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: radial-gradient(ellipse 80% 55% at 50% -10%, var(--nw-tone-4-soft), transparent 70%);
+}
+.landing-hero-grid {
+  position: absolute;
+  inset: -48px 0 0 -48px;
+  background-image:
+    linear-gradient(var(--nw-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--nw-line) 1px, transparent 1px),
+    radial-gradient(var(--nw-line-strong) 1px, transparent 1.5px);
+  background-position:
+    0 0,
+    0 0,
+    24px 24px;
+  background-size: 48px 48px;
+  /* Opaque token as mask alpha: the grid fades toward the edges */
+  mask-image: radial-gradient(ellipse 70% 70% at 50% 40%, var(--nw-ink) 15%, transparent 72%);
+  animation: landing-hero-drift 30s linear infinite;
+}
+@keyframes landing-hero-drift {
+  to {
+    translate: calc(var(--nw-motion) * 48px) calc(var(--nw-motion) * 48px);
+  }
+}
+.landing-hero-spot {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(520px circle at 50% 18%, var(--nw-accent-glow), transparent 55%);
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .landing-hero-spot {
+    background: radial-gradient(
+      520px circle at var(--landing-hero-x) var(--landing-hero-y),
+      var(--nw-accent-glow),
+      transparent 55%
+    );
+  }
+}
+
+.landing-hero-replay {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 1;
+  color: var(--nw-ink-muted);
+}
+
+/* ---- Content ------------------------------------------------------------ */
+.landing-hero-stage {
+  padding: clamp(48px, 9cqi, 88px) 20px clamp(36px, 7cqi, 64px);
+}
+.landing-hero-content {
+  padding: 0;
+}
+.landing-hero-stack {
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+  width: 100%;
+  max-width: 640px;
+  min-width: 0;
+  text-align: center;
+}
+.landing-hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  margin: 0;
+  padding: 4px 14px 4px 4px;
+  border: 1px solid var(--nw-line);
+  border-radius: var(--nw-radius-pill);
+  background: color-mix(in srgb, var(--nw-card) 80%, transparent);
+  box-shadow: var(--nw-shadow-sm);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: start;
+}
+.landing-hero-new {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: var(--nw-radius-pill);
+  background: var(--nw-primary);
+  color: var(--nw-primary-content);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+.landing-hero-title {
+  margin: 0;
+  font-size: clamp(1.75rem, 0.9rem + 4.4cqi, 3.25rem);
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: var(--nw-tracking-display);
+  word-break: keep-all;
+}
+.landing-hero-word {
+  background: linear-gradient(transparent 62%, var(--nw-accent-glow) 62% 94%, transparent 94%);
+}
+.landing-hero-lead {
+  max-width: 520px;
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-base);
+  line-height: var(--nw-text-base-leading);
+}
+
+/* ---- Actions ------------------------------------------------------------ */
+.landing-hero-actions-wrap {
+  width: 100%;
+}
+.landing-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  padding: 4px;
+  animation: nw-fade-in var(--nw-duration-base) var(--nw-ease-out);
+}
+.landing-hero-form {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  width: min(100%, 480px);
+  margin-inline: auto;
+  padding: 4px;
+  animation: nw-rise-in var(--nw-duration-slow) var(--nw-ease-out);
+}
+.landing-hero-fields {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+.landing-hero-fields > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+.landing-hero-fields > .nw-shine {
+  flex: none;
+}
+.landing-hero-hint,
+.landing-hero-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 6px;
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: 12px;
+}
+.landing-hero-error {
+  color: var(--nw-error-strong);
+  animation: nw-shake var(--nw-duration-slow) var(--nw-ease-out);
+}
+.landing-hero-hint .nw-button {
+  height: auto;
+  padding: 0 2px;
+}
+.landing-hero-sent {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 10px;
+  margin: 4px;
+  padding: 12px 16px;
+  border-radius: var(--nw-radius-lg);
+  background: color-mix(in srgb, var(--nw-success) 12%, var(--nw-card));
+  font-size: var(--nw-text-sm);
+  overflow-wrap: anywhere;
+  animation: nw-rise-in var(--nw-duration-slow) var(--nw-ease-out);
+}
+.landing-hero-sent-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--nw-success);
+  color: var(--nw-success-content);
+  animation: nw-pop var(--nw-spring-bounce);
+}
+
+/* ---- Social proof ------------------------------------------------------- */
+.landing-hero-proof {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 14px;
+  margin-top: 4px;
+}
+.landing-hero-proof-text {
+  display: grid;
+  gap: 2px;
+  text-align: start;
+}
+.landing-hero-proof-text > p {
+  margin: 0;
+  font-size: var(--nw-text-sm);
+}
+.landing-hero-proof-text strong {
+  font-variant-numeric: tabular-nums;
+}
+.landing-hero-rating {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--nw-ink-muted);
+  font-size: 12px;
+}
+
+@container (max-width: 480px) {
+  .landing-hero-actions > *,
+  .landing-hero-actions > * > .nw-button,
+  .landing-hero-fields > .nw-shine,
+  .landing-hero-fields > .nw-shine > .nw-button {
+    width: 100%;
+  }
+  .landing-hero-fields {
+    flex-direction: column;
+  }
+  .landing-hero-lead {
+    font-size: var(--nw-text-sm);
+  }
+}

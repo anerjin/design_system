@@ -1,1 +1,239 @@
-/* 요금제 (PricingModule) — owner: agent. Scope every rule under .pricing-… classes; tokens only. */
+/* 요금제 (PricingModule) — owner: agent. Scope every rule under .pricing-… classes; tokens only.
+ *
+ * Motion
+ *  - monthly ↔ yearly: every price rolls digit by digit (SlidingNumber); the "2개월 무료" badge
+ *    springs in from the toggle (bounce) and leaves instantly; the billing note cross-fades.
+ *  - seat Range: the Team price and seat count roll as you drag.
+ *  - recommended plan: Tilt follows the pointer, Shine sweeps its CTA every few seconds.
+ *  - plan change: the "현재 플랜" badge pops, the confirmation rises in; comparison opens with Collapse.
+ * Reduced motion: numbers swap without rolling, no tilt / shine / pop movement; fades stay.
+ */
+.pricing {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  min-width: 0;
+}
+
+/* ---- Billing period ---------------------------------------------------- */
+.pricing-billing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+.pricing-switch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.pricing-period {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition: color var(--nw-transition-fast);
+}
+.pricing-period[data-active] {
+  color: var(--nw-ink);
+  font-weight: 700;
+}
+.pricing-save {
+  gap: 4px;
+  opacity: 0;
+  scale: calc(1 - var(--nw-motion) * 0.4);
+  translate: calc(var(--nw-motion) * -8px) 0;
+  transform-origin: 0 50%;
+  transition:
+    opacity var(--nw-transition-instant),
+    scale var(--nw-transition-instant),
+    translate var(--nw-transition-instant);
+}
+.pricing-save[data-visible] {
+  opacity: 1;
+  scale: 1;
+  translate: 0 0;
+  transition:
+    opacity var(--nw-transition-fast),
+    scale var(--nw-spring-bounce),
+    translate var(--nw-spring-pop);
+}
+
+/* ---- Plans ------------------------------------------------------------- */
+.pricing-plans {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  align-items: stretch;
+  gap: 16px;
+}
+.pricing-slot,
+.pricing-slot > .nw-tilt {
+  display: grid;
+  min-width: 0;
+}
+.pricing-card {
+  min-width: 0;
+  transition:
+    box-shadow var(--nw-transition-base),
+    border-color var(--nw-transition-base);
+}
+.pricing-card[data-featured] {
+  box-shadow:
+    0 0 0 2px var(--nw-ink),
+    var(--nw-shadow-lg);
+}
+.pricing-card[data-current]:not([data-featured]) {
+  border-color: var(--nw-ink-muted);
+}
+.pricing-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+  container-type: inline-size;
+}
+.pricing-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+.pricing-plan-name {
+  margin: 0 auto 0 0;
+  font-family: var(--nw-font-display);
+  font-size: var(--nw-text-lg);
+  letter-spacing: 0;
+}
+.pricing-current {
+  gap: 4px;
+  animation: nw-pop var(--nw-spring-bounce);
+}
+.pricing-summary {
+  margin: -6px 0 0;
+}
+.pricing-price {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  margin-top: 4px;
+  white-space: nowrap;
+}
+.pricing-currency {
+  font-size: var(--nw-text-xl);
+  font-weight: 700;
+}
+.pricing-amount {
+  font-size: clamp(var(--nw-text-2xl), 16cqi, var(--nw-text-4xl));
+  font-weight: 800;
+  letter-spacing: var(--nw-tracking-tight);
+  line-height: 1;
+}
+.pricing-unit {
+  margin-inline-start: 4px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-sm);
+}
+.pricing-note {
+  min-height: 18px;
+  margin: -4px 0 0;
+  color: var(--nw-ink-muted);
+  font-size: 12px;
+  animation: nw-fade-in var(--nw-duration-base) var(--nw-ease-out);
+}
+
+.pricing-seats {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border-radius: var(--nw-radius-md);
+  background: var(--nw-elevated);
+}
+.pricing-seats-head,
+.pricing-seats-scale {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.pricing-seats-head {
+  font-size: var(--nw-text-sm);
+}
+.pricing-seats-head > strong {
+  display: inline-flex;
+  align-items: baseline;
+}
+.pricing-volume {
+  text-align: center;
+  transition: color var(--nw-transition-fast);
+}
+.pricing-volume[data-on] {
+  color: var(--nw-success-strong);
+  font-weight: 600;
+}
+
+.pricing-features {
+  display: grid;
+  gap: 8px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--nw-text-sm);
+}
+.pricing-features > li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--nw-ink-muted);
+  animation: nw-rise-in var(--nw-duration-slow) var(--nw-ease-out) backwards;
+  animation-delay: calc(var(--i) * var(--nw-stagger));
+}
+.pricing-features > li > svg {
+  margin-top: 3px;
+  color: var(--nw-ink-subtle);
+}
+.pricing-features > li[data-included] {
+  color: var(--nw-ink);
+}
+.pricing-features > li[data-included] > svg {
+  color: var(--nw-success-strong);
+}
+.pricing-cta {
+  display: grid;
+  margin-top: auto;
+  padding-top: 8px;
+}
+.pricing-cta.nw-shine {
+  display: grid;
+}
+
+/* ---- Messages & comparison -------------------------------------------- */
+.pricing-message {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--nw-radius-md);
+  background: color-mix(in srgb, var(--nw-success) 12%, transparent);
+  color: var(--nw-ink);
+  font-size: var(--nw-text-sm);
+  animation: nw-rise-in var(--nw-duration-slow) var(--nw-ease-out);
+}
+.pricing-message > svg {
+  flex: none;
+  color: var(--nw-success-strong);
+}
+.pricing-compare-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+.pricing-table td:first-child {
+  font-weight: 500;
+}
+.pricing-no {
+  color: var(--nw-ink-subtle);
+}

@@ -1,1 +1,405 @@
-/* 파일 관리자 (FileManagerModule) — owner: agent. Scope every rule under .file-manager-… classes; tokens only. */
+/* 파일 관리자 (FileManagerModule) — owner: agent. Scope every rule under .file-manager-… classes; tokens only.
+ *
+ * Motion
+ *  - folder navigation: the folder contents slide in from the right when going deeper and from the
+ *    left when going up (--nw-shift-md × --nw-motion) while fading in; the old folder leaves instantly.
+ *  - bulk action bar: its row height opens (--nw-transition-height) while the bar slides down into place.
+ *  - grid tiles rise in staggered; created / uploaded / restored items flash once; Table rows slide to
+ *    their new place when sorted (Table animateSort, View Transition).
+ * Reduced motion: no slide or rise (× --nw-motion = 0), the bar height snaps, fades and the flash stay.
+ */
+.file-manager {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+}
+
+/* ---- Toolbar ----------------------------------------------------------- */
+.file-manager-toolbar,
+.file-manager-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.file-manager-toolbar {
+  justify-content: space-between;
+  gap: 12px;
+}
+.file-manager-path {
+  min-width: 0;
+}
+.file-manager-path .nw-breadcrumb__list {
+  flex-wrap: wrap;
+}
+
+/* ---- Bulk actions ------------------------------------------------------ */
+.file-manager-bulk {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--nw-transition-height);
+}
+.file-manager-bulk[data-open] {
+  grid-template-rows: 1fr;
+}
+.file-manager-bulk-inner {
+  min-height: 0;
+  overflow: hidden;
+  /* Hidden from focus and screen readers once closed (after the bar has left) */
+  visibility: hidden;
+  transition: visibility 0s linear var(--nw-duration-instant);
+}
+.file-manager-bulk[data-open] .file-manager-bulk-inner {
+  visibility: visible;
+  transition-delay: 0s;
+}
+.file-manager-bulk-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 8px 8px 16px;
+  border: 1px solid var(--nw-line);
+  border-radius: var(--nw-radius-md);
+  background: var(--nw-elevated);
+  opacity: 0;
+  translate: 0 calc(var(--nw-motion) * -1 * var(--nw-shift-md));
+  transition:
+    opacity var(--nw-transition-instant),
+    translate var(--nw-transition-instant);
+}
+.file-manager-bulk[data-open] .file-manager-bulk-bar {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity var(--nw-transition-base),
+    translate var(--nw-spring-pop);
+}
+.file-manager-bulk-count {
+  margin-inline-end: auto;
+  font-size: var(--nw-text-sm);
+}
+.file-manager-bulk-bar .nw-select {
+  width: auto;
+  max-width: 220px;
+}
+
+/* ---- Notice ------------------------------------------------------------ */
+.file-manager-notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 6px 6px 6px 12px;
+  border-radius: var(--nw-radius-md);
+  background: var(--nw-accent-soft);
+  color: var(--nw-ink);
+  font-size: var(--nw-text-sm);
+  animation: nw-rise-in var(--nw-duration-base) var(--nw-ease-out);
+}
+.file-manager-notice > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.file-manager-notice > svg {
+  color: var(--nw-ink-muted);
+}
+
+/* ---- Surface (context menu + drop target) ------------------------------ */
+.file-manager-surface {
+  min-width: 0;
+  border-radius: var(--nw-radius-lg);
+  outline: 2px dashed transparent;
+  outline-offset: 2px;
+  transition:
+    outline-color var(--nw-transition-fast),
+    background-color var(--nw-transition-fast);
+}
+.file-manager-surface:focus {
+  outline-color: transparent;
+}
+.file-manager-surface:focus-visible {
+  outline: 2px solid var(--nw-focus-color);
+}
+.file-manager-surface[data-dragging] {
+  outline-color: var(--nw-ink-muted);
+  background: var(--nw-accent-soft);
+}
+.file-manager-slide {
+  --file-manager-direction: 0;
+  min-width: 0;
+  animation: file-manager-slide-in var(--nw-duration-slow) var(--nw-ease-out) backwards;
+}
+.file-manager-slide[data-direction='1'] {
+  --file-manager-direction: 1;
+}
+.file-manager-slide[data-direction='-1'] {
+  --file-manager-direction: -1;
+}
+@keyframes file-manager-slide-in {
+  from {
+    opacity: 0;
+    translate: calc(var(--file-manager-direction) * var(--nw-motion) * var(--nw-shift-lg)) 0;
+  }
+}
+
+/* ---- List view --------------------------------------------------------- */
+.file-manager-table td {
+  vertical-align: middle;
+}
+.file-manager-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.file-manager-name-text {
+  display: grid;
+  min-width: 0;
+}
+.file-manager-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--nw-radius-sm);
+  background: var(--nw-elevated);
+  color: var(--nw-ink-muted);
+}
+.file-manager-icon[data-kind='folder'],
+.file-manager-thumb[data-kind='folder'] {
+  background: var(--nw-tone-4-soft);
+  color: var(--nw-ink);
+}
+.file-manager-open {
+  justify-self: start;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--nw-radius-xs);
+  background: none;
+  color: var(--nw-ink);
+  font: inherit;
+  font-weight: 500;
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.file-manager-open:focus-visible {
+  outline: none;
+  box-shadow: var(--nw-focus-ring);
+}
+@media (hover: hover) and (pointer: fine) {
+  .file-manager-open:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+.file-manager-fresh > td {
+  animation: file-manager-flash 1.6s var(--nw-ease-out);
+}
+@keyframes file-manager-flash {
+  from {
+    background-color: var(--nw-accent-glow);
+  }
+}
+
+/* ---- Grid view --------------------------------------------------------- */
+.file-manager-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 128px), 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.file-manager-tile {
+  position: relative;
+  min-width: 0;
+  border: 1px solid var(--nw-line);
+  border-radius: var(--nw-radius-md);
+  background: var(--nw-card);
+  animation: nw-rise-in var(--nw-duration-slow) var(--nw-ease-out) backwards;
+  animation-delay: calc(var(--i) * var(--nw-stagger));
+  transition:
+    border-color var(--nw-transition-fast),
+    background-color var(--nw-transition-fast),
+    box-shadow var(--nw-transition-fast),
+    translate var(--nw-transition-base);
+}
+.file-manager-tile[data-selected] {
+  border-color: var(--nw-ink-muted);
+  background: var(--nw-accent-soft);
+}
+.file-manager-tile[data-fresh] {
+  animation:
+    nw-rise-in var(--nw-duration-slow) var(--nw-ease-out) backwards,
+    file-manager-flash 1.6s var(--nw-ease-out);
+}
+.file-manager-tile-open {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 100%;
+  padding: 20px 10px 12px;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+.file-manager-tile-open:focus-visible {
+  outline: none;
+  box-shadow: var(--nw-focus-ring);
+}
+.file-manager-thumb {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 6px;
+  border-radius: var(--nw-radius-md);
+  background: var(--nw-elevated);
+  color: var(--nw-ink-muted);
+  transition: scale var(--nw-spring-pop);
+}
+.file-manager-tile-name {
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: var(--nw-control-fs-sm);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.file-manager-tile-check {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+}
+.file-manager-tile-menu {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+}
+.file-manager-tile-check,
+.file-manager-tile-menu {
+  transition: opacity var(--nw-transition-fast);
+}
+@media (hover: hover) and (pointer: fine) {
+  .file-manager-tile:hover {
+    border-color: var(--nw-line-strong);
+    box-shadow: var(--nw-shadow-sm);
+    translate: 0 calc(var(--nw-motion) * -2px);
+  }
+  .file-manager-tile:hover .file-manager-thumb {
+    scale: calc(1 + var(--nw-motion) * 0.05);
+  }
+  /* Selection and menu controls appear on hover / focus (always visible on touch) */
+  .file-manager-grid:not(:has([data-selected]))
+    .file-manager-tile:not(:hover, :focus-within)
+    .file-manager-tile-check,
+  .file-manager-tile:not(:hover, :focus-within) .file-manager-tile-menu {
+    opacity: 0;
+  }
+}
+
+/* ---- Empty folder ------------------------------------------------------ */
+.file-manager-empty {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 40px 16px;
+  border: 1px dashed var(--nw-line-strong);
+  border-radius: var(--nw-radius-lg);
+  text-align: center;
+}
+.file-manager-empty > .nw-button {
+  margin-top: 8px;
+}
+.file-manager-empty-icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 4px;
+  border-radius: 50%;
+  background: var(--nw-elevated);
+  color: var(--nw-ink-muted);
+  animation: nw-pop var(--nw-spring-bounce) backwards;
+}
+
+/* ---- Uploads ----------------------------------------------------------- */
+.file-manager-uploads {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--nw-line);
+  border-radius: var(--nw-radius-lg);
+  background: var(--nw-card);
+  animation: nw-rise-in var(--nw-duration-slow) var(--nw-ease-out);
+}
+.file-manager-uploads-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--nw-text-sm);
+}
+.file-manager-upload-list {
+  display: grid;
+  gap: 6px;
+  max-height: 220px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.file-manager-upload {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 6px;
+  border-radius: var(--nw-radius-sm);
+  animation: nw-rise-in var(--nw-duration-base) var(--nw-ease-out) backwards;
+}
+.file-manager-upload-body {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.file-manager-upload-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  font-size: var(--nw-control-fs-sm);
+}
+.file-manager-upload-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.file-manager-upload-line > .module-small {
+  flex: none;
+}
+.file-manager-upload[data-status='error'] .file-manager-upload-line > .module-small,
+.file-manager-upload[data-status='error'] .file-manager-upload-state {
+  color: var(--nw-error-strong);
+}
+.file-manager-upload[data-status='done'] .file-manager-upload-state {
+  color: var(--nw-success-strong);
+  animation: nw-pop var(--nw-spring-bounce);
+}
+.file-manager-upload-state {
+  margin-inline: 4px;
+}
