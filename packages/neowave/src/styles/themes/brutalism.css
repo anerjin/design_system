@@ -29,7 +29,7 @@
     /* Primary = yellow with black text (15.7:1). Strong/hover from brandColor.ts deriveBrand('#ffde03'). */
     --nw-style-primary: #ffde03;
     --nw-style-primary-content: #000000;
-    --nw-style-primary-strong: light-dark(#7f6d01, #ffde03);
+    --nw-style-primary-strong: light-dark(#7c6a01, #ffde03); /* light: AA on its own tint over the cream surfaces too */
     --nw-style-primary-hover: #ffe261;
 
     /* Selected = ink, soft selection is a yellow wash */

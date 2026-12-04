@@ -27,7 +27,7 @@
     /* Primary = Swiss red, toned down from #e30613 (white text 5.14:1). Strong/hover from brandColor.ts deriveBrand('#cc3333'). */
     --nw-style-primary: #cc3333;
     --nw-style-primary-content: #ffffff;
-    --nw-style-primary-strong: light-dark(#ac2929, #d47171); /* light: AA on its own 14–22% tint too */
+    --nw-style-primary-strong: light-dark(#a72828, #d57777); /* light: AA on its own 14–22% tint too */
     --nw-style-primary-hover: #bb2e2e;
 
     /* Selected = black / white */

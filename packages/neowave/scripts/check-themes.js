@@ -278,8 +278,8 @@ function pairs() {
   text(['--nw-inverse-content'], [['--nw-inverse']]);
   text(['--nw-ink'], [STYLE('selected', '-soft')]);
   // -strong 글자는 자기 색의 옅은 tint 위에도 놓인다: 선택 항목(selected-soft), soft 버튼·배지(14%), soft 버튼 hover(22%).
-  // button.css·badge.css의 color-mix(in srgb, tone N%, transparent)를 canvas·card 위에 합성한 것과 같다
-  for (const surface of ['--nw-canvas', '--nw-card']) {
+  // button.css·badge.css의 color-mix(in srgb, tone N%, transparent)를 canvas·elevated(사이드바·섹션)·card 위에 합성한 것과 같다
+  for (const surface of ['--nw-canvas', '--nw-elevated', '--nw-card']) {
     list.push({ fg: STYLE('selected', '-strong'), bg: STYLE('selected', '-soft'), on: surface, min: 4.5, kind: 'text' });
     for (const pct of [14, 22]) list.push({ fg: STYLE('primary', '-strong'), bg: STYLE('primary'), tint: pct / 100, on: surface, min: 4.5, kind: 'text' });
   }
