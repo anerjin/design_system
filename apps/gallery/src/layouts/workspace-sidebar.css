@@ -1,0 +1,366 @@
+/* 워크스페이스 사이드바 (WorkspaceSidebar) — owner: 41. 프로젝트 보드·대시보드 03 공용. Tokens only.
+ *
+ * Expanded 240px (icon + label + count) ↔ collapsed 72px (icon only, Tooltip on the right, badges as dots).
+ * Every row is a 40px icon cell + label, so icons never move; rows clip their own labels, the sidebar
+ * itself never clips (tooltips must escape it). Frame ≤ 560px: bottom tab bar + core Drawer menu.
+ *
+ * Motion (styles/README.md "모션"), only after the first paint ([data-ready]):
+ *  - width on --nw-transition-height (base + ease-out; snaps under reduced). The body just follows.
+ *  - labels: opacity + a short slide (× --nw-motion). Folding: they leave first (instant, no delay).
+ *    Unfolding: they come in once the width has started (delay instant).
+ *  - the badge becomes a dot that pops in (scale × --nw-motion on --nw-spring-pop).
+ */
+
+/* ---- Frame -------------------------------------------------------------- */
+.workspace-sidebar-frame {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+.workspace-sidebar-drawer {
+  height: 100%;
+  grid-template-rows: minmax(0, 1fr);
+}
+.workspace-sidebar-drawer > .nw-drawer__content {
+  min-height: 0;
+}
+.workspace-sidebar-app {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  height: 100%;
+  min-height: 0;
+}
+.workspace-sidebar-app[data-narrow] {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
+/* ---- Sidebar ------------------------------------------------------------ */
+.workspace-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 240px;
+  min-height: 0;
+  padding: 14px 16px 12px;
+  border-inline-end: 1px solid var(--nw-line);
+  background: var(--nw-card);
+  color: var(--nw-ink);
+  font-size: var(--nw-text-sm);
+}
+/* Rows clip their own labels; nothing here may grow the column past the sidebar width */
+.workspace-sidebar > * {
+  min-width: 0;
+}
+.workspace-sidebar-app[data-collapsed] > .workspace-sidebar {
+  width: 72px;
+}
+.workspace-sidebar-app[data-ready] > .workspace-sidebar {
+  transition: width var(--nw-transition-height);
+}
+/* Inside the menu Drawer: always expanded, fills the panel */
+.workspace-sidebar-drawer-panel > .workspace-sidebar {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.workspace-sidebar-brand {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  column-gap: 10px;
+  align-items: center;
+  height: 40px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.workspace-sidebar-mark {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-inline-start: 2px;
+  border-radius: var(--nw-radius-sm);
+  background: var(--nw-primary);
+  color: var(--nw-primary-content);
+}
+.workspace-sidebar-name {
+  font-weight: 700;
+}
+
+.workspace-sidebar-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* Tooltip wraps each row; it is inline-block by default */
+.workspace-sidebar-tip {
+  display: block;
+}
+
+.workspace-sidebar-link {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  column-gap: 2px;
+  align-items: center;
+  width: 100%;
+  height: 36px;
+  padding: 0 10px 0 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--nw-radius-md);
+  background: transparent;
+  color: var(--nw-ink-muted);
+  font: inherit;
+  font-weight: 500;
+  text-align: start;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--nw-transition-fast),
+    color var(--nw-transition-fast);
+}
+.workspace-sidebar-link:focus-visible {
+  outline: none;
+  box-shadow: var(--nw-focus-ring);
+}
+.workspace-sidebar-link[aria-current] {
+  background: var(--nw-elevated);
+  color: var(--nw-ink);
+  font-weight: 650;
+}
+
+.workspace-sidebar-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 36px;
+}
+.workspace-sidebar-icon > svg {
+  transition: scale var(--nw-spring-press);
+}
+.workspace-sidebar-link:active .workspace-sidebar-icon > svg {
+  scale: var(--nw-scale-press);
+}
+
+.workspace-sidebar-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.workspace-sidebar-count {
+  color: var(--nw-ink-subtle);
+  font-size: var(--nw-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+.workspace-sidebar-badge {
+  min-width: 20px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: var(--nw-radius-pill);
+  background: var(--nw-primary);
+  color: var(--nw-primary-content);
+  font-size: var(--nw-text-xs);
+  font-weight: 650;
+  line-height: 18px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.workspace-sidebar-dot {
+  position: absolute;
+  top: 7px;
+  right: 8px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--nw-primary);
+  box-shadow: 0 0 0 2px var(--nw-card);
+  opacity: 0;
+  scale: calc(1 - var(--nw-motion) * 0.6);
+}
+
+/* Projects: the icon sits in a small tile */
+.workspace-sidebar-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+}
+.workspace-sidebar-heading {
+  position: relative;
+  height: 24px;
+  margin: 0;
+  padding-inline-start: 12px;
+  overflow: hidden;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-weight: 600;
+  line-height: 24px;
+  white-space: nowrap;
+}
+.workspace-sidebar-heading::after {
+  position: absolute;
+  inset-inline: 8px;
+  top: 50%;
+  height: 1px;
+  background: var(--nw-line);
+  content: '';
+  opacity: 0;
+}
+.workspace-sidebar-projects .workspace-sidebar-icon::before {
+  position: absolute;
+  inset: 6px 8px;
+  border: 1px solid var(--nw-line);
+  border-radius: var(--nw-radius-sm);
+  background: var(--nw-canvas);
+  content: '';
+}
+.workspace-sidebar-projects .workspace-sidebar-icon > svg {
+  position: relative;
+  width: 14px;
+  height: 14px;
+}
+
+/* Foot: settings, user, fold toggle */
+.workspace-sidebar-foot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--nw-line);
+}
+.workspace-sidebar-user {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  column-gap: 6px;
+  align-items: center;
+  height: 44px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.workspace-sidebar-user-text {
+  display: grid;
+  line-height: 1.3;
+}
+.workspace-sidebar-user-text > strong {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+.workspace-sidebar-user-text > small {
+  overflow: hidden;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  text-overflow: ellipsis;
+}
+.workspace-sidebar-kbd {
+  min-width: 18px;
+  padding: 0 5px;
+  border: 1px solid var(--nw-line);
+  border-radius: var(--nw-radius-xs);
+  color: var(--nw-ink-muted);
+  font-family: var(--nw-font-mono);
+  font-size: var(--nw-text-xs);
+  line-height: 16px;
+  text-align: center;
+}
+
+/* ---- Collapsed ---------------------------------------------------------- */
+.workspace-sidebar-app[data-collapsed] > .workspace-sidebar :is(
+    .workspace-sidebar-label,
+    .workspace-sidebar-count,
+    .workspace-sidebar-badge,
+    .workspace-sidebar-kbd
+  ) {
+  opacity: 0;
+  translate: calc(var(--nw-motion) * -6px) 0;
+}
+.workspace-sidebar-app[data-collapsed] > .workspace-sidebar .workspace-sidebar-heading::after,
+.workspace-sidebar-app[data-collapsed] > .workspace-sidebar .workspace-sidebar-dot {
+  opacity: 1;
+  scale: 1;
+}
+
+/* Motion: unfolding brings labels in after the width starts; folding drops them at once */
+.workspace-sidebar-app[data-ready] > .workspace-sidebar :is(
+    .workspace-sidebar-label,
+    .workspace-sidebar-count,
+    .workspace-sidebar-badge,
+    .workspace-sidebar-kbd
+  ) {
+  transition:
+    opacity calc(var(--nw-duration-fast) * var(--nw-motion)) var(--nw-ease-out)
+      calc(var(--nw-duration-instant) * var(--nw-motion)),
+    translate calc(var(--nw-duration-fast) * var(--nw-motion)) var(--nw-ease-out)
+      calc(var(--nw-duration-instant) * var(--nw-motion));
+}
+.workspace-sidebar-app[data-ready][data-collapsed] > .workspace-sidebar :is(
+    .workspace-sidebar-label,
+    .workspace-sidebar-count,
+    .workspace-sidebar-badge,
+    .workspace-sidebar-kbd
+  ) {
+  transition:
+    opacity calc(var(--nw-duration-instant) * var(--nw-motion)) var(--nw-ease-out),
+    translate calc(var(--nw-duration-instant) * var(--nw-motion)) var(--nw-ease-out);
+}
+.workspace-sidebar-app[data-ready] > .workspace-sidebar .workspace-sidebar-heading::after {
+  transition: opacity calc(var(--nw-duration-fast) * var(--nw-motion)) var(--nw-ease-out);
+}
+.workspace-sidebar-app[data-ready] > .workspace-sidebar .workspace-sidebar-dot {
+  transition:
+    opacity calc(var(--nw-duration-fast) * var(--nw-motion)) var(--nw-ease-out),
+    scale var(--nw-spring-pop);
+}
+
+/* ---- Narrow: bottom tab bar --------------------------------------------- */
+.workspace-sidebar-tabbar {
+  grid-row: 2;
+  padding: 4px 8px calc(4px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--nw-line);
+  background: var(--nw-card);
+}
+.workspace-sidebar-tabs {
+  display: flex;
+  justify-content: space-around;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.workspace-sidebar-tabbar .workspace-sidebar-link {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 2px;
+  width: 60px;
+  height: auto;
+  padding: 6px 0 4px;
+  font-size: 10px;
+}
+.workspace-sidebar-tabbar .workspace-sidebar-icon {
+  width: 32px;
+  height: 22px;
+}
+.workspace-sidebar-tabbar :is(.workspace-sidebar-count, .workspace-sidebar-badge) {
+  display: none;
+}
+.workspace-sidebar-tabbar .workspace-sidebar-dot {
+  top: 0;
+  right: 4px;
+  opacity: 1;
+  scale: 1;
+}
+
+/* ---- Hover (fine pointers only) ----------------------------------------- */
+@media (hover: hover) and (pointer: fine) {
+  .workspace-sidebar-link:hover {
+    background: var(--nw-elevated);
+    color: var(--nw-ink);
+  }
+}

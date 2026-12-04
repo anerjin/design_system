@@ -1,6 +1,6 @@
 /* 프로젝트 보드 (KanbanBoardLayout) — owner: 41. Scope every rule under .kanban-board-… classes; tokens only.
  *
- * Areas: rail (nav) · header (project, filters, view switch) · board (4 columns or assignee swimlanes) · footer
+ * Areas: WorkspaceSidebar (nav, shared — workspace-sidebar.css) · header (project, filters, view switch) · board (4 columns or assignee swimlanes) · footer
  * (status line + keyboard legend) · card detail Drawer (inside the layout area) · drag overlay (portal in body).
  *
  * Motion (styles/README.md "모션"):
@@ -32,12 +32,6 @@
 .kanban-board-layout[data-dragging] * {
   cursor: grabbing;
 }
-.kanban-board-app {
-  display: grid;
-  grid-template-columns: 72px minmax(0, 1fr);
-  height: 100%;
-  min-height: 0;
-}
 
 /* Drawer: the board fills the layout; the detail panel is the component's own full-screen overlay
    (the gallery header no longer creates a stacking context that would cover it). */
@@ -60,73 +54,6 @@
   min-height: 0;
   align-self: stretch;
   border-left: 1px solid var(--nw-line);
-}
-
-/* ---- Rail -------------------------------------------------------------- */
-.kanban-board-rail {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 18px;
-  min-height: 0;
-  padding: 16px 8px 14px;
-  border-right: 1px solid var(--nw-line);
-  background: var(--nw-card);
-}
-.kanban-board-brand {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: var(--nw-radius-sm);
-  background: var(--nw-primary);
-  color: var(--nw-primary-content);
-}
-.kanban-board-rail-list {
-  display: grid;
-  gap: 4px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.kanban-board-rail-item {
-  display: grid;
-  justify-items: center;
-  gap: 4px;
-  width: 56px;
-  padding: 8px 0 6px;
-  border: 0;
-  border-radius: var(--nw-radius-md);
-  background: transparent;
-  color: var(--nw-ink-muted);
-  font: inherit;
-  font-size: 10px;
-  font-weight: 500;
-  cursor: pointer;
-  transition:
-    background-color var(--nw-transition-fast),
-    color var(--nw-transition-fast);
-}
-.kanban-board-rail-item > svg {
-  transition: scale var(--nw-spring-press);
-}
-.kanban-board-rail-item:active > svg {
-  scale: var(--nw-scale-press);
-}
-.kanban-board-rail-item:focus-visible {
-  outline: none;
-  box-shadow: var(--nw-focus-ring);
-}
-.kanban-board-rail-item[aria-current='page'] {
-  background: var(--nw-elevated);
-  color: var(--nw-ink);
-  font-weight: 650;
-}
-.kanban-board-rail-foot {
-  display: grid;
-  justify-items: center;
-  gap: 12px;
-  margin-top: auto;
 }
 
 /* ---- Header ------------------------------------------------------------ */
@@ -1130,10 +1057,6 @@
 
 /* ---- Hover (fine pointers only) ---------------------------------------- */
 @media (hover: hover) and (pointer: fine) {
-  .kanban-board-rail-item:hover {
-    background: var(--nw-elevated);
-    color: var(--nw-ink);
-  }
   .kanban-board-member:hover {
     z-index: 2;
     opacity: 1;
@@ -1252,36 +1175,6 @@
   }
 }
 @container (max-width: 560px) {
-  /* Rail becomes a bottom tab bar */
-  .kanban-board-app {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) auto;
-  }
-  .kanban-board-rail {
-    flex-direction: row;
-    grid-row: 2;
-    gap: 0;
-    padding: 4px 8px;
-    border-top: 1px solid var(--nw-line);
-    border-right: 0;
-  }
-  .kanban-board-brand,
-  .kanban-board-rail-foot > .nw-avatar {
-    display: none;
-  }
-  .kanban-board-rail-list {
-    display: flex;
-    flex: 1;
-    justify-content: space-around;
-  }
-  .kanban-board-rail-foot {
-    margin: 0;
-  }
-  .kanban-board-rail-item {
-    width: 52px;
-    padding: 6px 0 4px;
-  }
-
   .kanban-board-header {
     gap: 10px;
     padding: 12px 16px 10px;

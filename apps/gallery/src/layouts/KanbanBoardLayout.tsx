@@ -26,7 +26,6 @@ import {
   Select,
   Table,
   Toggle,
-  type IconName,
   type TableColumn,
 } from '@neowave/core';
 import {
@@ -34,7 +33,6 @@ import {
   INITIAL_TASKS,
   LABELS,
   MEMBERS,
-  ME,
   PROJECT,
   columnById,
   daysUntil,
@@ -47,6 +45,8 @@ import {
 import { KanbanCardFace, summarizeTask } from './kanban-board-card';
 import { KanbanDetail } from './kanban-board-detail';
 import { motionReduced, useFlip } from './kanban-board-motion';
+import { WorkspaceSidebar } from './WorkspaceSidebar';
+import { WORKSPACE } from './workspace-sidebar-data';
 
 /** 레인 키: 담당자 id, 담당자 없음은 'none', 레인을 쓰지 않으면 '*' */
 type Lane = string;
@@ -76,14 +76,6 @@ interface Hit {
   beforeId: string | null;
   tab: boolean;
 }
-
-const RAIL: { key: string; label: string; icon: IconName }[] = [
-  { key: 'home', label: '홈', icon: 'house' },
-  { key: 'board', label: '보드', icon: 'columns-3' },
-  { key: 'calendar', label: '일정', icon: 'calendar' },
-  { key: 'docs', label: '문서', icon: 'file' },
-  { key: 'team', label: '팀', icon: 'users' },
-];
 
 const STATUS_ORDER: Record<KanbanStatus, number> = { todo: 0, doing: 1, review: 2, done: 3 };
 const laneOf = (task: KanbanTask): Lane => task.assignee ?? 'none';
@@ -1162,49 +1154,7 @@ export function KanbanBoardLayout() {
           ) : null
         }
       >
-        <div className="kanban-board-app">
-          <nav className="kanban-board-rail" aria-label="워크스페이스">
-            <span className="kanban-board-brand" aria-hidden="true">
-              <Icon name="blocks" size={18} />
-            </span>
-            <ul className="kanban-board-rail-list">
-              {RAIL.map((item) => (
-                <li key={item.key}>
-                  <button
-                    type="button"
-                    className="kanban-board-rail-item"
-                    aria-current={item.key === 'board' ? 'page' : undefined}
-                    onClick={() =>
-                      item.key === 'board'
-                        ? searchRef.current?.focus()
-                        : announce(`‘${item.label}’ 화면은 이 예제에 포함되어 있지 않습니다.`)
-                    }
-                  >
-                    <Icon name={item.icon} size={18} />
-                    <span>{item.label}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-            <div className="kanban-board-rail-foot">
-              <button
-                type="button"
-                className="kanban-board-rail-item"
-                onClick={() => announce('‘설정’ 화면은 이 예제에 포함되어 있지 않습니다.')}
-              >
-                <Icon name="settings" size={18} />
-                <span>설정</span>
-              </button>
-              <Avatar
-                size="xs"
-                initials={memberById(ME)?.initials}
-                color={memberById(ME)?.color}
-                status="online"
-                title={`${memberById(ME)?.name} (나)`}
-              />
-            </div>
-          </nav>
-
+        <WorkspaceSidebar {...WORKSPACE} activeKey="board">
           <main className="kanban-board-main" aria-labelledby={`${uid}-title`}>
             <header className="kanban-board-header">
               <div className="kanban-board-titlebar">
@@ -1399,7 +1349,7 @@ export function KanbanBoardLayout() {
               </span>
             </footer>
           </main>
-        </div>
+        </WorkspaceSidebar>
       </Drawer>
 
       <p id={helpId} hidden>
