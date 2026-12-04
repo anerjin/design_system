@@ -1,1 +1,2812 @@
-/* 비디오 에디터 (VideoEditorLayout) — owner: agent-v. Scope every rule under .video-editor-… classes; tokens only. */
+/* 비디오 에디터 (VideoEditorLayout) — owner: agent-v. Scope every rule under .video-editor-… classes; tokens only.
+ *
+ * 구성: .video-editor(루트, data-mode=full|medium|compact|narrow)
+ *   > .video-editor-topbar           이름·자동 저장·실행 취소·화면 비율·내보내기
+ *   > .video-editor-split            ResizablePanelGroup(세로) — 위: 작업 영역, 아래: 타임라인
+ *       .video-editor-workspace      미디어 | 미리보기 | 속성 (grid, 패널 접힘은 열 폭이 미끄러진다)
+ *       .video-editor-timeline       도구 막대 + 눈금자 + 트랙 4개
+ * 장면 그림(.video-editor-art)과 무대(.video-editor-stage)는 늘 어두운 테마 토큰으로 그린다(data-theme).
+ *
+ * 모션: 진입 ease-out·퇴장 instant, 스프링은 transform(scale·translate)에만, 이동 거리 × --nw-motion.
+ * reduced: --_move/--_panel/--_frame 지속 시간이 0이 되어 패널·클립·프레임 변화가 즉시 일어나고,
+ * 드롭·컷 플래시는 움직임 없이 불투명도만 남는다. 재생(재생 헤드·장면)은 그대로 움직인다.
+ */
+
+/* ------------------------------------------------------------------ */
+/* 루트                                                                 */
+/* ------------------------------------------------------------------ */
+.video-editor {
+  --_bar-h: 52px;
+  --_media-w: 264px;
+  --_insp-w: 304px;
+  --_head-w: 152px;
+  --_ruler-h: 28px;
+  --_lane-h: 50px;
+  --_clip-head: 16px;
+  --_move: var(--nw-duration-fast);
+  --_panel: var(--nw-duration-base);
+  --_frame: var(--nw-duration-base);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: max(600px, calc(100dvh - var(--shell-header, 56px) - 72px));
+  min-width: 0;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--nw-canvas);
+  color: var(--nw-ink);
+  border-top: 1px solid var(--nw-line);
+  font-size: var(--nw-text-sm);
+  line-height: var(--nw-text-sm-leading);
+}
+.video-editor[data-dragging] {
+  cursor: grabbing;
+  user-select: none;
+}
+.video-editor[data-dragging] * {
+  cursor: inherit;
+}
+
+/* 아이콘만 있는 버튼 안의 그림을 가운데로 */
+.video-editor .nw-button .video-editor-glyph {
+  flex-shrink: 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* 상단 바                                                              */
+/* ------------------------------------------------------------------ */
+.video-editor-topbar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  height: var(--_bar-h);
+  padding: 0 12px 0 14px;
+  background: var(--nw-card);
+  border-bottom: 1px solid var(--nw-line);
+}
+.video-editor-topbar__project {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.video-editor-logo {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--nw-radius-sm);
+  background: var(--nw-primary);
+  color: var(--nw-primary-content);
+}
+.video-editor-logo svg {
+  translate: 1px 0;
+  fill: currentColor;
+}
+.video-editor-project {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  line-height: 1.25;
+}
+.video-editor-project__name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  margin: 0 0 0 -6px;
+  padding: 1px 6px;
+  border: 0;
+  border-radius: var(--nw-radius-xs);
+  background: transparent;
+  color: var(--nw-ink);
+  font: inherit;
+  font-weight: var(--nw-weight-strong);
+  cursor: text;
+  transition: background-color var(--nw-transition-fast);
+}
+.video-editor-project__name > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.video-editor-project__name > svg {
+  flex-shrink: 0;
+  color: var(--nw-ink-muted);
+  opacity: 0;
+  transition: opacity var(--nw-transition-fast);
+}
+.video-editor-project__name:focus-visible {
+  outline: none;
+  box-shadow: var(--nw-focus-ring);
+}
+.video-editor-project__name:focus-visible > svg {
+  opacity: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .video-editor-project__name:hover {
+    background: var(--nw-elevated);
+  }
+  .video-editor-project__name:hover > svg {
+    opacity: 1;
+  }
+}
+.video-editor-project__input {
+  width: min(280px, 100%);
+}
+.video-editor-save {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  white-space: nowrap;
+}
+.video-editor-save__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--nw-radius-pill);
+  background: var(--nw-success);
+  transition: background-color var(--nw-transition-base);
+}
+.video-editor-save[data-saving] .video-editor-save__dot {
+  background: var(--nw-warning);
+  animation: nw-pulse 0.9s ease-in-out infinite;
+}
+.video-editor-topbar__history {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.video-editor-history-count {
+  min-width: 40px;
+  padding-left: 4px;
+  color: var(--nw-ink-subtle);
+  font-size: var(--nw-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+.video-editor-topbar__actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+.video-editor-aspect {
+  width: 128px;
+  margin-right: 4px;
+}
+.video-editor-export-btn {
+  margin-left: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.video-editor-export-pill {
+  display: inline-block;
+  overflow: hidden;
+  width: 28px;
+  height: 4px;
+  border-radius: var(--nw-radius-pill);
+  background: color-mix(in srgb, var(--nw-primary-content) 28%, transparent);
+}
+.video-editor-export-pill > span {
+  display: block;
+  height: 100%;
+  background: var(--nw-primary-content);
+  transform-origin: left center;
+  scale: var(--p) 1;
+  transition: scale var(--nw-transition-base);
+}
+
+/* ------------------------------------------------------------------ */
+/* 패널 분할(타임라인 높이)                                               */
+/* ------------------------------------------------------------------ */
+.video-editor-split {
+  flex: 1 1 0;
+  min-height: 0;
+}
+.video-editor-upper,
+.video-editor-lower {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+}
+.video-editor-split__handle {
+  z-index: 8;
+}
+
+/* ------------------------------------------------------------------ */
+/* 작업 영역: 미디어 | 미리보기 | 속성                                     */
+/* ------------------------------------------------------------------ */
+.video-editor-workspace {
+  --_mw: var(--_media-w);
+  --_iw: var(--_insp-w);
+
+  position: relative;
+  display: grid;
+  flex: 1;
+  grid-template-columns: var(--_mw) minmax(0, 1fr) var(--_iw);
+  min-width: 0;
+  min-height: 0;
+}
+/* 마운트·첫 측정이 끝난 뒤에만 열 폭·프레임 크기를 움직인다 */
+.video-editor[data-ready] .video-editor-workspace {
+  transition: grid-template-columns var(--_panel) var(--nw-ease-out);
+}
+.video-editor-workspace[data-media='closed'],
+.video-editor-workspace[data-media-overlay] {
+  --_mw: 0px;
+}
+.video-editor-workspace[data-inspector='closed'],
+.video-editor-workspace[data-inspector-overlay] {
+  --_iw: 0px;
+}
+
+.video-editor-media,
+.video-editor-inspector {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--nw-card);
+  transition: visibility 0s linear 0s;
+}
+.video-editor-media {
+  grid-column: 1;
+  grid-row: 1;
+  border-right: 1px solid var(--nw-line);
+}
+.video-editor-inspector {
+  grid-column: 3;
+  grid-row: 1;
+  border-left: 1px solid var(--nw-line);
+}
+/* 접힌 도킹 패널: 열 폭이 0으로 미끄러진 뒤 숨긴다 */
+.video-editor-workspace[data-media='closed']:not([data-media-overlay]) > .video-editor-media,
+.video-editor-workspace[data-inspector='closed']:not([data-inspector-overlay]) > .video-editor-inspector {
+  visibility: hidden;
+  border-color: transparent;
+  transition: visibility 0s linear var(--_panel), border-color 0s linear var(--_panel);
+}
+
+/* 겹쳐 뜨는 패널(좁은 폭): 가장자리에서 미끄러져 들어온다 */
+.video-editor-workspace[data-media-overlay] > .video-editor-media,
+.video-editor-workspace[data-inspector-overlay] > .video-editor-inspector {
+  position: absolute;
+  z-index: 6;
+  top: 0;
+  bottom: 0;
+  grid-column: 1 / -1;
+  width: min(var(--_w), calc(100% - 48px));
+  visibility: hidden;
+  opacity: 0;
+  box-shadow: var(--nw-shadow-lg);
+  transition:
+    translate calc(var(--_panel) * 0.4) var(--nw-ease-out),
+    opacity calc(var(--_panel) * 0.4) var(--nw-ease-out),
+    visibility 0s linear calc(var(--_panel) * 0.4);
+}
+.video-editor-workspace[data-media-overlay] > .video-editor-media {
+  --_w: var(--_media-w);
+  left: 0;
+  translate: calc(var(--nw-motion) * -100%) 0;
+}
+.video-editor-workspace[data-inspector-overlay] > .video-editor-inspector {
+  --_w: var(--_insp-w);
+  right: 0;
+  translate: calc(var(--nw-motion) * 100%) 0;
+}
+.video-editor-workspace[data-media-overlay][data-media='open'] > .video-editor-media,
+.video-editor-workspace[data-inspector-overlay][data-inspector='open'] > .video-editor-inspector {
+  visibility: visible;
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    translate calc(var(--_panel) * 1.5) var(--nw-ease-drawer),
+    opacity var(--_panel) var(--nw-ease-out),
+    visibility 0s linear 0s;
+}
+.video-editor-scrim {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: var(--nw-overlay);
+  opacity: 0.35;
+  cursor: default;
+  animation: video-editor-scrim var(--_panel) var(--nw-ease-out);
+}
+@keyframes video-editor-scrim {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 미디어 라이브러리                                                     */
+/* ------------------------------------------------------------------ */
+.video-editor-media__inner {
+  display: flex;
+  flex-direction: column;
+  width: var(--_media-w);
+  height: 100%;
+  min-height: 0;
+}
+.video-editor-media__tabs {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.video-editor-media__tabs > .nw-tabs__list {
+  flex-shrink: 0;
+  padding: 6px 10px 0;
+}
+.video-editor-media__panel {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px 12px 18px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--nw-line-strong) transparent;
+}
+.video-editor-media__import {
+  margin-bottom: 12px;
+}
+.video-editor-media__hint {
+  margin: 0 0 12px;
+  padding: 8px 10px;
+  border-radius: var(--nw-radius-sm);
+  background: var(--nw-elevated);
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  line-height: var(--nw-text-xs-leading);
+}
+.video-editor-media__hint strong {
+  color: var(--nw-ink);
+}
+.video-editor-media__heading {
+  margin: 14px 0 8px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-weight: var(--nw-weight-strong);
+}
+
+.video-editor-assets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.video-editor-assets--rows {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+.video-editor-asset {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+@starting-style {
+  .video-editor-asset[data-pending] {
+    opacity: 0;
+    translate: 0 calc(var(--nw-motion) * calc(-1 * var(--nw-shift-md)));
+  }
+}
+.video-editor-asset[data-pending] {
+  transition:
+    opacity var(--nw-transition-base),
+    translate var(--nw-spring-pop);
+}
+.video-editor-asset__thumb {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--nw-radius-sm);
+  background: var(--nw-surface);
+  box-shadow: inset 0 0 0 1px var(--nw-line);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  transition: scale var(--nw-spring-press), box-shadow var(--nw-transition-fast);
+}
+.video-editor-asset__thumb:active {
+  scale: var(--nw-scale-press);
+}
+.video-editor-asset[data-pending] .video-editor-asset__thumb {
+  cursor: progress;
+}
+.video-editor-asset[data-pending] .video-editor-art {
+  opacity: 0.4;
+  filter: blur(var(--nw-blur-sm));
+}
+.video-editor-asset__kind {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--nw-radius-pill);
+  background: color-mix(in srgb, var(--nw-card) 82%, transparent);
+  color: var(--nw-ink);
+}
+.video-editor-asset__dur {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  padding: 1px 5px;
+  border-radius: var(--nw-radius-xs);
+  background: color-mix(in srgb, var(--nw-card) 86%, transparent);
+  color: var(--nw-ink);
+  font-family: var(--nw-font-mono);
+  font-size: 10px;
+  line-height: 1.4;
+}
+.video-editor-asset__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding-inline: 2px;
+}
+.video-editor-asset__name {
+  overflow: hidden;
+  font-size: var(--nw-text-xs);
+  font-weight: var(--nw-weight-strong);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.video-editor-asset__sub {
+  overflow: hidden;
+  color: var(--nw-ink-muted);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.video-editor-asset__progress {
+  margin-top: 4px;
+}
+.video-editor-asset__add.nw-button {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  box-shadow: var(--nw-shadow-md);
+  opacity: 0;
+  scale: calc(1 - var(--nw-motion) * 0.3);
+  transition:
+    opacity var(--nw-transition-instant),
+    scale var(--nw-transition-instant),
+    background-color var(--nw-transition-fast);
+}
+.video-editor-asset:focus-within .video-editor-asset__add.nw-button {
+  opacity: 1;
+  scale: 1;
+  transition:
+    opacity var(--nw-transition-fast),
+    scale var(--nw-spring-pop),
+    background-color var(--nw-transition-fast);
+}
+@media (hover: hover) and (pointer: fine) {
+  .video-editor-asset:hover .video-editor-asset__add.nw-button {
+    opacity: 1;
+    scale: 1;
+    transition:
+      opacity var(--nw-transition-fast),
+      scale var(--nw-spring-pop),
+      background-color var(--nw-transition-fast);
+  }
+  .video-editor-asset:hover .video-editor-asset__thumb {
+    box-shadow: inset 0 0 0 1px var(--nw-line-strong), var(--nw-shadow-sm);
+  }
+}
+@media (hover: none) {
+  .video-editor-asset__add.nw-button {
+    opacity: 1;
+    scale: 1;
+  }
+}
+/* 목록형(오디오) */
+.video-editor-asset--row {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  padding: 6px;
+  border-radius: var(--nw-radius-md);
+  transition: background-color var(--nw-transition-fast);
+}
+.video-editor-asset--row .video-editor-asset__thumb {
+  flex: 0 0 64px;
+}
+.video-editor-asset--row .video-editor-asset__meta {
+  flex: 1;
+}
+.video-editor-asset--row .video-editor-asset__add.nw-button {
+  position: static;
+  flex-shrink: 0;
+  box-shadow: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .video-editor-asset--row:hover {
+    background: var(--nw-elevated);
+  }
+}
+
+/* 효과 */
+.video-editor-effects__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.video-editor-effect {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--nw-ink);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+.video-editor-effect__swatch {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--nw-radius-sm);
+  box-shadow: inset 0 0 0 1px var(--nw-line);
+  transition: scale var(--nw-spring-press), box-shadow var(--nw-transition-fast);
+}
+.video-editor-effect__vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 40%, color-mix(in srgb, var(--nw-primary) 85%, transparent) 100%);
+}
+.video-editor-effect:focus-visible {
+  outline: none;
+}
+.video-editor-effect:focus-visible .video-editor-effect__swatch {
+  box-shadow: var(--nw-focus-ring);
+}
+.video-editor-effect:active:not(:disabled) .video-editor-effect__swatch {
+  scale: var(--nw-scale-press);
+}
+.video-editor-effect:disabled,
+.video-editor-transition:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+@media (hover: hover) and (pointer: fine) {
+  .video-editor-effect:hover:not(:disabled) .video-editor-effect__swatch {
+    box-shadow: inset 0 0 0 2px var(--nw-ink);
+  }
+}
+.video-editor-effects__list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.video-editor-transition {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 6px;
+  border: 0;
+  border-radius: var(--nw-radius-md);
+  background: none;
+  color: var(--nw-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--nw-transition-fast);
+}
+.video-editor-transition:focus-visible {
+  outline: none;
+  box-shadow: var(--nw-focus-ring);
+}
+.video-editor-transition__demo {
+  position: relative;
+  display: block;
+  flex: 0 0 44px;
+  overflow: hidden;
+  height: 28px;
+  border-radius: var(--nw-radius-xs);
+  background: var(--nw-primary);
+}
+.video-editor-transition__demo > span {
+  position: absolute;
+  inset: 4px;
+  border-radius: 2px;
+  background: linear-gradient(135deg, var(--nw-tone-3), var(--nw-tone-1));
+}
+.video-editor-transition__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.video-editor-transition__label {
+  font-size: var(--nw-text-xs);
+  font-weight: var(--nw-weight-strong);
+}
+.video-editor-transition__hint {
+  color: var(--nw-ink-muted);
+  font-size: 11px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .video-editor-transition:hover:not(:disabled) {
+    background: var(--nw-elevated);
+  }
+  .video-editor-transition:hover:not(:disabled) .video-editor-transition__demo > span {
+    animation: video-editor-demo-fade 1.1s var(--nw-ease-in-out) infinite alternate;
+  }
+  .video-editor-transition:hover:not(:disabled) .video-editor-transition__demo[data-kind='slide'] > span {
+    animation-name: video-editor-demo-slide;
+  }
+}
+@keyframes video-editor-demo-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes video-editor-demo-slide {
+  from {
+    translate: calc(var(--nw-motion) * -110%) 0;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 미리보기                                                             */
+/* ------------------------------------------------------------------ */
+.video-editor-preview {
+  display: flex;
+  flex-direction: column;
+  grid-column: 2;
+  container: video-editor-preview / inline-size;
+  grid-row: 1;
+  gap: 4px;
+  min-width: 0;
+  min-height: 0;
+  padding: 12px 12px 0;
+  background: var(--nw-canvas);
+}
+.video-editor-stage {
+  position: relative;
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-height: 0;
+  overflow: hidden;
+  container-type: size;
+  border-radius: var(--nw-radius-md);
+  background:
+    radial-gradient(ellipse at 50% 40%, var(--nw-elevated), transparent 70%),
+    var(--nw-card);
+  box-shadow: inset 0 0 0 1px var(--nw-line);
+  color: var(--nw-ink);
+}
+.video-editor-stage__badge.nw-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  font-family: var(--nw-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.video-editor-frame {
+  --_pad: 44px;
+
+  position: relative;
+  overflow: hidden;
+  container-type: size;
+  width: min(100cqw - var(--_pad) * 2, (100cqh - var(--_pad)) * var(--ratio));
+  height: min(100cqh - var(--_pad), (100cqw - var(--_pad) * 2) / var(--ratio));
+  background: var(--nw-canvas);
+  box-shadow:
+    0 0 0 1px var(--nw-line),
+    0 18px 40px color-mix(in srgb, var(--nw-canvas) 70%, transparent);
+}
+.video-editor[data-ready] .video-editor-frame {
+  transition:
+    width var(--_frame) var(--nw-ease-out),
+    height var(--_frame) var(--nw-ease-out);
+}
+.video-editor-frame__empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--nw-ink-subtle);
+  font-size: var(--nw-text-xs);
+  text-align: center;
+  background: repeating-linear-gradient(135deg, transparent 0 10px, color-mix(in srgb, var(--nw-ink) 3%, transparent) 10px 11px);
+}
+.video-editor-layer {
+  position: absolute;
+  inset: 0;
+}
+.video-editor-layer__inner {
+  position: absolute;
+  inset: 0;
+  opacity: var(--o);
+  translate: calc(var(--x) * 100cqw) calc(var(--y) * 100cqh);
+  scale: var(--s);
+  rotate: var(--r);
+  filter: grayscale(var(--gs)) contrast(var(--ct)) brightness(var(--br)) blur(calc(var(--bl) * 100cqmin / 1080)) invert(var(--iv));
+  transition:
+    translate var(--_move) var(--nw-ease-out),
+    scale var(--_move) var(--nw-ease-out),
+    rotate var(--_move) var(--nw-ease-out),
+    opacity var(--nw-transition-fast),
+    filter var(--nw-transition-base);
+}
+.video-editor-layer[data-kind='image'] .video-editor-art--logo {
+  background: none;
+}
+.video-editor-layer__vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--vg);
+  background: radial-gradient(ellipse at center, transparent 42%, color-mix(in srgb, var(--nw-canvas) 92%, transparent) 100%);
+  transition: opacity var(--nw-transition-base);
+}
+.video-editor-layer[data-kind='text'] .video-editor-layer__vignette {
+  display: none;
+}
+
+/* 텍스트 클립 */
+.video-editor-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  margin: 0;
+  padding: 9cqh 7cqw;
+  color: var(--nw-ink);
+  font-size: calc(var(--fs) * 100cqmin / 1080);
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+}
+.video-editor-text > span {
+  max-width: 100%;
+}
+.video-editor-text--left {
+  justify-content: flex-start;
+  text-align: left;
+}
+.video-editor-text--center {
+  justify-content: center;
+  text-align: center;
+}
+.video-editor-text--right {
+  justify-content: flex-end;
+  text-align: right;
+}
+.video-editor-text--title {
+  align-items: center;
+  font-weight: 800;
+  letter-spacing: var(--nw-tracking-tight);
+  text-shadow: 0 0.04em 0.4em color-mix(in srgb, var(--nw-canvas) 70%, transparent);
+}
+.video-editor-text--lower {
+  align-items: flex-end;
+  font-weight: 650;
+}
+.video-editor-text--lower > span {
+  padding: 0.35em 0.75em 0.4em;
+  border-left: 0.18em solid var(--nw-ink);
+  background: color-mix(in srgb, var(--nw-canvas) 72%, transparent);
+}
+.video-editor-text--credits {
+  align-items: center;
+  font-family: var(--nw-font-display);
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* 안전 영역 가이드 */
+.video-editor-guides {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  animation: nw-fade-in var(--nw-duration-fast) var(--nw-ease-out);
+}
+.video-editor-guides > span {
+  position: absolute;
+}
+.video-editor-guides__action {
+  inset: 5%;
+  border: 1px dashed color-mix(in srgb, var(--nw-ink) 50%, transparent);
+}
+.video-editor-guides__title {
+  inset: 10%;
+  border: 1px dashed color-mix(in srgb, var(--nw-warning) 70%, transparent);
+}
+.video-editor-guides__cross {
+  top: 50%;
+  left: 50%;
+  width: 24px;
+  height: 24px;
+  translate: -50% -50%;
+  background:
+    linear-gradient(color-mix(in srgb, var(--nw-ink) 60%, transparent), color-mix(in srgb, var(--nw-ink) 60%, transparent)) center / 1px 100% no-repeat,
+    linear-gradient(color-mix(in srgb, var(--nw-ink) 60%, transparent), color-mix(in srgb, var(--nw-ink) 60%, transparent)) center / 100% 1px no-repeat;
+}
+
+/* 재생 컨트롤 */
+.video-editor-transport {
+  display: grid;
+  flex-shrink: 0;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  height: 52px;
+}
+.video-editor-timecode {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+  font-family: var(--nw-font-mono);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+.video-editor-timecode__now {
+  color: var(--nw-ink);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.video-editor-timecode__total {
+  color: var(--nw-ink-subtle);
+  font-size: 11px;
+}
+.video-editor-transport__main {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.video-editor-transport__side {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  min-width: 0;
+}
+.video-editor-play.nw-button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin-inline: 4px;
+}
+.video-editor-play__icon {
+  display: grid;
+  grid-area: 1 / 1;
+  place-items: center;
+  transition:
+    opacity var(--nw-transition-fast),
+    scale var(--nw-spring-pop),
+    filter var(--nw-transition-fast);
+}
+.video-editor-play__icon--play svg {
+  translate: 1px 0;
+  fill: currentColor;
+}
+.video-editor-play .video-editor-play__icon--pause,
+.video-editor-play[data-playing] .video-editor-play__icon--play {
+  opacity: 0;
+  scale: calc(1 - var(--nw-motion) * 0.5);
+  filter: blur(var(--nw-blur-sm));
+}
+.video-editor-play[data-playing] .video-editor-play__icon--pause {
+  opacity: 1;
+  scale: 1;
+  filter: none;
+}
+.video-editor-shuttle.nw-badge {
+  font-family: var(--nw-font-mono);
+  animation: nw-pop var(--nw-spring-pop);
+}
+.video-editor-volume {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.video-editor-volume .nw-range-field {
+  width: 76px;
+}
+.video-editor-meter {
+  display: flex;
+  gap: 2px;
+  height: 18px;
+  margin-right: 4px;
+}
+.video-editor-meter > span {
+  position: relative;
+  overflow: hidden;
+  width: 3px;
+  height: 100%;
+  border-radius: var(--nw-radius-pill);
+  background: var(--nw-surface);
+}
+.video-editor-meter > span::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, var(--nw-success) 0 64%, var(--nw-warning) 64% 86%, var(--nw-error) 86%);
+  clip-path: inset(calc((1 - var(--l)) * 100%) 0 0 0);
+}
+.video-editor-meter > span + span::after {
+  clip-path: inset(calc((1 - var(--r)) * 100%) 0 0 0);
+}
+
+/* 미리보기 폭이 좁으면 재생 컨트롤을 덜어낸다 */
+@container video-editor-preview (max-width: 620px) {
+  .video-editor-volume .nw-range-field,
+  .video-editor-meter {
+    display: none;
+  }
+}
+@container video-editor-preview (max-width: 470px) {
+  .video-editor-transport__extra {
+    display: none;
+  }
+  .video-editor-timecode__now {
+    font-size: 13px;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 속성 패널                                                            */
+/* ------------------------------------------------------------------ */
+.video-editor-inspector__head {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  width: var(--_insp-w);
+  max-width: 100%;
+  height: 44px;
+  padding: 0 10px 0 16px;
+  border-bottom: 1px solid var(--nw-line);
+}
+.video-editor-inspector__head h2 {
+  margin: 0;
+  font-size: var(--nw-text-sm);
+  font-weight: var(--nw-weight-strong);
+}
+.video-editor-inspector__body {
+  flex: 1;
+  width: var(--_insp-w);
+  max-width: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px 16px 24px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--nw-line-strong) transparent;
+}
+.video-editor-insp__fields,
+.video-editor-insp__multi,
+.video-editor-insp__empty {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  animation: video-editor-rise var(--nw-duration-base) var(--nw-ease-out);
+}
+@keyframes video-editor-rise {
+  from {
+    opacity: 0;
+    translate: 0 calc(var(--nw-motion) * var(--nw-shift-sm));
+  }
+}
+.video-editor-insp__identity {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.video-editor-insp__kind {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--nw-radius-sm);
+  background: var(--nw-elevated);
+  color: var(--nw-ink);
+}
+.video-editor-insp__name {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.video-editor-insp__name .nw-input {
+  width: 100%;
+  font-weight: var(--nw-weight-strong);
+}
+.video-editor-insp__sub {
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  line-height: var(--nw-text-xs-leading);
+}
+.video-editor-insp__locked {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding: 8px 10px;
+  border-radius: var(--nw-radius-sm);
+  background: color-mix(in srgb, var(--nw-warning) 14%, transparent);
+  color: var(--nw-warning-strong);
+  font-size: var(--nw-text-xs);
+}
+.video-editor-insp__section {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--nw-line);
+}
+.video-editor-insp__section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 24px;
+  margin-bottom: 10px;
+}
+.video-editor-insp__section-head h3 {
+  margin: 0;
+  font-size: var(--nw-text-xs);
+  font-weight: var(--nw-weight-strong);
+  letter-spacing: 0.02em;
+}
+.video-editor-insp__section-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.video-editor-insp__pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 14px;
+}
+.video-editor-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.video-editor-field__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.video-editor-field__value {
+  color: var(--nw-ink);
+  font-family: var(--nw-font-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.video-editor-field--inline {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.video-editor-field--inline > label {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  white-space: nowrap;
+}
+.video-editor-field--inline .nw-select {
+  width: min(160px, 62%);
+}
+.video-editor-timing {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.video-editor-timing__cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.video-editor-timing__cell > label {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.video-editor-timing__cell .nw-input {
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+.video-editor-timing__tc {
+  color: var(--nw-ink-subtle);
+  font-family: var(--nw-font-mono);
+  font-size: 10px;
+}
+.video-editor-unit {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.video-editor-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.video-editor-align {
+  width: 100%;
+}
+.video-editor-align > .nw-button {
+  flex: 1;
+}
+.video-editor-insp__transition {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.video-editor-insp__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px solid var(--nw-line);
+}
+.video-editor-insp__actions > .nw-button {
+  flex: 1 1 auto;
+}
+.video-editor-insp__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 18px;
+  text-align: center;
+}
+.video-editor-insp__empty-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 12px;
+  border-radius: var(--nw-radius-pill);
+  background: var(--nw-elevated);
+  color: var(--nw-ink-muted);
+}
+.video-editor-insp__title {
+  margin: 0 0 4px;
+  font-weight: var(--nw-weight-strong);
+}
+.video-editor-insp__empty .video-editor-insp__sub {
+  max-width: 230px;
+}
+.video-editor-insp__summary {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  gap: 1px;
+  overflow: hidden;
+  margin: 22px 0 0;
+  border-radius: var(--nw-radius-md);
+  background: var(--nw-line);
+  text-align: left;
+}
+.video-editor-insp__summary > div {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 8px;
+  padding: 9px 12px;
+  background: var(--nw-card);
+  font-size: var(--nw-text-xs);
+}
+.video-editor-insp__summary dt {
+  color: var(--nw-ink-muted);
+}
+.video-editor-insp__summary dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.video-editor-insp__empty-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.video-editor-insp__count {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--nw-radius-md);
+  background: var(--nw-primary);
+  color: var(--nw-primary-content);
+  font-size: var(--nw-text-lg);
+  font-weight: var(--nw-weight-strong);
+  animation: nw-pop var(--nw-spring-bounce);
+}
+.video-editor-insp__picks {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 16px 0;
+  padding: 0;
+  list-style: none;
+}
+.video-editor-insp__picks button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: var(--nw-radius-sm);
+  background: none;
+  color: var(--nw-ink);
+  font: inherit;
+  font-size: var(--nw-text-xs);
+  text-align: left;
+  cursor: pointer;
+}
+.video-editor-insp__picks button > span:nth-child(2) {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.video-editor-insp__picks-time {
+  color: var(--nw-ink-subtle);
+  font-family: var(--nw-font-mono);
+}
+.video-editor-insp__picks button:focus-visible {
+  outline: none;
+  box-shadow: var(--nw-focus-ring);
+}
+@media (hover: hover) and (pointer: fine) {
+  .video-editor-insp__picks button:hover {
+    background: var(--nw-elevated);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 타임라인                                                             */
+/* ------------------------------------------------------------------ */
+.video-editor-timeline {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  background: var(--nw-card);
+}
+.video-editor-tl {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.video-editor-tl-toolbar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 44px;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--nw-line);
+}
+.video-editor-tl-toolbar__group {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 2px;
+}
+.video-editor-tl-toolbar__sep {
+  width: 1px;
+  height: 18px;
+  margin-inline: 6px;
+  background: var(--nw-line);
+}
+.video-editor-tl-status {
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  min-width: 0;
+  overflow: hidden;
+}
+.video-editor-tl-status__pill {
+  overflow: hidden;
+  max-width: 100%;
+  padding: 3px 12px;
+  border-radius: var(--nw-radius-pill);
+  background: var(--nw-primary);
+  color: var(--nw-primary-content);
+  font-size: var(--nw-text-xs);
+  font-weight: var(--nw-weight-strong);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  animation: video-editor-pill 1.8s var(--nw-ease-out) both;
+}
+@keyframes video-editor-pill {
+  0% {
+    opacity: 0;
+    translate: 0 calc(var(--nw-motion) * var(--nw-shift-sm));
+    scale: calc(1 - var(--nw-motion) * 0.1);
+  }
+  12%,
+  80% {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.video-editor-tl-zoom .nw-range-field {
+  width: 92px;
+  margin-inline: 2px;
+}
+.video-editor-tl-zoom__pct {
+  display: inline-flex;
+  justify-content: flex-end;
+  min-width: 46px;
+  margin-right: 2px;
+  color: var(--nw-ink-muted);
+  font-family: var(--nw-font-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.video-editor-tl-trigger {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.video-editor-tl-trigger:focus-visible {
+  box-shadow: none;
+}
+.video-editor-tl-scroll {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  outline: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--nw-line-strong) transparent;
+}
+.video-editor-tl-canvas {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--_head-w) var(--lane-w);
+  grid-template-rows: var(--_ruler-h) repeat(4, var(--_lane-h)) 1fr;
+  width: max-content;
+  min-height: 100%;
+}
+.video-editor-tl-corner {
+  position: sticky;
+  z-index: 7;
+  top: 0;
+  left: 0;
+  display: flex;
+  grid-column: 1;
+  grid-row: 1;
+  align-items: center;
+  padding-left: 12px;
+  border-right: 1px solid var(--nw-line);
+  border-bottom: 1px solid var(--nw-line);
+  background: var(--nw-card);
+  color: var(--nw-ink-subtle);
+  font-size: 11px;
+}
+
+/* 눈금자 */
+.video-editor-ruler {
+  position: sticky;
+  z-index: 6;
+  top: 0;
+  grid-column: 2;
+  grid-row: 1;
+  border-bottom: 1px solid var(--nw-line);
+  background: var(--nw-card);
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+}
+.video-editor-ruler__ticks {
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(90deg, var(--nw-line-strong) 0 1px, transparent 1px var(--major)) left bottom / 100% 10px no-repeat,
+    repeating-linear-gradient(90deg, var(--nw-line) 0 1px, transparent 1px var(--minor)) left bottom / 100% 5px no-repeat;
+}
+.video-editor-ruler__label {
+  position: absolute;
+  top: 3px;
+  left: 0;
+  padding-left: 4px;
+  color: var(--nw-ink-muted);
+  font-family: var(--nw-font-mono);
+  font-size: 10px;
+  line-height: 1;
+  pointer-events: none;
+}
+.video-editor-marker {
+  position: absolute;
+  z-index: 2;
+  bottom: 0;
+  left: 0;
+  width: 14px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--nw-radius-xs);
+  background: none;
+  translate: calc(var(--mx) - 7px) 0;
+  cursor: pointer;
+  transition: scale var(--nw-spring-pop);
+}
+.video-editor-marker::before {
+  content: '';
+  position: absolute;
+  inset: 2px 2px 0;
+  background: var(--nw-warning);
+  clip-path: polygon(0 0, 100% 0, 100% 58%, 50% 100%, 0 58%);
+}
+@starting-style {
+  .video-editor-marker {
+    scale: calc(1 - var(--nw-motion) * 0.7);
+  }
+}
+.video-editor-marker:focus-visible {
+  outline: none;
+  box-shadow: var(--nw-focus-ring);
+}
+@media (hover: hover) and (pointer: fine) {
+  .video-editor-marker:hover {
+    scale: 1.15;
+  }
+}
+
+/* 재생 헤드 */
+.video-editor-playhead-head {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  bottom: 0;
+  left: -8px;
+  width: 16px;
+  border-radius: var(--nw-radius-xs);
+  outline: none;
+  cursor: grab;
+}
+.video-editor-playhead-head__cap {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 15px;
+  background: var(--nw-ink);
+  clip-path: polygon(0 0, 100% 0, 100% 62%, 50% 100%, 0 62%);
+}
+.video-editor-playhead-head::after {
+  content: '';
+  position: absolute;
+  top: 15px;
+  bottom: 0;
+  left: 7px;
+  width: 2px;
+  background: var(--nw-ink);
+}
+.video-editor-playhead-head:focus-visible {
+  box-shadow: var(--nw-focus-ring);
+}
+.video-editor-playhead {
+  position: absolute;
+  z-index: 4;
+  top: var(--_ruler-h);
+  bottom: 0;
+  left: var(--_head-w);
+  width: 0;
+  pointer-events: none;
+}
+.video-editor-playhead::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -1px;
+  width: 2px;
+  background: var(--nw-ink);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--nw-card) 60%, transparent);
+}
+
+/* 트랙 머리 */
+.video-editor-track-head {
+  position: sticky;
+  z-index: 5;
+  left: 0;
+  display: grid;
+  grid-column: 1;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  padding: 0 4px 0 10px;
+  border-right: 1px solid var(--nw-line);
+  border-bottom: 1px solid var(--nw-line);
+  background: var(--nw-card);
+}
+.video-editor-track-head__id {
+  display: grid;
+  place-items: center;
+  min-width: 26px;
+  height: 20px;
+  border-radius: var(--nw-radius-xs);
+  background: var(--nw-elevated);
+  font-family: var(--nw-font-mono);
+  font-size: 11px;
+  font-weight: var(--nw-weight-strong);
+}
+.video-editor-track-head[data-kind='audio'] .video-editor-track-head__id {
+  background: var(--nw-surface);
+}
+.video-editor-track-head__name {
+  overflow: hidden;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.video-editor-track-head__toggles {
+  display: flex;
+}
+.video-editor-track-toggle.nw-button {
+  position: relative;
+  color: var(--nw-ink-muted);
+}
+.video-editor-track-toggle[data-on].nw-button {
+  background: color-mix(in srgb, var(--nw-warning) 18%, transparent);
+  color: var(--nw-warning-strong);
+}
+.video-editor-track-toggle[data-off].nw-button {
+  color: var(--nw-ink-subtle);
+}
+/* 꺼진 눈: 사선 */
+.video-editor-track-toggle[data-off][aria-pressed='false']::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 16px;
+  height: 1.5px;
+  border-radius: var(--nw-radius-pill);
+  background: currentColor;
+  box-shadow: 0 0 0 1px var(--nw-card);
+  translate: -50% -50%;
+  rotate: -45deg;
+}
+
+/* 레인 */
+.video-editor-lane {
+  position: relative;
+  grid-column: 2;
+  border-bottom: 1px solid var(--nw-line);
+  background: color-mix(in srgb, var(--nw-elevated) 55%, var(--nw-card));
+}
+.video-editor-lane[data-kind='audio'] {
+  background: color-mix(in srgb, var(--nw-elevated) 80%, var(--nw-card));
+}
+.video-editor-lane[data-locked]::after,
+.video-editor-lane[data-hidden]::after {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(135deg, transparent 0 7px, var(--nw-line) 7px 8px);
+}
+.video-editor-lane[data-hidden] .video-editor-clip {
+  opacity: 0.4;
+}
+.video-editor-tl-canvas::after {
+  content: '';
+  grid-column: 1;
+  grid-row: 6;
+  border-right: 1px solid var(--nw-line);
+  background: var(--nw-card);
+  position: sticky;
+  left: 0;
+  z-index: 5;
+}
+
+/* 클립 */
+.video-editor-clip {
+  --_bg: var(--nw-surface);
+  --_ink: var(--nw-ink);
+
+  position: absolute;
+  z-index: 1;
+  top: 4px;
+  left: 0;
+  height: calc(var(--_lane-h) - 9px);
+  border-radius: var(--nw-radius-sm);
+  background: var(--_bg);
+  color: var(--_ink);
+  box-shadow: inset 0 0 0 1px var(--nw-line-strong);
+  translate: var(--x) var(--dy, 0px);
+  outline: none;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  transition:
+    translate var(--_move) var(--nw-ease-out),
+    width var(--_move) var(--nw-ease-out),
+    opacity var(--nw-transition-fast),
+    box-shadow var(--nw-transition-fast);
+}
+.video-editor-clip[data-kind='text'] {
+  --_bg: var(--nw-secondary);
+  --_ink: var(--nw-secondary-content);
+}
+.video-editor-clip[data-kind='audio'] {
+  --_bg: color-mix(in srgb, var(--nw-tone-4) 45%, var(--nw-card));
+}
+.video-editor-clip__body {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+}
+.video-editor-clip__head {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow: hidden;
+  height: var(--_clip-head);
+  padding: 0 6px;
+  border-radius: var(--nw-radius-sm) var(--nw-radius-sm) 0 0;
+  background: color-mix(in srgb, var(--nw-card) 86%, transparent);
+  color: var(--nw-ink);
+  font-size: 10.5px;
+  font-weight: var(--nw-weight-strong);
+  line-height: var(--_clip-head);
+  transition: background-color var(--nw-transition-fast), color var(--nw-transition-fast);
+}
+.video-editor-clip[data-kind='text'] .video-editor-clip__head,
+.video-editor-clip[data-kind='audio'] .video-editor-clip__head {
+  background: transparent;
+  color: var(--_ink);
+}
+.video-editor-clip__name {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.video-editor-clip__tag {
+  flex-shrink: 0;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: var(--nw-ink);
+  color: var(--nw-card);
+  font-family: var(--nw-font-mono);
+  font-size: 9px;
+  line-height: 12px;
+}
+.video-editor-clip[data-narrow] .video-editor-clip__head {
+  padding: 0 2px;
+}
+.video-editor-clip[data-narrow] .video-editor-clip__head > * {
+  display: none;
+}
+.video-editor-clip[data-selected] .video-editor-clip__head {
+  background: var(--nw-ink);
+  color: var(--nw-card);
+}
+.video-editor-clip__strip {
+  position: absolute;
+  inset: var(--_clip-head) 0 0;
+  display: flex;
+  filter: grayscale(var(--gs)) contrast(var(--ct)) brightness(var(--br)) invert(var(--iv));
+  transition: filter var(--nw-transition-base);
+}
+.video-editor-clip__strip > .video-editor-art {
+  position: relative;
+  flex: 0 0 56px;
+  height: 100%;
+  box-shadow: inset -1px 0 0 color-mix(in srgb, var(--nw-canvas) 55%, transparent);
+}
+.video-editor-clip[data-kind='image'] .video-editor-art--logo {
+  background:
+    repeating-conic-gradient(var(--nw-surface) 0 25%, var(--nw-secondary) 0 50%) 0 0 / 10px 10px;
+}
+.video-editor-clip__wave {
+  position: absolute;
+  top: var(--_clip-head);
+  bottom: 2px;
+  left: 0;
+  width: 100%;
+  height: calc(100% - var(--_clip-head) - 2px);
+  color: var(--nw-tone-1);
+  fill: currentColor;
+  opacity: 0.75;
+  transition: opacity var(--nw-transition-fast);
+}
+.video-editor-clip[data-muted] .video-editor-clip__wave {
+  opacity: 0.25;
+}
+.video-editor-clip__textprev {
+  position: absolute;
+  inset: var(--_clip-head) 8px 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.video-editor-clip__textprev::before {
+  content: 'T';
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  background: var(--_ink);
+  color: var(--_bg);
+  font-family: var(--nw-font-display);
+  font-size: 9px;
+}
+.video-editor-clip__fade {
+  position: absolute;
+  z-index: 1;
+  top: var(--_clip-head);
+  bottom: 0;
+  pointer-events: none;
+}
+.video-editor-clip__fade--in {
+  left: 0;
+  background: linear-gradient(to top right, transparent 49%, color-mix(in srgb, var(--nw-card) 62%, transparent) 51%);
+  border-bottom-left-radius: var(--nw-radius-sm);
+}
+.video-editor-clip__fade--out {
+  right: 0;
+  background: linear-gradient(to top left, transparent 49%, color-mix(in srgb, var(--nw-card) 62%, transparent) 51%);
+  border-bottom-right-radius: var(--nw-radius-sm);
+}
+.video-editor-clip__handle {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  bottom: 0;
+  width: 9px;
+  cursor: ew-resize;
+}
+.video-editor-clip__handle--left {
+  left: -1px;
+}
+.video-editor-clip__handle--right {
+  right: -1px;
+}
+.video-editor-clip__handle::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 4px;
+  height: 18px;
+  border-radius: var(--nw-radius-pill);
+  background: var(--nw-ink);
+  box-shadow: 0 0 0 1.5px var(--nw-card);
+  opacity: 0;
+  translate: 0 -50%;
+  scale: 1 calc(1 - var(--nw-motion) * 0.4);
+  transition: opacity var(--nw-transition-instant), scale var(--nw-transition-instant);
+}
+.video-editor-clip__handle--left::before {
+  left: 2px;
+}
+.video-editor-clip__handle--right::before {
+  right: 2px;
+}
+.video-editor-clip[data-selected] .video-editor-clip__handle::before {
+  opacity: 1;
+  scale: 1;
+  transition: opacity var(--nw-transition-fast), scale var(--nw-spring-pop);
+}
+@media (hover: hover) and (pointer: fine) {
+  .video-editor-clip:hover .video-editor-clip__handle::before {
+    opacity: 0.7;
+    scale: 1;
+    transition: opacity var(--nw-transition-fast), scale var(--nw-spring-pop);
+  }
+  .video-editor-clip__handle:hover::before {
+    opacity: 1;
+  }
+  .video-editor-clip:not([data-selected]):hover {
+    box-shadow: inset 0 0 0 1px var(--nw-ink-muted);
+  }
+}
+/* 선택 링: 살짝 크게 시작해 스프링으로 붙는다 */
+.video-editor-clip::after {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  inset: -2px;
+  border-radius: calc(var(--nw-radius-sm) + 2px);
+  box-shadow: 0 0 0 2px var(--nw-ink);
+  opacity: 0;
+  pointer-events: none;
+  scale: calc(1 + var(--nw-motion) * 0.03) calc(1 + var(--nw-motion) * 0.22);
+  transition:
+    opacity var(--nw-transition-instant),
+    scale var(--nw-transition-instant);
+}
+.video-editor-clip[data-selected]::after {
+  opacity: 1;
+  scale: 1;
+  transition:
+    opacity var(--nw-transition-fast),
+    scale var(--nw-spring-pop);
+}
+.video-editor-clip:focus-visible {
+  outline: 2px solid var(--nw-focus-color);
+  outline-offset: 4px;
+}
+.video-editor-clip[data-locked] {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+.video-editor-clip[data-dragging] {
+  z-index: 8;
+  cursor: grabbing;
+  opacity: 0.94;
+  box-shadow: inset 0 0 0 1px var(--nw-ink), var(--nw-shadow-lg);
+  transition:
+    opacity var(--nw-transition-fast),
+    box-shadow var(--nw-transition-fast);
+}
+.video-editor-tl-canvas[data-instant] .video-editor-clip,
+.video-editor-tl-canvas[data-instant] .video-editor-drop {
+  transition: none;
+}
+.video-editor-clip[data-fresh] {
+  animation: video-editor-drop var(--nw-spring-pop) both;
+}
+@keyframes video-editor-drop {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--nw-motion) * -14px)) scale(calc(1 - var(--nw-motion) * 0.08));
+  }
+}
+.video-editor-cut {
+  position: absolute;
+  z-index: 4;
+  top: 0;
+  bottom: 0;
+  left: -1px;
+  width: 2px;
+  background: var(--nw-ink);
+  box-shadow: 0 0 12px 3px var(--nw-accent-glow);
+  translate: var(--cx) 0;
+  pointer-events: none;
+  animation: video-editor-cut 0.6s var(--nw-ease-out) both;
+}
+@keyframes video-editor-cut {
+  from {
+    opacity: 1;
+    transform: scaleY(calc(1 + var(--nw-motion) * 0.35));
+  }
+  to {
+    opacity: 0;
+    transform: scaleY(1);
+  }
+}
+.video-editor-snapline {
+  position: absolute;
+  z-index: 5;
+  top: var(--_ruler-h);
+  bottom: 0;
+  left: calc(var(--_head-w) - 0.5px);
+  width: 1px;
+  background: var(--nw-info);
+  translate: var(--sx) 0;
+  pointer-events: none;
+  animation: nw-fade-in var(--nw-duration-instant) var(--nw-ease-out);
+}
+.video-editor-drop {
+  position: absolute;
+  z-index: 3;
+  top: 4px;
+  left: 0;
+  height: calc(var(--_lane-h) - 9px);
+  border: 2px dashed var(--nw-info);
+  border-radius: var(--nw-radius-sm);
+  background: color-mix(in srgb, var(--nw-info) 12%, transparent);
+  pointer-events: none;
+  transition: transform var(--_move) var(--nw-ease-out);
+}
+.video-editor-drop:not([data-valid]) {
+  border-color: var(--nw-error);
+  background: color-mix(in srgb, var(--nw-error) 10%, transparent);
+}
+
+/* 끌기 미리보기 */
+.video-editor-ghost {
+  position: absolute;
+  z-index: 50;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 0 14px;
+  padding: 4px 10px 4px 4px;
+  border: 1px solid var(--nw-line);
+  border-radius: var(--nw-radius-md);
+  background: var(--nw-card);
+  box-shadow: var(--nw-shadow-lg);
+  font-size: var(--nw-text-xs);
+  font-weight: var(--nw-weight-strong);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.video-editor-ghost[data-over]:not([data-valid]) {
+  border-color: var(--nw-error);
+  color: var(--nw-error-strong);
+}
+.video-editor-ghost[data-valid] {
+  border-color: var(--nw-info);
+}
+.video-editor-ghost__thumb {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  width: 48px;
+  height: 30px;
+  border-radius: var(--nw-radius-xs);
+  animation: nw-pop var(--nw-spring-pop);
+}
+
+/* 오른쪽 클릭 메뉴 — 아이콘 보충 글리프 정렬 */
+.video-editor-menu .video-editor-glyph {
+  margin-right: 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* 좁은 화면: 안내 + 미리보기만                                          */
+/* ------------------------------------------------------------------ */
+.video-editor[data-mode='narrow'] {
+  height: auto;
+  min-height: max(560px, calc(100dvh - var(--shell-header, 56px) - 72px));
+}
+.video-editor-narrow {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  padding: 14px 16px 18px;
+}
+.video-editor-narrow .video-editor-preview {
+  gap: 8px;
+  padding: 0;
+  background: none;
+}
+.video-editor-narrow .video-editor-stage {
+  flex: none;
+  aspect-ratio: 4 / 3;
+  width: 100%;
+}
+.video-editor-narrow .video-editor-frame {
+  --_pad: 20px;
+}
+.video-editor-narrow .video-editor-transport {
+  height: auto;
+}
+.video-editor-seek {
+  width: 100%;
+}
+
+/* ------------------------------------------------------------------ */
+/* 폭에 따른 조정                                                        */
+/* ------------------------------------------------------------------ */
+@container (max-width: 1180px) {
+  .video-editor[data-mode='full'] {
+    --_media-w: 240px;
+    --_insp-w: 288px;
+  }
+}
+.video-editor[data-mode='medium'] {
+  --_media-w: 236px;
+  --_insp-w: 300px;
+}
+.video-editor[data-mode='compact'] {
+  --_media-w: 272px;
+  --_insp-w: 296px;
+  --_head-w: 92px;
+  --_lane-h: 46px;
+}
+.video-editor[data-mode='compact'] .video-editor-track-head__name,
+.video-editor[data-mode='compact'] .video-editor-history-count,
+.video-editor[data-mode='compact'] .video-editor-tl-zoom .nw-range-field,
+.video-editor[data-mode='compact'] .video-editor-tl-zoom__pct,
+.video-editor[data-mode='compact'] .video-editor-tl-corner > span {
+  display: none;
+}
+.video-editor[data-mode='compact'] .video-editor-track-head {
+  grid-template-columns: auto auto;
+  justify-content: space-between;
+  padding-left: 6px;
+}
+.video-editor[data-mode='compact'] .video-editor-aspect {
+  width: 104px;
+}
+.video-editor[data-mode='compact'] .video-editor-save,
+.video-editor[data-mode='narrow'] .video-editor-save {
+  font-size: 11px;
+}
+.video-editor[data-mode='compact'] .video-editor-frame {
+  --_pad: 28px;
+}
+.video-editor[data-mode='compact'] .video-editor-tl-toolbar .nw-button:not(.nw-button--square) {
+  padding-inline: 8px;
+}
+
+/* ------------------------------------------------------------------ */
+/* 모달                                                                 */
+/* ------------------------------------------------------------------ */
+.video-editor-export__form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 14px;
+}
+.video-editor-export__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.video-editor-export__field > label,
+.video-editor-export__label {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-weight: var(--nw-weight-strong);
+}
+.video-editor-export__field .nw-select,
+.video-editor-export__field .nw-input {
+  width: 100%;
+}
+.video-editor-export__field--wide {
+  grid-column: 1 / -1;
+}
+.video-editor-export__error {
+  color: var(--nw-error-strong);
+  font-size: var(--nw-text-xs);
+}
+.video-editor-export__summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: var(--nw-radius-md);
+  background: var(--nw-elevated);
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+.video-editor-export__size {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  color: var(--nw-ink);
+  font-weight: var(--nw-weight-strong);
+}
+.video-editor-export__running {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-block: 4px;
+  animation: video-editor-rise var(--nw-duration-base) var(--nw-ease-out);
+}
+.video-editor-export__pct {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  margin: 0;
+  font-size: var(--nw-text-5xl);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--nw-tracking-tight);
+  line-height: 1;
+}
+.video-editor-export__pct > span:last-child {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-2xl);
+}
+.video-editor-export__stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+.video-editor-export__stats > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: var(--nw-radius-md);
+  background: var(--nw-elevated);
+}
+.video-editor-export__stats dt {
+  color: var(--nw-ink-muted);
+  font-size: 11px;
+}
+.video-editor-export__stats dd {
+  margin: 0;
+  font-size: var(--nw-text-xs);
+  font-weight: var(--nw-weight-strong);
+  font-variant-numeric: tabular-nums;
+}
+.video-editor-export__file {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.video-editor-export__done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 0 4px;
+  text-align: center;
+}
+.video-editor-export__check {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  margin-bottom: 8px;
+  border-radius: var(--nw-radius-pill);
+  background: color-mix(in srgb, var(--nw-success) 14%, transparent);
+  color: var(--nw-success-strong);
+  animation: nw-pop var(--nw-spring-bounce);
+}
+.video-editor-export__done-title {
+  margin: 0;
+  font-size: var(--nw-text-lg);
+  font-weight: var(--nw-weight-strong);
+}
+.video-editor-export__done-sub {
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+.video-editor-shortcuts__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 20px 28px;
+}
+.video-editor-shortcuts__group h3 {
+  margin: 0 0 8px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-weight: var(--nw-weight-strong);
+}
+.video-editor-shortcuts__group dl {
+  margin: 0;
+}
+.video-editor-shortcuts__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--nw-line);
+  font-size: var(--nw-text-xs);
+}
+.video-editor-shortcuts__row dd {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  margin: 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* 아이콘 보충 글리프 (icon-registry에 없는 모양)                          */
+/* ------------------------------------------------------------------ */
+.video-editor-glyph {
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  width: var(--_g);
+  height: var(--_g);
+  color: currentColor;
+}
+.video-editor-glyph > span,
+.video-editor-glyph::before,
+.video-editor-glyph::after {
+  position: absolute;
+  box-sizing: border-box;
+}
+/* 일시정지: 막대 두 개 */
+.video-editor-glyph--pause::before,
+.video-editor-glyph--pause::after {
+  content: '';
+  top: 15%;
+  bottom: 15%;
+  width: 26%;
+  border-radius: 1.5px;
+  background: currentColor;
+}
+.video-editor-glyph--pause::before {
+  left: 18%;
+}
+.video-editor-glyph--pause::after {
+  right: 18%;
+}
+/* 분할: 두 조각 사이 칼날 */
+.video-editor-glyph--split::before,
+.video-editor-glyph--split::after {
+  content: '';
+  top: 28%;
+  bottom: 28%;
+  width: 30%;
+  border: 1.8px solid currentColor;
+  border-radius: 2px;
+}
+.video-editor-glyph--split::before {
+  left: 4%;
+}
+.video-editor-glyph--split::after {
+  right: 4%;
+}
+.video-editor-glyph--split > span {
+  top: 6%;
+  bottom: 6%;
+  left: calc(50% - 1px);
+  width: 2px;
+  border-radius: 1px;
+  background: currentColor;
+}
+/* 실행 취소·다시 실행: 굽은 화살표 */
+.video-editor-glyph--undo > span,
+.video-editor-glyph--redo > span {
+  top: 30%;
+  left: 18%;
+  width: 66%;
+  height: 50%;
+  border: 1.8px solid currentColor;
+  border-left-color: transparent;
+  border-radius: 0 50% 50% 0 / 0 50% 50% 0;
+}
+.video-editor-glyph--undo::before,
+.video-editor-glyph--redo::before {
+  content: '';
+  top: 14%;
+  left: 8%;
+  width: 34%;
+  height: 34%;
+  border-bottom: 1.8px solid currentColor;
+  border-left: 1.8px solid currentColor;
+  rotate: 45deg;
+  translate: 18% 32%;
+}
+.video-editor-glyph--redo {
+  scale: -1 1;
+}
+/* 스피커 */
+.video-editor-glyph--volume > span,
+.video-editor-glyph--volume-off > span {
+  top: 25%;
+  left: 8%;
+  width: 46%;
+  height: 50%;
+  background: currentColor;
+  clip-path: polygon(0 28%, 36% 28%, 100% 0, 100% 100%, 36% 72%, 0 72%);
+}
+.video-editor-glyph--volume::after {
+  content: '';
+  top: 22%;
+  right: 6%;
+  width: 34%;
+  height: 56%;
+  border: 1.8px solid currentColor;
+  border-left-color: transparent;
+  border-bottom-color: transparent;
+  border-radius: 50%;
+  rotate: 45deg;
+}
+.video-editor-glyph--volume-off::before,
+.video-editor-glyph--volume-off::after {
+  content: '';
+  top: 50%;
+  right: 6%;
+  width: 34%;
+  height: 1.8px;
+  border-radius: 1px;
+  background: currentColor;
+  rotate: 45deg;
+}
+.video-editor-glyph--volume-off::after {
+  rotate: -45deg;
+}
+/* 자석(스냅) */
+.video-editor-glyph--magnet > span {
+  top: 14%;
+  left: 18%;
+  width: 64%;
+  height: 72%;
+  border: 3px solid currentColor;
+  border-top: 0;
+  border-radius: 0 0 50% 50% / 0 0 58% 58%;
+}
+.video-editor-glyph--magnet::before,
+.video-editor-glyph--magnet::after {
+  content: '';
+  top: 14%;
+  width: 3px;
+  height: 22%;
+  background: color-mix(in srgb, currentColor 45%, transparent);
+}
+.video-editor-glyph--magnet::before {
+  left: 18%;
+}
+.video-editor-glyph--magnet::after {
+  right: 18%;
+}
+/* 리플: 빈칸을 메우는 화살표 */
+.video-editor-glyph--ripple::before {
+  content: '';
+  top: 30%;
+  right: 6%;
+  width: 36%;
+  height: 40%;
+  border: 1.8px solid currentColor;
+  border-radius: 2px;
+}
+.video-editor-glyph--ripple > span {
+  top: calc(50% - 0.9px);
+  left: 6%;
+  width: 44%;
+  height: 1.8px;
+  background: currentColor;
+}
+.video-editor-glyph--ripple::after {
+  content: '';
+  top: 36%;
+  left: 34%;
+  width: 26%;
+  height: 28%;
+  border-top: 1.8px solid currentColor;
+  border-right: 1.8px solid currentColor;
+  rotate: 45deg;
+  scale: 0.75;
+}
+
+/* ------------------------------------------------------------------ */
+/* 장면 그림 (어두운 토큰, % 와 cq 단위만 — 썸네일·필름 띠·무대 어디서든 같은 그림)  */
+/* ------------------------------------------------------------------ */
+.video-editor-art {
+  --t: 0;
+
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  container-type: size;
+  background: var(--nw-card);
+  color: var(--nw-ink);
+  pointer-events: none;
+}
+.video-editor-art > span,
+.video-editor-art::before,
+.video-editor-art::after {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+.video-editor-art::before,
+.video-editor-art::after {
+  content: none;
+}
+.video-editor-art__wave,
+.video-editor-art__text {
+  display: none;
+}
+
+/* 해변 */
+.video-editor-art--ocean {
+  background: linear-gradient(180deg, var(--nw-tone-3) 0%, var(--nw-tone-2) 34%, color-mix(in srgb, var(--nw-accent-hover) 85%, var(--nw-warning)) 49%, var(--nw-tone-2) 50%);
+}
+.video-editor-art--ocean::before {
+  content: '';
+  background: radial-gradient(circle at 68% 42%, var(--nw-ink) 0 4.5cqmin, color-mix(in srgb, var(--nw-warning) 45%, transparent) 5cqmin, transparent 22cqmin);
+}
+.video-editor-art--ocean .video-editor-art__a {
+  top: 50%;
+  background:
+    repeating-linear-gradient(176deg, transparent 0 5cqh, color-mix(in srgb, var(--nw-ink) 18%, transparent) 5cqh 5.6cqh),
+    linear-gradient(180deg, var(--nw-tone-4), var(--nw-secondary) 65%, var(--nw-surface));
+  background-position: calc(var(--t) * -6cqw) calc(var(--t) * 2.5cqh), 0 0;
+}
+.video-editor-art--ocean .video-editor-art__b {
+  top: 50%;
+  bottom: 18%;
+  left: 62%;
+  width: 12%;
+  background: repeating-linear-gradient(180deg, color-mix(in srgb, var(--nw-ink) 55%, transparent) 0 1.2cqh, transparent 1.2cqh 3.4cqh);
+  background-position: 0 calc(var(--t) * 1.6cqh);
+  mask-image: linear-gradient(180deg, black, transparent);
+}
+.video-editor-art--ocean .video-editor-art__c {
+  background: linear-gradient(170deg, var(--nw-accent), var(--nw-tone-2));
+  clip-path: polygon(0 74%, 22% 80%, 48% 90%, 70% 100%, 0 100%);
+}
+.video-editor-art--ocean::after {
+  content: '';
+  background: linear-gradient(170deg, transparent 0 calc(74% + 0.5cqh), color-mix(in srgb, var(--nw-ink) 70%, transparent) calc(74% + 0.5cqh) calc(74% + 1.3cqh), transparent calc(74% + 1.3cqh));
+  clip-path: polygon(0 70%, 24% 77%, 52% 88%, 74% 100%, 66% 100%, 46% 91%, 20% 82%, 0 77%);
+  opacity: calc(0.5 + 0.5 * sin(var(--t) * 1.4rad));
+}
+
+/* 해안 도로 */
+.video-editor-art--road {
+  background: linear-gradient(180deg, var(--nw-elevated) 0%, var(--nw-tone-4) 36%, color-mix(in srgb, var(--nw-warning) 38%, var(--nw-tone-3)) 47%, var(--nw-surface) 47.5%, var(--nw-card) 100%);
+}
+.video-editor-art--road::before {
+  content: '';
+  background: radial-gradient(ellipse 30% 10% at 50% 47%, color-mix(in srgb, var(--nw-warning) 55%, var(--nw-ink)), transparent 70%);
+}
+.video-editor-art--road .video-editor-art__a {
+  background: linear-gradient(180deg, var(--nw-secondary), var(--nw-surface));
+  clip-path: polygon(0 48%, 10% 41%, 22% 46%, 35% 37%, 48% 47.5%, 60% 44%, 74% 36%, 88% 44%, 100% 40%, 100% 48%);
+}
+.video-editor-art--road .video-editor-art__b {
+  background: linear-gradient(180deg, var(--nw-surface), var(--nw-elevated) 40%, var(--nw-card));
+  clip-path: polygon(48.5% 47.5%, 51.5% 47.5%, 96% 100%, 4% 100%);
+}
+.video-editor-art--road .video-editor-art__c {
+  background: repeating-linear-gradient(180deg, var(--nw-tone-1) 0 5cqh, transparent 5cqh 11cqh);
+  background-position: 0 calc(var(--t) * 34cqh);
+  clip-path: polygon(49.85% 48%, 50.15% 48%, 51.4% 100%, 48.6% 100%);
+}
+.video-editor-art--road::after {
+  content: '';
+  background:
+    linear-gradient(var(--nw-tone-3), var(--nw-tone-3)) no-repeat,
+    linear-gradient(var(--nw-tone-3), var(--nw-tone-3)) no-repeat;
+  background-size: 100% 100%;
+  clip-path: polygon(48.2% 47.5%, 48.6% 47.5%, 6% 100%, 3% 100%, 48.2% 47.5%, 51.4% 47.5%, 51.8% 47.5%, 97% 100%, 94% 100%, 51.4% 47.5%);
+  opacity: 0.7;
+}
+
+/* 한라산 일출 */
+.video-editor-art--mountain {
+  background: linear-gradient(180deg, var(--nw-canvas) 0%, var(--nw-surface) 30%, var(--nw-tone-3) 58%, color-mix(in srgb, var(--nw-warning) 50%, var(--nw-accent)) 72%);
+}
+.video-editor-art--mountain::before {
+  content: '';
+  inset: auto;
+  top: 50%;
+  left: 54%;
+  width: 18cqh;
+  height: 18cqh;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--nw-ink) 0 38%, color-mix(in srgb, var(--nw-warning) 60%, var(--nw-ink)) 50%, transparent 72%);
+  translate: 0 calc(min(var(--t), 16) * -1.5cqh);
+}
+.video-editor-art--mountain .video-editor-art__a {
+  background: linear-gradient(180deg, var(--nw-tone-4), var(--nw-secondary));
+  clip-path: polygon(0 66%, 14% 52%, 26% 58%, 44% 34%, 58% 52%, 72% 44%, 86% 54%, 100% 48%, 100% 100%, 0 100%);
+}
+.video-editor-art--mountain .video-editor-art__b {
+  background: linear-gradient(180deg, var(--nw-secondary), var(--nw-surface));
+  clip-path: polygon(0 78%, 18% 64%, 36% 74%, 56% 58%, 76% 72%, 100% 62%, 100% 100%, 0 100%);
+}
+.video-editor-art--mountain .video-editor-art__c {
+  background: var(--nw-card);
+  clip-path: polygon(0 90%, 26% 80%, 50% 90%, 78% 82%, 100% 88%, 100% 100%, 0 100%);
+}
+.video-editor-art--mountain::after {
+  content: '';
+  top: 62%;
+  bottom: 18%;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--nw-ink) 16%, transparent) 30% 60%, transparent);
+  background-size: 160% 100%;
+  background-position: calc(var(--t) * 3cqw) 0;
+  filter: blur(1.2cqh);
+}
+
+/* 인터뷰 */
+.video-editor-art--portrait {
+  background: radial-gradient(ellipse at 30% 25%, var(--nw-tone-4), var(--nw-surface) 55%, var(--nw-card));
+}
+.video-editor-art--portrait::before {
+  content: '';
+  background: radial-gradient(circle at 50% 46%, color-mix(in srgb, var(--nw-ink) 14%, transparent), transparent 36%);
+}
+.video-editor-art--portrait .video-editor-art__a {
+  background:
+    radial-gradient(circle at 82% 24%, color-mix(in srgb, var(--nw-ink) 22%, transparent) 0 3cqh, transparent 3.3cqh),
+    radial-gradient(circle at 90% 46%, color-mix(in srgb, var(--nw-ink) 14%, transparent) 0 2.2cqh, transparent 2.5cqh),
+    radial-gradient(circle at 74% 58%, color-mix(in srgb, var(--nw-warning) 40%, transparent) 0 2.6cqh, transparent 2.9cqh),
+    radial-gradient(circle at 14% 64%, color-mix(in srgb, var(--nw-ink) 12%, transparent) 0 4cqh, transparent 4.3cqh),
+    radial-gradient(circle at 20% 30%, color-mix(in srgb, var(--nw-info) 30%, transparent) 0 2cqh, transparent 2.3cqh);
+  filter: blur(0.5cqh);
+}
+.video-editor-art--portrait .video-editor-art__b {
+  top: 64%;
+  bottom: -30%;
+  left: 24%;
+  right: 24%;
+  border-radius: 50% 50% 0 0 / 46% 46% 0 0;
+  background: linear-gradient(180deg, var(--nw-secondary), var(--nw-elevated));
+}
+.video-editor-art--portrait .video-editor-art__c {
+  inset: auto;
+  top: 24%;
+  left: 50%;
+  width: 26cqh;
+  height: 41cqh;
+  border-radius: 48% 48% 44% 44%;
+  background: radial-gradient(ellipse at 42% 36%, var(--nw-tone-2), var(--nw-tone-3) 62%, var(--nw-tone-4));
+  translate: calc(-50% + sin(var(--t) * 0.9rad) * 0.8cqh) 0;
+}
+.video-editor-art--portrait::after {
+  content: '';
+  inset: auto;
+  top: 21%;
+  left: 50%;
+  width: 28cqh;
+  height: 15cqh;
+  border-radius: 50% 50% 28% 28%;
+  background: var(--nw-card);
+  translate: calc(-50% + sin(var(--t) * 0.9rad) * 0.8cqh) 0;
+}
+
+/* 야경 타임랩스 */
+.video-editor-art--city {
+  background: linear-gradient(180deg, var(--nw-canvas), var(--nw-card) 55%, var(--nw-elevated) 72%);
+}
+.video-editor-art--city::before {
+  content: '';
+  bottom: 45%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--nw-ink) 75%, transparent) 0 0.3cqh, transparent 0.42cqh) 0 0 / 9cqw 11cqh;
+  background-position: calc(var(--t) * -2cqw) 0;
+  opacity: 0.55;
+}
+.video-editor-art--city .video-editor-art__a {
+  inset: auto;
+  top: 11%;
+  left: 76%;
+  width: 11cqh;
+  height: 11cqh;
+  border-radius: 50%;
+  background: var(--nw-tone-1);
+  box-shadow: 0 0 6cqh color-mix(in srgb, var(--nw-ink) 28%, transparent);
+  translate: calc(var(--t) * -1.2cqw) calc(var(--t) * -0.4cqh);
+}
+.video-editor-art--city .video-editor-art__b {
+  top: 30%;
+  background:
+    radial-gradient(circle, color-mix(in srgb, var(--nw-warning) 60%, var(--nw-ink)) 0 0.45cqh, transparent 0.55cqh) 0 0 / 3cqw 4.6cqh,
+    var(--nw-elevated);
+  clip-path: polygon(0 100%, 0 40%, 8% 40%, 8% 22%, 16% 22%, 16% 50%, 22% 50%, 22% 8%, 27% 0%, 32% 8%, 32% 45%, 40% 45%, 40% 30%, 50% 30%, 50% 55%, 57% 55%, 57% 18%, 66% 18%, 66% 42%, 74% 42%, 74% 26%, 84% 26%, 84% 50%, 92% 50%, 92% 35%, 100% 35%, 100% 100%);
+}
+.video-editor-art--city .video-editor-art__c {
+  top: 66%;
+  background:
+    radial-gradient(circle, color-mix(in srgb, var(--nw-ink) 55%, transparent) 0 0.4cqh, transparent 0.5cqh) 1cqw 1cqh / 4cqw 5cqh,
+    var(--nw-card);
+  clip-path: polygon(0 100%, 0 30%, 12% 30%, 12% 10%, 24% 10%, 24% 45%, 38% 45%, 38% 0, 46% 0, 46% 38%, 60% 38%, 60% 20%, 72% 20%, 72% 50%, 86% 50%, 86% 15%, 100% 15%, 100% 100%);
+}
+.video-editor-art--city::after {
+  content: '';
+  inset: auto;
+  top: 72%;
+  left: 58%;
+  width: 9cqw;
+  height: 3.4cqh;
+  border: 0.5cqh solid var(--nw-info);
+  border-radius: 1cqh;
+  box-shadow: 0 0 3cqh var(--nw-info), inset 0 0 1.5cqh var(--nw-info);
+  opacity: calc(0.65 + 0.35 * sin(var(--t) * 5rad));
+}
+
+/* 비자림 */
+.video-editor-art--forest {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--nw-success) 16%, var(--nw-tone-3)), var(--nw-secondary) 58%, var(--nw-card));
+}
+.video-editor-art--forest::before {
+  content: '';
+  background: repeating-linear-gradient(105deg, transparent 0 9cqw, color-mix(in srgb, var(--nw-ink) 12%, transparent) 9cqw 12cqw);
+  mask-image: linear-gradient(180deg, black, transparent 80%);
+}
+.video-editor-art--forest .video-editor-art__a {
+  bottom: 20%;
+  background: repeating-linear-gradient(90deg, transparent 0 8cqw, var(--nw-tone-4) 8cqw 10cqw, transparent 10cqw 15cqw);
+  background-position: calc(var(--t) * -1.5cqw) 0;
+}
+.video-editor-art--forest .video-editor-art__b {
+  background: repeating-linear-gradient(90deg, transparent 0 20cqw, var(--nw-surface) 20cqw 25cqw, transparent 25cqw 36cqw);
+  background-position: calc(var(--t) * -3.5cqw) 0;
+}
+.video-editor-art--forest .video-editor-art__c {
+  top: 78%;
+  background:
+    radial-gradient(ellipse 22% 120% at 50% 100%, var(--nw-tone-4) 0 60%, transparent 62%),
+    linear-gradient(180deg, var(--nw-elevated), var(--nw-card));
+}
+
+/* 로고 워터마크 (투명 PNG) */
+.video-editor-art--logo {
+  background:
+    repeating-conic-gradient(var(--nw-surface) 0 25%, var(--nw-elevated) 0 50%) 0 0 / 12px 12px;
+}
+.video-editor-art--logo .video-editor-art__a {
+  inset: auto;
+  top: 50%;
+  left: 50%;
+  width: 56cqmin;
+  height: 56cqmin;
+  border: 6cqmin solid var(--nw-ink);
+  border-radius: 50%;
+  translate: -50% -50%;
+}
+.video-editor-art--logo .video-editor-art__b {
+  inset: auto;
+  top: 50%;
+  left: 50%;
+  width: 20cqmin;
+  height: 24cqmin;
+  background: var(--nw-ink);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  translate: -38% -50%;
+}
+
+/* 배경 그라데이션 (이미지) */
+.video-editor-art--gradient {
+  background: conic-gradient(from 210deg at 30% 70%, var(--nw-tone-3), var(--nw-surface), color-mix(in srgb, var(--nw-info) 40%, var(--nw-tone-4)), var(--nw-tone-2), var(--nw-tone-3));
+}
+.video-editor-art--gradient .video-editor-art__a {
+  background:
+    radial-gradient(circle at 75% 25%, color-mix(in srgb, var(--nw-ink) 30%, transparent), transparent 40%),
+    radial-gradient(circle at 20% 90%, color-mix(in srgb, var(--nw-canvas) 60%, transparent), transparent 50%);
+}
+
+/* 오디오 */
+.video-editor-art--voice,
+.video-editor-art--music,
+.video-editor-art--sfx {
+  background: linear-gradient(180deg, var(--nw-elevated), var(--nw-card));
+}
+.video-editor-art--voice .video-editor-art__wave,
+.video-editor-art--music .video-editor-art__wave,
+.video-editor-art--sfx .video-editor-art__wave {
+  position: absolute;
+  top: 20%;
+  left: 8%;
+  display: block;
+  width: 84%;
+  height: 60%;
+  color: var(--nw-tone-2);
+  fill: currentColor;
+}
+.video-editor-art--music .video-editor-art__wave {
+  color: var(--nw-tone-1);
+}
+
+/* 텍스트 템플릿 */
+.video-editor-art--title,
+.video-editor-art--lower,
+.video-editor-art--credits {
+  background: linear-gradient(160deg, var(--nw-surface), var(--nw-card));
+}
+.video-editor-art--title .video-editor-art__text,
+.video-editor-art--lower .video-editor-art__text,
+.video-editor-art--credits .video-editor-art__text {
+  position: absolute;
+  display: flex;
+  color: var(--nw-ink);
+  line-height: 1;
+  white-space: nowrap;
+}
+.video-editor-art--title .video-editor-art__text {
+  inset: 0;
+  align-items: center;
+  justify-content: center;
+  font-size: 30cqh;
+  font-weight: 800;
+  letter-spacing: var(--nw-tracking-tight);
+}
+.video-editor-art--lower .video-editor-art__text {
+  bottom: 14%;
+  left: 8%;
+  padding: 4cqh 5cqw 4cqh 4cqw;
+  border-left: 1.6cqh solid var(--nw-ink);
+  background: color-mix(in srgb, var(--nw-canvas) 70%, transparent);
+  font-size: 13cqh;
+  font-weight: 650;
+}
+.video-editor-art--credits .video-editor-art__text {
+  inset: 0;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--nw-font-display);
+  font-size: 13cqh;
+  letter-spacing: 0.2em;
+}
+.video-editor-art--credits::before,
+.video-editor-art--credits::after {
+  content: '';
+  inset: auto;
+  left: 30%;
+  right: 30%;
+  height: 1.5cqh;
+  border-radius: 1cqh;
+  background: var(--nw-tone-4);
+}
+.video-editor-art--credits::before {
+  top: 66%;
+}
+.video-editor-art--credits::after {
+  top: 74%;
+  left: 36%;
+  right: 36%;
+}
+
+/* ------------------------------------------------------------------ */
+/* reduced motion — 패널·클립·프레임 변화는 즉시, 재생은 그대로              */
+/* ------------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  .video-editor {
+    --_move: 0s;
+    --_panel: 0s;
+    --_frame: 0s;
+  }
+}
