@@ -153,6 +153,16 @@ import {
   EyeOff,
   Music,
   Film,
+  PanelLeftClose,
+  PanelLeftOpen,
+  ChartBar,
+  Gauge,
+  Target,
+  Funnel,
+  CalendarRange,
+  GitBranch,
+  Tablet,
+  Map,
 } from 'lucide-react';
 
 export const ICONS = {
@@ -309,6 +319,16 @@ export const ICONS = {
   'eye-off': EyeOff,
   music: Music,
   film: Film,
+  'panel-left-close': PanelLeftClose,
+  'panel-left-open': PanelLeftOpen,
+  'chart-bar': ChartBar,
+  gauge: Gauge,
+  target: Target,
+  funnel: Funnel,
+  'calendar-range': CalendarRange,
+  'git-branch': GitBranch,
+  tablet: Tablet,
+  map: Map,
 } as const;
 export type IconName = keyof typeof ICONS;
 export const ICON_NAMES = Object.keys(ICONS).sort() as IconName[];
