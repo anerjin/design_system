@@ -31,7 +31,7 @@
   --_status: var(--nw-warning);
 }
 
-/* Drawer (narrow only), kept inside the layout */
+/* Drawer (narrow only): the core's full-screen overlay — focus, Esc, inert and dialog role come from Drawer */
 .team-chat-drawer {
   height: 100%;
   grid-template-rows: minmax(0, 1fr);

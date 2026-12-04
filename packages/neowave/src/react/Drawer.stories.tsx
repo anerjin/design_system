@@ -18,12 +18,18 @@ const meta: Meta<typeof Drawer> = {
   parameters: {
     layout: 'fullscreen',
     gallery: {
-      description: '옆에서 나오는 서랍. 넓은 화면에서는 사이드바로 고정할 수 있다.',
+      description:
+        '옆에서 나오는 서랍. 오버레이로 열리면 모달처럼 동작한다 — 포커스가 패널로 옮겨 가 Tab이 안에서 돌고, 본문은 inert, Esc로 닫히며 연 요소로 포커스가 돌아온다. 넓은 화면에서는 사이드바로 고정할 수 있다.',
       cssClass: 'nw-drawer',
       props: [
         { name: 'sidebar', type: 'ReactNode', description: '서랍 안 내용 (보통 Menu)' },
         { name: 'open', type: 'boolean', description: '제어 컴포넌트로 쓸 때' },
         { name: 'onOpenChange', type: '(open: boolean) => void' },
+        {
+          name: 'sidebarProps',
+          type: 'HTMLAttributes<HTMLDivElement>',
+          description: '패널 속성. 오버레이일 때 role=dialog가 되므로 aria-label 또는 aria-labelledby를 준다',
+        },
         { name: 'side', type: 'start | end', defaultValue: 'start' },
         {
           name: 'alwaysOpenOnDesktop',
@@ -54,6 +60,7 @@ export const Default: Story = {
           {...args}
           open={open}
           onOpenChange={setOpen}
+          sidebarProps={{ 'aria-label': '메뉴' }}
           sidebar={<Menu items={navItems} style={{ padding: 16 }} />}
         >
           <div className="ex-h-96" style={{ display: 'grid', placeContent: 'center', gap: 16 }}>
@@ -79,6 +86,7 @@ export const FromEnd: Story = {
           side="end"
           open={open}
           onOpenChange={setOpen}
+          sidebarProps={{ 'aria-label': '메뉴' }}
           sidebar={<Menu items={navItems} style={{ padding: 16 }} />}
         >
           <div className="ex-center ex-h-96">
@@ -104,6 +112,7 @@ export const SidebarLayout: Story = {
           open={open}
           onOpenChange={setOpen}
           sidebarClassName="ex-w-64 ex-border-e"
+          sidebarProps={{ 'aria-label': '메뉴' }}
           sidebar={<Menu items={navItems} title="메뉴" style={{ padding: 16 }} />}
         >
           <Navbar

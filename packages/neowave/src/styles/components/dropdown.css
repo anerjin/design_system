@@ -64,6 +64,19 @@
       visibility 0s;
   }
 
+  /* An item was picked or Esc pressed: focus is back on the trigger, but the menu stays shut
+     until the trigger is activated again (Dropdown.tsx drops .is-dismissed). Hover and .is-open
+     still open it. */
+  .nw-dropdown.is-dismissed:not(.is-open):not(.nw-dropdown--hover:hover) > .nw-dropdown__content {
+    visibility: hidden;
+    opacity: 0;
+    scale: var(--nw-scale-menu);
+    transition:
+      opacity var(--nw-transition-instant),
+      scale var(--nw-transition-instant),
+      visibility 0s linear var(--nw-duration-instant);
+  }
+
   .nw-dropdown__content:focus-visible {
     outline: none;
     box-shadow: var(--nw-focus-ring), var(--nw-shadow-lg);

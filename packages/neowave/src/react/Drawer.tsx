@@ -1,4 +1,4 @@
-import React, { forwardRef, useId, useRef } from 'react';
+import React, { forwardRef, useEffect, useId, useRef, useState } from 'react';
 import { resetSwipe, useSwipeDismiss, type SwipeDirection } from './motion';
 import { cx } from './utils';
 
@@ -37,8 +37,42 @@ export interface DrawerProps extends React.HTMLAttributes<HTMLDivElement> {
   /** 서랍에 적용할 추가 클래스 (폭 지정 등) */
   sidebarClassName?: string;
 
+  /**
+   * 서랍 패널(`nw-drawer__panel`)에 붙일 속성. 오버레이로 열리면 패널이 `role="dialog"`가 되므로
+   * 이름을 준다: `{ 'aria-label': '메뉴' }` 또는 `{ 'aria-labelledby': titleId }`.
+   */
+  sidebarProps?: React.HTMLAttributes<HTMLDivElement>;
+
   /** 본문 내용 */
   children: React.ReactNode;
+}
+
+const FOCUSABLE = [
+  'a[href]',
+  'area[href]',
+  'button:not([disabled])',
+  'input:not([disabled]):not([type="hidden"])',
+  'select:not([disabled])',
+  'textarea:not([disabled])',
+  'iframe',
+  'audio[controls]',
+  'video[controls]',
+  '[contenteditable]:not([contenteditable="false"])',
+  '[tabindex]',
+].join(',');
+
+/** 패널 안에서 Tab으로 갈 수 있는 요소 (문서 순서) */
+function tabbables(root: HTMLElement): HTMLElement[] {
+  return Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((element) => {
+    if (element.tabIndex < 0 || element.closest('[hidden], [inert]')) return false;
+    const style = getComputedStyle(element);
+    return style.display !== 'none' && style.visibility !== 'hidden';
+  });
+}
+
+/** 닫힌 뒤 포커스를 돌려줄 수 있는 요소인가 — 사라졌거나 막혔으면 건드리지 않는다 */
+function canRestoreFocus(element: HTMLElement | null): element is HTMLElement {
+  return !!element && element.isConnected && !element.closest('[inert]') && !element.matches(':disabled');
 }
 
 /**
@@ -51,6 +85,12 @@ export interface DrawerProps extends React.HTMLAttributes<HTMLDivElement> {
  * 비제어형이면 `toggleId`를 주고 `<label htmlFor={toggleId}>`로 토글을 가리킨다.
  * 라벨은 페이지 어디에 있어도 되고, 눌리면 `onOpenChange`도 호출된다.
  *
+ * **오버레이로 열린 동안**(좁은 화면, 또는 `alwaysOpenOnDesktop`이 아닌 서랍) 모달처럼 동작한다.
+ * 패널이 `role="dialog"` · `aria-modal="true"`가 되고, 본문(`nw-drawer__content`)은 `inert`가 되며,
+ * 포커스가 패널 안 첫 요소로 옮겨 가 Tab·Shift+Tab이 패널 안에서 돈다. Esc로 닫히고, 닫히면 연 요소로
+ * 포커스가 돌아간다(그 요소가 사라졌으면 그대로 둔다). 넓은 화면에 붙은 사이드바는 해당하지 않는다.
+ * 소비자는 포커스·inert·Esc를 따로 처리하지 않는다. 패널 이름은 `sidebarProps`로 준다.
+ *
  * @example
  * ```tsx
  * // 제어형
@@ -60,6 +100,7 @@ export interface DrawerProps extends React.HTMLAttributes<HTMLDivElement> {
  *   open={open}
  *   onOpenChange={setOpen}
  *   sidebar={<Menu items={navItems} />}
+ *   sidebarProps={{ 'aria-label': '메뉴' }}
  * >
  *   <Button onClick={() => setOpen(true)}>메뉴 열기</Button>
  * </Drawer>
@@ -78,6 +119,7 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(({
   alwaysOpenOnDesktop = false,
   sidebar,
   sidebarClassName,
+  sidebarProps,
   className,
   children,
   ...props
@@ -85,25 +127,40 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(({
   const generatedId = useId();
   const toggleId = toggleIdProp ?? generatedId;
   const isControlled = open !== undefined;
+  // 비제어에서도 열림을 알아야 포커스를 옮길 수 있다 — 체크박스 변경을 따라간다
+  const [innerOpen, setInnerOpen] = useState(false);
+  const isOpen = isControlled ? !!open : innerOpen;
+  // 열린 오버레이(모달)인가 — 측정해야 알 수 있어 효과에서 정한다
+  const [modal, setModal] = useState(false);
+
+  const toggleRef = useRef<HTMLInputElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  /** 오버레이로 떠 있는가 — 넓은 화면에 붙은 사이드바(`alwaysOpenOnDesktop`)는 아니다 */
+  const isOverlay = () => {
+    const sideLayer = panelRef.current?.parentElement;
+    return !!sideLayer && getComputedStyle(sideLayer).position === 'fixed';
+  };
+
+  /** 체크박스를 누른 것처럼 닫는다 — onChange → onOpenChange(false), 비제어면 체크 해제 */
+  const requestClose = () => {
+    const toggle = toggleRef.current;
+    if (toggle?.checked) toggle.click();
+  };
 
   // 패널을 닫는 쪽으로 끌어 닫는다. 열린 오버레이일 때만(넓은 화면에 붙은 사이드바는 제외).
-  const toggleRef = useRef<HTMLInputElement>(null);
-  const panelRef = useRef<HTMLDivElement>(null);
   useSwipeDismiss(panelRef, {
     direction: (panel): SwipeDirection => {
       const rtl = getComputedStyle(panel).direction === 'rtl';
       return (side === 'end') !== rtl ? 'right' : 'left';
     },
-    canStart: () => {
-      const sideLayer = panelRef.current?.parentElement;
-      return !!toggleRef.current?.checked && !!sideLayer && getComputedStyle(sideLayer).position === 'fixed';
-    },
+    canStart: () => !!toggleRef.current?.checked && isOverlay(),
     onDismiss: () => {
       const panel = panelRef.current;
       const toggle = toggleRef.current;
       if (!panel || !toggle) return;
-      // 체크박스를 누른 것처럼 닫는다 — onChange → onOpenChange(false)
-      toggle.click();
+      requestClose();
       requestAnimationFrame(() => {
         // 제어형에서 부모가 닫지 않았다 → 끈 거리를 지워 제자리로 돌아온다
         if (toggle.checked) {
@@ -127,6 +184,88 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(({
     },
   });
 
+  // 열린 오버레이 = 모달: 포커스 이동, 본문 inert, Tab 순환, Esc 닫기, 닫으면 포커스 복귀
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const content = contentRef.current;
+    const panel = panelRef.current;
+    if (!content || !panel) return undefined;
+
+    const active = document.activeElement;
+    const opener = active instanceof HTMLElement && active !== document.body && !panel.contains(active) ? active : null;
+    let engaged = false;
+    let frame = 0;
+
+    const engage = () => {
+      if (engaged) return;
+      engaged = true;
+      content.setAttribute('inert', '');
+      setModal(true);
+      // 패널이 보이는 다음 프레임에 옮긴다 (닫힌 동안 visibility: hidden이라 포커스를 받지 못한다)
+      frame = requestAnimationFrame(() => {
+        if (!panel.contains(document.activeElement)) (tabbables(panel)[0] ?? panel).focus();
+      });
+    };
+    const release = () => {
+      if (!engaged) return;
+      engaged = false;
+      cancelAnimationFrame(frame);
+      content.removeAttribute('inert');
+      setModal(false);
+    };
+    // 창 폭이 바뀌어 붙은 사이드바가 되면(alwaysOpenOnDesktop) 모달을 푼다, 다시 좁아지면 건다
+    const sync = () => (isOverlay() ? engage() : release());
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!engaged || event.defaultPrevented) return;
+      const target = event.target instanceof Element ? event.target : null;
+      // 패널 안에 열린 다른 대화상자가 있으면 그쪽 몫이다
+      if (target?.closest('dialog[open]')) return;
+
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        requestClose();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const items = tabbables(panel);
+      const current = document.activeElement;
+      if (items.length === 0) {
+        event.preventDefault();
+        panel.focus();
+        return;
+      }
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (!(current instanceof Node) || !panel.contains(current)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      } else if (event.shiftKey && (current === first || current === panel)) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && current === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    sync();
+    document.addEventListener('keydown', onKeyDown);
+    window.addEventListener('resize', sync);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('resize', sync);
+      const wasModal = engaged;
+      release();
+      // 포커스가 패널 안(또는 body로 빠진 채)일 때만 연 요소로 돌린다 — 그사이 사용자가 옮긴 포커스는 건드리지 않는다
+      const now = document.activeElement;
+      const lost = !now || now === document.body || panel.contains(now);
+      if (wasModal && lost && canRestoreFocus(opener)) opener.focus();
+    };
+    // isOverlay·requestClose는 ref만 읽는다
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen]);
+
   return (
     <div
       ref={ref}
@@ -138,21 +277,36 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(({
       )}
       {...props}
     >
+      {/* 상태를 들고 있을 뿐인 체크박스 — 탭 순서와 보조 기술에서 뺀다 (label htmlFor로는 여전히 열린다) */}
       <input
         ref={toggleRef}
         id={toggleId}
         type="checkbox"
         className="nw-drawer__toggle"
-        checked={isControlled ? open : undefined}
-        onChange={(event) => onOpenChange?.(event.target.checked)}
+        tabIndex={-1}
+        aria-hidden="true"
+        checked={isControlled ? !!open : undefined}
+        onChange={(event) => {
+          if (!isControlled) setInnerOpen(event.target.checked);
+          onOpenChange?.(event.target.checked);
+        }}
       />
 
-      <div className="nw-drawer__content">{children}</div>
+      <div ref={contentRef} className="nw-drawer__content">
+        {children}
+      </div>
 
       <div className="nw-drawer__side">
         {/* 배경을 누르면 닫힌다 */}
         <label htmlFor={toggleId} aria-label="닫기" className="nw-drawer__overlay" />
-        <div ref={panelRef} className={cx('nw-drawer__panel', sidebarClassName)}>
+        <div
+          {...sidebarProps}
+          ref={panelRef}
+          className={cx('nw-drawer__panel', sidebarClassName, sidebarProps?.className)}
+          role={modal ? 'dialog' : sidebarProps?.role}
+          aria-modal={modal ? true : undefined}
+          tabIndex={modal ? -1 : sidebarProps?.tabIndex}
+        >
           {sidebar}
         </div>
       </div>

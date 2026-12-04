@@ -28,7 +28,8 @@
   font-size: var(--nw-text-sm);
 }
 
-/* The Drawer only carries the tree under 900px; its layer is kept inside this layout. */
+/* The Drawer only carries the tree under 900px. It opens as the core's full-screen overlay
+   (focus, Esc, inert and dialog role come from Drawer). */
 .docs-editor-drawer {
   height: 100%;
   grid-template-rows: minmax(0, 1fr);

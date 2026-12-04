@@ -1,6 +1,6 @@
 import { Icon } from './Icon';
 import { Button } from './Button';
-import React, { forwardRef, useRef } from 'react';
+import React, { cloneElement, forwardRef, isValidElement, useId, useRef, useState } from 'react';
 import { usePopupBounds } from './usePopupBounds';
 import { cx, type Size } from './utils';
 
@@ -101,17 +101,19 @@ export interface DropdownProps extends React.HTMLAttributes<HTMLDivElement> {
   children?: React.ReactNode;
 }
 
-/** 항목을 고른 뒤 포커스를 풀어 메뉴를 닫는다 (`:focus-within`으로 열림을 판단한다) */
-function closeMenu() {
-  const active = document.activeElement;
-  if (active instanceof HTMLElement) active.blur();
-}
+/** 메뉴 안에서 화살표로 옮겨 다닐 항목 */
+const ITEM_SELECTOR = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 /**
  * NEOWAVE Dropdown — `nw-dropdown`
  *
  * `:focus-within`으로 열림을 판단하므로 바깥 클릭 감지가 CSS로 해결된다.
  * 트리거나 메뉴에서 포커스가 빠지면 닫힌다. `hover`는 `:hover`로, `open`은 `is-open`으로 연다.
+ *
+ * 항목을 고르거나 Esc를 누르면 메뉴가 닫히고 포커스는 트리거로 돌아간다(`is-dismissed`가 트리거에
+ * 포커스가 있어도 닫아 둔다 — 트리거를 다시 누르거나 Enter·Space·↓로 연다). 트리거에는
+ * `aria-haspopup` · `aria-expanded` · `aria-controls`가 붙는다(`trigger`로 직접 넣은 요소에도).
+ * 메뉴 안에서는 ↑·↓로 항목 사이를 옮긴다.
  *
  * `children`으로 메뉴를 직접 채울 때는 `<li><a|button>…</a|button></li>`를 넣는다.
  * 같은 항목 모양이 입혀진다.
@@ -149,10 +151,84 @@ export const Dropdown = forwardRef<HTMLDivElement, DropdownProps>(
     ref,
   ) => {
     const menuRef = useRef<HTMLUListElement>(null);
+    const rootRef = useRef<HTMLDivElement | null>(null);
+    const menuId = useId();
     usePopupBounds(menuRef, true, placement);
+
+    // 열림은 CSS(:focus-within · :hover · is-open)가 그린다. 여기서는 aria-expanded와 "닫아 둠"만 따라간다.
+    const [focusWithin, setFocusWithin] = useState(false);
+    const [hovering, setHovering] = useState(false);
+    const [dismissed, setDismissed] = useState(false);
+    const expanded = open || (focusWithin && !dismissed) || (hover && hovering);
+
+    const setRefs = (node: HTMLDivElement | null) => {
+      rootRef.current = node;
+      if (typeof ref === 'function') ref(node);
+      else if (ref) (ref as React.MutableRefObject<HTMLDivElement | null>).current = node;
+    };
+
+    /** 트리거 요소 — 메뉴 앞에 놓인 첫 자식 */
+    const triggerElement = () => {
+      const first = rootRef.current?.firstElementChild;
+      return first instanceof HTMLElement && first !== menuRef.current ? first : null;
+    };
+
+    /** 메뉴를 닫고 포커스를 트리거로 돌린다. 트리거가 포커스를 받지 못하면 예전처럼 포커스를 푼다. */
+    const dismiss = () => {
+      setDismissed(true);
+      const triggerNode = triggerElement();
+      triggerNode?.focus();
+      if (!triggerNode || document.activeElement !== triggerNode) {
+        const active = document.activeElement;
+        if (active instanceof HTMLElement && rootRef.current?.contains(active)) active.blur();
+      }
+    };
+
+    const menuItems = () =>
+      Array.from(menuRef.current?.querySelectorAll<HTMLElement>(ITEM_SELECTOR) ?? []).filter(
+        (item) => item !== menuRef.current,
+      );
+
+    const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+      props.onKeyDown?.(event);
+      if (event.defaultPrevented) return;
+      const triggerNode = triggerElement();
+      const onTrigger = !!triggerNode && (event.target === triggerNode || triggerNode.contains(event.target as Node));
+
+      if (event.key === 'Escape' && expanded) {
+        // 바깥(Drawer 등)의 Esc가 같이 닫지 않게 여기서 끝낸다
+        event.preventDefault();
+        event.stopPropagation();
+        dismiss();
+        return;
+      }
+      if (onTrigger && (event.key === 'Enter' || event.key === ' ' || event.key === 'ArrowDown')) {
+        // 트리거가 <div role="button">이면 Space가 페이지를 스크롤하지 않게 막는다
+        if (event.key !== 'Enter' || !(event.target instanceof HTMLButtonElement)) event.preventDefault();
+        setDismissed(false);
+        if (event.key === 'ArrowDown') requestAnimationFrame(() => menuItems()[0]?.focus());
+        return;
+      }
+      if (!onTrigger && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
+        const items = menuItems();
+        if (items.length === 0) return;
+        event.preventDefault();
+        const index = items.indexOf(document.activeElement as HTMLElement);
+        const next = event.key === 'ArrowDown' ? index + 1 : index - 1;
+        items[(next + items.length) % items.length].focus();
+      }
+    };
+
+    const triggerAria = {
+      'aria-haspopup': 'menu' as const,
+      'aria-expanded': expanded,
+      'aria-controls': menuId,
+    };
+
     return (
       <div
-        ref={ref}
+        {...props}
+        ref={setRefs}
         className={cx(
           'nw-dropdown',
           PLACEMENT[placement],
@@ -160,23 +236,60 @@ export const Dropdown = forwardRef<HTMLDivElement, DropdownProps>(
           MENU_SIZE[size],
           hover && 'nw-dropdown--hover',
           open && 'is-open',
+          dismissed && 'is-dismissed',
           className,
         )}
-        {...props}
+        onFocus={(event) => {
+          props.onFocus?.(event);
+          setFocusWithin(true);
+        }}
+        onBlur={(event) => {
+          props.onBlur?.(event);
+          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+            setFocusWithin(false);
+            setDismissed(false);
+          }
+        }}
+        onPointerEnter={(event) => {
+          props.onPointerEnter?.(event);
+          setHovering(true);
+        }}
+        onPointerLeave={(event) => {
+          props.onPointerLeave?.(event);
+          setHovering(false);
+        }}
+        onPointerDown={(event) => {
+          props.onPointerDown?.(event);
+          // 트리거를 다시 누르면 연다 (포커스가 이미 트리거에 있어도)
+          const triggerNode = triggerElement();
+          if (triggerNode && triggerNode.contains(event.target as Node)) setDismissed(false);
+        }}
+        onKeyDown={onKeyDown}
       >
-        {trigger ?? (
+        {trigger !== undefined && trigger !== null ? (
+          isValidElement<Record<string, unknown>>(trigger) ? (
+            cloneElement(trigger, {
+              'aria-haspopup': trigger.props['aria-haspopup'] ?? triggerAria['aria-haspopup'],
+              'aria-expanded': trigger.props['aria-expanded'] ?? triggerAria['aria-expanded'],
+              'aria-controls': trigger.props['aria-controls'] ?? triggerAria['aria-controls'],
+            })
+          ) : (
+            trigger
+          )
+        ) : (
           <Button
             as="div"
             tabIndex={0}
             role="button"
             className="nw-dropdown__trigger"
             rightIcon={<Icon name="chevron-down" size="1em" />}
+            {...triggerAria}
           >
             {label}
           </Button>
         )}
 
-        <ul ref={menuRef} tabIndex={0} className={cx('nw-dropdown__content', menuClassName)}>
+        <ul ref={menuRef} id={menuId} tabIndex={0} className={cx('nw-dropdown__content', menuClassName)}>
           {items
             ? items.map((item) => {
                 if (item.type === 'divider') {
@@ -214,7 +327,7 @@ export const Dropdown = forwardRef<HTMLDivElement, DropdownProps>(
                             return;
                           }
                           item.onClick?.();
-                          closeMenu();
+                          dismiss();
                         }}
                       >
                         {content}
@@ -226,7 +339,7 @@ export const Dropdown = forwardRef<HTMLDivElement, DropdownProps>(
                         disabled={item.disabled}
                         onClick={() => {
                           item.onClick?.();
-                          closeMenu();
+                          dismiss();
                         }}
                       >
                         {content}

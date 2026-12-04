@@ -577,10 +577,7 @@ export function TeamChatLayout() {
             size="sm"
             shape="square"
             aria-label="메뉴 닫기"
-            onClick={() => {
-              setDrawerOpen(false);
-              menuButton.current?.focus();
-            }}
+            onClick={() => setDrawerOpen(false)}
           >
             <Icon name="x" size={18} />
           </Button>
@@ -604,18 +601,9 @@ export function TeamChatLayout() {
     </nav>
   );
 
+  // 좁은 화면에서는 Drawer 패널 안에 들어간다 — dialog 역할·Esc·포커스 복귀·본문 inert는 Drawer가 맡는다
   const navigation = (
-    <div
-      className="team-chat-nav"
-      {...(narrow ? { role: 'dialog', 'aria-modal': true, 'aria-label': '워크스페이스와 채널' } : {})}
-      onKeyDown={(event) => {
-        if (narrow && event.key === 'Escape') {
-          event.stopPropagation();
-          setDrawerOpen(false);
-          menuButton.current?.focus();
-        }
-      }}
-    >
+    <div className="team-chat-nav">
       {rail}
       {sidebar}
     </div>
@@ -712,10 +700,11 @@ export function TeamChatLayout() {
         onOpenChange={setDrawerOpen}
         sidebar={narrow ? navigation : null}
         sidebarClassName="team-chat-drawer-panel"
+        sidebarProps={{ 'aria-label': '워크스페이스와 채널' }}
       >
         <div className="team-chat-shell">
           {!narrow && navigation}
-          <div className="team-chat-main" {...(narrow && drawerOpen ? { inert: '' } : {})}>
+          <div className="team-chat-main">
             <section className="team-chat-conversation" aria-labelledby={`${baseId}-title`}>
               <header className="team-chat-header">
                 {narrow && (

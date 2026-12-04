@@ -115,6 +115,8 @@
     transition:
       translate var(--nw-spring-pop),
       rotate var(--nw-spring-pop);
+    /* The end angle is the open/closed state, so --nw-motion scales the time, not the angle (as collapse.css). */
+    transition-duration: calc(var(--nw-motion) * 0.43s);
   }
   .nw-accordion--arrow .nw-accordion__item.is-open > .nw-accordion__trigger::after {
     translate: 0 25%;
@@ -135,6 +137,7 @@
     transition:
       background-size var(--nw-transition-base),
       rotate var(--nw-spring-pop);
+    transition-duration: var(--nw-duration-base), calc(var(--nw-motion) * 0.43s);
   }
   .nw-accordion--plus .nw-accordion__item.is-open > .nw-accordion__trigger::after {
     background-size:

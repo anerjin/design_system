@@ -96,6 +96,9 @@
     transition:
       translate var(--nw-spring-pop),
       rotate var(--nw-spring-pop);
+    /* The end angle is the open/closed state, so --nw-motion scales the time, not the angle:
+       the arrow still flips under reduced motion, it just doesn't turn (0.43s = --nw-spring-pop). */
+    transition-duration: calc(var(--nw-motion) * 0.43s);
   }
   .nw-collapse--arrow.is-open > .nw-collapse__trigger::after {
     translate: 0 25%;

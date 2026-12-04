@@ -1,5 +1,5 @@
 import './storefront.css';
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   Badge,
   Button,
@@ -16,11 +16,6 @@ import {
   toast,
 } from '@neowave/core';
 import { CATEGORIES, FREE_SHIPPING, PRODUCTS, SHIPPING_FEE, won, type Category, type Product } from './StorefrontData';
-
-/** React 18·19 어느 쪽에서도 inert가 걸리도록 속성 문자열 대신 DOM 프로퍼티로 건다 */
-const inertWhen = (on: boolean) => (node: HTMLElement | null) => {
-  if (node) node.inert = on;
-};
 
 const MAX_QTY = 9;
 interface CartLine {
@@ -59,18 +54,6 @@ function ProductArt({ product, large = false }: { product: Product; large?: bool
   );
 }
 
-/** 서랍이 열리면 안의 닫기 버튼으로, 닫히면 연 버튼으로 포커스를 옮긴다 (Drawer는 포커스를 다루지 않는다) */
-function useDrawerFocus(open: boolean, inside: RefObject<HTMLElement>, trigger: RefObject<HTMLElement>) {
-  const wasOpen = useRef(false);
-  useEffect(() => {
-    const target = open ? inside.current : wasOpen.current ? trigger.current : null;
-    wasOpen.current = open;
-    if (!target) return undefined;
-    const frame = requestAnimationFrame(() => target.focus());
-    return () => cancelAnimationFrame(frame);
-  }, [open, inside, trigger]);
-}
-
 export function StorefrontLayout() {
   const id = useId();
   const [query, setQuery] = useState('');
@@ -89,12 +72,8 @@ export function StorefrontLayout() {
   const [quickColor, setQuickColor] = useState('');
   const [quickQty, setQuickQty] = useState(1);
   const gridRef = useRef<HTMLUListElement>(null);
-  const cartButtonRef = useRef<HTMLElement>(null);
+  // 서랍을 열고 닫을 때의 포커스·Esc·뒤쪽 inert는 Drawer가 맡는다. 줄을 지운 뒤에만 닫기 버튼으로 옮긴다.
   const cartCloseRef = useRef<HTMLElement>(null);
-  const filterButtonRef = useRef<HTMLElement>(null);
-  const filterCloseRef = useRef<HTMLElement>(null);
-  useDrawerFocus(cartOpen, cartCloseRef, cartButtonRef);
-  useDrawerFocus(filtersOpen, filterCloseRef, filterButtonRef);
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -238,9 +217,6 @@ export function StorefrontLayout() {
     <section
       className="storefront-cart"
       aria-labelledby={`${id}-cart-title`}
-      onKeyDown={(event) => {
-        if (event.key === 'Escape') setCartOpen(false);
-      }}
     >
       <header className="storefront-cart-head">
         <h2 id={`${id}-cart-title`}>장바구니 {count > 0 && <span className="storefront-muted">({count})</span>}</h2>
@@ -314,17 +290,12 @@ export function StorefrontLayout() {
   );
 
   return (
-    <Drawer className="storefront-cart-drawer" side="end" open={cartOpen} onOpenChange={setCartOpen} sidebar={cartPanel} sidebarClassName="storefront-drawer-panel">
-      <Drawer open={filtersOpen} onOpenChange={setFiltersOpen} sidebarClassName="storefront-drawer-panel" sidebar={
-        <div
-          className="storefront-filter-drawer"
-          onKeyDown={(event) => {
-            if (event.key === 'Escape') setFiltersOpen(false);
-          }}
-        >
+    <Drawer className="storefront-cart-drawer" side="end" open={cartOpen} onOpenChange={setCartOpen} sidebar={cartPanel} sidebarClassName="storefront-drawer-panel" sidebarProps={{ 'aria-labelledby': `${id}-cart-title` }}>
+      <Drawer open={filtersOpen} onOpenChange={setFiltersOpen} sidebarClassName="storefront-drawer-panel" sidebarProps={{ 'aria-label': '필터' }} sidebar={
+        <div className="storefront-filter-drawer">
           <header className="storefront-cart-head">
             <h2>필터</h2>
-            <Button ref={filterCloseRef} size="sm" variant="ghost" shape="circle" aria-label="필터 닫기" onClick={() => setFiltersOpen(false)}>
+            <Button size="sm" variant="ghost" shape="circle" aria-label="필터 닫기" onClick={() => setFiltersOpen(false)}>
               <Icon name="x" size={16} />
             </Button>
           </header>
@@ -334,8 +305,7 @@ export function StorefrontLayout() {
           </Button>
         </div>
       }>
-        {/* 서랍이 열린 동안 뒤의 가게는 탭 순서·보조 기술에서 뺀다 */}
-        <div className="storefront" ref={inertWhen(cartOpen || filtersOpen)}>
+        <div className="storefront">
           <header className="storefront-header">
             <a href="#/layout?layout=NW-L-STOREFRONT" className="storefront-brand" aria-label="NEOWAVE 스토어 홈">
               <Icon name="shopping-bag" size={20} />
@@ -354,7 +324,7 @@ export function StorefrontLayout() {
                 setShown(PAGE);
               }}
             />
-            <Button ref={cartButtonRef} variant="ghost" className="storefront-cart-button" aria-label={`장바구니, ${count}개`} onClick={() => setCartOpen(true)}>
+            <Button variant="ghost" className="storefront-cart-button" aria-label={`장바구니, ${count}개`} onClick={() => setCartOpen(true)}>
               <Icon name="shopping-bag" size={18} />
               {count > 0 && (
                 <span key={count} className="storefront-cart-count" aria-hidden="true">
@@ -379,7 +349,7 @@ export function StorefrontLayout() {
 
             <main className="storefront-main" aria-label="상품 목록">
               <div className="storefront-toolbar">
-                <Button ref={filterButtonRef} size="sm" variant="surface" className="storefront-filter-button" leftIcon={<Icon name="sliders-horizontal" size={14} />} onClick={() => setFiltersOpen(true)}>
+                <Button size="sm" variant="surface" className="storefront-filter-button" leftIcon={<Icon name="sliders-horizontal" size={14} />} onClick={() => setFiltersOpen(true)}>
                   필터{chips.length > 0 && ` ${chips.length}`}
                 </Button>
                 <p ref={countRef} tabIndex={-1} className="storefront-count" aria-live="polite">

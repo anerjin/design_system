@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent, type Ref } from 'react';
+import { useId, useRef, useState, type CSSProperties, type FormEvent, type Ref } from 'react';
 import { Avatar, Badge, Button, Checkbox, Icon, Input, Progress, Select, Textarea } from '@neowave/core';
 import {
   COLUMNS,
@@ -14,9 +14,6 @@ import {
   type KanbanTask,
 } from './kanban-board-data';
 import { motionReduced } from './kanban-board-motion';
-
-const FOCUSABLE =
-  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 interface KanbanDetailProps {
   task: KanbanTask;
@@ -41,28 +38,7 @@ export function KanbanDetail({ task, titleId, closeRef, onClose, onUpdate, onAnn
   const due = describeDue(task);
   const update = (patch: Partial<KanbanTask>) => onUpdate(task.id, (current) => ({ ...current, ...patch }));
 
-  function trapFocus(event: KeyboardEvent<HTMLDivElement>) {
-    if (event.key === 'Escape') {
-      event.stopPropagation();
-      onClose();
-      return;
-    }
-    if (event.key !== 'Tab') return;
-    const items = Array.from(event.currentTarget.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
-      (element) => element.offsetParent !== null || element === document.activeElement,
-    );
-    if (items.length === 0) return;
-    const first = items[0];
-    const last = items[items.length - 1];
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
-  }
-
+  // Tab 순환·Esc 닫기·dialog 역할은 바깥 Drawer가 맡는다 (이름은 sidebarProps의 aria-labelledby)
   function toggleLabel(labelId: string) {
     const on = task.labels.includes(labelId);
     update({ labels: on ? task.labels.filter((value) => value !== labelId) : [...task.labels, labelId] });
@@ -112,14 +88,7 @@ export function KanbanDetail({ task, titleId, closeRef, onClose, onUpdate, onAnn
   const section = (index: number) => ({ '--i': index }) as CSSProperties;
 
   return (
-    <div
-      className="kanban-board-detail"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby={titleId}
-      aria-describedby={`${id}-meta`}
-      onKeyDown={trapFocus}
-    >
+    <div className="kanban-board-detail">
       <header className="kanban-board-detail-head">
         <span className="kanban-board-detail-path">
           <Icon name="columns-3" size={14} />

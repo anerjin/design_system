@@ -140,7 +140,6 @@ function edgeScroll(element: HTMLElement, x: number, y: number, axis: 'x' | 'y' 
 export function KanbanBoardLayout() {
   const uid = useId();
   const rootRef = useRef<HTMLDivElement>(null);
-  const appRef = useRef<HTMLDivElement>(null);
   const boardRef = useRef<HTMLDivElement>(null);
   const scrollerRef = useRef<HTMLDivElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
@@ -707,11 +706,8 @@ export function KanbanBoardLayout() {
     }
   }
 
-  // ---- 레이아웃 효과 (선언 순서대로 돈다: FLIP → inert → 본 카드 기록 → 포커스) ----------
-  useLayoutEffect(() => {
-    if (appRef.current) appRef.current.inert = detailOpen;
-  }, [detailOpen]);
-
+  // ---- 레이아웃 효과 (선언 순서대로 돈다: FLIP → 본 카드 기록 → 포커스) ----------
+  // 상세가 열린 동안 보드를 inert로 만드는 일은 Drawer가 맡는다 (nw-drawer__content)
   useLayoutEffect(() => {
     seenIds.current = new Set(view === 'board' ? visible.map((task) => task.id) : []);
   });
@@ -1151,6 +1147,7 @@ export function KanbanBoardLayout() {
         }}
         className="kanban-board-drawer"
         sidebarClassName="kanban-board-drawer-panel"
+        sidebarProps={{ 'aria-labelledby': `${uid}-detail-title` }}
         sidebar={
           detailTask ? (
             <KanbanDetail
@@ -1165,7 +1162,7 @@ export function KanbanBoardLayout() {
           ) : null
         }
       >
-        <div ref={appRef} className="kanban-board-app">
+        <div className="kanban-board-app">
           <nav className="kanban-board-rail" aria-label="워크스페이스">
             <span className="kanban-board-brand" aria-hidden="true">
               <Icon name="blocks" size={18} />
