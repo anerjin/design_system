@@ -25,6 +25,7 @@ export interface JoinProps extends React.HTMLAttributes<HTMLDivElement> {
    * 안쪽으로 들어간 둥근 칸이 된다(hover도 같은 모양). 선택된 자식(`aria-pressed` 등)은 미끄러지는
    * 하이라이트로 표시된다. 기간·보기 전환·정렬처럼 **하나를 고르는 토글 그룹**에 쓴다.
    * 자식 `Button`의 `variant`·`color`는 적용되지 않고, 높이는 같은 `size`의 Select·Input과 같다.
+   * `role="group"`이 기본으로 붙으니 `aria-label`로 무엇을 고르는지만 알려 주면 된다.
    * @default false
    */
   segmented?: boolean;
@@ -110,6 +111,8 @@ const Join = forwardRef<HTMLDivElement, JoinProps>(({
         fill && 'nw-join--fill',
         className,
       )}
+      // A segmented group names its choice (aria-label); the name needs a role to be read. A role in props wins.
+      role={segmented ? 'group' : undefined}
       onChange={(event) => {
         setChanges((count) => count + 1);
         onChange?.(event);

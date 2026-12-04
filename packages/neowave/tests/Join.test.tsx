@@ -29,6 +29,21 @@ describe('Join — segmented / fill', () => {
     for (const name of ['nw-join--segmented', 'nw-join--fill', 'host']) expect(group.classList.contains(name)).toBe(true);
   });
 
+  it('segmented는 role="group"을 기본으로 달고, 기본 Join은 달지 않는다', () => {
+    render(
+      <>
+        <Join segmented aria-label="기간">
+          <Button aria-pressed>7일</Button>
+        </Join>
+        <Join aria-label="이동">
+          <Button>이전</Button>
+        </Join>
+      </>,
+    );
+    expect(screen.getByRole('group', { name: '기간' })).toBeTruthy();
+    expect(screen.getByLabelText('이동').getAttribute('role')).toBeNull();
+  });
+
   it('segmented여도 role·aria 등 나머지 속성과 자식이 그대로 전달된다', () => {
     render(
       <Join segmented role="group" aria-label="보기">
