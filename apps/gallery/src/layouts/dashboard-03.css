@@ -1,1 +1,1227 @@
-/* NW-L-DASHBOARD-03 (DashboardType03) — owner: b5. Scope every rule under .dashboard-03… classes; tokens only. */
+/* NW-L-DASHBOARD-03 (DashboardType03, dashboard-03-*.tsx) — owner: b5. Scope every rule under .dashboard-03… classes; tokens only.
+ *
+ * Shell: WorkspaceSidebar (41, workspace-sidebar.css) | .dashboard-03-main (the scroller, a size container).
+ * Grid (main width): ≥ 940px 3 columns · 600–939px 2 columns · < 600px 1 column. The trend card's right column
+ * (.dashboard-03-stack: platform + funnel) becomes ordinary grid items below 940px.
+ * Heatmaps scroll sideways inside their own focusable box. The filter row sticks to the top of the scroller.
+ *
+ * Color: categorical slots follow core Chart (1 accent, 2 tone-2, 3 tone-4, 4 tone-3), max 4.
+ * Magnitude = one ramp: ink mixed into the card (RAMP in dashboard-03-parts.tsx). Status colors only for
+ * status (SLO over, goal behind, KPI delta) and always with an icon and a word. Text never wears a series color.
+ *
+ * Motion (styles/README.md "모션"): cards rise in once (stagger, × --nw-motion); lines wipe in from the left
+ * and morph to new values (CSS d); bars grow from 0 (@starting-style) and change length on the same ease-out;
+ * heatmap rows fade in row by row; numbers count (CountingNumber); a refetch dims the frame instead of
+ * flashing a skeleton. Reduced motion: no wipe, no growth or length transitions, no stagger — fades stay.
+ */
+
+/* ---- Shell --------------------------------------------------------------- */
+.dashboard-03 {
+  position: relative;
+  height: max(600px, calc(100dvh - var(--shell-header, 56px) - 72px));
+  min-width: 0;
+  overflow: hidden;
+  border-top: 1px solid var(--nw-line);
+  background: var(--nw-elevated);
+  color: var(--nw-ink);
+  font-size: var(--nw-text-sm);
+}
+.dashboard-03-main {
+  container: dashboard-03 / inline-size;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+/* While the sidebar width animates, the scroller keeps its width (set inline) and reflows once at the end.
+   Growing past its track it is clipped by .dashboard-03 (overflow: hidden). */
+.dashboard-03-content {
+  --dashboard-03-pad: 28px;
+  display: grid;
+  gap: 20px;
+  max-width: 1480px;
+  padding: 24px var(--dashboard-03-pad) 40px;
+}
+
+/* Category slots and tones (marks, keys, swatches). --_on is the text color inside a filled mark. */
+.dashboard-03 [data-slot='1'],
+.dashboard-03 [data-tone='accent'] {
+  --_c: var(--nw-accent);
+  --_on: var(--nw-card);
+}
+.dashboard-03 [data-slot='2'],
+.dashboard-03 [data-tone='tone-2'] {
+  --_c: var(--nw-tone-2);
+  --_on: var(--nw-card);
+}
+.dashboard-03 [data-slot='3'],
+.dashboard-03 [data-tone='tone-4'] {
+  --_c: var(--nw-tone-4);
+  --_on: var(--nw-ink);
+}
+.dashboard-03 [data-slot='4'],
+.dashboard-03 [data-tone='tone-3'] {
+  --_c: var(--nw-tone-3);
+  --_on: var(--nw-ink);
+}
+.dashboard-03 [data-tone='context'] {
+  --_c: var(--nw-ink-subtle);
+}
+.dashboard-03 [data-tone='warning'] {
+  --_c: var(--nw-warning);
+}
+
+.dashboard-03-muted {
+  color: var(--nw-ink-muted);
+  font-weight: var(--nw-weight-body);
+}
+
+/* ---- Head & filters --------------------------------------------------------- */
+.dashboard-03-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 6px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-weight: 600;
+}
+.dashboard-03-title {
+  margin: 0;
+  font-size: var(--nw-text-2xl);
+  font-weight: var(--nw-weight-strong);
+  letter-spacing: var(--nw-tracking-tight);
+  line-height: var(--nw-text-2xl-leading);
+}
+.dashboard-03-title:focus {
+  outline: none;
+}
+.dashboard-03-title:focus-visible {
+  border-radius: var(--nw-radius-xs);
+  box-shadow: var(--nw-focus-ring);
+}
+.dashboard-03-lead {
+  margin: 4px 0 0;
+  color: var(--nw-ink-muted);
+}
+
+.dashboard-03-filters {
+  position: sticky;
+  z-index: 3;
+  top: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin-inline: calc(var(--dashboard-03-pad) * -1);
+  padding: 10px var(--dashboard-03-pad);
+  border-bottom: 1px solid transparent;
+  background: var(--nw-elevated);
+}
+/* Once the page has scrolled under it, the sticky row gets its hairline */
+@supports (animation-timeline: scroll()) {
+  .dashboard-03-filters {
+    animation: dashboard-03-stuck linear both;
+    animation-timeline: scroll(nearest block);
+    animation-range: 0 32px;
+  }
+}
+@keyframes dashboard-03-stuck {
+  to {
+    border-bottom-color: var(--nw-line);
+  }
+}
+.dashboard-03-platform {
+  width: 9.5rem;
+}
+.dashboard-03-filters-end {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.dashboard-03-updated {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  white-space: nowrap;
+}
+.dashboard-03-refresh[data-spin] {
+  animation: dashboard-03-spin 0.9s linear infinite;
+}
+@keyframes dashboard-03-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+.dashboard-03-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.dashboard-03-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 8px 0 12px;
+  border: 1px solid var(--nw-line-strong);
+  border-radius: var(--nw-radius-pill);
+  background: var(--nw-card);
+  color: var(--nw-ink);
+  font: inherit;
+  font-size: var(--nw-text-xs);
+  font-weight: 600;
+  cursor: pointer;
+  animation: nw-rise-in var(--nw-duration-base) var(--nw-ease-out);
+  transition: background-color var(--nw-duration-fast) var(--nw-ease-out);
+}
+.dashboard-03-chip:focus-visible {
+  outline: none;
+  box-shadow: var(--nw-focus-ring);
+}
+
+/* ---- Sections ------------------------------------------------------------- */
+.dashboard-03-section {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.dashboard-03-section + .dashboard-03-section {
+  margin-top: 12px;
+}
+.dashboard-03-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+.dashboard-03-section-head h3 {
+  margin: 0;
+  font-size: var(--nw-text-lg);
+  font-weight: var(--nw-weight-strong);
+  line-height: var(--nw-text-lg-leading);
+}
+.dashboard-03-section-head p {
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+
+/* ---- KPI tiles ------------------------------------------------------------- */
+.dashboard-03-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+  gap: 16px;
+}
+.dashboard-03-kpi {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  min-width: 0;
+  padding: 14px 16px 12px;
+  border: 1px solid var(--nw-line);
+  border-radius: var(--nw-radius-lg);
+  background: var(--nw-card);
+  animation: nw-rise-in var(--nw-duration-slow) var(--nw-ease-out) backwards;
+  animation-delay: calc(min(var(--i, 0), 12) * var(--nw-stagger));
+}
+.dashboard-03-kpi-label {
+  margin: 0;
+  overflow: hidden;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dashboard-03-kpi-value {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  margin: 4px 0 0;
+  font-size: var(--nw-text-2xl);
+  font-weight: var(--nw-weight-strong);
+  letter-spacing: var(--nw-tracking-tight);
+  line-height: var(--nw-text-2xl-leading);
+  transition: opacity var(--nw-duration-base) var(--nw-ease-out);
+}
+.dashboard-03-kpi-suffix {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-sm);
+  font-weight: 600;
+}
+.dashboard-03-kpis[data-busy] .dashboard-03-kpi-value {
+  opacity: 0.45;
+}
+.dashboard-03-kpi-delta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  margin: 2px 0 0;
+  font-size: var(--nw-text-xs);
+  font-weight: 600;
+}
+.dashboard-03-kpi-delta[data-trend='up'] {
+  color: var(--nw-success-strong);
+}
+.dashboard-03-kpi-delta[data-trend='down'] {
+  color: var(--nw-error-strong);
+}
+.dashboard-03-kpi-delta[data-trend='flat'] {
+  color: var(--nw-ink-muted);
+}
+.dashboard-03-spark {
+  height: 32px;
+  margin-top: 6px;
+}
+.dashboard-03-spark svg {
+  display: block;
+  overflow: visible;
+}
+.dashboard-03-spark-line {
+  fill: none;
+  stroke: var(--nw-tone-3);
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
+.dashboard-03-spark-end {
+  fill: var(--nw-accent);
+  stroke: var(--nw-card);
+  stroke-width: 2;
+}
+.dashboard-03-skel-value {
+  width: 60%;
+  height: 28px;
+  margin: 6px 0 4px;
+  border-radius: var(--nw-radius-xs);
+}
+.dashboard-03-skel-spark {
+  width: 100%;
+  height: 32px;
+  margin-top: 6px;
+  border-radius: var(--nw-radius-xs);
+}
+
+/* ---- Grid & cards ---------------------------------------------------------- */
+.dashboard-03-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.dashboard-03-stack {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 16px;
+  min-width: 0;
+}
+.dashboard-03-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  padding: 18px 20px 20px;
+  border: 1px solid var(--nw-line);
+  border-radius: var(--nw-radius-lg);
+  background: var(--nw-card);
+  animation: nw-rise-in var(--nw-duration-slow) var(--nw-ease-out) backwards;
+  animation-delay: calc(min(var(--i, 0), 12) * var(--nw-stagger));
+}
+.dashboard-03-card[data-size='lg'] {
+  grid-column: span 2;
+}
+.dashboard-03-card[data-size='full'] {
+  grid-column: 1 / -1;
+}
+.dashboard-03-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.dashboard-03-card-titles {
+  display: grid;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+}
+.dashboard-03-card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: var(--nw-text-base);
+  font-weight: var(--nw-weight-strong);
+  line-height: var(--nw-text-base-leading);
+}
+.dashboard-03-card-title > svg {
+  flex: none;
+  color: var(--nw-ink-muted);
+}
+.dashboard-03-card-summary {
+  margin: 0;
+  color: var(--nw-ink-muted);
+  line-height: var(--nw-text-sm-leading);
+  text-wrap: pretty;
+}
+.dashboard-03-table-toggle {
+  flex: none;
+}
+.dashboard-03-card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+  transition: opacity var(--nw-duration-base) var(--nw-ease-out);
+}
+.dashboard-03-card-body[data-busy] {
+  opacity: 0.45;
+}
+.dashboard-03-skel-line {
+  width: 72%;
+  height: 14px;
+  margin-top: 4px;
+  border-radius: var(--nw-radius-xs);
+}
+.dashboard-03-skel-plot {
+  width: 100%;
+  border-radius: var(--nw-radius-md);
+}
+.dashboard-03-empty {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  padding: 16px;
+  border: 1px dashed var(--nw-line-strong);
+  border-radius: var(--nw-radius-md);
+  color: var(--nw-ink-muted);
+  text-align: center;
+  animation: nw-fade-in var(--nw-duration-base) var(--nw-ease-out);
+}
+.dashboard-03-empty p {
+  max-width: 28ch;
+  margin: 0;
+  text-wrap: pretty;
+}
+
+/* ---- Table view ------------------------------------------------------------ */
+.dashboard-03-table-wrap {
+  max-height: 22rem;
+  overflow: auto;
+  border: 1px solid var(--nw-line);
+  border-radius: var(--nw-radius-sm);
+  animation: nw-fade-in var(--nw-duration-base) var(--nw-ease-out);
+}
+.dashboard-03-table-wrap:focus-visible {
+  outline: none;
+  box-shadow: var(--nw-focus-ring);
+}
+/* The core Table styles the table; numbers line up in columns */
+.dashboard-03-table :is(th, td) {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ---- Legend ---------------------------------------------------------------- */
+.dashboard-03-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0;
+  padding: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  list-style: none;
+}
+.dashboard-03-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.dashboard-03-legend-icon {
+  color: var(--nw-warning-strong);
+}
+.dashboard-03-swatch {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--_c);
+}
+.dashboard-03-swatch:is([data-shape='line'], [data-shape='dash']) {
+  width: 14px;
+  height: 0;
+  border-top: 2px solid var(--_c);
+  border-radius: 0;
+  background: none;
+}
+.dashboard-03-swatch[data-shape='dash'] {
+  border-top-style: dashed;
+}
+.dashboard-03-legend--buttons {
+  gap: 8px;
+}
+.dashboard-03-legend--buttons .dashboard-03-legend-item {
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--nw-line);
+  border-radius: var(--nw-radius-pill);
+  background: var(--nw-card);
+  color: var(--nw-ink);
+  font: inherit;
+  font-size: var(--nw-text-xs);
+  cursor: pointer;
+  transition:
+    opacity var(--nw-duration-base) var(--nw-ease-out),
+    border-color var(--nw-duration-fast) var(--nw-ease-out),
+    background-color var(--nw-duration-fast) var(--nw-ease-out);
+}
+.dashboard-03-legend--buttons .dashboard-03-legend-item[aria-pressed='true'] {
+  border-color: var(--nw-ink);
+  background: var(--nw-elevated);
+  font-weight: 600;
+}
+.dashboard-03-legend--buttons .dashboard-03-legend-item[data-dim] {
+  opacity: 0.55;
+}
+.dashboard-03-legend--buttons .dashboard-03-legend-item:focus-visible {
+  outline: none;
+  box-shadow: var(--nw-focus-ring);
+}
+
+/* ---- Tooltip --------------------------------------------------------------- */
+.dashboard-03-tip {
+  position: absolute;
+  z-index: 5;
+  min-width: 8.5rem;
+  max-width: 17rem;
+  padding: 8px 10px;
+  border: 1px solid var(--nw-line);
+  border-radius: var(--nw-radius-sm);
+  background: var(--nw-card);
+  box-shadow: var(--nw-shadow-md);
+  font-size: var(--nw-text-xs);
+  pointer-events: none;
+  animation: nw-fade-in var(--nw-duration-fast) var(--nw-ease-out);
+}
+.dashboard-03-tip-title {
+  margin: 0 0 4px;
+  color: var(--nw-ink-muted);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.dashboard-03-tip-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0 0;
+  color: var(--nw-ink-muted);
+  white-space: nowrap;
+}
+.dashboard-03-tip-row strong {
+  color: var(--nw-ink);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--nw-weight-strong);
+}
+.dashboard-03-key {
+  flex: none;
+  width: 12px;
+  border-top: 2px solid var(--_c);
+}
+.dashboard-03-key[data-dashed] {
+  border-top-style: dashed;
+}
+.dashboard-03-tip-note {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 6px 0 0;
+  color: var(--nw-ink);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.dashboard-03-tip-note[data-tone='warning'] {
+  color: var(--nw-warning-strong);
+}
+
+/* ---- SVG charts ------------------------------------------------------------ */
+.dashboard-03-plot {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  border-radius: var(--nw-radius-sm);
+  touch-action: pan-y;
+}
+.dashboard-03-plot:focus,
+.dashboard-03-rows:focus,
+.dashboard-03-heat-scroll:focus {
+  outline: none;
+}
+.dashboard-03-plot:focus-visible,
+.dashboard-03-rows:focus-visible,
+.dashboard-03-heat-scroll:focus-visible {
+  box-shadow: var(--nw-focus-ring);
+}
+.dashboard-03-svg {
+  display: block;
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+.dashboard-03-gridlines line {
+  stroke: var(--nw-line);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+.dashboard-03-axis text,
+.dashboard-03-marker text,
+.dashboard-03-threshold text,
+.dashboard-03-end-label,
+.dashboard-03-median text {
+  font-size: var(--nw-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+.dashboard-03-axis text {
+  fill: var(--nw-ink-muted);
+}
+.dashboard-03-marker line {
+  stroke: var(--nw-line-strong);
+  stroke-width: 1;
+}
+.dashboard-03-marker text {
+  fill: var(--nw-ink-muted);
+  font-weight: 600;
+}
+.dashboard-03-threshold line {
+  stroke: var(--nw-ink-subtle);
+  stroke-dasharray: 5 4;
+  stroke-width: 1.5;
+}
+.dashboard-03-threshold text {
+  fill: var(--nw-ink-muted);
+}
+.dashboard-03-stroke {
+  fill: none;
+  stroke: var(--_c);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+  transition: d var(--nw-duration-slow) var(--nw-ease-out);
+}
+.dashboard-03-line[data-dashed] .dashboard-03-stroke {
+  stroke-dasharray: 4 4;
+}
+.dashboard-03-stroke--hot {
+  stroke: var(--nw-warning);
+}
+.dashboard-03-area {
+  fill: var(--_c);
+  opacity: 0.1;
+  transition: d var(--nw-duration-slow) var(--nw-ease-out);
+}
+.dashboard-03-dot {
+  fill: var(--_c);
+  stroke: var(--nw-card);
+  stroke-width: 2;
+}
+.dashboard-03-end-label {
+  fill: var(--nw-ink);
+  font-weight: 600;
+}
+.dashboard-03-cross line {
+  stroke: var(--nw-line-strong);
+  stroke-width: 1;
+}
+/* Lines wipe in from the left on first draw and when the number of points changes */
+.dashboard-03-reveal {
+  transform-origin: 0 0;
+  animation: dashboard-03-reveal calc(var(--nw-duration-slow) * 2) var(--nw-ease-out) both;
+}
+@keyframes dashboard-03-reveal {
+  from {
+    transform: scaleX(0);
+  }
+}
+/* A resize (sidebar folding) moves every point: draw at once instead of easing behind the width */
+.dashboard-03-svg[data-instant] :is(.dashboard-03-stroke, .dashboard-03-area, .dashboard-03-hist-bar) {
+  transition: none;
+}
+.dashboard-03-flag {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px;
+  border: 1px solid var(--nw-line-strong);
+  border-radius: var(--nw-radius-xs);
+  background: var(--nw-card);
+  color: var(--nw-warning-strong);
+  font-size: var(--nw-text-xs);
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(-50%, calc(-100% - 10px));
+}
+
+/* Histogram */
+.dashboard-03-hist-bar {
+  fill: var(--nw-accent);
+  transition:
+    d var(--nw-duration-slow) var(--nw-ease-out),
+    opacity var(--nw-duration-fast) var(--nw-ease-out);
+}
+.dashboard-03-hist-bar[data-active] {
+  opacity: 0.7;
+}
+.dashboard-03-bars {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: dashboard-03-grow var(--nw-duration-slow) var(--nw-ease-out) both;
+}
+@keyframes dashboard-03-grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+.dashboard-03-median-halo {
+  stroke: var(--nw-card);
+  stroke-width: 5;
+}
+.dashboard-03-median-line {
+  stroke: var(--nw-ink);
+  stroke-width: 1.5;
+}
+.dashboard-03-median text {
+  fill: var(--nw-ink);
+  font-weight: 600;
+}
+
+/* Chart.js cards: the card already has the heading */
+.dashboard-03-canvas {
+  min-width: 0;
+}
+.dashboard-03-chart .nw-chart__title {
+  display: none;
+}
+
+/* ---- Core Tooltip on marks --------------------------------------------------
+   The wrapper becomes the grid/flex item, so it takes the layout the mark had. */
+.dashboard-03 :is(.dashboard-03-row-tip, .dashboard-03-nps-tip) {
+  display: block;
+  min-width: 0;
+}
+.dashboard-03 .dashboard-03-cell-tip {
+  display: grid;
+}
+.dashboard-03-tt-title,
+.dashboard-03-tt-line {
+  display: block;
+  white-space: nowrap;
+}
+.dashboard-03-tt-line {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Tall segmented bar (platform share) ---------------------------------- */
+.dashboard-03-split-wrap {
+  position: relative;
+  display: grid;
+  gap: 12px;
+}
+.dashboard-03-split {
+  display: flex;
+  gap: 2px;
+  height: 28px;
+}
+.dashboard-03 .dashboard-03-split-tip {
+  display: flex;
+  flex: var(--share) 1 0%;
+  min-width: 4px;
+  transition: flex-grow var(--nw-duration-slow) var(--nw-ease-out);
+}
+@starting-style {
+  .dashboard-03 .dashboard-03-split-tip {
+    flex-grow: 0;
+  }
+}
+.dashboard-03-split-part {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--_c);
+  color: var(--_on);
+  font: inherit;
+  font-size: var(--nw-text-xs);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity var(--nw-duration-base) var(--nw-ease-out);
+}
+.dashboard-03-split-part[data-dim] {
+  opacity: 0.3;
+}
+.dashboard-03-split-part:focus-visible {
+  outline: none;
+  box-shadow: var(--nw-focus-ring);
+}
+
+/* ---- Horizontal bar rows (funnel, features) ------------------------------- */
+.dashboard-03-rows {
+  position: relative;
+  flex: 1;
+  border-radius: var(--nw-radius-sm);
+}
+.dashboard-03-bars-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dashboard-03-bars-list[data-dense] {
+  gap: 4px;
+}
+/* Rows share the label column (subgrid) so every bar starts at the same x */
+.dashboard-03-bars-list {
+  grid-template-columns: max-content minmax(0, 1fr);
+}
+.dashboard-03-row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  gap: 2px 12px;
+  padding: 3px 6px;
+  border-radius: var(--nw-radius-xs);
+  transition: background-color var(--nw-duration-fast) var(--nw-ease-out);
+}
+.dashboard-03-row[data-active] {
+  background: var(--nw-elevated);
+}
+.dashboard-03-row-label {
+  max-width: 7rem;
+  overflow: hidden;
+  font-size: var(--nw-text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dashboard-03-row-track {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.dashboard-03-row-bar {
+  flex: none;
+  width: calc(var(--p) * (100% - 3.75rem));
+  min-width: 2px;
+  height: 18px;
+  border-radius: 0 4px 4px 0;
+  background: var(--nw-accent);
+  transition: width var(--nw-duration-slow) var(--nw-ease-out);
+}
+@starting-style {
+  .dashboard-03-row-bar {
+    width: 0;
+  }
+}
+.dashboard-03-bars-list[data-dense] .dashboard-03-row-bar {
+  height: 14px;
+}
+.dashboard-03-row-value {
+  font-size: var(--nw-text-xs);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.dashboard-03-row-note {
+  display: flex;
+  grid-column: 2;
+  align-items: center;
+  gap: 4px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  white-space: nowrap;
+}
+.dashboard-03-row-note[data-worst] {
+  color: var(--nw-ink);
+  font-weight: 600;
+}
+
+/* ---- NPS diverging bar ----------------------------------------------------- */
+.dashboard-03-nps {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dashboard-03-nps-row {
+  display: grid;
+  grid-template-areas:
+    'label score'
+    'track track';
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 4px 6px;
+  border-radius: var(--nw-radius-xs);
+  transition: background-color var(--nw-duration-fast) var(--nw-ease-out);
+}
+.dashboard-03-nps-row[data-total] {
+  margin-bottom: 4px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--nw-line);
+  border-radius: var(--nw-radius-xs) var(--nw-radius-xs) 0 0;
+}
+.dashboard-03-nps-row[data-total] .dashboard-03-row-label {
+  font-weight: 600;
+}
+.dashboard-03-nps-row[data-active] {
+  background: var(--nw-elevated);
+}
+.dashboard-03-nps-row .dashboard-03-row-label {
+  display: flex;
+  grid-area: label;
+  align-items: baseline;
+  gap: 8px;
+  max-width: none;
+}
+.dashboard-03-nps-row .dashboard-03-row-label small {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-weight: var(--nw-weight-body);
+}
+.dashboard-03 .dashboard-03-nps-tip {
+  grid-area: track;
+}
+.dashboard-03-nps-track {
+  position: relative;
+  display: block;
+  height: 24px;
+}
+.dashboard-03-nps-track::before {
+  content: '';
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  left: 50%;
+  width: 1px;
+  background: var(--nw-line-strong);
+}
+.dashboard-03-nps-part {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--from) * 1%);
+  display: grid;
+  place-items: center;
+  width: calc(var(--size) * 1%);
+  border-inline: 1px solid var(--nw-card);
+  border-radius: 4px;
+  background: var(--_c);
+  color: var(--_on);
+  font-size: var(--nw-text-xs);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  transition:
+    left var(--nw-duration-slow) var(--nw-ease-out),
+    width var(--nw-duration-slow) var(--nw-ease-out);
+}
+@starting-style {
+  .dashboard-03-nps-part {
+    left: 50%;
+    width: 0;
+  }
+}
+.dashboard-03-nps-part[data-part='detractors'] {
+  --_c: var(--nw-tone-2);
+  --_on: var(--nw-card);
+}
+.dashboard-03-nps-part[data-part='passives'] {
+  --_c: var(--nw-tone-4);
+  --_on: var(--nw-ink);
+}
+.dashboard-03-nps-part[data-part='promoters'] {
+  --_c: var(--nw-accent);
+  --_on: var(--nw-card);
+}
+.dashboard-03-nps-score {
+  grid-area: score;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--nw-weight-strong);
+  text-align: right;
+}
+
+/* ---- Heatmaps (CSS grid) --------------------------------------------------- */
+.dashboard-03-heat-scroll {
+  position: relative;
+  padding: 6px 2px 8px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  border-radius: var(--nw-radius-sm);
+}
+.dashboard-03-heat {
+  display: grid;
+  gap: 3px;
+}
+.dashboard-03-heat--cohort {
+  grid-template-columns: 4rem 4rem repeat(var(--cols), minmax(2.75rem, 1fr));
+}
+.dashboard-03-heat--week {
+  grid-template-columns: 1.75rem repeat(var(--cols), minmax(1.25rem, 1fr));
+}
+.dashboard-03-heat-row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  animation: nw-fade-in var(--nw-duration-slow) var(--nw-ease-out) backwards;
+  animation-delay: calc(var(--r, 0) * var(--nw-stagger) * 1.5);
+}
+.dashboard-03-heat-head {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  text-align: center;
+  white-space: nowrap;
+  animation: none;
+}
+.dashboard-03-heat--week .dashboard-03-heat-head span {
+  overflow: visible;
+  text-align: left;
+}
+.dashboard-03-heat-label {
+  font-size: var(--nw-text-xs);
+  white-space: nowrap;
+}
+.dashboard-03-heat-size {
+  padding-right: 6px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.dashboard-03 [data-step='0'] {
+  --_mix: 8%;
+}
+.dashboard-03 [data-step='1'] {
+  --_mix: 16%;
+}
+.dashboard-03 [data-step='2'] {
+  --_mix: 26%;
+}
+.dashboard-03 [data-step='3'] {
+  --_mix: 38%;
+}
+.dashboard-03 [data-step='4'] {
+  --_mix: 52%;
+}
+.dashboard-03 [data-step='5'] {
+  --_mix: 68%;
+}
+.dashboard-03 [data-step='6'] {
+  --_mix: 84%;
+}
+.dashboard-03-cell,
+.dashboard-03-ramp-step {
+  background: color-mix(in srgb, var(--nw-ink) var(--_mix, 0%), var(--nw-card));
+}
+.dashboard-03-cell {
+  display: grid;
+  place-items: center;
+  height: 28px;
+  border-radius: 3px;
+  color: var(--nw-ink);
+  font-size: var(--nw-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+.dashboard-03-cell[data-ink='card'] {
+  color: var(--nw-card);
+}
+.dashboard-03-cell[data-step='base'] {
+  background: var(--nw-elevated);
+  color: var(--nw-ink-muted);
+}
+.dashboard-03-cell:not([data-step]) {
+  background: none;
+}
+.dashboard-03-heat--week .dashboard-03-cell {
+  height: 22px;
+  border-radius: 2px;
+}
+.dashboard-03-cell[data-active] {
+  outline: 2px solid var(--nw-ink);
+  outline-offset: 1px;
+}
+.dashboard-03-ramp {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.dashboard-03-ramp > span:first-child {
+  margin-right: 6px;
+}
+.dashboard-03-ramp > span:last-child {
+  margin-left: 6px;
+}
+.dashboard-03-ramp-step {
+  width: 18px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+/* ---- Goal meters ----------------------------------------------------------- */
+.dashboard-03-goals {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dashboard-03-goal {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 6px 12px;
+}
+.dashboard-03-goal-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  min-width: 0;
+}
+.dashboard-03-goal-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--nw-warning-strong);
+  font-size: var(--nw-text-xs);
+  font-weight: 600;
+}
+.dashboard-03-goal-figure {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.dashboard-03-meter {
+  position: relative;
+  display: block;
+  grid-column: 1 / -1;
+}
+.dashboard-03-meter-pace {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  left: calc(var(--pace) * 100%);
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--nw-ink);
+  box-shadow: 0 0 0 1px var(--nw-card);
+}
+.dashboard-03-pace-legend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.dashboard-03-pace-key {
+  flex: none;
+  width: 2px;
+  height: 12px;
+  border-radius: 1px;
+  background: var(--nw-ink);
+}
+
+/* ---- Hover (fine pointers only) ------------------------------------------- */
+@media (hover: hover) and (pointer: fine) {
+  .dashboard-03-chip:hover,
+  .dashboard-03-legend--buttons .dashboard-03-legend-item:hover {
+    background: var(--nw-card-hover);
+  }
+  .dashboard-03-split-part:hover {
+    opacity: 0.85;
+  }
+  .dashboard-03-split-part[data-dim]:hover {
+    opacity: 0.55;
+  }
+}
+
+/* ---- Container breakpoints ------------------------------------------------- */
+@container dashboard-03 (max-width: 939px) {
+  .dashboard-03-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dashboard-03-card:is([data-size='lg'], [data-size='full'], [data-wide-2]) {
+    grid-column: 1 / -1;
+  }
+  .dashboard-03-stack {
+    display: contents;
+  }
+}
+@container dashboard-03 (max-width: 599px) {
+  .dashboard-03-content {
+    --dashboard-03-pad: 16px;
+    gap: 16px;
+    padding-bottom: 24px;
+  }
+  .dashboard-03-filters {
+    position: static;
+    gap: 10px;
+  }
+  .dashboard-03-filters-end {
+    margin-left: 0;
+  }
+  .dashboard-03-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dashboard-03-card {
+    grid-column: 1 / -1;
+    padding: 16px;
+  }
+  .dashboard-03-card-head {
+    flex-wrap: wrap;
+  }
+  .dashboard-03-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .dashboard-03-kpi-value {
+    font-size: var(--nw-text-xl);
+    line-height: var(--nw-text-xl-leading);
+  }
+}
+
+/* ---- Reduced motion -------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-03-reveal,
+  .dashboard-03-bars {
+    animation: none;
+  }
+  .dashboard-03-stroke,
+  .dashboard-03-area,
+  .dashboard-03-hist-bar,
+  .dashboard-03-row-bar,
+  .dashboard-03 .dashboard-03-split-tip,
+  .dashboard-03-nps-part {
+    transition: none;
+  }
+  .dashboard-03-refresh[data-spin] {
+    animation: nw-pulse 1.2s var(--nw-ease-in-out) infinite;
+  }
+}
