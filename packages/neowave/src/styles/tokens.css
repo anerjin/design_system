@@ -161,6 +161,7 @@
     --nw-canvas-image: none; /* page background image (may carry color: a palette scope resets it) */
     --nw-divider-color: var(--nw-line);
     --nw-track: var(--nw-line-strong); /* rail under a selected/tone fill: steps, timeline, tab hover bar */
+    --nw-tab-rail: var(--nw-divider-color); /* baseline of tabs--border, under its active bar */
     --nw-popup-fill: var(--nw-card);
     --nw-ring-cutout: 0 0 0 2px var(--nw-card); /* ring that cuts an avatar / dot out of the card */
     --nw-shadow-glow: 0 8px 24px var(--nw-accent-glow);
