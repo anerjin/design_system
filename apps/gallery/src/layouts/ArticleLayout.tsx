@@ -172,6 +172,11 @@ export function ArticleLayout() {
       function finish() {
         cleanup();
         lockRef.current = false;
+        // 휠 등으로 부드러운 이동이 중간에 끊겨 목적지 제목이 읽는 띠(위 35%)에 없으면, 목차를 읽는 위치로 다시 맞춘다.
+        // 맨 아래까지 내려가 더 못 내려가는 경우는 클릭한 항목을 그대로 둔다.
+        const top = heading!.getBoundingClientRect().top - root!.getBoundingClientRect().top;
+        const atEnd = root!.scrollTop + root!.clientHeight >= root!.scrollHeight - 2;
+        if (!atEnd && (top < -4 || top > root!.clientHeight * 0.35)) root!.dispatchEvent(new Event('scrollend'));
         heading!.classList.remove('is-target');
         void heading!.offsetWidth;
         heading!.classList.add('is-target');

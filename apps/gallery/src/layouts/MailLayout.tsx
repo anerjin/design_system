@@ -27,7 +27,8 @@ import {
 } from './MailData';
 
 const PAGE_SIZE = 20;
-const LEAVE_MS = 220;
+/** mail.css .mail-row: 퇴장(.12s) 뒤 높이 접기(--nw-transition-height .3s)가 끝난 다음에 행을 뺀다 */
+const LEAVE_MS = 420;
 
 type ReplyMode = 'reply' | 'forward';
 interface Compose {
@@ -70,6 +71,11 @@ export function MailLayout() {
   const replyRef = useRef<HTMLTextAreaElement>(null);
   const composeToRef = useRef<HTMLInputElement>(null);
   const readerRef = useRef<HTMLHeadingElement>(null);
+  const replyButtonRef = useRef<HTMLElement>(null);
+  /** 새 메일 창을 연 요소 — 닫으면 포커스를 돌려준다 */
+  const composeOpenerRef = useRef<HTMLElement | null>(null);
+  /** 보관·삭제 뒤 포커스를 옮길 메일 id (undefined = 할 일 없음) */
+  const refocusRef = useRef<string | null | undefined>(undefined);
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -104,6 +110,25 @@ export function MailLayout() {
     setChecked([]);
   }, [folder, label, query]);
 
+  // 보관·삭제로 포커스가 있던 행·읽기 창 버튼·선택 도구 막대가 사라지면 포커스가 body로 빠져 단축키가 끊긴다.
+  // 그때만 선택된 메일의 행 → 읽기 창 제목 → 첫 행 → 검색창 순으로 보이는 곳에 옮긴다.
+  useEffect(() => {
+    const target = refocusRef.current;
+    if (target === undefined) return;
+    refocusRef.current = undefined;
+    if (document.activeElement && document.activeElement !== document.body) return;
+    [
+      target ? document.getElementById(`${id}-row-${target}`) : null,
+      readerRef.current,
+      pageItems[0] ? document.getElementById(`${id}-row-${pageItems[0].id}`) : null,
+      searchRef.current,
+    ].some((element) => {
+      element?.focus();
+      return !!element && document.activeElement === element;
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mails]);
+
   const open = (mail: Mail, focusReader = false) => {
     setSelectedId(mail.id);
     setExpanded([latest(mail).id]);
@@ -116,17 +141,26 @@ export function MailLayout() {
   /** 목록에서 빠지는 동작(보관·삭제·스팸) — 행이 접힌 뒤 폴더를 바꾼다 */
   const move = (ids: string[], to: Mail['folder'], message: string) => {
     if (!ids.length) return;
+    // 지금 보는 목록에서 실제로 빠지는 메일만 접는다 — 별표 보기에서 보관하거나 휴지통에서 삭제하면 목록에 남는다
+    const gone = ids.filter((mailId) => {
+      const mail = mails.find((m) => m.id === mailId);
+      return !!mail && !inFolder({ ...mail, folder: to }, folder);
+    });
     const order = visible.map((mail) => mail.id);
-    if (selectedId && ids.includes(selectedId)) {
-      const next = order.slice(order.indexOf(selectedId) + 1).find((mailId) => !ids.includes(mailId));
+    let target = selectedId;
+    if (selectedId && gone.includes(selectedId)) {
+      const next = order.slice(order.indexOf(selectedId) + 1).find((mailId) => !gone.includes(mailId));
       setSelectedId(next ?? null);
       if (next) setExpanded([latest(mails.find((m) => m.id === next)!).id]);
+      else setView('list'); // 좁은 화면에서 빈 읽기 창에 갇히지 않게 (목록 버튼은 메일이 있을 때만 있다)
       setReply(null);
+      target = next ?? null;
     }
-    setLeaving((list) => [...list, ...ids]);
+    refocusRef.current = target;
+    setLeaving((list) => [...list, ...gone]);
     window.setTimeout(() => {
       setMails((list) => list.map((mail) => (ids.includes(mail.id) ? { ...mail, folder: to } : mail)));
-      setLeaving((list) => list.filter((mailId) => !ids.includes(mailId)));
+      setLeaving((list) => list.filter((mailId) => !gone.includes(mailId)));
       setChecked((list) => list.filter((mailId) => !ids.includes(mailId)));
       setStatus(message);
     }, LEAVE_MS);
@@ -142,8 +176,15 @@ export function MailLayout() {
 
   const startReply = (mode: ReplyMode) => {
     if (!selected) return;
-    setReply({ mode, text: '' });
+    // r 단축키는 답장 창이 열려 있어도 불린다 — 쓰던 내용을 지우지 않고 포커스만 옮긴다
+    setReply((current) => current ?? { mode, text: '' });
     requestAnimationFrame(() => replyRef.current?.focus());
+  };
+
+  /** 답장 창을 닫고 포커스를 답장 버튼으로 돌린다 — 창 안에 있던 포커스가 body로 빠지지 않게 */
+  const closeReply = () => {
+    setReply(null);
+    requestAnimationFrame(() => replyButtonRef.current?.focus());
   };
 
   const sendReply = () => {
@@ -159,11 +200,12 @@ export function MailLayout() {
     };
     setMails((list) => list.map((mail) => (mail.id === selected.id ? { ...mail, thread: [...mail.thread, message] } : mail)));
     setExpanded((list) => [...list, message.id]);
-    setReply(null);
+    closeReply();
     toast.success(reply.mode === 'reply' ? `${last.from}님께 답장을 보냈습니다.` : '전달했습니다.', { placement: 'bottom-start', autoClose: 2500 });
   };
 
   const openCompose = () => {
+    if (!compose.open) composeOpenerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     setCompose((current) => ({ ...current, open: true, minimized: false }));
     requestAnimationFrame(() => composeToRef.current?.focus());
   };
@@ -184,6 +226,8 @@ export function MailLayout() {
       toast[send ? 'success' : 'info'](send ? '메일을 보냈습니다.' : '임시보관함에 저장했습니다.', { placement: 'bottom-start', autoClose: 2500 });
     }
     setCompose(EMPTY_COMPOSE);
+    // 창 안의 닫기·보내기 버튼이 사라지므로 연 자리로 포커스를 돌린다
+    requestAnimationFrame(() => composeOpenerRef.current?.focus());
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -441,7 +485,17 @@ export function MailLayout() {
         {selected ? (
           <div key={selected.id} className="mail-reader-inner">
             <div className="mail-reader-bar" role="toolbar" aria-label="메일 작업">
-              <Button size="sm" variant="ghost" className="mail-back" leftIcon={<Icon name="arrow-left" size={16} />} onClick={() => setView('list')}>
+              <Button
+                size="sm"
+                variant="ghost"
+                className="mail-back"
+                leftIcon={<Icon name="arrow-left" size={16} />}
+                onClick={() => {
+                  setView('list');
+                  // 읽기 창이 숨으면 이 버튼의 포커스가 사라진다 — 읽던 메일의 행으로 돌린다
+                  requestAnimationFrame(() => document.getElementById(`${id}-row-${selected.id}`)?.focus());
+                }}
+              >
                 목록
               </Button>
               <div className="mail-reader-actions">
@@ -547,13 +601,14 @@ export function MailLayout() {
                     value={reply.text}
                     onChange={(event) => setReply({ ...reply, text: event.target.value })}
                     onKeyDown={(event) => {
+                      if (event.nativeEvent.isComposing) return; // 한글 조합 중의 Enter·Esc는 IME 몫
                       if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) sendReply();
-                      if (event.key === 'Escape') setReply(null);
+                      if (event.key === 'Escape') closeReply();
                     }}
                   />
                   <div className="mail-reply-actions">
                     <span className="module-small">Ctrl+Enter로 보내기 · Esc 취소</span>
-                    <Button type="button" variant="ghost" size="sm" onClick={() => setReply(null)}>
+                    <Button type="button" variant="ghost" size="sm" onClick={closeReply}>
                       취소
                     </Button>
                     <Button type="submit" size="sm" color="primary" disabled={!reply.text.trim()} leftIcon={<Icon name="send" size={14} />}>
@@ -563,7 +618,7 @@ export function MailLayout() {
                 </form>
               ) : (
                 <div className="mail-reply-start">
-                  <Button variant="surface" leftIcon={<Icon name="arrow-left" size={15} />} onClick={() => startReply('reply')}>
+                  <Button ref={replyButtonRef} variant="surface" leftIcon={<Icon name="arrow-left" size={15} />} onClick={() => startReply('reply')}>
                     답장
                   </Button>
                   <Button variant="surface" rightIcon={<Icon name="arrow-right" size={15} />} onClick={() => startReply('forward')}>

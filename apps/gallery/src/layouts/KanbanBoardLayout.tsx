@@ -512,6 +512,8 @@ export function KanbanBoardLayout() {
     endSession();
     suppressClick.current = true;
     window.setTimeout(() => (suppressClick.current = false), 0);
+    // 다른 열로 옮기면 카드 요소가 새로 그려져 포커스가 빠진다 — 놓은 카드로 돌려준다
+    pendingFocus.current = id;
     flip({ from: [id, from] });
     const task = tasksRef.current.find((entry) => entry.id === id);
     setDragging(null);
@@ -615,6 +617,12 @@ export function KanbanBoardLayout() {
 
   function closeDetail() {
     setDetailOpen(false);
+    // 상세에서 상태·담당자를 바꿨다면 카드가 숨은 열(좁은 화면)이나 접힌 레인에 있을 수 있다 — 보이게 한 뒤 돌려준다
+    const task = tasksRef.current.find((entry) => entry.id === detailId);
+    if (task) {
+      setActiveColumn(task.status);
+      setCollapsed((current) => current.filter((item) => item !== laneOf(task)));
+    }
     pendingFocus.current = detailId;
     rerender();
   }
@@ -721,6 +729,11 @@ export function KanbanBoardLayout() {
       } else if (opener.current?.isConnected) {
         // 목록 보기에서 연 상세는 연 버튼으로 돌아간다
         opener.current.focus();
+      }
+      // 카드가 필터에 걸려 사라졌거나 여전히 포커스를 받을 수 없으면, 보이는 첫 카드로 보낸다(포커스가 body로 빠지지 않게)
+      if (!element?.contains(document.activeElement) && !opener.current?.contains(document.activeElement)) {
+        const fallback = reachable.map((task) => cardEls.current.get(task.id)).find((card) => card?.isConnected);
+        fallback?.focus({ preventScroll: true });
       }
       opener.current = null;
     }
@@ -1315,7 +1328,7 @@ export function KanbanBoardLayout() {
                     }}
                   />
                 </div>
-                <Join aria-label="보기 방식" className="kanban-board-view">
+                <Join role="group" aria-label="보기 방식" className="kanban-board-view">
                   <Button
                     size="sm"
                     variant="outline"
@@ -1337,7 +1350,7 @@ export function KanbanBoardLayout() {
 
             {view === 'board' ? (
               <div ref={boardRef} className="kanban-board-board" aria-label="칸반 보드" role="region">
-                <Join className="kanban-board-tabs" aria-label="표시할 열">
+                <Join role="group" className="kanban-board-tabs" aria-label="표시할 열">
                   {COLUMNS.map((column) => {
                     const count = countOf(column.id);
                     const over = column.limit !== undefined && count > column.limit;

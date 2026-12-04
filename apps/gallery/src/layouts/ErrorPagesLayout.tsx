@@ -112,13 +112,23 @@ export function ErrorPagesLayout() {
   const [requestOpen, setRequestOpen] = useState(false);
   const [reason, setReason] = useState('');
   const [requested, setRequested] = useState(false);
+  const requestButton = useRef<HTMLElement>(null);
+  const requestResult = useRef<HTMLDivElement>(null);
   const retryTimer = useRef(0);
+  const serverTimer = useRef(0);
 
-  useEffect(() => () => window.clearTimeout(retryTimer.current), []);
+  useEffect(
+    () => () => {
+      window.clearTimeout(retryTimer.current);
+      window.clearTimeout(serverTimer.current);
+    },
+    [],
+  );
 
-  // 점검 진행률을 위한 시계
+  // 점검 진행률을 위한 시계 — 다른 탭에 있던 동안 멈춘 시각을 먼저 맞춘다
   useEffect(() => {
     if (page !== 'maintenance') return undefined;
+    setNow(Date.now());
     const timer = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(timer);
   }, [page]);
@@ -183,7 +193,7 @@ export function ErrorPagesLayout() {
             leftIcon={<Icon name="refresh-cw" size={16} />}
             onClick={() => {
               setRetrying(true);
-              window.setTimeout(() => {
+              serverTimer.current = window.setTimeout(() => {
                 setRetrying(false);
                 setRetries((n) => n + 1);
               }, 1100);
@@ -268,7 +278,7 @@ export function ErrorPagesLayout() {
             </>
           ) : (
             <>
-              <Countdown value={offline.wait} label={`${offline.wait}초`} />초 뒤에 다시 연결해요 · 시도 {offline.attempt}회
+              <Countdown value={offline.wait} />초 뒤에 다시 연결해요 · 시도 {offline.attempt}회
             </>
           )}
         </div>
@@ -288,7 +298,7 @@ export function ErrorPagesLayout() {
     forbidden: (
       <Page code="403" title="이 페이지를 볼 권한이 없어요" description="‘재무 보고서’ 프로젝트는 관리자만 볼 수 있어요. 권한을 요청하거나 다른 계정으로 로그인해 보세요." art={<Art page="forbidden" />}>
         {requested ? (
-          <Alert color="success" title="권한을 요청했어요" description="관리자 정민서님이 승인하면 메일로 알려 드려요." />
+          <Alert ref={requestResult} tabIndex={-1} color="success" title="권한을 요청했어요" description="관리자 정민서님이 승인하면 메일로 알려 드려요." />
         ) : requestOpen ? (
           <form
             className="error-pages-request"
@@ -296,14 +306,23 @@ export function ErrorPagesLayout() {
               event.preventDefault();
               setRequested(true);
               setRequestOpen(false);
+              // 누른 버튼이 폼과 함께 사라지므로 결과 알림으로 포커스를 옮긴다
+              requestAnimationFrame(() => requestResult.current?.focus());
             }}
           >
             <label htmlFor={`${id}-reason`} className="error-pages-small">
               요청 이유 (선택)
             </label>
-            <Textarea id={`${id}-reason`} className="module-fill" rows={3} value={reason} onChange={(event) => setReason(event.target.value)} placeholder="예: 3분기 결산 자료를 확인해야 해요" />
+            <Textarea id={`${id}-reason`} className="module-fill" rows={3} autoFocus value={reason} onChange={(event) => setReason(event.target.value)} placeholder="예: 3분기 결산 자료를 확인해야 해요" />
             <div className="error-pages-actions">
-              <Button type="button" variant="ghost" onClick={() => setRequestOpen(false)}>
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => {
+                  setRequestOpen(false);
+                  requestAnimationFrame(() => requestButton.current?.focus());
+                }}
+              >
                 취소
               </Button>
               <Button type="submit" color="primary" leftIcon={<Icon name="send" size={14} />}>
@@ -313,7 +332,7 @@ export function ErrorPagesLayout() {
           </form>
         ) : (
           <div className="error-pages-actions">
-            <Button color="primary" leftIcon={<Icon name="mail" size={16} />} onClick={() => setRequestOpen(true)}>
+            <Button ref={requestButton} color="primary" leftIcon={<Icon name="mail" size={16} />} onClick={() => setRequestOpen(true)}>
               권한 요청
             </Button>
             <Button variant="surface" as="a" href="#/modules?module=NW-M-SIGN-IN" leftIcon={<Icon name="log-out" size={16} />}>

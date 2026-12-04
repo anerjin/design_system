@@ -1252,6 +1252,7 @@
   font-size: 0.9375rem;
   line-height: 1.75;
   overflow-wrap: anywhere;
+  white-space: pre-line; /* keep the line breaks typed with Enter */
 }
 .article-mention {
   padding: 0.05em 0.35em;

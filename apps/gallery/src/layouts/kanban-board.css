@@ -287,7 +287,12 @@
   font-variant-numeric: tabular-nums;
 }
 .kanban-board-result:empty {
-  display: none;
+  /* Kept in the accessibility tree while empty so the first "N개 중 M개" is announced */
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 .kanban-board-toolbar-spacer {
   flex: 1;
@@ -1369,4 +1374,10 @@
 .kanban-board-tab-count[data-over] {
   color: var(--nw-error-strong);
   font-weight: 700;
+}
+
+/* Pointer drag scrolls the columns from the edges; proximity snapping would pull a
+   programmatic scrollLeft back to the current column, so snapping is off while dragging. */
+.kanban-board-layout[data-dragging] .kanban-board-columns {
+  scroll-snap-type: none;
 }

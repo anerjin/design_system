@@ -92,6 +92,8 @@ export function LandingLayout() {
   const [plan, setPlan] = useState<LandingPlanId>('team');
   const [email, setEmail] = useState('');
   const [error, setError] = useState('');
+  // 같은 오류를 다시 내도 알림(role=alert)과 흔들기가 다시 나오도록 시도마다 키를 바꾼다
+  const [errorAttempt, setErrorAttempt] = useState(0);
   const [step, setStep] = useState<'form' | 'sending' | 'sent'>('form');
 
   /* ---- Scroll to a section (smooth unless reduced) and move focus there ---- */
@@ -273,6 +275,8 @@ export function LandingLayout() {
   const priceOf = (monthly: number) => (yearly ? Math.round(monthly * LANDING_YEARLY_RATE) : monthly);
 
   const choosePlan = (id: LandingPlanId) => {
+    // 보내는 중에 요금제를 바꾸면 완료 문구가 다른 요금제로 바뀌므로 막는다
+    if (step === 'sending') return;
     setPlan(id);
     if (step !== 'sent') {
       jumpTo('start', emailRef.current);
@@ -286,13 +290,17 @@ export function LandingLayout() {
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (step === 'sending') return;
     const value = email.trim();
     if (!value || !EMAIL.test(value)) {
       setError(value ? '이메일 형식을 확인해 주세요. 예: name@company.com' : '업무용 이메일을 입력해 주세요.');
+      setErrorAttempt((count) => count + 1);
       emailRef.current?.focus();
       return;
     }
     setError('');
+    // 보내는 동안 버튼이 비활성이 되므로, 포커스를 (읽기 전용이 된) 입력 칸에 둔다
+    emailRef.current?.focus();
     setStep('sending');
     sendTimer.current = window.setTimeout(() => {
       setStep('sent');
@@ -878,7 +886,8 @@ export function LandingLayout() {
                       aria-invalid={Boolean(error)}
                       aria-describedby={error ? domId('email-error') : domId('email-hint')}
                       value={email}
-                      disabled={step === 'sending'}
+                      readOnly={step === 'sending'}
+                      aria-busy={step === 'sending' || undefined}
                       onChange={(event) => {
                         setEmail(event.target.value);
                         setError('');
@@ -889,7 +898,7 @@ export function LandingLayout() {
                     </Button>
                   </div>
                   {error ? (
-                    <p id={domId('email-error')} className="landing-cta-error" role="alert">
+                    <p key={errorAttempt} id={domId('email-error')} className="landing-cta-error" role="alert">
                       <Icon name="triangle-alert" size={14} />
                       {error}
                     </p>

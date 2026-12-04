@@ -1116,9 +1116,15 @@
   .landing-marquee-track {
     animation: landing-marquee 38s linear infinite;
   }
-  .landing-marquee:hover .landing-marquee-track,
-  .landing-marquee:focus-within .landing-marquee-track,
+  /* Paused by the toggle, or while a fine pointer rests on the logos. Not on
+     :focus-within — the only focusable thing inside is the toggle itself, so
+     focusing it (or clicking it) used to keep the strip paused after "재생". */
   .landing-marquee[data-paused] .landing-marquee-track {
+    animation-play-state: paused;
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .landing-marquee-viewport:hover .landing-marquee-track {
     animation-play-state: paused;
   }
 }
@@ -1945,11 +1951,12 @@
   .landing-footer a:not(.landing-brand):hover {
     color: var(--nw-ink);
   }
+  /* Rings slide 1.5px toward each other — scaled by --nw-motion (still under reduced motion) */
   .landing-brand:hover .landing-brand-mark i {
-    translate: -2px 0;
+    translate: calc(-3.5px + var(--nw-motion) * 1.5px) 0;
   }
   .landing-brand:hover .landing-brand-mark i + i {
-    translate: 2px 0;
+    translate: calc(3.5px - var(--nw-motion) * 1.5px) 0;
   }
   .landing-menu-button:hover {
     background: var(--nw-elevated);

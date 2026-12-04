@@ -21,7 +21,10 @@ export function useFlip(rootRef: RefObject<HTMLElement>) {
       if (!root || motionReduced(root)) return;
       const rects = new Map<string, DOMRect>();
       root.querySelectorAll<HTMLElement>('[data-flip-id]').forEach((element) => {
-        rects.set(element.dataset.flipId!, element.getBoundingClientRect());
+        const rect = element.getBoundingClientRect();
+        // 숨은 열(display:none)의 카드는 0×0 상자다 — 기록하면 열이 보일 때 화면 왼쪽 위에서 날아온다
+        if (rect.width === 0 && rect.height === 0) return;
+        rects.set(element.dataset.flipId!, rect);
       });
       if (options?.skip) rects.delete(options.skip);
       if (options?.from) rects.set(options.from[0], options.from[1]);

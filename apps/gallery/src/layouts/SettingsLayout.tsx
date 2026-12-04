@@ -82,6 +82,9 @@ const INDEX: { key: Key; label: string; section: SectionId; keywords?: string }[
   { key: 'domain', label: '도메인 자동 가입', section: 'team', keywords: 'domain' },
 ];
 
+/** 한 줄에 컨트롤이 둘인 설정 — 둘째 값은 첫째 값의 줄(변경 표시)과 섹션(내비 점)을 따른다 */
+const ROW_OF: Partial<Record<Key, Key>> = { quietTo: 'quietFrom' };
+
 const HOURS = Array.from({ length: 24 }, (_, h) => ({ value: String(h).padStart(2, '0'), label: `${String(h).padStart(2, '0')}:00` }));
 const WORKSPACE = 'neowave-design';
 
@@ -134,7 +137,8 @@ export function SettingsLayout() {
     target?.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: focusKey ? 'center' : 'start' });
     if (focusKey) {
       setFlash(focusKey);
-      window.setTimeout(() => setFlash(null), 1400);
+      // 그사이 다른 설정으로 옮겨 갔으면 그 깜빡임은 지우지 않는다
+      window.setTimeout(() => setFlash((current) => (current === focusKey ? null : current)), 1400);
       window.setTimeout(() => target?.querySelector<HTMLElement>('input, select, button')?.focus({ preventScroll: true }), reduced() ? 0 : 400);
     } else {
       document.getElementById(`${id}-${section}-title`)?.focus({ preventScroll: true });
@@ -158,7 +162,7 @@ export function SettingsLayout() {
 
   /** 라벨·설명과 컨트롤 한 줄 */
   const row = (key: Key, label: string, description: string | null, control: ReactNode, labelFor = true, icon?: IconName) => (
-    <div key={key} id={`${id}-field-${key}`} className="settings-row" data-flash={flash === key || undefined} data-dirty={values[key] !== saved[key] || undefined}>
+    <div key={key} id={`${id}-field-${key}`} className="settings-row" data-flash={flash === key || undefined} data-dirty={dirty.some((changed) => (ROW_OF[changed] ?? changed) === key) || undefined}>
       {icon && (
         <span className="settings-row-icon" aria-hidden="true">
           <Icon name={icon} size={18} />
@@ -258,7 +262,7 @@ export function SettingsLayout() {
                 >
                   <Icon name={item.icon} size={16} />
                   {item.label}
-                  {dirty.some((key) => INDEX.find((i) => i.key === key)?.section === item.id) && (
+                  {dirty.some((key) => INDEX.find((i) => i.key === (ROW_OF[key] ?? key))?.section === item.id) && (
                     <span className="settings-nav-dot" aria-label="저장하지 않은 변경" />
                   )}
                 </a>
@@ -330,9 +334,9 @@ export function SettingsLayout() {
                 '방해 금지 시간',
                 '이 시간에는 푸시를 보내지 않습니다.',
                 <div className="settings-inline">
-                  <Select id={`${id}-quietFrom`} size="sm" aria-label="시작" value={values.quietFrom} onChange={(e) => set('quietFrom', e.target.value)} options={HOURS} />
+                  <Select id={`${id}-quietFrom`} size="sm" aria-label="방해 금지 시작" value={values.quietFrom} onChange={(e) => set('quietFrom', e.target.value)} options={HOURS} />
                   <span aria-hidden="true">–</span>
-                  <Select size="sm" aria-label="끝" value={values.quietTo} onChange={(e) => set('quietTo', e.target.value)} options={HOURS} />
+                  <Select size="sm" aria-label="방해 금지 끝" value={values.quietTo} onChange={(e) => set('quietTo', e.target.value)} options={HOURS} />
                 </div>,
               )}
             </>,

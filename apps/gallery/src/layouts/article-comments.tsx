@@ -36,16 +36,25 @@ export function ArticleComments({ comments, setComments, announce, reveal, secti
   const [leaving, setLeaving] = useState<string[]>([]);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const timers = useRef<number[]>([]);
+  const lastPost = useRef(0);
   useEffect(() => () => timers.current.forEach((timer) => window.clearTimeout(timer)), []);
 
   const submit = (event?: FormEvent) => {
     event?.preventDefault();
     const text = draft.trim();
     if (!text) {
+      // 등록 직후의 두 번째 클릭(더블클릭)은 빈 칸 오류로 보지 않는다
+      if (Date.now() - lastPost.current < 600) return;
       setError('댓글 내용을 입력해 주세요.');
       textareaRef.current?.focus();
       return;
     }
+    if (text.length > COMMENT_MAX) {
+      setError(`댓글은 ${COMMENT_MAX}자까지 쓸 수 있어요. 지금 ${text.length}자예요.`);
+      textareaRef.current?.focus();
+      return;
+    }
+    lastPost.current = Date.now();
     setComments((list) => [
       {
         id: `c-${Date.now()}`,
@@ -80,16 +89,20 @@ export function ArticleComments({ comments, setComments, announce, reveal, secti
       window.setTimeout(() => {
         setComments((list) => list.filter((comment) => comment.id !== commentId));
         setLeaving((list) => list.filter((value) => value !== commentId));
+        // 지운 버튼이 사라지므로 포커스를 목록 제목으로 옮긴다 — 목록에서 뺀 뒤라야 제목의 개수가 맞게 읽힌다
+        requestAnimationFrame(() => {
+          // 그사이 다른 곳으로 옮겨 간 포커스는 건드리지 않는다
+          if (document.activeElement === document.body) headingRef.current?.focus({ preventScroll: true });
+        });
       }, LEAVE_MS),
     );
     announce('댓글을 삭제했어요.');
-    // 지운 버튼이 사라지므로 포커스를 목록 제목으로 옮긴다
-    headingRef.current?.focus({ preventScroll: true });
   };
 
   const reply = (name: string) => {
     const mention = `@${name} `;
-    setDraft((value) => (value.startsWith(mention) ? value : mention + value.replace(/^@\S+\s/, '')));
+    // 답글 멘션을 붙여도 글자 수 한도를 넘지 않게 자른다
+    setDraft((value) => (value.startsWith(mention) ? value : mention + value.replace(/^@\S+\s/, '')).slice(0, COMMENT_MAX));
     setError('');
     requestAnimationFrame(() => {
       const field = textareaRef.current;
@@ -130,6 +143,8 @@ export function ArticleComments({ comments, setComments, announce, reveal, secti
               if (error && event.target.value.trim()) setError('');
             }}
             onKeyDown={(event) => {
+              // 한글 조합 중이거나 키를 누르고 있어 반복되는 Enter는 등록하지 않는다
+              if (event.nativeEvent.isComposing || event.keyCode === 229 || event.repeat) return;
               if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
                 event.preventDefault();
                 submit();
