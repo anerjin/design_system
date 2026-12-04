@@ -45,6 +45,12 @@ container. Without a page ID the first layout (login type 1) is shown and marked
 5. Same rules as the package: `--nw-*` tokens only, icons from the core registry, the
    motion rules in `packages/neowave/src/styles/README.md`. A selector such as
    `.x dd span` also reaches inside CountingNumber/SlidingNumber; give units their own class.
+6. **Shared, never per screen.** Use the core component when one exists (a pick-one toggle
+   group is `<Join segmented>`, a meter is `Progress`, hover help is `Tooltip`, a table view is
+   `Table`). Do not restyle a core component inside one layout's CSS — if it looks wrong or
+   lacks an option, change it in `@neowave/core` (prop + story + test) and migrate every usage.
+   A pattern used by two or more layouts lives in one shared file here (`WorkspaceSidebar`,
+   `dashboardShared.tsx`), not in copies.
 
 ## Code responsibilities
 
