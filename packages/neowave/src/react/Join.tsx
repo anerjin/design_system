@@ -20,6 +20,21 @@ export interface JoinProps extends React.HTMLAttributes<HTMLDivElement> {
    */
   direction?: JoinDirection;
 
+  /**
+   * 세그먼트 컨트롤 모양. 묶음 바깥에 입력란과 같은 테두리·라운드·그림자를 두고, 자식은 테두리 없이
+   * 안쪽으로 들어간 둥근 칸이 된다(hover도 같은 모양). 선택된 자식(`aria-pressed` 등)은 미끄러지는
+   * 하이라이트로 표시된다. 기간·보기 전환·정렬처럼 **하나를 고르는 토글 그룹**에 쓴다.
+   * 자식 `Button`의 `variant`·`color`는 적용되지 않고, 높이는 같은 `size`의 Select·Input과 같다.
+   * @default false
+   */
+  segmented?: boolean;
+
+  /**
+   * 부모 폭을 꽉 채우고 자식을 같은 폭으로 나눈다(가로 방향).
+   * @default false
+   */
+  fill?: boolean;
+
   children: React.ReactNode;
 }
 
@@ -40,11 +55,19 @@ export interface JoinItemProps extends React.HTMLAttributes<HTMLDivElement> {
  * **직접 자식은 모두 이어 붙는다.** 안쪽 모서리는 각지고, 바깥 모서리만 둥글다
  * (가로는 알약, 세로는 필드 라운드). 별도 클래스가 필요 없다.
  *
+ * 하나를 고르는 토글 그룹(기간, 보기 전환 등)은 `segmented`로 만든다. 화면마다 따로 꾸미지 않는다.
+ *
  * @example
  * ```tsx
  * <Join>
  *   <Button>이전</Button>
  *   <Button>다음</Button>
+ * </Join>
+ *
+ * <Join segmented aria-label="기간">
+ *   {periods.map((p) => (
+ *     <Button key={p} size="sm" aria-pressed={period === p} onClick={() => setPeriod(p)}>{p}</Button>
+ *   ))}
  * </Join>
  *
  * <Join>
@@ -55,6 +78,8 @@ export interface JoinItemProps extends React.HTMLAttributes<HTMLDivElement> {
  */
 const Join = forwardRef<HTMLDivElement, JoinProps>(({
   direction = 'horizontal',
+  segmented = false,
+  fill = false,
   className,
   children,
   onChange,
@@ -78,7 +103,13 @@ const Join = forwardRef<HTMLDivElement, JoinProps>(({
   return (
     <div
       ref={setRefs}
-      className={cx('nw-join', DIRECTION[direction], className)}
+      className={cx(
+        'nw-join',
+        DIRECTION[direction],
+        segmented && 'nw-join--segmented',
+        fill && 'nw-join--fill',
+        className,
+      )}
       onChange={(event) => {
         setChanges((count) => count + 1);
         onChange?.(event);

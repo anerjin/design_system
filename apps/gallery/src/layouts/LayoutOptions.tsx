@@ -121,14 +121,12 @@ export function LayoutOptions({
         </label>
         <div className="three-column-field">
           <span aria-hidden="true">텍스트 정렬</span>
-          {/* Join slides one highlight behind the pressed button. The group draws one input-style
-              border (three-column.css), so the buttons are ghost: no dark outline per segment. */}
-          <Join className="three-column-alignment" role="group" aria-label="텍스트 정렬">
+          {/* Core segmented control: input frame, inset segments, sliding highlight. */}
+          <Join segmented fill role="group" aria-label="텍스트 정렬">
             {ALIGNMENTS.map((item) => (
               <Button
                 key={item.value}
                 size="sm"
-                variant="ghost"
                 aria-pressed={alignment === item.value}
                 onClick={() => onDisplayChange({ alignment: item.value })}
               >

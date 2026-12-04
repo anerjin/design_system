@@ -94,6 +94,52 @@ export const WithJoinItem: Story = {
   ),
 };
 
+/**
+ * 세그먼트 컨트롤 — `segmented`. 하나를 고르는 토글 그룹(기간·보기·정렬)의 표준 모양이다.
+ * 바깥은 입력란과 같은 테두리, 안쪽 칸은 둥글게 들어가고 hover도 같은 모양, 선택은 미끄러지는 하이라이트.
+ * `fill`은 부모 폭을 채우고 칸을 같은 폭으로 나눈다. 높이는 같은 size의 Select와 같다.
+ */
+export const Segmented: Story = {
+  render: function SegmentedStory() {
+    const periods = ['7일', '30일', '90일', '12개월'];
+    const [period, setPeriod] = useState('30일');
+    const [align, setAlign] = useState('왼쪽');
+    const [view, setView] = useState('보드');
+    return (
+      <div className="ex-stack ex-gap-4" style={{ maxWidth: 360 }}>
+        <Join segmented aria-label="기간">
+          {periods.map((p) => (
+            <Button key={p} size="sm" aria-pressed={period === p} onClick={() => setPeriod(p)}>
+              {p}
+            </Button>
+          ))}
+        </Join>
+        <div className="ex-row ex-gap-2">
+          <Select size="sm" aria-label="줄 간격" defaultValue="1.8" options={[{ value: '1.8', label: '기본 · 1.8' }]} />
+        </div>
+        <Join segmented fill aria-label="텍스트 정렬">
+          {['왼쪽', '가운데', '오른쪽'].map((label) => (
+            <Button key={label} size="sm" aria-pressed={align === label} onClick={() => setAlign(label)}>
+              {label}
+            </Button>
+          ))}
+        </Join>
+        <Join segmented aria-label="보기">
+          {[
+            { label: '보드', icon: 'layout-grid' as const },
+            { label: '목록', icon: 'list' as const },
+          ].map((item) => (
+            <Button key={item.label} aria-pressed={view === item.label} onClick={() => setView(item.label)}>
+              <Icon name={item.icon} size={16} />
+              {item.label}
+            </Button>
+          ))}
+        </Join>
+      </div>
+    );
+  },
+};
+
 /** 토글 그룹 — 선택된 자식(`aria-pressed`·`aria-selected`·체크된 radio)의 뒤로 하이라이트가 미끄러진다 */
 export const ToggleGroup: Story = {
   render: function ToggleGroupStory() {
@@ -107,9 +153,9 @@ export const ToggleGroup: Story = {
     const [sort, setSort] = useState('최신순');
     return (
       <div className="ex-stack ex-gap-4">
-        <Join aria-label="보기 단위">
+        <Join segmented aria-label="보기 단위">
           {views.map((v) => (
-            <Button key={v.id} variant="outline" aria-pressed={view === v.id} onClick={() => setView(v.id)}>
+            <Button key={v.id} aria-pressed={view === v.id} onClick={() => setView(v.id)}>
               {v.label}
             </Button>
           ))}

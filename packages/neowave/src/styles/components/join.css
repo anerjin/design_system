@@ -3,6 +3,10 @@
  *   .nw-join                    group container
  *   .nw-join--horizontal/vertical
  *   .nw-join__item              optional wrapper for arbitrary content (Join.Item)
+ *   .nw-join--segmented         segmented control: one input frame, inset rounded segments (prop `segmented`)
+ *   .nw-join--fill              full width, equal children (prop `fill`)
+ *
+ * A pick-one toggle group (period, view, sort …) is always `segmented` — never styled per screen.
  *
  * Every direct child is joined: inner corners are squared, borders overlap by
  * 1px, and only the outer corners keep a radius. Horizontal groups read as one
@@ -102,5 +106,59 @@
   }
   .nw-join[data-indicator='hidden']::before {
     opacity: 0;
+  }
+
+  /* ---- Fill: full width, equal children (horizontal) ------------------- */
+  .nw-join.nw-join--fill {
+    display: flex;
+    width: 100%;
+  }
+  .nw-join.nw-join--fill > * {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  /* ---- Segmented control ------------------------------------------------
+   * The group wears the input frame (border, field radius, shadow, Select hover); the children
+   * lose theirs. Each child keeps a 3px transparent border and paints its background inside it,
+   * so its hover is the same inset, rounded thumb as the sliding highlight (inset 3px, radius
+   * --_radius − 3px) and its focus is a ring on that thumb. A child Button is 2px shorter than its
+   * size, so the whole group is exactly as tall as a Select/Input of the same size.
+   * The tripled class outranks the horizontal/vertical overlap and corner rules above. */
+  .nw-join.nw-join--segmented {
+    --_radius: var(--nw-radius-md);
+    border: 1px solid var(--nw-line-strong);
+    border-radius: var(--_radius);
+    background: var(--nw-card);
+    box-shadow: var(--nw-shadow-sm);
+    transition: border-color var(--nw-transition-fast);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .nw-join.nw-join--segmented:hover {
+      border-color: color-mix(in srgb, var(--nw-accent) 45%, var(--nw-line-strong));
+    }
+  }
+  .nw-join.nw-join--segmented.nw-join--segmented > * {
+    margin: 0;
+    border: 3px solid transparent;
+    border-radius: var(--_radius);
+    background-clip: padding-box;
+  }
+  .nw-join.nw-join--segmented.nw-join--segmented > .nw-button {
+    --_bg: transparent;
+    --_fg: var(--nw-ink);
+    --_border: transparent;
+    /* half the highlight's 10% ink, so hover never reads as a second selection */
+    --_bg-hover: color-mix(in srgb, var(--nw-ink) 5%, transparent);
+    --_fg-hover: var(--nw-ink);
+    --_border-hover: transparent;
+    height: calc(var(--_h) - 2px);
+    min-height: calc(var(--_h) - 2px);
+  }
+  .nw-join.nw-join--segmented.nw-join--segmented > [aria-pressed='true'] {
+    --_bg-hover: transparent; /* the highlight already marks it */
+  }
+  .nw-join.nw-join--segmented.nw-join--segmented > :is(:focus-visible, :has(:focus-visible)) {
+    box-shadow: inset 0 0 0 2px var(--nw-focus-color);
   }
 }
