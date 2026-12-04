@@ -64,7 +64,8 @@ describe('brandColor — 파생색이 AA를 지킨다', () => {
       }
     }
     expect(failures).toEqual([]);
-  });
+    // 3만 색 × (면 대비 + tint 9개) — 전체 실행에서 병렬로 돌면 15초를 넘는다
+  }, 60_000);
 });
 
 describe('brand.css — 프리셋이 레지스트리와 같다', () => {
@@ -88,5 +89,18 @@ describe('brand.css — JS와 같은 상수를 쓴다', () => {
     const dark = css.slice(css.indexOf('--_nw-brand-strong: light-dark('));
     const lift = [...dark.matchAll(/max\(0, \(([0-9.]+) - \(/g)].slice(0, 3).map((m) => Number(m[1]));
     expect(lift).toEqual([BRAND_STRONG_DARK_Y, BRAND_STRONG_DARK_Y, BRAND_STRONG_DARK_Y]);
+    // 1단계(색도를 둔 채 밝히기)의 목표도 같다
+    const base = css.slice(css.indexOf('--_nw-brand-strong-base-d: color('));
+    const brighten = [...base.matchAll(/max\(1, ([0-9.]+) \/ max\(/g)].slice(0, 3).map((m) => Number(m[1]));
+    expect(brighten).toEqual([BRAND_STRONG_DARK_Y, BRAND_STRONG_DARK_Y, BRAND_STRONG_DARK_Y]);
+  });
+});
+
+describe('brandColor — 다크 진한 글자는 색을 잃지 않는다', () => {
+  it('초록·청록·남색이 회색이 되지 않는다(OKLCH 채도 0.1 이상)', () => {
+    for (const hex of ['#15803d', '#0f766e', '#0b1f4d', '#2563eb', '#dc2626']) {
+      const strong = deriveBrand(hex)!.dark.strong;
+      expect(rgbToOklch(parseHex(strong)!).c, `${hex} → ${strong}`).toBeGreaterThan(0.1);
+    }
   });
 });

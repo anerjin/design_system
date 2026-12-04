@@ -125,9 +125,14 @@ export function strongLightFor(color: Rgb): Rgb {
   return unlin(l.map((v) => v * k) as Rgb);
 }
 
-/** 다크 모드 글자: 휘도가 0.45보다 낮으면 선형 공간에서 흰색과 섞는다. */
+/**
+ * 다크 모드 글자: 휘도 0.45까지 올린다. 먼저 색도를 그대로 둔 채 선형 채널을 같은 비율로 키우고
+ * (한 채널이 1에 닿으면 멈춘다), 그래도 모자라는 만큼만 흰색과 섞는다 — 흰색부터 섞으면 초록·청록·남색이 회색이 된다.
+ */
 export function strongDarkFor(color: Rgb): Rgb {
-  const l = lin(color);
+  const l0 = lin(color);
+  const k = Math.min(Math.max(1, BRAND_STRONG_DARK_Y / Math.max(yOf(l0), 1e-6)), 1 / Math.max(...l0, 1e-6));
+  const l = l0.map((v) => v * k) as Rgb;
   const y = yOf(l);
   return unlin(towardWhite(l, Math.max(0, (BRAND_STRONG_DARK_Y - y) / (1 - y))));
 }
