@@ -130,6 +130,40 @@ export const Collapsible: Story = {
     );
   },
 };
+/** 접힘 상태를 state로 쥔다. 버튼으로 바꾸거나, 손잡이를 끝까지 끌어 접어도 같은 state가 따라간다 */
+export const ControlledCollapse: Story = {
+  name: '패널 접기 (제어)',
+  render: function ControlledCollapseStory() {
+    const [collapsed, setCollapsed] = useState(false);
+    return (
+      <div className="ex-grid ex-gap-4">
+        <div className="ex-row ex-gap-2 ex-items-center">
+          <Button variant="surface" size="sm" aria-pressed={!collapsed} onClick={() => setCollapsed((c) => !c)}>
+            {collapsed ? '사이드바 펼치기' : '사이드바 접기'}
+          </Button>
+          <span className="ex-caption">collapsed: {String(collapsed)}</span>
+        </div>
+        <ResizablePanelGroup className={DEMO} style={{ ...DEMO_STYLE, height: 300 }}>
+          <ResizablePanel
+            defaultSize="30%"
+            minSize="20%"
+            collapsible
+            collapsedSize="0%"
+            collapsed={collapsed}
+            onCollapsedChange={setCollapsed}
+          >
+            <div className={CELL} style={CELL_STYLE}>사이드바</div>
+          </ResizablePanel>
+          <ResizableHandle withHandle />
+          <ResizablePanel minSize="30%">
+            <div className={CELL} style={CELL_STYLE}>본문</div>
+          </ResizablePanel>
+        </ResizablePanelGroup>
+      </div>
+    );
+  },
+};
+
 export const LayoutChange: Story = {
   name: '비율 확인',
   render: function Layout() {

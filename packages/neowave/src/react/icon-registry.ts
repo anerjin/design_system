@@ -163,6 +163,18 @@ import {
   GitBranch,
   Tablet,
   Map,
+  Terminal,
+  Braces,
+  FileCode,
+  FileJson,
+  Files,
+  PanelBottom,
+  Replace,
+  ReplaceAll,
+  CaseSensitive,
+  WholeWord,
+  Regex,
+  ChevronsUp,
 } from 'lucide-react';
 
 export const ICONS = {
@@ -329,6 +341,19 @@ export const ICONS = {
   'git-branch': GitBranch,
   tablet: Tablet,
   map: Map,
+  // 코드 편집기
+  terminal: Terminal,
+  braces: Braces,
+  'file-code': FileCode,
+  'file-json': FileJson,
+  files: Files,
+  'panel-bottom': PanelBottom,
+  replace: Replace,
+  'replace-all': ReplaceAll,
+  'case-sensitive': CaseSensitive,
+  'whole-word': WholeWord,
+  regex: Regex,
+  'chevrons-up': ChevronsUp,
 } as const;
 export type IconName = keyof typeof ICONS;
 export const ICON_NAMES = Object.keys(ICONS).sort() as IconName[];

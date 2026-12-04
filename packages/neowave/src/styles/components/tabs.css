@@ -305,6 +305,106 @@
   }
 
 
+  /* ---- Closable tabs (editor strips) ----------------------------------
+   * × sits after the label; it shows on the active tab, on hover and on keyboard focus.
+   * A dirty tab shows a dot in the ×'s place; pointing at it turns it back into ×.
+   * New closable tabs rise in (@starting-style); a dragged tab dims. */
+  .nw-tabs__hint {
+    color: var(--nw-ink-muted);
+    font-size: 0.85em;
+    font-weight: var(--nw-weight-body);
+  }
+
+  .nw-tabs__tab.is-closable {
+    padding-inline-end: calc(var(--_px) * 0.5);
+    transition:
+      background-color var(--nw-transition-fast),
+      color var(--nw-transition-fast),
+      box-shadow var(--nw-transition-fast),
+      opacity var(--nw-transition-fast),
+      translate var(--nw-transition-base);
+  }
+
+  @starting-style {
+    .nw-tabs__tab.is-closable {
+      opacity: 0;
+      translate: 0 calc(var(--nw-motion) * var(--nw-shift-sm) * 0.5);
+    }
+  }
+
+  .nw-tabs__close {
+    position: relative;
+    display: inline-grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: calc(var(--_fs) + 0.25rem);
+    height: calc(var(--_fs) + 0.25rem);
+    border-radius: var(--nw-radius-xs);
+    color: var(--nw-ink-muted);
+    opacity: 0;
+    transition:
+      opacity var(--nw-transition-fast),
+      background-color var(--nw-transition-fast),
+      color var(--nw-transition-fast);
+  }
+
+  .nw-tabs__close > svg {
+    width: 0.75em;
+    height: 0.75em;
+    stroke-width: var(--nw-icon-stroke, 2);
+    transition:
+      opacity var(--nw-transition-instant),
+      scale var(--nw-spring-pop);
+  }
+
+  .nw-tabs__tab.is-active > .nw-tabs__close,
+  .nw-tabs__tab:focus-visible > .nw-tabs__close,
+  .nw-tabs__tab.is-dirty > .nw-tabs__close {
+    opacity: 1;
+  }
+
+  /* Dirty: a dot where the × goes */
+  .nw-tabs__tab.is-dirty > .nw-tabs__close {
+    color: inherit;
+  }
+  .nw-tabs__tab.is-dirty > .nw-tabs__close > svg {
+    opacity: 0;
+    scale: calc(1 - var(--nw-motion) * 0.4);
+  }
+  .nw-tabs__tab.is-dirty > .nw-tabs__close::after {
+    content: '';
+    position: absolute;
+    width: 0.45em;
+    height: 0.45em;
+    border-radius: var(--nw-radius-round);
+    background: currentColor;
+    transition:
+      opacity var(--nw-transition-instant),
+      scale var(--nw-spring-pop);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .nw-tabs__tab:hover > .nw-tabs__close {
+      opacity: 1;
+    }
+    .nw-tabs__close:hover {
+      background: color-mix(in srgb, var(--nw-ink) 10%, transparent);
+      color: var(--nw-ink);
+    }
+    .nw-tabs__tab.is-dirty > .nw-tabs__close:hover > svg {
+      opacity: 1;
+      scale: 1;
+    }
+    .nw-tabs__tab.is-dirty > .nw-tabs__close:hover::after {
+      opacity: 0;
+      scale: calc(1 - var(--nw-motion) * 0.4);
+    }
+  }
+
+  .nw-tabs__tab.is-dragging {
+    opacity: 0.5;
+  }
+
   /* ---- Sizes ---------------------------------------------------------- */
   .nw-tabs--xs {
     --_h: var(--nw-control-xs);

@@ -3,6 +3,7 @@ import {
   Panel,
   Separator,
   type GroupProps,
+  type PanelImperativeHandle,
   type PanelProps,
   type SeparatorProps,
 } from 'react-resizable-panels';
@@ -11,7 +12,16 @@ import { useCallback, useEffect, useRef, type MutableRefObject } from 'react';
 import { cx } from './utils';
 
 export type ResizablePanelGroupProps = GroupProps;
-export type ResizablePanelProps = PanelProps;
+export interface ResizablePanelProps extends PanelProps {
+  /**
+   * 접힘 상태(제어). `collapsible`과 함께 쓴다. 바꾸면 패널이 접히거나 펼쳐진다(CSS transition).
+   * 사용자가 끌어서 접거나 펼치면 `onCollapsedChange`로 알려 준다.
+   */
+  collapsed?: boolean;
+
+  /** 접힘 상태가 바뀌었을 때 — 끌기·더블클릭·키보드로 바뀐 것도 포함한다. 처음 마운트 때는 부르지 않는다 */
+  onCollapsedChange?: (collapsed: boolean) => void;
+}
 export type ResizableHandleProps = SeparatorProps & { withHandle?: boolean };
 
 /**
@@ -57,8 +67,56 @@ export function ResizablePanelGroup({ className, elementRef, ...props }: Resizab
 
   return <Group elementRef={setGroupRef} className={cx('nw-resizable', className)} {...props} />;
 }
-export function ResizablePanel({ className, ...props }: ResizablePanelProps) {
-  return <Panel className={cx('nw-resizable__panel', className)} {...props} />;
+export function ResizablePanel({
+  className,
+  collapsed,
+  onCollapsedChange,
+  panelRef,
+  onResize,
+  ...props
+}: ResizablePanelProps) {
+  const handle = useRef<PanelImperativeHandle | null>(null);
+  const setHandle = useCallback(
+    (next: PanelImperativeHandle | null) => {
+      handle.current = next;
+      if (typeof panelRef === 'function') panelRef(next);
+      else if (panelRef) (panelRef as MutableRefObject<PanelImperativeHandle | null>).current = next;
+    },
+    [panelRef],
+  );
+
+  // 제어값 → 패널. 이미 그 상태면 건드리지 않는다
+  useEffect(() => {
+    const panel = handle.current;
+    if (!panel || collapsed === undefined) return;
+    if (collapsed && !panel.isCollapsed()) panel.collapse();
+    else if (!collapsed && panel.isCollapsed()) panel.expand();
+  }, [collapsed]);
+
+  // 패널 → 바깥. 크기가 바뀔 때마다 접힘 여부를 보고, 바뀌었을 때만 알린다(제어값과 같으면 조용히)
+  const last = useRef<boolean | undefined>(undefined);
+  const handleResize = useCallback<NonNullable<PanelProps['onResize']>>(
+    (...args) => {
+      onResize?.(...args);
+      const panel = handle.current;
+      if (!panel) return;
+      const now = panel.isCollapsed();
+      const before = last.current;
+      last.current = now;
+      if (before === undefined || before === now) return;
+      if (collapsed === undefined || collapsed !== now) onCollapsedChange?.(now);
+    },
+    [onResize, onCollapsedChange, collapsed],
+  );
+
+  return (
+    <Panel
+      className={cx('nw-resizable__panel', className)}
+      panelRef={setHandle}
+      onResize={handleResize}
+      {...props}
+    />
+  );
 }
 export function ResizableHandle({ className, withHandle = false, children, ...props }: ResizableHandleProps) {
   return (

@@ -133,3 +133,64 @@ export const Controlled: Story = {
     );
   },
 };
+
+/**
+ * 편집기 탭 줄: ×·가운데 클릭·Delete로 닫고, 끌거나 Alt+Shift+←/→로 순서를 바꾼다.
+ * `dirty` 탭은 × 자리에 점이 있다. 내용은 바깥 패널 하나(`panels={false}` + `controls`)다.
+ */
+export const Closable: Story = {
+  parameters: { layout: 'padded' },
+  render: function ClosableStory() {
+    const initial = ['App.tsx', 'index.ts', 'styles.css', 'README.md', 'package.json'];
+    const [files, setFiles] = useState(initial);
+    const [active, setActive] = useState('App.tsx');
+    const dirty = new Set(['index.ts', 'styles.css']);
+    const close = (key: string) => {
+      const index = files.indexOf(key);
+      const next = files.filter((file) => file !== key);
+      setFiles(next);
+      if (key === active) setActive(next[Math.min(index, next.length - 1)] ?? '');
+    };
+    const reorder = (key: string, to: number) => {
+      const next = files.filter((file) => file !== key);
+      next.splice(to, 0, key);
+      setFiles(next);
+    };
+    return (
+      <div className="ex-stack ex-gap-2" style={{ maxWidth: 560 }}>
+        <Tabs
+          id="story-editor"
+          variant="lift"
+          size="sm"
+          panels={false}
+          controls="story-editor-panel"
+          activeKey={active}
+          onChange={setActive}
+          onClose={close}
+          onReorder={reorder}
+          items={files.map((file) => ({
+            key: file,
+            label: file,
+            icon: <Icon name="file" size={14} />,
+            closable: true,
+            dirty: dirty.has(file),
+            title: `src/${file}`,
+          }))}
+        />
+        <div
+          id="story-editor-panel"
+          role="tabpanel"
+          aria-labelledby={active ? `story-editor-tab-${active}` : undefined}
+          className="ex-card ex-p-4 ex-text-sm"
+        >
+          {active ? `${active} 편집 중` : '열린 파일이 없습니다'}
+        </div>
+        {files.length < initial.length && (
+          <button type="button" className="ex-caption" onClick={() => setFiles(initial)}>
+            다시 열기
+          </button>
+        )}
+      </div>
+    );
+  },
+};
