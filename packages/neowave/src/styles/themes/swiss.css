@@ -18,6 +18,7 @@
     --nw-card-hover: light-dark(#f7f7f7, #181818);
     --nw-line: light-dark(rgb(0 0 0 / 0.16), rgb(255 255 255 / 0.16));
     --nw-line-strong: light-dark(#111111, #f2f2f2);
+    --nw-track: light-dark(#c8c8c8, #4d4d4d); /* rails under the black selection must not be black too */
     --nw-ink: light-dark(#111111, #f5f5f5);
     --nw-ink-muted: light-dark(#4d4d4d, #a8a8a8);
     --nw-ink-subtle: light-dark(#9a9a9a, #6b6b6b);

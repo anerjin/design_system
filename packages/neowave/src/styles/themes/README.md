@@ -71,6 +71,7 @@ WCAG 휘도로 계산해서 **글자 대비 AA가 항상 보장된다**: 채움 
 
 - **색**: `canvas` `elevated` `surface` `card` `card-hover` `overlay` `line` `line-strong` `ink` `ink-muted` `ink-subtle`
   `focus-color` `cat-1…6`(범주·차트 색, 스타일 고유 색은 여기에)
+  `track`(steps·timeline 연결선, 밑줄 탭 hover 밑줄. 기본 `line-strong` — 선이 selected와 같은 색인 테마는 꼭 정한다)
 - **프라이머리·선택 입력**: `--nw-style-primary` `-primary-content` `-primary-strong` `-primary-hover`,
   `--nw-style-selected` `-selected-content` `-selected-strong` `-selected-hover` `-selected-soft`.
   값은 `deriveBrand('<색>')` 결과를 쓰면 대비가 맞는다.
