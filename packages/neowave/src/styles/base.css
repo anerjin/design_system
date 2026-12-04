@@ -391,6 +391,9 @@
 
   body {
     background: var(--nw-canvas-image) var(--nw-canvas);
+    /* --nw-canvas-image is sized to the viewport, not to a root box that may be shorter, and never tiles */
+    background-attachment: fixed;
+    background-repeat: no-repeat;
     color: var(--nw-ink);
     font-family: var(--nw-font-sans);
     font-weight: var(--nw-weight-body);
