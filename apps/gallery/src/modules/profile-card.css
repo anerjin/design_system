@@ -224,7 +224,7 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   margin: 0;
-  border: 1px solid var(--nw-line);
+  border: var(--nw-border-width) solid var(--nw-line);
   border-radius: var(--nw-radius-md);
 }
 .profile-card-stats > div {
@@ -236,7 +236,7 @@
   padding: 10px 4px;
 }
 .profile-card-stats > div + div {
-  border-inline-start: 1px solid var(--nw-line);
+  border-inline-start: var(--nw-divider-width) solid var(--nw-divider-color);
 }
 .profile-card-stats dt {
   font-size: var(--nw-text-xs);

@@ -156,12 +156,12 @@
 /* ---- Terms ------------------------------------------------------------- */
 .sign-up-terms {
   display: grid;
-  border: 1px solid var(--nw-line);
+  border: var(--nw-border-width) solid var(--nw-line);
   border-radius: var(--nw-radius-md);
 }
 .sign-up-terms > :first-child {
   padding: 12px 14px;
-  border-bottom: 1px solid var(--nw-line);
+  border-bottom: var(--nw-divider-width) solid var(--nw-divider-color);
   background: var(--nw-elevated);
   border-radius: var(--nw-radius-md) var(--nw-radius-md) 0 0;
 }
@@ -206,7 +206,7 @@
   position: absolute;
   width: 8px;
   height: 4px;
-  border-radius: 1px;
+  border-radius: 1px; /* art */
   background: var(--nw-ink-muted);
   opacity: 0;
   animation: sign-up-confetti 1.1s var(--nw-ease-out) calc(var(--_i) * 20ms) both;

@@ -266,7 +266,7 @@
   justify-items: center;
   gap: 8px;
   padding: 48px 16px;
-  border: 1px dashed var(--nw-line-strong);
+  border: var(--nw-border-width) dashed var(--nw-line-strong);
   border-radius: var(--nw-radius-lg);
   text-align: center;
   font-size: var(--nw-text-sm);

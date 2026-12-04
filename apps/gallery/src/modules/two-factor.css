@@ -32,7 +32,7 @@
   min-width: 0;
   height: 3.25rem;
   padding: 0;
-  border: 1px solid var(--nw-line-strong);
+  border: var(--nw-border-width) solid var(--nw-line-strong);
   border-radius: var(--nw-radius-md);
   background: var(--nw-card);
   color: var(--nw-ink);

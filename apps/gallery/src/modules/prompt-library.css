@@ -236,7 +236,7 @@
 /* {변수}: a dashed chip in the card and in the preview until it is filled */
 .prompt-library-var {
   padding: 0 5px;
-  border: 1px dashed var(--nw-line-strong);
+  border: var(--nw-border-width) dashed var(--nw-line-strong);
   border-radius: var(--nw-radius-xs);
   background: var(--nw-elevated);
   color: var(--nw-ink);
@@ -271,7 +271,7 @@
   justify-items: center;
   gap: 6px;
   padding: 40px 16px;
-  border: 1px dashed var(--nw-line-strong);
+  border: var(--nw-border-width) dashed var(--nw-line-strong);
   border-radius: var(--nw-radius-lg);
   text-align: center;
   animation: nw-rise-in var(--nw-duration-slow) var(--nw-ease-out);
@@ -343,7 +343,7 @@
 .prompt-library-filled {
   margin: 0;
   padding: 12px 14px;
-  border: 1px solid var(--nw-line);
+  border: var(--nw-border-width) solid var(--nw-line);
   border-radius: var(--nw-radius-md);
   background: var(--nw-canvas);
   font-size: 14px;

@@ -104,7 +104,7 @@
   max-height: 460px;
   overflow: auto;
   overscroll-behavior: contain;
-  border: 1px solid var(--nw-line);
+  border: var(--nw-border-width) solid var(--nw-line);
   border-radius: var(--nw-radius-lg);
   background: var(--nw-card);
 }
@@ -128,7 +128,7 @@
   position: sticky;
   top: 0;
   z-index: 3;
-  border-bottom: 1px solid var(--nw-line);
+  border-bottom: var(--nw-divider-width) solid var(--nw-divider-color);
   background: var(--nw-card);
 }
 .calendar-corner {
@@ -154,7 +154,7 @@
   gap: 2px;
   padding: 8px 4px;
   border: 0;
-  border-inline-start: 1px solid var(--nw-line);
+  border-inline-start: var(--nw-divider-width) solid var(--nw-divider-color);
   background: transparent;
   color: var(--nw-ink-muted);
   font: inherit;
@@ -167,7 +167,7 @@ div.calendar-day-head {
 }
 .calendar-day-head:focus-visible {
   outline: none;
-  box-shadow: inset 0 0 0 2px var(--nw-focus-color);
+  box-shadow: var(--nw-focus-ring-inset);
 }
 .calendar-day-number {
   display: grid;
@@ -218,7 +218,7 @@ div.calendar-day-head {
 .calendar-day {
   position: relative;
   height: calc(24 * var(--calendar-row));
-  border-inline-start: 1px solid var(--nw-line);
+  border-inline-start: var(--nw-divider-width) solid var(--nw-divider-color);
   background-image: linear-gradient(to bottom, var(--nw-line) 1px, transparent 1px);
   background-size: 100% var(--calendar-row);
   cursor: pointer;
@@ -234,7 +234,7 @@ div.calendar-day-head {
     inset-inline: 3px;
     top: var(--calendar-hover, 0);
     height: calc(var(--calendar-row) / 2);
-    border: 1px dashed var(--nw-line-strong);
+    border: var(--nw-border-width) dashed var(--nw-line-strong);
     border-radius: var(--nw-radius-xs);
     background: var(--nw-accent-soft);
     opacity: 0;
@@ -391,7 +391,7 @@ div.calendar-day-head {
   max-width: calc(100% - 32px);
   padding: 16px 20px;
   translate: -50% -50%;
-  border: 1px solid var(--nw-line);
+  border: var(--nw-border-width) solid var(--nw-line);
   border-radius: var(--nw-radius-md);
   background: color-mix(in srgb, var(--nw-card) 92%, transparent);
   box-shadow: var(--nw-shadow-md);
@@ -420,7 +420,7 @@ div.calendar-day-head {
   gap: 8px;
   width: min(280px, calc(100vw - 32px));
   padding: 12px 12px 12px 16px;
-  border: 1px solid var(--nw-line);
+  border: var(--nw-border-width) solid var(--nw-line);
   border-radius: var(--nw-radius-md);
   background: var(--nw-card);
   color: var(--nw-ink);
@@ -452,7 +452,7 @@ div.calendar-day-head {
 .calendar-popover-head > .calendar-dot {
   width: 10px;
   height: 10px;
-  border-radius: 3px;
+  border-radius: calc(var(--nw-radius-mark) * 1.5);
 }
 .calendar-popover-title {
   flex: 1;

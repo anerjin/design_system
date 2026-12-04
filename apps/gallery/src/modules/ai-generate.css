@@ -28,7 +28,7 @@
   grid-template-columns: minmax(0, 1fr);
   gap: 10px;
   padding: 14px;
-  border: 1px solid var(--nw-line);
+  border: var(--nw-border-width) solid var(--nw-line);
   border-radius: var(--nw-radius-lg);
   background: var(--nw-canvas);
 }
@@ -87,7 +87,7 @@
   gap: 6px;
   height: var(--nw-control-sm);
   padding-inline: 4px 12px;
-  border: 1px solid var(--nw-line);
+  border: var(--nw-border-width) solid var(--nw-line);
   border-radius: var(--nw-radius-pill);
   background: transparent;
   color: var(--nw-ink-muted);
@@ -128,7 +128,7 @@
   height: 22px;
   overflow: hidden;
   border-radius: var(--nw-radius-pill);
-  box-shadow: 0 0 0 1px var(--nw-line);
+  box-shadow: 0 0 0 var(--nw-border-width) var(--nw-line);
 }
 .ai-generate-count .nw-button {
   font-variant-numeric: tabular-nums;
@@ -177,7 +177,7 @@
   gap: 12px;
   margin-top: 16px;
   padding: 14px;
-  border: 1px solid var(--nw-line-strong);
+  border: var(--nw-border-width) solid var(--nw-line-strong);
   border-radius: var(--nw-radius-lg);
   background: var(--nw-elevated);
 }
@@ -241,7 +241,7 @@
   justify-items: center;
   gap: 6px;
   aspect-ratio: 4 / 3;
-  border: 1px dashed var(--nw-line-strong);
+  border: var(--nw-border-width) dashed var(--nw-line-strong);
   border-radius: var(--nw-radius-md);
   color: var(--nw-ink-subtle);
   font-weight: 700;
@@ -260,7 +260,7 @@
 }
 .ai-generate-queue:focus-visible {
   outline: none;
-  box-shadow: inset 0 0 0 2px var(--nw-focus-color);
+  box-shadow: var(--nw-focus-ring-inset);
   border-radius: var(--nw-radius-lg);
 }
 .ai-generate-job {
@@ -269,7 +269,7 @@
   gap: 12px 18px;
   min-width: 0;
   padding: 14px;
-  border: 1px solid var(--nw-line);
+  border: var(--nw-border-width) solid var(--nw-line);
   border-radius: var(--nw-radius-lg);
   background: var(--nw-card);
   transition:
@@ -387,7 +387,7 @@
   animation-delay: calc(var(--i) * 140ms);
 }
 .ai-generate-tile-idle {
-  border: 1px dashed var(--nw-line-strong);
+  border: var(--nw-border-width) dashed var(--nw-line-strong);
   color: var(--nw-ink-subtle);
 }
 .ai-generate-tile-idle[data-status='failed'] {
@@ -650,7 +650,7 @@ button.ai-generate-tile[aria-pressed='true'] .ai-generate-check {
   justify-items: center;
   gap: 6px;
   padding: 48px 16px;
-  border: 1px dashed var(--nw-line-strong);
+  border: var(--nw-border-width) dashed var(--nw-line-strong);
   border-radius: var(--nw-radius-lg);
   text-align: center;
   animation: nw-rise-in var(--nw-duration-slow) var(--nw-ease-out);

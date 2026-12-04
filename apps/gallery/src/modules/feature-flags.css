@@ -57,7 +57,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  border: 1px solid var(--nw-line);
+  border: var(--nw-border-width) solid var(--nw-line);
   border-radius: var(--nw-radius-lg);
   background: var(--nw-card);
 }
@@ -68,7 +68,7 @@
   padding: 14px 16px;
 }
 .feature-flags-item + .feature-flags-item {
-  border-top: 1px solid var(--nw-line);
+  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
 }
 .feature-flags-main {
   display: flex;

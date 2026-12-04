@@ -43,7 +43,7 @@
 .roles-matrix-scroll {
   overflow-x: auto;
   overscroll-behavior-x: contain;
-  border: 1px solid var(--nw-line);
+  border: var(--nw-border-width) solid var(--nw-line);
   border-radius: var(--nw-radius-md);
   background: var(--nw-card);
 }
@@ -71,7 +71,7 @@
   min-width: 0;
   min-height: 2.5rem;
   padding: 6px 10px;
-  border-top: 1px solid var(--nw-line);
+  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
 }
 .roles-matrix-head .roles-matrix-row > * {
   border-top: 0;
@@ -217,7 +217,7 @@
   overflow-wrap: anywhere;
 }
 .roles-matrix-mark {
-  border-radius: 2px;
+  border-radius: var(--nw-radius-mark);
   background: var(--nw-accent-soft);
   color: inherit;
   box-shadow: 0 1px 0 var(--nw-ink);
@@ -271,7 +271,7 @@
 
 /* ---- Empty search, hints ------------------------------------------------ */
 .roles-matrix-empty {
-  border: 1px dashed var(--nw-line-strong);
+  border: var(--nw-border-width) dashed var(--nw-line-strong);
   border-radius: var(--nw-radius-md);
   color: var(--nw-ink-muted);
   animation: nw-fade-in var(--nw-transition-base);
@@ -323,7 +323,7 @@
   height: 8px;
   border-radius: 50%;
   background: var(--nw-warning);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--nw-warning) 20%, transparent);
+  box-shadow: var(--nw-halo) color-mix(in srgb, var(--nw-warning) 20%, transparent);
 }
 
 /* ---- Save bar ----------------------------------------------------------- */
@@ -338,7 +338,7 @@
   gap: 8px 12px;
   min-height: 3.25rem;
   padding: 8px 8px 8px 16px;
-  border: 1px solid var(--nw-line-strong);
+  border: var(--nw-border-width) solid var(--nw-line-strong);
   border-radius: var(--nw-radius-lg);
   background: var(--nw-card);
   box-shadow: var(--nw-shadow-lg);

@@ -22,7 +22,7 @@
   flex-direction: column;
   width: min(370px, calc(100vw - 32px));
   height: 480px;
-  border: 1px solid var(--nw-line);
+  border: var(--nw-border-width) solid var(--nw-line);
   border-radius: var(--nw-radius-lg);
   box-shadow: var(--nw-shadow-lg);
   background: var(--nw-card);
@@ -118,7 +118,7 @@
   gap: 4px;
   height: 48px;
   padding: 0 8px 0 16px;
-  border-bottom: 1px solid var(--nw-line);
+  border-bottom: var(--nw-divider-width) solid var(--nw-divider-color);
 }
 .layout-chat-header h2 {
   margin: 0;
@@ -150,7 +150,7 @@
 .layout-chat-drag-handle:focus-visible,
 .layout-chat-popup .layout-chat-resize-handle:focus-visible {
   outline: none;
-  box-shadow: inset 0 0 0 2px var(--nw-focus-color);
+  box-shadow: var(--nw-focus-ring-inset);
 }
 
 /* ---- Resize corner ----------------------------------------------------- */
@@ -294,7 +294,7 @@ html[data-layout-chat-interaction='icon'] * {
   flex: none;
   /* Bottom room for the floating window's resize corner. */
   margin: 0 12px 26px;
-  border: 1px solid var(--nw-line-strong);
+  border: var(--nw-border-width) solid var(--nw-line-strong);
   border-radius: var(--nw-radius-md);
   background: var(--nw-card);
   overflow: hidden;

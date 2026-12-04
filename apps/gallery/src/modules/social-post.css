@@ -319,7 +319,7 @@
   align-items: center;
   gap: 8px;
   padding-top: 12px;
-  border-top: 1px solid var(--nw-line);
+  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
 }
 .social-post-composer .nw-avatar {
   --_size: 1.75rem;

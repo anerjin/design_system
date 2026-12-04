@@ -14,7 +14,7 @@
   display: grid;
   gap: 14px;
   padding: 16px;
-  border: 1px solid var(--nw-line);
+  border: var(--nw-border-width) solid var(--nw-line);
   border-radius: var(--nw-radius-lg);
   background: var(--nw-card);
 }
@@ -84,7 +84,7 @@
   justify-content: space-between;
   gap: 10px 16px;
   padding-top: 12px;
-  border-top: 1px solid color-mix(in srgb, var(--nw-error) 25%, var(--nw-line));
+  border-top: var(--nw-divider-width) solid color-mix(in srgb, var(--nw-error) 25%, var(--nw-line));
 }
 .danger-zone-label {
   font-size: var(--nw-text-sm);

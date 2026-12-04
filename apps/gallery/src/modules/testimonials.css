@@ -51,7 +51,7 @@
   gap: 6px;
   margin: 0;
   padding: 4px 12px;
-  border: 1px solid var(--nw-line);
+  border: var(--nw-border-width) solid var(--nw-line);
   border-radius: var(--nw-radius-pill);
   background: var(--nw-elevated);
   color: var(--nw-ink-muted);
@@ -75,7 +75,7 @@
   gap: 18px;
   min-width: 0;
   padding: 20px;
-  border: 1px solid var(--nw-line);
+  border: var(--nw-border-width) solid var(--nw-line);
   border-radius: var(--nw-radius-lg);
   background: var(--nw-elevated);
 }
@@ -135,7 +135,7 @@
   gap: 8px;
   margin-top: auto;
   padding-top: 14px;
-  border-top: 1px solid var(--nw-line);
+  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
 }
 .testimonials-sources > p {
   margin: 0;
@@ -176,7 +176,7 @@
   min-width: 0;
   margin: 0;
   padding: 24px;
-  border: 1px solid var(--nw-line);
+  border: var(--nw-border-width) solid var(--nw-line);
   border-radius: var(--nw-radius-lg);
   background: var(--nw-card);
   box-sizing: border-box;
@@ -358,7 +358,7 @@
   width: 100%;
   margin: 0;
   padding: 16px;
-  border: 1px solid var(--nw-line);
+  border: var(--nw-border-width) solid var(--nw-line);
   border-radius: var(--nw-radius-lg);
   background: var(--nw-card);
 }

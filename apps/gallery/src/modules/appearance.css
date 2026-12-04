@@ -45,7 +45,7 @@
   display: grid;
   aspect-ratio: 4 / 3;
   overflow: hidden;
-  border: 1px solid var(--nw-line-strong);
+  border: var(--nw-border-width) solid var(--nw-line-strong);
   border-radius: var(--nw-radius-md);
   transition:
     border-color var(--nw-transition-fast),
@@ -65,13 +65,13 @@
 }
 .appearance-swatch-bar {
   height: 10px;
-  border-radius: 3px;
+  border-radius: calc(var(--nw-radius-mark) * 1.5);
   background: var(--nw-card);
-  box-shadow: inset 0 0 0 1px var(--nw-line);
+  box-shadow: inset 0 0 0 var(--nw-border-width) var(--nw-line);
 }
 .appearance-swatch-line {
   height: 5px;
-  border-radius: 3px;
+  border-radius: calc(var(--nw-radius-mark) * 1.5);
   background: var(--nw-ink-muted);
   opacity: 0.55;
 }
@@ -134,7 +134,7 @@
 /* ---- Live preview ------------------------------------------------------ */
 .appearance-preview {
   padding: 12px;
-  border: 1px dashed var(--nw-line-strong);
+  border: var(--nw-border-width) dashed var(--nw-line-strong);
   border-radius: var(--nw-radius-lg);
   background: var(--nw-canvas);
   color: var(--nw-ink);
@@ -147,7 +147,7 @@
   display: grid;
   gap: var(--appearance-gap, 10px);
   padding: var(--appearance-pad, 16px);
-  border: 1px solid var(--nw-line);
+  border: var(--nw-border-width) solid var(--nw-line);
   border-radius: var(--nw-radius-md);
   background: var(--nw-card);
   box-shadow: var(--nw-shadow-sm);

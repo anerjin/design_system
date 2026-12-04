@@ -208,7 +208,7 @@
 .module-reply-form {
   flex: none;
   min-width: 0;
-  border: 1px solid var(--nw-line);
+  border: var(--nw-border-width) solid var(--nw-line);
   border-radius: var(--nw-radius-lg);
   background: var(--nw-card);
   box-shadow: var(--nw-shadow-sm);
@@ -296,7 +296,7 @@
 }
 .module-emoji-picker {
   padding: 12px;
-  border: 1px solid var(--nw-line);
+  border: var(--nw-border-width) solid var(--nw-line);
   border-radius: var(--nw-radius-md);
   background: var(--nw-card);
   color: var(--nw-ink);

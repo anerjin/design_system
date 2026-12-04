@@ -17,7 +17,7 @@
   isolation: isolate;
   min-width: 0;
   overflow: hidden;
-  border: 1px solid var(--nw-line);
+  border: var(--nw-border-width) solid var(--nw-line);
   border-radius: var(--nw-radius-xl);
   background: var(--nw-canvas);
   container-type: inline-size;
@@ -99,7 +99,7 @@
   max-width: 100%;
   margin: 0;
   padding: 4px 14px 4px 4px;
-  border: 1px solid var(--nw-line);
+  border: var(--nw-border-width) solid var(--nw-line);
   border-radius: var(--nw-radius-pill);
   background: color-mix(in srgb, var(--nw-card) 80%, transparent);
   box-shadow: var(--nw-shadow-sm);
@@ -115,7 +115,7 @@
   color: var(--nw-primary-content);
   font-size: 10px;
   font-weight: 800;
-  letter-spacing: 0.06em;
+  letter-spacing: calc(var(--nw-overline-tracking) * 0.75);
 }
 .landing-hero-title {
   margin: 0;

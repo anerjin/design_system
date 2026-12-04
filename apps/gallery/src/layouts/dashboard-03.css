@@ -21,7 +21,7 @@
   height: max(600px, calc(100dvh - var(--shell-header, 56px) - 72px));
   min-width: 0;
   overflow: hidden;
-  border-top: 1px solid var(--nw-line);
+  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
   background: var(--nw-elevated);
   color: var(--nw-ink);
   font-size: var(--nw-text-sm);
@@ -115,7 +115,7 @@
   gap: 10px 16px;
   margin-inline: calc(var(--dashboard-03-pad) * -1);
   padding: 10px var(--dashboard-03-pad);
-  border-bottom: 1px solid transparent;
+  border-bottom: var(--nw-divider-width) solid transparent;
   background: var(--nw-elevated);
 }
 /* Once the page has scrolled under it, the sticky row gets its hairline */
@@ -168,7 +168,7 @@
   gap: 6px;
   height: 28px;
   padding: 0 8px 0 12px;
-  border: 1px solid var(--nw-line-strong);
+  border: var(--nw-border-width) solid var(--nw-line-strong);
   border-radius: var(--nw-radius-pill);
   background: var(--nw-card);
   color: var(--nw-ink);
@@ -223,7 +223,7 @@
   gap: 2px;
   min-width: 0;
   padding: 14px 16px 12px;
-  border: 1px solid var(--nw-line);
+  border: var(--nw-border-width) solid var(--nw-line);
   border-radius: var(--nw-radius-lg);
   background: var(--nw-card);
   animation: nw-rise-in var(--nw-duration-slow) var(--nw-ease-out) backwards;
@@ -325,7 +325,7 @@
   gap: 14px;
   min-width: 0;
   padding: 18px 20px 20px;
-  border: 1px solid var(--nw-line);
+  border: var(--nw-border-width) solid var(--nw-line);
   border-radius: var(--nw-radius-lg);
   background: var(--nw-card);
   animation: nw-rise-in var(--nw-duration-slow) var(--nw-ease-out) backwards;
@@ -398,7 +398,7 @@
   justify-items: center;
   gap: 8px;
   padding: 16px;
-  border: 1px dashed var(--nw-line-strong);
+  border: var(--nw-border-width) dashed var(--nw-line-strong);
   border-radius: var(--nw-radius-md);
   color: var(--nw-ink-muted);
   text-align: center;
@@ -414,7 +414,7 @@
 .dashboard-03-table-wrap {
   max-height: 22rem;
   overflow: auto;
-  border: 1px solid var(--nw-line);
+  border: var(--nw-border-width) solid var(--nw-line);
   border-radius: var(--nw-radius-sm);
   animation: nw-fade-in var(--nw-duration-base) var(--nw-ease-out);
 }
@@ -451,7 +451,7 @@
   flex: none;
   width: 10px;
   height: 10px;
-  border-radius: 2px;
+  border-radius: var(--nw-radius-mark);
   background: var(--_c);
 }
 .dashboard-03-swatch:is([data-shape='line'], [data-shape='dash']) {
@@ -470,7 +470,7 @@
 .dashboard-03-legend--buttons .dashboard-03-legend-item {
   height: 28px;
   padding: 0 10px;
-  border: 1px solid var(--nw-line);
+  border: var(--nw-border-width) solid var(--nw-line);
   border-radius: var(--nw-radius-pill);
   background: var(--nw-card);
   color: var(--nw-ink);
@@ -502,7 +502,7 @@
   min-width: 8.5rem;
   max-width: 17rem;
   padding: 8px 10px;
-  border: 1px solid var(--nw-line);
+  border: var(--nw-border-width) solid var(--nw-line);
   border-radius: var(--nw-radius-sm);
   background: var(--nw-card);
   box-shadow: var(--nw-shadow-md);
@@ -658,7 +658,7 @@
   align-items: center;
   gap: 4px;
   padding: 1px 6px;
-  border: 1px solid var(--nw-line-strong);
+  border: var(--nw-border-width) solid var(--nw-line-strong);
   border-radius: var(--nw-radius-xs);
   background: var(--nw-card);
   color: var(--nw-warning-strong);
@@ -757,7 +757,7 @@
   min-width: 0;
   padding: 0 8px;
   border: 0;
-  border-radius: 4px;
+  border-radius: calc(var(--nw-radius-mark) * 2);
   background: var(--_c);
   color: var(--_on);
   font: inherit;
@@ -826,7 +826,7 @@
   width: calc(var(--p) * (100% - 3.75rem));
   min-width: 2px;
   height: 18px;
-  border-radius: 0 4px 4px 0;
+  border-radius: 0 calc(var(--nw-radius-mark) * 2) calc(var(--nw-radius-mark) * 2) 0;
   background: var(--nw-accent);
   transition: width var(--nw-duration-slow) var(--nw-ease-out);
 }
@@ -881,7 +881,7 @@
 .dashboard-03-nps-row[data-total] {
   margin-bottom: 4px;
   padding-bottom: 10px;
-  border-bottom: 1px solid var(--nw-line);
+  border-bottom: var(--nw-divider-width) solid var(--nw-divider-color);
   border-radius: var(--nw-radius-xs) var(--nw-radius-xs) 0 0;
 }
 .dashboard-03-nps-row[data-total] .dashboard-03-row-label {
@@ -927,8 +927,8 @@
   display: grid;
   place-items: center;
   width: calc(var(--size) * 1%);
-  border-inline: 1px solid var(--nw-card);
-  border-radius: 4px;
+  border-inline: var(--nw-divider-width) solid var(--nw-card);
+  border-radius: calc(var(--nw-radius-mark) * 2);
   background: var(--_c);
   color: var(--_on);
   font-size: var(--nw-text-xs);
@@ -1040,7 +1040,7 @@
   display: grid;
   place-items: center;
   height: 28px;
-  border-radius: 3px;
+  border-radius: calc(var(--nw-radius-mark) * 1.5);
   color: var(--nw-ink);
   font-size: var(--nw-text-xs);
   font-variant-numeric: tabular-nums;
@@ -1057,7 +1057,7 @@
 }
 .dashboard-03-heat--week .dashboard-03-cell {
   height: 22px;
-  border-radius: 2px;
+  border-radius: var(--nw-radius-mark);
 }
 .dashboard-03-cell[data-active] {
   outline: 2px solid var(--nw-ink);
@@ -1079,7 +1079,7 @@
 .dashboard-03-ramp-step {
   width: 18px;
   height: 10px;
-  border-radius: 2px;
+  border-radius: var(--nw-radius-mark);
 }
 
 /* ---- Goal meters ----------------------------------------------------------- */
@@ -1128,7 +1128,7 @@
   left: calc(var(--pace) * 100%);
   width: 2px;
   margin-left: -1px;
-  border-radius: 1px;
+  border-radius: calc(var(--nw-radius-mark) * 0.5);
   background: var(--nw-ink);
   box-shadow: 0 0 0 1px var(--nw-card);
 }
@@ -1144,7 +1144,7 @@
   flex: none;
   width: 2px;
   height: 12px;
-  border-radius: 1px;
+  border-radius: calc(var(--nw-radius-mark) * 0.5);
   background: var(--nw-ink);
 }
 

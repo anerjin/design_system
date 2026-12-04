@@ -17,7 +17,7 @@
   width: 100%;
   min-height: var(--nw-control-md);
   padding: 0 8px 0 12px;
-  border: 1px solid var(--nw-line-strong);
+  border: var(--nw-border-width) solid var(--nw-line-strong);
   border-radius: var(--nw-radius-pill);
   background: var(--nw-card);
   color: var(--nw-ink-muted);
@@ -174,7 +174,7 @@
   flex-wrap: wrap;
   gap: 6px 16px;
   padding: 8px 10px 0;
-  border-top: 1px solid var(--nw-line);
+  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
   color: var(--nw-ink-muted);
   font-size: var(--nw-text-xs);
 }

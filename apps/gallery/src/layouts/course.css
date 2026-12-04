@@ -21,7 +21,7 @@
   container: course / inline-size;
   min-width: 0;
   min-height: calc(100dvh - var(--shell-header, 56px) - 72px);
-  border-top: 1px solid var(--nw-line);
+  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
   background: var(--nw-canvas);
   color: var(--nw-ink);
   font-size: var(--nw-text-sm);
@@ -34,7 +34,7 @@
   gap: 14px;
   min-width: 0;
   padding: 12px 24px;
-  border-bottom: 1px solid var(--nw-line);
+  border-bottom: var(--nw-divider-width) solid var(--nw-divider-color);
   background: var(--nw-card);
 }
 .course-top-mark {
@@ -111,7 +111,7 @@
   flex-direction: column;
   max-height: calc(100dvh - var(--shell-header, 56px));
   min-height: 0;
-  border-inline-start: 1px solid var(--nw-line);
+  border-inline-start: var(--nw-divider-width) solid var(--nw-divider-color);
   background: var(--nw-card);
 }
 
@@ -121,7 +121,7 @@
   position: relative;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  border: 1px solid var(--nw-line);
+  border: var(--nw-border-width) solid var(--nw-line);
   border-radius: var(--nw-radius-lg);
   background: var(--nw-canvas);
   color: var(--nw-ink);
@@ -167,7 +167,7 @@
   color: var(--nw-ink-muted);
   font-size: clamp(10px, 1.6cqi, 14px);
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: calc(var(--nw-overline-tracking) * 0.75);
 }
 .course-scene-title {
   max-width: 70%;
@@ -213,7 +213,7 @@
 .course-art-spacing i {
   width: calc(var(--size) * 0.26cqi);
   height: 9cqi;
-  border-radius: 3px;
+  border-radius: 3px; /* art */
   background: color-mix(in srgb, var(--nw-info) 55%, transparent);
   box-shadow: inset 0 0 0 1px var(--nw-info);
 }
@@ -380,13 +380,13 @@
 .course-art-intro strong {
   font-family: var(--nw-font-display);
   font-size: 5cqi;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.08em; /* art */
 }
 .course-art-intro small {
   color: var(--nw-ink-muted);
   font-size: clamp(10px, 1.6cqi, 14px);
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  letter-spacing: 0.2em; /* art */
+  text-transform: uppercase; /* art */
 }
 
 /* Instructor picture-in-picture */
@@ -400,7 +400,7 @@
   padding: 4px 12px 4px 4px;
   border-radius: var(--nw-radius-pill);
   background: color-mix(in srgb, var(--nw-card) 80%, transparent);
-  box-shadow: inset 0 0 0 1px var(--nw-line);
+  box-shadow: inset 0 0 0 var(--nw-border-width) var(--nw-line);
 }
 .course-pip-wave {
   display: flex;
@@ -412,7 +412,7 @@
 .course-eq > i {
   width: 3px;
   height: 100%;
-  border-radius: 2px;
+  border-radius: var(--nw-radius-mark);
   background: currentColor;
   scale: 1 0.35;
   transform-origin: center;
@@ -507,7 +507,7 @@
   padding-inline-start: 3px;
   border-radius: 50%;
   background: color-mix(in srgb, var(--nw-card) 72%, transparent);
-  box-shadow: inset 0 0 0 1px var(--nw-line-strong);
+  box-shadow: inset 0 0 0 var(--nw-border-width) var(--nw-line-strong);
   backdrop-filter: blur(var(--nw-blur-md));
   transition: scale var(--nw-spring-press);
 }
@@ -559,7 +559,7 @@
   color: var(--nw-ink-muted);
   font-size: var(--nw-text-xs);
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: calc(var(--nw-overline-tracking) * 0.75);
 }
 .course-next-title {
   max-width: 30ch;
@@ -999,7 +999,7 @@
 }
 .course-chapters button[aria-current] {
   background: var(--nw-card);
-  box-shadow: inset 0 0 0 1px var(--nw-line);
+  box-shadow: inset 0 0 0 var(--nw-border-width) var(--nw-line);
   font-weight: 600;
 }
 .course-stamp {
@@ -1016,7 +1016,7 @@
   display: flex;
   gap: 14px;
   padding: 16px;
-  border: 1px solid var(--nw-line);
+  border: var(--nw-border-width) solid var(--nw-line);
   border-radius: var(--nw-radius-lg);
   background: var(--nw-card);
 }
@@ -1074,7 +1074,7 @@
   display: grid;
   gap: 8px;
   padding: 14px;
-  border: 1px solid var(--nw-line);
+  border: var(--nw-border-width) solid var(--nw-line);
   border-radius: var(--nw-radius-lg);
   background: var(--nw-card);
 }
@@ -1115,7 +1115,7 @@
   align-items: start;
   gap: 12px;
   padding: 12px 12px 12px 14px;
-  border: 1px solid var(--nw-line);
+  border: var(--nw-border-width) solid var(--nw-line);
   border-radius: var(--nw-radius-md);
   background: var(--nw-card);
 }
@@ -1210,7 +1210,7 @@
   display: grid;
   gap: 6px;
   padding: 14px;
-  border: 1px solid var(--nw-line);
+  border: var(--nw-border-width) solid var(--nw-line);
   border-radius: var(--nw-radius-lg);
   background: var(--nw-card);
 }
@@ -1251,7 +1251,7 @@
   grid-template-columns: auto minmax(0, 1fr);
   gap: 14px;
   padding: 14px;
-  border: 1px solid var(--nw-line);
+  border: var(--nw-border-width) solid var(--nw-line);
   border-radius: var(--nw-radius-md);
   background: var(--nw-card);
   animation: nw-rise-in var(--nw-duration-base) var(--nw-ease-out);
@@ -1263,7 +1263,7 @@
   gap: 2px;
   min-width: 44px;
   padding: 6px 4px;
-  border: 1px solid var(--nw-line);
+  border: var(--nw-border-width) solid var(--nw-line);
   border-radius: var(--nw-radius-sm);
   background: var(--nw-card);
   color: var(--nw-ink-muted);
@@ -1423,7 +1423,7 @@
   align-items: center;
   gap: 12px;
   padding: 12px 14px;
-  border: 1px solid var(--nw-line);
+  border: var(--nw-border-width) solid var(--nw-line);
   border-radius: var(--nw-radius-md);
   background: var(--nw-card);
   transition:
@@ -1494,7 +1494,7 @@
   justify-items: center;
   gap: 6px;
   padding: 32px 16px;
-  border: 1px dashed var(--nw-line-strong);
+  border: var(--nw-border-width) dashed var(--nw-line-strong);
   border-radius: var(--nw-radius-lg);
   color: var(--nw-ink-muted);
   text-align: center;
@@ -1516,7 +1516,7 @@
   display: grid;
   gap: 10px;
   padding: 18px 18px 14px;
-  border-bottom: 1px solid var(--nw-line);
+  border-bottom: var(--nw-divider-width) solid var(--nw-divider-color);
 }
 .course-curriculum-title {
   display: flex;
@@ -1549,7 +1549,7 @@
   scrollbar-color: var(--nw-line-strong) transparent;
 }
 .course-section {
-  border-bottom: 1px solid var(--nw-line);
+  border-bottom: var(--nw-divider-width) solid var(--nw-divider-color);
 }
 .course-section h3 {
   margin: 0;
@@ -1633,7 +1633,7 @@
   inset-block: 6px;
   inset-inline-start: 0;
   width: 3px;
-  border-radius: 0 3px 3px 0;
+  border-radius: 0 calc(var(--nw-radius-indicator) * 1.5) calc(var(--nw-radius-indicator) * 1.5) 0;
   background: var(--nw-ink);
   animation: course-bar-in var(--nw-duration-base) var(--nw-ease-out);
 }
@@ -1650,7 +1650,7 @@
   height: 18px;
   margin-top: 13px;
   padding: 0;
-  border: 1.5px solid var(--nw-line-strong);
+  border: var(--nw-border-width-strong) solid var(--nw-line-strong);
   border-radius: 50%;
   background: var(--nw-card);
   color: transparent;
@@ -1772,7 +1772,7 @@
     max-height: none;
     margin: 16px 24px 0;
     overflow: hidden;
-    border: 1px solid var(--nw-line);
+    border: var(--nw-border-width) solid var(--nw-line);
     border-radius: var(--nw-radius-lg);
   }
   .course-sections {

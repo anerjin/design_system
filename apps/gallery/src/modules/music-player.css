@@ -73,7 +73,7 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  box-shadow: inset 0 0 0 1px var(--nw-line);
+  box-shadow: inset 0 0 0 var(--nw-border-width) var(--nw-line);
 }
 @keyframes music-player-cover-in {
   from {
@@ -415,7 +415,7 @@
   left: -1px;
   width: 10px;
   height: 2px;
-  border-radius: 1px;
+  border-radius: calc(var(--nw-radius-mark) * 0.5);
   background: currentColor;
   rotate: 45deg;
 }
@@ -533,7 +533,7 @@
 .music-player-eq > span {
   width: 3px;
   height: 100%;
-  border-radius: 1px;
+  border-radius: calc(var(--nw-radius-mark) * 0.5);
   background: currentColor;
   transform-origin: bottom;
   scale: 1 0.3;

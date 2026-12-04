@@ -22,7 +22,7 @@
   gap: 6px;
   min-width: 0;
   padding: 16px 16px 12px;
-  border: 1px solid var(--nw-line);
+  border: var(--nw-border-width) solid var(--nw-line);
   border-radius: var(--nw-radius-lg);
   background: var(--nw-card);
 }

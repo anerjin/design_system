@@ -39,7 +39,7 @@
   gap: 6px;
   margin: 0;
   padding: 4px 12px;
-  border: 1px solid var(--nw-line);
+  border: var(--nw-border-width) solid var(--nw-line);
   border-radius: var(--nw-radius-pill);
   background: var(--nw-elevated);
   color: var(--nw-ink-muted);
@@ -124,7 +124,7 @@
   gap: 8px;
   min-width: 0;
   padding: 20px;
-  border: 1px solid var(--nw-line);
+  border: var(--nw-border-width) solid var(--nw-line);
   border-radius: var(--nw-radius-lg);
   transition: border-color var(--nw-transition-fast);
 }
@@ -134,7 +134,7 @@
   width: 40px;
   height: 40px;
   margin-bottom: 6px;
-  border: 1px solid var(--nw-line);
+  border: var(--nw-border-width) solid var(--nw-line);
   border-radius: var(--nw-radius-md);
   background: var(--nw-card);
   color: var(--nw-ink);
@@ -285,7 +285,7 @@
 }
 .features-chips > li {
   padding: 2px 10px;
-  border: 1px solid var(--nw-line);
+  border: var(--nw-border-width) solid var(--nw-line);
   border-radius: var(--nw-radius-pill);
   background: var(--nw-card);
   color: var(--nw-ink-muted);
@@ -301,7 +301,7 @@
   min-width: 0;
   margin: 0;
   padding: 18px 18px 12px;
-  border: 1px solid var(--nw-line);
+  border: var(--nw-border-width) solid var(--nw-line);
   border-radius: var(--nw-radius-md);
   background: var(--nw-elevated);
 }

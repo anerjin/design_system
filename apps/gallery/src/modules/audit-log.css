@@ -201,7 +201,7 @@
 /* ---- Before / after ---------------------------------------------------- */
 .audit-log-detail .nw-table {
   margin-top: 4px;
-  border: 1px solid var(--nw-line);
+  border: var(--nw-border-width) solid var(--nw-line);
   animation: nw-fade-in var(--nw-transition-base);
 }
 .audit-log-changes {
@@ -261,7 +261,7 @@
   justify-items: center;
   gap: 12px;
   padding: 40px 16px;
-  border: 1px dashed var(--nw-line-strong);
+  border: var(--nw-border-width) dashed var(--nw-line-strong);
   border-radius: var(--nw-radius-lg);
   color: var(--nw-ink-muted);
   text-align: center;

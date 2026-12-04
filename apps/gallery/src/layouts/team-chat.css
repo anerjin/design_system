@@ -22,7 +22,7 @@
   height: max(600px, calc(100dvh - var(--shell-header, 56px) - 72px));
   min-width: 0;
   overflow: hidden;
-  border-top: 1px solid var(--nw-line);
+  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
   background: var(--nw-card);
   color: var(--nw-ink);
   font-size: var(--nw-text-sm);
@@ -72,7 +72,7 @@
   align-items: center;
   min-height: 0;
   padding: 14px 0 12px;
-  border-inline-end: 1px solid var(--nw-line);
+  border-inline-end: var(--nw-border-width) solid var(--nw-line);
   background: var(--nw-surface);
 }
 .team-chat-rail ul {
@@ -100,7 +100,7 @@
   top: 8px;
   width: 4px;
   height: 28px;
-  border-radius: 0 4px 4px 0;
+  border-radius: 0 calc(var(--nw-radius-indicator) * 2) calc(var(--nw-radius-indicator) * 2) 0;
   background: var(--nw-ink);
   opacity: 0;
   scale: 1 calc(1 - var(--nw-motion));
@@ -126,7 +126,7 @@
   place-items: center;
   width: 40px;
   height: 40px;
-  border: 1px solid var(--nw-line-strong);
+  border: var(--nw-border-width) solid var(--nw-line-strong);
   border-radius: var(--nw-radius-sm);
   background: var(--nw-card);
   color: var(--nw-ink);
@@ -203,7 +203,7 @@
   min-width: 0;
   min-height: 0;
   padding: 12px 10px 10px;
-  border-inline-end: 1px solid var(--nw-line);
+  border-inline-end: var(--nw-border-width) solid var(--nw-line);
   background: var(--nw-elevated);
 }
 .team-chat-drawer-panel .team-chat-sidebar {
@@ -407,7 +407,7 @@
   gap: 10px;
   min-height: 58px;
   padding: 8px 12px 8px 20px;
-  border-bottom: 1px solid var(--nw-line);
+  border-bottom: var(--nw-border-width) solid var(--nw-line);
 }
 .team-chat-menu-button {
   position: relative;
@@ -477,7 +477,7 @@
 .team-chat-members {
   height: 32px;
   padding: 0 10px 0 3px;
-  border: 1px solid var(--nw-line);
+  border: var(--nw-border-width) solid var(--nw-line);
 }
 .team-chat-members .nw-avatar {
   --_size: 24px;
@@ -551,7 +551,7 @@
   justify-content: space-between;
   gap: 8px;
   padding: 6px 12px 6px 20px;
-  border-bottom: 1px solid var(--nw-line);
+  border-bottom: var(--nw-divider-width) solid var(--nw-divider-color);
   background: var(--nw-elevated);
   font-size: var(--nw-text-xs);
   animation: nw-fade-in var(--nw-duration-fast) var(--nw-ease-out);
@@ -608,7 +608,7 @@
   width: min(100%, 440px);
   margin-top: 10px;
   padding: 14px 16px;
-  border: 1px dashed var(--nw-line-strong);
+  border: var(--nw-border-width) dashed var(--nw-line-strong);
   border-radius: var(--nw-radius-md);
   color: var(--nw-ink-muted);
   animation: nw-rise-in var(--nw-duration-slow) var(--nw-ease-out);
@@ -650,7 +650,7 @@
 }
 .team-chat-day > span {
   padding: 3px 12px;
-  border: 1px solid var(--nw-line);
+  border: var(--nw-border-width) solid var(--nw-line);
   border-radius: var(--nw-radius-pill);
   background: var(--nw-card);
   box-shadow: var(--nw-shadow-sm);
@@ -680,7 +680,7 @@
 }
 .team-chat-unread > span {
   padding: 1px 8px;
-  border: 1px solid var(--nw-error);
+  border: var(--nw-border-width) solid var(--nw-error);
   border-radius: var(--nw-radius-pill);
   background: var(--nw-card);
 }
@@ -807,7 +807,7 @@
 }
 .team-chat-msg-text code {
   padding: 1px 5px;
-  border: 1px solid var(--nw-line);
+  border: var(--nw-border-width) solid var(--nw-line);
   border-radius: var(--nw-radius-xs);
   background: var(--nw-elevated);
   font-family: var(--nw-font-mono);
@@ -817,7 +817,7 @@
   margin: 6px 0 2px;
   padding: 10px 12px;
   overflow-x: auto;
-  border: 1px solid var(--nw-line);
+  border: var(--nw-border-width) solid var(--nw-line);
   border-radius: var(--nw-radius-sm);
   background: var(--nw-elevated);
   font-family: var(--nw-font-mono);
@@ -846,7 +846,7 @@
   text-decoration-color: currentColor;
 }
 .team-chat-mark {
-  border-radius: 2px;
+  border-radius: var(--nw-radius-mark);
   background: color-mix(in srgb, var(--nw-warning) 35%, transparent);
   color: inherit;
 }
@@ -860,7 +860,7 @@
   min-width: 0;
   max-width: 360px;
   padding: 8px 10px;
-  border: 1px solid var(--nw-line);
+  border: var(--nw-border-width) solid var(--nw-line);
   border-radius: var(--nw-radius-md);
   background: var(--nw-card);
 }
@@ -946,7 +946,7 @@
   gap: 5px;
   height: 24px;
   padding: 0 8px;
-  border: 1px solid var(--nw-line);
+  border: var(--nw-border-width) solid var(--nw-line);
   border-radius: var(--nw-radius-pill);
   background: var(--nw-card);
   color: var(--nw-ink-muted);
@@ -1002,7 +1002,7 @@
   max-width: 100%;
   margin-top: 6px;
   padding: 3px 8px 3px 4px;
-  border: 1px solid transparent;
+  border: var(--nw-border-width) solid transparent;
   border-radius: var(--nw-radius-sm);
   background: transparent;
   color: var(--nw-ink-muted);
@@ -1056,7 +1056,7 @@
   display: flex;
   gap: 2px;
   padding: 2px;
-  border: 1px solid var(--nw-line);
+  border: var(--nw-border-width) solid var(--nw-line);
   border-radius: var(--nw-radius-sm);
   background: var(--nw-card);
   box-shadow: var(--nw-shadow-sm);
@@ -1174,7 +1174,7 @@
 }
 .team-chat-composer-box {
   min-width: 0;
-  border: 1px solid var(--nw-line-strong);
+  border: var(--nw-border-width) solid var(--nw-line-strong);
   border-radius: var(--nw-radius-md);
   background: var(--nw-card);
   transition:
@@ -1183,7 +1183,7 @@
 }
 .team-chat-composer-box:focus-within {
   border-color: var(--nw-ink-muted);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--nw-ink) 8%, transparent);
+  box-shadow: var(--nw-halo) color-mix(in srgb, var(--nw-ink) 8%, transparent);
 }
 .team-chat-input.nw-textarea {
   display: block;
@@ -1326,7 +1326,7 @@
   max-height: 280px;
   padding: 6px;
   overflow-y: auto;
-  border: 1px solid var(--nw-line);
+  border: var(--nw-border-width) solid var(--nw-line);
   border-radius: var(--nw-radius-md);
   background: var(--nw-card);
   box-shadow: var(--nw-shadow-lg);
@@ -1390,7 +1390,7 @@
   flex-direction: column;
   min-width: 0;
   min-height: 0;
-  border-inline-start: 1px solid var(--nw-line);
+  border-inline-start: var(--nw-divider-width) solid var(--nw-divider-color);
   background: var(--nw-card);
   animation: team-chat-thread-in var(--nw-duration-slow) var(--nw-ease-drawer);
 }
@@ -1406,7 +1406,7 @@
   justify-content: space-between;
   min-height: 58px;
   padding: 8px 10px 8px 16px;
-  border-bottom: 1px solid var(--nw-line);
+  border-bottom: var(--nw-divider-width) solid var(--nw-divider-color);
 }
 .team-chat-thread-head h3 {
   margin: 0;

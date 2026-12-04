@@ -104,7 +104,7 @@
 .ai-summary-result {
   min-height: 11rem;
   padding: 14px 16px;
-  border: 1px solid var(--nw-line);
+  border: var(--nw-border-width) solid var(--nw-line);
   border-radius: var(--nw-radius-md);
   background: var(--nw-canvas);
 }
@@ -192,7 +192,7 @@
   display: grid;
   gap: 8px;
   padding-top: 12px;
-  border-top: 1px solid var(--nw-line);
+  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
 }
 .ai-summary-points-title {
   margin: 0;

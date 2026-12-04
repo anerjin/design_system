@@ -69,7 +69,7 @@
 .checkout-review {
   display: grid;
   margin: 0;
-  border: 1px solid var(--nw-line);
+  border: var(--nw-border-width) solid var(--nw-line);
   border-radius: var(--nw-radius-md);
 }
 .checkout-review > div {
@@ -80,7 +80,7 @@
   padding: 12px 14px;
 }
 .checkout-review > div + div {
-  border-top: 1px solid var(--nw-line);
+  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
 }
 .checkout-review dt {
   color: var(--nw-ink-muted);
@@ -98,7 +98,7 @@
   display: grid;
   gap: 12px;
   padding: 16px;
-  border: 1px solid var(--nw-line);
+  border: var(--nw-border-width) solid var(--nw-line);
   border-radius: var(--nw-radius-lg);
   background: var(--nw-elevated);
 }
@@ -151,7 +151,7 @@
   gap: 6px;
   margin: 0;
   padding-top: 12px;
-  border-top: 1px solid var(--nw-line);
+  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
   font-size: var(--nw-text-sm);
 }
 .checkout-totals > div {

@@ -76,7 +76,7 @@
   /* The tint reaches 1px past the glyphs without moving the text */
   margin-inline: -1px;
   padding-inline: 1px;
-  border-radius: 3px;
+  border-radius: calc(var(--nw-radius-mark) * 1.5);
   background: var(--nw-tone-4);
   color: var(--nw-ink);
   box-decoration-break: clone;
@@ -92,7 +92,7 @@
   gap: 8px 12px;
   margin-top: 12px;
   padding-top: 12px;
-  border-top: 1px solid var(--nw-line);
+  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
 }
 .faq-feedback-label {
   color: var(--nw-ink);
@@ -132,7 +132,7 @@
   justify-items: center;
   gap: 8px;
   padding: 28px 16px;
-  border: 1.5px dashed var(--nw-line-strong);
+  border: var(--nw-border-width-strong) dashed var(--nw-line-strong);
   border-radius: var(--nw-radius-md);
   text-align: center;
   animation: nw-rise-in var(--nw-transition-slow) both;
