@@ -128,6 +128,30 @@ describe('Suggestions', () => {
     expect(onPick).toHaveBeenCalledWith('park');
   });
 
+  it('활성 항목이 어긋나 있으면 Enter는 고르지도 필드에 넘기지도 않고 첫 항목으로 옮긴다', () => {
+    const onSelect = vi.fn();
+    const onActiveIndexChange = vi.fn();
+    const onClose = vi.fn();
+    const items = [ITEMS[1], ITEMS[2]];
+    let prevented = false;
+    let handled = false;
+    render(
+      <textarea
+        aria-label="메시지"
+        onKeyDown={(event) => {
+          handled = suggestionsKeyDown(event, { items, activeIndex: 5, onActiveIndexChange, onSelect, onClose });
+          prevented = event.defaultPrevented;
+        }}
+      />,
+    );
+    fireEvent.keyDown(screen.getByRole('textbox'), { key: 'Enter' });
+    expect(handled).toBe(true);
+    expect(prevented).toBe(true);
+    expect(onSelect).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
+    expect(onActiveIndexChange).toHaveBeenCalledWith(1);
+  });
+
   it('placement가 클래스를 정한다', () => {
     const { container } = render(
       <Suggestions id="s" label="블록" items={ITEMS} activeIndex={0} onSelect={() => {}} placement="top" />,

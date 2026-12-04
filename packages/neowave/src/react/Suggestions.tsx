@@ -39,7 +39,8 @@ export interface SuggestionsKeyOptions {
  * 제안 목록이 열려 있는 동안 입력 필드의 keydown에서 부른다. 처리했으면 `true`(기본 동작을 막았다).
  *
  * - ↑/↓: 고를 수 있는 항목 사이를 돌며 이동(끝에서 처음으로)
- * - Enter/Tab: 활성 항목을 고른다. 고를 항목이 없으면 목록을 닫고 `false` — 줄바꿈·보내기는 필드가 한다
+ * - Enter/Tab: 활성 항목을 고른다. 활성 항목이 없으면(범위 밖·disabled) 첫 고를 수 있는 항목으로 옮기기만 한다.
+ *   고를 수 있는 항목이 하나도 없을 때만 목록을 닫고 `false` — 줄바꿈·보내기는 필드가 한다
  * - Escape: 목록만 닫는다(바깥 대화상자까지 닫히지 않게 전파를 멈춘다)
  * - 한글 조합 중에는 아무것도 하지 않는다
  */
@@ -60,14 +61,16 @@ export function suggestionsKeyDown(event: React.KeyboardEvent, options: Suggesti
     }
     case 'Enter':
     case 'Tab': {
-      const item = items[activeIndex];
-      if (item && !item.disabled) {
-        event.preventDefault();
-        onSelect(item, activeIndex);
-        return true;
+      if (!enabled.length) {
+        onClose();
+        return false;
       }
-      onClose();
-      return false;
+      event.preventDefault();
+      const item = items[activeIndex];
+      if (item && !item.disabled) onSelect(item, activeIndex);
+      // 활성 항목이 어긋났다(쓰는 쪽이 목록을 거른 뒤 순서를 되돌리지 않았다): 고르지도, 필드에 넘기지도 않는다
+      else onActiveIndexChange(enabled[0]);
+      return true;
     }
     case 'Escape':
       event.preventDefault();

@@ -142,7 +142,12 @@ export const TcComposer = forwardRef<TcComposerHandle, TcComposerProps>(
         const start = caret - match[2].length - 1;
         setMention((current) =>
           current || open
-            ? { start, query: match[2], index: current && current.start === start ? Math.min(current.index, 5) : 0 }
+            ? {
+                start,
+                query: match[2],
+                // 검색어가 바뀌면 후보가 바뀌므로 첫 항목으로 (같을 때만 — 캐럿 이동 — 자리를 지킨다)
+                index: current && current.start === start && current.query === match[2] ? current.index : 0,
+              }
             : null,
         );
       } else setMention(null);
