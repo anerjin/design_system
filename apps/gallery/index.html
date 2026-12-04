@@ -5,13 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>NEOWAVE ui/ux</title>
     <meta name="description" content="섬세하게 설계된 React 컴포넌트, 실행 가능한 예제와 사용 가이드. NEOWAVE와 함께 완성도 높은 인터페이스를 만드세요." />
-    <script>
-      try {
-        const saved = localStorage.getItem('nw-appearance');
-        const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-        document.documentElement.dataset.theme = dark ? 'neowave-dark' : 'neowave-light';
-      } catch { document.documentElement.dataset.theme = 'neowave-light'; }
-    </script>
+    <!-- 첫 페인트 전에 스타일 테마·모드·브랜드를 적는다. vite.config.ts가 코어 themeScript()로 바꿔 넣는다 -->
+    <!-- nw-theme-script -->
     <!-- 본문 글꼴. 동적 서브셋이라 쓰인 글자만 내려받는다 -->
     <link
       rel="stylesheet"

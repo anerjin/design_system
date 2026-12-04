@@ -1,4 +1,5 @@
 ﻿import { useEffect, useRef, useState } from 'react';
+import { useAppearance } from '@neowave/core';
 import { Sidebar } from './components/Sidebar';
 import { BrandLogo, Glyph } from './components/Glyph';
 import { SearchDialog } from './components/SearchDialog';
@@ -18,7 +19,9 @@ export function App() {
   const route = useRoute();
   const [searchOpen, setSearchOpen] = useState(false);
   const [moduleCategory, setModuleCategory] = useState(defaultModuleCategory);
-  const [dark, setDark] = useState(() => document.documentElement.dataset.theme === 'neowave-dark');
+  // 모드·스타일 테마·브랜드는 <html>에 있다(첫 페인트는 index.html의 themeScript). 저장은 neowave-appearance
+  const { resolvedMode, setAppearance } = useAppearance();
+  const dark = resolvedMode === 'dark';
   const menu = useRef<HTMLDialogElement>(null);
   const entry = route.name === 'detail' ? findEntry(route.id) : undefined;
   const isHome = route.name === 'home';
@@ -34,14 +37,6 @@ export function App() {
     window.addEventListener('keydown', keydown);
     return () => window.removeEventListener('keydown', keydown);
   }, []);
-  useEffect(() => {
-    document.documentElement.dataset.theme = dark ? 'neowave-dark' : 'neowave-light';
-    try {
-      localStorage.setItem('nw-appearance', dark ? 'dark' : 'light');
-    } catch {
-      /* Storage may be unavailable. */
-    }
-  }, [dark]);
   useEffect(() => {
     document.title =
       (entry?.name ??
@@ -113,11 +108,7 @@ export function App() {
                 const root = document.documentElement;
                 root.style.setProperty('--wipe-x', `${x}px`);
                 root.style.setProperty('--wipe-y', `${y}px`);
-                const next = !dark;
-                withViewTransition(() => {
-                  root.dataset.theme = next ? 'neowave-dark' : 'neowave-light';
-                  setDark(next);
-                }, 'vt-theme');
+                withViewTransition(() => setAppearance({ mode: dark ? 'light' : 'dark' }), 'vt-theme');
               }}
             >
               <Glyph name={dark ? 'moon' : 'sun'} size={19} />
