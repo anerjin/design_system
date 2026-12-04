@@ -1,14 +1,13 @@
 ﻿import { useRef, useState } from 'react';
 import { Alert, Badge, Button, FileInput, Icon, List, RadialProgress } from '@neowave/core';
+import { fileSize } from '../shared/format';
+import { newId } from '../shared/ids';
 const MB = 1024 * 1024;
 const initialFiles = [
   { id: 'guide', name: '브랜드 가이드.pdf', size: 3 * MB },
   { id: 'design', name: '홈 화면 시안.png', size: 4 * MB },
   { id: 'notes', name: '프로젝트 메모.txt', size: MB },
 ];
-function sizeLabel(bytes: number) {
-  return bytes >= MB ? `${(bytes / MB).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
-}
 export function StorageModule() {
   const [files, setFiles] = useState(initialFiles);
   const [error, setError] = useState('');
@@ -19,7 +18,7 @@ export function StorageModule() {
     const next = [...files];
     for (const file of Array.from(selected)) {
       if (!next.some((item) => item.name === file.name && item.size === file.size))
-        next.push({ id: crypto.randomUUID(), name: file.name, size: file.size });
+        next.push({ id: newId('file'), name: file.name, size: file.size });
     }
     if (next.length > 8) {
       setError('파일은 최대 8개까지 추가할 수 있습니다.');
@@ -42,8 +41,8 @@ export function StorageModule() {
           aria-label="저장 공간 사용률"
         />
         <div>
-          <strong>{sizeLabel(used)} 사용 중</strong>
-          <p className="module-small">전체 20 MB · {sizeLabel(20 * MB - used)} 남음</p>
+          <strong>{fileSize(used)} 사용 중</strong>
+          <p className="module-small">전체 20 MB · {fileSize(20 * MB - used)} 남음</p>
           <Badge variant="outline" size="sm">
             {files.length}개 파일
           </Badge>
@@ -76,7 +75,7 @@ export function StorageModule() {
             content: (
               <div className="module-member">
                 <span>{file.name}</span>
-                <span className="module-small">{sizeLabel(file.size)}</span>
+                <span className="module-small">{fileSize(file.size)}</span>
               </div>
             ),
             trailing: (

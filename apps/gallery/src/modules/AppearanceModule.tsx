@@ -79,7 +79,7 @@ export function AppearanceModule() {
               value={option.value}
               checked={theme === option.value}
               onChange={() => setTheme(option.value)}
-              className="appearance-theme-input"
+              className="appearance-theme-input nw-sr-only"
             />
             <span className="appearance-swatch" data-system={option.value === 'system' ? '' : undefined} aria-hidden="true">
               {(option.value === 'system' ? [false, true] : [option.value === 'dark']).map((isDark) => (

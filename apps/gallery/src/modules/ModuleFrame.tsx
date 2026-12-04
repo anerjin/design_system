@@ -1,6 +1,7 @@
 ﻿import { useState, type ReactNode } from 'react';
 import { Card, Button, Icon, Link, Divider } from '@neowave/core';
 import { detailHref } from '../router';
+import { copyText } from '../shared/clipboard';
 import type { ModuleDefinition } from './catalog';
 export function ModuleFrame({ module, children }: { module: ModuleDefinition; children: ReactNode }) {
   const [copyStatus, setCopyStatus] = useState('');
@@ -40,12 +41,8 @@ export function ModuleFrame({ module, children }: { module: ModuleDefinition; ch
               aria-label={`${module.pageId} 복사`}
               leftIcon={<Icon name={copyStatus === '복사됨' ? 'check' : 'copy'} size={12} />}
               onClick={async () => {
-                try {
-                  await navigator.clipboard.writeText(module.pageId);
-                  setCopyStatus('복사됨');
-                } catch {
-                  setCopyStatus('ID 텍스트를 선택해 복사해 주세요.');
-                }
+                const ok = await copyText(module.pageId);
+                setCopyStatus(ok ? '복사됨' : 'ID 텍스트를 선택해 복사해 주세요.');
               }}
             >
               {module.pageId}

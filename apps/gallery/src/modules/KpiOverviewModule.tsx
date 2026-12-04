@@ -2,6 +2,8 @@ import './kpi-overview.css';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Badge, Chart, CountingNumber, Icon, SlidingNumber, Tabs } from '@neowave/core';
 import type { ChartDataset, ChartProps } from '@neowave/core';
+import { LiveRegion } from '../shared/announce';
+import { won } from '../shared/format';
 
 type PeriodKey = 'month' | 'previous' | 'quarter';
 type Kind = 'amount' | 'count' | 'rate';
@@ -68,7 +70,7 @@ const SUFFIX: Record<Kind, string> = { amount: '', count: '명', rate: '%' };
 
 const round1 = (value: number) => Math.round(value * 10) / 10;
 const formatValue = (kind: Kind, value: number) =>
-  `${PREFIX[kind]}${new Intl.NumberFormat(LOCALE, FORMAT[kind]).format(value)}${SUFFIX[kind]}`;
+  kind === 'amount' ? won(value) : `${new Intl.NumberFormat(LOCALE, FORMAT[kind]).format(value)}${SUFFIX[kind]}`;
 
 /** 기간에 맞는 추이: 월은 최근 6개월, 분기는 1~4분기. 마지막 값이 선택한 기간이다. */
 function seriesFor(metric: Metric, period: PeriodKey) {
@@ -280,9 +282,7 @@ export function KpiOverviewModule() {
           </li>
         ))}
       </ul>
-      <p className="nw-sr-only" aria-live="polite">
-        {announcement}
-      </p>
+      <LiveRegion message={announcement} />
     </>
   );
 }

@@ -11,6 +11,9 @@ import {
   Rating,
   SlidingNumber,
 } from '@neowave/core';
+import { LiveRegion, useAnnouncer } from '../shared/announce';
+import { formatNumber } from '../shared/format';
+import { scrollBehavior } from '../shared/motion';
 
 /* ---- Data ------------------------------------------------------------ */
 
@@ -89,7 +92,7 @@ export function TestimonialsModule() {
   const carouselRef = useRef<HTMLDivElement>(null);
   const [seen, setSeen] = useState(false);
   const [slide, setSlide] = useState(0);
-  const [announce, setAnnounce] = useState('');
+  const [announcement, announce] = useAnnouncer();
   const [paused, setPaused] = useState(false);
 
   // The rating bars fill the first time the section scrolls into view
@@ -125,13 +128,12 @@ export function TestimonialsModule() {
     const next = (index + featured.length) % featured.length;
     const target = node?.children[next];
     if (!node || !(target instanceof HTMLElement)) return;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     node.scrollTo({
       left: node.scrollLeft + target.getBoundingClientRect().left - node.getBoundingClientRect().left,
-      behavior: reduced ? 'auto' : 'smooth',
+      behavior: scrollBehavior(),
     });
     setSlide(next);
-    setAnnounce(`후기 ${next + 1} / ${featured.length}: ${featured[next].name}, ${featured[next].company}`);
+    announce(`후기 ${next + 1} / ${featured.length}: ${featured[next].name}, ${featured[next].company}`);
   };
 
   return (
@@ -184,7 +186,7 @@ export function TestimonialsModule() {
                     size="xs"
                     value={seen ? (count / total) * 100 : 0}
                     aria-label={`${stars}점 리뷰`}
-                    aria-valuetext={`${count.toLocaleString('ko-KR')}개, ${percent}%`}
+                    aria-valuetext={`${formatNumber(count)}개, ${percent}%`}
                     className="testimonials-progress"
                   />
                   <span className="testimonials-bar-value" aria-hidden="true">
@@ -294,9 +296,7 @@ export function TestimonialsModule() {
               ))}
             </div>
           </div>
-          <p className="nw-sr-only" aria-live="polite">
-            {announce}
-          </p>
+          <LiveRegion message={announcement} />
         </div>
       </div>
 

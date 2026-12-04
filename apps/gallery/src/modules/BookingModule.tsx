@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Alert, Badge, Button, DatePicker, Fieldset, Icon, List, Select } from '@neowave/core';
+import { newId } from '../shared/ids';
 const times = ['09:00', '10:30', '13:00', '14:30', '16:00'];
 type Reservation = { id: string; day: string; time: string; room: string };
 export function BookingModule() {
@@ -73,7 +74,7 @@ export function BookingModule() {
         size="sm"
         disabled={!date || date < today || booked(time)}
         onClick={() => {
-          setReservations((current) => [...current, { id: crypto.randomUUID(), day, time, room }]);
+          setReservations((current) => [...current, { id: newId('booking'), day, time, room }]);
           setMessage(`${day} ${time} · ${room} 예약을 추가했습니다.`);
         }}
       >

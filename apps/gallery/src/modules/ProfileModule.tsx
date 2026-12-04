@@ -3,13 +3,20 @@ import { Alert, Avatar, Button, Fieldset, FileInput, Icon, Input, Label } from '
 interface Profile {
   name: string;
   email: string;
-  photo: File | null;
+  /** Data URL of the chosen image */
+  photo: string | null;
 }
 const initial: Profile = { name: '김서준', email: 'seojun@neowave.example', photo: null };
+const readAsDataUrl = (file: File) =>
+  new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
 export function ProfileModule() {
   const [saved, setSaved] = useState(initial);
   const [draft, setDraft] = useState(initial);
-  const [url, setUrl] = useState('');
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
@@ -21,15 +28,6 @@ export function ProfileModule() {
     },
     [],
   );
-  useEffect(() => {
-    if (!draft.photo) {
-      setUrl('');
-      return;
-    }
-    const next = URL.createObjectURL(draft.photo);
-    setUrl(next);
-    return () => URL.revokeObjectURL(next);
-  }, [draft.photo]);
   const dirty = draft.name !== saved.name || draft.email !== saved.email || draft.photo !== saved.photo;
   async function choose(file?: File) {
     if (!file) return;
@@ -42,16 +40,15 @@ export function ProfileModule() {
       return;
     }
     setPending(true);
-    const preview = URL.createObjectURL(file);
     try {
+      const preview = await readAsDataUrl(file);
       const image = new Image();
       image.src = preview;
       await image.decode();
-      if (token === request.current) setDraft((current) => ({ ...current, photo: file }));
+      if (token === request.current) setDraft((current) => ({ ...current, photo: preview }));
     } catch {
       if (token === request.current) setError('이미지를 읽을 수 없습니다. 다른 파일을 선택해 주세요.');
     } finally {
-      URL.revokeObjectURL(preview);
       if (token === request.current) setPending(false);
     }
   }
@@ -80,7 +77,7 @@ export function ProfileModule() {
             onClick={() => input.current?.click()}
           >
             <Avatar
-              src={url || undefined}
+              src={draft.photo || undefined}
               alt="내 프로필"
               initials={draft.name || '나'}
               size="sm"

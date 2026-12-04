@@ -1,5 +1,6 @@
 ﻿import { useState } from 'react';
 import { Badge, Icon, Input, Pagination, Select, Table, type TableColumn } from '@neowave/core';
+import { won } from '../shared/format';
 interface Order {
   id: string;
   customer: string;
@@ -37,7 +38,7 @@ const columns: TableColumn<Order>[] = [
     key: 'amount',
     label: '금액',
     align: 'right',
-    render: (_value, row) => `₩${row.amount.toLocaleString()}`,
+    render: (_value, row) => won(row.amount),
   },
 ];
 export function OrdersModule() {

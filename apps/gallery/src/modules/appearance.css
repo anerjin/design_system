@@ -40,14 +40,6 @@
   min-width: 0;
   cursor: pointer;
 }
-.appearance-theme-input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
 .appearance-swatch {
   position: relative;
   display: grid;

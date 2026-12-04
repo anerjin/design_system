@@ -13,6 +13,8 @@ import {
   ResizablePanel,
   ResizablePanelGroup,
 } from '@neowave/core';
+import { fileSize } from '../shared/format';
+import { newId } from '../shared/ids';
 const contacts = [
   {
     id: 'lee',
@@ -40,10 +42,6 @@ const emojis = [
 ];
 type Attachment = { id: string; name: string; size: number };
 type Reply = { id: string; text: string; attachments: Attachment[] };
-const fileSize = (bytes: number) =>
-  bytes < 1024 * 1024
-    ? `${Math.max(1, Math.ceil(bytes / 1024))} KB`
-    : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 
 export function InboxModule() {
   const root = useRef<HTMLDivElement>(null);
@@ -173,7 +171,7 @@ export function InboxModule() {
                       ...current,
                       [selected]: [
                         ...(current[selected] ?? []),
-                        { id: crypto.randomUUID(), text, attachments: pendingFiles },
+                        { id: newId('reply'), text, attachments: pendingFiles },
                       ],
                     }));
                     setDrafts((current) => ({ ...current, [selected]: '' }));
@@ -228,7 +226,7 @@ export function InboxModule() {
                         aria-label="답변 첨부파일"
                         onChange={(event) => {
                           const files = Array.from(event.target.files ?? []).map((file) => ({
-                            id: crypto.randomUUID(),
+                            id: newId('file'),
                             name: file.name,
                             size: file.size,
                           }));

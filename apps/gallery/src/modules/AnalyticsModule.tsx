@@ -1,5 +1,6 @@
 ﻿import { useState } from 'react';
 import { Badge, Chart, Select, Stat } from '@neowave/core';
+import { won } from '../shared/format';
 const series = {
   week: [42, 58, 51, 72, 68, 94, 86],
   month: [210, 286, 324, 382],
@@ -31,7 +32,7 @@ export function AnalyticsModule() {
           {
             id: 'revenue',
             title: '총 매출',
-            value: `₩${(total * 10000).toLocaleString()}`,
+            value: won(total * 10000),
             description: '선택한 기간의 합계',
           },
           {

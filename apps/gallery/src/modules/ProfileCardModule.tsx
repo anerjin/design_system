@@ -1,5 +1,5 @@
 import './profile-card.css';
-import { useEffect, useId, useState, type CSSProperties } from 'react';
+import { useId, useState, type CSSProperties } from 'react';
 import {
   Avatar,
   AvatarGroup,
@@ -8,8 +8,9 @@ import {
   Icon,
   Shine,
   Tabs,
-  toast,
 } from '@neowave/core';
+import { LiveRegion, useAnnouncer } from '../shared/announce';
+import { copyWithToast } from '../shared/clipboard';
 
 /* ---- Data ------------------------------------------------------------ */
 
@@ -88,27 +89,19 @@ export function ProfileCardModule() {
   const [following, setFollowing] = useState(false);
   // Right after a click the pointer is still on the button: wait for it to leave before offering "언팔로우"
   const [settled, setSettled] = useState(true);
-  const [announcement, setAnnouncement] = useState('');
-
-  useEffect(() => {
-    if (!announcement) return;
-    const timer = window.setTimeout(() => setAnnouncement(''), 2000);
-    return () => window.clearTimeout(timer);
-  }, [announcement]);
+  const [announcement, announce] = useAnnouncer();
 
   const toggleFollow = () => {
     setFollowing((value) => !value);
     setSettled(false);
-    setAnnouncement(following ? `${PROFILE.name}님 팔로우를 취소했어요` : `이제 ${PROFILE.name}님을 팔로우해요`);
+    announce(following ? `${PROFILE.name}님 팔로우를 취소했어요` : `이제 ${PROFILE.name}님을 팔로우해요`);
   };
 
   const copyProfile = async () => {
-    try {
-      await navigator.clipboard.writeText(PROFILE.url);
-      toast.success('프로필 링크를 복사했어요');
-    } catch {
-      toast.error(`클립보드에 접근할 수 없어요. 주소를 직접 복사해 주세요: ${PROFILE.url}`);
-    }
+    await copyWithToast(PROFILE.url, {
+      ok: '프로필 링크를 복사했어요',
+      fail: `클립보드에 접근할 수 없어요. 주소를 직접 복사해 주세요: ${PROFILE.url}`,
+    });
   };
 
   return (
@@ -261,9 +254,7 @@ export function ProfileCardModule() {
         ]}
       />
 
-      <p className="nw-sr-only" role="status">
-        {announcement}
-      </p>
+      <LiveRegion message={announcement} />
     </article>
   );
 }

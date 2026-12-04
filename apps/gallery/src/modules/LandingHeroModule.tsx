@@ -1,5 +1,6 @@
 import './landing-hero.css';
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { emailError } from '../shared/validate';
 import {
   AutoHeight,
   Avatar,
@@ -17,7 +18,6 @@ import {
 
 const people = ['김서준', '이하윤', '정민서', '박도현', '최지우', '한유나'];
 const words = ['더 빠르게', '더 가볍게', '더 아름답게', '팀과 함께'];
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export function LandingHeroModule() {
   const uid = useId();
@@ -57,8 +57,8 @@ export function LandingHeroModule() {
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const value = email.trim();
-    if (!value) return fail('이메일을 입력해 주세요.');
-    if (!EMAIL.test(value)) return fail('이메일 형식을 확인해 주세요. 예: name@company.com');
+    const problem = emailError(value);
+    if (problem) return fail(problem);
     setError('');
     setStep('sending');
     timer.current = window.setTimeout(() => setStep('sent'), 1000);

@@ -13,6 +13,7 @@ import {
   Modal,
   Pagination,
 } from '@neowave/core';
+import { scrollBehavior } from '../shared/motion';
 
 type Topic = '디자인' | '개발' | '제품' | '문화' | '인사이트';
 type Post = {
@@ -128,8 +129,7 @@ export function BlogModule() {
     requestAnimationFrame(() => {
       const feed = feedRef.current;
       if (!feed || feed.getBoundingClientRect().top >= 72) return;
-      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      feed.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
+      feed.scrollIntoView({ block: 'start', behavior: scrollBehavior() });
     });
   };
   const search = (value: string, focus = true) => {

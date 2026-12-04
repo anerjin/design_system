@@ -23,6 +23,9 @@ import {
   SlidingNumber,
   toast,
 } from '@neowave/core';
+import { LiveRegion, useAnnouncer } from '../shared/announce';
+import { fileSize } from '../shared/format';
+import { prefersReducedMotion, scrollBehavior } from '../shared/motion';
 
 /* ---- Data ------------------------------------------------------------ */
 
@@ -63,7 +66,8 @@ const PHOTOS: Photo[] = [
 ];
 const byId = new Map(PHOTOS.map((photo) => [photo.id, photo]));
 const RATIO: Record<Shape, string> = { tall: '3 / 4', square: '1 / 1', wide: '4 / 3' };
-const mb = (value: number) => `${value.toFixed(1)}MB`;
+/** Photo sizes in the data are megabytes */
+const mb = (value: number) => fileSize(value * 1024 * 1024);
 
 /* ---- View Transition helper (local) ----------------------------------- */
 
@@ -74,7 +78,7 @@ const HERO = 'photo-gallery-hero';
 const canTransition = () =>
   typeof document !== 'undefined' &&
   !!(document as TransitionDocument).startViewTransition &&
-  !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  !prefersReducedMotion();
 
 /**
  * Other named elements on the page (the gallery shell names <main> and its nav pills) get their own
@@ -161,7 +165,7 @@ export function PhotoGalleryModule() {
     null,
   );
   const [zoom, setZoom] = useState<{ on: boolean; x: number; y: number }>({ on: false, x: 50, y: 50 });
-  const [status, setStatus] = useState('');
+  const [announcement, announce] = useAnnouncer();
 
   useEffect(() => () => window.clearInterval(timer.current), []);
 
@@ -230,10 +234,9 @@ export function PhotoGalleryModule() {
     const strip = stripRef.current;
     const thumb = strip?.querySelector<HTMLElement>('[aria-current="true"]');
     if (!strip || !thumb) return;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     strip.scrollTo({
       left: thumb.offsetLeft - strip.clientWidth / 2 + thumb.clientWidth / 2,
-      behavior: reduced ? 'auto' : 'smooth',
+      behavior: scrollBehavior(),
     });
   }, [viewer]);
 
@@ -266,7 +269,7 @@ export function PhotoGalleryModule() {
   const toggleFavorite = (id: string) => {
     const on = !favorites.includes(id);
     setFavorites((list) => (on ? [...list, id] : list.filter((item) => item !== id)));
-    setStatus(on ? '즐겨찾기에 추가했어요' : '즐겨찾기에서 뺐어요');
+    announce(on ? '즐겨찾기에 추가했어요' : '즐겨찾기에서 뺐어요');
   };
 
   /* -- Selection + bulk download (demo) ---------------------------------- */
@@ -281,7 +284,7 @@ export function PhotoGalleryModule() {
   };
   const startDownload = () => {
     setDownload(0);
-    setStatus(`사진 ${selected.length}장을 압축하고 있어요`);
+    announce(`사진 ${selected.length}장을 압축하고 있어요`);
     window.clearInterval(timer.current);
     timer.current = window.setInterval(
       () => setDownload((value) => (value === null ? value : Math.min(100, value + 9 + Math.random() * 14))),
@@ -296,7 +299,7 @@ export function PhotoGalleryModule() {
     const total = selected.reduce((sum, id) => sum + (byId.get(id)?.size ?? 0), 0);
     const done = window.setTimeout(() => {
       toast.success(`사진 ${count}장 · ${mb(total)}를 내려받았어요`, { title: '다운로드 완료' });
-      setStatus(`사진 ${count}장을 내려받았어요`);
+      announce(`사진 ${count}장을 내려받았어요`);
       setSelecting(false);
       setSelected([]);
       setDownload(null);
@@ -449,9 +452,7 @@ export function PhotoGalleryModule() {
         </ul>
       )}
 
-      <p className="nw-sr-only" role="status">
-        {status}
-      </p>
+      <LiveRegion message={announcement} />
 
       <Modal
         open={viewer !== null}
@@ -574,10 +575,9 @@ export function PhotoGalleryModule() {
                 );
               })}
             </div>
-            <p className="nw-sr-only" aria-live="polite">
-              {viewer.ids.length}장 중 {viewer.pos + 1}번째: {current.title}
-              {zoom.on ? ', 확대됨' : ''}
-            </p>
+            <LiveRegion
+              message={`${viewer.ids.length}장 중 ${viewer.pos + 1}번째: ${current.title}${zoom.on ? ', 확대됨' : ''}`}
+            />
           </div>
         )}
       </Modal>

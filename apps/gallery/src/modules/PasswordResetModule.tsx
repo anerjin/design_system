@@ -1,23 +1,12 @@
 import './password-reset.css';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Alert, AutoHeight, Button, Countdown, Icon, Input, Label, Link, Progress, type IconName } from '@neowave/core';
+import { PASSWORD_STRENGTH, passwordScore } from '../shared/validate';
 
 type Phase = 'request' | 'sent' | 'reset' | 'done';
 const ORDER: Phase[] = ['request', 'sent', 'reset', 'done'];
 const RESEND_SECONDS = 30;
 
-const STRENGTH = [
-  { label: '입력 전', color: undefined },
-  { label: '약함', color: 'error' },
-  { label: '보통', color: 'warning' },
-  { label: '좋음', color: 'info' },
-  { label: '강함', color: 'success' },
-] as const;
-
-function strength(value: string) {
-  if (!value) return 0;
-  return [value.length >= 8, /[a-z]/i.test(value), /\d/.test(value), /[^a-z0-9\s]/i.test(value)].filter(Boolean).length;
-}
 
 const ICON: Record<Phase, IconName> = { request: 'lock', sent: 'mail-check', reset: 'lock', done: 'circle-check-big' };
 
@@ -36,8 +25,8 @@ export function PasswordResetModule() {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const firstRender = useRef(true);
 
-  const score = strength(password);
-  const level = STRENGTH[score];
+  const score = passwordScore(password);
+  const level = PASSWORD_STRENGTH[score];
   const match = confirm.length > 0 && confirm === password;
   const canSave = score >= 3 && match;
 

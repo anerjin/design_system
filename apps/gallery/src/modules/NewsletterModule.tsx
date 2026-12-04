@@ -1,5 +1,7 @@
 import './newsletter.css';
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { LiveRegion, useAnnouncer } from '../shared/announce';
+import { EMAIL_PATTERN, emailError } from '../shared/validate';
 import {
   AutoHeight,
   Avatar,
@@ -42,17 +44,13 @@ export function NewsletterModule() {
   const [invalid, setInvalid] = useState(false);
   const [duplicate, setDuplicate] = useState(false);
   const [topicError, setTopicError] = useState(false);
-  const [status, setStatus] = useState('');
+  const [status, announce] = useAnnouncer();
   const [count, setCount] = useState(18240);
   const [subscribed, setSubscribed] = useState<string[]>([]);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
   const value = email.trim();
-  const hint = duplicate
-    ? '이미 구독 중인 이메일이에요. 다른 주소를 입력해 주세요.'
-    : value === ''
-      ? '이메일을 입력해 주세요.'
-      : '이메일 형식을 확인해 주세요. 예: name@company.com';
+  const hint = duplicate ? '이미 구독 중인 이메일이에요. 다른 주소를 입력해 주세요.' : emailError(value);
 
   const focusEmail = () => requestAnimationFrame(() => inputRef.current?.focus());
 
@@ -63,7 +61,7 @@ export function NewsletterModule() {
       setTopicError(true);
       return;
     }
-    setStatus('');
+    announce('');
     setStep('sending');
     timer.current = window.setTimeout(() => {
       const key = value.toLowerCase();
@@ -73,14 +71,14 @@ export function NewsletterModule() {
         setDuplicate(true);
         setInvalid(true);
         inputRef.current?.setCustomValidity('이미 구독 중인 이메일입니다.');
-        setStatus('이미 구독 중인 이메일이에요. 다른 주소를 입력해 주세요.');
+        announce('이미 구독 중인 이메일이에요. 다른 주소를 입력해 주세요.');
         focusEmail();
         return;
       }
       setSubscribed((list) => [...list, key]);
       setCount((total) => total + 1);
       setStep('done');
-      setStatus(`${value} 주소로 구독을 완료했어요.`);
+      announce(`${value} 주소로 구독을 완료했어요.`);
       requestAnimationFrame(() => doneRef.current?.focus());
     }, 1100);
   };
@@ -89,7 +87,7 @@ export function NewsletterModule() {
     setEmail('');
     setInvalid(false);
     setDuplicate(false);
-    setStatus('');
+    announce('');
     setStep('form');
     focusEmail();
   };
@@ -180,7 +178,7 @@ export function NewsletterModule() {
                   id={`${uid}-email`}
                   type="email"
                   required
-                  pattern="[^@\s]+@[^@\s]+\.[^@\s]{2,}"
+                  pattern={EMAIL_PATTERN.source}
                   autoComplete="email"
                   inputMode="email"
                   placeholder="name@company.com"
@@ -264,9 +262,7 @@ export function NewsletterModule() {
           </form>
         )}
       </AutoHeight>
-      <p className="nw-sr-only" role="status">
-        {status}
-      </p>
+      <LiveRegion message={status} />
     </section>
   );
 }

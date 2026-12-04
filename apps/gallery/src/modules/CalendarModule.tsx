@@ -28,6 +28,9 @@ import {
   Tabs,
   type Color,
 } from '@neowave/core';
+import { LiveRegion, useAnnouncer } from '../shared/announce';
+import { newId } from '../shared/ids';
+import { scrollBehavior } from '../shared/motion';
 
 /* ---- Data ------------------------------------------------------------ */
 
@@ -269,8 +272,7 @@ function CalendarGrid({
     const region = regionRef.current;
     if (!region) return;
     const top = Math.max(0, (scrollTo.minutes / 60) * ROW - ROW * 1.5);
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    region.scrollTo({ top, behavior: first.current || reduced ? 'auto' : 'smooth' });
+    region.scrollTo({ top, behavior: first.current ? 'auto' : scrollBehavior() });
     first.current = false;
   }, [scrollTo.token, scrollTo.minutes, regionRef]);
 
@@ -510,7 +512,7 @@ export function CalendarModule() {
     place: '',
   });
   const [error, setError] = useState('');
-  const [announcement, setAnnouncement] = useState('');
+  const [announcement, announce] = useAnnouncer();
 
   // Narrow cards (phones) start on the day view
   const rootRef = useRef<HTMLDivElement>(null);
@@ -566,7 +568,7 @@ export function CalendarModule() {
       return;
     }
     const created: CalendarEvent = {
-      id: crypto.randomUUID(),
+      id: newId('event'),
       title,
       date: draft.date,
       start,
@@ -577,7 +579,7 @@ export function CalendarModule() {
     setEvents((current) => [...current, created]);
     setFormOpen(false);
     setScrollTo((current) => ({ minutes: start, token: current.token + 1 }));
-    setAnnouncement(`${dateLabel(parse(draft.date))} ${span(created)}에 ‘${title}’ 일정을 추가했습니다.`);
+    announce(`${dateLabel(parse(draft.date))} ${span(created)}에 ‘${title}’ 일정을 추가했습니다.`);
   };
 
   const title =
@@ -609,7 +611,7 @@ export function CalendarModule() {
       }}
       onDelete={(target) => {
         setEvents((current) => current.filter((item) => item.id !== target.id));
-        setAnnouncement(`‘${target.title}’ 일정을 삭제했습니다.`);
+        announce(`‘${target.title}’ 일정을 삭제했습니다.`);
         requestAnimationFrame(() => regionRef.current?.focus({ preventScroll: true }));
       }}
     />
@@ -692,9 +694,7 @@ export function CalendarModule() {
           </li>
         ))}
       </ul>
-      <p className="nw-sr-only" role="status">
-        {announcement}
-      </p>
+      <LiveRegion message={announcement} />
 
       <Modal
         open={formOpen}

@@ -12,6 +12,7 @@ import {
   Modal,
   Select,
 } from '@neowave/core';
+import { newId } from '../shared/ids';
 const initialMembers = [
   { id: '1', name: '김서준', email: 'seojun@neowave.example', role: '관리자', pending: false },
   { id: '2', name: '이하윤', email: 'hayun@neowave.example', role: '멤버', pending: false },
@@ -108,7 +109,7 @@ export function TeamModule() {
             }
             setMembers((current) => [
               ...current,
-              { id: crypto.randomUUID(), name: address.split('@')[0], email: address, role, pending: true },
+              { id: newId('member'), name: address.split('@')[0], email: address, role, pending: true },
             ]);
             setOpen(false);
             setEmail('');

@@ -21,6 +21,9 @@ import {
   toast,
   type IconName,
 } from '@neowave/core';
+import { LiveRegion, useAnnouncer } from '../shared/announce';
+import { copyWithToast } from '../shared/clipboard';
+import { scrollBehavior } from '../shared/motion';
 
 /* ---- Data ------------------------------------------------------------ */
 
@@ -320,13 +323,7 @@ function CopyButton({ text, label, done }: { text: string; label: string; done: 
         data-copied={copied || undefined}
         aria-label={copied ? '복사됨' : label}
         onClick={async () => {
-          try {
-            await navigator.clipboard.writeText(text);
-            setCopied(true);
-            toast.success(done, { placement: 'bottom-end', autoClose: 2200 });
-          } catch {
-            toast.error('복사하지 못했습니다. 직접 선택해 복사해 주세요.', { placement: 'bottom-end' });
-          }
+          if (await copyWithToast(text, { ok: done, fail: '복사하지 못했습니다. 직접 선택해 복사해 주세요.' })) setCopied(true);
         }}
       >
         <span className="ai-chat-swap" aria-hidden="true">
@@ -390,7 +387,7 @@ export function AiChatModule() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [model, setModel] = useState<ModelId>('pro');
   const [draft, setDraft] = useState('');
-  const [announce, setAnnounce] = useState('');
+  const [announcement, announce] = useAnnouncer();
   const [below, setBelow] = useState(false);
 
   const active = messages.find(
@@ -427,7 +424,7 @@ export function AiChatModule() {
         const shown = cuts.current[Math.min(step, cuts.current.length) - 1] ?? text.length;
         if (step >= cuts.current.length) {
           patch(id, { state: 'done', shown: text.length });
-          setAnnounce(`${spec.name} 답변 완료. ${plain(text)}`);
+          announce(`${spec.name} 답변 완료. ${plain(text)}`);
           return;
         }
         patch(id, { shown });
@@ -447,7 +444,7 @@ export function AiChatModule() {
       { id, role: 'assistant', prompt: text, model, variant: 0, text: answerFor(text, 0), shown: 0, state: 'thinking' },
     ]);
     setDraft('');
-    setAnnounce('');
+    announce('');
     run(id, text, model, 0);
   };
 
@@ -455,7 +452,7 @@ export function AiChatModule() {
     if (!active) return;
     window.clearTimeout(timer.current);
     patch(active.id, { state: 'stopped' });
-    setAnnounce('답변 생성을 중지했습니다.');
+    announce('답변 생성을 중지했습니다.');
     inputRef.current?.focus();
   };
 
@@ -475,14 +472,14 @@ export function AiChatModule() {
       feedback: undefined,
       reason: undefined,
     });
-    setAnnounce('');
+    announce('');
     run(message.id, message.prompt, model, variant);
   };
 
   const reset = () => {
     window.clearTimeout(timer.current);
     setMessages([]);
-    setAnnounce('새 대화를 시작했습니다.');
+    announce('새 대화를 시작했습니다.');
     setBelow(false);
     inputRef.current?.focus();
   };
@@ -492,8 +489,7 @@ export function AiChatModule() {
     const log = logRef.current;
     if (!log) return;
     if (stick.current) {
-      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      log.scrollTo({ top: log.scrollHeight, behavior: generating || reduced ? 'auto' : 'smooth' });
+      log.scrollTo({ top: log.scrollHeight, behavior: generating ? 'auto' : scrollBehavior() });
     } else setBelow(true);
   }, [messages, generating]);
 
@@ -517,8 +513,7 @@ export function AiChatModule() {
     if (!log) return;
     stick.current = true;
     setBelow(false);
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    log.scrollTo({ top: log.scrollHeight, behavior: reduced ? 'auto' : 'smooth' });
+    log.scrollTo({ top: log.scrollHeight, behavior: scrollBehavior() });
   };
 
   const submit = (event?: FormEvent) => {
@@ -637,9 +632,7 @@ export function AiChatModule() {
           </Button>
         )}
       </div>
-      <p className="nw-sr-only" aria-live="polite">
-        {announce}
-      </p>
+      <LiveRegion message={announcement} />
 
       <form className="ai-chat-composer" onSubmit={submit}>
         <Textarea

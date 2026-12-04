@@ -15,6 +15,7 @@ import {
   Input,
   Select,
 } from '@neowave/core';
+import { newId } from '../shared/ids';
 
 const columns = [
   { value: 'todo', label: '할 일' },
@@ -44,7 +45,7 @@ export function KanbanModule() {
           if (!title.trim()) return;
           setTasks((current) => [
             ...current,
-            { id: crypto.randomUUID(), title: title.trim(), owner: '나', status: 'todo' },
+            { id: newId('task'), title: title.trim(), owner: '나', status: 'todo' },
           ]);
           setTitle('');
           setMessage('새 작업을 추가했습니다.');

@@ -12,6 +12,7 @@ import {
   cx,
   type StatusColor,
 } from '@neowave/core';
+import { LiveRegion, useAnnouncer } from '../shared/announce';
 
 /* ---- Data ------------------------------------------------------------------------------------ */
 
@@ -213,7 +214,7 @@ export function StatusPageModule() {
   const [recovered, setRecovered] = useState(false);
   const [checking, setChecking] = useState(false);
   const [checked, setChecked] = useState('14:32 확인');
-  const [announcement, setAnnouncement] = useState('');
+  const [announcement, announce] = useAnnouncer();
   const [refreshes, setRefreshes] = useState(0);
   const [showAll, setShowAll] = useState(false);
   const [range, setRange] = useState(90);
@@ -327,17 +328,17 @@ export function StatusPageModule() {
   const refresh = () => {
     if (checking) return;
     setChecking(true);
-    setAnnouncement('상태를 확인하는 중입니다.');
+    announce('상태를 확인하는 중입니다.');
     timer.current = window.setTimeout(() => {
       setChecking(false);
       setChecked('방금 확인');
       if (!recovered) {
         setRecovered(true);
-        setAnnouncement('결제 서비스가 복구되었습니다. 전체 정상입니다.');
+        announce('결제 서비스가 복구되었습니다. 전체 정상입니다.');
       } else {
         // 같은 문장을 다시 넣으면 스크린 리더가 읽지 않으므로 횟수를 붙인다
         setRefreshes(refreshes + 1);
-        setAnnouncement(`다시 확인했습니다. 변경 사항이 없습니다. (${refreshes + 1}회째)`);
+        announce(`다시 확인했습니다. 변경 사항이 없습니다. (${refreshes + 1}회째)`);
       }
     }, 900);
   };
@@ -369,9 +370,7 @@ export function StatusPageModule() {
           </Button>
         </div>
       </div>
-      <p className="nw-sr-only" aria-live="polite">
-        {announcement}
-      </p>
+      <LiveRegion message={announcement} />
 
       <section className="status-page-section" aria-labelledby={`${uid}-services`}>
         <div className="module-row">
@@ -496,9 +495,7 @@ export function StatusPageModule() {
           </span>
           <span>오늘</span>
         </div>
-        <p className="nw-sr-only" aria-live="polite">
-          {scopeName} 최근 {range}일 가동률 {percent.format(uptime)}%
-        </p>
+        <LiveRegion message={`${scopeName} 최근 ${range}일 가동률 ${percent.format(uptime)}%`} />
         <ul className="status-page-legend" aria-label="막대 색 범례">
           {(['ok', 'degraded', 'outage', 'maintenance'] as State[]).map((state) => (
             <li key={state}>

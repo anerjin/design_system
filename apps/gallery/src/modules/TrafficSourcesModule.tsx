@@ -12,6 +12,8 @@ import {
   Tabs,
 } from '@neowave/core';
 import type { ChartProps } from '@neowave/core';
+import { LiveRegion } from '../shared/announce';
+import { formatNumber, signedPercent } from '../shared/format';
 
 type PeriodKey = 'today' | '7d' | '30d' | '90d';
 
@@ -51,7 +53,6 @@ const SHARE_FORMAT: Intl.NumberFormatOptions = {
   minimumFractionDigits: 1,
   maximumFractionDigits: 1,
 };
-const count = (value: number) => value.toLocaleString(LOCALE);
 const percent = (value: number) => value.toFixed(1);
 
 export function TrafficSourcesModule() {
@@ -115,7 +116,7 @@ export function TrafficSourcesModule() {
   const announcement = !changed
     ? ''
     : visits
-      ? `${meta.long} 방문 ${count(total)}회, 최다 유입 ${CHANNELS[top].name} ${percent(shares[top])}%`
+      ? `${meta.long} 방문 ${formatNumber(total)}회, 최다 유입 ${CHANNELS[top].name} ${percent(shares[top])}%`
       : '오늘 방문 데이터는 아직 집계 중입니다.';
 
   return (
@@ -167,7 +168,7 @@ export function TrafficSourcesModule() {
                     </dd>
                     <dd className="traffic-sources-growth">
                       <Badge size="sm" variant="soft" color={growth >= 0 ? 'success' : 'error'}>
-                        {`${growth >= 0 ? '+' : '−'}${percent(Math.abs(growth))}%`}
+                        {signedPercent(growth, 1)}
                       </Badge>
                       <span className="module-small">이전 기간 대비</span>
                     </dd>
@@ -213,7 +214,7 @@ export function TrafficSourcesModule() {
                           </Badge>
                         )}
                       </span>
-                      <span className="traffic-sources-visits">{count(visits[i])}회</span>
+                      <span className="traffic-sources-visits">{formatNumber(visits[i])}회</span>
                       <span className="traffic-sources-share">{percent(shares[i])}%</span>
                       <Progress
                         className="traffic-sources-bar"
@@ -240,9 +241,7 @@ export function TrafficSourcesModule() {
           </div>
         )}
       </AutoHeight>
-      <p className="nw-sr-only" aria-live="polite">
-        {announcement}
-      </p>
+      <LiveRegion message={announcement} />
     </>
   );
 }

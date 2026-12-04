@@ -19,6 +19,10 @@ import {
   type SortConfig,
   type TableColumn,
 } from '@neowave/core';
+import { LiveRegion, useAnnouncer } from '../shared/announce';
+import { newId } from '../shared/ids';
+import { relativeTime } from '../shared/time';
+import { emailError } from '../shared/validate';
 
 type Role = 'admin' | 'member' | 'viewer';
 type Status = 'active' | 'invited' | 'inactive';
@@ -81,7 +85,6 @@ const seed: User[] = [
 ];
 
 const ALL: Filters = { query: '', role: 'all', status: 'all' };
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 const matchesSearch = (user: User, filters: Filters) => {
   const query = filters.query.trim().toLowerCase();
@@ -93,22 +96,7 @@ const matchesSearch = (user: User, filters: Filters) => {
 const matchesAll = (user: User, filters: Filters) =>
   matchesSearch(user, filters) && (filters.status === 'all' || user.status === filters.status);
 
-const rtf = new Intl.RelativeTimeFormat('ko', { numeric: 'auto' });
 const fullDate = new Intl.DateTimeFormat('ko-KR', { dateStyle: 'medium', timeStyle: 'short' });
-
-function relative(time: number) {
-  const diff = time - Date.now();
-  const minutes = Math.round(diff / MIN);
-  if (minutes > -1) return '방금 전';
-  if (minutes > -60) return rtf.format(minutes, 'minute');
-  const hours = Math.round(diff / HOUR);
-  if (hours > -24) return rtf.format(hours, 'hour');
-  const days = Math.round(diff / DAY);
-  if (days > -7) return rtf.format(days, 'day');
-  if (days > -30) return rtf.format(Math.round(days / 7), 'week');
-  if (days > -365) return rtf.format(Math.round(days / 30), 'month');
-  return rtf.format(Math.round(days / 365), 'year');
-}
 
 /** 한글 이름은 끝 두 글자, 영문(초대 직후 메일 아이디)은 앞 두 글자 */
 const initialsOf = (name: string) => (/[가-힣]/.test(name) ? name.slice(-2) : name.slice(0, 2));
@@ -149,6 +137,7 @@ export function UsersAdminModule() {
   const [flash, setFlash] = useState<{ ids: string[]; n: number; fresh: boolean }>({ ids: [], n: 0, fresh: false });
   const [leaving, setLeaving] = useState<string[]>([]);
   const [message, setMessage] = useState<{ n: number; text: string; undo?: User[] } | null>(null);
+  const [spoken, speak] = useAnnouncer();
   const [confirm, setConfirm] = useState<Confirm | null>(null);
   const [inviteOpen, setInviteOpen] = useState(false);
   const [email, setEmail] = useState('');
@@ -190,7 +179,10 @@ export function UsersAdminModule() {
     setSelected((current) => current.filter((key) => keep.has(key)));
   };
 
-  const announce = (text: string, undo?: User[]) => setMessage((current) => ({ n: (current?.n ?? 0) + 1, text, undo }));
+  const announce = (text: string, undo?: User[]) => {
+    setMessage((current) => ({ n: (current?.n ?? 0) + 1, text, undo }));
+    speak(text);
+  };
 
   const flashRows = (ids: string[], fresh = false) => {
     const n = flash.n + 1;
@@ -272,13 +264,8 @@ export function UsersAdminModule() {
 
   const invite = () => {
     const address = email.trim().toLowerCase();
-    const problem = !address
-      ? '이메일 주소를 입력해 주세요.'
-      : !EMAIL.test(address)
-        ? '이메일 형식이 올바르지 않습니다. 예: name@company.com'
-        : users.some((user) => user.email === address)
-          ? '이미 워크스페이스에 있는 사용자입니다.'
-          : '';
+    const problem =
+      emailError(address) || (users.some((user) => user.email === address) ? '이미 워크스페이스에 있는 사용자입니다.' : '');
     if (problem) {
       setError(problem);
       setAttempt((value) => value + 1);
@@ -286,7 +273,7 @@ export function UsersAdminModule() {
       return;
     }
     const user: User = {
-      id: crypto.randomUUID(),
+      id: newId('user'),
       name: address.split('@')[0],
       email: address,
       role: inviteRole,
@@ -357,7 +344,7 @@ export function UsersAdminModule() {
             dateTime={new Date(user.lastSeen).toISOString()}
             title={fullDate.format(user.lastSeen)}
           >
-            {relative(user.lastSeen)}
+            {relativeTime(user.lastSeen)}
           </time>
         ),
     },
@@ -492,7 +479,7 @@ export function UsersAdminModule() {
           )}
         </div>
         <div className="users-admin-result">
-          <p className="users-admin-message" role="status">
+          <p className="users-admin-message">
             {message && (
               <span key={message.n} className="users-admin-message-text">
                 <Icon name="circle-check" size={14} />
@@ -500,6 +487,7 @@ export function UsersAdminModule() {
               </span>
             )}
           </p>
+          <LiveRegion message={spoken} />
           {message?.undo && (
             <Button size="xs" variant="ghost" onClick={undo}>
               되돌리기

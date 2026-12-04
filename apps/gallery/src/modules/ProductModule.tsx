@@ -1,5 +1,7 @@
 import './product.css';
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
+import { won } from '../shared/format';
+import { scrollBehavior } from '../shared/motion';
 import {
   Accordion,
   AutoHeight,
@@ -104,7 +106,6 @@ const reviews = [
     helpful: 9,
   },
 ];
-const won = (value: number) => `₩${value.toLocaleString('ko-KR')}`;
 const PRICE = 59000;
 const ORIGINAL = 79000;
 const STOCK = 5;
@@ -155,8 +156,7 @@ export function ProductModule() {
     const node = carouselRef.current;
     const target = node?.children[index];
     if (!node || !(target instanceof HTMLElement)) return;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    node.scrollTo({ left: target.offsetLeft - node.offsetLeft, behavior: reduced ? 'auto' : 'smooth' });
+    node.scrollTo({ left: target.offsetLeft - node.offsetLeft, behavior: scrollBehavior() });
     setSlide(index);
   };
 
@@ -245,12 +245,7 @@ export function ProductModule() {
                 variant="link"
                 className="product-review-link"
                 onClick={() =>
-                  reviewsRef.current?.scrollIntoView({
-                    block: 'start',
-                    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
-                      ? 'auto'
-                      : 'smooth',
-                  })
+                  reviewsRef.current?.scrollIntoView({ block: 'start', behavior: scrollBehavior() })
                 }
               >
                 리뷰 {reviewTotal}개

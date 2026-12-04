@@ -16,6 +16,8 @@ import {
   type IconName,
   type TableColumn,
 } from '@neowave/core';
+import { downloadCsv } from '../shared/download';
+import { dayLabel } from '../shared/time';
 import { ACTIONS, createAuditEvents, type AuditAction, type AuditChange, type AuditEvent } from './audit-logData';
 
 type Period = 'today' | '7d' | '30d';
@@ -47,23 +49,16 @@ const dayFormat = new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeri
 const startOfDay = (time: number) => new Date(time).setHours(0, 0, 0, 0);
 const pad = (value: number) => String(value).padStart(2, '0');
 
-function dayLabel(time: number, now: number) {
-  const diff = Math.round((startOfDay(now) - startOfDay(time)) / DAY);
+/** '오늘 · 12월 4일 목요일', '어제 · …', 그 밖에는 날짜만 */
+function dayHeading(time: number, now: number) {
+  const label = dayLabel(time, now);
   const date = dayFormat.format(time);
-  if (diff === 0) return `오늘 · ${date}`;
-  if (diff === 1) return `어제 · ${date}`;
-  return date;
+  return label === date ? date : `${label} · ${date}`;
 }
 
 function csvTime(time: number) {
   const d = new Date(time);
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-}
-
-/** 따옴표·쉼표·줄바꿈을 감싸고, 스프레드시트가 수식으로 읽을 수 있는 첫 글자는 막는다 */
-function csvCell(value: string) {
-  const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
-  return /[",\r\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
 }
 
 const changeText = (change: AuditChange) => `${change.field}: ${change.before ?? '없음'} → ${change.after ?? '없음'}`;
@@ -144,7 +139,7 @@ export function AuditLogModule() {
     const key = String(startOfDay(event.at));
     const last = groups[groups.length - 1];
     if (last?.key === key) last.events.push(event);
-    else groups.push({ key, label: dayLabel(event.at, now), events: [event] });
+    else groups.push({ key, label: dayHeading(event.at, now), events: [event] });
   }
 
   // 필터가 바뀌면 첫 쪽부터 다시 보여 준다
@@ -199,16 +194,7 @@ export function AuditLogModule() {
       event.device,
       event.changes.map(changeText).join('; '),
     ]);
-    const csv = [header, ...rows].map((row) => row.map(csvCell).join(',')).join('\r\n');
-    // BOM을 붙여 엑셀에서도 한글이 깨지지 않게 한다
-    const url = URL.createObjectURL(new Blob(['﻿', csv], { type: 'text/csv;charset=utf-8' }));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `audit-log-${csvTime(Date.now()).slice(0, 10)}.csv`;
-    document.body.append(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 0);
+    downloadCsv(`audit-log-${csvTime(Date.now()).slice(0, 10)}.csv`, [header, ...rows]);
     toast.success(`감사 로그 ${filtered.length}건을 CSV 파일로 내보냈습니다.`, {
       placement: 'bottom-end',
       autoClose: 3000,

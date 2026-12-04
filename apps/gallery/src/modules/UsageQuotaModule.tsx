@@ -15,6 +15,9 @@ import {
   SlidingNumber,
   type IconName,
 } from '@neowave/core';
+import { LiveRegion } from '../shared/announce';
+import { compactNumber, formatNumber, won } from '../shared/format';
+import { shortDate } from '../shared/time';
 
 type ItemId = 'api' | 'storage' | 'seats';
 type PeriodId = 'this' | 'last' | 'quarter';
@@ -33,17 +36,13 @@ const PLANS: Record<PlanId, { label: string; price: number; limits: Record<ItemI
   pro: { label: 'Pro', price: 99000, limits: { api: 5_000_000, storage: 1000, seats: 100 } },
 };
 
-const NUMBER = new Intl.NumberFormat('ko-KR');
-const COMPACT = new Intl.NumberFormat('ko-KR', { notation: 'compact', maximumFractionDigits: 1 });
 const DECIMAL = new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 1 });
-const DAY = new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric' });
-const won = (value: number) => `₩${NUMBER.format(value)}`;
 
 /** 저장 공간은 GB 단위로 들고 있다 — 1,000GB부터 TB로 보여 준다 */
 function amount(item: ItemId, value: number, limit = false) {
-  if (item === 'api') return limit ? `${COMPACT.format(value)} 건` : `${NUMBER.format(value)}건`;
+  if (item === 'api') return limit ? `${compactNumber(value)} 건` : `${formatNumber(value)}건`;
   if (item === 'storage') return value >= 1000 ? `${DECIMAL.format(value / 1000)}TB` : `${DECIMAL.format(value)}GB`;
-  return `${NUMBER.format(value)}석`;
+  return `${formatNumber(value)}석`;
 }
 
 /** 오늘 날짜로 결제 기간을 만든다. API 호출은 기간 합계, 저장 공간·좌석은 기간 중 최고치다 */
@@ -52,7 +51,7 @@ function buildPeriods() {
   const y = today.getFullYear();
   const m = today.getMonth();
   const range = (from: number, to: number) =>
-    `${DAY.format(new Date(y, m + from, 1))} – ${DAY.format(new Date(y, m + to + 1, 0))}`;
+    `${shortDate(new Date(y, m + from, 1).getTime())} – ${shortDate(new Date(y, m + to + 1, 0).getTime())}`;
   const daysLeft = new Date(y, m + 1, 0).getDate() - today.getDate() + 1;
   return {
     this: {
@@ -90,13 +89,13 @@ function explain(item: ItemId, used: number, limit: number, level: Level, curren
   if (item === 'api') {
     if (level === 'error')
       return current
-        ? `한도를 ${NUMBER.format(over)}건 넘었습니다. 초기화될 때까지 새 API 요청은 429 오류로 거부됩니다.`
-        : `한도를 ${NUMBER.format(over)}건 넘어, 넘친 요청은 429 오류로 거부되었습니다.`;
+        ? `한도를 ${formatNumber(over)}건 넘었습니다. 초기화될 때까지 새 API 요청은 429 오류로 거부됩니다.`
+        : `한도를 ${formatNumber(over)}건 넘어, 넘친 요청은 429 오류로 거부되었습니다.`;
     if (level === 'warning')
       return current
-        ? `${NUMBER.format(left)}건 남았습니다. 한도에 닿으면 API 요청이 거부됩니다.`
-        : `한도까지 ${NUMBER.format(left)}건 남기고 마감했습니다.`;
-    return current ? `${NUMBER.format(left)}건 남았습니다.` : '한도 안에서 사용했습니다.';
+        ? `${formatNumber(left)}건 남았습니다. 한도에 닿으면 API 요청이 거부됩니다.`
+        : `한도까지 ${formatNumber(left)}건 남기고 마감했습니다.`;
+    return current ? `${formatNumber(left)}건 남았습니다.` : '한도 안에서 사용했습니다.';
   }
   if (item === 'storage') {
     if (level === 'error')
@@ -413,9 +412,7 @@ export function UsageQuotaModule() {
 
       <AutoHeight className="usage-quota-slot">{notice}</AutoHeight>
 
-      <p role="status" className="nw-sr-only">
-        {`${period.label} 사용량: 주의 ${warned.length}개, 한도 도달 ${blocked.length}개`}
-      </p>
+      <LiveRegion message={`${period.label} 사용량: 주의 ${warned.length}개, 한도 도달 ${blocked.length}개`} />
     </div>
   );
 }

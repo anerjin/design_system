@@ -1,6 +1,7 @@
 import './roadmap.css';
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { AutoHeight, Avatar, Badge, Icon, Progress, Steps, Tabs, cx, type Color } from '@neowave/core';
+import { LiveRegion } from '../shared/announce';
 
 /* ---- Data ------------------------------------------------------------------------------------ */
 
@@ -501,9 +502,7 @@ export function RoadmapModule() {
           }))}
         />
       </div>
-      <p className="nw-sr-only" aria-live="polite">
-        {filtered ? `${label.label} 항목 ${visible.length}개를 표시합니다.` : ''}
-      </p>
+      <LiveRegion message={filtered ? `${label.label} 항목 ${visible.length}개를 표시합니다.` : ''} />
     </div>
   );
 }

@@ -130,15 +130,6 @@
   color: var(--nw-success-content);
   animation: nw-pop var(--nw-spring-bounce);
 }
-.sign-up-sr {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 .sign-up-actions {
   display: flex;
   flex-wrap: wrap;

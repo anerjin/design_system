@@ -38,6 +38,10 @@ import {
   type SortDirection,
   type TableColumn,
 } from '@neowave/core';
+import { LiveRegion } from '../shared/announce';
+import { fileSize } from '../shared/format';
+import { newId } from '../shared/ids';
+import { clock, dayLabel, shortDate } from '../shared/time';
 
 /* ---- Data ------------------------------------------------------------ */
 
@@ -130,23 +134,11 @@ function seed(): Entry[] {
   }));
 }
 
-const formatSize = (bytes: number) =>
-  bytes < KB
-    ? `${bytes} B`
-    : bytes < MB
-      ? `${Math.max(1, Math.round(bytes / KB))} KB`
-      : bytes < 1024 * MB
-        ? `${(bytes / MB).toFixed(1)} MB`
-        : `${(bytes / 1024 / MB).toFixed(1)} GB`;
 const formatDate = (timestamp: number) => {
   const date = new Date(timestamp);
-  const now = new Date();
-  const clock = date.toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' });
-  const yesterday = new Date(now);
-  yesterday.setDate(now.getDate() - 1);
-  if (date.toDateString() === now.toDateString()) return `오늘 ${clock}`;
-  if (date.toDateString() === yesterday.toDateString()) return `어제 ${clock}`;
-  if (date.getFullYear() === now.getFullYear()) return `${date.getMonth() + 1}월 ${date.getDate()}일`;
+  const day = dayLabel(timestamp);
+  if (day === '오늘' || day === '어제') return `${day} ${clock(timestamp)}`;
+  if (date.getFullYear() === new Date().getFullYear()) return shortDate(timestamp);
   return `${date.getFullYear()}. ${date.getMonth() + 1}. ${date.getDate()}.`;
 };
 const INVALID = /[\\/:*?"<>|]/;
@@ -339,7 +331,7 @@ export function FileManagerModule() {
       setNotice({ text: `이름을 ‘${value}’(으)로 바꿨습니다.` });
       flash([id]);
     } else {
-      const id = crypto.randomUUID();
+      const id = newId('folder');
       setEntries((current) => [
         ...current,
         { id, name: value, kind: 'folder', parent: folder, size: 0, modified: Date.now() },
@@ -352,7 +344,7 @@ export function FileManagerModule() {
 
   const startUpload = (files: File[]) => {
     const created = files.map((file) => ({
-      id: crypto.randomUUID(),
+      id: newId('upload'),
       name: file.name,
       size: file.size,
       folder,
@@ -378,7 +370,7 @@ export function FileManagerModule() {
         window.clearInterval(timer);
         timers.current.delete(upload.id);
         if (status === 'error') return;
-        const id = crypto.randomUUID();
+        const id = newId('file');
         setEntries((current) => {
           const taken = new Set(current.filter((e) => e.parent === upload.folder).map((e) => e.name));
           const dot = upload.name.lastIndexOf('.');
@@ -432,7 +424,7 @@ export function FileManagerModule() {
             </button>
             {compact && (
               <span className="module-small">
-                {row.kind === 'folder' ? `항목 ${childCount(row.id)}개` : formatSize(row.size)} ·{' '}
+                {row.kind === 'folder' ? `항목 ${childCount(row.id)}개` : fileSize(row.size)} ·{' '}
                 {formatDate(row.modified)}
               </span>
             )}
@@ -451,7 +443,7 @@ export function FileManagerModule() {
             width: 96,
             sortFn: compare('size', sort.direction),
             render: (_: unknown, row: Entry) =>
-              row.kind === 'folder' ? `${childCount(row.id)}개` : formatSize(row.size),
+              row.kind === 'folder' ? `${childCount(row.id)}개` : fileSize(row.size),
           },
           {
             key: 'modified',
@@ -664,9 +656,7 @@ export function FileManagerModule() {
           </Button>
         </div>
       )}
-      <p className="nw-sr-only" role="status">
-        {notice?.text}
-      </p>
+      <LiveRegion message={notice?.text ?? ''} />
 
       <ContextMenu>
         <ContextMenuTrigger
@@ -765,7 +755,7 @@ export function FileManagerModule() {
                         </span>
                         <span className="file-manager-tile-name">{item.name}</span>
                         <span className="module-small">
-                          {item.kind === 'folder' ? `항목 ${childCount(item.id)}개` : formatSize(item.size)}
+                          {item.kind === 'folder' ? `항목 ${childCount(item.id)}개` : fileSize(item.size)}
                         </span>
                       </button>
                       <Checkbox
@@ -876,7 +866,7 @@ export function FileManagerModule() {
                       {upload.status === 'error'
                         ? '50MB를 넘는 파일은 올릴 수 없습니다'
                         : upload.status === 'done'
-                          ? `${formatSize(upload.size)} · 완료`
+                          ? `${fileSize(upload.size)} · 완료`
                           : `${Math.round(upload.progress)}%`}
                     </span>
                   </div>

@@ -1,6 +1,7 @@
 import './sessions.css';
 import { useEffect, useRef, useState } from 'react';
 import { Badge, Button, Icon, List, Modal, type IconName } from '@neowave/core';
+import { relativeTime } from '../shared/time';
 
 interface Session {
   id: string;
@@ -31,10 +32,7 @@ const initial: Session[] = [
 
 function relative(minutes: number) {
   if (minutes === 0) return '지금 활동 중';
-  if (minutes < 60) return `${minutes}분 전`;
-  if (minutes < 1440) return `${Math.round(minutes / 60)}시간 전`;
-  const days = Math.round(minutes / 1440);
-  return days < 7 ? `${days}일 전` : `${Math.round(days / 7)}주 전`;
+  return relativeTime(Date.now() - minutes * 60_000);
 }
 
 /** 행이 접히는 시간 — sessions.css의 퇴장(.12s 페이드 + 높이)과 맞춘다 */

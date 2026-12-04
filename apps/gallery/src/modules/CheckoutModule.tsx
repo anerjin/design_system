@@ -1,5 +1,6 @@
 import './checkout.css';
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { won } from '../shared/format';
 import {
   Alert,
   AutoHeight,
@@ -26,8 +27,8 @@ const SHIPPING: Record<string, { label: string; fee: number }> = {
   express: { label: '빠른 배송 (내일 도착)', fee: 3000 },
 };
 const COUPON = 'NEOWAVE10';
-const won = { style: 'currency', currency: 'KRW' } as const;
-const formatWon = (value: number) => new Intl.NumberFormat('ko-KR', won).format(value);
+/** SlidingNumber가 받는 서식(합계가 자리마다 굴러간다) — 글자는 shared won과 같다 */
+const WON_FORMAT = { style: 'currency', currency: 'KRW', maximumFractionDigits: 0 } as const;
 
 type Pay = 'card' | 'transfer' | 'easy';
 const PAY_LABEL: Record<Pay, string> = { card: '신용·체크카드', transfer: '계좌이체', easy: '간편결제' };
@@ -111,7 +112,7 @@ export function CheckoutModule() {
         </span>
         <strong>주문이 완료되었습니다</strong>
         <span className="module-muted">
-          주문번호 {done} · {formatWon(total)}
+          주문번호 {done} · {won(total)}
         </span>
         <span className="module-small">
           {SHIPPING[ship.method].label} · {ship.address}
@@ -184,7 +185,7 @@ export function CheckoutModule() {
                         onChange={(e) => setShip({ ...ship, method: e.target.value })}
                         options={Object.entries(SHIPPING).map(([value, option]) => ({
                           value,
-                          label: `${option.label}${option.fee ? ` +${option.fee.toLocaleString()}원` : ' 무료'}`,
+                          label: `${option.label}${option.fee ? ` +${won(option.fee)}` : ' 무료'}`,
                         }))}
                       />
                     </div>
@@ -356,7 +357,7 @@ export function CheckoutModule() {
                     결제 수단
                   </Button>
                   <Button type="submit" color="primary" loading={paying}>
-                    {formatWon(total)} 결제하기
+                    {won(total)} 결제하기
                   </Button>
                 </div>
               </form>,
@@ -375,7 +376,7 @@ export function CheckoutModule() {
                   <strong>{item.name}</strong>
                   <span className="module-small">{item.detail}</span>
                 </span>
-                <span>{formatWon(item.price)}</span>
+                <span>{won(item.price)}</span>
               </li>
             ))}
           </ul>
@@ -427,20 +428,20 @@ export function CheckoutModule() {
           <dl className="checkout-totals">
             <div>
               <dt>상품 금액</dt>
-              <dd>{formatWon(subtotal)}</dd>
+              <dd>{won(subtotal)}</dd>
             </div>
             <div data-hidden={!discount || undefined}>
               <dt>쿠폰 할인</dt>
-              <dd>−{formatWon(discount)}</dd>
+              <dd>−{won(discount)}</dd>
             </div>
             <div>
               <dt>배송비</dt>
-              <dd>{fee ? formatWon(fee) : '무료'}</dd>
+              <dd>{fee ? won(fee) : '무료'}</dd>
             </div>
             <div className="checkout-total">
               <dt>결제 금액</dt>
               <dd>
-                <SlidingNumber value={total} locale="ko-KR" format={won} />
+                <SlidingNumber value={total} locale="ko-KR" format={WON_FORMAT} />
               </dd>
             </div>
           </dl>

@@ -1,6 +1,9 @@
 import './feature-flags.css';
 import { useEffect, useId, useRef, useState } from 'react';
 import { AutoHeight, Badge, Button, Icon, Modal, Range, SlidingNumber, Tabs, Toggle } from '@neowave/core';
+import { formatNumber } from '../shared/format';
+import { newId } from '../shared/ids';
+import { relativeTime } from '../shared/time';
 
 type Env = 'dev' | 'staging' | 'prod';
 
@@ -95,15 +98,7 @@ function seed(now: number) {
   return { flags, history };
 }
 
-function ago(time: number, now: number) {
-  const diff = Math.max(0, now - time);
-  if (diff < MIN) return '방금';
-  if (diff < HOUR) return `${Math.floor(diff / MIN)}분 전`;
-  if (diff < DAY) return `${Math.floor(diff / HOUR)}시간 전`;
-  return `${Math.floor(diff / DAY)}일 전`;
-}
-
-const people = (count: number) => Math.round(count).toLocaleString('ko-KR');
+const people = (count: number) => formatNumber(Math.round(count));
 
 function describe(change: Change) {
   if (change.kind === 'on') return '켬';
@@ -135,7 +130,7 @@ export function FeatureFlagsModule() {
   const log = (change: Omit<Change, 'id' | 'by' | 'at' | 'fresh'>) => {
     const at = Date.now();
     setNow(at);
-    setHistory((current) => [{ ...change, id: crypto.randomUUID(), by: ME, at, fresh: true }, ...current]);
+    setHistory((current) => [{ ...change, id: newId('change'), by: ME, at, fresh: true }, ...current]);
   };
 
   const update = (env: Env, key: string, patch: Partial<FlagState>) =>
@@ -250,7 +245,7 @@ export function FeatureFlagsModule() {
                         <p className="feature-flags-changed">
                           <Icon name="clock" size={12} />
                           <span>
-                            {state.by} · {ago(state.at, now)} 변경
+                            {state.by} · {relativeTime(state.at, now)} 변경
                             {flag.rollout &&
                               state.enabled &&
                               ` · 약 ${people((env.users * state.rollout) / 100)}명에게 공개`}
@@ -284,7 +279,7 @@ export function FeatureFlagsModule() {
                   <code>{change.flag}</code> {describe(change)}
                 </span>
                 <span className="feature-flags-log-meta">
-                  {change.by} · {ago(change.at, now)}
+                  {change.by} · {relativeTime(change.at, now)}
                 </span>
               </li>
             ))}

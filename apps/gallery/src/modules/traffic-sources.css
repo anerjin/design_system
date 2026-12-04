@@ -26,14 +26,10 @@
   flex: none;
   width: 168px;
 }
-/* The chart title names the canvas and its data table for assistive tech; the card title is enough on screen. */
+/* The card title is the heading. The chart title still names the canvas (aria-label) and its data table
+   (caption), so its own h3 is only a duplicate heading. */
 .traffic-sources-donut .nw-chart__title {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+  display: none;
 }
 
 .traffic-sources-center {

@@ -14,6 +14,11 @@ import {
   Textarea,
   toast,
 } from '@neowave/core';
+import { LiveRegion, useAnnouncer } from '../shared/announce';
+import { copyWithToast } from '../shared/clipboard';
+import { formatNumber } from '../shared/format';
+import { newId } from '../shared/ids';
+import { relativeTime } from '../shared/time';
 
 /* ---- Data ------------------------------------------------------------ */
 
@@ -112,14 +117,6 @@ const variablesOf = (body: string) => [...new Set(Array.from(body.matchAll(VARIA
 /** Long values (code, minutes, letters) get a textarea */
 const LONG = /코드|본문|회의록|내용|원문/;
 
-const relative = (at: number) => {
-  const days = Math.floor((Date.now() - at) / DAY);
-  if (days < 1) return '오늘';
-  if (days < 7) return `${days}일 전`;
-  if (days < 30) return `${Math.floor(days / 7)}주 전`;
-  return `${Math.floor(days / 30)}달 전`;
-};
-
 /** Splits a body into text and {변수} parts */
 function pieces(body: string) {
   const out: { text: string; variable?: string }[] = [];
@@ -150,7 +147,7 @@ export function PromptLibraryModule() {
   const [tag, setTag] = useState<Tag | null>(null);
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [fresh, setFresh] = useState<string | null>(null);
-  const [status, setStatus] = useState('');
+  const [announcement, announce] = useAnnouncer();
 
   // Use dialog
   const [openId, setOpenId] = useState<string | null>(null);
@@ -187,7 +184,7 @@ export function PromptLibraryModule() {
 
   const toggleFavorite = (item: Prompt) => {
     setPrompts((list) => list.map((entry) => (entry.id === item.id ? { ...entry, favorite: !entry.favorite } : entry)));
-    setStatus(item.favorite ? `‘${item.title}’을(를) 즐겨찾기에서 뺐습니다.` : `‘${item.title}’을(를) 즐겨찾기에 추가했습니다.`);
+    announce(item.favorite ? `‘${item.title}’을(를) 즐겨찾기에서 뺐습니다.` : `‘${item.title}’을(를) 즐겨찾기에 추가했습니다.`);
   };
 
   const openPrompt = (item: Prompt) => {
@@ -202,16 +199,15 @@ export function PromptLibraryModule() {
       document.getElementById(`${uid}-var-${openVars.indexOf(missing[0])}`)?.focus();
       return;
     }
-    try {
-      await navigator.clipboard.writeText(fill(open.body, openValues));
-      setPrompts((list) =>
-        list.map((entry) => (entry.id === open.id ? { ...entry, uses: entry.uses + 1, updatedAt: Date.now() } : entry)),
-      );
-      setOpenId(null);
-      toast.success(`‘${open.title}’ 프롬프트를 복사했습니다.`, { placement: 'bottom-end', autoClose: 2500 });
-    } catch {
-      toast.error('복사하지 못했습니다. 미리보기를 직접 선택해 복사해 주세요.', { placement: 'bottom-end' });
-    }
+    const copied = await copyWithToast(fill(open.body, openValues), {
+      ok: `‘${open.title}’ 프롬프트를 복사했습니다.`,
+      fail: '복사하지 못했습니다. 미리보기를 직접 선택해 복사해 주세요.',
+    });
+    if (!copied) return;
+    setPrompts((list) =>
+      list.map((entry) => (entry.id === open.id ? { ...entry, uses: entry.uses + 1, updatedAt: Date.now() } : entry)),
+    );
+    setOpenId(null);
   };
 
   const startCreate = () => {
@@ -229,7 +225,7 @@ export function PromptLibraryModule() {
       return setDraftError({ field: 'title', message: '같은 제목의 프롬프트가 이미 있습니다.' });
     if (body.length < 10) return setDraftError({ field: 'body', message: '프롬프트를 10자 이상 입력해 주세요.' });
     const created: Prompt = {
-      id: crypto.randomUUID(),
+      id: newId('prompt'),
       title,
       tag: draft.tag,
       body,
@@ -410,7 +406,7 @@ export function PromptLibraryModule() {
                       <span aria-hidden="true">·</span>
                       <span>사용 {item.uses}회</span>
                       <span aria-hidden="true">·</span>
-                      <span>{relative(item.updatedAt)}</span>
+                      <span>{relativeTime(item.updatedAt)}</span>
                     </div>
                   </Card.Body>
                 </Card>
@@ -419,9 +415,7 @@ export function PromptLibraryModule() {
           })}
         </ul>
       )}
-      <p className="nw-sr-only" aria-live="polite">
-        {status}
-      </p>
+      <LiveRegion message={announcement} />
 
       {/* Use: fill the {변수} fields, watch the preview, copy */}
       <Modal
@@ -539,7 +533,7 @@ export function PromptLibraryModule() {
                   );
                 })}
               </p>
-              <span className="module-small">{fill(open.body, openValues).length.toLocaleString('ko-KR')}자</span>
+              <span className="module-small">{formatNumber(fill(open.body, openValues).length)}자</span>
             </section>
           </div>
         )}

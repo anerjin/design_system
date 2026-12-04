@@ -1,5 +1,7 @@
 import './pricing.css';
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
+import { LiveRegion } from '../shared/announce';
+import { won } from '../shared/format';
 import {
   Badge,
   Button,
@@ -75,7 +77,6 @@ const comparison = [
   { feature: '지원', free: '커뮤니티', pro: '이메일 24시간', team: '전담 매니저' },
 ];
 type Row = (typeof comparison)[number];
-const won = (value: number) => value.toLocaleString('ko-KR');
 const SEAT_MIN = 2;
 const SEAT_MAX = 50;
 const VOLUME = 20; // seats from which Team gets 10% off
@@ -114,7 +115,7 @@ export function PricingModule() {
           ? 'Free 플랜으로 변경했습니다. 다음 결제일부터 요금이 청구되지 않습니다.'
           : `${plan.name} 플랜을 시작했습니다${id === 'team' ? ` (${seats}석)` : ''} · ${
               yearly ? '연' : '월'
-            } ₩${won(billed(id))} 결제 예정`,
+            } ${won(billed(id))} 결제 예정`,
       );
     }, 900);
   };
@@ -148,9 +149,7 @@ export function PricingModule() {
             2개월 무료
           </Badge>
         </div>
-        <p className="nw-sr-only" role="status">
-          {yearly ? '연간 결제 가격을 보고 있습니다. 2개월이 무료입니다.' : '월간 결제 가격을 보고 있습니다.'}
-        </p>
+        <LiveRegion message={yearly ? '연간 결제 가격을 보고 있습니다. 2개월이 무료입니다.' : '월간 결제 가격을 보고 있습니다.'} />
         <span className="module-small">부가세 별도 · 언제든 해지할 수 있어요</span>
       </div>
 
@@ -215,9 +214,9 @@ export function PricingModule() {
                   {plan.monthly === 0
                     ? '카드 등록 없이 무료'
                     : yearly
-                      ? `연 ₩${won(billed(plan.id))} 한 번 결제 · ₩${won(monthlyTotal(plan.id) * 2)} 절약`
+                      ? `연 ${won(billed(plan.id))} 한 번 결제 · ${won(monthlyTotal(plan.id) * 2)} 절약`
                       : plan.id === 'team'
-                        ? `좌석당 ₩${won(plan.monthly)} × ${seats}석${volume ? ' · 10% 할인' : ''}`
+                        ? `좌석당 ${won(plan.monthly)} × ${seats}석${volume ? ' · 10% 할인' : ''}`
                         : '매월 결제'}
                 </p>
 

@@ -16,6 +16,9 @@ import {
   toast,
   type TableColumn,
 } from '@neowave/core';
+import { copyWithToast } from '../shared/clipboard';
+import { newId } from '../shared/ids';
+import { relativeTime } from '../shared/time';
 
 type Scope = 'read' | 'write' | 'admin';
 
@@ -57,13 +60,7 @@ const initialKeys: ApiKey[] = [
 const dateLabel = (time: number) =>
   new Intl.DateTimeFormat('ko-KR', { year: 'numeric', month: 'short', day: 'numeric' }).format(time);
 
-function relative(time: number | null) {
-  if (time === null) return '사용 안 함';
-  const hours = Math.round((Date.now() - time) / 3_600_000);
-  if (hours < 1) return '방금 전';
-  if (hours < 24) return `${hours}시간 전`;
-  return `${Math.round(hours / 24)}일 전`;
-}
+const relative = (time: number | null) => (time === null ? '사용 안 함' : relativeTime(time));
 
 /** 실제 서비스라면 서버가 만든다. 데모에서는 브라우저 난수로 만든다 */
 function generateSecret() {
@@ -105,7 +102,7 @@ export function ApiKeysModule() {
     if (!scopes.length) return setError('권한을 하나 이상 골라 주세요.');
     const secret = generateSecret();
     const key: ApiKey = {
-      id: crypto.randomUUID(),
+      id: newId('key'),
       name: trimmed,
       prefix: 'nw_live_',
       last4: secret.slice(-4),
@@ -121,14 +118,13 @@ export function ApiKeysModule() {
 
   const copy = async () => {
     if (!revealed) return;
-    try {
-      await navigator.clipboard.writeText(revealed.secret);
-      setCopied(true);
-      toast.success('API 키를 클립보드에 복사했습니다.', { placement: 'bottom-end', autoClose: 2500 });
-      window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      toast.error('복사하지 못했습니다. 키를 직접 선택해 복사해 주세요.', { placement: 'bottom-end' });
-    }
+    const ok = await copyWithToast(revealed.secret, {
+      ok: 'API 키를 클립보드에 복사했습니다.',
+      fail: '복사하지 못했습니다. 키를 직접 선택해 복사해 주세요.',
+    });
+    if (!ok) return;
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 2000);
   };
 
   const revoke = (key: ApiKey) => {
@@ -200,7 +196,7 @@ export function ApiKeysModule() {
     },
     {
       key: 'actions',
-      label: <span className="api-keys-sr">작업</span>,
+      label: <span className="nw-sr-only">작업</span>,
       align: 'right',
       render: (_, key) => (
         <Button

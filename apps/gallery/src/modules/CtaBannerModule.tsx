@@ -1,6 +1,7 @@
 import './cta-banner.css';
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import { Badge, Button, Icon, ShimmeringText, Shine } from '@neowave/core';
+import { LiveRegion, useAnnouncer } from '../shared/announce';
 
 const trust = ['신용카드 등록 없이', '14일 무료 체험', '언제든 해지 가능'];
 
@@ -10,7 +11,7 @@ export function CtaBannerModule() {
   const closeRef = useRef<HTMLButtonElement>(null);
   const restoreRef = useRef<HTMLButtonElement>(null);
   const [promoOpen, setPromoOpen] = useState(true);
-  const [status, setStatus] = useState('');
+  const [announcement, announce] = useAnnouncer();
 
   // The headline and actions rise in the first time the banner scrolls into view
   useEffect(() => {
@@ -34,12 +35,12 @@ export function CtaBannerModule() {
 
   const dismiss = () => {
     setPromoOpen(false);
-    setStatus('프로모션 배너를 닫았습니다.');
+    announce('프로모션 배너를 닫았습니다.');
     requestAnimationFrame(() => restoreRef.current?.focus());
   };
   const restore = () => {
     setPromoOpen(true);
-    setStatus('프로모션 배너를 다시 표시했습니다.');
+    announce('프로모션 배너를 다시 표시했습니다.');
     requestAnimationFrame(() => closeRef.current?.focus());
   };
 
@@ -166,9 +167,7 @@ export function CtaBannerModule() {
           </Button>
         </div>
       )}
-      <p className="nw-sr-only" role="status">
-        {status}
-      </p>
+      <LiveRegion message={announcement} />
     </div>
   );
 }

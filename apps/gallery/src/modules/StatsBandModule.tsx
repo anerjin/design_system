@@ -1,6 +1,8 @@
 import './stats-band.css';
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import { Badge, CountingNumber, Divider, Highlight, Icon, SlidingNumber, type IconName } from '@neowave/core';
+import { LiveRegion, useAnnouncer } from '../shared/announce';
+import { prefersReducedMotion } from '../shared/motion';
 
 /* ---- Data ------------------------------------------------------------ */
 
@@ -76,7 +78,7 @@ const COUNT_MS = 1600;
 export function StatsBandModule() {
   const uid = useId();
   const [period, setPeriod] = useState<PeriodId>('year');
-  const [announce, setAnnounce] = useState('');
+  const [announcement, announce] = useAnnouncer();
   const current = periods.find((item) => item.id === period)!;
 
   return (
@@ -102,7 +104,7 @@ export function StatsBandModule() {
                 checked={period === item.id}
                 onChange={() => {
                   setPeriod(item.id);
-                  setAnnounce(`${item.long} 수치로 바꿨습니다.`);
+                  announce(`${item.long} 수치로 바꿨습니다.`);
                 }}
               />
               {item.label}
@@ -137,9 +139,7 @@ export function StatsBandModule() {
         <span>{current.long} 기준 · 2026년 10월 1일 집계</span>
         <span>증감은 {current.compare}이며 소수점 아래는 반올림했어요.</span>
       </p>
-      <p className="nw-sr-only" role="status">
-        {announce}
-      </p>
+      <LiveRegion message={announcement} />
     </section>
   );
 }
@@ -171,8 +171,7 @@ function StatCell({
 
   useEffect(() => {
     const node = ref.current;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!node || reduced || typeof IntersectionObserver === 'undefined') {
+    if (!node || prefersReducedMotion() || typeof IntersectionObserver === 'undefined') {
       node?.setAttribute('data-shown', '');
       setPhase('roll');
       return;

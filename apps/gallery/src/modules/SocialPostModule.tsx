@@ -1,5 +1,5 @@
 import './social-post.css';
-import { useEffect, useId, useRef, useState, type CSSProperties, type FormEvent, type MouseEvent } from 'react';
+import { useId, useRef, useState, type CSSProperties, type FormEvent, type MouseEvent } from 'react';
 import {
   AutoHeight,
   Avatar,
@@ -12,6 +12,9 @@ import {
   SlidingNumber,
   toast,
 } from '@neowave/core';
+import { LiveRegion, useAnnouncer } from '../shared/announce';
+import { copyText } from '../shared/clipboard';
+import { formatNumber } from '../shared/format';
 
 /* ---- Data ------------------------------------------------------------ */
 
@@ -86,22 +89,15 @@ export function SocialPostModule() {
   const [comments, setComments] = useState<Comment[]>(SEED);
   const [expanded, setExpanded] = useState(false);
   const [draft, setDraft] = useState('');
-  const [announcement, setAnnouncement] = useState('');
+  const [announcement, announce] = useAnnouncer();
   const counter = useRef(0);
-
-  // Clear the announcement so the same message can be read again later
-  useEffect(() => {
-    if (!announcement) return;
-    const timer = window.setTimeout(() => setAnnouncement(''), 2000);
-    return () => window.clearTimeout(timer);
-  }, [announcement]);
 
   const likes = BASE_LIKES + (liked ? 1 : 0);
   const visible = expanded ? comments : comments.slice(-1);
 
   const toggleLike = () => {
     setLiked((value) => !value);
-    setAnnouncement(liked ? '좋아요를 취소했어요' : '좋아요를 눌렀어요');
+    announce(liked ? '좋아요를 취소했어요' : '좋아요를 눌렀어요');
   };
 
   /** Double tap (mouse or touch) on the photo likes it — never unlikes, like most feeds */
@@ -120,17 +116,13 @@ export function SocialPostModule() {
     });
     if (!liked) {
       setLiked(true);
-      setAnnouncement('좋아요를 눌렀어요');
+      announce('좋아요를 눌렀어요');
     }
   };
 
   const copyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(POST_URL);
-      toast.success('링크를 복사했어요', { title: '공유 준비 완료' });
-    } catch {
-      toast.error(`클립보드에 접근할 수 없어요. 주소를 직접 복사해 주세요: ${POST_URL}`);
-    }
+    if (await copyText(POST_URL)) toast.success('링크를 복사했어요', { title: '공유 준비 완료' });
+    else toast.error(`클립보드에 접근할 수 없어요. 주소를 직접 복사해 주세요: ${POST_URL}`);
   };
 
   const submit = (event: FormEvent) => {
@@ -153,7 +145,7 @@ export function SocialPostModule() {
       },
     ]);
     setDraft('');
-    setAnnouncement('댓글을 남겼어요');
+    announce('댓글을 남겼어요');
   };
 
   const toggleCommentLike = (id: string) =>
@@ -167,7 +159,7 @@ export function SocialPostModule() {
 
   const removeComment = (id: string) => {
     setComments((list) => list.filter((comment) => comment.id !== id));
-    setAnnouncement('댓글을 삭제했어요');
+    announce('댓글을 삭제했어요');
     inputRef.current?.focus();
   };
 
@@ -231,7 +223,7 @@ export function SocialPostModule() {
           size="sm"
           className="social-post-action social-post-like"
           aria-pressed={liked}
-          aria-label={`좋아요 ${likes.toLocaleString('ko-KR')}개`}
+          aria-label={`좋아요 ${formatNumber(likes)}개`}
           onClick={toggleLike}
         >
           <span className="social-post-heart">
@@ -285,7 +277,7 @@ export function SocialPostModule() {
           aria-label="게시물 저장"
           onClick={() => {
             setSaved((value) => !value);
-            setAnnouncement(saved ? '저장을 취소했어요' : '컬렉션에 저장했어요');
+            announce(saved ? '저장을 취소했어요' : '컬렉션에 저장했어요');
           }}
         >
           <Icon name="bookmark" size={18} />
@@ -405,9 +397,7 @@ export function SocialPostModule() {
         )}
       </section>
 
-      <p className="nw-sr-only" role="status">
-        {announcement}
-      </p>
+      <LiveRegion message={announcement} />
     </Card>
   );
 }

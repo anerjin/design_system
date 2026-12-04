@@ -12,6 +12,11 @@ import {
   Textarea,
   type Color,
 } from '@neowave/core';
+import { LiveRegion, useAnnouncer } from '../shared/announce';
+import { fileSize } from '../shared/format';
+import { newId } from '../shared/ids';
+import { scrollBehavior } from '../shared/motion';
+import { clock, shortDate } from '../shared/time';
 
 /* ---- Data ------------------------------------------------------------ */
 
@@ -40,12 +45,7 @@ type Conversation = {
 };
 
 const MINUTE = 60_000;
-const fileSize = (bytes: number) =>
-  bytes < 1024 * 1024
-    ? `${Math.max(1, Math.round(bytes / 1024))} KB`
-    : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
-const clock = (at: number) =>
-  new Date(at).toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' });
+// Not the shared dayLabel: that one adds the weekday, and this label also fits the conversation list
 const dayLabel = (at: number) => {
   const date = new Date(at);
   const today = new Date();
@@ -53,7 +53,7 @@ const dayLabel = (at: number) => {
   yesterday.setDate(today.getDate() - 1);
   if (date.toDateString() === today.toDateString()) return '오늘';
   if (date.toDateString() === yesterday.toDateString()) return '어제';
-  return `${date.getMonth() + 1}월 ${date.getDate()}일`;
+  return shortDate(at);
 };
 const preview = (message?: Message) =>
   !message ? '아직 대화가 없습니다' : message.file ? `파일: ${message.file.name}` : (message.text ?? '');
@@ -177,7 +177,7 @@ export function ChatModule() {
   const [query, setQuery] = useState('');
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [typing, setTyping] = useState<Record<string, string>>({});
-  const [status, setStatus] = useState('');
+  const [announcement, announce] = useAnnouncer();
 
   const active = conversations.find((item) => item.id === activeId)!;
   const draft = drafts[activeId] ?? '';
@@ -213,8 +213,7 @@ export function ChatModule() {
     const view = `${activeId}:${pane}`;
     const switched = lastView.current !== view;
     lastView.current = view;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    log.scrollTo({ top: log.scrollHeight, behavior: switched || reduced ? 'auto' : 'smooth' });
+    log.scrollTo({ top: log.scrollHeight, behavior: switched ? 'auto' : scrollBehavior() });
   }, [activeId, active.messages.length, typing, pane]);
 
   // Composer grows with its content up to four lines
@@ -242,7 +241,7 @@ export function ChatModule() {
       failedOnce.current[id] = true;
       later(1100, () => {
         setMessageStatus(id, messageId, 'failed');
-        setStatus('메시지를 보내지 못했습니다. 다시 보내기를 눌러 주세요.');
+        announce('메시지를 보내지 못했습니다. 다시 보내기를 눌러 주세요.');
       });
       return;
     }
@@ -284,7 +283,7 @@ export function ChatModule() {
                       ? { ...message, status: 'read' as const }
                       : message,
                   ),
-                  { id: crypto.randomUUID(), from: reply.from, text: reply.text, at: Date.now() },
+                  { id: newId('msg'), from: reply.from, text: reply.text, at: Date.now() },
                 ],
               }
             : item,
@@ -296,7 +295,7 @@ export function ChatModule() {
   const send = (message: Omit<Message, 'id' | 'at' | 'from' | 'status'>) => {
     const created: Message = {
       ...message,
-      id: crypto.randomUUID(),
+      id: newId('msg'),
       from: 'me',
       at: Date.now(),
       status: 'sending',
@@ -310,17 +309,17 @@ export function ChatModule() {
     if (!text) return;
     send({ text });
     setDrafts((current) => ({ ...current, [activeId]: '' }));
-    setStatus('');
+    announce('');
   };
   const retry = (message: Message) => {
     setMessageStatus(activeId, message.id, 'sending');
-    setStatus('');
+    announce('');
     deliver(active, message.id);
   };
   const openConversation = (id: string) => {
     setActiveId(id);
     setPane('thread');
-    setStatus('');
+    announce('');
     requestAnimationFrame(() => textareaRef.current?.focus({ preventScroll: true }));
   };
 
@@ -591,9 +590,7 @@ export function ChatModule() {
               </ChatBubble>
             )}
           </div>
-          <p className="nw-sr-only" role="status">
-            {typer ? `${typer}님이 입력 중입니다.` : status}
-          </p>
+          <LiveRegion message={typer ? `${typer}님이 입력 중입니다.` : announcement} />
 
           <form className="chat-composer" onSubmit={submit}>
             <FileInput

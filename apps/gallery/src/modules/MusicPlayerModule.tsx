@@ -1,6 +1,8 @@
 import './music-player.css';
 import { useEffect, useId, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { Badge, Button, Highlight, Icon, Kbd, List, Range, type IconName } from '@neowave/core';
+import { LiveRegion, useAnnouncer } from '../shared/announce';
+import { duration } from '../shared/time';
 
 /* ---- Data ------------------------------------------------------------ */
 
@@ -36,10 +38,6 @@ const ICON: Record<'prev' | 'next' | 'shuffle' | 'repeat', IconName> = {
 const REPEAT_LABEL: Record<Repeat, string> = { off: '반복 끔', all: '전체 반복', one: '한 곡 반복' };
 const NEXT_REPEAT: Record<Repeat, Repeat> = { off: 'all', all: 'one', one: 'off' };
 
-const clock = (seconds: number) => {
-  const whole = Math.max(0, Math.floor(seconds));
-  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
-};
 const spoken = (seconds: number) => {
   const whole = Math.max(0, Math.floor(seconds));
   const minutes = Math.floor(whole / 60);
@@ -94,7 +92,7 @@ export function MusicPlayerModule() {
   const [muted, setMuted] = useState(false);
   const [shuffle, setShuffle] = useState(false);
   const [repeat, setRepeat] = useState<Repeat>('off');
-  const [announcement, setAnnouncement] = useState('');
+  const [announcement, announce] = useAnnouncer();
   const track = TRACKS[index];
 
   // Simulated playback clock (no audio): advance by real elapsed time while playing
@@ -122,19 +120,19 @@ export function MusicPlayerModule() {
     if (next === null || (wrapped && repeat === 'off')) {
       setPlaying(false);
       setElapsed(0);
-      setAnnouncement('재생 목록을 모두 들었어요');
+      announce('재생 목록을 모두 들었어요');
       return;
     }
     setIndex(next);
     setElapsed(0);
-    setAnnouncement(`재생 중: ${TRACKS[next].title}, ${TRACKS[next].artist}`);
+    announce(`재생 중: ${TRACKS[next].title}, ${TRACKS[next].artist}`);
   }, [elapsed, track.duration, repeat, shuffle, index]);
 
   const go = (next: number | null, play = playing) => {
     if (next === null) return;
     setIndex(next);
     setElapsed(0);
-    if (play) setAnnouncement(`재생 중: ${TRACKS[next].title}, ${TRACKS[next].artist}`);
+    if (play) announce(`재생 중: ${TRACKS[next].title}, ${TRACKS[next].artist}`);
   };
   const previous = () => {
     // Like most players: first press restarts the song
@@ -144,7 +142,7 @@ export function MusicPlayerModule() {
   const next = () => go(shuffle ? randomOther(index) : step(index, 1));
   const togglePlay = () => {
     setPlaying((value) => !value);
-    setAnnouncement(playing ? '일시정지' : `재생 중: ${track.title}, ${track.artist}`);
+    announce(playing ? '일시정지' : `재생 중: ${track.title}, ${track.artist}`);
   };
   const seek = (seconds: number) => setElapsed(Math.min(Math.max(0, seconds), track.duration - 0.5));
   const toggleMute = () => {
@@ -214,8 +212,8 @@ export function MusicPlayerModule() {
               onChange={(event) => seek(Number(event.target.value))}
             />
             <div className="music-player-times" aria-hidden="true">
-              <span>{clock(elapsed)}</span>
-              <span>-{clock(track.duration - Math.floor(elapsed))}</span>
+              <span>{duration(elapsed)}</span>
+              <span>-{duration(track.duration - Math.floor(elapsed))}</span>
             </div>
           </div>
 
@@ -348,7 +346,7 @@ export function MusicPlayerModule() {
                       재생 불가
                     </Badge>
                   ) : (
-                    <span className="music-player-track-time">{clock(item.duration)}</span>
+                    <span className="music-player-track-time">{duration(item.duration)}</span>
                   )}
                   <span className="nw-sr-only">
                     {current ? (playing ? ', 재생 중' : ', 일시정지됨') : ''}
@@ -361,9 +359,7 @@ export function MusicPlayerModule() {
         </List>
       </Highlight>
 
-      <p className="nw-sr-only" role="status">
-        {announcement}
-      </p>
+      <LiveRegion message={announcement} />
     </section>
   );
 }

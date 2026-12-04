@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { Alert, Badge, Button, Divider, Icon, List, Modal, Progress } from '@neowave/core';
+import { won } from '../shared/format';
 const initial = [
   { id: 'notebook', name: '그리드 노트', detail: 'A5 · 차콜', price: 18000, quantity: 2 },
   { id: 'pouch', name: '데스크 파우치', detail: '미디엄 · 샌드', price: 32000, quantity: 1 },
 ];
-const won = (value: number) => `₩${value.toLocaleString()}`;
 export function CartModule() {
   const [items, setItems] = useState(initial);
   const [open, setOpen] = useState(false);

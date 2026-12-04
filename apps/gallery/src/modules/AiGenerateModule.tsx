@@ -14,6 +14,8 @@ import {
   Tooltip,
   type Color,
 } from '@neowave/core';
+import { LiveRegion, useAnnouncer } from '../shared/announce';
+import { clock } from '../shared/time';
 
 /* ---- Data ------------------------------------------------------------ */
 
@@ -85,8 +87,6 @@ const SEED_JOBS = (): Job[] => {
     },
   ];
 };
-
-const clock = (at: number) => new Date(at).toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' });
 
 /* ---- Generated "images": grayscale CSS art from a seed ---------------- */
 
@@ -212,7 +212,7 @@ export function AiGenerateModule() {
   const [count, setCount] = useState(2);
   const [error, setError] = useState('');
   const [picks, setPicks] = useState<Pick[]>([]);
-  const [status, setStatus] = useState('');
+  const [announcement, announce] = useAnnouncer();
 
   const active = jobs.some((job) => !job.leaving && (job.status === 'queued' || job.status === 'running'));
 
@@ -260,7 +260,7 @@ export function AiGenerateModule() {
       }
     });
     previous.current = Object.fromEntries(jobs.map((job) => [job.id, job.status]));
-    if (messages.length) setStatus(messages.join(' '));
+    if (messages.length) announce(messages.join(' '));
   }, [jobs]);
 
   const pending = jobs.filter((job) => !job.leaving && (job.status === 'queued' || job.status === 'running')).length;
@@ -299,13 +299,13 @@ export function AiGenerateModule() {
     setJobs((list) => [job, ...list]);
     setPrompt('');
     setError('');
-    setStatus(`대기열에 추가했습니다. 앞에 ${pending}개 작업이 있습니다.`);
+    announce(`대기열에 추가했습니다. 앞에 ${pending}개 작업이 있습니다.`);
   };
 
   const remove = (job: Job, message: string) => {
     setJobs((list) => list.map((item) => (item.id === job.id ? { ...item, leaving: true } : item)));
     setPicks((list) => list.filter((pick) => pick.job !== job.id));
-    setStatus(message);
+    announce(message);
     window.setTimeout(() => setJobs((list) => list.filter((item) => item.id !== job.id)), 180);
   };
 
@@ -317,7 +317,7 @@ export function AiGenerateModule() {
           : item,
       ),
     );
-    setStatus('다시 대기열에 넣었습니다.');
+    announce('다시 대기열에 넣었습니다.');
   };
 
   const togglePick = (pick: Pick) => {
@@ -611,9 +611,7 @@ export function AiGenerateModule() {
           })}
         </ul>
       )}
-      <p className="nw-sr-only" aria-live="polite">
-        {status}
-      </p>
+      <LiveRegion message={announcement} />
     </div>
   );
 }

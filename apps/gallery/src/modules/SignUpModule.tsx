@@ -12,21 +12,9 @@ import {
   Select,
   Steps,
 } from '@neowave/core';
+import { PASSWORD_RULES, PASSWORD_STRENGTH, isEmail, passwordScore } from '../shared/validate';
 
 const TAKEN = ['seojun@neowave.example', 'admin@neowave.example'];
-const RULES = [
-  { id: 'length', label: '8자 이상', test: (value: string) => value.length >= 8 },
-  { id: 'letter', label: '영문 포함', test: (value: string) => /[a-z]/i.test(value) },
-  { id: 'number', label: '숫자 포함', test: (value: string) => /\d/.test(value) },
-  { id: 'symbol', label: '특수문자 포함', test: (value: string) => /[^a-z0-9\s]/i.test(value) },
-];
-const STRENGTH = [
-  { label: '입력 전', color: undefined },
-  { label: '약함', color: 'error' },
-  { label: '보통', color: 'warning' },
-  { label: '좋음', color: 'info' },
-  { label: '강함', color: 'success' },
-] as const;
 const TERMS = [
   { id: 'service', label: '서비스 이용약관 동의', required: true },
   { id: 'privacy', label: '개인정보 수집·이용 동의', required: true },
@@ -58,8 +46,8 @@ export function SignUpModule() {
   const firstRender = useRef(true);
   const checkTimer = useRef(0);
 
-  const passed = RULES.filter((rule) => rule.test(password));
-  const score = password ? passed.length : 0;
+  const passed = PASSWORD_RULES.filter((rule) => rule.test(password));
+  const score = passwordScore(password);
   const passwordOk = ['length', 'letter', 'number'].every((rule) => passed.some((p) => p.id === rule));
   const requiredOk = TERMS.filter((term) => term.required).every((term) => agreed.includes(term.id));
   const allAgreed = agreed.length === TERMS.length;
@@ -75,7 +63,7 @@ export function SignUpModule() {
 
   const checkEmail = () => {
     const value = email.trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+    if (!isEmail(value)) {
       setEmailState(value ? 'invalid' : 'idle');
       return;
     }
@@ -125,7 +113,7 @@ export function SignUpModule() {
     );
   }
 
-  const strength = STRENGTH[score];
+  const strength = PASSWORD_STRENGTH[score];
 
   return (
     <div className="sign-up">
@@ -199,7 +187,7 @@ export function SignUpModule() {
                   </span>
                 </div>
                 <ul id={`${id}-rules`} className="sign-up-rules" aria-label="비밀번호 규칙">
-                  {RULES.map((rule) => {
+                  {PASSWORD_RULES.map((rule) => {
                     const ok = rule.test(password);
                     return (
                       <li key={rule.id} data-ok={ok || undefined}>
@@ -207,7 +195,7 @@ export function SignUpModule() {
                           <Icon name={ok ? 'check' : 'minus'} size={12} />
                         </span>
                         {rule.label}
-                        <span className="sign-up-sr">{ok ? ' 충족' : ' 미충족'}</span>
+                        <span className="nw-sr-only">{ok ? ' 충족' : ' 미충족'}</span>
                       </li>
                     );
                   })}

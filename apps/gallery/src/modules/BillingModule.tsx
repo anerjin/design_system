@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 import { Alert, Badge, Button, Card, Modal, Radio, Toggle } from '@neowave/core';
+import { won } from '../shared/format';
 const plans = [
   { id: 'starter', name: 'Starter', price: 0, description: '개인 프로젝트 · 저장 공간 1GB' },
   { id: 'team', name: 'Team', price: 24000, description: '팀원 10명 · 저장 공간 100GB' },
@@ -42,7 +43,7 @@ export function BillingModule() {
                 color="primary"
                 label={
                   <span className="module-option-label">
-                    {item.name} · ₩{Math.round(item.price * (annual ? 0.8 : 1)).toLocaleString()} / 월
+                    {item.name} · {won(item.price * (annual ? 0.8 : 1))} / 월
                   </span>
                 }
                 description={item.description}
@@ -53,7 +54,7 @@ export function BillingModule() {
       </div>
       <p className="module-small">
         {annual
-          ? `연간 결제 시 20% 할인 · 연 ₩${(price * 12).toLocaleString()}`
+          ? `연간 결제 시 20% 할인 · 연 ${won(price * 12)}`
           : '월 단위로 요금제를 이용합니다.'}
       </p>
       <Button
@@ -89,7 +90,7 @@ export function BillingModule() {
       >
         <p>
           <strong>{plan.name}</strong> ·{' '}
-          {annual ? `연 ₩${(price * 12).toLocaleString()}` : `월 ₩${price.toLocaleString()}`}
+          {annual ? `연 ${won(price * 12)}` : `월 ${won(price)}`}
         </p>
         <p className="module-note">요금제 선택 예제입니다. 실제 결제는 진행되지 않습니다.</p>
       </Modal>

@@ -1,6 +1,7 @@
 import './command-palette.css';
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { AutoHeight, Button, Highlight, Icon, Input, Kbd, KbdGroup, Modal, type IconName } from '@neowave/core';
+import { relativeTime } from '../shared/time';
 
 type GroupId = 'recent' | 'page' | 'action';
 
@@ -43,11 +44,6 @@ function Match({ text, query }: { text: string; query: string }) {
     </>
   );
 }
-
-const minutesAgo = (time: number) => {
-  const minutes = Math.round((Date.now() - time) / 60000);
-  return minutes < 1 ? '방금 전' : `${minutes}분 전`;
-};
 
 export function CommandPaletteModule() {
   const id = useId();
@@ -175,7 +171,7 @@ export function CommandPaletteModule() {
                 <li key={`${entry.id}-${entry.at}`} className="command-palette-recent-item">
                   <Icon name={command.icon} size={14} />
                   <span>{command.label}</span>
-                  <span className="module-small">{minutesAgo(entry.at)}</span>
+                  <span className="module-small">{relativeTime(entry.at)}</span>
                 </li>
               );
             })}

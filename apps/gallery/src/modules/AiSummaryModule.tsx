@@ -10,8 +10,11 @@ import {
   Tabs,
   Textarea,
   TypingText,
-  toast,
 } from '@neowave/core';
+import { LiveRegion, useAnnouncer } from '../shared/announce';
+import { copyWithToast } from '../shared/clipboard';
+import { formatNumber } from '../shared/format';
+import { prefersReducedMotion } from '../shared/motion';
 
 /* ---- Data ------------------------------------------------------------ */
 
@@ -132,8 +135,8 @@ export function AiSummaryModule() {
   const [phase, setPhase] = useState(0);
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
-  const [status, setStatus] = useState('');
-  const [reduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [announcement, announce] = useAnnouncer();
+  const [reduced] = useState(prefersReducedMotion);
 
   const source = text.trim();
   const clearTimers = () => {
@@ -147,7 +150,7 @@ export function AiSummaryModule() {
     setLoading(target);
     setPhase(0);
     setError('');
-    setStatus('요약하는 중입니다.');
+    announce('요약하는 중입니다.');
     const later = (ms: number, fn: () => void) => timers.current.push(window.setTimeout(fn, ms));
     later(800, () => setPhase(1));
     later(1600, () => setPhase(2));
@@ -156,7 +159,7 @@ export function AiSummaryModule() {
       setResults((current) => ({ ...current, [target]: { ...summary, source, variant, id: (runs.current += 1) } }));
       setLoading(null);
       const label = LENGTHS.find((item) => item.key === target)!.label;
-      setStatus(`${label} 요약을 마쳤습니다. ${summary.text}`);
+      announce(`${label} 요약을 마쳤습니다. ${summary.text}`);
     });
   };
 
@@ -171,7 +174,7 @@ export function AiSummaryModule() {
     if (problem) {
       setError(problem);
       setAttempt((value) => value + 1);
-      setStatus('');
+      announce('');
       textRef.current?.focus();
       return;
     }
@@ -182,7 +185,7 @@ export function AiSummaryModule() {
   const cancel = () => {
     clearTimers();
     setLoading(null);
-    setStatus('요약을 취소했습니다.');
+    announce('요약을 취소했습니다.');
   };
 
   // Switching length after a summary: summarize the same document at that length too
@@ -196,12 +199,7 @@ export function AiSummaryModule() {
 
   const copy = async (result: Result) => {
     const body = [result.text, '', ...result.points.map((point) => `- ${point}`)].join('\n');
-    try {
-      await navigator.clipboard.writeText(body);
-      toast.success('요약을 복사했습니다.', { placement: 'bottom-end', autoClose: 2200 });
-    } catch {
-      toast.error('복사하지 못했습니다. 요약을 직접 선택해 복사해 주세요.', { placement: 'bottom-end' });
-    }
+    await copyWithToast(body, { ok: '요약을 복사했습니다.', fail: '복사하지 못했습니다. 요약을 직접 선택해 복사해 주세요.' });
   };
 
   const panel = (key: Length) => {
@@ -262,7 +260,7 @@ export function AiSummaryModule() {
         )}
         <div className="ai-summary-foot">
           <span className="module-small ai-summary-meta">
-            원문 {result.source.length.toLocaleString('ko-KR')}자 → 요약 {result.text.length.toLocaleString('ko-KR')}자 ·{' '}
+            원문 {formatNumber(result.source.length)}자 → 요약 {formatNumber(result.text.length)}자 ·{' '}
             <CountingNumber key={result.id} value={ratio} format={{ style: 'percent' }} /> 줄임
           </span>
           <div className="ai-summary-actions">
@@ -342,7 +340,7 @@ export function AiSummaryModule() {
             지우기
           </Button>
           <span id={`${uid}-count`} className="ai-summary-count" data-short={short || undefined}>
-            {count.toLocaleString('ko-KR')} / {MAX.toLocaleString('ko-KR')}자
+            {formatNumber(count)} / {formatNumber(MAX)}자
           </span>
         </div>
         {error && (
@@ -386,9 +384,7 @@ export function AiSummaryModule() {
           content: panel(key),
         }))}
       />
-      <p className="nw-sr-only" role="status">
-        {status}
-      </p>
+      <LiveRegion message={announcement} />
     </div>
   );
 }

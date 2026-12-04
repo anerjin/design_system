@@ -1,6 +1,7 @@
 import './roles-matrix.css';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Badge, Button, Checkbox, Icon, Input, SlidingNumber, Tooltip, type IconName } from '@neowave/core';
+import { LiveRegion, useAnnouncer } from '../shared/announce';
 
 type RoleId = 'owner' | 'admin' | 'editor' | 'viewer';
 type Grants = Record<string, boolean>;
@@ -136,7 +137,7 @@ export function RolesMatrixModule() {
   const [open, setOpen] = useState(INITIAL_OPEN);
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState<SaveStatus>('idle');
-  const [announcement, setAnnouncement] = useState('');
+  const [announcement, announce] = useAnnouncer();
   const [lockOpen, setLockOpen] = useState(false);
   const regionRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
@@ -172,7 +173,7 @@ export function RolesMatrixModule() {
 
   const edit = (next: Grants, message = '') => {
     setDraft(next);
-    setAnnouncement(message);
+    if (message) announce(message);
     setStatus((current) => (current === 'saved' ? 'idle' : current));
   };
 
@@ -203,11 +204,11 @@ export function RolesMatrixModule() {
     const snapshot = draft;
     const count = changes;
     setStatus('saving');
-    setAnnouncement('권한 변경 사항을 저장하는 중입니다.');
+    announce('권한 변경 사항을 저장하는 중입니다.');
     later(() => {
       setSaved(snapshot);
       setStatus('saved');
-      setAnnouncement(`권한 변경 ${count}개를 저장했습니다.`);
+      announce(`권한 변경 ${count}개를 저장했습니다.`);
       keepFocus();
       later(() => setStatus((current) => (current === 'saved' ? 'idle' : current)), 2600);
     }, 1100);
@@ -217,7 +218,7 @@ export function RolesMatrixModule() {
     if (saving) return;
     keepFocus();
     setDraft(saved);
-    setAnnouncement(`변경 ${changes}개를 되돌렸습니다.`);
+    announce(`변경 ${changes}개를 되돌렸습니다.`);
   };
 
   const search = (value: string) => {
@@ -489,12 +490,8 @@ export function RolesMatrixModule() {
       <p id={changedId} hidden>
         저장하지 않은 변경
       </p>
-      <p role="status" className="nw-sr-only">
-        {announcement}
-      </p>
-      <p role="status" className="nw-sr-only">
-        {term ? (matchCount ? `권한 ${matchCount}개를 찾았습니다.` : '일치하는 권한이 없습니다.') : ''}
-      </p>
+      <LiveRegion message={announcement} />
+      <LiveRegion message={term ? (matchCount ? `권한 ${matchCount}개를 찾았습니다.` : '일치하는 권한이 없습니다.') : ''} />
     </div>
   );
 }
