@@ -1540,7 +1540,7 @@ export function DocsEditorLayout() {
                   <article key={page.id} className="docs-editor-page" data-entering={entering || undefined}>
                     {page.cover && (
                       <div className="docs-editor-cover" data-cover={page.cover}>
-                        <span key={page.cover} className="docs-editor-cover-art" aria-hidden="true" />
+                        <span key={page.cover} className="docs-editor-cover-art" data-nw-palette="neutral" aria-hidden="true" />
                         <div className="docs-editor-cover-actions">
                           <Button size="xs" variant="surface" leftIcon={<Icon name="image" size={14} />} onClick={cycleCover}>
                             커버 변경

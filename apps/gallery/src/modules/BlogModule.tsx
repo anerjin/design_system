@@ -78,7 +78,7 @@ const coverOf = (post: Post) => COVERS[(Number(post.id.slice(1)) - 1) % COVERS.l
 
 function Cover({ post }: { post: Post }) {
   return (
-    <div className={`blog-cover ${coverOf(post)}`}>
+    <div className={`blog-cover ${coverOf(post)}`} data-nw-palette="neutral">
       <span className="blog-cover-icon">
         <Icon name={TOPIC_ICON[post.topic]} size={20} />
       </span>

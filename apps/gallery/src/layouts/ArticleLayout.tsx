@@ -514,7 +514,7 @@ export function ArticleLayout() {
                         notify.info('예제 화면이라 다른 글로 이동하지 않아요.', { autoClose: 2000 });
                       }}
                     >
-                      <span className="article-related-thumb" data-art={post.art} aria-hidden="true">
+                      <span className="article-related-thumb" data-art={post.art} data-nw-palette="neutral" aria-hidden="true">
                         <i />
                         <i />
                         <i />

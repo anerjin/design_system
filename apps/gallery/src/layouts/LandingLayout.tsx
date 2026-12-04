@@ -322,7 +322,7 @@ export function LandingLayout() {
   ));
 
   const logoItems = landingLogos.map((logo) => (
-    <li key={logo.name} className="landing-logo">
+    <li key={logo.name} className="landing-logo" data-nw-palette="neutral">
       <span className="landing-logo-mark" data-shape={logo.shape} />
       <span className="landing-logo-name" data-style={logo.style}>
         {logo.name}

@@ -23,6 +23,7 @@ export function ArticleHero() {
     <figure className="article-hero">
       <div
         className="article-hero-art"
+        data-nw-palette="neutral"
         role="img"
         aria-label="ease-out 곡선 그래프. 같은 시간 간격의 점이 위로 갈수록 촘촘해지고, 옆에는 지속 시간 네 단계(120·200·300·450ms)의 막대가, 아래에는 도착할수록 간격이 좁아지는 공 다섯 개가 있다."
       >
