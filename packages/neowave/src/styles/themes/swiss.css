@@ -27,7 +27,7 @@
     /* Primary = Swiss red, toned down from #e30613 (white text 5.14:1). Strong/hover from brandColor.ts deriveBrand('#cc3333'). */
     --nw-style-primary: #cc3333;
     --nw-style-primary-content: #ffffff;
-    --nw-style-primary-strong: light-dark(#cc3333, #d47171);
+    --nw-style-primary-strong: light-dark(#ac2929, #d47171); /* light: AA on its own 14–22% tint too */
     --nw-style-primary-hover: #bb2e2e;
 
     /* Selected = black / white */
@@ -64,6 +64,7 @@
     --nw-shadow-lg: none;
     --nw-shadow-hover: none;
     --nw-lift-hover: 0px;
+    --nw-depth-popup: 0 0 0 1px var(--nw-line-strong); /* popups float on a rule, not a shadow */
     --nw-depth-thumb: 0 0 0 1px var(--nw-line-strong); /* toggle thumb, active segment: a rule, not a shadow */
 
     /* Type: neo-grotesque, tight headlines */

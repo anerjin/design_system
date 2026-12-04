@@ -32,7 +32,7 @@
     /* Primary = deep aqua. Light from brandColor.ts deriveBrand('#0b6bcb'); dark is a bright aqua with navy text */
     --nw-style-primary: light-dark(#0b6bcb, #4aa3f5);
     --nw-style-primary-content: light-dark(#ffffff, #06182b);
-    --nw-style-primary-strong: light-dark(#0b6bcb, #7cc0ff);
+    --nw-style-primary-strong: light-dark(#0857aa, #7cc0ff); /* light: AA on its own 14–22% tint over the tinted sky canvas too */
     --nw-style-primary-hover: light-dark(#0961ba, #6cb5f7);
 
     /* Selected = brighter aqua (deriveBrand('#1172d6') in light) */

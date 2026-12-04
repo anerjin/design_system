@@ -20,6 +20,7 @@
     --nw-line: light-dark(#000000, #f2f2f2);
     --nw-line-strong: light-dark(#000000, #ffffff);
     --nw-track: light-dark(#c9c3ab, #5a5a5a); /* rails under the ink selection must not be ink too */
+    --nw-tab-rail: var(--nw-track); /* bordered tabs: the ink underline needs a lighter rail to sit on */
     --nw-ink: light-dark(#000000, #fafafa);
     --nw-ink-muted: light-dark(#3d3d3d, #c4c4c4);
     --nw-ink-subtle: light-dark(#8a8a8a, #808080);
