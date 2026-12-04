@@ -387,12 +387,11 @@ export function AiGenerateModule() {
               </button>
             ))}
           </Highlight>
-          <Join aria-label="생성할 장수" className="ai-generate-count">
+          <Join segmented role="group" aria-label="생성할 장수" className="ai-generate-count">
             {COUNTS.map((value) => (
               <Button
                 key={value}
                 size="sm"
-                variant="outline"
                 aria-pressed={count === value}
                 onClick={() => setCount(value)}
               >

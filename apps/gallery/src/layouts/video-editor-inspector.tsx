@@ -257,12 +257,11 @@ function SingleClip({ clip, doc, aspect, onPatch, onTiming, onSpeed, onAction }:
             <div className="video-editor-field__head">
               <span id={`${nameId}-align`}>정렬</span>
             </div>
-            <Join aria-labelledby={`${nameId}-align`} className="video-editor-align">
+            <Join segmented fill role="group" aria-labelledby={`${nameId}-align`}>
               {ALIGNS.map((a) => (
                 <Button
                   key={a.value}
                   size="xs"
-                  variant="outline"
                   aria-pressed={clip.text!.align === a.value}
                   onClick={() => patch({ text: { ...clip.text!, align: a.value } }, '텍스트 정렬', 'text-align')}
                 >

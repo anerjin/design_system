@@ -244,12 +244,11 @@ export function AuditLogModule() {
           }}
           options={[{ value: 'all', label: '모든 행동' }, ...ACTIONS]}
         />
-        <Join aria-label="기간" className="audit-log-period">
+        <Join segmented role="group" aria-label="기간" className="audit-log-period">
           {PERIODS.map((item) => (
             <Button
               key={item.value}
               size="sm"
-              variant="outline"
               aria-pressed={period === item.value}
               onClick={() => {
                 setPeriod(item.value);

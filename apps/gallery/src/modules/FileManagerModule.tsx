@@ -551,10 +551,9 @@ export function FileManagerModule() {
               </Button>
             </Join>
           )}
-          <Join aria-label="보기 방식">
+          <Join segmented role="group" aria-label="보기 방식">
             <Button
               size="sm"
-              variant="outline"
               shape="square"
               aria-label="목록 보기"
               aria-pressed={view === 'list'}
@@ -564,7 +563,6 @@ export function FileManagerModule() {
             </Button>
             <Button
               size="sm"
-              variant="outline"
               shape="square"
               aria-label="격자 보기"
               aria-pressed={view === 'grid'}

@@ -1215,14 +1215,13 @@
     margin: 10px 16px 0;
   }
   .kanban-board-tabs > .nw-button {
-    flex: 1;
     gap: 4px;
-    min-width: 0;
     padding-inline: 4px;
     font-size: 12px;
   }
+  /* drop cue: a ring on the segment, where the focus ring goes */
   .kanban-board-tabs > .nw-button[data-drop-target] {
-    border-color: var(--nw-accent);
+    box-shadow: inset 0 0 0 2px var(--nw-accent);
   }
   .kanban-board-columns {
     grid-auto-columns: auto;

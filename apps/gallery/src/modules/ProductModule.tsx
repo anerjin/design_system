@@ -303,14 +303,13 @@ export function ProductModule() {
               사이즈 <span className="product-option-value">{sizeLabel ?? '선택해 주세요'}</span>
             </legend>
             <div key={sizeError} className="product-size-row">
-              <Join aria-label="사이즈" className="product-sizes">
+              <Join segmented role="group" aria-label="사이즈" className="product-sizes">
                 {sizes.map((item) => {
                   const out = unavailable.includes(item.id);
                   return (
                     <Button
                       key={item.id}
                       size="sm"
-                      variant="outline"
                       aria-pressed={size === item.id}
                       aria-describedby={sizeError > 0 ? `${uid}-size-error` : undefined}
                       disabled={out}

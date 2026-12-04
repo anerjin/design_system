@@ -1167,12 +1167,6 @@
   flex-wrap: wrap;
   gap: 6px;
 }
-.video-editor-align {
-  width: 100%;
-}
-.video-editor-align > .nw-button {
-  flex: 1;
-}
 .video-editor-insp__transition {
   display: flex;
   flex-direction: column;

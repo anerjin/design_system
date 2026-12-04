@@ -1275,10 +1275,9 @@ export function KanbanBoardLayout() {
                     }}
                   />
                 </div>
-                <Join role="group" aria-label="보기 방식" className="kanban-board-view">
+                <Join segmented role="group" aria-label="보기 방식" className="kanban-board-view">
                   <Button
                     size="sm"
-                    variant="outline"
                     aria-pressed={view === 'board'}
                     onClick={() => setView('board')}
                   >
@@ -1286,7 +1285,7 @@ export function KanbanBoardLayout() {
                     <span className="kanban-board-hide-sm">보드</span>
                     <span className="nw-sr-only kanban-board-show-sm">보드</span>
                   </Button>
-                  <Button size="sm" variant="outline" aria-pressed={view === 'list'} onClick={() => setView('list')}>
+                  <Button size="sm" aria-pressed={view === 'list'} onClick={() => setView('list')}>
                     <Icon name="list" size={14} />
                     <span className="kanban-board-hide-sm">목록</span>
                     <span className="nw-sr-only kanban-board-show-sm">목록</span>
@@ -1297,7 +1296,7 @@ export function KanbanBoardLayout() {
 
             {view === 'board' ? (
               <div ref={boardRef} className="kanban-board-board" aria-label="칸반 보드" role="region">
-                <Join role="group" className="kanban-board-tabs" aria-label="표시할 열">
+                <Join segmented fill role="group" className="kanban-board-tabs" aria-label="표시할 열">
                   {COLUMNS.map((column) => {
                     const count = countOf(column.id);
                     const over = column.limit !== undefined && count > column.limit;
@@ -1305,7 +1304,6 @@ export function KanbanBoardLayout() {
                       <Button
                         key={column.id}
                         size="sm"
-                        variant="outline"
                         aria-pressed={activeColumn === column.id}
                         data-drop-status={column.id}
                         data-drop-lane="*"
