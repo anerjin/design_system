@@ -1,21 +1,7 @@
 import './api-keys.css';
 import { useId, useRef, useState } from 'react';
-import {
-  Alert,
-  Badge,
-  Button,
-  Checkbox,
-  CheckboxGroup,
-  Fieldset,
-  Icon,
-  Input,
-  Label,
-  Modal,
-  Select,
-  Table,
-  toast,
-  type TableColumn,
-} from '@neowave/core';
+import { Alert, Badge, Button, Checkbox, CheckboxGroup, Fieldset, Icon, Input, Label, Modal, Select, Table, type TableColumn } from '@neowave/core';
+import { notify } from '../shared/toast';
 import { copyWithToast } from '../shared/clipboard';
 import { newId } from '../shared/ids';
 import { longDate, relativeTime } from '../shared/time';
@@ -132,7 +118,7 @@ export function ApiKeysModule() {
     window.setTimeout(() => {
       setKeys((list) => list.filter((item) => item.id !== key.id));
       setLeaving(null);
-      toast.info(`‘${key.name}’ 키를 폐기했습니다.`, { placement: 'bottom-end', autoClose: 3000 });
+      notify.info(`‘${key.name}’ 키를 폐기했습니다.`, { autoClose: 3000 });
     }, 220);
   };
 

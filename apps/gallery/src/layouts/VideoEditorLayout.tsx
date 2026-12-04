@@ -8,20 +8,8 @@ import {
   type CSSProperties,
   type PointerEvent as ReactPointerEvent,
 } from 'react';
-import {
-  Alert,
-  Button,
-  Icon,
-  Input,
-  Range,
-  ResizableHandle,
-  ResizablePanel,
-  ResizablePanelGroup,
-  Select,
-  Tooltip,
-  TooltipShortcut,
-  toast,
-} from '@neowave/core';
+import { Alert, Button, Icon, Input, Range, ResizableHandle, ResizablePanel, ResizablePanelGroup, Select, Tooltip, TooltipShortcut } from '@neowave/core';
+import { notify } from '../shared/toast';
 import { SceneArt } from './video-editor-art';
 import { ExportModal, ShortcutsModal, estimateMB, type ExportJob, type ExportSettings } from './video-editor-dialogs';
 import { Inspector } from './video-editor-inspector';
@@ -62,7 +50,7 @@ import {
 import { Stage, Transport } from './video-editor-preview';
 import { DEFAULT_ZOOM, Timeline, ZOOM_LEVELS, hitLane, laneOffset, type CutFlash, type DropHint } from './video-editor-timeline';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
-import { TOAST_PLACEMENT } from '../shared/clipboard';
+
 import { newId } from '../shared/ids';
 import { relativeTime, useNow } from '../shared/time';
 
@@ -727,7 +715,7 @@ export function VideoEditorLayout() {
     if (prevPhase.current === 'running' && job.phase === 'done') {
       const file = `${job.settings.fileName}.${job.settings.format}`;
       announce(`내보내기 완료: ${file}`, '내보내기 완료');
-      toast.success(`${file} 파일이 준비되었습니다`, { title: '내보내기 완료', placement: TOAST_PLACEMENT });
+      notify.success(`${file} 파일이 준비되었습니다`, { title: '내보내기 완료' });
     }
     prevPhase.current = job.phase;
   }, [job, announce]);
@@ -1226,7 +1214,7 @@ export function VideoEditorLayout() {
         }}
         onReset={() => setJob({ phase: 'idle' })}
         onDownload={() => {
-          toast.info('다운로드를 시작했습니다 — 데모라서 실제 파일은 만들지 않습니다', { placement: TOAST_PLACEMENT });
+          notify.info('다운로드를 시작했습니다 — 데모라서 실제 파일은 만들지 않습니다');
           setExportOpen(false);
           setJob({ phase: 'idle' });
         }}

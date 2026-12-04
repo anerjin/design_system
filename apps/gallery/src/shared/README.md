@@ -7,7 +7,8 @@ UI belongs in `@neowave/core`; this folder holds behavior and formatting only.
 | File | Use it for | Instead of |
 |---|---|---|
 | `ids.ts` | `newId(prefix)` for objects a demo creates | `crypto.randomUUID()` (throws over http on a LAN address), local `newId` copies |
-| `clipboard.ts` | `copyText(text)` → `boolean`; `copyWithToast(text, { ok, fail })`; `COPY_FAIL_MESSAGE`; `TOAST_PLACEMENT` (bottom-center) | `navigator.clipboard.writeText` with a success message after `catch` |
+| `toast.ts` | `notify.success/info/warning/error/show` — core toast without `placement`; `toastPlacement()` | core `toast` with a per-screen `placement` (or none) |
+| `clipboard.ts` | `copyText(text)` → `boolean`; `copyWithToast(text, { ok, fail })`; `COPY_FAIL_MESSAGE` | `navigator.clipboard.writeText` with a success message after `catch` |
 | `download.ts` | `downloadFile(name, content, type)`, `downloadCsv(name, rows)`, `toCsv`, `csvCell` | hand-made links, CSV without formula-injection guard |
 | `validate.ts` | `isEmail`, `emailError`, `PASSWORD_RULES`, `passwordScore`, `PASSWORD_STRENGTH` | per-screen email regexes and strength formulas |
 | `time.ts` | `relativeTime`, `clock` (`hour12: false`), `shortDate`, `longDate`, `dateTime`, `dayLabel` (`weekday: false`), `duration`, `durationText` (`precise`), `useNow` (`enabled`) | local "n분 전" helpers and ad-hoc timers |
@@ -20,6 +21,8 @@ Rules the helpers enforce:
 - Copy never reports success when it failed; the failure message tells the user what to do.
 - CSV text starting with `= + - @` (tab, CR) is prefixed with `'`; numbers are written as they are.
 - An announcement repeated word for word is still read again.
-- Every toast in the gallery uses `TOAST_PLACEMENT`.
+- Every toast goes through `notify`, which places it: bottom center on wide screens (clears Drawers on
+  both sides), top center at 600px and below (the bottom edge belongs to Drawers, tab bars and composers).
+  `NotifyOptions` has no `placement`, so a screen cannot pick its own.
 
 Tests: `node --test apps/gallery/src/shared/shared.test.mjs` (also run in CI).

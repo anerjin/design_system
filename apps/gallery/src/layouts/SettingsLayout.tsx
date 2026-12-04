@@ -1,22 +1,9 @@
 import './settings.css';
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
-import {
-  Avatar,
-  Badge,
-  Button,
-  Highlight,
-  Icon,
-  Input,
-  Modal,
-  Radio,
-  RadioGroup,
-  Select,
-  Toggle,
-  toast,
-  type IconName,
-} from '@neowave/core';
+import { Avatar, Badge, Button, Highlight, Icon, Input, Modal, Radio, RadioGroup, Select, Toggle, type IconName } from '@neowave/core';
+import { notify } from '../shared/toast';
 import { LiveRegion } from '../shared/announce';
-import { TOAST_PLACEMENT } from '../shared/clipboard';
+
 import { prefersReducedMotion, scrollBehavior } from '../shared/motion';
 
 type SectionId = 'account' | 'notifications' | 'security' | 'billing' | 'integrations' | 'team' | 'danger';
@@ -402,7 +389,7 @@ export function SettingsLayout() {
                   <span className="settings-row-label">비밀번호</span>
                   <span className="settings-row-desc">마지막 변경: 3개월 전</span>
                 </div>
-                <Button size="sm" variant="surface" onClick={() => toast.info('비밀번호 재설정 메일을 보냈습니다. (데모)', { placement: TOAST_PLACEMENT, autoClose: 2500 })}>
+                <Button size="sm" variant="surface" onClick={() => notify.info('비밀번호 재설정 메일을 보냈습니다. (데모)', { autoClose: 2500 })}>
                   비밀번호 변경
                 </Button>
               </div>
@@ -429,7 +416,7 @@ export function SettingsLayout() {
                   <span className="settings-row-label">결제 수단</span>
                   <span className="settings-row-desc">신용카드 •••• 4242 · 만료 08/28</span>
                 </div>
-                <Button size="sm" variant="surface" onClick={() => toast.info('결제 수단 변경 창을 엽니다. (데모)', { placement: TOAST_PLACEMENT, autoClose: 2500 })}>
+                <Button size="sm" variant="surface" onClick={() => notify.info('결제 수단 변경 창을 엽니다. (데모)', { autoClose: 2500 })}>
                   변경
                 </Button>
               </div>
@@ -488,7 +475,7 @@ export function SettingsLayout() {
                   <span className="settings-row-label">워크스페이스 소유권 이전</span>
                   <span className="settings-row-desc">다른 관리자에게 소유권을 넘깁니다.</span>
                 </div>
-                <Button size="sm" variant="outline" onClick={() => toast.info('소유권 이전 창을 엽니다. (데모)', { placement: TOAST_PLACEMENT, autoClose: 2500 })}>
+                <Button size="sm" variant="outline" onClick={() => notify.info('소유권 이전 창을 엽니다. (데모)', { autoClose: 2500 })}>
                   이전
                 </Button>
               </div>
@@ -552,7 +539,7 @@ export function SettingsLayout() {
               disabled={deleteText !== WORKSPACE}
               onClick={() => {
                 setDeleteOpen(false);
-                toast.error('워크스페이스 삭제를 예약했습니다. (데모 — 실제로는 지워지지 않습니다)', { placement: TOAST_PLACEMENT, autoClose: 3500 });
+                notify.error('워크스페이스 삭제를 예약했습니다. (데모 — 실제로는 지워지지 않습니다)', { autoClose: 3500 });
               }}
             >
               삭제

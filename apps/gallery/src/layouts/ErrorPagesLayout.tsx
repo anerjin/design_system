@@ -1,19 +1,9 @@
 import './error-pages.css';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import {
-  Alert,
-  Button,
-  Countdown,
-  CountdownTimer,
-  Icon,
-  Input,
-  Progress,
-  Tabs,
-  Textarea,
-  toast,
-} from '@neowave/core';
+import { Alert, Button, Countdown, CountdownTimer, Icon, Input, Progress, Tabs, Textarea } from '@neowave/core';
+import { notify } from '../shared/toast';
 import { LiveRegion } from '../shared/announce';
-import { copyWithToast, TOAST_PLACEMENT } from '../shared/clipboard';
+import { copyWithToast } from '../shared/clipboard';
 import { useNow } from '../shared/time';
 
 type PageId = 'not-found' | 'server' | 'maintenance' | 'offline' | 'forbidden';
@@ -109,7 +99,7 @@ export function ErrorPagesLayout() {
   // 점검 — 마운트할 때 정한 종료 시각(1시간 23분 뒤)
   const [maintenanceEnd] = useState(() => new Date(Date.now() + (83 * 60 + 12) * 1000));
   const [maintenanceStart] = useState(() => Date.now() - 37 * 60 * 1000);
-  const [notify, setNotify] = useState(false);
+  const [alertOn, setAlertOn] = useState(false);
   // 점검 진행률 시계 — 점검 페이지에서만 1초마다 돈다(켜질 때 다른 탭에 있던 동안 멈춘 시각을 먼저 맞춘다)
   const now = useNow(1000, page === 'maintenance');
   // 오프라인
@@ -162,7 +152,7 @@ export function ErrorPagesLayout() {
           role="search"
           onSubmit={(event) => {
             event.preventDefault();
-            toast.info('검색 결과 페이지로 이동합니다. (데모)', { placement: TOAST_PLACEMENT, autoClose: 2200 });
+            notify.info('검색 결과 페이지로 이동합니다. (데모)', { autoClose: 2200 });
           }}
         >
           <Input className="module-fill" leftIcon={<Icon name="search" size={16} />} placeholder="찾으시는 페이지를 검색해 보세요" aria-label="사이트 검색" />
@@ -237,12 +227,12 @@ export function ErrorPagesLayout() {
         </div>
         <div className="error-pages-actions">
           <Button
-            variant={notify ? 'surface' : 'outline'}
-            aria-pressed={notify}
-            leftIcon={<Icon name={notify ? 'check' : 'bell'} size={16} />}
+            variant={alertOn ? 'surface' : 'outline'}
+            aria-pressed={alertOn}
+            leftIcon={<Icon name={alertOn ? 'check' : 'bell'} size={16} />}
             onClick={() => {
-              setNotify((value) => !value);
-              if (!notify) toast.success('점검이 끝나면 알려 드릴게요.', { placement: TOAST_PLACEMENT, autoClose: 2200 });
+              setAlertOn((value) => !value);
+              if (!alertOn) notify.success('점검이 끝나면 알려 드릴게요.', { autoClose: 2200 });
             }}
           >
             끝나면 알림 받기

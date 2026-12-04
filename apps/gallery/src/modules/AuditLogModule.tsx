@@ -1,21 +1,7 @@
 import './audit-log.css';
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 'react';
-import {
-  AutoHeight,
-  Avatar,
-  Badge,
-  Button,
-  Icon,
-  Input,
-  Join,
-  Select,
-  SlidingNumber,
-  Table,
-  Timeline,
-  toast,
-  type IconName,
-  type TableColumn,
-} from '@neowave/core';
+import { AutoHeight, Avatar, Badge, Button, Icon, Input, Join, Select, SlidingNumber, Table, Timeline, type IconName, type TableColumn } from '@neowave/core';
+import { notify } from '../shared/toast';
 import { downloadCsv } from '../shared/download';
 import { clock, dateTime, dayLabel } from '../shared/time';
 import { ACTIONS, createAuditEvents, type AuditAction, type AuditChange, type AuditEvent } from './audit-logData';
@@ -193,8 +179,7 @@ export function AuditLogModule() {
       event.changes.map(changeText).join('; '),
     ]);
     downloadCsv(`audit-log-${csvTime(Date.now()).slice(0, 10)}.csv`, [header, ...rows]);
-    toast.success(`감사 로그 ${filtered.length}건을 CSV 파일로 내보냈습니다.`, {
-      placement: 'bottom-end',
+    notify.success(`감사 로그 ${filtered.length}건을 CSV 파일로 내보냈습니다.`, {
       autoClose: 3000,
     });
   };

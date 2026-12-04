@@ -1,22 +1,9 @@
 import './storefront.css';
 import { useId, useMemo, useRef, useState, type ReactNode } from 'react';
-import {
-  Badge,
-  Button,
-  Checkbox,
-  Drawer,
-  Icon,
-  Input,
-  Modal,
-  Progress,
-  Range,
-  Rating,
-  Select,
-  SlidingNumber,
-  toast,
-} from '@neowave/core';
+import { Badge, Button, Checkbox, Drawer, Icon, Input, Modal, Progress, Range, Rating, Select, SlidingNumber } from '@neowave/core';
+import { notify } from '../shared/toast';
 import { CATEGORIES, FREE_SHIPPING, PRODUCTS, SHIPPING_FEE, type Category, type Product } from './StorefrontData';
-import { TOAST_PLACEMENT } from '../shared/clipboard';
+
 import { won } from '../shared/format';
 
 const MAX_QTY = 9;
@@ -127,16 +114,16 @@ export function StorefrontLayout() {
     const found = cart.find((line) => lineKey(line) === key);
     const current = found?.qty ?? 0;
     if (current >= MAX_QTY) {
-      toast.info(`${product.name}은(는) 한 번에 ${MAX_QTY}개까지 담을 수 있어요.`, { placement: TOAST_PLACEMENT, autoClose: 2500 });
+      notify.info(`${product.name}은(는) 한 번에 ${MAX_QTY}개까지 담을 수 있어요.`, { autoClose: 2500 });
       return;
     }
     const next = Math.min(MAX_QTY, current + qty);
     setCart((list) => (found ? list.map((line) => (lineKey(line) === key ? { ...line, qty: next } : line)) : [...list, { id: product.id, color, qty: next }]));
-    toast.success(
+    notify.success(
       next - current < qty
         ? `${product.name}을(를) ${MAX_QTY}개(최대)까지 담았습니다.`
         : `${product.name}(${color})을(를) 장바구니에 담았습니다.`,
-      { placement: TOAST_PLACEMENT, autoClose: 2200 },
+      { autoClose: 2200 },
     );
   };
 
@@ -275,7 +262,7 @@ export function StorefrontLayout() {
               </dd>
             </div>
           </dl>
-          <Button color="primary" className="module-fill" onClick={() => toast.info('결제 단계로 넘어갑니다. (데모)', { placement: TOAST_PLACEMENT, autoClose: 2200 })}>
+          <Button color="primary" className="module-fill" onClick={() => notify.info('결제 단계로 넘어갑니다. (데모)', { autoClose: 2200 })}>
             주문하기
           </Button>
         </>

@@ -10,21 +10,8 @@ import {
   type FormEvent,
   type MouseEvent,
 } from 'react';
-import {
-  Accordion,
-  AutoHeight,
-  Avatar,
-  Button,
-  CountingNumber,
-  Icon,
-  Input,
-  RotatingText,
-  Shine,
-  SlidingNumber,
-  Status,
-  Tilt,
-  toast,
-} from '@neowave/core';
+import { Accordion, AutoHeight, Avatar, Button, CountingNumber, Icon, Input, RotatingText, Shine, SlidingNumber, Status, Tilt } from '@neowave/core';
+import { notify } from '../shared/toast';
 import {
   LANDING_YEARLY_RATE,
   landingFaq,
@@ -44,7 +31,7 @@ import {
 } from './landing-data';
 import { LandingProduct } from './landing-product';
 import { LiveRegion } from '../shared/announce';
-import { TOAST_PLACEMENT } from '../shared/clipboard';
+
 import { won } from '../shared/format';
 import { scrollBehavior } from '../shared/motion';
 import { isEmail } from '../shared/validate';
@@ -122,7 +109,7 @@ export function LandingLayout() {
   const onDemoLink = (event: MouseEvent, label: string) => {
     if (!isPlainClick(event)) return;
     event.preventDefault();
-    toast.info(`‘${label}’ 페이지는 이 데모에 포함되어 있지 않아요.`, { placement: TOAST_PLACEMENT, autoClose: 3200 });
+    notify.info(`‘${label}’ 페이지는 이 데모에 포함되어 있지 않아요.`, { autoClose: 3200 });
   };
 
   /* ---- Section reveal: mark [data-reveal] elements once they enter the viewport ---- */

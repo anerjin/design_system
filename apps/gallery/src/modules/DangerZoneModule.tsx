@@ -1,6 +1,7 @@
 import './danger-zone.css';
 import { useEffect, useId, useRef, useState } from 'react';
-import { Alert, AutoHeight, Button, Icon, Input, Label, Modal, Progress, toast } from '@neowave/core';
+import { Alert, AutoHeight, Button, Icon, Input, Label, Modal, Progress } from '@neowave/core';
+import { notify } from '../shared/toast';
 import { longDate } from '../shared/time';
 
 const ACCOUNT = 'seojun-kim';
@@ -86,7 +87,7 @@ export function DangerZoneModule() {
                   size="sm"
                   color="primary"
                   leftIcon={<Icon name="download" size={14} />}
-                  onClick={() => toast.success(`neowave-${ACCOUNT}.zip 다운로드를 시작했습니다. (데모)`, { placement: 'bottom-end', autoClose: 3000 })}
+                  onClick={() => notify.success(`neowave-${ACCOUNT}.zip 다운로드를 시작했습니다. (데모)`, { autoClose: 3000 })}
                 >
                   ZIP 받기
                 </Button>

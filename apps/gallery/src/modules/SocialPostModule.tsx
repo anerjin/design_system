@@ -1,17 +1,7 @@
 import './social-post.css';
 import { useId, useRef, useState, type CSSProperties, type FormEvent, type MouseEvent } from 'react';
-import {
-  AutoHeight,
-  Avatar,
-  AvatarGroup,
-  Button,
-  Card,
-  Dropdown,
-  Icon,
-  Input,
-  SlidingNumber,
-  toast,
-} from '@neowave/core';
+import { AutoHeight, Avatar, AvatarGroup, Button, Card, Dropdown, Icon, Input, SlidingNumber } from '@neowave/core';
+import { notify } from '../shared/toast';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { copyText } from '../shared/clipboard';
 import { formatNumber } from '../shared/format';
@@ -121,8 +111,8 @@ export function SocialPostModule() {
   };
 
   const copyLink = async () => {
-    if (await copyText(POST_URL)) toast.success('링크를 복사했어요', { title: '공유 준비 완료' });
-    else toast.error(`클립보드에 접근할 수 없어요. 주소를 직접 복사해 주세요: ${POST_URL}`);
+    if (await copyText(POST_URL)) notify.success('링크를 복사했어요', { title: '공유 준비 완료' });
+    else notify.error(`클립보드에 접근할 수 없어요. 주소를 직접 복사해 주세요: ${POST_URL}`);
   };
 
   const submit = (event: FormEvent) => {
@@ -264,7 +254,7 @@ export function SocialPostModule() {
               key: 'report',
               label: '게시물 신고',
               icon: <Icon name="flag" size={16} />,
-              onClick: () => toast.info('신고가 접수되었어요. 검토 결과는 알림으로 알려 드릴게요.'),
+              onClick: () => notify.info('신고가 접수되었어요. 검토 결과는 알림으로 알려 드릴게요.'),
             },
           ]}
         />

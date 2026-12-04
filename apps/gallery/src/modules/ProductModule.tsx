@@ -2,21 +2,8 @@ import './product.css';
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import { won } from '../shared/format';
 import { scrollBehavior } from '../shared/motion';
-import {
-  Accordion,
-  AutoHeight,
-  Avatar,
-  Badge,
-  Button,
-  Carousel,
-  Icon,
-  Join,
-  Progress,
-  Radio,
-  Rating,
-  Select,
-  toast,
-} from '@neowave/core';
+import { Accordion, AutoHeight, Avatar, Badge, Button, Carousel, Icon, Join, Progress, Radio, Rating, Select } from '@neowave/core';
+import { notify } from '../shared/toast';
 
 /* ---- Data ------------------------------------------------------------ */
 
@@ -172,11 +159,10 @@ export function ProductModule() {
     setCart('loading');
     timer.current = window.setTimeout(() => {
       setCart('done');
-      toast.show({
+      notify.show({
         color: 'success',
         title: '장바구니에 담았습니다',
         description: `캔버스 데일리 토트백 · ${colorLabel} / ${sizeLabel} · ${quantity}개`,
-        placement: 'bottom-end',
       });
       timer.current = window.setTimeout(() => setCart('idle'), 2400);
     }, 900);

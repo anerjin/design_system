@@ -9,18 +9,8 @@ import {
   type FormEvent,
   type ReactNode,
 } from 'react';
-import {
-  Badge,
-  Button,
-  ChatBubble,
-  Icon,
-  Select,
-  ShimmeringText,
-  Textarea,
-  Tooltip,
-  toast,
-  type IconName,
-} from '@neowave/core';
+import { Badge, Button, ChatBubble, Icon, Select, ShimmeringText, Textarea, Tooltip, type IconName } from '@neowave/core';
+import { notify } from '../shared/toast';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { copyWithToast } from '../shared/clipboard';
 import { scrollBehavior } from '../shared/motion';
@@ -608,11 +598,11 @@ export function AiChatModule() {
                   onFeedback={(feedback) => {
                     const next = message.feedback === feedback ? undefined : feedback;
                     patch(message.id, { feedback: next, reason: undefined });
-                    if (next === 'up') toast.success('의견을 보내 주셔서 고맙습니다.', { placement: 'bottom-end', autoClose: 2200 });
+                    if (next === 'up') notify.success('의견을 보내 주셔서 고맙습니다.', { autoClose: 2200 });
                   }}
                   onReason={(reason) => {
                     patch(message.id, { reason });
-                    toast.success('의견을 보냈습니다. 답변 품질 개선에 쓰입니다.', { placement: 'bottom-end', autoClose: 2600 });
+                    notify.success('의견을 보냈습니다. 답변 품질 개선에 쓰입니다.', { autoClose: 2600 });
                   }}
                 />
               ),

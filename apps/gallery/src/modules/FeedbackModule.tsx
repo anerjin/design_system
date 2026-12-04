@@ -1,6 +1,7 @@
 import './feedback.css';
 import { useId, useRef, useState } from 'react';
-import { AutoHeight, Badge, Button, Checkbox, Filter, Icon, Input, Label, Rating, Textarea, toast } from '@neowave/core';
+import { AutoHeight, Badge, Button, Checkbox, Filter, Icon, Input, Label, Rating, Textarea } from '@neowave/core';
+import { notify } from '../shared/toast';
 
 const MAX = 500;
 const LABELS = ['', '아쉬워요', '그저 그래요', '괜찮아요', '좋아요', '최고예요'];
@@ -38,7 +39,7 @@ export function FeedbackModule() {
     window.setTimeout(() => {
       setSending(false);
       setSent({ rating, topic });
-      toast.success('피드백을 보냈습니다. 고맙습니다!', { placement: 'bottom-end', autoClose: 3000 });
+      notify.success('피드백을 보냈습니다. 고맙습니다!', { autoClose: 3000 });
     }, 700);
   };
 

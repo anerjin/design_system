@@ -1,22 +1,7 @@
 import './course.css';
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 'react';
-import {
-  AutoHeight,
-  Avatar,
-  Button,
-  Icon,
-  Input,
-  Kbd,
-  Progress,
-  RadialProgress,
-  Select,
-  SlidingNumber,
-  Tabs,
-  Textarea,
-  Toggle,
-  Tooltip,
-  toast,
-} from '@neowave/core';
+import { AutoHeight, Avatar, Button, Icon, Input, Kbd, Progress, RadialProgress, Select, SlidingNumber, Tabs, Textarea, Toggle, Tooltip } from '@neowave/core';
+import { notify } from '../shared/toast';
 import {
   courseInfo,
   courseKindIcon,
@@ -32,7 +17,7 @@ import {
 } from './course-data';
 import { CoursePlayer, type CoursePlayerHandle } from './course-player';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
-import { copyWithToast, TOAST_PLACEMENT } from '../shared/clipboard';
+import { copyWithToast } from '../shared/clipboard';
 import { downloadFile } from '../shared/download';
 import { formatNumber } from '../shared/format';
 import { newId } from '../shared/ids';
@@ -145,7 +130,7 @@ export function CourseLayout() {
     const nextPercent = Math.round((nextDone / total) * 100);
     if (completed) {
       if (id === lessonId) setCelebrate((value) => value + 1);
-      toast.success(`‘${target.title}’ 완료 · 진도 ${nextPercent}%`, { placement: TOAST_PLACEMENT, autoClose: 2600 });
+      notify.success(`‘${target.title}’ 완료 · 진도 ${nextPercent}%`, { autoClose: 2600 });
       announce(`${auto ? '끝까지 시청해 ' : ''}‘${target.title}’ 강의를 완료했습니다. 전체 진도 ${nextPercent}%.`);
     } else announce(`‘${target.title}’ 강의를 완료하지 않은 상태로 바꿨습니다. 전체 진도 ${nextPercent}%.`);
   }
@@ -792,7 +777,7 @@ export function CourseLayout() {
             aria-disabled={percent < 100}
             className="course-certificate"
             onClick={() => {
-              if (percent === 100) toast.success('수료증을 발급했습니다.', { placement: TOAST_PLACEMENT });
+              if (percent === 100) notify.success('수료증을 발급했습니다.');
               else announce(`수료까지 ${total - done}개 강의가 남았습니다.`);
             }}
           >

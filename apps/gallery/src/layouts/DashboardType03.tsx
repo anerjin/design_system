@@ -11,7 +11,8 @@
  */
 import './dashboard-03.css';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { Button, Icon, Join, Select, Toggle, toast } from '@neowave/core';
+import { Button, Icon, Join, Select, Toggle } from '@neowave/core';
+import { notify } from '../shared/toast';
 import { WorkspaceSidebar } from './WorkspaceSidebar';
 import { WORKSPACE } from './workspace-sidebar-data';
 import {
@@ -52,7 +53,7 @@ import {
   wholeShares,
 } from './dashboard-03-blocks';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
-import { TOAST_PLACEMENT } from '../shared/clipboard';
+
 import { downloadCsv } from '../shared/download';
 import { compactNumber, formatNumber, signedNumber } from '../shared/format';
 import { clock, dayLabel } from '../shared/time';
@@ -176,7 +177,7 @@ export function DashboardType03() {
       `analytics-mobile-renewal-${applied.period}-${applied.platform}${applied.channel ? `-${applied.channel}` : ''}.csv`,
       csvRows(data, compare),
     );
-    toast.success('CSV 파일을 내보냈어요.', { placement: TOAST_PLACEMENT, autoClose: 2200 });
+    notify.success('CSV 파일을 내보냈어요.', { autoClose: 2200 });
   };
 
   /* ---- 요약(한 줄 인사이트) ---------------------------------------------------------------- */

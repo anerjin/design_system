@@ -1,23 +1,8 @@
 import { useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
-import {
-  Avatar,
-  Checkbox,
-  ContextMenu,
-  ContextMenuContent,
-  ContextMenuItem,
-  ContextMenuRadioGroup,
-  ContextMenuRadioItem,
-  ContextMenuSeparator,
-  ContextMenuShortcut,
-  ContextMenuSub,
-  ContextMenuSubContent,
-  ContextMenuSubTrigger,
-  ContextMenuTrigger,
-  Icon,
-  toast,
-} from '@neowave/core';
+import { Avatar, Checkbox, ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuRadioGroup, ContextMenuRadioItem, ContextMenuSeparator, ContextMenuShortcut, ContextMenuSub, ContextMenuSubContent, ContextMenuSubTrigger, ContextMenuTrigger, Icon } from '@neowave/core';
+import { notify } from '../shared/toast';
 import { docsBlockLabels, type DocsBlock, type DocsBlockType, type DocsMember } from './docs-editor-data';
-import { COPY_FAIL_MESSAGE, copyText, TOAST_PLACEMENT } from '../shared/clipboard';
+import { COPY_FAIL_MESSAGE, copyText } from '../shared/clipboard';
 
 /* ---- Caret helpers (contentEditable="plaintext-only") ------------------------------ */
 
@@ -283,7 +268,7 @@ export function DocsBlockRow({
               data-copied={copied || undefined}
               onClick={async () => {
                 if (!(await copyText(block.text))) {
-                  toast.error(COPY_FAIL_MESSAGE, { placement: TOAST_PLACEMENT, autoClose: 3500 });
+                  notify.error(COPY_FAIL_MESSAGE, { autoClose: 3500 });
                   return;
                 }
                 setCopied(true);

@@ -1,27 +1,13 @@
 import './article.css';
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
-import {
-  Avatar,
-  Badge,
-  Button,
-  Collapse,
-  Dropdown,
-  Highlight,
-  Icon,
-  ScrollProgress,
-  SlidingNumber,
-  cx,
-  toast,
-  type DropdownAlign,
-  type DropdownItem,
-  type DropdownPlacement,
-} from '@neowave/core';
+import { Avatar, Badge, Button, Collapse, Dropdown, Highlight, Icon, ScrollProgress, SlidingNumber, cx, type DropdownAlign, type DropdownItem, type DropdownPlacement } from '@neowave/core';
+import { notify } from '../shared/toast';
 import { ARTICLE, ARTICLE_TOC, INITIAL_COMMENTS, RELATED_POSTS } from './article-data';
 import { ArticleBody, ArticleHero } from './article-content';
 import { ArticleComments } from './article-comments';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
-import { copyWithToast, TOAST_PLACEMENT } from '../shared/clipboard';
+import { copyWithToast } from '../shared/clipboard';
 import { scrollBehavior } from '../shared/motion';
 
 /**
@@ -284,8 +270,8 @@ export function ArticleLayout() {
     markTouched(event);
     const next = !bookmarked;
     setBookmarked(next);
-    if (next) toast.success('북마크에 저장했어요. 내 서재에서 다시 볼 수 있어요.', { placement: TOAST_PLACEMENT, autoClose: 2500 });
-    else toast.info('북마크에서 뺐어요.', { placement: TOAST_PLACEMENT, autoClose: 2000 });
+    if (next) notify.success('북마크에 저장했어요. 내 서재에서 다시 볼 수 있어요.', { autoClose: 2500 });
+    else notify.info('북마크에서 뺐어요.', { autoClose: 2000 });
   };
 
   const toggleLike = (event: MouseEvent<HTMLElement>) => {
@@ -511,7 +497,7 @@ export function ArticleLayout() {
                       className="article-related-card"
                       onClick={(event) => {
                         event.preventDefault();
-                        toast.info('예제 화면이라 다른 글로 이동하지 않아요.', { placement: TOAST_PLACEMENT, autoClose: 2000 });
+                        notify.info('예제 화면이라 다른 글로 이동하지 않아요.', { autoClose: 2000 });
                       }}
                     >
                       <span className="article-related-thumb" data-art={post.art} aria-hidden="true">

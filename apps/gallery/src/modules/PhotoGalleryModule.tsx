@@ -11,18 +11,8 @@ import {
   type PointerEvent,
 } from 'react';
 import { flushSync } from 'react-dom';
-import {
-  Badge,
-  Button,
-  Checkbox,
-  Highlight,
-  Icon,
-  Kbd,
-  Modal,
-  Progress,
-  SlidingNumber,
-  toast,
-} from '@neowave/core';
+import { Badge, Button, Checkbox, Highlight, Icon, Kbd, Modal, Progress, SlidingNumber } from '@neowave/core';
+import { notify } from '../shared/toast';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { fileSize } from '../shared/format';
 import { prefersReducedMotion, scrollBehavior } from '../shared/motion';
@@ -298,7 +288,7 @@ export function PhotoGalleryModule() {
     const count = selected.length;
     const total = selected.reduce((sum, id) => sum + (byId.get(id)?.size ?? 0), 0);
     const done = window.setTimeout(() => {
-      toast.success(`사진 ${count}장 · ${mb(total)}를 내려받았어요`, { title: '다운로드 완료' });
+      notify.success(`사진 ${count}장 · ${mb(total)}를 내려받았어요`, { title: '다운로드 완료' });
       announce(`사진 ${count}장을 내려받았어요`);
       setSelecting(false);
       setSelected([]);
@@ -497,7 +487,7 @@ export function PhotoGalleryModule() {
                 size="sm"
                 variant="surface"
                 leftIcon={<Icon name="download" size={14} />}
-                onClick={() => toast.success(`${current.title} · ${mb(current.size)}를 내려받았어요`, { title: '다운로드 완료' })}
+                onClick={() => notify.success(`${current.title} · ${mb(current.size)}를 내려받았어요`, { title: '다운로드 완료' })}
               >
                 원본 다운로드
               </Button>

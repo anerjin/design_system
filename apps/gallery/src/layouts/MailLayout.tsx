@@ -1,21 +1,9 @@
 import './mail.css';
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
-import {
-  Avatar,
-  Badge,
-  Button,
-  Checkbox,
-  Highlight,
-  Icon,
-  Input,
-  Kbd,
-  Select,
-  Textarea,
-  Tooltip,
-  toast,
-} from '@neowave/core';
+import { Avatar, Badge, Button, Checkbox, Highlight, Icon, Input, Kbd, Select, Textarea, Tooltip } from '@neowave/core';
+import { notify } from '../shared/toast';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
-import { TOAST_PLACEMENT } from '../shared/clipboard';
+
 import {
   FOLDERS,
   LABELS,
@@ -238,7 +226,7 @@ export function MailLayout() {
     setMails((list) => list.map((mail) => (mail.id === selected.id ? { ...mail, thread: [...mail.thread, message] } : mail)));
     setExpanded((list) => [...list, message.id]);
     closeReply();
-    toast.success(reply.mode === 'reply' ? `${last.from}님께 답장을 보냈습니다.` : '전달했습니다.', { placement: TOAST_PLACEMENT, autoClose: 2500 });
+    notify.success(reply.mode === 'reply' ? `${last.from}님께 답장을 보냈습니다.` : '전달했습니다.', { autoClose: 2500 });
   };
 
   const openCompose = () => {
@@ -260,7 +248,7 @@ export function MailLayout() {
         thread: [{ id: `c${Date.now()}`, from: ME.name, email: ME.email, to: compose.to || '(받는 사람 없음)', at: Date.now(), body: compose.body ? compose.body.split('\n') : [''] }],
       };
       setMails((list) => [mail, ...list]);
-      toast[send ? 'success' : 'info'](send ? '메일을 보냈습니다.' : '임시보관함에 저장했습니다.', { placement: TOAST_PLACEMENT, autoClose: 2500 });
+      notify[send ? 'success' : 'info'](send ? '메일을 보냈습니다.' : '임시보관함에 저장했습니다.', { autoClose: 2500 });
     }
     setCompose(EMPTY_COMPOSE);
     // 창 안의 닫기·보내기 버튼이 사라지므로 연 자리로 포커스를 돌린다
@@ -608,7 +596,7 @@ export function MailLayout() {
                                   <button
                                     type="button"
                                     className="mail-attachment"
-                                    onClick={() => toast.info(`${file.name} 다운로드 (데모)`, { placement: TOAST_PLACEMENT, autoClose: 2000 })}
+                                    onClick={() => notify.info(`${file.name} 다운로드 (데모)`, { autoClose: 2000 })}
                                   >
                                     <Icon name={file.kind === 'image' ? 'image' : 'file'} size={18} />
                                     <span>

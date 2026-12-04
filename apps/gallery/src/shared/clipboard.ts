@@ -1,7 +1,4 @@
-import { toast, type ToastOptions } from '@neowave/core';
-
-/** Where gallery toasts appear. One place for every screen: bottom center clears both start and end Drawers. */
-export const TOAST_PLACEMENT: NonNullable<ToastOptions['placement']> = 'bottom-center';
+import { notify } from './toast';
 
 /** What to say when copying failed. */
 export const COPY_FAIL_MESSAGE = '복사하지 못했어요. 직접 선택해 복사해 주세요.';
@@ -47,7 +44,7 @@ export async function copyWithToast(
   messages: { ok: string; fail?: string } = { ok: '복사했어요.' },
 ): Promise<boolean> {
   const ok = await copyText(text);
-  if (ok) toast.success(messages.ok, { placement: TOAST_PLACEMENT, autoClose: 2500 });
-  else toast.error(messages.fail ?? COPY_FAIL_MESSAGE, { placement: TOAST_PLACEMENT, autoClose: 3500 });
+  if (ok) notify.success(messages.ok, { autoClose: 2500 });
+  else notify.error(messages.fail ?? COPY_FAIL_MESSAGE, { autoClose: 3500 });
   return ok;
 }

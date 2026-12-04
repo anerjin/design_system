@@ -1,19 +1,7 @@
 import './prompt-library.css';
 import { useId, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react';
-import {
-  Alert,
-  Badge,
-  Button,
-  Card,
-  Icon,
-  Input,
-  Label,
-  Modal,
-  Progress,
-  Select,
-  Textarea,
-  toast,
-} from '@neowave/core';
+import { Alert, Badge, Button, Card, Icon, Input, Label, Modal, Progress, Select, Textarea } from '@neowave/core';
+import { notify } from '../shared/toast';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { copyWithToast } from '../shared/clipboard';
 import { formatNumber } from '../shared/format';
@@ -240,7 +228,7 @@ export function PromptLibraryModule() {
     if (tag && tag !== created.tag) setTag(null);
     setFresh(created.id);
     setCreating(false);
-    toast.success(`‘${title}’ 프롬프트를 저장했습니다.`, { placement: 'bottom-end', autoClose: 2500 });
+    notify.success(`‘${title}’ 프롬프트를 저장했습니다.`, { autoClose: 2500 });
   };
 
   const draftVars = variablesOf(draft.body);

@@ -10,33 +10,8 @@ import {
   type FormEvent,
   type KeyboardEvent,
 } from 'react';
-import {
-  Avatar,
-  AvatarGroup,
-  Badge,
-  Breadcrumb,
-  Button,
-  ContextMenu,
-  ContextMenuContent,
-  ContextMenuItem,
-  ContextMenuSeparator,
-  ContextMenuTrigger,
-  Drawer,
-  Dropdown,
-  Highlight,
-  Icon,
-  Input,
-  Modal,
-  ScrollProgress,
-  Select,
-  ShimmeringText,
-  SlidingNumber,
-  Tabs,
-  Textarea,
-  Tooltip,
-  toast,
-  type DropdownItem,
-} from '@neowave/core';
+import { Avatar, AvatarGroup, Badge, Breadcrumb, Button, ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger, Drawer, Dropdown, Highlight, Icon, Input, Modal, ScrollProgress, Select, ShimmeringText, SlidingNumber, Tabs, Textarea, Tooltip, type DropdownItem } from '@neowave/core';
+import { notify } from '../shared/toast';
 import {
   DOCS_ME,
   docsBlockIcons,
@@ -65,7 +40,7 @@ import {
   type SlashCommand,
 } from './docs-editor-blocks';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
-import { copyWithToast, TOAST_PLACEMENT } from '../shared/clipboard';
+import { copyWithToast } from '../shared/clipboard';
 import { downloadFile } from '../shared/download';
 import { newId } from '../shared/ids';
 import { prefersReducedMotion, scrollBehavior } from '../shared/motion';
@@ -477,7 +452,7 @@ export function DocsEditorLayout() {
       return [...current.slice(0, index + 1), copy, ...current.slice(index + 1)];
     });
     markDirty();
-    toast.success(`‘${copy.title}’을 만들었습니다.`, { placement: TOAST_PLACEMENT, autoClose: 2600 });
+    notify.success(`‘${copy.title}’을 만들었습니다.`, { autoClose: 2600 });
   }
 
   function deletePage(id: string) {
@@ -500,8 +475,7 @@ export function DocsEditorLayout() {
     if (doomed.has(currentId)) openPage(target?.parentId && !doomed.has(target.parentId) ? target.parentId : remaining[0].id);
     markDirty();
     let handle: { close: () => void } | undefined;
-    handle = toast.info(`‘${target?.title || '제목 없음'}’ 페이지를 삭제했습니다.`, {
-      placement: TOAST_PLACEMENT,
+    handle = notify.info(`‘${target?.title || '제목 없음'}’ 페이지를 삭제했습니다.`, {
       autoClose: 6000,
       actions: (
         <Button
@@ -928,12 +902,12 @@ export function DocsEditorLayout() {
   }
   function exportMarkdown() {
     downloadFile(`${page.title || '제목 없음'}.md`, markdown(page), 'text/markdown');
-    toast.success('Markdown 파일을 내려받았습니다.', { placement: TOAST_PLACEMENT, autoClose: 2400 });
+    notify.success('Markdown 파일을 내려받았습니다.', { autoClose: 2400 });
   }
   function changeAccess(next: Access) {
     setAccess(next);
     const label = next === 'team' ? '팀 전체' : next === 'link' ? '링크가 있는 사람' : '나만 보기';
-    toast.info(`공개 범위를 ‘${label}’(으)로 바꿨습니다.`, { placement: TOAST_PLACEMENT, autoClose: 2400 });
+    notify.info(`공개 범위를 ‘${label}’(으)로 바꿨습니다.`, { autoClose: 2400 });
   }
   function sendInvite() {
     const email = inviteEmail.trim();
@@ -945,7 +919,7 @@ export function DocsEditorLayout() {
     setInviteOpen(false);
     setInviteEmail('');
     setInviteError('');
-    toast.success(`${email}에 초대 메일을 보냈습니다.`, { placement: TOAST_PLACEMENT, autoClose: 2800 });
+    notify.success(`${email}에 초대 메일을 보냈습니다.`, { autoClose: 2800 });
   }
 
   const shareItems: DropdownItem[] = [
