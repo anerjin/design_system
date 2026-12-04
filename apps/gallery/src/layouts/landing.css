@@ -1509,9 +1509,9 @@
     box-shadow var(--nw-transition-fast);
 }
 .landing-plan-slot[data-featured] .landing-plan {
-  border-color: var(--nw-ink);
+  border-color: var(--nw-primary);
   box-shadow:
-    0 0 0 1px var(--nw-ink),
+    0 0 0 1px var(--nw-primary),
     var(--nw-shadow-lg);
   translate: 0 -12px;
 }
@@ -1985,7 +1985,7 @@
     scale: calc(1 + var(--nw-motion) * 0.06);
   }
   .landing-plan-slot[data-featured] .landing-plan:hover {
-    border-color: var(--nw-ink);
+    border-color: var(--nw-primary);
   }
   .landing-marquee-toggle:hover {
     border-color: var(--nw-line-strong);

@@ -281,7 +281,7 @@
 }
 .testimonials-dot[aria-current]::before {
   width: 22px;
-  background: var(--nw-ink);
+  background: var(--nw-selected);
 }
 .testimonials-dot:focus-visible {
   outline: none;

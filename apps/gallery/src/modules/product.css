@@ -178,7 +178,7 @@
 }
 .product-thumb[aria-current='true'] {
   opacity: 1;
-  box-shadow: 0 0 0 2px var(--nw-ink);
+  box-shadow: 0 0 0 2px var(--nw-selected);
 }
 .product-thumb:active {
   scale: var(--nw-scale-press);
@@ -350,9 +350,7 @@
 .product-swatch-radio.nw-radio:checked {
   border-color: var(--nw-line-strong);
   background: transparent;
-  box-shadow:
-    0 0 0 2px var(--nw-card),
-    0 0 0 4px var(--nw-ink);
+  box-shadow: var(--nw-ring-selected);
 }
 .product-swatch-radio.nw-radio:focus-visible {
   box-shadow: var(--nw-focus-ring);

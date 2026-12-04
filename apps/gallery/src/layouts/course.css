@@ -587,7 +587,7 @@
   stroke-width: 3;
 }
 .course-next-ring .course-next-ring-fill {
-  stroke: var(--nw-ink);
+  stroke: var(--nw-selected);
   stroke-dasharray: 132;
   stroke-dashoffset: 132;
   stroke-linecap: round;
@@ -661,7 +661,7 @@
   scale: var(--b) 1;
 }
 .course-seek-played {
-  background: var(--nw-ink);
+  background: var(--nw-selected);
   scale: var(--p) 1;
 }
 .course-seek-track:hover :is(.course-seek-rail, .course-seek-buffer, .course-seek-played),
@@ -692,7 +692,7 @@
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: var(--nw-ink);
+  background: var(--nw-selected);
   opacity: 0;
   scale: calc(1 - var(--nw-motion) * 0.6);
   transition:
@@ -1285,9 +1285,9 @@
   box-shadow: var(--nw-focus-ring);
 }
 .course-vote[aria-pressed='true'] {
-  border-color: var(--nw-ink);
-  background: var(--nw-ink);
-  color: var(--nw-card);
+  border-color: var(--nw-selected);
+  background: var(--nw-selected);
+  color: var(--nw-selected-content);
 }
 .course-vote[aria-pressed='true'] svg {
   animation: course-check-pop var(--nw-spring-bounce);
@@ -1634,7 +1634,7 @@
   inset-inline-start: 0;
   width: 3px;
   border-radius: 0 calc(var(--nw-radius-indicator) * 1.5) calc(var(--nw-radius-indicator) * 1.5) 0;
-  background: var(--nw-ink);
+  background: var(--nw-selected);
   animation: course-bar-in var(--nw-duration-base) var(--nw-ease-out);
 }
 @keyframes course-bar-in {
@@ -1723,8 +1723,8 @@
   margin-inline-start: 6px;
   padding: 1px 7px;
   border-radius: var(--nw-radius-pill);
-  background: var(--nw-ink);
-  color: var(--nw-card);
+  background: var(--nw-primary);
+  color: var(--nw-primary-content);
   font-weight: 600;
   animation: nw-fade-in var(--nw-duration-base) var(--nw-ease-out);
 }
@@ -1741,7 +1741,7 @@
   height: 3px;
   margin-top: 4px;
   border-radius: var(--nw-radius-pill);
-  background: linear-gradient(var(--nw-ink), var(--nw-ink)) 0 0 / calc(var(--p) * 100%) 100% no-repeat,
+  background: linear-gradient(var(--nw-selected), var(--nw-selected)) 0 0 / calc(var(--p) * 100%) 100% no-repeat,
     var(--nw-line);
 }
 

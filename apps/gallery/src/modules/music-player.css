@@ -285,8 +285,8 @@
   min-width: 12px;
   height: 12px;
   border-radius: var(--nw-radius-pill);
-  background: var(--nw-ink);
-  color: var(--nw-card);
+  background: var(--nw-selected);
+  color: var(--nw-selected-content);
   font-size: 8px;
   font-weight: 700;
   line-height: 1;

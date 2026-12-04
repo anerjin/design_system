@@ -419,9 +419,7 @@ button.ai-generate-tile:focus-visible {
   box-shadow: var(--nw-focus-ring);
 }
 button.ai-generate-tile[aria-pressed='true'] {
-  box-shadow:
-    0 0 0 2px var(--nw-card),
-    0 0 0 4px var(--nw-ink);
+  box-shadow: var(--nw-ring-selected);
 }
 .ai-generate-check {
   position: absolute;

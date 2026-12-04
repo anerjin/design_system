@@ -158,7 +158,7 @@
   height: 10px;
   border: 2px solid var(--nw-surface);
   border-radius: 50%;
-  background: var(--nw-ink);
+  background: var(--nw-primary);
   animation: nw-pop var(--nw-spring-bounce);
 }
 .team-chat-rail-foot {
@@ -274,7 +274,7 @@
   height: 6px;
   margin-inline-start: 4px;
   border-radius: 50%;
-  background: var(--nw-ink);
+  background: var(--nw-primary);
 }
 .team-chat-nav-highlight {
   --_bg: color-mix(in srgb, var(--nw-ink) 7%, transparent);
@@ -357,8 +357,8 @@
   height: 18px;
   padding: 0 6px;
   border-radius: var(--nw-radius-pill);
-  background: var(--nw-ink);
-  color: var(--nw-card);
+  background: var(--nw-primary);
+  color: var(--nw-primary-content);
   font-size: 11px;
   font-weight: 700;
   line-height: 1;
@@ -512,8 +512,8 @@
   height: 15px;
   padding: 0 4px;
   border-radius: var(--nw-radius-pill);
-  background: var(--nw-ink);
-  color: var(--nw-card);
+  background: var(--nw-primary);
+  color: var(--nw-primary-content);
   font-size: 10px;
   font-weight: 700;
 }

@@ -185,7 +185,7 @@
   border-top: var(--nw-divider-width) solid var(--nw-divider-color);
 }
 .settings-row[data-dirty] {
-  box-shadow: inset 3px 0 0 var(--nw-ink);
+  box-shadow: inset 3px 0 0 var(--nw-primary);
 }
 .settings-row[data-flash] {
   animation: settings-flash 1.4s var(--nw-ease-out);

@@ -81,7 +81,7 @@
 }
 .pricing-card[data-featured] {
   box-shadow:
-    0 0 0 2px var(--nw-ink),
+    0 0 0 2px var(--nw-primary),
     var(--nw-shadow-lg);
 }
 .pricing-card[data-current]:not([data-featured]) {

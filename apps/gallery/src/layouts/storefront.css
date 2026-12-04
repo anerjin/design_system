@@ -70,8 +70,8 @@
   height: 1.15rem;
   padding: 0 4px;
   border-radius: var(--nw-radius-pill);
-  background: var(--nw-ink);
-  color: var(--nw-card);
+  background: var(--nw-primary);
+  color: var(--nw-primary-content);
   font-size: 0.6875rem;
   font-weight: 700;
   animation: nw-pop var(--nw-spring-bounce);

@@ -451,7 +451,7 @@
 }
 .photo-gallery-thumb[aria-current='true'] {
   opacity: 1;
-  box-shadow: 0 0 0 2px var(--nw-card), 0 0 0 4px var(--nw-ink);
+  box-shadow: var(--nw-ring-selected);
 }
 .photo-gallery-thumb:active {
   scale: var(--nw-scale-press);

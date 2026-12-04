@@ -92,8 +92,8 @@
   min-width: 1.5rem;
   padding: 1px 6px;
   border-radius: var(--nw-radius-pill);
-  background: var(--nw-ink);
-  color: var(--nw-card);
+  background: var(--nw-primary);
+  color: var(--nw-primary-content);
   font-size: var(--nw-text-xs);
   font-weight: 600;
   text-align: center;
@@ -562,8 +562,8 @@
   gap: 2px;
   padding: 8px 8px 8px 14px;
   border-radius: var(--nw-radius-lg) var(--nw-radius-lg) 0 0;
-  background: var(--nw-ink);
-  color: var(--nw-card);
+  background: var(--nw-inverse);
+  color: var(--nw-inverse-content);
 }
 .mail-compose-head .nw-button {
   color: inherit;

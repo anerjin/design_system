@@ -113,8 +113,8 @@
   }
 }
 .appearance-theme:has(> .appearance-theme-input:checked) .appearance-swatch {
-  border-color: var(--nw-ink);
-  box-shadow: 0 0 0 1px var(--nw-ink);
+  border-color: var(--nw-selected);
+  box-shadow: 0 0 0 1px var(--nw-selected);
 }
 .appearance-theme:has(> .appearance-theme-input:checked) .appearance-swatch-check {
   opacity: 1;

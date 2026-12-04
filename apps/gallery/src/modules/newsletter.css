@@ -174,7 +174,7 @@
   background: var(--nw-elevated);
 }
 .newsletter-topics .nw-checkbox-label:has(> .nw-checkbox:focus-visible) {
-  border-color: var(--nw-ink);
+  border-color: var(--nw-focus-color);
 }
 @media (hover: hover) and (pointer: fine) {
   .newsletter-topics .nw-checkbox-label:hover {

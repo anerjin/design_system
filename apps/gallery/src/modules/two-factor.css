@@ -49,7 +49,7 @@
 .two-factor-digit:focus-visible,
 .two-factor-digit:focus {
   outline: none;
-  border-color: var(--nw-ink);
+  border-color: var(--nw-field-focus);
   box-shadow: var(--nw-focus-ring);
 }
 .two-factor-digit[data-filled] {

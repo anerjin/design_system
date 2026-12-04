@@ -198,8 +198,8 @@
   width: 3.5rem;
   height: 3.5rem;
   border-radius: 50%;
-  background: var(--nw-ink);
-  color: var(--nw-card);
+  background: var(--nw-primary);
+  color: var(--nw-primary-content);
   animation: nw-pop var(--nw-spring-bounce);
 }
 .sign-up-confetti {
