@@ -3,8 +3,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { csvCell, toCsv } from './download.ts';
 import { isEmail, emailError, passwordScore, PASSWORD_STRENGTH } from './validate.ts';
-import { relativeTime, dayLabel, duration } from './time.ts';
-import { won, fileSize, signedPercent, formatNumber } from './format.ts';
+import { relativeTime, dayLabel, duration, durationText, longDate } from './time.ts';
+import { won, fileSize, signedPercent, signedNumber, formatNumber } from './format.ts';
 import { newId } from './ids.ts';
 
 test('csvCell: 수식 주입 차단, 따옴표·쉼표·줄바꿈, 숫자는 그대로', () => {
@@ -50,6 +50,11 @@ test('상대 시간·날짜 라벨·재생 시간', () => {
   assert.equal(dayLabel(now - 86_400_000, now), '어제');
   assert.equal(duration(65), '1:05');
   assert.equal(duration(3723), '1:02:03');
+  assert.equal(durationText(6.54), '6.5초');
+  assert.equal(durationText(12 * 60), '12분');
+  assert.equal(durationText(90 * 60), '1시간 30분');
+  assert.equal(durationText(2 * 3600), '2시간');
+  assert.equal(longDate(now), '2026년 12월 4일');
 });
 
 test('금액·크기·증감·숫자', () => {
@@ -60,7 +65,11 @@ test('금액·크기·증감·숫자', () => {
   assert.equal(fileSize(4.24 * 1024 * 1024), '4.2 MB');
   assert.equal(signedPercent(4.3), '+4.3%');
   assert.equal(signedPercent(-1.25), '−1.3%');
-  assert.equal(signedPercent(0.01), '±0%');
+  assert.equal(signedPercent(0.01), '±0.0%');
+  assert.equal(signedNumber(2.04, { unit: '%p' }), '+2.0%p');
+  assert.equal(signedNumber(-3, { digits: 0, unit: '분' }), '−3분');
+  assert.equal(signedNumber(0, { unit: '%p' }), '±0.0%p');
+  assert.equal(formatNumber(0.456, { style: 'percent', maximumFractionDigits: 1 }), '45.6%');
   assert.equal(formatNumber(1234567), '1,234,567');
 });
 

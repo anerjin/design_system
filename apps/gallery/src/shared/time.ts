@@ -28,6 +28,11 @@ export function shortDate(at: number): string {
   return new Date(at).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' });
 }
 
+/** "2026년 12월 4일" */
+export function longDate(at: number): string {
+  return new Date(at).toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' });
+}
+
 /** "오늘", "어제", or "11월 28일 목요일" — for day dividers. */
 export function dayLabel(at: number, now: number = Date.now()): string {
   const day = new Date(at);
@@ -48,12 +53,28 @@ export function duration(seconds: number): string {
   return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`;
 }
 
-/** The current time, re-read every `intervalMs` so relative labels stay fresh. Cleans up on unmount. */
-export function useNow(intervalMs: number = MINUTE): number {
+/** A length of time in words: "6.5초", "12분", "1시간 30분", "2시간". */
+export function durationText(seconds: number): string {
+  const total = Math.max(0, seconds);
+  if (total < 60) return `${Math.round(total * 10) / 10}초`;
+  const minutes = Math.round(total / 60);
+  if (minutes < 60) return `${minutes}분`;
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return m ? `${h}시간 ${m}분` : `${h}시간`;
+}
+
+/**
+ * The current time, re-read every `intervalMs` so relative labels stay fresh. Cleans up on unmount.
+ * `enabled = false` stops the timer (a clock only one view shows).
+ */
+export function useNow(intervalMs: number = MINUTE, enabled = true): number {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
+    if (!enabled) return undefined;
+    setNow(Date.now());
     const timer = window.setInterval(() => setNow(Date.now()), intervalMs);
     return () => window.clearInterval(timer);
-  }, [intervalMs]);
+  }, [intervalMs, enabled]);
   return now;
 }

@@ -1,4 +1,5 @@
 import { flushSync } from 'react-dom';
+import { prefersReducedMotion } from './shared/motion';
 
 type ViewTransitionDocument = Document & {
   startViewTransition?: (update: () => void) => { finished: Promise<void> };
@@ -11,7 +12,7 @@ type ViewTransitionDocument = Document & {
  */
 export function withViewTransition(update: () => void, className?: string) {
   const doc = document as ViewTransitionDocument;
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduced = prefersReducedMotion();
   if (!doc.startViewTransition || reduced) {
     update();
     return;
