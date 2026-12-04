@@ -88,6 +88,24 @@ export const WithFigure: Story = {
   ),
 };
 
+/**
+ * KPI 카드 — `figurePosition="top"`은 아이콘을 제목 위에, 항목의 `figureTile`은 아이콘을 둥근 네모 가운데에 담는다.
+ * `solid`는 대표 지표 하나에, 나머지는 `soft`. 카드마다 따로 꾸미지 말고 이 옵션을 쓴다.
+ */
+export const IconTiles: Story = {
+  render: () => (
+    <Stat
+      figurePosition="top"
+      countUp
+      items={[
+        { id: 'sales', figure: <Icon name="credit-card" size={20} />, figureTile: 'solid', title: '총 매출', value: '₩7,850,000', description: '이전 기간 대비 +16.5%' },
+        { id: 'orders', figure: <Icon name="shopping-bag" size={20} />, figureTile: 'soft', title: '주문 수', value: '428', description: '선택 기간 접수 주문' },
+        { id: 'users', figure: <Icon name="users" size={20} />, figureTile: 'soft', title: '신규 고객', value: '96', description: '스토어를 처음 만난 고객' },
+      ]}
+    />
+  ),
+};
+
 export const WithActions: Story = {
   render: () => (
     <Stat

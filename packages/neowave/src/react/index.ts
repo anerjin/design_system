@@ -78,7 +78,7 @@ export { List } from './List';
 export type { ListProps, ListItem } from './List';
 
 export { Stat } from './Stat';
-export type { StatProps, StatItem, StatsDirection } from './Stat';
+export type { StatProps, StatItem, StatsDirection, StatFigurePosition, StatFigureTile } from './Stat';
 
 export { Status } from './Status';
 export type { StatusProps } from './Status';

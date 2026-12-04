@@ -9,6 +9,20 @@ const DIRECTION: Record<StatsDirection, string> = {
   vertical: 'nw-stat--vertical',
 };
 
+export type StatFigurePosition = 'end' | 'top';
+
+const FIGURE_POSITION: Record<StatFigurePosition, string | undefined> = {
+  end: undefined,
+  top: 'nw-stat--figure-top',
+};
+
+export type StatFigureTile = 'soft' | 'solid';
+
+const FIGURE_TILE: Record<StatFigureTile, string> = {
+  soft: 'nw-stat__figure--soft',
+  solid: 'nw-stat__figure--solid',
+};
+
 export interface StatItem {
   /** 고유 식별자 */
   id: string;
@@ -22,8 +36,14 @@ export interface StatItem {
   /** 값 아래 보조 설명 */
   description?: React.ReactNode;
 
-  /** 왼쪽/오른쪽에 놓을 아이콘 */
+  /** 아이콘. 기본은 오른쪽, Stat `figurePosition="top"`이면 제목 위 */
   figure?: React.ReactNode;
+
+  /**
+   * 아이콘을 둥근 네모 타일 가운데에 담는다. `soft`는 옅은 바탕, `solid`는 강조색 바탕(대표 지표 하나에).
+   * 생략하면 타일 없이 아이콘만 놓인다.
+   */
+  figureTile?: StatFigureTile;
 
   /** 아래쪽 액션 영역 */
   actions?: React.ReactNode;
@@ -47,6 +67,12 @@ export interface StatProps extends React.HTMLAttributes<HTMLDivElement> {
    * @default true
    */
   shadow?: boolean;
+
+  /**
+   * 아이콘(`figure`) 자리. `end`는 오른쪽 세로 가운데, `top`은 제목 위(한 열, KPI 카드).
+   * @default 'end'
+   */
+  figurePosition?: StatFigurePosition;
 
   /**
    * 값이 화면에 보이면 0부터 세어 올린다(값이 바뀌면 지금 값에서 새 값까지).
@@ -135,19 +161,36 @@ export const Stat = forwardRef<HTMLDivElement, StatProps>(({
   direction = 'horizontal',
   shadow = true,
   countUp = false,
+  figurePosition = 'end',
   className,
   ...props
 }, ref) => (
   <div
     ref={ref}
-    className={cx('nw-stat', DIRECTION[direction], shadow && 'nw-stat--shadow', className)}
+    className={cx(
+      'nw-stat',
+      DIRECTION[direction],
+      FIGURE_POSITION[figurePosition],
+      shadow && 'nw-stat--shadow',
+      className,
+    )}
     {...props}
   >
     {items.map((item) => {
       const count = (item.countUp ?? countUp) ? toCountable(item.value) : null;
       return (
         <div key={item.id} className="nw-stat__item">
-          {item.figure && <div className="nw-stat__figure">{item.figure}</div>}
+          {item.figure && (
+            <div
+              className={cx(
+                'nw-stat__figure',
+                item.figureTile && 'nw-stat__figure--tile',
+                item.figureTile && FIGURE_TILE[item.figureTile],
+              )}
+            >
+              {item.figure}
+            </div>
+          )}
           <div className="nw-stat__title">{item.title}</div>
           <div className="nw-stat__value">{count ? <StatCount {...count} /> : item.value}</div>
           {item.description && <div className="nw-stat__desc">{item.description}</div>}

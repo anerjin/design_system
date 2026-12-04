@@ -246,13 +246,20 @@ export function DashboardType02() {
             {metrics.map((metric, index) => (
               <Card
                 key={metric.id}
-                className={index === 0 ? 'commerce-metric commerce-metric--lead' : 'commerce-metric'}
+                className="commerce-metric"
                 style={stagger(index)}
               >
                 <Stat
                   shadow={false}
                   countUp
-                  items={[{ ...metric, figure: <Icon name={metric.icon} size={20} /> }]}
+                  figurePosition="top"
+                  items={[
+                    {
+                      ...metric,
+                      figure: <Icon name={metric.icon} size={20} />,
+                      figureTile: index === 0 ? 'solid' : 'soft',
+                    },
+                  ]}
                 />
               </Card>
             ))}

@@ -5,8 +5,10 @@
  *   .nw-stat                       card holding the items
  *     --horizontal | --vertical    item flow
  *     --shadow                     neutral card shadow
+ *     --figure-top                 figure above the title, one column (figurePosition="top")
  *   .nw-stat__item                 one metric (grid: text column + figure column)
  *   .nw-stat__figure               icon / chart on the trailing side
+ *     --tile --soft | --solid      icon centered in a rounded square (item.figureTile)
  *   .nw-stat__title
  *   .nw-stat__value                large tabular number
  *     .nw-stat__count              count-up (countUp prop): __count-final (real text) + __count-live (counting copy)
@@ -65,6 +67,36 @@
     justify-content: flex-end;
     align-self: center;
     color: var(--nw-accent-strong);
+  }
+
+  /* figurePosition="top": one column, the figure above the title (KPI cards). */
+  .nw-stat--figure-top > .nw-stat__item {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .nw-stat--figure-top .nw-stat__figure {
+    grid-column: 1;
+    grid-row: auto;
+    justify-content: flex-start;
+    justify-self: start;
+    align-self: start;
+    margin-bottom: 0.5rem;
+  }
+
+  /* figureTile: the icon centered in a rounded square — centering is set here, so a tile never
+     inherits the trailing alignment above. */
+  .nw-stat__figure.nw-stat__figure--tile {
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: var(--nw-radius-md);
+  }
+  .nw-stat__figure--soft {
+    background: var(--nw-elevated);
+    color: var(--nw-ink);
+  }
+  .nw-stat__figure--solid {
+    background: var(--nw-accent);
+    color: var(--nw-accent-content);
   }
 
   .nw-stat__title {
