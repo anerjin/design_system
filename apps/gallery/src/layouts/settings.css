@@ -111,6 +111,14 @@
   color: var(--nw-ink-muted);
   font-size: var(--nw-text-xs);
 }
+.settings-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 .settings-results-empty {
   margin: 0;
   padding: 8px 10px;

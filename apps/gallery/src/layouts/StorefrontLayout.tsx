@@ -17,6 +17,19 @@ import {
 } from '@neowave/core';
 import { CATEGORIES, FREE_SHIPPING, PRODUCTS, SHIPPING_FEE, won, type Category, type Product } from './StorefrontData';
 
+/** React 18·19 어느 쪽에서도 inert가 걸리도록 속성 문자열 대신 DOM 프로퍼티로 건다 */
+const inertWhen = (on: boolean) => (node: HTMLElement | null) => {
+  if (node) node.inert = on;
+};
+
+const MAX_QTY = 9;
+interface CartLine {
+  id: string;
+  color: string;
+  qty: number;
+}
+const lineKey = (line: Pick<CartLine, 'id' | 'color'>) => `${line.id}|${line.color}`;
+
 type Sort = 'recommended' | 'price-asc' | 'price-desc' | 'rating' | 'new';
 const SORTS: { value: Sort; label: string }[] = [
   { value: 'recommended', label: '추천순' },
@@ -65,10 +78,14 @@ export function StorefrontLayout() {
   const [sort, setSort] = useState<Sort>('recommended');
   const [shown, setShown] = useState(PAGE);
   const [wish, setWish] = useState<string[]>(['p6']);
-  const [cart, setCart] = useState<{ id: string; qty: number }[]>([{ id: 'p2', qty: 1 }]);
+  const [cart, setCart] = useState<CartLine[]>(() => [{ id: 'p2', color: PRODUCTS.find((p) => p.id === 'p2')!.colors[0], qty: 1 }]);
   const [cartOpen, setCartOpen] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  // 빠른 보기는 닫히는 동안에도 내용을 보여 주도록 열림과 상품을 따로 둔다
   const [quick, setQuick] = useState<Product | null>(null);
+  const [quickOpen, setQuickOpen] = useState(false);
+  const countRef = useRef<HTMLParagraphElement>(null);
+  const chipsRef = useRef<HTMLUListElement>(null);
   const [quickColor, setQuickColor] = useState('');
   const [quickQty, setQuickQty] = useState(1);
   const gridRef = useRef<HTMLUListElement>(null);
@@ -123,25 +140,48 @@ export function StorefrontLayout() {
     setShown(PAGE);
   };
 
-  const addToCart = (product: Product, qty = 1) => {
+  const addToCart = (product: Product, qty = 1, color = product.colors[0]) => {
     if (!product.inStock) return;
-    setCart((list) => {
-      const found = list.find((line) => line.id === product.id);
-      return found ? list.map((line) => (line.id === product.id ? { ...line, qty: Math.min(9, line.qty + qty) } : line)) : [...list, { id: product.id, qty }];
-    });
-    toast.success(`${product.name}을(를) 장바구니에 담았습니다.`, { placement: 'bottom-start', autoClose: 2200 });
+    const key = lineKey({ id: product.id, color });
+    const found = cart.find((line) => lineKey(line) === key);
+    const current = found?.qty ?? 0;
+    if (current >= MAX_QTY) {
+      toast.info(`${product.name}은(는) 한 번에 ${MAX_QTY}개까지 담을 수 있어요.`, { placement: 'bottom-start', autoClose: 2500 });
+      return;
+    }
+    const next = Math.min(MAX_QTY, current + qty);
+    setCart((list) => (found ? list.map((line) => (lineKey(line) === key ? { ...line, qty: next } : line)) : [...list, { id: product.id, color, qty: next }]));
+    toast.success(
+      next - current < qty
+        ? `${product.name}을(를) ${MAX_QTY}개(최대)까지 담았습니다.`
+        : `${product.name}(${color})을(를) 장바구니에 담았습니다.`,
+      { placement: 'bottom-start', autoClose: 2200 },
+    );
   };
 
-  const setQty = (productId: string, qty: number) => {
-    setCart((list) => (qty <= 0 ? list.filter((line) => line.id !== productId) : list.map((line) => (line.id === productId ? { ...line, qty: Math.min(9, qty) } : line))));
+  const setQty = (key: string, qty: number) => {
+    setCart((list) => (qty <= 0 ? list.filter((line) => lineKey(line) !== key) : list.map((line) => (lineKey(line) === key ? { ...line, qty: Math.min(MAX_QTY, qty) } : line))));
     // 누른 버튼이 줄과 함께 사라지므로 포커스를 서랍 안에 남긴다
     if (qty <= 0) requestAnimationFrame(() => cartCloseRef.current?.focus());
   };
 
   const toggleWish = (productId: string) => setWish((list) => (list.includes(productId) ? list.filter((x) => x !== productId) : [...list, productId]));
 
+  /** 필터 칩을 뺀 뒤 — 같은 자리의 칩, 없으면 결과 개수로 포커스를 옮긴다(누른 칩이 사라지므로) */
+  const refocusChips = (index: number) =>
+    requestAnimationFrame(() => {
+      const chipsLeft = chipsRef.current?.querySelectorAll<HTMLElement>('.storefront-chip:not(.storefront-chip--clear)');
+      if (chipsLeft?.length) chipsLeft[Math.min(index, chipsLeft.length - 1)].focus();
+      else countRef.current?.focus();
+    });
+  const clearFilters = () => {
+    update(NO_FILTERS);
+    requestAnimationFrame(() => countRef.current?.focus());
+  };
+
   const openQuick = (product: Product) => {
     setQuick(product);
+    setQuickOpen(true);
     setQuickColor(product.colors[0]);
     setQuickQty(1);
   };
@@ -215,25 +255,27 @@ export function StorefrontLayout() {
             <Progress value={Math.min(100, (subtotal / FREE_SHIPPING) * 100)} size="sm" color={toFree > 0 ? 'neutral' : 'success'} aria-label="무료배송까지 진행률" />
           </div>
           <ul className="storefront-cart-list">
-            {cartItems.map(({ product, qty }) => (
-              <li key={product.id} className="storefront-cart-line">
+            {cartItems.map(({ product, qty, color }) => (
+              <li key={lineKey({ id: product.id, color })} className="storefront-cart-line">
                 <ProductArt product={product} />
                 <div className="storefront-cart-info">
                   <strong>{product.name}</strong>
-                  <span className="storefront-muted">{won(product.price)}</span>
-                  <div className="storefront-qty" role="group" aria-label={`${product.name} 수량`}>
-                    <Button size="xs" variant="surface" shape="circle" aria-label="하나 줄이기" onClick={() => setQty(product.id, qty - 1)}>
+                  <span className="storefront-muted">
+                    {color} · {won(product.price)}
+                  </span>
+                  <div className="storefront-qty" role="group" aria-label={`${product.name} ${color} 수량`}>
+                    <Button size="xs" variant="surface" shape="circle" aria-label="하나 줄이기" onClick={() => setQty(lineKey({ id: product.id, color }), qty - 1)}>
                       <Icon name="minus" size={12} />
                     </Button>
                     <span className="storefront-qty-value" aria-live="polite">
                       {qty}
                     </span>
-                    <Button size="xs" variant="surface" shape="circle" aria-label="하나 늘리기" disabled={qty >= 9} onClick={() => setQty(product.id, qty + 1)}>
+                    <Button size="xs" variant="surface" shape="circle" aria-label="하나 늘리기" disabled={qty >= MAX_QTY} onClick={() => setQty(lineKey({ id: product.id, color }), qty + 1)}>
                       <Icon name="plus" size={12} />
                     </Button>
                   </div>
                 </div>
-                <Button size="xs" variant="ghost" shape="circle" aria-label={`${product.name} 빼기`} onClick={() => setQty(product.id, 0)}>
+                <Button size="xs" variant="ghost" shape="circle" aria-label={`${product.name} ${color} 빼기`} onClick={() => setQty(lineKey({ id: product.id, color }), 0)}>
                   <Icon name="trash-2" size={14} />
                 </Button>
               </li>
@@ -293,7 +335,7 @@ export function StorefrontLayout() {
         </div>
       }>
         {/* 서랍이 열린 동안 뒤의 가게는 탭 순서·보조 기술에서 뺀다 */}
-        <div className="storefront" {...(cartOpen || filtersOpen ? { inert: '' } : {})}>
+        <div className="storefront" ref={inertWhen(cartOpen || filtersOpen)}>
           <header className="storefront-header">
             <a href="#/layout?layout=NW-L-STOREFRONT" className="storefront-brand" aria-label="NEOWAVE 스토어 홈">
               <Icon name="shopping-bag" size={20} />
@@ -327,7 +369,7 @@ export function StorefrontLayout() {
               <div className="storefront-sidebar-head">
                 <h2>필터</h2>
                 {chips.length > 0 && (
-                  <Button size="xs" variant="ghost" onClick={() => update(NO_FILTERS)}>
+                  <Button size="xs" variant="ghost" onClick={clearFilters}>
                     초기화
                   </Button>
                 )}
@@ -340,23 +382,31 @@ export function StorefrontLayout() {
                 <Button ref={filterButtonRef} size="sm" variant="surface" className="storefront-filter-button" leftIcon={<Icon name="sliders-horizontal" size={14} />} onClick={() => setFiltersOpen(true)}>
                   필터{chips.length > 0 && ` ${chips.length}`}
                 </Button>
-                <p className="storefront-count" aria-live="polite">
+                <p ref={countRef} tabIndex={-1} className="storefront-count" aria-live="polite">
                   상품 <strong>{results.length}</strong>개
                 </p>
                 <Select size="sm" className="storefront-sort" aria-label="정렬" value={sort} onChange={(event) => setSort(event.target.value as Sort)} options={SORTS} />
               </div>
               {chips.length > 0 && (
-                <ul className="storefront-chips" aria-label="적용한 필터">
-                  {chips.map((chip) => (
+                <ul ref={chipsRef} className="storefront-chips" aria-label="적용한 필터">
+                  {chips.map((chip, index) => (
                     <li key={chip.key}>
-                      <button type="button" className="storefront-chip" onClick={chip.clear} aria-label={`${chip.label} 필터 빼기`}>
+                      <button
+                        type="button"
+                        className="storefront-chip"
+                        onClick={() => {
+                          chip.clear();
+                          refocusChips(index);
+                        }}
+                        aria-label={`${chip.label} 필터 빼기`}
+                      >
                         {chip.label}
                         <Icon name="x" size={12} />
                       </button>
                     </li>
                   ))}
                   <li>
-                    <button type="button" className="storefront-chip storefront-chip--clear" onClick={() => update(NO_FILTERS)}>
+                    <button type="button" className="storefront-chip storefront-chip--clear" onClick={clearFilters}>
                       모두 지우기
                     </button>
                   </li>
@@ -445,8 +495,8 @@ export function StorefrontLayout() {
                     size="sm"
                     variant="surface"
                     onClick={() => {
-                      update(NO_FILTERS);
                       setQuery('');
+                      clearFilters();
                     }}
                   >
                     필터와 검색 지우기
@@ -457,7 +507,7 @@ export function StorefrontLayout() {
           </div>
         </div>
 
-        <Modal open={quick !== null} onClose={() => setQuick(null)} size="lg" title={quick?.name}>
+        <Modal open={quickOpen} onClose={() => setQuickOpen(false)} size="lg" title={quick?.name}>
           {quick && (
             <div className="storefront-quickview">
               <ProductArt product={quick} large />
@@ -489,8 +539,8 @@ export function StorefrontLayout() {
                     color="primary"
                     disabled={!quick.inStock}
                     onClick={() => {
-                      addToCart(quick, quickQty);
-                      setQuick(null);
+                      addToCart(quick, quickQty, quickColor);
+                      setQuickOpen(false);
                     }}
                   >
                     {quick.inStock ? `${won(quick.price * quickQty)} 담기` : '품절'}

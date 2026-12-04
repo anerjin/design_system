@@ -85,6 +85,11 @@ const INDEX: { key: Key; label: string; section: SectionId; keywords?: string }[
 /** 한 줄에 컨트롤이 둘인 설정 — 둘째 값은 첫째 값의 줄(변경 표시)과 섹션(내비 점)을 따른다 */
 const ROW_OF: Partial<Record<Key, Key>> = { quietTo: 'quietFrom' };
 
+/** React 18·19 어느 쪽에서도 inert가 걸리도록 속성 문자열 대신 DOM 프로퍼티로 건다 */
+const inertWhen = (on: boolean) => (node: HTMLElement | null) => {
+  if (node) node.inert = on;
+};
+
 const HOURS = Array.from({ length: 24 }, (_, h) => ({ value: String(h).padStart(2, '0'), label: `${String(h).padStart(2, '0')}:00` }));
 const WORKSPACE = 'neowave-design';
 
@@ -130,11 +135,21 @@ export function SettingsLayout() {
 
   const reduced = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const goTo = (section: SectionId, focusKey?: Key) => {
+  /** 섹션이나 설정 한 줄로 이동한다. moveFocus가 false면(좁은 화면의 섹션 Select) 포커스는 그 자리에 둔다 */
+  const goTo = (section: SectionId, focusKey?: Key, moveFocus = true) => {
     setActive(section);
     jumping.current = Date.now() + 700;
     const target = focusKey ? document.getElementById(`${id}-field-${focusKey}`) : document.getElementById(`${id}-${section}`);
-    target?.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: focusKey ? 'center' : 'start' });
+    const root = mainRef.current;
+    // 설정 본문만 스크롤한다 — scrollIntoView는 갤러리 창까지 움직인다
+    if (target && root) {
+      const offset = target.getBoundingClientRect().top - root.getBoundingClientRect().top + root.scrollTop;
+      const top = focusKey
+        ? offset - (root.clientHeight - target.offsetHeight) / 2
+        : offset - (parseFloat(getComputedStyle(target).scrollMarginTop) || 16);
+      root.scrollTo({ top: Math.max(0, top), behavior: reduced() ? 'auto' : 'smooth' });
+    }
+    if (!moveFocus) return;
     if (focusKey) {
       setFlash(focusKey);
       // 그사이 다른 설정으로 옮겨 갔으면 그 깜빡임은 지우지 않는다
@@ -151,7 +166,22 @@ export function SettingsLayout() {
     return INDEX.filter((item) => `${item.label} ${item.keywords ?? ''} ${SECTIONS.find((s) => s.id === item.section)?.label}`.toLowerCase().includes(q));
   }, [query]);
 
+  /** 설정 한 줄의 컨트롤에 포커스 — 저장 바가 사라질 때 포커스가 빠지지 않게 쓴다 */
+  const focusField = (key: Key | undefined) => {
+    if (!key) return;
+    const field = document.getElementById(`${id}-field-${ROW_OF[key] ?? key}`);
+    field?.querySelector<HTMLElement>('input, select, textarea, button')?.focus({ preventScroll: true });
+  };
+
+  const revert = () => {
+    const first = dirty[0];
+    setValues(saved);
+    requestAnimationFrame(() => focusField(first));
+  };
+
   const save = () => {
+    // 저장 중에는 버튼이 비활성이 되고, 끝나면 바가 사라진다 — 마지막으로 바꾼 설정으로 포커스를 옮기고 진행은 바의 aria-live로 알린다
+    focusField(dirty[dirty.length - 1]);
     setSaving('saving');
     window.setTimeout(() => {
       setSaved(values);
@@ -221,8 +251,12 @@ export function SettingsLayout() {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
+        {/* 결과 목록 전체 대신 개수만 알린다 */}
+        <span className="settings-sr" role="status">
+          {query.trim() ? (results.length ? `설정 ${results.length}개` : '맞는 설정이 없습니다') : ''}
+        </span>
         {query.trim() ? (
-          <div id={`${id}-results`} className="settings-results" role="region" aria-label="검색 결과" aria-live="polite">
+          <div id={`${id}-results`} className="settings-results" role="region" aria-label="검색 결과">
             {results.length ? (
               <ul>
                 {results.map((item) => (
@@ -278,7 +312,7 @@ export function SettingsLayout() {
             size="sm"
             aria-label="설정 섹션 이동"
             value={active}
-            onChange={(event) => goTo(event.target.value as SectionId)}
+            onChange={(event) => goTo(event.target.value as SectionId, undefined, false)}
             options={SECTIONS.map((item) => ({ value: item.id, label: item.label }))}
           />
         </div>
@@ -480,7 +514,7 @@ export function SettingsLayout() {
         </div>
 
         {/* 변경이 생기면 아래에서 올라오는 저장 바 */}
-        <div className="settings-savebar" data-show={showBar || undefined} aria-hidden={!showBar || undefined} {...(!showBar ? { inert: '' } : {})}>
+        <div className="settings-savebar" data-show={showBar || undefined} aria-hidden={!showBar || undefined} ref={inertWhen(!showBar)}>
           <div className="settings-savebar-inner" role="region" aria-label="저장하지 않은 변경">
             <span className="settings-savebar-text" aria-live="polite">
               {saving === 'done' ? (
@@ -493,7 +527,7 @@ export function SettingsLayout() {
                 `저장하지 않은 변경 ${dirty.length}개`
               )}
             </span>
-            <Button size="sm" variant="ghost" disabled={saving !== 'idle'} onClick={() => setValues(saved)}>
+            <Button size="sm" variant="ghost" disabled={saving !== 'idle'} onClick={revert}>
               되돌리기
             </Button>
             <Button size="sm" color="primary" loading={saving === 'saving'} disabled={saving === 'done'} onClick={save}>

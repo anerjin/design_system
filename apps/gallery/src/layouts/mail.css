@@ -246,7 +246,7 @@
 .mail-star[aria-pressed='true'] {
   color: var(--nw-warning);
 }
-.mail-star[aria-pressed='true'] > svg {
+.mail-star[aria-pressed='true'][data-pop] > svg {
   animation: nw-pop var(--nw-spring-bounce);
 }
 .mail-star:focus-visible {

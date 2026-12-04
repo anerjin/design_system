@@ -26,6 +26,11 @@ import {
   type MailLabel,
 } from './MailData';
 
+/** React 18·19 어느 쪽에서도 inert가 걸리도록 속성 문자열 대신 DOM 프로퍼티로 건다 */
+const inertWhen = (on: boolean) => (node: HTMLElement | null) => {
+  if (node) node.inert = on;
+};
+
 const PAGE_SIZE = 20;
 /** mail.css .mail-row: 퇴장(.12s) 뒤 높이 접기(--nw-transition-height .3s)가 끝난 다음에 행을 뺀다 */
 const LEAVE_MS = 420;
@@ -44,9 +49,22 @@ const latest = (mail: Mail) => mail.thread[mail.thread.length - 1];
 const inFolder = (mail: Mail, folder: MailFolder) =>
   folder === 'starred' ? mail.starred && mail.folder !== 'trash' && mail.folder !== 'spam' : mail.folder === folder;
 
-/** 입력 중에는 한 글자 단축키를 받지 않는다 */
+/** 글자를 입력하는 중에는 한 글자 단축키를 받지 않는다 (체크박스·버튼에 포커스가 있을 때는 받는다) */
 const typing = (target: EventTarget | null) =>
-  target instanceof HTMLElement && !!target.closest('input, textarea, select, [contenteditable="true"]');
+  target instanceof HTMLElement &&
+  !!target.closest(
+    'textarea, select, [contenteditable="true"], input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):not([type="reset"])',
+  );
+
+/** 단축키는 자판 배열과 상관없이 물리 키로 받는다 (한글 자판에서 j가 'ㅓ'로 들어와도 동작하게) */
+const SHORTCUT: Record<string, 'j' | 'k' | 'e' | 'r' | 'c' | '/'> = {
+  KeyJ: 'j',
+  KeyK: 'k',
+  KeyE: 'e',
+  KeyR: 'r',
+  KeyC: 'c',
+  Slash: '/',
+};
 
 export function MailLayout() {
   const id = useId();
@@ -67,6 +85,10 @@ export function MailLayout() {
   const [reply, setReply] = useState<{ mode: ReplyMode; text: string } | null>(null);
   const [compose, setCompose] = useState<Compose>(EMPTY_COMPOSE);
   const [status, setStatus] = useState('');
+  // 같은 문구가 이어지면 role=status가 다시 읽지 않으므로, 그때는 끝에 보이지 않는 공백을 번갈아 붙인다
+  const announce = (message: string) => setStatus((current) => (current === message ? `${message}\u00a0` : message));
+  // 별표 pop은 사용자가 누른 그 별에서만 (행이 다시 그려질 때마다 재생되지 않게)
+  const [poppedStar, setPoppedStar] = useState<string | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const replyRef = useRef<HTMLTextAreaElement>(null);
   const composeToRef = useRef<HTMLInputElement>(null);
@@ -139,19 +161,24 @@ export function MailLayout() {
   };
 
   /** 목록에서 빠지는 동작(보관·삭제·스팸) — 행이 접힌 뒤 폴더를 바꾼다 */
-  const move = (ids: string[], to: Mail['folder'], message: string) => {
+  /** to가 null이면 영구 삭제(휴지통에서의 삭제) */
+  const move = (ids: string[], to: Mail['folder'] | null, message: string) => {
     if (!ids.length) return;
-    // 지금 보는 목록에서 실제로 빠지는 메일만 접는다 — 별표 보기에서 보관하거나 휴지통에서 삭제하면 목록에 남는다
+    // 지금 보는 목록에서 실제로 빠지는 메일만 접는다 — 별표 보기에서 보관하면 목록에 남는다
     const gone = ids.filter((mailId) => {
       const mail = mails.find((m) => m.id === mailId);
-      return !!mail && !inFolder({ ...mail, folder: to }, folder);
+      return !!mail && (to === null || !inFolder({ ...mail, folder: to }, folder));
     });
     const order = visible.map((mail) => mail.id);
     let target = selectedId;
     if (selectedId && gone.includes(selectedId)) {
       const next = order.slice(order.indexOf(selectedId) + 1).find((mailId) => !gone.includes(mailId));
       setSelectedId(next ?? null);
-      if (next) setExpanded([latest(mails.find((m) => m.id === next)!).id]);
+      if (next) {
+        setExpanded([latest(mails.find((m) => m.id === next)!).id]);
+        // 다음 메일이 저절로 열리므로 읽음으로 처리한다
+        setMails((list) => list.map((m) => (m.id === next ? { ...m, unread: false } : m)));
+      }
       else setView('list'); // 좁은 화면에서 빈 읽기 창에 갇히지 않게 (목록 버튼은 메일이 있을 때만 있다)
       setReply(null);
       target = next ?? null;
@@ -159,20 +186,30 @@ export function MailLayout() {
     refocusRef.current = target;
     setLeaving((list) => [...list, ...gone]);
     window.setTimeout(() => {
-      setMails((list) => list.map((mail) => (ids.includes(mail.id) ? { ...mail, folder: to } : mail)));
+      setMails((list) =>
+        to === null ? list.filter((mail) => !ids.includes(mail.id)) : list.map((mail) => (ids.includes(mail.id) ? { ...mail, folder: to } : mail)),
+      );
       setLeaving((list) => list.filter((mailId) => !gone.includes(mailId)));
       setChecked((list) => list.filter((mailId) => !ids.includes(mailId)));
-      setStatus(message);
+      announce(message);
     }, LEAVE_MS);
   };
 
   const markRead = (ids: string[], unread: boolean) => {
     setMails((list) => list.map((mail) => (ids.includes(mail.id) ? { ...mail, unread } : mail)));
-    setStatus(`${ids.length}통을 ${unread ? '읽지 않음' : '읽음'}으로 표시했습니다.`);
+    announce(`${ids.length}통을 ${unread ? '읽지 않음' : '읽음'}으로 표시했습니다.`);
   };
 
-  const toggleStar = (mailId: string) =>
+  /** 삭제 — 휴지통에서는 영구 삭제, 그 밖에서는 휴지통으로 */
+  const remove = (ids: string[]) =>
+    folder === 'trash'
+      ? move(ids, null, `${ids.length}통을 영구 삭제했습니다.`)
+      : move(ids, 'trash', ids.length > 1 ? `${ids.length}통을 휴지통으로 옮겼습니다.` : '휴지통으로 옮겼습니다.');
+
+  const toggleStar = (mailId: string) => {
+    setPoppedStar(mailId);
     setMails((list) => list.map((mail) => (mail.id === mailId ? { ...mail, starred: !mail.starred } : mail)));
+  };
 
   const startReply = (mode: ReplyMode) => {
     if (!selected) return;
@@ -233,13 +270,16 @@ export function MailLayout() {
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.ctrlKey || event.metaKey || event.altKey || typing(event.target)) return;
     const index = selectedId ? pageItems.findIndex((mail) => mail.id === selectedId) : -1;
-    const key = event.key.toLowerCase();
+    const key = SHORTCUT[event.code] ?? event.key.toLowerCase();
     if (key === 'j' || key === 'k') {
       event.preventDefault();
       const next = pageItems[key === 'j' ? Math.min(pageItems.length - 1, index + 1) : Math.max(0, index - 1)];
       if (next) {
         open(next);
-        document.getElementById(`${id}-row-${next.id}`)?.focus();
+        // 좁은 화면에서는 목록이 숨고 읽기 창만 보인다 — 숨은 행 대신 읽기 창 제목으로 보낸다
+        const row = document.getElementById(`${id}-row-${next.id}`);
+        if (row?.offsetParent) row.focus();
+        else requestAnimationFrame(() => readerRef.current?.focus());
       }
     } else if (key === 'e' && selected && selected.folder !== 'archive') {
       event.preventDefault();
@@ -250,7 +290,7 @@ export function MailLayout() {
     } else if (key === 'c') {
       event.preventDefault();
       openCompose();
-    } else if (event.key === '/') {
+    } else if (key === '/') {
       event.preventDefault();
       searchRef.current?.focus();
     }
@@ -284,9 +324,12 @@ export function MailLayout() {
                 <Icon name={item.icon} size={16} />
                 <span className="mail-rail-text">{item.label}</span>
                 {!!counts[item.id] && (
-                  <span className="mail-folder-count" aria-label={`${counts[item.id]}통`}>
-                    {counts[item.id]}
-                  </span>
+                  <>
+                    <span className="mail-folder-count" aria-hidden="true">
+                      {counts[item.id]}
+                    </span>
+                    <span className="mail-sr">, {item.id === 'drafts' ? '' : '읽지 않은 메일 '}{counts[item.id]}통</span>
+                  </>
                 )}
               </button>
             </li>
@@ -358,7 +401,7 @@ export function MailLayout() {
               }
             />
             {checked.length > 0 ? (
-              <div className="mail-bulk" role="toolbar" aria-label={`${checked.length}통 선택됨`}>
+              <div className="mail-bulk" role="group" aria-label={`${checked.length}통 선택됨`}>
                 <span className="mail-bulk-count">{checked.length}통 선택</span>
                 <Tooltip content="보관">
                   <Button size="xs" variant="ghost" shape="circle" aria-label="선택한 메일 보관" onClick={() => move(checked, 'archive', `${checked.length}통을 보관했습니다.`)}>
@@ -371,7 +414,7 @@ export function MailLayout() {
                   </Button>
                 </Tooltip>
                 <Tooltip content="삭제">
-                  <Button size="xs" variant="ghost" shape="circle" aria-label="선택한 메일 삭제" onClick={() => move(checked, 'trash', `${checked.length}통을 휴지통으로 옮겼습니다.`)}>
+                  <Button size="xs" variant="ghost" shape="circle" aria-label={folder === 'trash' ? '선택한 메일 영구 삭제' : '선택한 메일 삭제'} onClick={() => remove(checked)}>
                     <Icon name="trash-2" size={15} />
                   </Button>
                 </Tooltip>
@@ -418,7 +461,8 @@ export function MailLayout() {
                       type="button"
                       className="mail-star"
                       aria-pressed={mail.starred}
-                      aria-label={mail.starred ? '별표 해제' : '별표'}
+                      aria-label={`${mail.subject} 별표`}
+                      data-pop={poppedStar === mail.id || undefined}
                       onClick={() => toggleStar(mail.id)}
                     >
                       <Icon name="star" size={15} fill={mail.starred ? 'currentColor' : 'none'} />
@@ -439,7 +483,12 @@ export function MailLayout() {
                         <span className="mail-row-snippet"> — {last.body.join(' ')}</span>
                       </span>
                       <span className="mail-row-meta">
-                        {hasFiles && <Icon name="paperclip" size={13} aria-label="첨부 있음" />}
+                        {hasFiles && (
+                          <>
+                            <Icon name="paperclip" size={13} aria-hidden="true" />
+                            <span className="mail-sr">첨부 있음, </span>
+                          </>
+                        )}
                         <time dateTime={new Date(last.at).toISOString()}>{timeLabel(last.at)}</time>
                       </span>
                       {mail.unread && <span className="mail-sr">, 읽지 않음</span>}
@@ -484,7 +533,7 @@ export function MailLayout() {
       <article className="mail-reader" aria-labelledby={selected ? `${id}-subject` : undefined} aria-label={selected ? undefined : '메일 읽기'}>
         {selected ? (
           <div key={selected.id} className="mail-reader-inner">
-            <div className="mail-reader-bar" role="toolbar" aria-label="메일 작업">
+            <div className="mail-reader-bar" role="group" aria-label="메일 작업">
               <Button
                 size="sm"
                 variant="ghost"
@@ -504,13 +553,13 @@ export function MailLayout() {
                     <span className="mail-action-text">보관</span>
                   </Button>
                 )}
-                <Button size="sm" variant="ghost" aria-label="삭제" leftIcon={<Icon name="trash-2" size={15} />} onClick={() => move([selected.id], 'trash', '휴지통으로 옮겼습니다.')}>
-                  <span className="mail-action-text">삭제</span>
+                <Button size="sm" variant="ghost" aria-label={folder === 'trash' ? '영구 삭제' : '삭제'} leftIcon={<Icon name="trash-2" size={15} />} onClick={() => remove([selected.id])}>
+                  <span className="mail-action-text">{folder === 'trash' ? '영구 삭제' : '삭제'}</span>
                 </Button>
                 <Button size="sm" variant="ghost" aria-label="읽지 않음으로 표시" leftIcon={<Icon name="mail" size={15} />} onClick={() => markRead([selected.id], true)}>
                   <span className="mail-action-text">읽지 않음</span>
                 </Button>
-                <button type="button" className="mail-star" aria-pressed={selected.starred} aria-label={selected.starred ? '별표 해제' : '별표'} onClick={() => toggleStar(selected.id)}>
+                <button type="button" className="mail-star" aria-pressed={selected.starred} aria-label="별표" data-pop={poppedStar === selected.id || undefined} onClick={() => toggleStar(selected.id)}>
                   <Icon name="star" size={16} fill={selected.starred ? 'currentColor' : 'none'} />
                 </button>
               </div>
@@ -661,7 +710,7 @@ export function MailLayout() {
             </Button>
           </header>
           {/* 최소화하면 본문 줄이 0fr로 접힌다(mail.css). 접힌 동안은 inert로 탭 순서에서 뺀다 */}
-          <div className="mail-compose-fold" aria-hidden={compose.minimized || undefined} {...(compose.minimized ? { inert: '' } : {})}>
+          <div className="mail-compose-fold" aria-hidden={compose.minimized || undefined} ref={inertWhen(compose.minimized)}>
           <form
             className="mail-compose-body"
             onSubmit={(event) => {

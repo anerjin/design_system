@@ -80,11 +80,13 @@ function Art({ page }: { page: PageId }) {
 }
 
 function Page({ code, title, description, art, children }: { code: string; title: string; description: string; art: ReactNode; children: ReactNode }) {
+  // 한 화면에 레이아웃이 여러 번 그려져도 제목 id가 겹치지 않게
+  const titleId = useId();
   return (
-    <section className="error-pages-page" aria-labelledby={`error-${code}`}>
+    <section className="error-pages-page" aria-labelledby={titleId}>
       {art}
       <span className="error-pages-code">{code}</span>
-      <h2 id={`error-${code}`} className="error-pages-title">
+      <h2 id={titleId} className="error-pages-title">
         {title}
       </h2>
       <p className="error-pages-desc">{description}</p>
@@ -173,8 +175,8 @@ export function ErrorPagesLayout() {
           <Button color="primary" as="a" href={HOME} leftIcon={<Icon name="house" size={16} />}>
             홈으로
           </Button>
-          <Button variant="surface" onClick={() => window.history.back()} leftIcon={<Icon name="arrow-left" size={16} />}>
-            이전 페이지
+          <Button variant="surface" as="a" href="#/modules" leftIcon={<Icon name="layout-grid" size={16} />}>
+            모든 화면 둘러보기
           </Button>
         </div>
         <nav className="error-pages-links" aria-label="자주 찾는 페이지">
@@ -201,15 +203,14 @@ export function ErrorPagesLayout() {
           >
             다시 시도
           </Button>
-          <Button variant="surface" as="a" href={STATUS} rightIcon={<Icon name="external-link" size={14} />}>
+          <Button variant="surface" as="a" href={STATUS} rightIcon={<Icon name="arrow-right" size={14} />}>
             서비스 상태 보기
           </Button>
         </div>
-        {retries > 0 && (
-          <p className="error-pages-note" role="status">
-            {retries}번 다시 시도했지만 아직 복구되지 않았어요. 서비스 상태 페이지에서 진행 상황을 확인할 수 있어요.
-          </p>
-        )}
+        {/* 처음부터 있는 live region이라야 첫 알림이 읽힌다 */}
+        <p className="error-pages-note" role="status">
+          {retries > 0 && `${retries}번 다시 시도했지만 아직 복구되지 않았어요. 서비스 상태 페이지에서 진행 상황을 확인할 수 있어요.`}
+        </p>
         <div className="error-pages-id">
           <span>오류 ID</span>
           <code>{ERROR_ID}</code>
@@ -236,7 +237,10 @@ export function ErrorPagesLayout() {
       <Page code="503" title="더 나은 서비스를 위해 점검 중이에요" description="데이터베이스를 업그레이드하고 있어요. 점검이 끝나면 바로 다시 쓸 수 있어요." art={<Art page="maintenance" />}>
         <div className="error-pages-maintenance">
           <span className="error-pages-small">남은 시간</span>
-          <CountdownTimer target={maintenanceEnd} showDays={false} />
+          {/* 매초 바뀌는 숫자는 읽지 않게 숨기고, 아래 종료 예정 시각을 읽힌다 */}
+          <div aria-hidden="true">
+            <CountdownTimer target={maintenanceEnd} showDays={false} />
+          </div>
           <Progress value={maintenanceProgress} aria-label="점검 진행률" />
           <span className="error-pages-small">
             {new Intl.DateTimeFormat('ko-KR', { hour: 'numeric', minute: '2-digit' }).format(maintenanceEnd)} 종료 예정 · 진행률 {Math.round(maintenanceProgress)}%
@@ -252,7 +256,7 @@ export function ErrorPagesLayout() {
               if (!notify) toast.success('점검이 끝나면 알려 드릴게요.', { placement: 'bottom-end', autoClose: 2200 });
             }}
           >
-            {notify ? '알림 신청됨' : '끝나면 알림 받기'}
+            끝나면 알림 받기
           </Button>
           <Button variant="ghost" as="a" href={STATUS}>
             점검 공지 보기
@@ -267,7 +271,11 @@ export function ErrorPagesLayout() {
         description={offline.back ? '연결이 돌아왔어요. 하던 작업을 이어서 할 수 있어요.' : 'Wi-Fi나 모바일 데이터를 확인해 주세요. 연결되면 자동으로 다시 불러와요.'}
         art={<Art page="offline" />}
       >
-        <div className="error-pages-offline" data-back={offline.back || undefined} role="status">
+        {/* 매초 바뀌는 초읽기는 status로 두지 않고, 시도와 연결만 따로 알린다 */}
+        <p className="error-pages-sr" role="status">
+          {offline.back ? '다시 연결됐어요.' : offline.trying ? `${offline.attempt}번째 연결 시도 중` : offline.attempt > 1 ? `연결하지 못했어요. ${AUTO_RETRY}초 뒤에 다시 시도해요.` : ''}
+        </p>
+        <div className="error-pages-offline" data-back={offline.back || undefined}>
           {offline.back ? (
             <>
               <Icon name="circle-check" size={16} /> 연결됨
@@ -298,7 +306,17 @@ export function ErrorPagesLayout() {
     forbidden: (
       <Page code="403" title="이 페이지를 볼 권한이 없어요" description="‘재무 보고서’ 프로젝트는 관리자만 볼 수 있어요. 권한을 요청하거나 다른 계정으로 로그인해 보세요." art={<Art page="forbidden" />}>
         {requested ? (
-          <Alert ref={requestResult} tabIndex={-1} color="success" title="권한을 요청했어요" description="관리자 정민서님이 승인하면 메일로 알려 드려요." />
+          <>
+            <Alert ref={requestResult} tabIndex={-1} color="success" title="권한을 요청했어요" description="관리자 정민서님이 승인하면 메일로 알려 드려요." />
+            <div className="error-pages-actions">
+              <Button color="primary" as="a" href={HOME} leftIcon={<Icon name="house" size={16} />}>
+                홈으로
+              </Button>
+              <Button variant="surface" as="a" href="#/modules?module=NW-M-SIGN-IN" leftIcon={<Icon name="log-out" size={16} />}>
+                다른 계정으로 로그인
+              </Button>
+            </div>
+          </>
         ) : requestOpen ? (
           <form
             className="error-pages-request"

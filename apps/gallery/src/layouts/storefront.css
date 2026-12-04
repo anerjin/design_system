@@ -167,6 +167,7 @@
 .storefront-count {
   flex: 1;
   margin: 0;
+  border-radius: var(--nw-radius-xs);
   color: var(--nw-ink-muted);
 }
 .storefront-count strong {
@@ -322,7 +323,8 @@
     opacity: 1;
   }
 }
-@media (hover: none) {
+/* Without a fine pointer that can hover (touch, pen, hybrids), the button stays visible */
+@media not ((hover: hover) and (pointer: fine)) {
   .storefront-quick {
     opacity: 1;
   }
@@ -561,4 +563,8 @@
     flex-basis: 100%;
     order: -1;
   }
+}
+.storefront-count:focus-visible {
+  outline: none;
+  box-shadow: var(--nw-focus-ring);
 }
