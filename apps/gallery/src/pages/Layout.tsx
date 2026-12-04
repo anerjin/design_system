@@ -1,3 +1,5 @@
+import { lazy, Suspense } from 'react';
+import { Loading } from '@neowave/core';
 import { PageIdentity } from '../components/PageIdentity';
 import { ThreeColumnLayout } from '../layouts/ThreeColumnLayout';
 import { LoginType1 } from '../layouts/LoginType1';
@@ -21,6 +23,9 @@ import { findLayout } from '../layouts/catalog';
 import '../layouts/layouts.css';
 import '../layouts/login-layouts.css';
 
+// CodeMirror is large: the code editor loads in its own chunk only when opened.
+const CodeEditorLayout = lazy(() => import('../layouts/CodeEditorLayout').then((module) => ({ default: module.CodeEditorLayout })));
+
 const examples = {
   'login-1': LoginType1,
   'login-2': LoginType2,
@@ -38,6 +43,7 @@ const examples = {
   'landing': LandingLayout,
   'video-editor': VideoEditorLayout,
   'docs-editor': DocsEditorLayout,
+  'code-editor': CodeEditorLayout,
   'team-chat': TeamChatLayout,
   'course': CourseLayout,
 };
@@ -52,7 +58,15 @@ export function Layout({ layoutId }: { layoutId?: string }) {
         <PageIdentity key={layout.pageId} pageId={layout.pageId} compact />
       </header>
       <article className="layout-example" id={layout.pageId} data-page-id={layout.pageId}>
-        <Example key={layout.id} />
+        <Suspense
+          fallback={
+            <div style={{ display: 'grid', placeItems: 'center', minHeight: 480 }}>
+              <Loading label="레이아웃을 불러오는 중…" />
+            </div>
+          }
+        >
+          <Example key={layout.id} />
+        </Suspense>
       </article>
     </section>
   );

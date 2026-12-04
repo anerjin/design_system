@@ -21,6 +21,7 @@ container. Without a page ID the first layout (login type 1) is shown and marked
 | 업무 앱 | `NW-L-TEAM-CHAT` | 팀 메신저 | `TeamChatLayout.tsx`, `team-chat-*.ts(x)`, `team-chat.css` |
 | 에디터 | `NW-L-VIDEO-EDITOR` | 비디오 에디터 | `VideoEditorLayout.tsx`, `video-editor-*.ts(x)`, `video-editor.css` |
 | 에디터 | `NW-L-DOCS-EDITOR` | 문서 편집기 | `DocsEditorLayout.tsx`, `docs-editor-*.ts(x)`, `docs-editor.css` |
+| 에디터 | `NW-L-CODE-EDITOR` | 코드 편집기 | `CodeEditorLayout.tsx`, `code-editor-*.ts(x)`, `code-editor.css` |
 | 콘텐츠 | `NW-L-ARTICLE` | 아티클 | `ArticleLayout.tsx`, `article-*.ts(x)`, `article.css` |
 | 콘텐츠 | `NW-L-LANDING` | 랜딩 페이지 | `LandingLayout.tsx`, `landing-*.ts(x)`, `landing.css` |
 | 콘텐츠 | `NW-L-COURSE` | 온라인 강의 | `CourseLayout.tsx`, `course-*.ts(x)`, `course.css` |
@@ -154,6 +155,19 @@ Every one keeps its data in memory for the mounted example and contacts no servi
   menu), block editor (plain-text contentEditable blocks; `/` menu; block handle menu to
   move, duplicate, convert, comment, delete), outline and page info, comments panel, share
   menu with invite and Markdown export, save status (`Ctrl+S`). Below 900px the tree is a Drawer.
+- **코드 편집기** (`CodeEditorLayout`): a VS Code–style IDE over an in-memory React + TS
+  project, built on CodeMirror 6 (the only layout with its own dependencies; `pages/Layout.tsx`
+  lazy-loads it so CodeMirror stays out of the main chunk). Activity bar with explorer
+  (`role=tree`, context menu, inline create/rename, delete with undo), project search and
+  replace, changes (diff counts, revert, commit) and settings; closable, reorderable editor
+  tabs with unsaved dots; breadcrumbs; a React find/replace panel inside CodeMirror; a
+  Resizable bottom panel with problems (simple real checks shared with the editor's lint),
+  output and a simulated terminal (`npm run dev/build/test`, `ls`, `cat`, `git status` …);
+  quick open (`Ctrl+P`), command palette (`Ctrl+Shift+P`/`F1`), status bar and `?` for the
+  shortcuts. CodeMirror is themed with tokens only (`EditorView.theme` + `HighlightStyle` in
+  `code-editor-cm.ts`); syntax colours are `--_syn-*` mixes declared in `code-editor.css`.
+  `code-editor-model.ts` holds the pure helpers (tree, fuzzy match, search, checks, diff).
+  Below 900px the side view is a Drawer; below 560px a top bar replaces the activity bar.
 - **팀 메신저** (`TeamChatLayout`): workspace rail, channel and DM sidebar (unread, mentions,
   presence), grouped messages with markdown-style formatting, reactions, pins, search,
   a thread panel, a composer with formatting, @mention completion, attachments and
