@@ -41,7 +41,7 @@ import {
 import { LiveRegion } from '../shared/announce';
 import { fileSize } from '../shared/format';
 import { newId } from '../shared/ids';
-import { clock, dayLabel, shortDate } from '../shared/time';
+import { clock, dayLabel, longDate, shortDate } from '../shared/time';
 
 /* ---- Data ------------------------------------------------------------ */
 
@@ -139,7 +139,7 @@ const formatDate = (timestamp: number) => {
   const day = dayLabel(timestamp);
   if (day === '오늘' || day === '어제') return `${day} ${clock(timestamp)}`;
   if (date.getFullYear() === new Date().getFullYear()) return shortDate(timestamp);
-  return `${date.getFullYear()}. ${date.getMonth() + 1}. ${date.getDate()}.`;
+  return longDate(timestamp);
 };
 const INVALID = /[\\/:*?"<>|]/;
 

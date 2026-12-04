@@ -53,7 +53,7 @@ const SHARE_FORMAT: Intl.NumberFormatOptions = {
   minimumFractionDigits: 1,
   maximumFractionDigits: 1,
 };
-const percent = (value: number) => value.toFixed(1);
+const percent = (value: number) => formatNumber(value, SHARE_FORMAT);
 
 export function TrafficSourcesModule() {
   const [period, setPeriod] = useState<PeriodKey>('30d');

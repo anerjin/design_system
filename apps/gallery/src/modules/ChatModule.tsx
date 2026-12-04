@@ -16,7 +16,7 @@ import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { fileSize } from '../shared/format';
 import { newId } from '../shared/ids';
 import { scrollBehavior } from '../shared/motion';
-import { clock, shortDate } from '../shared/time';
+import { clock, dayLabel as sharedDayLabel } from '../shared/time';
 
 /* ---- Data ------------------------------------------------------------ */
 
@@ -45,16 +45,8 @@ type Conversation = {
 };
 
 const MINUTE = 60_000;
-// Not the shared dayLabel: that one adds the weekday, and this label also fits the conversation list
-const dayLabel = (at: number) => {
-  const date = new Date(at);
-  const today = new Date();
-  const yesterday = new Date(today);
-  yesterday.setDate(today.getDate() - 1);
-  if (date.toDateString() === today.toDateString()) return '오늘';
-  if (date.toDateString() === yesterday.toDateString()) return '어제';
-  return shortDate(at);
-};
+/** 오늘·어제·'11월 28일' — 요일 없이, 대화 목록의 시각 자리에도 들어가게 */
+const dayLabel = (at: number) => sharedDayLabel(at, Date.now(), { weekday: false });
 const preview = (message?: Message) =>
   !message ? '아직 대화가 없습니다' : message.file ? `파일: ${message.file.name}` : (message.text ?? '');
 

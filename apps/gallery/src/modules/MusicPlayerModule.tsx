@@ -2,7 +2,7 @@ import './music-player.css';
 import { useEffect, useId, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { Badge, Button, Highlight, Icon, Kbd, List, Range, type IconName } from '@neowave/core';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
-import { duration } from '../shared/time';
+import { duration, durationText } from '../shared/time';
 
 /* ---- Data ------------------------------------------------------------ */
 
@@ -38,11 +38,7 @@ const ICON: Record<'prev' | 'next' | 'shuffle' | 'repeat', IconName> = {
 const REPEAT_LABEL: Record<Repeat, string> = { off: '반복 끔', all: '전체 반복', one: '한 곡 반복' };
 const NEXT_REPEAT: Record<Repeat, Repeat> = { off: 'all', all: 'one', one: 'off' };
 
-const spoken = (seconds: number) => {
-  const whole = Math.max(0, Math.floor(seconds));
-  const minutes = Math.floor(whole / 60);
-  return minutes ? `${minutes}분 ${whole % 60}초` : `${whole % 60}초`;
-};
+const spoken = (seconds: number) => durationText(seconds, { precise: true });
 
 /** Next playable index in a direction, wrapping around; null when nothing else can play */
 function step(from: number, direction: 1 | -1) {

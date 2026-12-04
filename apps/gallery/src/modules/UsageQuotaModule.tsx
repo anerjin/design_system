@@ -36,7 +36,7 @@ const PLANS: Record<PlanId, { label: string; price: number; limits: Record<ItemI
   pro: { label: 'Pro', price: 99000, limits: { api: 5_000_000, storage: 1000, seats: 100 } },
 };
 
-const DECIMAL = new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 1 });
+const DECIMAL = { format: (value: number) => formatNumber(value, { maximumFractionDigits: 1 }) };
 
 /** 저장 공간은 GB 단위로 들고 있다 — 1,000GB부터 TB로 보여 준다 */
 function amount(item: ItemId, value: number, limit = false) {

@@ -18,7 +18,7 @@ import {
 } from '@neowave/core';
 import { copyWithToast } from '../shared/clipboard';
 import { newId } from '../shared/ids';
-import { relativeTime } from '../shared/time';
+import { longDate, relativeTime } from '../shared/time';
 
 type Scope = 'read' | 'write' | 'admin';
 
@@ -57,8 +57,6 @@ const initialKeys: ApiKey[] = [
   { id: 'k3', name: '스테이징 테스트', prefix: 'nw_test_', last4: '04e2', scopes: ['read', 'write', 'admin'], createdAt: now - 15 * DAY, expiresAt: null, lastUsedAt: null },
 ];
 
-const dateLabel = (time: number) =>
-  new Intl.DateTimeFormat('ko-KR', { year: 'numeric', month: 'short', day: 'numeric' }).format(time);
 
 const relative = (time: number | null) => (time === null ? '사용 안 함' : relativeTime(time));
 
@@ -145,7 +143,7 @@ export function ApiKeysModule() {
       render: (_, key) => (
         <span className="api-keys-name">
           <strong>{key.name}</strong>
-          <span className="module-small">{dateLabel(key.createdAt)} 발급</span>
+          <span className="module-small">{longDate(key.createdAt)} 발급</span>
         </span>
       ),
     },
@@ -179,7 +177,7 @@ export function ApiKeysModule() {
         const days = Math.ceil((key.expiresAt - Date.now()) / DAY);
         return (
           <span className="api-keys-expiry">
-            {dateLabel(key.expiresAt)}
+            {longDate(key.expiresAt)}
             {days <= 14 && (
               <Badge size="sm" variant="soft" color="warning">
                 {days}일 남음

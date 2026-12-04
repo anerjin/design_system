@@ -1,13 +1,12 @@
 import './danger-zone.css';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Alert, AutoHeight, Button, Icon, Input, Label, Modal, Progress, toast } from '@neowave/core';
+import { longDate } from '../shared/time';
 
 const ACCOUNT = 'seojun-kim';
 const GRACE_DAYS = 30;
 const EXPORT_SIZE = '24.6 MB';
 
-const dateLabel = (time: number) =>
-  new Intl.DateTimeFormat('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' }).format(time);
 
 type ExportState = { phase: 'idle' } | { phase: 'running'; progress: number } | { phase: 'ready' };
 
@@ -117,7 +116,7 @@ export function DangerZoneModule() {
             <div className="danger-zone-scheduled">
               <Alert
                 color="warning"
-                title={`${dateLabel(scheduledAt)}에 계정이 삭제됩니다`}
+                title={`${longDate(scheduledAt)}에 계정이 삭제됩니다`}
                 description={`${GRACE_DAYS}일 안에 다시 로그인하거나 아래에서 취소하면 계정을 그대로 쓸 수 있습니다.`}
               />
               <Button

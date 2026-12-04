@@ -2,6 +2,7 @@ import './stats-band.css';
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import { Badge, CountingNumber, Divider, Highlight, Icon, SlidingNumber, type IconName } from '@neowave/core';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
+import { formatNumber } from '../shared/format';
 import { prefersReducedMotion } from '../shared/motion';
 
 /* ---- Data ------------------------------------------------------------ */
@@ -197,7 +198,7 @@ function StatCell({
     return () => window.clearTimeout(timer);
   }, [phase, figure.value]);
 
-  const final = new Intl.NumberFormat('ko-KR', format).format(figure.value);
+  const final = formatNumber(figure.value, format);
 
   return (
     <div
@@ -220,7 +221,7 @@ function StatCell({
             <CountingNumber value={figure.value} locale="ko-KR" format={format} duration={COUNT_MS} />
           ) : (
             <>
-              <span aria-hidden="true">{new Intl.NumberFormat('ko-KR', format).format(0)}</span>
+              <span aria-hidden="true">{formatNumber(0, format)}</span>
               <span className="nw-sr-only">{final}</span>
             </>
           )}

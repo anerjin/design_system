@@ -17,7 +17,7 @@ import {
   type TableColumn,
 } from '@neowave/core';
 import { downloadCsv } from '../shared/download';
-import { dayLabel } from '../shared/time';
+import { clock, dateTime, dayLabel } from '../shared/time';
 import { ACTIONS, createAuditEvents, type AuditAction, type AuditChange, type AuditEvent } from './audit-logData';
 
 type Period = 'today' | '7d' | '30d';
@@ -42,8 +42,6 @@ const ACTION_ICON: Record<AuditAction, IconName> = {
   export: 'download',
 };
 
-const timeFormat = new Intl.DateTimeFormat('ko-KR', { hour: '2-digit', minute: '2-digit', hour12: false });
-const fullFormat = new Intl.DateTimeFormat('ko-KR', { dateStyle: 'medium', timeStyle: 'medium' });
 const dayFormat = new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' });
 
 const startOfDay = (time: number) => new Date(time).setHours(0, 0, 0, 0);
@@ -377,8 +375,8 @@ function AuditEntry({
             {event.failed && ' 실패'}
           </Badge>
         </span>
-        <time className="audit-log-time" dateTime={new Date(event.at).toISOString()} title={fullFormat.format(event.at)}>
-          {timeFormat.format(event.at)}
+        <time className="audit-log-time" dateTime={new Date(event.at).toISOString()} title={dateTime(event.at)}>
+          {clock(event.at, { hour12: false })}
         </time>
       </div>
       <p className="audit-log-target">

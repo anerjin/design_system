@@ -14,6 +14,7 @@ import {
   Pagination,
 } from '@neowave/core';
 import { scrollBehavior } from '../shared/motion';
+import { longDate } from '../shared/time';
 
 type Topic = '디자인' | '개발' | '제품' | '문화' | '인사이트';
 type Post = {
@@ -71,7 +72,7 @@ const posts: Post[] = [
 
 const formatDate = (iso: string) => {
   const [year, month, day] = iso.split('-').map(Number);
-  return `${year}. ${month}. ${day}.`;
+  return longDate(new Date(year, month - 1, day).getTime());
 };
 const coverOf = (post: Post) => COVERS[(Number(post.id.slice(1)) - 1) % COVERS.length];
 

@@ -13,6 +13,8 @@ import {
   type StatusColor,
 } from '@neowave/core';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
+import { formatNumber } from '../shared/format';
+import { durationText } from '../shared/time';
 
 /* ---- Data ------------------------------------------------------------------------------------ */
 
@@ -167,9 +169,9 @@ const isoDate = (daysAgo: number) => {
   const date = dateOf(daysAgo);
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 };
-const percent = new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 2 });
-const duration = (minutes: number) =>
-  minutes < 60 ? `${minutes}분` : `${Math.floor(minutes / 60)}시간${minutes % 60 ? ` ${minutes % 60}분` : ''}`;
+/** 가동률: 소수 둘째 자리까지 */
+const percent = { format: (value: number) => formatNumber(value, { maximumFractionDigits: 2 }) };
+const duration = (minutes: number) => durationText(minutes * 60);
 const worst = (states: State[]) =>
   states.reduce<State>((top, state) => (SEVERITY[state] > SEVERITY[top] ? state : top), 'ok');
 

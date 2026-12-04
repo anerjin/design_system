@@ -21,7 +21,7 @@ import {
 } from '@neowave/core';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { newId } from '../shared/ids';
-import { relativeTime } from '../shared/time';
+import { dateTime, relativeTime } from '../shared/time';
 import { emailError } from '../shared/validate';
 
 type Role = 'admin' | 'member' | 'viewer';
@@ -96,7 +96,6 @@ const matchesSearch = (user: User, filters: Filters) => {
 const matchesAll = (user: User, filters: Filters) =>
   matchesSearch(user, filters) && (filters.status === 'all' || user.status === filters.status);
 
-const fullDate = new Intl.DateTimeFormat('ko-KR', { dateStyle: 'medium', timeStyle: 'short' });
 
 /** 한글 이름은 끝 두 글자, 영문(초대 직후 메일 아이디)은 앞 두 글자 */
 const initialsOf = (name: string) => (/[가-힣]/.test(name) ? name.slice(-2) : name.slice(0, 2));
@@ -342,7 +341,7 @@ export function UsersAdminModule() {
           <time
             className="users-admin-seen"
             dateTime={new Date(user.lastSeen).toISOString()}
-            title={fullDate.format(user.lastSeen)}
+            title={dateTime(user.lastSeen)}
           >
             {relativeTime(user.lastSeen)}
           </time>

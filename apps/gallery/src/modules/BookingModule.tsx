@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Alert, Badge, Button, DatePicker, Fieldset, Icon, List, Select } from '@neowave/core';
 import { newId } from '../shared/ids';
+import { longDate } from '../shared/time';
 const times = ['09:00', '10:30', '13:00', '14:30', '16:00'];
 type Reservation = { id: string; day: string; time: string; room: string };
 export function BookingModule() {
@@ -14,7 +15,7 @@ export function BookingModule() {
   const [time, setTime] = useState('09:00');
   const [reservations, setReservations] = useState<Reservation[]>([]);
   const [message, setMessage] = useState('');
-  const day = date?.toLocaleDateString('ko-KR') ?? '';
+  const day = date ? longDate(date.getTime()) : '';
   const booked = (slot: string) =>
     reservations.some((item) => item.day === day && item.room === room && item.time === slot);
   return (
