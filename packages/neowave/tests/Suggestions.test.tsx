@@ -1,0 +1,137 @@
+import { describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { useState } from 'react';
+import { Suggestions, suggestionId, suggestionsKeyDown, type SuggestionItem } from '../src/react/Suggestions';
+
+const ITEMS: SuggestionItem[] = [
+  { key: 'kim', label: '김하늘', description: '디자이너' },
+  { key: 'lee', label: '이도윤', description: '개발자', disabled: true },
+  { key: 'park', label: '박서준', description: '기획자' },
+];
+
+/** 필드 + 목록: 쓰는 쪽이 하는 연결을 그대로 */
+function Field({ items = ITEMS, onPick, onClose }: { items?: SuggestionItem[]; onPick?: (key: string) => void; onClose?: () => void }) {
+  const [open, setOpen] = useState(true);
+  const [index, setIndex] = useState(0);
+  const close = () => {
+    setOpen(false);
+    onClose?.();
+  };
+  return (
+    <div>
+      <textarea
+        aria-label="메시지"
+        aria-autocomplete="list"
+        aria-controls={open ? 'mentions' : undefined}
+        aria-activedescendant={open && items[index] ? suggestionId('mentions', items[index].key) : undefined}
+        onKeyDown={(event) => {
+          if (!open) return;
+          suggestionsKeyDown(event, {
+            items,
+            activeIndex: index,
+            onActiveIndexChange: setIndex,
+            onSelect: (item) => onPick?.(item.key),
+            onClose: close,
+          });
+        }}
+      />
+      {open && (
+        <Suggestions
+          id="mentions"
+          label="멘션할 사람"
+          heading="이 채널의 멤버"
+          items={items}
+          activeIndex={index}
+          onActiveIndexChange={setIndex}
+          onSelect={(item) => onPick?.(item.key)}
+        />
+      )}
+    </div>
+  );
+}
+
+describe('Suggestions', () => {
+  it('listbox와 option을 그리고, 필드의 aria-activedescendant가 활성 항목을 가리킨다', () => {
+    render(<Field />);
+    const list = screen.getByRole('listbox', { name: '멘션할 사람' });
+    expect(list.id).toBe('mentions');
+    const options = screen.getAllByRole('option');
+    expect(options.map((o) => o.id)).toEqual(['mentions-kim', 'mentions-lee', 'mentions-park']);
+    expect(options[0].getAttribute('aria-selected')).toBe('true');
+    expect(options[1].getAttribute('aria-disabled')).toBe('true');
+    expect(screen.getByRole('textbox').getAttribute('aria-activedescendant')).toBe('mentions-kim');
+    expect(screen.getByText('디자이너').className).toBe('nw-suggestions__description');
+    expect(screen.getByText('이 채널의 멤버').getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('↓/↑는 고를 수 없는 항목을 건너뛰며 돌고, Enter가 고른다', () => {
+    const onPick = vi.fn();
+    render(<Field onPick={onPick} />);
+    const field = screen.getByRole('textbox');
+    fireEvent.keyDown(field, { key: 'ArrowDown' });
+    expect(field.getAttribute('aria-activedescendant')).toBe('mentions-park');
+    fireEvent.keyDown(field, { key: 'ArrowDown' });
+    expect(field.getAttribute('aria-activedescendant')).toBe('mentions-kim');
+    fireEvent.keyDown(field, { key: 'ArrowUp' });
+    expect(field.getAttribute('aria-activedescendant')).toBe('mentions-park');
+    fireEvent.keyDown(field, { key: 'Enter' });
+    expect(onPick).toHaveBeenCalledWith('park');
+    fireEvent.keyDown(field, { key: 'Tab' });
+    expect(onPick).toHaveBeenCalledTimes(2);
+  });
+
+  it('Escape는 목록만 닫고 전파를 멈춘다', () => {
+    const outer = vi.fn();
+    const onClose = vi.fn();
+    render(
+      <div onKeyDown={outer}>
+        <Field onClose={onClose} />
+      </div>,
+    );
+    fireEvent.keyDown(screen.getByRole('textbox'), { key: 'Escape' });
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(outer).not.toHaveBeenCalled();
+    expect(screen.queryByRole('listbox')).toBeNull();
+  });
+
+  it('한글 조합 중에는 키를 가로채지 않는다', () => {
+    const onPick = vi.fn();
+    render(<Field onPick={onPick} />);
+    fireEvent.keyDown(screen.getByRole('textbox'), { key: 'Enter', isComposing: true });
+    expect(onPick).not.toHaveBeenCalled();
+  });
+
+  it('항목이 없으면 빈 문구를 보이고, Enter는 목록을 닫은 뒤 필드에 맡긴다', () => {
+    const onClose = vi.fn();
+    render(<Field items={[]} onClose={onClose} />);
+    expect(screen.getByRole('status').textContent).toBe('일치하는 항목이 없습니다');
+    const event = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+    screen.getByRole('textbox').dispatchEvent(event);
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(event.defaultPrevented).toBe(false);
+  });
+
+  it('포인터가 지나가면 활성 항목이 바뀌고, 누르면 고른다 — 필드는 포커스를 잃지 않는다', () => {
+    const onPick = vi.fn();
+    render(<Field onPick={onPick} />);
+    const options = screen.getAllByRole('option');
+    fireEvent.pointerMove(options[1]);
+    expect(options[1].getAttribute('aria-selected')).toBe('false');
+    fireEvent.pointerMove(options[2]);
+    expect(options[2].getAttribute('aria-selected')).toBe('true');
+    const down = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+    options[2].dispatchEvent(down);
+    expect(down.defaultPrevented).toBe(true);
+    fireEvent.click(options[1]);
+    expect(onPick).not.toHaveBeenCalled();
+    fireEvent.click(options[2]);
+    expect(onPick).toHaveBeenCalledWith('park');
+  });
+
+  it('placement가 클래스를 정한다', () => {
+    const { container } = render(
+      <Suggestions id="s" label="블록" items={ITEMS} activeIndex={0} onSelect={() => {}} placement="top" />,
+    );
+    expect(container.firstElementChild?.className).toBe('nw-suggestions nw-suggestions--top');
+  });
+});

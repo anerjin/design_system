@@ -1,0 +1,149 @@
+/* NEOWAVE Suggestions — a pick list attached to a text field (@mentions, /commands)
+ *
+ *   .nw-suggestions              the popup (absolute; the user places it with top/left/bottom)
+ *     --bottom | --top           which side of the field: entry direction and scale origin
+ *     .nw-suggestions__heading   small title above the list (visual only)
+ *     .nw-suggestions__list      nw-highlight listbox (one background slides between options)
+ *     .nw-suggestions__item      role=option; [aria-selected='true'] = highlighted, [aria-disabled='true']
+ *       __icon / __text (__label + __description)
+ *     .nw-suggestions__empty     nothing matches
+ *
+ * Focus stays in the field (aria-activedescendant). Same option look as Command: the highlight is
+ * --nw-selected-soft behind --nw-selected-strong text.
+ * Motion: the popup rises from the field (opacity + --nw-scale-menu + a short shift × --nw-motion,
+ * scale on --nw-spring-pop) and disappears at once; the background glides between options (Highlight).
+ */
+@layer components {
+  .nw-suggestions {
+    position: absolute;
+    z-index: var(--nw-z-dropdown);
+    display: grid;
+    align-content: start;
+    width: min(18.75rem, 100%);
+    max-height: 20rem;
+    padding: var(--nw-popup-pad);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: var(--nw-border-width) solid var(--nw-line);
+    border-radius: var(--nw-radius-popup);
+    background: var(--nw-sheen-popup) var(--nw-popup-fill);
+    -webkit-backdrop-filter: var(--nw-backdrop-popup);
+    backdrop-filter: var(--nw-backdrop-popup);
+    color: var(--nw-ink);
+    box-shadow: var(--nw-depth-popup);
+    font-size: var(--nw-text-sm);
+    line-height: 1.4;
+    scrollbar-width: thin;
+    transition:
+      opacity var(--nw-transition-fast),
+      translate var(--nw-transition-fast),
+      scale var(--nw-spring-pop);
+  }
+
+  .nw-suggestions--bottom {
+    transform-origin: top left;
+  }
+
+  .nw-suggestions--top {
+    transform-origin: bottom left;
+  }
+
+  @starting-style {
+    .nw-suggestions {
+      opacity: 0;
+      scale: var(--nw-scale-menu);
+    }
+
+    .nw-suggestions--bottom {
+      translate: 0 calc(var(--nw-motion) * var(--nw-shift-sm) * -0.5);
+    }
+
+    .nw-suggestions--top {
+      translate: 0 calc(var(--nw-motion) * var(--nw-shift-sm) * 0.5);
+    }
+  }
+
+  .nw-suggestions__heading {
+    padding: 0.125rem 0.625rem 0.375rem;
+    overflow: hidden;
+    color: var(--nw-ink-muted);
+    font-size: var(--nw-text-xs);
+    font-weight: var(--nw-weight-strong);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .nw-suggestions__list {
+    display: grid;
+    gap: 1px;
+  }
+
+  .nw-suggestions__item {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 2.25rem;
+    padding: 0.3125rem 0.625rem;
+    border-radius: var(--nw-radius-item);
+    color: var(--nw-ink);
+    cursor: pointer;
+    user-select: none;
+    transition: color var(--nw-transition-fast);
+  }
+
+  .nw-suggestions__item[aria-selected='true'] {
+    color: var(--nw-selected-strong);
+  }
+
+  .nw-suggestions__item[aria-disabled='true'] {
+    color: var(--nw-ink-subtle);
+    cursor: default;
+  }
+
+  .nw-suggestions__icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    color: var(--nw-ink-muted);
+    transition: color var(--nw-transition-fast);
+  }
+
+  .nw-suggestions__item[aria-selected='true'] .nw-suggestions__icon {
+    color: inherit;
+  }
+
+  .nw-suggestions__text {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .nw-suggestions__label,
+  .nw-suggestions__description {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .nw-suggestions__label {
+    font-weight: var(--nw-weight-medium);
+  }
+
+  .nw-suggestions__description {
+    color: var(--nw-ink-muted);
+    font-size: var(--nw-text-xs);
+  }
+
+  .nw-suggestions__empty {
+    padding: 0.5rem 0.625rem;
+    color: var(--nw-ink-muted);
+    font-size: var(--nw-text-xs);
+    overflow-wrap: anywhere;
+    animation: nw-fade-in var(--nw-transition-fast);
+  }
+
+  @media (forced-colors: active) {
+    .nw-suggestions__item[aria-selected='true'] {
+      outline: 1px solid Highlight;
+    }
+  }
+}
