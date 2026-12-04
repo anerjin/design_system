@@ -4,7 +4,7 @@ Claude Code가 이 저장소에서 작업할 때 참고하는 안내입니다.
 
 ## 무엇인가
 
-**NEOWAVE** React 디자인 시스템(`@neowave/core` v3.2.0)과 그 카탈로그 사이트(`apps/gallery`)를 담은
+**NEOWAVE** React 디자인 시스템(`@neowave/core` v3.3.0)과 그 카탈로그 사이트(`apps/gallery`)를 담은
 npm workspaces 모노레포입니다. 색은 **흰색~검은색 사이 순수 회색만** 쓰고, 유채색은 상태 4색(info·success·warning·error)뿐입니다.
 **daisyUI도 Tailwind도 쓰지 않습니다.** 순수 CSS(`--nw-*` 토큰 + `nw-*` BEM 클래스)로 만듭니다.
 유틸리티 클래스는 없습니다. Tailwind 클래스(`flex gap-2`, `bg-card` …)를 새로 쓰지 마세요 — 아무 효과가 없습니다.
@@ -20,7 +20,7 @@ npm workspaces 모노레포입니다. 색은 **흰색~검은색 사이 순수 �
   - `src/styles/` — CSS 진입점(`neowave.css`), 토큰, 컴포넌트 CSS. **규칙은 `src/styles/README.md`**
   - `src/next/` — Next.js 서버/클라이언트 예제 2개
   - `scripts/` — `build-css.js`, `build-js.js`
-  - `tests/` — **비어 있음**(`.gitkeep`만)
+  - `tests/` — Vitest + jsdom 단위 테스트(`npm test --workspace=packages/neowave`)
 - **`apps/gallery`** — 카탈로그·문서 Vite 앱(포트 5180). 구조는 `apps/gallery/README.md`
 - **`html_markup/`** — v1 정적 문서 사이트. **레거시이며 현재 패키지와 연결돼 있지 않다**
 - **`.github/workflows/ci.yml`** — 빌드 검증만. 자동 배포 없음
@@ -124,8 +124,9 @@ Button.displayName = 'Button';
 
 ## 알려진 공백
 
-- **컴포넌트 테스트가 없습니다.** `packages/neowave/tests/`는 비어 있고, 저장소의 유일한
-  테스트는 `apps/gallery/plugins/story-manifest.test.mjs`입니다.
+- **컴포넌트 테스트가 일부만 있습니다.** `packages/neowave/tests/`는 상호작용이 복잡한 컴포넌트(Drawer, Dropdown,
+  Modal, Tabs, Table, Toast …)와 모션 훅만 다룹니다. 갤러리는 `plugins/story-manifest.test.mjs`와
+  `src/layouts/chatModels.test.mjs`뿐이고, 모듈·레이아웃은 브라우저로 확인합니다.
 - **`html_markup/`이 v1에 묶여 있습니다.** `assets/styles/`의 BEM 번들을 참조하며
   패키지와 동기화되지 않습니다. 고쳐도 패키지에 반영되지 않습니다.
 - `src/next/`에는 예제 2개뿐입니다.

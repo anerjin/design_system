@@ -4,6 +4,36 @@
 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.0.0/)를 기반으로 하며,
 이 프로젝트는 [Semantic Versioning](https://semver.org/spec/v2.0.0.html)을 준수합니다.
 
+## [3.3.0] — 2026-12-04
+
+### ✨ 추가
+
+- **갤러리 레이아웃 17종(7개 묶음)** — 화면 하나 전체를 채우는 템플릿 11종을 더했습니다:
+  메일, 설정, 프로젝트 보드, 팀 메신저(업무 앱) · **비디오 에디터**, 문서 편집기(에디터) ·
+  아티클, 랜딩 페이지, 온라인 강의(콘텐츠) · 쇼핑몰(커머스) · 오류 페이지(시스템).
+  모두 실제로 동작하고 키보드·스크린리더·반응형·라이트/다크·reduced motion을 지원합니다.
+- Drawer `sidebarProps` — 패널 속성(오버레이일 때 dialog 이름).
+- 아이콘 20종: `pause`, `scissors`, `undo-2`, `redo-2`, `volume-2`, `volume-x`, `magnet`, `eye-off`, `music`, `film`,
+  `hash`, `at-sign`, `bold`, `italic`, `strikethrough`, `captions`, `grip-vertical`, `quote`, `smile-plus`, `lightbulb`
+
+### 🔄 변경
+
+- **Drawer** — 오버레이로 열리면 모달처럼 동작합니다: 패널로 포커스, 본문 inert, Tab 순환, Esc로 닫기,
+  닫으면 연 요소로 포커스 복귀, 패널은 `role="dialog"`. 숨은 토글 체크박스는 Tab 순서에서 빠집니다.
+  `alwaysOpenOnDesktop`으로 붙어 있는 사이드바는 그대로입니다.
+- **Dropdown** — 트리거에 `aria-haspopup`·`aria-expanded`·`aria-controls`. 항목을 고르거나 Esc를 누르면
+  트리거로 포커스가 돌아오고, Esc는 바깥(Drawer 등)으로 전파되지 않습니다. 메뉴 안 ↑/↓ 이동.
+- 갤러리 레이아웃 사이드바를 묶음별로 나누고 '전체 레이아웃'을 없앴습니다.
+- 기존 레이아웃 6종(로그인 1~3, 3단, 대시보드 01·02) 점검: 웜톤·하드코딩 흔적 정리, 모션 추가
+  (로그인↔가입 전환, 숫자 카운트업, 카드 등장, 채팅 진입), 입력 검증과 포커스, 패널별 스크롤.
+
+### 🐛 수정
+
+- Collapse·Accordion 화살표가 reduced motion에서도 돌던 문제
+- 갤러리: `main`의 상시 `view-transition-name` 때문에 레이아웃 안의 Drawer가 헤더 밑에 갇히던 문제
+- 갤러리 레이아웃: 아티클 루트 클래스가 셸 클래스와 겹쳐 폭이 줄던 문제, CountingNumber 안의 span에
+  단위 선택자가 걸려 숫자가 작아지던 문제, 대시보드 도넛 카드 넘침, 교차 검토로 찾은 포커스·한글 입력 버그 36건
+
 ## [3.2.0] — 2026-12-04
 
 ### ✨ 추가
