@@ -388,9 +388,8 @@ export const CoursePlayer = forwardRef<CoursePlayerHandle, CoursePlayerProps>(
 
         {status === 'ready' && !playing && !ended && (
           <button type="button" className="course-bigplay" onClick={togglePlay} aria-label={time > 0 ? '이어서 재생' : '재생'}>
-            <span className="course-glyph" data-state="play" aria-hidden="true">
-              <span />
-              <span />
+            <span className="course-bigplay-icon" aria-hidden="true">
+              <Icon name="play" size={24} />
             </span>
             <span className="course-bigplay-label">{time > 0 ? `${fmtTime(time)}부터 이어 보기` : '재생'}</span>
           </button>
@@ -592,7 +591,7 @@ export const CoursePlayer = forwardRef<CoursePlayerHandle, CoursePlayerProps>(
               title="자막 · C"
               onClick={() => onCaptions(!captions)}
             >
-              <span aria-hidden="true">CC</span>
+              <Icon name="captions" size={18} aria-hidden="true" />
             </button>
             <button
               type="button"

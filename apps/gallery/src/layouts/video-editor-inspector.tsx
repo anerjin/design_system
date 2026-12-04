@@ -4,7 +4,6 @@
  */
 import { useEffect, useId, useState, type ReactNode } from 'react';
 import { Badge, Button, Icon, Input, Join, Range, Select, type IconName } from '@neowave/core';
-import { Glyph } from './video-editor-art';
 import {
   ASPECTS,
   DEFAULT_FILTERS,
@@ -25,7 +24,7 @@ import {
 
 export const SPEEDS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 4];
 
-const KIND_ICON: Record<Clip['kind'], IconName> = { video: 'monitor', image: 'image', text: 'type', audio: 'sliders-horizontal' };
+const KIND_ICON: Record<Clip['kind'], IconName> = { video: 'film', image: 'image', text: 'type', audio: 'music' };
 
 interface InspectorProps {
   doc: Doc;
@@ -417,7 +416,7 @@ function SingleClip({ clip, doc, aspect, onPatch, onTiming, onSpeed, onAction }:
       )}
 
       <div className="video-editor-insp__actions">
-        <Button size="sm" variant="surface" leftIcon={<Glyph name="split" />} onClick={() => onAction('split')}>
+        <Button size="sm" variant="surface" leftIcon={<Icon name="scissors" size={15} />} onClick={() => onAction('split')}>
           분할
         </Button>
         <Button size="sm" variant="surface" leftIcon={<Icon name="copy" size={15} />} onClick={() => onAction('duplicate')}>
@@ -478,7 +477,7 @@ export function Inspector(props: InspectorProps) {
           </div>
         )}
         <div className="video-editor-insp__actions">
-          <Button size="sm" variant="surface" leftIcon={<Glyph name="split" />} onClick={() => onAction('split')}>
+          <Button size="sm" variant="surface" leftIcon={<Icon name="scissors" size={15} />} onClick={() => onAction('split')}>
             분할
           </Button>
           <Button size="sm" variant="surface" leftIcon={<Icon name="copy" size={15} />} onClick={() => onAction('duplicate')}>

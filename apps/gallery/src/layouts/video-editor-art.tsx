@@ -70,20 +70,12 @@ export function Waveform({ art, from, to, bars, className }: { art: ArtKind; fro
 }
 
 /* ------------------------------------------------------------------ */
-/* 아이콘 보충 — icon-registry에 없는 모양만 CSS로 그린다                 */
-/* pause · split(가위 대신) · undo · redo · volume · volume-off · magnet · eye-off */
+/* 아이콘 보충 — icon-registry에 맞는 모양이 없는 리플 삭제만 CSS로 그린다   */
 /* ------------------------------------------------------------------ */
 
-export type GlyphName = 'pause' | 'split' | 'undo' | 'redo' | 'volume' | 'volume-off' | 'magnet' | 'ripple';
+export type GlyphName = 'ripple';
 
 const GLYPH_CLASS: Record<GlyphName, string> = {
-  pause: 'video-editor-glyph--pause',
-  split: 'video-editor-glyph--split',
-  undo: 'video-editor-glyph--undo',
-  redo: 'video-editor-glyph--redo',
-  volume: 'video-editor-glyph--volume',
-  'volume-off': 'video-editor-glyph--volume-off',
-  magnet: 'video-editor-glyph--magnet',
   ripple: 'video-editor-glyph--ripple',
 };
 

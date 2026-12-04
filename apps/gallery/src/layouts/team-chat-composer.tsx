@@ -1,5 +1,5 @@
 import { forwardRef, useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState, type ChangeEvent, type KeyboardEvent } from 'react';
-import { AutoHeight, Button, Checkbox, Dropdown, Icon, Progress, Textarea } from '@neowave/core';
+import { AutoHeight, Button, Checkbox, Dropdown, Icon, Progress, Textarea, type IconName } from '@neowave/core';
 import { TC_MAX_UPLOAD, TC_ME, tcRecentFiles, tcUser, type TcFile } from './team-chat-data';
 import { TcAvatar, fileIcon, statusLabel } from './team-chat-message';
 
@@ -242,10 +242,10 @@ export const TcComposer = forwardRef<TcComposerHandle, TcComposerProps>(
 
     const listId = `${baseId}-mentions`;
     const optionId = (index: number) => `${baseId}-mention-${index}`;
-    const tools: { kind: Format; label: string; glyph?: string; icon?: 'code-xml' | 'link' | 'list'; keys?: string }[] = [
-      { kind: 'bold', label: '굵게', glyph: 'B', keys: 'Ctrl+B' },
-      { kind: 'italic', label: '기울임', glyph: 'I', keys: 'Ctrl+I' },
-      { kind: 'strike', label: '취소선', glyph: 'S' },
+    const tools: { kind: Format; label: string; icon: IconName; keys?: string }[] = [
+      { kind: 'bold', label: '굵게', icon: 'bold', keys: 'Ctrl+B' },
+      { kind: 'italic', label: '기울임', icon: 'italic', keys: 'Ctrl+I' },
+      { kind: 'strike', label: '취소선', icon: 'strikethrough' },
       { kind: 'code', label: '코드', icon: 'code-xml' },
       { kind: 'link', label: '링크', icon: 'link' },
       { kind: 'list', label: '글머리 목록', icon: 'list' },
@@ -288,7 +288,7 @@ export const TcComposer = forwardRef<TcComposerHandle, TcComposerProps>(
                   ) : (
                     <>
                       <span className="team-chat-mention-here" aria-hidden="true">
-                        @
+                        <Icon name="at-sign" size={14} />
                       </span>
                       <strong>here</strong>
                       <small>지금 접속한 모든 멤버에게 알림</small>
@@ -368,13 +368,12 @@ export const TcComposer = forwardRef<TcComposerHandle, TcComposerProps>(
                   key={tool.kind}
                   type="button"
                   className="team-chat-tool"
-                  data-glyph={tool.kind}
                   aria-label={tool.keys ? `${tool.label} (${tool.keys})` : tool.label}
                   title={tool.keys ? `${tool.label} · ${tool.keys}` : tool.label}
                   onMouseDown={(event) => event.preventDefault()}
                   onClick={() => format(tool.kind)}
                 >
-                  {tool.glyph ? <span aria-hidden="true">{tool.glyph}</span> : <Icon name={tool.icon!} size={16} aria-hidden="true" />}
+                  <Icon name={tool.icon} size={16} aria-hidden="true" />
                 </button>
               ))}
               <span className="team-chat-tools-sep" aria-hidden="true" />
@@ -397,7 +396,7 @@ export const TcComposer = forwardRef<TcComposerHandle, TcComposerProps>(
                   });
                 }}
               >
-                <span aria-hidden="true">@</span>
+                <Icon name="at-sign" size={16} aria-hidden="true" />
               </button>
               <Dropdown
                 placement="top"

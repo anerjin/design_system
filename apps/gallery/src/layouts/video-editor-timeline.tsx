@@ -767,7 +767,7 @@ export function Timeline(props: TimelineProps) {
       <div className="video-editor-tl-toolbar" role="toolbar" aria-label="타임라인 도구" aria-orientation="horizontal">
         <div className="video-editor-tl-toolbar__group">
           <Tooltip placement="bottom" content={<TooltipShortcut label="재생 헤드에서 분할" keys={['S']} />}>
-            <Button size="sm" variant="ghost" leftIcon={<Glyph name="split" />} onClick={onSplit}>
+            <Button size="sm" variant="ghost" leftIcon={<Icon name="scissors" size={16} />} onClick={onSplit}>
               분할
             </Button>
           </Tooltip>
@@ -784,7 +784,7 @@ export function Timeline(props: TimelineProps) {
           <span className="video-editor-tl-toolbar__sep" aria-hidden="true" />
           <Tooltip placement="bottom" content={<TooltipShortcut label="스냅" keys={['N']} />}>
             <Button size="sm" variant="ghost" shape="square" aria-label="스냅" aria-pressed={snap} active={snap} onClick={onToggleSnap}>
-              <Glyph name="magnet" />
+              <Icon name="magnet" size={16} />
             </Button>
           </Tooltip>
           <Tooltip placement="bottom" content="리플 삭제 — 지운 자리를 뒤 클립이 메운다">
@@ -925,7 +925,7 @@ export function Timeline(props: TimelineProps) {
                             aria-pressed={!track.hidden}
                             onClick={() => onTrack(track.id, 'hidden')}
                           >
-                            <Icon name="eye" size={14} />
+                            <Icon name={track.hidden ? 'eye-off' : 'eye'} size={14} />
                           </Button>
                         ) : (
                           <Button
@@ -938,7 +938,7 @@ export function Timeline(props: TimelineProps) {
                             aria-pressed={track.muted}
                             onClick={() => onTrack(track.id, 'muted')}
                           >
-                            <Glyph name={track.muted ? 'volume-off' : 'volume'} size={14} />
+                            <Icon name={track.muted ? 'volume-x' : 'volume-2'} size={14} />
                           </Button>
                         )}
                         <Button
@@ -1015,7 +1015,7 @@ export function Timeline(props: TimelineProps) {
               <ContextMenuGroup>
               <ContextMenuLabel>{menuClips.length > 1 ? `클립 ${menuClips.length}개` : menuClips[0]?.name ?? '클립'}</ContextMenuLabel>
               <ContextMenuItem disabled={!canSplit} onClick={onSplit}>
-                <Glyph name="split" />
+                <Icon name="scissors" size={16} />
                 재생 헤드에서 분할
                 <ContextMenuShortcut>S</ContextMenuShortcut>
               </ContextMenuItem>

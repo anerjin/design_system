@@ -15,7 +15,7 @@ npm run gallery
 기본 주소: http://localhost:5180/
 
 - `#/` 또는 `#/modules`: 전체 화면 너비를 사용하는 반응형 모듈 그리드
-- `#/layout`: 레이아웃을 추가할 빈 페이지
+- `#/layout?layout=NW-L-…`: 화면 하나 전체를 채우는 레이아웃 17종(인증·대시보드·업무 앱·에디터·콘텐츠·커머스·시스템). 목록과 추가 규칙은 `src/layouts/README.md`
 - `#/components`: 실제 컴포넌트 미리보기, 검색 및 카테고리 필터
 - `#/docs`: 설치, 개발 환경, 테마
 - `#/c/button`: 컴포넌트 문서

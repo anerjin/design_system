@@ -918,6 +918,9 @@
   translate: 1px 0;
   fill: currentColor;
 }
+.video-editor-play__icon--pause svg {
+  fill: currentColor;
+}
 .video-editor-play .video-editor-play__icon--pause,
 .video-editor-play[data-playing] .video-editor-play__icon--play {
   opacity: 0;
@@ -1603,20 +1606,6 @@
 .video-editor-track-toggle[data-off].nw-button {
   color: var(--nw-ink-subtle);
 }
-/* 꺼진 눈: 사선 */
-.video-editor-track-toggle[data-off][aria-pressed='false']::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 16px;
-  height: 1.5px;
-  border-radius: var(--nw-radius-pill);
-  background: currentColor;
-  box-shadow: 0 0 0 1px var(--nw-card);
-  translate: -50% -50%;
-  rotate: -45deg;
-}
 
 /* 레인 */
 .video-editor-lane {
@@ -2257,7 +2246,7 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* 아이콘 보충 글리프 (icon-registry에 없는 모양)                          */
+/* 아이콘 보충 글리프 — 리플 삭제만 (icon-registry에 맞는 모양이 없다)        */
 /* ------------------------------------------------------------------ */
 .video-editor-glyph {
   position: relative;
@@ -2272,132 +2261,6 @@
 .video-editor-glyph::after {
   position: absolute;
   box-sizing: border-box;
-}
-/* 일시정지: 막대 두 개 */
-.video-editor-glyph--pause::before,
-.video-editor-glyph--pause::after {
-  content: '';
-  top: 15%;
-  bottom: 15%;
-  width: 26%;
-  border-radius: 1.5px;
-  background: currentColor;
-}
-.video-editor-glyph--pause::before {
-  left: 18%;
-}
-.video-editor-glyph--pause::after {
-  right: 18%;
-}
-/* 분할: 두 조각 사이 칼날 */
-.video-editor-glyph--split::before,
-.video-editor-glyph--split::after {
-  content: '';
-  top: 28%;
-  bottom: 28%;
-  width: 30%;
-  border: 1.8px solid currentColor;
-  border-radius: 2px;
-}
-.video-editor-glyph--split::before {
-  left: 4%;
-}
-.video-editor-glyph--split::after {
-  right: 4%;
-}
-.video-editor-glyph--split > span {
-  top: 6%;
-  bottom: 6%;
-  left: calc(50% - 1px);
-  width: 2px;
-  border-radius: 1px;
-  background: currentColor;
-}
-/* 실행 취소·다시 실행: 굽은 화살표 */
-.video-editor-glyph--undo > span,
-.video-editor-glyph--redo > span {
-  top: 30%;
-  left: 18%;
-  width: 66%;
-  height: 50%;
-  border: 1.8px solid currentColor;
-  border-left-color: transparent;
-  border-radius: 0 50% 50% 0 / 0 50% 50% 0;
-}
-.video-editor-glyph--undo::before,
-.video-editor-glyph--redo::before {
-  content: '';
-  top: 14%;
-  left: 8%;
-  width: 34%;
-  height: 34%;
-  border-bottom: 1.8px solid currentColor;
-  border-left: 1.8px solid currentColor;
-  rotate: 45deg;
-  translate: 18% 32%;
-}
-.video-editor-glyph--redo {
-  scale: -1 1;
-}
-/* 스피커 */
-.video-editor-glyph--volume > span,
-.video-editor-glyph--volume-off > span {
-  top: 25%;
-  left: 8%;
-  width: 46%;
-  height: 50%;
-  background: currentColor;
-  clip-path: polygon(0 28%, 36% 28%, 100% 0, 100% 100%, 36% 72%, 0 72%);
-}
-.video-editor-glyph--volume::after {
-  content: '';
-  top: 22%;
-  right: 6%;
-  width: 34%;
-  height: 56%;
-  border: 1.8px solid currentColor;
-  border-left-color: transparent;
-  border-bottom-color: transparent;
-  border-radius: 50%;
-  rotate: 45deg;
-}
-.video-editor-glyph--volume-off::before,
-.video-editor-glyph--volume-off::after {
-  content: '';
-  top: 50%;
-  right: 6%;
-  width: 34%;
-  height: 1.8px;
-  border-radius: 1px;
-  background: currentColor;
-  rotate: 45deg;
-}
-.video-editor-glyph--volume-off::after {
-  rotate: -45deg;
-}
-/* 자석(스냅) */
-.video-editor-glyph--magnet > span {
-  top: 14%;
-  left: 18%;
-  width: 64%;
-  height: 72%;
-  border: 3px solid currentColor;
-  border-top: 0;
-  border-radius: 0 0 50% 50% / 0 0 58% 58%;
-}
-.video-editor-glyph--magnet::before,
-.video-editor-glyph--magnet::after {
-  content: '';
-  top: 14%;
-  width: 3px;
-  height: 22%;
-  background: color-mix(in srgb, currentColor 45%, transparent);
-}
-.video-editor-glyph--magnet::before {
-  left: 18%;
-}
-.video-editor-glyph--magnet::after {
-  right: 18%;
 }
 /* 리플: 빈칸을 메우는 화살표 */
 .video-editor-glyph--ripple::before {

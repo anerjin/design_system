@@ -1,20 +1,72 @@
 # Layout examples
 
-The examples are `NW-L-LOGIN-1`, `NW-L-LOGIN-2`, `NW-L-LOGIN-3`,
-`NW-L-THREE-COLUMN`, `NW-L-DASHBOARD-01` and `NW-L-DASHBOARD-02`, in that sidebar order. `catalog.ts` supplies the sidebar and
-page-ID lookup; `pages/Layout.tsx` resolves the `#/layout?layout=PAGE-ID` route and
-supplies the gallery toolbar and preview container. The default is login type 1.
+A layout is a whole screen (header, navigation, content, side panels), unlike a gallery
+module, which is one card. Each one works: state, interactions, empty and error states,
+keyboard access and responsive behavior.
+
+`catalog.ts` lists every layout (`id`, `pageId`, `title`, `group`, `source`) and the
+sidebar group order (`layoutGroups`). `pages/Layout.tsx` maps `id` to its component,
+resolves `#/layout?layout=PAGE-ID` and supplies the gallery toolbar and preview
+container. Without a page ID the first layout (login type 1) is shown and marked current.
+
+| Group | Page ID | Title | Files |
+|---|---|---|---|
+| 인증 | `NW-L-LOGIN-1` · `-2` · `-3` | 로그인 타입 1~3 | `LoginType1~3.tsx`, `LoginForm.tsx`, `login-layouts.css` |
+| 대시보드 | `NW-L-DASHBOARD-01` | 대시보드 타입 01 | `DashboardType01.tsx`, `Dashboard*.tsx`, `dashboardData.ts`, `dashboardShared.tsx`, `dashboard.css` |
+| 대시보드 | `NW-L-DASHBOARD-02` | 대시보드 타입 02 | `DashboardType02.tsx`, `dashboardCommerceData.ts`, `dashboardShared.tsx`, `dashboard-commerce.css` |
+| 업무 앱 | `NW-L-THREE-COLUMN` | 3단 레이아웃 | `ThreeColumnLayout.tsx`, `LayoutOptions.tsx`, `LayoutChat.tsx`, `ChatModelPicker.tsx`, `use*.ts`, `three-column.css`, `layout-chat.css`, `chat-model-picker.css` |
+| 업무 앱 | `NW-L-MAIL` | 메일 | `MailLayout.tsx`, `MailData.ts`, `mail.css` |
+| 업무 앱 | `NW-L-SETTINGS` | 설정 | `SettingsLayout.tsx`, `settings.css` |
+| 업무 앱 | `NW-L-KANBAN-BOARD` | 프로젝트 보드 | `KanbanBoardLayout.tsx`, `kanban-board-*.ts(x)`, `kanban-board.css` |
+| 업무 앱 | `NW-L-TEAM-CHAT` | 팀 메신저 | `TeamChatLayout.tsx`, `team-chat-*.ts(x)`, `team-chat.css` |
+| 에디터 | `NW-L-VIDEO-EDITOR` | 비디오 에디터 | `VideoEditorLayout.tsx`, `video-editor-*.ts(x)`, `video-editor.css` |
+| 에디터 | `NW-L-DOCS-EDITOR` | 문서 편집기 | `DocsEditorLayout.tsx`, `docs-editor-*.ts(x)`, `docs-editor.css` |
+| 콘텐츠 | `NW-L-ARTICLE` | 아티클 | `ArticleLayout.tsx`, `article-*.ts(x)`, `article.css` |
+| 콘텐츠 | `NW-L-LANDING` | 랜딩 페이지 | `LandingLayout.tsx`, `landing-*.ts(x)`, `landing.css` |
+| 콘텐츠 | `NW-L-COURSE` | 온라인 강의 | `CourseLayout.tsx`, `course-*.ts(x)`, `course.css` |
+| 커머스 | `NW-L-STOREFRONT` | 쇼핑몰 | `StorefrontLayout.tsx`, `StorefrontData.ts`, `storefront.css` |
+| 시스템 | `NW-L-ERROR-PAGES` | 오류 페이지 | `ErrorPagesLayout.tsx`, `error-pages.css` |
+
+## Adding a layout
+
+1. Add the entry to `catalog.ts` (a `group` from `layoutGroups`) and the component to
+   the `examples` map in `pages/Layout.tsx`.
+2. Put the component in `<Name>Layout.tsx`, its styles in `<id>.css` (imported by the
+   component) and helpers in `<id>-*.ts(x)`. **Every class starts with `<id>-`.** Check the
+   name against `src/styles.css` and the module CSS first: `.article-layout` once matched a
+   gallery shell class and squeezed the article to the docs column.
+3. Size the root to the area under the gallery header and the 72px toolbar:
+   `calc(100dvh - var(--shell-header, 56px) - 72px)` as a height (inner scroll regions) or
+   a min-height (the page scrolls). `.layout-example` is an inline-size container, so
+   respond to the layout's own width with `@container`.
+4. Drawers, Modals and other fixed overlays need no offset: `main` is not a stacking
+   context (its `view-transition-name` is set only during route changes), so they cover
+   the gallery header.
+5. Same rules as the package: `--nw-*` tokens only, icons from the core registry, the
+   motion rules in `packages/neowave/src/styles/README.md`. A selector such as
+   `.x dd span` also reaches inside CountingNumber/SlidingNumber; give units their own class.
 
 ## Code responsibilities
 
 - `LoginType1.tsx` / `LoginType2.tsx` / `LoginType3.tsx`: centered card, full split
-  and split-card compositions based on `캡쳐이미지/login_01.png` through `login_04.png`.
+  and split-card compositions. Login type 3 turns its visual panel into a brand strip on
+  narrow widths and its orbit visual reacts to the form status.
 - `LoginForm.tsx`: shared login/signup form, password visibility and recovery modal.
   Controls use core Card, Fieldset, Label, Input, Button, Tabs, Divider, Modal and
   Alert components; local CSS in `login-layouts.css` controls composition and spacing.
-  Authentication is a UI demo: it validates input but does not send credentials,
-  create accounts, send recovery mail or initiate social sign-in.
+  Validation marks fields `aria-invalid`, links the message with `aria-describedby` and
+  focuses the first error. The login/signup switch slides and animates its height.
+  `onStatusChange(status)` reports idle/pending/success/error to the composition.
+  Authentication is a UI demo: the demo account is `demo@neowave.example` /
+  `neowave1234`; nothing is sent, no account is created, no recovery mail goes out and
+  social buttons do nothing.
 - `ThreeColumnLayout.tsx`: menu, document content, chat slot and panel composition.
+  Fixed height with an inner scroll region per panel; the options panel collapses
+  (`aria-expanded`). Its rules live in `three-column.css`; `layouts.css` keeps only the
+  gallery's `.layout-library`, `.layout-example` and `.layout-page-toolbar`.
+- `dashboardShared.tsx`: shared by both dashboards — card entrance `stagger(i)`,
+  `useSectionNav`/`SectionMenu` (sliding menu highlight that follows scrolling),
+  `useTokenColors` (chart colors read from `--nw-*` tokens) and `useLocalIds`.
 - `DashboardType01.tsx`: workspace overview composed from core Card, Stat, Chart,
   Table, Progress, Avatar, Badge, Button, Input, Select, Fieldset, Label and Modal.
   Period selection updates the animated area chart and metrics; project search,
@@ -33,7 +85,8 @@ supplies the gallery toolbar and preview container. The default is login type 1.
   Central grids respond to their own available width through a named CSS container.
   It reuses core Card, Stat, Chart, RadialProgress, Table and form controls.
   `dashboardCommerceData.ts` supplies sample period aggregates and recent orders;
-  `dashboard-commerce.css` scopes light/dark palettes and responsive layout.
+  `dashboard-commerce.css` scopes the responsive layout. Colors are the grayscale tokens;
+  status colors mark status only (shipping success, refund error, running campaign success).
   Period selection updates aggregates and charts. Order shipping and campaign
   toggles update local demo state only; they do not contact a store or send messages.
 - `LayoutOptions.tsx`: document and display controls, using the core components.
@@ -48,6 +101,60 @@ supplies the gallery toolbar and preview container. The default is login type 1.
 
 Layout, chat-window and model-picker styles have separate files. Shared colors and
 controls continue to come from the design system.
+
+### Newer layouts
+
+Every one keeps its data in memory for the mounted example and contacts no service.
+
+- **메일** (`MailLayout`): folder rail with unread counts and labels, message list (search,
+  page-wide selection, bulk archive/read/delete, 20 per page), thread reader with inline
+  reply/forward, and a docked compose window that minimizes. Keys `j`/`k` move, `e`
+  archives, `r` replies, `c` composes, `/` searches; they are ignored while typing.
+  Below 900px the list and reader alternate; below 560px a folder Select replaces the rail.
+- **설정** (`SettingsLayout`): section navigation that follows scrolling, seven form
+  sections, a sticky save bar that rises when something changes (save → saved, revert),
+  settings search that scrolls to and focuses the control, and a danger zone confirmed
+  by typing the workspace name. Below 760px the navigation becomes a Select.
+- **쇼핑몰** (`StorefrontLayout`): filter sidebar (categories, price Range, removable chips),
+  sort, product grid with wishlist and quick-view Modal, load-more, no-result state, and
+  a cart Drawer with free-shipping Progress and a rolling total. Below 1024px the filters
+  move into a Drawer.
+- **오류 페이지** (`ErrorPagesLayout`): 404, 500, maintenance (countdown, progress),
+  offline (auto-reconnect countdown) and forbidden (access request), switched with Tabs,
+  each with a grayscale CSS illustration whose motion stops under reduced motion.
+- **프로젝트 보드** (`KanbanBoardLayout`): four columns with WIP limits, pointer drag
+  (overlay, placeholder, edge auto-scroll, long-press on touch) and keyboard moves (the
+  board is one tab stop; arrows, Space to lift/drop, Escape to cancel, announced), FLIP
+  movement, assignee swimlanes, a sortable list view and a card detail Drawer.
+- **아티클** (`ArticleLayout`): reading progress on the inner scroller, a top bar that swaps
+  to the title, a table of contents that follows the section, a reaction rail, article
+  body (figure, table, code with copy, quote), related posts and comments. Up to 979px the
+  contents become a Collapse with a bottom dock.
+- **랜딩 페이지** (`LandingLayout`): a full marketing page — shrinking navigation with the
+  current section, hero with RotatingText, pausable logo strip, features, monthly/annual
+  pricing, testimonials, FAQ, CTA form and footer. `&section=` deep-links a section.
+- **비디오 에디터** (`VideoEditorLayout`): top bar (rename, autosave, undo/redo history,
+  aspect ratio, export Modal with progress), media bin (drag to a track or add at the
+  playhead, simulated import, effect presets), preview (clip under the playhead with text,
+  filters, transforms and transitions; J/K/L shuttle, timecode, safe areas), a selection
+  inspector and a Resizable timeline with four tracks — move with snapping, trim, split,
+  ripple delete, duplicate, markers, zoom, context menu and keyboard editing on a focused
+  clip. `video-editor-model.ts` holds the pure timeline model; `?` lists the shortcuts.
+  Only the stage and thumbnails stay dark. It responds to its own width: panels slide in
+  below about 900px and below 560px only the preview remains with a desktop notice.
+  Playback runs on requestAnimationFrame at 30fps; audio and export are simulated.
+- **문서 편집기** (`DocsEditorLayout`): page tree (`role=tree`, search, favorites, context
+  menu), block editor (plain-text contentEditable blocks; `/` menu; block handle menu to
+  move, duplicate, convert, comment, delete), outline and page info, comments panel, share
+  menu with invite and Markdown export, save status (`Ctrl+S`). Below 900px the tree is a Drawer.
+- **팀 메신저** (`TeamChatLayout`): workspace rail, channel and DM sidebar (unread, mentions,
+  presence), grouped messages with markdown-style formatting, reactions, pins, search,
+  a thread panel, a composer with formatting, @mention completion, attachments and
+  per-channel drafts, and simulated replies from teammates.
+- **온라인 강의** (`CourseLayout`): a simulated player (chapter seek bar, speed, captions,
+  shortcuts, error and retry), next-lesson countdown, completion, curriculum, and tabs for
+  overview, timestamped notes, Q&A and resources. The curriculum moves under the player
+  below 1040px.
 
 ## Behaviors to preserve
 

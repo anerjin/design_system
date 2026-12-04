@@ -22,7 +22,7 @@ import {
   TooltipShortcut,
   toast,
 } from '@neowave/core';
-import { Glyph, SceneArt } from './video-editor-art';
+import { SceneArt } from './video-editor-art';
 import { ExportModal, ShortcutsModal, estimateMB, type ExportJob, type ExportSettings } from './video-editor-dialogs';
 import { Inspector } from './video-editor-inspector';
 import { MediaBin, type EffectAction } from './video-editor-media';
@@ -983,12 +983,12 @@ export function VideoEditorLayout() {
           <div className="video-editor-topbar__history">
             <Tooltip placement="bottom" content={<TooltipShortcut label={canUndo ? `실행 취소: ${undoLabel}` : '실행 취소'} keys={['Ctrl', 'Z']} />}>
               <Button size="sm" variant="ghost" shape="square" aria-label={canUndo ? `실행 취소: ${undoLabel}` : '실행 취소'} disabled={!canUndo} onClick={undo}>
-                <Glyph name="undo" />
+                <Icon name="undo-2" size={16} />
               </Button>
             </Tooltip>
             <Tooltip placement="bottom" content={<TooltipShortcut label={canRedo ? `다시 실행: ${redoLabel}` : '다시 실행'} keys={['Ctrl', 'Shift', 'Z']} />}>
               <Button size="sm" variant="ghost" shape="square" aria-label={canRedo ? `다시 실행: ${redoLabel}` : '다시 실행'} disabled={!canRedo} onClick={redo}>
-                <Glyph name="redo" />
+                <Icon name="redo-2" size={16} />
               </Button>
             </Tooltip>
             <span className="video-editor-history-count" aria-hidden="true">

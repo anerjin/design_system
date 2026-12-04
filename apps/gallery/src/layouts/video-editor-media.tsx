@@ -21,7 +21,7 @@ export type EffectAction =
   | { type: 'filter'; key: string; label: string; filters: Filters }
   | { type: 'transition'; edge: 'in' | 'out'; kind: TransitionKind; label: string };
 
-const KIND_ICON: Record<Asset['kind'], IconName> = { video: 'monitor', image: 'image', text: 'type', audio: 'sliders-horizontal' };
+const KIND_ICON: Record<Asset['kind'], IconName> = { video: 'film', image: 'image', text: 'type', audio: 'music' };
 
 const TRANSITIONS: { edge: 'in' | 'out'; kind: TransitionKind; label: string; hint: string }[] = [
   { edge: 'in', kind: 'fade', label: '페이드 인', hint: '검은 화면에서 서서히' },

@@ -460,7 +460,7 @@ export function TeamChatLayout() {
             <TcAvatar userId={user.id} className="team-chat-mini-avatar team-chat-nav-avatar" />
           ) : (
             <span className="team-chat-nav-glyph" aria-hidden="true">
-              {item.isPrivate ? <Icon name="lock" size={14} /> : '#'}
+              <Icon name={item.isPrivate ? 'lock' : 'hash'} size={14} />
             </span>
           )}
           <span className="team-chat-nav-name">{item.name}</span>
@@ -741,7 +741,7 @@ export function TeamChatLayout() {
                       <TcAvatar userId={dmUser.id} className="team-chat-mini-avatar" />
                     ) : (
                       <span className="team-chat-title-glyph" aria-hidden="true">
-                        {channel.isPrivate ? <Icon name="lock" size={16} /> : '#'}
+                        <Icon name={channel.isPrivate ? 'lock' : 'hash'} size={16} />
                       </span>
                     )}
                     <span>{channel.name}</span>
@@ -901,7 +901,7 @@ export function TeamChatLayout() {
                       ) : (
                         <>
                           <span className="team-chat-intro-mark" aria-hidden="true">
-                            {channel.isPrivate ? <Icon name="lock" size={22} /> : '#'}
+                            <Icon name={channel.isPrivate ? 'lock' : 'hash'} size={24} />
                           </span>
                           <h3>{channel.name}</h3>
                           <p>
@@ -1041,7 +1041,7 @@ export function TeamChatLayout() {
             id={`${baseId}-new`}
             value={newName}
             placeholder="예: 디자인-리뷰"
-            leftIcon={<span className="team-chat-create-hash">#</span>}
+            leftIcon={<Icon name="hash" size={16} />}
             color={newError ? 'error' : undefined}
             aria-invalid={Boolean(newError)}
             aria-describedby={newError ? `${baseId}-new-error` : `${baseId}-new-hint`}

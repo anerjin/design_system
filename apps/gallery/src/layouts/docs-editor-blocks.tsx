@@ -265,7 +265,7 @@ export function DocsBlockRow({
     case 'callout':
       body = (
         <div className="docs-editor-callout">
-          <Icon name="info" size={18} aria-hidden="true" />
+          <Icon name="lightbulb" size={18} aria-hidden="true" />
           <div {...editableProps} />
         </div>
       );
@@ -324,7 +324,7 @@ export function DocsBlockRow({
             title="블록 메뉴 · Shift+F10"
             onClick={(event) => openBlockMenu(event.currentTarget)}
           >
-            <Icon name="ellipsis-vertical" size={16} aria-hidden="true" />
+            <Icon name="grip-vertical" size={16} aria-hidden="true" />
           </ContextMenuTrigger>
           <ContextMenuContent
             finalFocus={block.type === 'divider' ? undefined : editable}

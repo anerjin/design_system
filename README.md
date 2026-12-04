@@ -10,7 +10,7 @@
 - **폰트** — Pretendard(본문), Varino(영문 헤드라인), Caveat(손글씨 포인트)
 - **접근성** — `Modal`은 네이티브 `<dialog>`, `ContextMenu`·`Navbar`는 `@base-ui/react`
 - **아이콘** — [Lucide](https://lucide.dev/) (`<Icon name="house" size={20} />`)
-- **갤러리** — 카탈로그·문서·반응형 미리보기를 갖춘 Vite 앱. 실제 화면 조각인 **모듈 55종**(11개 분류: 대시보드, 업무 관리, 폼 & 설정, 커머스, 커뮤니케이션, 콘텐츠, 인증 & 계정, 관리자, AI 어시스턴트, 마케팅, 소셜 & 미디어)
+- **갤러리** — 카탈로그·문서·반응형 미리보기를 갖춘 Vite 앱. 실제 화면 조각인 **모듈 55종**(11개 분류: 대시보드, 업무 관리, 폼 & 설정, 커머스, 커뮤니케이션, 콘텐츠, 인증 & 계정, 관리자, AI 어시스턴트, 마케팅, 소셜 & 미디어)과 화면 전체 템플릿인 **레이아웃 17종**(메일, 설정, 프로젝트 보드, 팀 메신저, 비디오 에디터, 문서 편집기, 쇼핑몰, 랜딩 페이지 등)
 
 ---
 
@@ -171,7 +171,7 @@ src/styles/
 ├── tokens.css            --nw-* 토큰(색·글자 크기·모양·모션), neowave-light / neowave-dark
 ├── base.css              리셋(Tailwind preflight에서 옮김), 문서 기본값, 포커스, .nw-icon
 ├── components/           컴포넌트 하나당 CSS 하나 (nw-button, nw-card …) + index.css
-├── examples.css          갤러리·Storybook 예제 전용 (ex-row, ex-stack … 레이아웃 클래스) (ex-row, ex-stack … 레이아웃 클래스)
+├── examples.css          갤러리·Storybook 예제 전용 (ex-row, ex-stack … 레이아웃 클래스)
 └── README.md             클래스 이름·CSS 작성 규칙 (작업 전에 읽기)
 ```
 

@@ -5,7 +5,7 @@
  */
 import { memo, type CSSProperties } from 'react';
 import { Badge, Button, Icon, Range, Tooltip, TooltipShortcut } from '@neowave/core';
-import { Glyph, SceneArt } from './video-editor-art';
+import { SceneArt } from './video-editor-art';
 import {
   ASPECTS,
   clipEnd,
@@ -240,7 +240,7 @@ export function Transport(props: TransportProps) {
               <Icon name="play" size={18} />
             </span>
             <span className="video-editor-play__icon video-editor-play__icon--pause">
-              <Glyph name="pause" size={16} />
+              <Icon name="pause" size={18} />
             </span>
           </Button>
         </Tooltip>
@@ -271,7 +271,7 @@ export function Transport(props: TransportProps) {
         {!compact && (
           <div className="video-editor-volume">
             <Button variant="ghost" size="sm" shape="square" aria-label={muted ? '소리 켜기' : '음소거'} aria-pressed={muted} onClick={onMute}>
-              <Glyph name={muted || volume === 0 ? 'volume-off' : 'volume'} />
+              <Icon name={muted || volume === 0 ? 'volume-x' : 'volume-2'} size={16} />
             </Button>
             <Range
               size="xs"

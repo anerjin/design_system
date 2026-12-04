@@ -285,7 +285,7 @@ export function TcMessageRow({
           menuClassName="team-chat-picker"
           trigger={
             <span role="button" tabIndex={0} className="team-chat-action" aria-label="반응 추가" aria-haspopup="menu" title="반응 추가">
-              <Icon name="smile" size={16} aria-hidden="true" />
+              <Icon name="smile-plus" size={16} aria-hidden="true" />
             </span>
           }
           items={tcReactionSet.map((reaction) => ({

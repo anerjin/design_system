@@ -83,9 +83,9 @@ export const docsBlockIcons: Record<DocsBlockType, IconName> = {
   p: 'type',
   todo: 'square-check',
   bullet: 'list',
-  quote: 'text-align-start',
+  quote: 'quote',
   code: 'code-xml',
-  callout: 'info',
+  callout: 'lightbulb',
   divider: 'minus',
 };
 
