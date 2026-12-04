@@ -1,5 +1,5 @@
 import { useEffect, type ReactNode, type RefObject } from 'react';
-import { Button, Icon } from '@neowave/core';
+import { Button, Icon, type IconName } from '@neowave/core';
 import { fileKind, fileKindIcons, type SearchOptions } from './code-editor-model';
 
 /** Icon for a file, tinted by its kind (code-editor.css maps data-kind to a categorical token). */
@@ -42,17 +42,11 @@ export function MatchText({ text, indices, offset = 0 }: { text: string; indices
 
 type ToggleKey = 'caseSensitive' | 'wholeWord' | 'regexp';
 
-const TOGGLES: { key: ToggleKey; label: string; glyph: string }[] = [
-  { key: 'caseSensitive', label: '대/소문자 구분', glyph: 'Aa' },
-  { key: 'wholeWord', label: '단어 단위로', glyph: 'ab' },
-  { key: 'regexp', label: '정규식 사용', glyph: '.*' },
+const TOGGLES: { key: ToggleKey; label: string; icon: IconName }[] = [
+  { key: 'caseSensitive', label: '대/소문자 구분', icon: 'case-sensitive' },
+  { key: 'wholeWord', label: '단어 단위로', icon: 'whole-word' },
+  { key: 'regexp', label: '정규식 사용', icon: 'regex' },
 ];
-
-const GLYPH_CLASS: Record<ToggleKey, string> = {
-  caseSensitive: 'code-editor-toggle-glyph',
-  wholeWord: 'code-editor-toggle-glyph code-editor-toggle-glyph--word',
-  regexp: 'code-editor-toggle-glyph',
-};
 
 /** Case / whole word / regex switches inside a search field (sidebar search and the find widget). */
 export function SearchToggles({
@@ -78,9 +72,7 @@ export function SearchToggles({
           onMouseDown={(event) => event.preventDefault()}
           onClick={() => onChange(toggle.key, !options[toggle.key])}
         >
-          <span className={GLYPH_CLASS[toggle.key]} aria-hidden="true">
-            {toggle.glyph}
-          </span>
+          <Icon name={toggle.icon} size={16} />
         </Button>
       ))}
     </span>

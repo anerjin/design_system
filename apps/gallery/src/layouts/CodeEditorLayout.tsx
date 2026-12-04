@@ -10,7 +10,6 @@ import {
   useState,
   useSyncExternalStore,
   type CSSProperties,
-  type DragEvent,
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
   type RefObject,
@@ -36,9 +35,9 @@ import {
   ResizablePanel,
   ResizablePanelGroup,
   Status,
+  Tabs,
   Tooltip,
   TooltipShortcut,
-  usePanelRef,
   type DropdownItem,
   type IconName,
 } from '@neowave/core';
@@ -189,16 +188,13 @@ export function CodeEditorLayout() {
   ]);
   const [reveal, setReveal] = useState<{ path: string; tick: number } | null>(null);
   const [afterOpen, setAfterOpen] = useState<{ path: string; from?: number; to?: number; focus: boolean; tick: number } | null>(null);
-  const [dragTab, setDragTab] = useState<string | null>(null);
+  const [menuTab, setMenuTab] = useState<string | null>(null);
   const [announcement, announce] = useAnnouncer();
   const now = useNow(30_000);
 
   const pane = useRef<CodeEditorPaneHandle>(null);
   const searchInput = useRef<HTMLInputElement>(null);
   const terminalInput = useRef<HTMLInputElement>(null);
-  const tabRefs = useRef(new Map<string, HTMLElement>());
-  const sidePanel = usePanelRef();
-  const bottomPanel = usePanelRef();
   const sideBox = useRef<HTMLDivElement>(null);
   const panelBox = useRef<HTMLDivElement>(null);
   const cursor = useMemo(() => createStore<CursorInfo>(emptyCursor), []);
@@ -206,7 +202,11 @@ export function CodeEditorLayout() {
   docsRef.current = docs;
 
   const editorPanelId = `${baseId}-editor`;
-  const tabId = (path: string) => `${baseId}-tab-${path}`;
+  const tabsId = `${baseId}-tabs`;
+  // core Tabs가 만드는 탭 id(`${id}-tab-${key}`) — 편집기 패널의 aria-labelledby와 포커스 이동에 쓴다
+  const tabId = (path: string) => `${tabsId}-tab-${path}`;
+  const focusTab = (path: string, preventScroll = false) =>
+    requestAnimationFrame(() => document.getElementById(tabId(path))?.focus({ preventScroll }));
 
   /* ---- derived ---- */
   const pathKey = Object.keys(docs).sort().join('\n');
@@ -292,18 +292,6 @@ export function CodeEditorLayout() {
 
   /* ---- panels ---- */
   const sideVisible = sideOpen && !narrow;
-  useEffect(() => {
-    const handle = sidePanel.current;
-    if (!handle) return;
-    if (sideVisible && handle.isCollapsed()) handle.expand();
-    else if (!sideVisible && !handle.isCollapsed()) handle.collapse();
-  }, [sideVisible, sidePanel]);
-  useEffect(() => {
-    const handle = bottomPanel.current;
-    if (!handle) return;
-    if (panelOpen && handle.isCollapsed()) handle.expand();
-    else if (!panelOpen && !handle.isCollapsed()) handle.collapse();
-  }, [panelOpen, bottomPanel]);
   useInert(sideBox, !sideVisible);
   useInert(panelBox, !panelOpen);
 
@@ -426,7 +414,7 @@ export function CodeEditorLayout() {
       const next =
         recent.find((path) => remaining.includes(path)) ?? remaining[Math.min(index, remaining.length - 1)] ?? null;
       setActive(next);
-      if (next) requestAnimationFrame(() => tabRefs.current.get(next)?.focus({ preventScroll: true }));
+      if (next) focusTab(next, true);
     }
     announce(closed.length === 1 ? `${basename(closed[0])}을(를) 닫았습니다.` : `탭 ${closed.length}개를 닫았습니다.`);
   };
@@ -759,61 +747,18 @@ export function CodeEditorLayout() {
       [next[index], next[target]] = [next[target], next[index]];
       return next;
     });
-    requestAnimationFrame(() => tabRefs.current.get(path)?.focus());
+    focusTab(path);
     announce(step < 0 ? '탭을 왼쪽으로 옮겼습니다.' : '탭을 오른쪽으로 옮겼습니다.');
   };
 
-  const tabKey = (event: ReactKeyboardEvent<HTMLElement>, path: string) => {
-    if (event.target !== event.currentTarget) return;
-    const index = tabs.indexOf(path);
-    let next: string | undefined;
-    if (event.altKey && event.shiftKey && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
-      event.preventDefault();
-      moveTab(path, event.key === 'ArrowLeft' ? -1 : 1);
-      return;
-    }
-    switch (event.key) {
-      case 'ArrowLeft':
-        next = tabs[(index - 1 + tabs.length) % tabs.length];
-        break;
-      case 'ArrowRight':
-        next = tabs[(index + 1) % tabs.length];
-        break;
-      case 'Home':
-        next = tabs[0];
-        break;
-      case 'End':
-        next = tabs[tabs.length - 1];
-        break;
-      case 'Delete':
-        event.preventDefault();
-        closeTabs([path]);
-        return;
-      case 'Enter':
-        event.preventDefault();
-        pane.current?.focus();
-        return;
-      default:
-        return;
-    }
-    event.preventDefault();
-    if (next) {
-      openFile(next);
-      tabRefs.current.get(next)?.focus();
-    }
-  };
-
-  const dropTab = (event: DragEvent<HTMLElement>, path: string) => {
-    event.preventDefault();
-    const from = dragTab;
-    setDragTab(null);
-    if (!from || from === path) return;
+  // core Tabs의 끌어서 놓기·Alt+Shift+←/→ — toIndex는 새 위치
+  const reorderTab = (path: string, toIndex: number) => {
     setTabs((current) => {
-      const without = current.filter((item) => item !== from);
-      const at = without.indexOf(path);
-      const before = current.indexOf(from) > current.indexOf(path);
-      return [...without.slice(0, before ? at : at + 1), from, ...without.slice(before ? at : at + 1)];
+      const next = current.filter((item) => item !== path);
+      next.splice(toIndex, 0, path);
+      return next;
     });
+    announce('탭을 옮겼습니다.');
   };
 
   // names that appear twice get their folder as a hint
@@ -823,16 +768,6 @@ export function CodeEditorLayout() {
     return seen;
   }, [tabs]);
 
-  // keep the active tab in view — scroll only the strip (scrollIntoView would also move the page)
-  useEffect(() => {
-    const tab = active ? tabRefs.current.get(active) : undefined;
-    const strip = tab?.parentElement;
-    if (!tab || !strip) return;
-    const box = tab.getBoundingClientRect();
-    const view = strip.getBoundingClientRect();
-    if (box.left < view.left) strip.scrollLeft -= view.left - box.left;
-    else if (box.right > view.right) strip.scrollLeft += box.right - view.right;
-  }, [active, tabs]);
 
   /* ---- render pieces ---- */
   const activityBar = (orientation: 'vertical' | 'horizontal') => (
@@ -938,80 +873,59 @@ export function CodeEditorLayout() {
     { key: 'close-all', label: '모든 편집기 닫기', icon: <Icon name="x" size={16} />, onClick: () => closeTabs(tabs) },
   ];
 
+  // 오른쪽 클릭(또는 메뉴 키)한 탭: 탭마다 붙은 data-key로 찾고, 키보드로 열면 포커스한 탭이다
+  const menuPath = menuTab && tabs.includes(menuTab) ? menuTab : (active ?? '');
+  const menuIndex = tabs.indexOf(menuPath);
+  const pickMenuTab = (event: { target: EventTarget }) => {
+    const from = (event.target as HTMLElement).closest<HTMLElement>('[data-key]') ?? document.activeElement?.closest<HTMLElement>('[data-key]');
+    setMenuTab(from?.dataset.key ?? null);
+  };
+
   const tabStrip = (
     <div className="code-editor-tabbar">
-      <div className="code-editor-tabs" role="tablist" aria-label="열린 편집기">
-        {tabs.map((path, index) => {
-          const isActive = path === active;
-          const isDirty = dirty.has(path);
-          const duplicate = (duplicateNames.get(basename(path)) ?? 0) > 1;
-          return (
-            <ContextMenu key={path}>
-              <ContextMenuTrigger
-                ref={(element) => {
-                  if (element) tabRefs.current.set(path, element);
-                  else tabRefs.current.delete(path);
-                }}
-                role="tab"
-                id={tabId(path)}
-                aria-selected={isActive}
-                aria-controls={isActive ? editorPanelId : undefined}
-                tabIndex={isActive ? 0 : -1}
-                title={path}
-                className="code-editor-tab"
-                data-dirty={isDirty || undefined}
-                data-dragging={dragTab === path || undefined}
-                style={{ '--i': Math.min(index, 8) } as CSSProperties}
-                draggable
-                onDragStart={(event) => {
-                  setDragTab(path);
-                  event.dataTransfer.effectAllowed = 'move';
-                  event.dataTransfer.setData('text/plain', path);
-                }}
-                onDragOver={(event) => {
-                  if (dragTab) event.preventDefault();
-                }}
-                onDrop={(event) => dropTab(event, path)}
-                onDragEnd={() => setDragTab(null)}
-                onClick={() => openFile(path)}
-                onMouseDown={(event) => {
-                  if (event.button === 1) event.preventDefault();
-                }}
-                onAuxClick={(event) => {
-                  if (event.button === 1) {
-                    event.preventDefault();
-                    closeTabs([path]);
-                  }
-                }}
-                onKeyDown={(event) => tabKey(event, path)}
-              >
-                <FileIcon path={path} size={14} />
-                <span className="code-editor-tab-name">{basename(path)}</span>
-                {duplicate && <span className="code-editor-tab-dir">{dirname(path) || '/'}</span>}
-                {isDirty && <span className="nw-sr-only">, 저장 안 됨</span>}
-                <span
-                  className="code-editor-tab-close"
-                  aria-hidden="true"
-                  title="닫기 (Alt+W)"
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    closeTabs([path]);
-                  }}
-                >
-                  <Icon name="x" size={12} />
-                </span>
-              </ContextMenuTrigger>
-              <ContextMenuContent className="code-editor-menu">
-                <ContextMenuItem onClick={() => closeTabs([path])}>
+      <ContextMenu>
+        <ContextMenuTrigger tabIndex={-1} className="code-editor-tabs" onContextMenu={pickMenuTab}>
+          <Tabs
+            id={tabsId}
+            variant="lift"
+            size="sm"
+            listLabel="열린 편집기"
+            panels={false}
+            controls={editorPanelId}
+            activeKey={active ?? undefined}
+            onChange={(path) => openFile(path)}
+            onClose={(path) => closeTabs([path])}
+            onReorder={reorderTab}
+            closeLabel="닫기 (Alt+W)"
+            onKeyDown={(event) => {
+              // Enter: 탭에서 편집기로
+              if (event.key === 'Enter' && (event.target as HTMLElement).getAttribute('role') === 'tab') {
+                event.preventDefault();
+                pane.current?.focus();
+              }
+            }}
+            items={tabs.map((path) => ({
+              key: path,
+              label: basename(path),
+              icon: <FileIcon path={path} size={14} />,
+              closable: true,
+              dirty: dirty.has(path),
+              title: path,
+              hint: (duplicateNames.get(basename(path)) ?? 0) > 1 ? dirname(path) || '/' : undefined,
+            }))}
+          />
+        </ContextMenuTrigger>
+        <ContextMenuContent className="code-editor-menu">
+                <ContextMenuItem onClick={() => closeTabs([menuPath])}>
                   <Icon name="x" size={16} />
                   닫기
                   <ContextMenuShortcut>Alt+W</ContextMenuShortcut>
                 </ContextMenuItem>
-                <ContextMenuItem disabled={tabs.length < 2} onClick={() => closeTabs(tabs.filter((item) => item !== path))}>
+                <ContextMenuItem disabled={tabs.length < 2} onClick={() => closeTabs(tabs.filter((item) => item !== menuPath))}>
                   <Icon name="minus" size={16} />
                   다른 탭 닫기
                 </ContextMenuItem>
-                <ContextMenuItem disabled={index === tabs.length - 1} onClick={() => closeTabs(tabs.slice(index + 1))}>
+                <ContextMenuItem disabled={menuIndex === tabs.length - 1} onClick={() => closeTabs(tabs.slice(menuIndex + 1))}>
                   <Icon name="chevrons-right" size={16} />
                   오른쪽 탭 닫기
                 </ContextMenuItem>
@@ -1020,30 +934,27 @@ export function CodeEditorLayout() {
                   모두 닫기
                 </ContextMenuItem>
                 <ContextMenuSeparator />
-                <ContextMenuItem disabled={index === 0} onClick={() => moveTab(path, -1)}>
+                <ContextMenuItem disabled={menuIndex === 0} onClick={() => moveTab(menuPath, -1)}>
                   <Icon name="arrow-left" size={16} />
                   왼쪽으로 옮기기
                   <ContextMenuShortcut>Alt+Shift+←</ContextMenuShortcut>
                 </ContextMenuItem>
-                <ContextMenuItem disabled={index === tabs.length - 1} onClick={() => moveTab(path, 1)}>
+                <ContextMenuItem disabled={menuIndex === tabs.length - 1} onClick={() => moveTab(menuPath, 1)}>
                   <Icon name="arrow-right" size={16} />
                   오른쪽으로 옮기기
                   <ContextMenuShortcut>Alt+Shift+→</ContextMenuShortcut>
                 </ContextMenuItem>
                 <ContextMenuSeparator />
-                <ContextMenuItem onClick={() => void copyWithToast(path, { ok: '경로를 복사했습니다.' })}>
+                <ContextMenuItem onClick={() => void copyWithToast(menuPath, { ok: '경로를 복사했습니다.' })}>
                   <Icon name="copy" size={16} />
                   경로 복사
                 </ContextMenuItem>
-                <ContextMenuItem onClick={() => revealInExplorer(path)}>
+                <ContextMenuItem onClick={() => revealInExplorer(menuPath)}>
                   <Icon name="folder-open" size={16} />
                   탐색기에서 보기
                 </ContextMenuItem>
               </ContextMenuContent>
-            </ContextMenu>
-          );
-        })}
-      </div>
+      </ContextMenu>
       <div className="code-editor-tabbar-actions">
         <Tooltip content={<TooltipShortcut label="찾기" keys={['Ctrl', 'F']} />} placement="bottom">
           <Button size="xs" variant="ghost" shape="square" aria-label="파일에서 찾기" disabled={!active} onClick={() => pane.current?.openFind(false)}>
@@ -1108,19 +1019,14 @@ export function CodeEditorLayout() {
       <ResizableHandle className="code-editor-split-handle" aria-label="하단 패널 높이 조절" />
       <ResizablePanel
         id="code-editor-panel"
-        panelRef={bottomPanel}
         defaultSize={compact ? 180 : 232}
         minSize={110}
         maxSize="80%"
         collapsible
         groupResizeBehavior="preserve-pixel-size"
         className="code-editor-panel-slot"
-        onResize={() => {
-          const collapsed = bottomPanel.current?.isCollapsed();
-          if (collapsed === undefined) return;
-          if (collapsed && panelOpen) setPanelOpen(false);
-          else if (!collapsed && !panelOpen) setPanelOpen(true);
-        }}
+        collapsed={!panelOpen}
+        onCollapsedChange={(collapsed) => setPanelOpen(!collapsed)}
       >
         <div ref={panelBox} className="code-editor-panel-box">
           <BottomPanel
@@ -1182,7 +1088,7 @@ export function CodeEditorLayout() {
                   aria-pressed={panelOpen}
                   onClick={togglePanel}
                 >
-                  <Icon name="square-code" size={18} />
+                  <Icon name="panel-bottom" size={18} />
                 </Button>
               </header>
             )}
@@ -1190,19 +1096,16 @@ export function CodeEditorLayout() {
               <ResizablePanelGroup orientation="horizontal" className="code-editor-split">
                 <ResizablePanel
                   id="code-editor-side"
-                  panelRef={sidePanel}
                   defaultSize={264}
                   minSize={180}
                   maxSize="45%"
                   collapsible
                   groupResizeBehavior="preserve-pixel-size"
                   className="code-editor-side-slot"
-                  onResize={() => {
-                    // follow the layout (dragged shut / reopened), not the animated pixel sizes in between
-                    const collapsed = sidePanel.current?.isCollapsed();
-                    if (narrow || collapsed === undefined) return;
-                    if (collapsed && sideOpen) setSideOpen(false);
-                    else if (!collapsed && !sideOpen) setSideOpen(true);
+                  collapsed={!sideVisible}
+                  onCollapsedChange={(collapsed) => {
+                    // 좁은 화면에서는 사이드바가 Drawer로 간다 — 그때 접힌 것은 사용자의 선택이 아니다
+                    if (!narrow) setSideOpen(!collapsed);
                   }}
                 >
                   <div ref={sideBox} className="code-editor-side" aria-label={VIEW_LABEL[view]} role="region">
@@ -1489,7 +1392,7 @@ function Welcome({
     { label: '새 파일…', icon: 'plus', run: onNewFile },
     { label: '파일 열기…', icon: 'search', keys: ['Ctrl', 'P'], run: onQuickOpen },
     { label: '명령 팔레트', icon: 'command', keys: ['Ctrl', 'Shift', 'P'], run: onCommands },
-    { label: '터미널 열기', icon: 'square-code', keys: ['Ctrl', '`'], run: onTerminal },
+    { label: '터미널 열기', icon: 'terminal', keys: ['Ctrl', '`'], run: onTerminal },
   ];
   return (
     <div className="code-editor-welcome">

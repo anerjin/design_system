@@ -129,7 +129,7 @@ export function SearchView({
               />
               <Tooltip content="모두 바꾸기" placement="bottom">
                 <Button size="sm" variant="ghost" shape="square" aria-label="모두 바꾸기" disabled={!total} onClick={onReplaceAll}>
-                  <Icon name="repeat" size={16} />
+                  <Icon name="replace-all" size={16} />
                 </Button>
               </Tooltip>
             </div>

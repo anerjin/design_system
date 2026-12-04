@@ -77,9 +77,9 @@ export type FileKind = 'react' | 'script' | 'style' | 'data' | 'package' | 'conf
 
 export const fileKindIcons: Record<FileKind, IconName> = {
   react: 'atom',
-  script: 'square-code',
+  script: 'file-code',
   style: 'palette',
-  data: 'list',
+  data: 'braces',
   package: 'package',
   config: 'sliders-horizontal',
   doc: 'book-open',
