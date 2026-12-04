@@ -7,6 +7,7 @@ const names = {
   search: 'search',
   sun: 'sun',
   moon: 'moon',
+  palette: 'palette',
   menu: 'menu',
   close: 'x',
   check: 'check',

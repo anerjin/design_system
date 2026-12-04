@@ -26,7 +26,10 @@ html {
 body {
   margin: 0;
   color: var(--nw-ink);
-  background: var(--nw-canvas);
+  /* canvas + the style theme's --nw-canvas-image (aero sky), sized to the viewport — same as core base.css */
+  background: var(--nw-canvas-image) var(--nw-canvas);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
   font-family: var(--nw-font-sans);
   font-weight: var(--nw-weight-body);
   font-size: 16px;
@@ -1390,6 +1393,9 @@ kbd {
     linear-gradient(var(--shell-grid-line) 1px, transparent 1px),
     linear-gradient(90deg, var(--shell-grid-line) 1px, transparent 1px);
   background-size: 20px 20px;
+  /* body draws the theme's canvas image once, fixed; the grid tiles with the page */
+  background-repeat: repeat;
+  background-attachment: scroll;
   color: var(--nw-ink);
 }
 .isolated-preview {

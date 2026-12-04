@@ -3,6 +3,7 @@ import { useAppearance } from '@neowave/core';
 import { Sidebar } from './components/Sidebar';
 import { BrandLogo, Glyph } from './components/Glyph';
 import { SearchDialog } from './components/SearchDialog';
+import { ThemePanel } from './components/ThemePanel';
 import { Catalog } from './pages/Catalog';
 import { Detail } from './pages/Detail';
 import { Modules } from './pages/Modules';
@@ -18,6 +19,7 @@ import { NavPill } from './components/NavPill';
 export function App() {
   const route = useRoute();
   const [searchOpen, setSearchOpen] = useState(false);
+  const [themeOpen, setThemeOpen] = useState(false);
   const [moduleCategory, setModuleCategory] = useState(defaultModuleCategory);
   // 모드·스타일 테마·브랜드는 <html>에 있다(첫 페인트는 index.html의 themeScript). 저장은 neowave-appearance
   const { resolvedMode, setAppearance } = useAppearance();
@@ -99,6 +101,15 @@ export function App() {
             <span className="header-divider" />
             <button
               className="icon-button theme-toggle"
+              aria-label="테마"
+              aria-haspopup="dialog"
+              aria-expanded={themeOpen}
+              onClick={() => setThemeOpen(true)}
+            >
+              <Glyph name="palette" size={19} />
+            </button>
+            <button
+              className="icon-button theme-toggle"
               aria-label={dark ? '라이트 모드로 전환' : '다크 모드로 전환'}
               onClick={(event) => {
                 // Circle wipe from the toggle (pointer position, or the button centre for keyboard).
@@ -164,6 +175,7 @@ export function App() {
         </div>
       </footer>
       <SearchDialog open={searchOpen} onClose={() => setSearchOpen(false)} />
+      <ThemePanel open={themeOpen} onClose={() => setThemeOpen(false)} />
       <dialog
         ref={menu}
         className="mobile-dialog"

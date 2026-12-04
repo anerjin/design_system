@@ -1,0 +1,48 @@
+/* 테마 패널(ThemePanel.tsx) — core Modal placement="end" 안의 배치만. 고르개는 전부 core 컴포넌트다. */
+.theme-panel-body {
+  display: grid;
+  gap: 24px;
+}
+.theme-panel-name {
+  color: var(--nw-ink);
+  font-weight: var(--nw-weight-ui);
+}
+.theme-panel-custom {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  font-size: var(--nw-text-sm);
+  color: var(--nw-ink-muted);
+  cursor: pointer;
+}
+.theme-panel-custom code {
+  font-family: var(--nw-font-mono);
+  font-size: var(--nw-text-xs);
+  color: var(--nw-ink);
+}
+/* 네이티브 색 입력: 칸 안의 견본만 보이게 */
+.theme-panel-color {
+  inline-size: 32px;
+  block-size: 32px;
+  padding: 0;
+  border: var(--nw-border-width) solid var(--nw-line-strong);
+  border-radius: var(--nw-radius-pill);
+  background: none;
+  cursor: pointer;
+}
+.theme-panel-color::-webkit-color-swatch-wrapper {
+  padding: 3px;
+}
+.theme-panel-color::-webkit-color-swatch {
+  border: 0;
+  border-radius: var(--nw-radius-pill);
+}
+.theme-panel-color::-moz-color-swatch {
+  border: 0;
+  border-radius: var(--nw-radius-pill);
+}
+.theme-panel-color:focus-visible {
+  outline: var(--nw-focus-width) solid var(--nw-focus-color);
+  outline-offset: var(--nw-focus-offset);
+}

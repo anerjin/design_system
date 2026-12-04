@@ -79,7 +79,8 @@ Indicator 예제는 프라임 숫자 배지, 9방향 배치 비교, 무채색 �
 
 ## 디자인
 
-- 공통 기본 테마: `neowave-light`, `neowave-dark`
+- 테마: 스타일 5종(neowave·swiss·brutalism·aero·luxury) × 모드(light·dark·system) × 브랜드 색.
+  헤더의 팔레트 버튼이 여는 테마 패널(`src/components/ThemePanel.tsx`)에서 고르고, 예제 iframe도 따라간다
 - 기본 글자 크기: 18px; 모듈 본문·버튼 14~16px, 작은 보조 문구 최소 12px
 - 버튼/입력: 0.5rem, 카드: 0.75rem 모서리
 - 문서 셸: 화이트·다크 바탕, 회색 농도로 구분하는 표면·박스·테두리
@@ -89,7 +90,8 @@ Indicator 예제는 프라임 숫자 배지, 9방향 배치 비교, 무채색 �
 - `surface`는 라이트에서 흰색, 다크에서 어두운 표면과 회색 테두리를 사용하며 공통 버튼 라운드를 따름
 - 회색은 영역 구분에, 프라임·서브 컬러는 중요한 요소에만 사용
 - 예제 배경과 차트 면은 그라데이션 없이 단색을 사용하며, Diff의 오른쪽 비교 영역은 프라임 컬러로 표시
-- 갤러리 테마 저장 키: `nw-appearance`
+- 갤러리 테마 저장 키: `neowave-appearance`(JSON `{theme, mode, brand}`). 예전 `nw-appearance`는 첫 로드 때 모드로 옮겨 온다.
+  첫 페인트 전에는 `index.html`의 themeScript가 적는다(`vite.config.ts`의 플러그인이 넣는다)
 - 컴포넌트 테마 저장 키: `neowave-theme`
 
 모듈의 계정 생성, 결제 저장, 팀 초대는 로컬 상태만 바꾸는 예제입니다.
