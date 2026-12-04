@@ -379,12 +379,28 @@
     border-color: color-mix(in srgb, var(--nw-accent) 45%, var(--nw-line-strong));
   }
 }
+/* Each segment fills the group's inner height (Button's own min-height would overflow it by the
+ * group border and push the highlight off-center). A 3px transparent border with the background
+ * clipped to the padding box makes hover the same inset, rounded thumb as Join's highlight
+ * (inset 3px, radius --_radius − 3px), and focus a ring on that thumb. */
 .three-column-alignment > .nw-button {
   flex: 1;
   min-width: 0;
   height: auto;
-  padding-inline: 6px;
+  min-height: 0;
+  padding-inline: 4px;
+  border-width: 3px;
+  border-radius: var(--_radius);
+  background-clip: padding-box;
   font-size: var(--nw-text-xs);
+  /* Half the highlight's 10% ink, so hover never reads as a second selection. */
+  --_bg-hover: color-mix(in srgb, var(--nw-ink) 5%, transparent);
+}
+.three-column-alignment > .nw-button[aria-pressed='true'] {
+  --_bg-hover: transparent; /* the highlight already marks it */
+}
+.three-column-alignment.nw-join > .nw-button:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--nw-focus-color);
 }
 .three-column-switch {
   display: flex;
