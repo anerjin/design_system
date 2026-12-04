@@ -21,6 +21,9 @@ export type { DropdownProps, DropdownItem, DropdownPlacement, DropdownAlign } fr
 export { Modal, ModalTitle, ModalBody, ModalActions } from './Modal';
 export type { ModalProps, ModalSize, ModalPlacement, ModalComponent, ModalSectionProps } from './Modal';
 
+export { Command, CommandDialog, COMMAND_DIALOG_KEYS } from './Command';
+export type { CommandProps, CommandDialogProps, CommandItem, CommandGroup } from './Command';
+
 export { Swap } from './Swap';
 export type { SwapProps, SwapEffect } from './Swap';
 
