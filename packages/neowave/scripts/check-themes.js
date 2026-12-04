@@ -277,6 +277,12 @@ function pairs() {
   }
   text(['--nw-inverse-content'], [['--nw-inverse']]);
   text(['--nw-ink'], [STYLE('selected', '-soft')]);
+  // -strong 글자는 자기 색의 옅은 tint 위에도 놓인다: 선택 항목(selected-soft), soft 버튼·배지(14%), soft 버튼 hover(22%).
+  // button.css·badge.css의 color-mix(in srgb, tone N%, transparent)를 canvas·card 위에 합성한 것과 같다
+  for (const surface of ['--nw-canvas', '--nw-card']) {
+    list.push({ fg: STYLE('selected', '-strong'), bg: STYLE('selected', '-soft'), on: surface, min: 4.5, kind: 'text' });
+    for (const pct of [14, 22]) list.push({ fg: STYLE('primary', '-strong'), bg: STYLE('primary'), tint: pct / 100, on: surface, min: 4.5, kind: 'text' });
+  }
   ['--nw-canvas', '--nw-card'].forEach((bg) => list.push({ fg: ['--nw-focus-color'], bg, min: 3, kind: 'focus' }));
   for (let i = 1; i <= 6; i++) ['--nw-canvas', '--nw-card'].forEach((bg) => list.push({ fg: [`--nw-cat-${i}`], bg, min: 3, kind: 'warn' }));
   return list.map((p) => ({ ...p, bg: Array.isArray(p.bg) ? p.bg : [p.bg] }));
@@ -302,8 +308,11 @@ function checkContrast(env, mode) {
       results.push({ ...p, skipped: true });
       continue;
     }
-    // 반투명 배경은 카드 위(soft 행)나 캔버스 위에 합성한다
-    if (bg[3] < 1) bg = over(bg, p.bg[0].includes('soft') ? over(card, canvas) : canvas);
+    // tint: 역할 색을 N%로 깔아 on(캔버스·카드) 위에 합성한다
+    if (p.tint !== undefined) bg = [bg[0], bg[1], bg[2], p.tint];
+    // 반투명 배경은 지정한 면(on) 위에, 없으면 카드 위(soft 행)나 캔버스 위에 합성한다
+    const under = p.on ? over(color([p.on]) ?? canvas, canvas) : p.bg[0].includes('soft') ? over(card, canvas) : canvas;
+    if (bg[3] < 1) bg = over(bg, under);
     fg = over(fg, bg);
     results.push({ ...p, value: ratio(fg, bg) });
   }
@@ -322,7 +331,8 @@ let failed = 0;
 let warned = 0;
 const report = (theme, mode, results, { strict = true } = {}) => {
   for (const r of results) {
-    const label = `${theme.padEnd(10)} ${mode.padEnd(5)} ${r.fg[0]} on ${r.bg[0]}`;
+    const tint = r.tint !== undefined ? ` ${Math.round(r.tint * 100)}%` : '';
+    const label = `${theme.padEnd(10)} ${mode.padEnd(5)} ${r.fg[0]} on ${r.bg[0]}${tint}${r.on ? ` over ${r.on}` : ''}`;
     if (r.skipped) {
       // 테마의 색은 이 스크립트가 읽을 수 있게 hex·rgb()·light-dark()·var()로 쓴다. 못 읽으면 대비를 보장할 수 없다
       if (strict && r.kind !== 'warn') {

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  BRAND_STRONG_DARK_Y,
+  BRAND_STRONG_LIGHT_Y,
   brandContrast,
   contrastRatio,
   deriveBrand,
@@ -55,7 +57,8 @@ describe('brandColor — 파생색이 AA를 지킨다', () => {
           // hover도 원래 글자색과 AA를 지켜야 한다
           const hl = contrastRatio(parseHex(d.light.content)!, parseHex(d.light.hover)!);
           const hd = contrastRatio(parseHex(d.dark.content)!, parseHex(d.dark.hover)!);
-          const worst = Math.min(r.light.content, r.light.strong, r.dark.content, r.dark.strong, hl, hd);
+          // 진한 글자는 자기 색의 옅은 tint(12·14·22%) 위에서도 AA — 선택 항목, soft 버튼·배지
+          const worst = Math.min(r.light.content, r.light.strong, r.light.tint, r.dark.content, r.dark.strong, r.dark.tint, hl, hd);
           if (worst < AA) failures.push(`${hex} (l=${l.toFixed(2)} c=${c} h=${h}) → ${worst.toFixed(2)}`);
         }
       }
@@ -71,5 +74,19 @@ describe('brand.css — 프리셋이 레지스트리와 같다', () => {
     const css = fs.readFileSync(path.resolve(__dirname, '../src/styles/brand.css'), 'utf8');
     const inCss = [...css.matchAll(/\[data-nw-brand='([a-z]+)'\]\s*\{\s*--nw-brand:\s*(#[0-9a-f]{6});/g)].map((m) => [m[1], m[2]]);
     expect(inCss).toEqual(BRAND_PRESETS.map((p) => [p.id, p.color]));
+  });
+});
+
+describe('brand.css — JS와 같은 상수를 쓴다', () => {
+  it('진한 글자의 휘도 목표가 BRAND_STRONG_LIGHT_Y·BRAND_STRONG_DARK_Y와 같다', async () => {
+    const fs = await import('node:fs');
+    const path = await import('node:path');
+    const css = fs.readFileSync(path.resolve(__dirname, '../src/styles/brand.css'), 'utf8');
+    const light = [...css.matchAll(/min\(1, ([0-9.]+) \/ max\(/g)].map((m) => Number(m[1]));
+    expect(light).toEqual([BRAND_STRONG_LIGHT_Y, BRAND_STRONG_LIGHT_Y, BRAND_STRONG_LIGHT_Y]);
+    // --_nw-brand-strong: light-dark(라이트, 다크) — 다크 쪽의 흰색 쪽 목표
+    const dark = css.slice(css.indexOf('--_nw-brand-strong: light-dark('));
+    const lift = [...dark.matchAll(/max\(0, \(([0-9.]+) - \(/g)].slice(0, 3).map((m) => Number(m[1]));
+    expect(lift).toEqual([BRAND_STRONG_DARK_Y, BRAND_STRONG_DARK_Y, BRAND_STRONG_DARK_Y]);
   });
 });

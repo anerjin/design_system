@@ -12,10 +12,10 @@
  */
 /** 흰 글자와 검은 글자의 대비가 같아지는 휘도 (√0.0525 − 0.05). 이 이상이면 검은 글자. 어느 쪽이든 대비 ≥ 4.58. */
 export const BRAND_CONTENT_Y = 0.1791;
-/** 라이트 모드 역할색 글자(-strong)의 최대 휘도: #f3f3f3 위에서도 4.6 이상 */
-export const BRAND_STRONG_LIGHT_Y = 0.155;
-/** 다크 모드 역할색 글자(-strong)의 최소 휘도: #262626 위에서도 4.6 이상 */
-export const BRAND_STRONG_DARK_Y = 0.27;
+/** 라이트 모드 역할색 글자(-strong)의 최대 휘도: 면 위에서, 그리고 자기 색 tint(12·14·22%)를 깐 면 위에서도 AA */
+export const BRAND_STRONG_LIGHT_Y = 0.085;
+/** 다크 모드 역할색 글자(-strong)의 최소 휘도: 면 위에서, 그리고 다크 채움의 tint(12·14·22%)를 깐 면 위에서도 AA */
+export const BRAND_STRONG_DARK_Y = 0.45;
 /** 다크 모드 채움색의 최소 휘도(`--nw-brand-dark`를 주지 않았을 때). OKLCH 명도 0.7쯤 */
 export const BRAND_FILL_DARK_Y = 0.343;
 
@@ -118,14 +118,14 @@ export function contentFor(fill: Rgb): Rgb {
   return [v, v, v];
 }
 
-/** 라이트 모드 글자: 휘도가 0.155를 넘으면 선형 채널을 같은 비율로 줄인다(색상은 그대로). */
+/** 라이트 모드 글자: 휘도가 0.085를 넘으면 선형 채널을 같은 비율로 줄인다(색상은 그대로). */
 export function strongLightFor(color: Rgb): Rgb {
   const l = lin(color);
   const k = Math.min(1, BRAND_STRONG_LIGHT_Y / Math.max(yOf(l), 1e-6));
   return unlin(l.map((v) => v * k) as Rgb);
 }
 
-/** 다크 모드 글자: 휘도가 0.27보다 낮으면 선형 공간에서 흰색과 섞는다. */
+/** 다크 모드 글자: 휘도가 0.45보다 낮으면 선형 공간에서 흰색과 섞는다. */
 export function strongDarkFor(color: Rgb): Rgb {
   const l = lin(color);
   const y = yOf(l);
@@ -193,9 +193,14 @@ export function brandContrast(brand: string, brandDark?: string) {
   const derived = deriveBrand(brand, brandDark);
   if (!derived) return null;
   const rgb = (hex: string) => parseHex(hex) as Rgb;
+  // 자기 색의 옅은 tint: 선택 항목 12%, soft 버튼·배지 14%, soft 버튼 hover 22% (sRGB에서 섞는다 — color-mix(in srgb …)와 같다)
+  const TINTS = [0.12, 0.14, 0.22];
+  const tint = (fill: Rgb, surface: Rgb, p: number) => fill.map((v, i) => v * p + surface[i] * (1 - p)) as Rgb;
   const pair = (m: BrandModeColors, surfaces: string[]) => ({
     content: contrastRatio(rgb(m.content), rgb(m.fill)),
     strong: Math.min(...surfaces.map((s) => contrastRatio(rgb(m.strong), rgb(s)))),
+    /** 진한 글자가 자기 tint 위에 놓일 때의 최솟값 */
+    tint: Math.min(...surfaces.flatMap((s) => TINTS.map((p) => contrastRatio(rgb(m.strong), tint(rgb(m.fill), rgb(s), p))))),
   });
   // neowave의 canvas·elevated·card (라이트 / 다크)
   return {

@@ -15,8 +15,8 @@
  * (relative color syntax: `color(from X srgb-linear r g b)`). Mirror in JS:
  * src/react/theme/brandColor.ts — change both together; tests/brand-color.test.ts sweeps the hue wheel.
  *   content  black when Y ≥ 0.1791 else white  → ≥ 4.58:1 on the fill, always
- *   strong   light: scale linear channels down to Y ≤ 0.155  (≥ 4.6:1 on #f3f3f3)
- *            dark:  mix toward white in linear light to Y ≥ 0.27 (≥ 4.6:1 on #262626)
+ *   strong   light: scale linear channels down to Y ≤ 0.085   ┐ AA on canvas/elevated/card and on its own
+ *            dark:  mix toward white in linear light to Y ≥ 0.45 ┘ 12–22% tint over them (selected rows, soft buttons)
  *   fill     dark mode lifts the fill to Y ≥ 0.343 unless --nw-brand-dark is given
  *   hover    keeps contrast and stays visible: lighter under black text or on near-black, darker under white text or on near-white
  *
@@ -67,15 +67,15 @@
     --_nw-brand-strong: light-dark(
       color(
         from var(--nw-brand) srgb-linear
-          calc(r * min(1, 0.155 / max(0.000001, 0.2126 * r + 0.7152 * g + 0.0722 * b)))
-          calc(g * min(1, 0.155 / max(0.000001, 0.2126 * r + 0.7152 * g + 0.0722 * b)))
-          calc(b * min(1, 0.155 / max(0.000001, 0.2126 * r + 0.7152 * g + 0.0722 * b)))
+          calc(r * min(1, 0.085 / max(0.000001, 0.2126 * r + 0.7152 * g + 0.0722 * b)))
+          calc(g * min(1, 0.085 / max(0.000001, 0.2126 * r + 0.7152 * g + 0.0722 * b)))
+          calc(b * min(1, 0.085 / max(0.000001, 0.2126 * r + 0.7152 * g + 0.0722 * b)))
       ),
       color(
         from var(--nw-brand-dark, var(--nw-brand)) srgb-linear
-          calc(r + max(0, (0.27 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) / (1 - (0.2126 * r + 0.7152 * g + 0.0722 * b))) * (1 - r))
-          calc(g + max(0, (0.27 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) / (1 - (0.2126 * r + 0.7152 * g + 0.0722 * b))) * (1 - g))
-          calc(b + max(0, (0.27 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) / (1 - (0.2126 * r + 0.7152 * g + 0.0722 * b))) * (1 - b))
+          calc(r + max(0, (0.45 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) / (1 - (0.2126 * r + 0.7152 * g + 0.0722 * b))) * (1 - r))
+          calc(g + max(0, (0.45 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) / (1 - (0.2126 * r + 0.7152 * g + 0.0722 * b))) * (1 - g))
+          calc(b + max(0, (0.45 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) / (1 - (0.2126 * r + 0.7152 * g + 0.0722 * b))) * (1 - b))
       )
     );
 
