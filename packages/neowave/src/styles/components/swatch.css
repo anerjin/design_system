@@ -5,7 +5,7 @@
  *   .nw-swatch__chip           the color (--_swatch: a color or a conic-gradient, set inline)
  *   .nw-swatch-group           <fieldset> of swatches
  *
- * Selected = a ring in --nw-selected outside an empty gap, so the chip reads on any surface and the
+ * Selected = a ring in --nw-selected-strong outside an empty gap, so the chip reads on any surface and the
  * ring never touches a chip of the same color. A hairline inside the chip keeps canvas-colored chips visible.
  * Motion: the ring springs in from a slightly larger scale (--nw-spring-pop) and leaves fast;
  * the chip grows on hover and dips on press (--nw-spring-press). Both scales are multiplied by --nw-motion.
@@ -32,7 +32,7 @@
     content: '';
     position: absolute;
     inset: 0;
-    border: var(--_ring) solid var(--nw-selected);
+    border: var(--_ring) solid var(--nw-selected-strong); /* AA on every surface, even for a pale brand */
     border-radius: inherit;
     opacity: 0;
     scale: calc(1 + var(--nw-motion) * 0.15);

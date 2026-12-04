@@ -63,7 +63,7 @@ describe('Swatch', () => {
     expect(labels[0].getAttribute('title')).toBe('빨강');
     const chips = container.querySelectorAll<HTMLElement>('.nw-swatch__chip');
     expect(chips[0].style.getPropertyValue('--_swatch')).toBe('#dc2626');
-    expect(chips[2].style.getPropertyValue('--_swatch')).toMatch(/^conic-gradient\(from -45deg, #fff 0\.000% 33\.333%, #111 33\.333% 66\.667%, #cc3333 66\.667% 100\.000%\)$/);
+    expect(chips[2].style.getPropertyValue('--_swatch')).toMatch(/^conic-gradient\(from -45deg, #fff 0\.000% 32\.933%, #111 33\.733% 66\.267%, #cc3333 67\.067% 100\.000%\)$/);
     expect(chips[0].getAttribute('aria-hidden')).toBe('true');
   });
 

@@ -30,8 +30,14 @@ const SwatchGroupContext = createContext<SwatchGroupContextValue | null>(null);
 function swatchBackground(color: string | readonly string[]): string {
   if (typeof color === 'string') return color;
   if (color.length === 1) return color[0];
+  // 정지점을 0.4%씩 겹쳐 경계에 안티에일리어싱을 준다(딱 끊으면 1배율에서 계단이 보인다)
   const step = 100 / color.length;
-  const stops = color.map((c, i) => `${c} ${(i * step).toFixed(3)}% ${((i + 1) * step).toFixed(3)}%`);
+  const soft = 0.4;
+  const stops = color.map((c, i) => {
+    const from = i === 0 ? 0 : i * step + soft;
+    const to = i === color.length - 1 ? 100 : (i + 1) * step - soft;
+    return `${c} ${from.toFixed(3)}% ${to.toFixed(3)}%`;
+  });
   return `conic-gradient(from -45deg, ${stops.join(', ')})`;
 }
 
@@ -45,6 +51,9 @@ export interface SwatchProps
 
   /** 고를 때 넘어가는 값 */
   value: string;
+
+  /** 이 Swatch만의 변경 이벤트. 주면 그룹의 onChange 대신 이것이 불린다 */
+  onChange?: (event: React.ChangeEvent<HTMLInputElement>) => void;
 
   /** 색 이름. 화면 낭독기 이름(aria-label)이자 마우스를 올리면 뜨는 설명(title)이다 — 색만 있는 컨트롤이라 꼭 준다 */
   label: string;
