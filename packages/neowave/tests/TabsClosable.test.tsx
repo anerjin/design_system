@@ -70,8 +70,9 @@ describe('Tabs — 닫기·순서 바꾸기·탭 줄만', () => {
   });
 
   it('panels={false}면 패널 없이 탭 줄만 그리고, id로 만든 탭 id와 controls로 바깥 패널과 잇는다', () => {
-    render(<Tabs id="ed" items={items} activeKey="b" panels={false} controls="ed-panel" />);
+    render(<Tabs id="ed" items={items} activeKey="b" panels={false} controls="ed-panel" listLabel="열린 편집기" />);
     expect(screen.queryAllByRole('tabpanel')).toHaveLength(0);
+    expect(screen.getByRole('tablist', { name: '열린 편집기' })).toBeTruthy();
     const active = screen.getByRole('tab', { selected: true });
     expect(active.id).toBe('ed-tab-b');
     expect(active.getAttribute('aria-controls')).toBe('ed-panel');

@@ -104,6 +104,9 @@ export interface TabsProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'o
   /** 탭 줄에 적용할 추가 클래스 */
   navClassName?: string;
 
+  /** 탭 줄(tablist)의 접근 이름 — 탭 줄이 무엇을 고르는지(예: '열린 편집기') */
+  listLabel?: string;
+
   /** 내용 영역에 적용할 추가 클래스 */
   contentClassName?: string;
 
@@ -169,6 +172,7 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(({
   onChange,
   className,
   navClassName,
+  listLabel,
   contentClassName,
   panels: showPanels = true,
   controls,
@@ -287,6 +291,7 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(({
     <div
       ref={listRef}
       role="tablist"
+      aria-label={listLabel}
       className={cx('nw-tabs__list', navClassName)}
       onKeyDown={onListKeyDown}
     >
