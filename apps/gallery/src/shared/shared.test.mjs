@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { csvCell, toCsv } from './download.ts';
 import { isEmail, emailError, passwordScore, PASSWORD_STRENGTH } from './validate.ts';
-import { relativeTime, dayLabel, duration, durationText, longDate } from './time.ts';
+import { relativeTime, dayLabel, duration, durationText, longDate, dateTime, clock } from './time.ts';
 import { won, fileSize, signedPercent, signedNumber, formatNumber } from './format.ts';
 import { newId } from './ids.ts';
 
@@ -55,6 +55,12 @@ test('상대 시간·날짜 라벨·재생 시간', () => {
   assert.equal(durationText(90 * 60), '1시간 30분');
   assert.equal(durationText(2 * 3600), '2시간');
   assert.equal(longDate(now), '2026년 12월 4일');
+  assert.equal(dateTime(new Date(2026, 11, 4, 14, 5).getTime()), '2026년 12월 4일 14:05');
+  assert.equal(clock(new Date(2026, 11, 4, 9, 5).getTime(), { hour12: false }), '09:05');
+  assert.equal(dayLabel(now - 3 * 86_400_000, now, { weekday: false }), '12월 1일');
+  assert.equal(durationText(204, { precise: true }), '3분 24초');
+  assert.equal(durationText(3723, { precise: true }), '1시간 2분 3초');
+  assert.equal(durationText(0, { precise: true }), '0초');
 });
 
 test('금액·크기·증감·숫자', () => {

@@ -18,9 +18,11 @@ export function relativeTime(at: number, now: number = Date.now()): string {
   return shortDate(at);
 }
 
-/** "오전 9:41" */
-export function clock(at: number): string {
-  return new Date(at).toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' });
+/** "오전 9:41", or "09:41" with `{ hour12: false }` (logs, tables). */
+export function clock(at: number, { hour12 = true }: { hour12?: boolean } = {}): string {
+  return hour12
+    ? new Date(at).toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' })
+    : new Date(at).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', hour12: false });
 }
 
 /** "11월 28일" */
@@ -33,15 +35,20 @@ export function longDate(at: number): string {
   return new Date(at).toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' });
 }
 
-/** "오늘", "어제", or "11월 28일 목요일" — for day dividers. */
-export function dayLabel(at: number, now: number = Date.now()): string {
+/** "2026년 12월 4일 14:05" — full date and 24-hour time (logs, tooltips). */
+export function dateTime(at: number): string {
+  return `${longDate(at)} ${clock(at, { hour12: false })}`;
+}
+
+/** "오늘", "어제", or "11월 28일 목요일" (`{ weekday: false }`: "11월 28일") — day dividers and list dates. */
+export function dayLabel(at: number, now: number = Date.now(), { weekday = true }: { weekday?: boolean } = {}): string {
   const day = new Date(at);
   const today = new Date(now);
   if (day.toDateString() === today.toDateString()) return '오늘';
   const yesterday = new Date(now);
   yesterday.setDate(today.getDate() - 1);
   if (day.toDateString() === yesterday.toDateString()) return '어제';
-  return day.toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' });
+  return weekday ? day.toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' }) : shortDate(at);
 }
 
 /** "4:05" or "1:02:03" for media positions and durations given in seconds. */
@@ -53,9 +60,18 @@ export function duration(seconds: number): string {
   return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`;
 }
 
-/** A length of time in words: "6.5초", "12분", "1시간 30분", "2시간". */
-export function durationText(seconds: number): string {
+/**
+ * A length of time in words: "6.5초", "12분", "1시간 30분", "2시간".
+ * `{ precise: true }` keeps every unit, for reading a position aloud: "3분 24초", "1시간 2분 3초".
+ */
+export function durationText(seconds: number, { precise = false }: { precise?: boolean } = {}): string {
   const total = Math.max(0, seconds);
+  if (precise) {
+    const whole = Math.floor(total);
+    const parts = [[Math.floor(whole / 3600), '시간'], [Math.floor((whole % 3600) / 60), '분'], [whole % 60, '초']] as const;
+    const text = parts.filter(([value]) => value > 0).map(([value, unit]) => `${value}${unit}`).join(' ');
+    return text || '0초';
+  }
   if (total < 60) return `${Math.round(total * 10) / 10}초`;
   const minutes = Math.round(total / 60);
   if (minutes < 60) return `${minutes}분`;
