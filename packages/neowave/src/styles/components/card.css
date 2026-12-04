@@ -23,8 +23,8 @@
     --_pad: 1.5rem;
     --_fs: var(--nw-control-fs-md);
     --_title-fs: 1rem;
-    --_bw: 1.5px;
-    --_radius: var(--nw-radius-lg);
+    --_bw: var(--nw-border-width-strong);
+    --_radius: var(--nw-radius-box);
     /* Radius for children that paint a background flush with the card edge */
     --_inner-radius: calc(var(--_radius) - var(--_bw));
 
@@ -34,9 +34,9 @@
     min-width: 0;
     border: var(--_bw) solid var(--nw-line);
     border-radius: var(--_radius);
-    background: var(--nw-card);
+    background: var(--nw-sheen-box) var(--nw-card);
     color: var(--nw-ink);
-    box-shadow: var(--nw-shadow-sm);
+    box-shadow: var(--nw-depth-box);
     font-size: var(--_fs);
     line-height: 1.6;
     transition:
@@ -48,12 +48,12 @@
 
   /* ---- Variants ------------------------------------------------------- */
   .nw-card--bordered {
-    --_bw: 1px;
+    --_bw: var(--nw-border-width);
     border-color: var(--nw-line-strong);
     box-shadow: none;
   }
   .nw-card--dash {
-    --_bw: 1.5px;
+    --_bw: var(--nw-border-width-strong);
     border-style: dashed;
     border-color: var(--nw-line-strong);
     box-shadow: none;
@@ -72,26 +72,28 @@
   @media (hover: hover) and (pointer: fine) {
     .nw-card:where([role='button'], [role='link'], [tabindex]:not([tabindex='-1'])):hover {
       border-color: var(--nw-line-strong);
-      box-shadow: var(--nw-shadow-hover);
+      box-shadow: var(--nw-depth-hover);
     }
     /* A pressed card does not keep its lift */
     .nw-card:where([role='button'], [role='link'], [tabindex]:not([tabindex='-1'])):hover:not(:active) {
-      translate: 0 calc(var(--nw-motion) * -4px);
+      translate: 0 calc(var(--nw-motion) * var(--nw-lift-hover));
     }
   }
   /* Press (touch too) */
   .nw-card:where([role='button'], [role='link'], [tabindex]:not([tabindex='-1'])):active {
     scale: var(--nw-scale-press);
+    translate: var(--nw-press-shift);
   }
   /* …but not when the press lands on a control inside the card */
   .nw-card:where([role='button'], [role='link'], [tabindex]:not([tabindex='-1'])):active:has(
       :is(button, a[href], input, select, textarea, [role='button']):active
     ) {
     scale: none;
+    translate: none;
   }
   .nw-card:focus-visible {
-    outline: none;
-    box-shadow: var(--nw-focus-ring);
+    outline: var(--nw-focus-width) solid var(--nw-focus-color);
+    outline-offset: var(--nw-focus-offset);
   }
 
   /* ---- Sizes ---------------------------------------------------------- */
@@ -169,7 +171,7 @@
     overflow-wrap: anywhere;
   }
   .nw-card__header:not(:last-child) {
-    border-bottom: 1px solid var(--nw-line);
+    border-bottom: var(--nw-divider-width) solid var(--nw-divider-color);
   }
   .nw-card__header > * {
     min-width: 0;
@@ -193,8 +195,10 @@
     margin: 0;
     color: var(--nw-ink);
     font-size: var(--_title-fs);
-    font-weight: var(--nw-weight-strong);
-    letter-spacing: var(--nw-tracking-tight);
+    font-family: var(--nw-font-heading);
+    font-weight: var(--nw-heading-weight);
+    letter-spacing: var(--nw-heading-tracking);
+    text-transform: var(--nw-heading-transform);
     line-height: 1.4;
   }
 
@@ -230,7 +234,7 @@
     overflow-wrap: anywhere;
   }
   .nw-card__footer:not(:first-child) {
-    border-top: 1px solid var(--nw-line);
+    border-top: var(--nw-divider-width) solid var(--nw-divider-color);
   }
   .nw-card__footer:last-child {
     border-end-start-radius: var(--_inner-radius);

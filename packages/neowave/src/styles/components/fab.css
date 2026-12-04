@@ -58,11 +58,11 @@
     width: var(--_size);
     height: var(--_size);
     padding: 0;
-    border: 1px solid var(--_border);
-    border-radius: 50%;
+    border: var(--nw-border-width) solid var(--_border);
+    border-radius: var(--nw-radius-round);
     background: var(--_tone);
     color: var(--_on-tone);
-    box-shadow: var(--nw-shadow-md);
+    box-shadow: var(--nw-depth-fab);
     font: inherit;
     cursor: pointer;
     transition:
@@ -78,14 +78,15 @@
     border-color: var(--_border-hover);
     background: var(--_tone-hover);
     color: var(--_on-tone-hover);
-    box-shadow: var(--nw-shadow-hover);
+    box-shadow: var(--nw-depth-hover);
   }
   .nw-fab__button:active {
     scale: calc(1 - var(--nw-motion) * 0.04);
+    translate: var(--nw-press-shift);
   }
   .nw-fab__button:focus-visible {
-    outline: none;
-    box-shadow: var(--nw-focus-ring), var(--nw-shadow-md);
+    outline: var(--nw-focus-width) solid var(--nw-focus-color);
+    outline-offset: var(--nw-focus-offset);
   }
 
   .nw-fab__button--lg {
@@ -97,15 +98,15 @@
     --_tone: var(--nw-primary);
     --_on-tone: var(--nw-primary-content);
     --_border: var(--nw-primary);
-    --_tone-hover: var(--nw-accent);
-    --_on-tone-hover: var(--nw-accent-content);
-    --_border-hover: var(--nw-accent);
+    --_tone-hover: var(--nw-primary-hover);
+    --_on-tone-hover: var(--nw-primary-content);
+    --_border-hover: var(--nw-primary-hover);
   }
   .nw-fab__button--error {
     --_tone: var(--nw-error);
     --_on-tone: var(--nw-error-content);
     --_border: var(--nw-error);
-    --_tone-hover: color-mix(in oklab, var(--nw-error) 86%, black);
+    --_tone-hover: var(--nw-error-hover);
     --_on-tone-hover: var(--nw-error-content);
     --_border-hover: var(--_tone-hover);
   }
@@ -113,13 +114,13 @@
   /* ---- Label chip next to an action ----------------------------------- */
   .nw-fab__label {
     padding: 0.375rem 0.75rem;
-    border: 1px solid var(--nw-line);
-    border-radius: var(--nw-radius-pill);
+    border: var(--nw-border-width) solid var(--nw-line);
+    border-radius: var(--nw-radius-badge);
     background: var(--nw-card);
     color: var(--nw-ink);
-    box-shadow: var(--nw-shadow-sm);
+    box-shadow: var(--nw-depth-box);
     font-size: var(--nw-control-fs-sm);
-    font-weight: 600;
+    font-weight: var(--nw-weight-ui);
     line-height: 1.2;
   }
 

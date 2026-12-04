@@ -30,8 +30,8 @@
   }
 
   .nw-diff:focus-visible {
-    outline: none;
-    box-shadow: var(--nw-focus-ring);
+    outline: var(--nw-focus-width) solid var(--nw-focus-color);
+    outline-offset: var(--nw-focus-offset);
   }
   .nw-diff:focus-visible .nw-diff__resizer {
     min-width: 95cqi;
@@ -99,7 +99,7 @@
     width: 1.25rem;
     height: 2rem;
     border: 2px solid var(--nw-card);
-    border-radius: var(--nw-radius-pill);
+    border-radius: var(--nw-radius-track);
     background:
       linear-gradient(var(--nw-ink-subtle) 0 0) 50% 50% / 2px 40% no-repeat,
       var(--nw-card);

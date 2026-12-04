@@ -17,7 +17,7 @@
   .nw-avatar {
     --_size: 4rem;
     --_fs: 1.125rem;
-    --_radius: 50%;
+    --_radius: var(--nw-radius-round);
     --_bg: var(--nw-surface);
     --_fg: var(--nw-ink-muted);
     --_status: var(--nw-ink-subtle);
@@ -52,7 +52,7 @@
 
   /* ---- Shapes --------------------------------------------------------- */
   .nw-avatar--circle {
-    --_radius: 50%;
+    --_radius: var(--nw-radius-round);
   }
   .nw-avatar--rounded {
     --_radius: min(var(--nw-radius-lg), calc(var(--_size) / 4));
@@ -147,9 +147,9 @@
     z-index: 1;
     width: max(0.5rem, 18%);
     aspect-ratio: 1;
-    border-radius: 50%;
+    border-radius: var(--nw-radius-round);
     background: var(--_status);
-    box-shadow: 0 0 0 2px var(--nw-card);
+    box-shadow: var(--nw-ring-cutout);
   }
 
   /* ---- Group ---------------------------------------------------------- */

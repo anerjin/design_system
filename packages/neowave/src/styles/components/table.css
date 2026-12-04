@@ -42,15 +42,15 @@
     width: 100%;
     max-width: 100%;
     overflow-x: auto;
-    border-radius: var(--nw-radius-lg);
-    background: var(--nw-card);
+    border-radius: var(--nw-radius-box);
+    background: var(--nw-sheen-box) var(--nw-card);
     color: var(--nw-ink);
     font-size: var(--_fs);
   }
 
   .nw-table--bordered {
-    border: 1px solid var(--nw-line);
-    box-shadow: var(--nw-shadow-sm);
+    border: var(--nw-border-width) solid var(--nw-line);
+    box-shadow: var(--nw-depth-box);
   }
 
   .nw-table__table {
@@ -71,10 +71,11 @@
 
   /* ---- Header --------------------------------------------------------- */
   .nw-table__table > thead > tr > th {
-    border-bottom: 1px solid var(--nw-line-strong);
+    border-bottom: var(--nw-divider-width) solid var(--nw-line-strong);
     background: var(--nw-card);
     color: var(--nw-ink-muted);
-    font-weight: 600;
+    font-weight: var(--nw-weight-ui);
+    text-transform: var(--nw-label-transform);
     white-space: nowrap;
   }
 
@@ -113,7 +114,7 @@
       rotate var(--nw-spring-pop);
   }
   .nw-table__sort-icon.is-active {
-    color: var(--nw-accent-strong);
+    color: var(--nw-selected-strong);
     opacity: 1;
   }
   .nw-table__sortable[aria-sort='descending'] .nw-table__sort-icon--dir {
@@ -139,7 +140,7 @@
   }
 
   .nw-table__table > tbody > tr > td {
-    border-bottom: 1px solid var(--nw-line);
+    border-bottom: var(--nw-divider-width) solid var(--nw-divider-color);
   }
   .nw-table__table > tbody > tr:last-child > td {
     border-bottom: 0;
@@ -150,16 +151,16 @@
   }
 
   .nw-table .nw-table__table > tbody > .nw-table__row.is-selected {
-    --_row-bg: color-mix(in srgb, var(--nw-accent) 12%, var(--nw-card));
+    --_row-bg: color-mix(in srgb, var(--nw-selected) 12%, var(--nw-card));
   }
 
   /* Touch screens keep :hover after a tap, so the highlight only follows a real pointer */
   @media (hover: hover) and (pointer: fine) {
     .nw-table--hover .nw-table__table > tbody > .nw-table__row:hover {
-      --_row-bg: color-mix(in srgb, var(--nw-accent) 8%, var(--nw-card));
+      --_row-bg: color-mix(in srgb, var(--nw-selected) 8%, var(--nw-card));
     }
     .nw-table--hover .nw-table__table > tbody > .nw-table__row.is-selected:hover {
-      --_row-bg: color-mix(in srgb, var(--nw-accent) 18%, var(--nw-card));
+      --_row-bg: color-mix(in srgb, var(--nw-selected) 18%, var(--nw-card));
     }
   }
 
@@ -178,10 +179,10 @@
 
   /* ---- Footer --------------------------------------------------------- */
   .nw-table__table > tfoot > tr > td {
-    border-top: 1px solid var(--nw-line-strong);
+    border-top: var(--nw-divider-width) solid var(--nw-line-strong);
     background: var(--nw-card);
     color: var(--nw-ink-muted);
-    font-weight: 600;
+    font-weight: var(--nw-weight-ui);
   }
 
   /* ---- Cells ---------------------------------------------------------- */
@@ -219,7 +220,7 @@
     inset-inline-start: 0;
     z-index: 1;
     background: var(--_row-bg);
-    box-shadow: inset -1px 0 0 var(--nw-line);
+    box-shadow: inset calc(-1 * var(--nw-divider-width)) 0 0 var(--nw-divider-color);
   }
   .nw-table--pin-cols .nw-table__table > thead > tr > :first-child {
     background: var(--nw-card);

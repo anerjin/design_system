@@ -33,7 +33,7 @@
 
 @layer components {
   .nw-radial-progress {
-    --_tone: var(--nw-primary);
+    --_tone: var(--nw-selected);
     --_stroke: clamp(1px, var(--thickness), calc(var(--size) / 3));
     --_length: calc((var(--size) - var(--_stroke) - 2px) * 3.14159265359);
     --_radial-v: var(--value, 0);

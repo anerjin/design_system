@@ -13,7 +13,7 @@
  */
 @layer components {
   .nw-link {
-    border-radius: var(--nw-radius-xs);
+    border-radius: var(--nw-radius-inline);
     font: inherit;
     text-decoration-line: underline;
     text-decoration-thickness: 1px;
@@ -30,8 +30,8 @@
   }
 
   .nw-link:focus-visible {
-    outline: none;
-    box-shadow: var(--nw-focus-ring);
+    outline: var(--nw-focus-width) solid var(--nw-focus-color);
+    outline-offset: var(--nw-focus-offset);
   }
 
   /* `as="button"` / `as="span"` render without native link chrome */

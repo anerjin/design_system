@@ -18,7 +18,7 @@
     flex-shrink: 0;
     width: var(--_size);
     height: var(--_size);
-    border-radius: 50%;
+    border-radius: var(--nw-radius-round);
     background: var(--_tone);
     box-shadow: 0 0 6px color-mix(in srgb, var(--_tone) 40%, transparent);
     vertical-align: middle;

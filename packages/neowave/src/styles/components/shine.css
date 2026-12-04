@@ -10,7 +10,7 @@
  */
 @layer components {
   .nw-shine {
-    --_radius: var(--nw-radius-lg);
+    --_radius: var(--nw-radius-box);
     --_shine: color-mix(in srgb, var(--nw-tone-3) 70%, transparent);
 
     position: relative;

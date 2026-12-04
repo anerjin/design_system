@@ -36,8 +36,8 @@
     display: none;
   }
   .nw-carousel:focus-visible {
-    outline: none;
-    box-shadow: var(--nw-focus-ring);
+    outline: var(--nw-focus-width) solid var(--nw-focus-color);
+    outline-offset: var(--nw-focus-offset);
   }
 
   .nw-carousel--horizontal {

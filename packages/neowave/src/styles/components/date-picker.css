@@ -25,8 +25,8 @@
     width: 100%;
     height: var(--_h);
     padding-inline: 0.75rem;
-    border: 1px solid var(--nw-line-strong);
-    border-radius: var(--nw-radius-md);
+    border: var(--nw-border-width) solid var(--nw-line-strong);
+    border-radius: var(--nw-radius-field);
     background: var(--nw-card);
     color: var(--nw-ink);
     font-size: var(--_fs);
@@ -36,11 +36,12 @@
       box-shadow var(--nw-transition-fast);
   }
   .nw-date-picker__field:hover {
-    border-color: color-mix(in srgb, var(--nw-accent) 45%, var(--nw-line-strong));
+    border-color: color-mix(in srgb, var(--nw-field-focus) 45%, var(--nw-line-strong));
   }
   .nw-date-picker__field:focus-within {
-    border-color: var(--nw-accent);
-    box-shadow: var(--nw-focus-ring);
+    border-color: var(--nw-field-focus);
+    outline: var(--nw-focus-width) solid var(--nw-focus-color);
+    outline-offset: var(--nw-focus-offset);
   }
   .nw-date-picker__field:has([aria-invalid='true']) {
     border-color: var(--nw-error);
@@ -81,7 +82,7 @@
     justify-content: center;
     padding: 0.125rem;
     border: 0;
-    border-radius: var(--nw-radius-pill);
+    border-radius: var(--nw-radius-button);
     background: transparent;
     color: var(--nw-ink-muted);
     cursor: pointer;
@@ -94,8 +95,8 @@
     color: var(--nw-ink);
   }
   .nw-date-picker__clear:focus-visible {
-    outline: none;
-    box-shadow: var(--nw-focus-ring);
+    outline: var(--nw-focus-width) solid var(--nw-focus-color);
+    outline-offset: var(--nw-focus-offset);
   }
 
   /* ---- Calendar popup ------------------------------------------------- */
@@ -106,11 +107,13 @@
     max-width: calc(100vw - 1.5rem);
     margin-top: 0.5rem;
     padding: 0.75rem;
-    border: 1px solid var(--nw-line);
-    border-radius: var(--nw-radius-md);
-    background: var(--nw-card);
+    border: var(--nw-border-width) solid var(--nw-line);
+    border-radius: var(--nw-radius-popup);
+    background: var(--nw-sheen-popup) var(--nw-popup-fill);
+    -webkit-backdrop-filter: var(--nw-backdrop-popup);
+    backdrop-filter: var(--nw-backdrop-popup);
     color: var(--nw-ink);
-    box-shadow: var(--nw-shadow-lg);
+    box-shadow: var(--nw-depth-popup);
     font-size: var(--nw-control-fs-md);
     transform-origin: top left;
     transition:
@@ -155,8 +158,10 @@
 
   .nw-date-picker__month {
     font-size: 0.875rem;
-    font-weight: var(--nw-weight-strong);
-    letter-spacing: var(--nw-tracking-tight);
+    font-family: var(--nw-font-heading);
+    font-weight: var(--nw-heading-weight);
+    letter-spacing: var(--nw-heading-tracking);
+    text-transform: var(--nw-heading-transform);
   }
 
   .nw-date-picker__weekdays,
@@ -185,7 +190,7 @@
     height: var(--_cell);
     padding: 0;
     border: 0;
-    border-radius: var(--nw-radius-pill);
+    border-radius: var(--nw-radius-button);
     background: transparent;
     color: var(--nw-ink);
     font: inherit;
@@ -201,22 +206,22 @@
     background: var(--nw-elevated);
   }
   .nw-date-picker__day[aria-current='date'] {
-    color: var(--nw-accent-strong);
+    color: var(--nw-selected-strong);
     font-weight: var(--nw-weight-strong);
-    box-shadow: inset 0 0 0 1px var(--nw-accent);
+    box-shadow: inset 0 0 0 var(--nw-border-width) var(--nw-selected);
   }
   .nw-date-picker__day[aria-selected='true'] {
-    background: var(--nw-accent);
-    color: var(--nw-accent-content);
+    background: var(--nw-selected);
+    color: var(--nw-selected-content);
     font-weight: var(--nw-weight-strong);
     box-shadow: none;
   }
   .nw-date-picker__day[aria-selected='true']:hover {
-    background: var(--nw-accent-hover);
+    background: var(--nw-selected-hover);
   }
   .nw-date-picker__day:focus-visible {
-    outline: none;
-    box-shadow: var(--nw-focus-ring);
+    outline: var(--nw-focus-width) solid var(--nw-focus-color);
+    outline-offset: var(--nw-focus-offset);
   }
   .nw-date-picker__day:disabled {
     background: transparent;
@@ -230,7 +235,7 @@
     justify-content: flex-end;
     margin-top: 0.5rem;
     padding-top: 0.5rem;
-    border-top: 1px solid var(--nw-line);
+    border-top: var(--nw-divider-width) solid var(--nw-divider-color);
   }
 
   .nw-date-picker__message {

@@ -28,14 +28,14 @@
 
   .nw-scroll-progress__bar {
     height: 100%;
-    border-radius: 0 var(--nw-radius-pill) var(--nw-radius-pill) 0;
-    background: var(--nw-accent);
+    border-radius: 0 var(--nw-radius-track) var(--nw-radius-track) 0;
+    background: var(--nw-selected);
     transform-origin: 0 50%;
     scale: var(--_progress, 0) 1;
   }
 
   [dir='rtl'] .nw-scroll-progress__bar {
-    border-radius: var(--nw-radius-pill) 0 0 var(--nw-radius-pill);
+    border-radius: var(--nw-radius-track) 0 0 var(--nw-radius-track);
     transform-origin: 100% 50%;
   }
 

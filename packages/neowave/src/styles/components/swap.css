@@ -10,7 +10,7 @@
     position: relative;
     display: inline-grid;
     place-content: center;
-    border-radius: var(--nw-radius-sm);
+    border-radius: var(--nw-radius-item);
     vertical-align: middle;
     cursor: pointer;
     user-select: none;
@@ -32,7 +32,8 @@
   }
 
   .nw-swap:has(> .nw-swap__input:focus-visible) {
-    box-shadow: var(--nw-focus-ring);
+    outline: var(--nw-focus-width) solid var(--nw-focus-color);
+    outline-offset: var(--nw-focus-offset);
   }
 
   .nw-swap__on,

@@ -11,7 +11,7 @@
 @layer components {
   .nw-divider {
     --_line: var(--nw-line-strong);
-    --_thickness: 1px;
+    --_thickness: var(--nw-divider-width);
 
     display: flex;
     flex-direction: row;
@@ -22,7 +22,7 @@
     margin-block: 1rem;
     color: var(--nw-ink-muted);
     font-size: var(--nw-control-fs-sm);
-    font-weight: 500;
+    font-weight: var(--nw-weight-medium);
     line-height: 1;
     white-space: nowrap;
   }

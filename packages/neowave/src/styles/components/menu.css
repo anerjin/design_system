@@ -34,8 +34,8 @@
     max-width: 100%;
     margin: 0;
     padding: 0.375rem;
-    border-radius: var(--nw-radius-lg);
-    background: var(--nw-card);
+    border-radius: var(--nw-radius-box);
+    background: var(--nw-sheen-box) var(--nw-card);
     color: var(--nw-ink);
     font-size: var(--_fs);
     line-height: 1.4;
@@ -60,7 +60,7 @@
     background: transparent;
     color: var(--nw-ink-muted);
     font: inherit;
-    font-weight: 500;
+    font-weight: var(--nw-weight-medium);
     text-align: start;
     text-decoration: none;
     white-space: normal;
@@ -81,15 +81,15 @@
   }
 
   .nw-menu__item:focus-visible {
-    outline: none;
-    box-shadow: var(--nw-focus-ring);
+    outline: var(--nw-focus-width) solid var(--nw-focus-color);
+    outline-offset: var(--nw-focus-offset);
   }
 
   .nw-menu__item:is(.is-active, [aria-current='page']),
   .nw-menu__item:is(.is-active, [aria-current='page']):hover {
-    background: var(--nw-accent-soft);
-    color: var(--nw-accent-strong);
-    font-weight: 600;
+    background: var(--nw-selected-soft);
+    color: var(--nw-selected-strong);
+    font-weight: var(--nw-weight-ui);
   }
 
   .nw-menu__item:is(:disabled, [aria-disabled='true']),
@@ -121,7 +121,7 @@
     height: var(--_ind-h, 0px);
     translate: var(--_ind-x, 0px) var(--_ind-y, 0px);
     border-radius: var(--nw-radius-md);
-    background-color: var(--nw-accent-soft); /* the active fill; hover fill below */
+    background-color: var(--nw-selected-soft); /* the active fill; hover fill below */
     pointer-events: none;
     transition:
       translate calc(var(--nw-duration-base) * var(--nw-motion)) var(--nw-ease-out),
@@ -180,17 +180,17 @@
   .nw-menu__count {
     min-width: 1.625rem;
     padding: 0.0625rem 0.4375rem;
-    border-radius: var(--nw-radius-pill);
+    border-radius: var(--nw-radius-badge);
     background: var(--nw-surface);
     color: var(--nw-ink-muted);
     font-size: 0.75rem;
-    font-weight: 600;
+    font-weight: var(--nw-weight-ui);
     line-height: 1.5;
     text-align: center;
   }
   .nw-menu__item:is(.is-active, [aria-current='page']) .nw-menu__count {
-    background: var(--nw-accent);
-    color: var(--nw-accent-content);
+    background: var(--nw-selected);
+    color: var(--nw-selected-content);
   }
 
   /* ---- Section titles ------------------------------------------------- */
@@ -198,13 +198,14 @@
     padding: 0.625rem var(--_px) 0.375rem;
     color: var(--nw-ink-muted);
     font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.02em;
+    font-weight: var(--nw-weight-ui);
+    letter-spacing: var(--nw-label-tracking);
+    text-transform: var(--nw-label-transform);
   }
   .nw-menu > .nw-menu__title:not(:first-child) {
     margin-top: 0.375rem;
     padding-top: 0.875rem;
-    border-top: 1px solid var(--nw-line);
+    border-top: var(--nw-divider-width) solid var(--nw-divider-color);
   }
 
   /* ---- Collapsible groups --------------------------------------------- */
@@ -214,8 +215,8 @@
     width: 0.4em;
     height: 0.4em;
     margin-inline: 0.25rem 0.125rem;
-    border-right: 1.5px solid currentColor;
-    border-bottom: 1.5px solid currentColor;
+    border-right: var(--nw-stroke) solid currentColor;
+    border-bottom: var(--nw-stroke) solid currentColor;
     translate: 0 -0.1em;
     rotate: 45deg;
     transition:
@@ -266,7 +267,7 @@
     gap: 2px;
     margin: 2px 0 2px calc(var(--_px) + 0.55em);
     padding: 0 0 0 0.5rem;
-    border-inline-start: 1px solid var(--nw-line);
+    border-inline-start: var(--nw-divider-width) solid var(--nw-divider-color);
     list-style: none;
   }
 
@@ -295,11 +296,13 @@
     z-index: var(--nw-z-dropdown);
     min-width: 12rem;
     margin: 0;
-    padding: 0.375rem;
-    border: 1px solid var(--nw-line);
-    border-radius: var(--nw-radius-md);
-    background: var(--nw-card);
-    box-shadow: var(--nw-shadow-lg);
+    padding: var(--nw-popup-pad);
+    border: var(--nw-border-width) solid var(--nw-line);
+    border-radius: var(--nw-radius-popup);
+    background: var(--nw-sheen-popup) var(--nw-popup-fill);
+    -webkit-backdrop-filter: var(--nw-backdrop-popup);
+    backdrop-filter: var(--nw-backdrop-popup);
+    box-shadow: var(--nw-depth-popup);
   }
 
   /* ---- Sizes ---------------------------------------------------------- */

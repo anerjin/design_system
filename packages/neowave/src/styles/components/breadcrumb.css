@@ -42,8 +42,8 @@
     width: 0.375em;
     height: 0.375em;
     margin-inline: 0.5em 0.625em;
-    border-top: 1.5px solid currentColor;
-    border-right: 1.5px solid currentColor;
+    border-top: var(--nw-stroke) solid currentColor;
+    border-right: var(--nw-stroke) solid currentColor;
     opacity: 0.45;
     rotate: 45deg;
   }
@@ -55,7 +55,7 @@
     display: inline-flex;
     align-items: center;
     gap: 0.375em;
-    border-radius: var(--nw-radius-xs);
+    border-radius: var(--nw-radius-inline);
     color: inherit;
     text-decoration-line: underline;
     text-decoration-color: transparent;
@@ -69,13 +69,13 @@
     text-decoration-color: currentColor;
   }
   .nw-breadcrumb__link:focus-visible {
-    outline: none;
-    box-shadow: var(--nw-focus-ring);
+    outline: var(--nw-focus-width) solid var(--nw-focus-color);
+    outline-offset: var(--nw-focus-offset);
   }
 
   .nw-breadcrumb__item[aria-current='page'] {
     color: var(--nw-ink);
-    font-weight: 600;
+    font-weight: var(--nw-weight-ui);
   }
 
   .nw-breadcrumb :where(svg, .nw-icon) {

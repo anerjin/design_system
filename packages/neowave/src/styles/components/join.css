@@ -20,7 +20,7 @@
  */
 @layer components {
   .nw-join {
-    --_radius: var(--nw-radius-pill);
+    --_radius: var(--nw-radius-button);
     position: relative;
     display: inline-flex;
     align-items: stretch;
@@ -28,7 +28,7 @@
   }
 
   .nw-join--vertical {
-    --_radius: var(--nw-radius-md);
+    --_radius: var(--nw-radius-field);
     flex-direction: column;
   }
 
@@ -44,7 +44,8 @@
     z-index: 1;
   }
   .nw-join.nw-join > :is(:focus-visible, :has(:focus-visible)) {
-    box-shadow: var(--nw-focus-ring);
+    outline: var(--nw-focus-width) solid var(--nw-focus-color);
+    outline-offset: var(--nw-focus-offset);
   }
 
   /* Horizontal */
@@ -126,16 +127,16 @@
    * size, so the whole group is exactly as tall as a Select/Input of the same size.
    * The tripled class outranks the horizontal/vertical overlap and corner rules above. */
   .nw-join.nw-join--segmented {
-    --_radius: var(--nw-radius-md);
-    border: 1px solid var(--nw-line-strong);
+    --_radius: var(--nw-radius-field);
+    border: var(--nw-border-width) solid var(--nw-line-strong);
     border-radius: var(--_radius);
     background: var(--nw-card);
-    box-shadow: var(--nw-shadow-sm);
+    box-shadow: var(--nw-depth-field);
     transition: border-color var(--nw-transition-fast);
   }
   @media (hover: hover) and (pointer: fine) {
     .nw-join.nw-join--segmented:hover {
-      border-color: color-mix(in srgb, var(--nw-accent) 45%, var(--nw-line-strong));
+      border-color: color-mix(in srgb, var(--nw-field-focus) 45%, var(--nw-line-strong));
     }
   }
   .nw-join.nw-join--segmented.nw-join--segmented > * {
@@ -159,6 +160,6 @@
     --_bg-hover: transparent; /* the highlight already marks it */
   }
   .nw-join.nw-join--segmented.nw-join--segmented > :is(:focus-visible, :has(:focus-visible)) {
-    box-shadow: inset 0 0 0 2px var(--nw-focus-color);
+    box-shadow: var(--nw-focus-ring-inset);
   }
 }

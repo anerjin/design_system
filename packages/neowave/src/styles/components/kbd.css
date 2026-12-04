@@ -15,14 +15,14 @@
     height: var(--_h);
     min-width: var(--_h);
     padding-inline: 0.45em;
-    border: 1px solid var(--nw-line-strong);
+    border: var(--nw-border-width) solid var(--nw-line-strong);
     border-bottom-width: 2px;
     border-radius: var(--nw-radius-sm);
     background: var(--nw-elevated);
     color: var(--nw-ink);
     font-family: var(--nw-font-mono);
     font-size: var(--_fs);
-    font-weight: 600;
+    font-weight: var(--nw-weight-ui);
     line-height: 1;
     white-space: nowrap;
     vertical-align: middle;

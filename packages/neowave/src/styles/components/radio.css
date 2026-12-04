@@ -12,8 +12,8 @@
 @layer components {
   .nw-radio {
     --_size: 1rem;
-    --_tone: var(--nw-accent);
-    --_on-tone: var(--nw-accent-content);
+    --_tone: var(--nw-selected);
+    --_on-tone: var(--nw-selected-content);
     --_border: color-mix(in srgb, var(--nw-ink-muted) 65%, transparent);
 
     appearance: none;
@@ -23,8 +23,8 @@
     width: var(--_size);
     height: var(--_size);
     margin: 0;
-    border: 1.5px solid var(--_border);
-    border-radius: 50%;
+    border: var(--nw-border-width-strong) solid var(--_border);
+    border-radius: var(--nw-radius-round);
     background: var(--nw-card);
     vertical-align: middle;
     cursor: pointer;
@@ -40,7 +40,7 @@
     content: '';
     width: calc((var(--_size) - 3px) * 0.42);
     height: calc((var(--_size) - 3px) * 0.42);
-    border-radius: 50%;
+    border-radius: var(--nw-radius-round);
     background: var(--_on-tone);
     opacity: 0;
     scale: calc(1 - var(--nw-motion));
@@ -72,8 +72,8 @@
   }
 
   .nw-radio:focus-visible {
-    outline: none;
-    box-shadow: var(--nw-focus-ring);
+    outline: var(--nw-focus-width) solid var(--nw-focus-color);
+    outline-offset: var(--nw-focus-offset);
   }
 
   .nw-radio[aria-invalid='true'] {
@@ -150,7 +150,7 @@
     padding: 0;
     color: var(--nw-ink);
     font-size: var(--nw-control-fs-md);
-    font-weight: 600;
+    font-weight: var(--nw-weight-ui);
   }
 
   .nw-radio-group__required {

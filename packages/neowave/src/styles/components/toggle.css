@@ -17,8 +17,8 @@
     --_pad: 2px;
     --_thumb: calc(var(--_h) - var(--_pad) * 2);
     --_travel: calc(var(--_h) * 0.8);
-    --_tone: var(--nw-accent);
-    --_tone-text: var(--nw-accent-strong);
+    --_tone: var(--nw-selected);
+    --_tone-text: var(--nw-selected-strong);
     --_track: color-mix(in srgb, var(--nw-ink-muted) 45%, transparent);
     --_stretch: calc(var(--_thumb) * 0.25 * var(--nw-motion));
 
@@ -31,7 +31,7 @@
     margin: 0;
     padding: 0;
     border: 0;
-    border-radius: var(--nw-radius-pill);
+    border-radius: var(--nw-radius-track);
     background: var(--_track);
     vertical-align: middle;
     cursor: pointer;
@@ -48,9 +48,9 @@
     left: var(--_pad);
     width: var(--_thumb);
     height: var(--_thumb);
-    border-radius: var(--nw-radius-pill);
+    border-radius: var(--nw-radius-track);
     background: var(--nw-card);
-    box-shadow: var(--nw-shadow-sm);
+    box-shadow: var(--nw-depth-thumb);
     transition:
       translate var(--nw-spring-pop),
       width var(--nw-transition-fast);
@@ -89,8 +89,8 @@
 
   .nw-toggle:focus-visible,
   .nw-toggle:has(> .nw-toggle__input:focus-visible) {
-    outline: none;
-    box-shadow: var(--nw-focus-ring);
+    outline: var(--nw-focus-width) solid var(--nw-focus-color);
+    outline-offset: var(--nw-focus-offset);
   }
 
   .nw-toggle[aria-invalid='true'] {

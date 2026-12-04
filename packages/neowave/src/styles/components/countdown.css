@@ -85,13 +85,13 @@
   .nw-countdown-timer__value {
     font-family: var(--nw-font-mono);
     font-size: 2.25rem;
-    font-weight: 700;
+    font-weight: var(--nw-weight-numeral);
   }
 
   /* Follows the surrounding text color so it works on any surface */
   .nw-countdown-timer__label {
     font-size: 0.75rem;
-    font-weight: 600;
+    font-weight: var(--nw-weight-ui);
     opacity: 0.65;
   }
 }

@@ -16,18 +16,18 @@
     --_fs: var(--nw-control-fs-md);
     --_bg: var(--nw-card);
     --_border: var(--nw-line-strong);
-    --_border-hover: color-mix(in srgb, var(--nw-accent) 45%, var(--nw-line-strong));
-    --_border-focus: var(--nw-accent);
+    --_border-hover: color-mix(in srgb, var(--nw-field-focus) 45%, var(--nw-line-strong));
+    --_border-focus: var(--nw-field-focus);
 
     width: clamp(3rem, 20rem, 100%);
-    border: 1px solid var(--_border);
-    border-radius: var(--nw-radius-md);
+    border: var(--nw-border-width) solid var(--_border);
+    border-radius: var(--nw-radius-field);
     background: var(--_bg);
     color: var(--nw-ink);
     font-family: inherit;
     font-size: var(--_fs);
     font-weight: var(--nw-weight-body);
-    box-shadow: var(--nw-shadow-sm);
+    box-shadow: var(--nw-depth-field);
     transition:
       background-color var(--nw-transition-fast),
       border-color var(--nw-transition-fast),
@@ -97,9 +97,9 @@
 
   .nw-input:focus-within,
   .nw-textarea:focus {
-    outline: none;
     border-color: var(--_border-focus);
-    box-shadow: var(--nw-focus-ring);
+    outline: var(--nw-focus-width) solid var(--nw-focus-color);
+    outline-offset: var(--nw-focus-offset);
   }
 
   /* ---- Color roles ---------------------------------------------------- */

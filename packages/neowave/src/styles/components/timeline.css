@@ -27,7 +27,7 @@
  */
 @layer components {
   .nw-timeline {
-    --_line: 2px;
+    --_line: var(--nw-indicator-width);
     --_line-start: top; /* where a done segment starts filling */
     --_line-empty: 100% 0%; /* background-size of an empty segment */
 
@@ -55,7 +55,7 @@
     margin: 0;
     border: 0;
     border-radius: var(--_line);
-    background: linear-gradient(var(--nw-accent), var(--nw-accent)) no-repeat var(--nw-line-strong);
+    background: linear-gradient(var(--nw-selected), var(--nw-selected)) no-repeat var(--nw-line-strong);
     background-position: var(--_line-start);
     background-size: var(--_line-empty);
     transition: background-size var(--nw-transition-instant);
@@ -81,7 +81,7 @@
     transition: color var(--nw-transition-instant);
   }
   .nw-timeline__item.is-active > .nw-timeline__middle {
-    color: var(--nw-accent-strong);
+    color: var(--nw-selected-strong);
     /* colors in when the filling segment reaches it */
     transition: color var(--nw-transition-base) var(--nw-duration-base);
   }
@@ -94,10 +94,10 @@
 
   .nw-timeline__box {
     padding: 0.5rem 0.875rem;
-    border: 1px solid var(--nw-line);
-    border-radius: var(--nw-radius-md);
-    background: var(--nw-card);
-    box-shadow: var(--nw-shadow-sm);
+    border: var(--nw-border-width) solid var(--nw-line);
+    border-radius: var(--nw-radius-tile);
+    background: var(--nw-sheen-box) var(--nw-card);
+    box-shadow: var(--nw-depth-box);
   }
 
   /* ---- Vertical (default) --------------------------------------------- */
@@ -138,14 +138,14 @@
     flex-direction: row;
     max-width: 100%;
     overflow-x: auto;
-    border-radius: var(--nw-radius-md);
+    border-radius: var(--nw-radius-tile);
   }
   .nw-timeline--horizontal:dir(rtl) {
     --_line-start: right;
   }
   .nw-timeline--horizontal:focus-visible {
-    outline: none;
-    box-shadow: var(--nw-focus-ring);
+    outline: var(--nw-focus-width) solid var(--nw-focus-color);
+    outline-offset: var(--nw-focus-offset);
   }
   .nw-timeline--horizontal > .nw-timeline__item > .nw-timeline__line {
     grid-row: 2;

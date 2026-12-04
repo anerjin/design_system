@@ -14,11 +14,11 @@
     flex-direction: column;
     margin: 0;
     padding: 0.25rem 0;
-    border: 1px solid var(--nw-line);
-    border-radius: var(--nw-radius-lg);
-    background: var(--nw-card);
+    border: var(--nw-border-width) solid var(--nw-line);
+    border-radius: var(--nw-radius-box);
+    background: var(--nw-sheen-box) var(--nw-card);
     color: var(--nw-ink);
-    box-shadow: var(--nw-shadow-sm);
+    box-shadow: var(--nw-depth-box);
     font-size: 0.875rem;
     line-height: 1.5;
     list-style: none;
@@ -28,8 +28,9 @@
     padding: 0.875rem 1rem 0.375rem;
     color: var(--nw-ink-muted);
     font-size: 0.75rem;
-    font-weight: 600;
+    font-weight: var(--nw-weight-ui);
     letter-spacing: 0.04em;
+    text-transform: var(--nw-label-transform);
   }
 
   .nw-list__row {
@@ -55,7 +56,7 @@
     position: absolute;
     bottom: 0;
     inset-inline: 1rem;
-    border-bottom: 1px solid var(--nw-line);
+    border-bottom: var(--nw-divider-width) solid var(--nw-divider-color);
   }
 
   /* The grow column decides the template: everything before it is auto */

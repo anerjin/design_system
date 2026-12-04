@@ -23,6 +23,8 @@
     --_bg-hover: var(--nw-surface);
     --_fg-hover: var(--_fg);
     --_border-hover: var(--nw-line-strong);
+    --_sheen: var(--nw-sheen-button); /* background-image over --_bg (glossy themes) */
+    --_depth: var(--nw-depth-button);
 
     display: inline-flex;
     flex-shrink: 0;
@@ -32,13 +34,14 @@
     height: var(--_h);
     min-height: var(--_h);
     padding-inline: var(--_px);
-    border: 1px solid var(--_border);
-    border-radius: var(--nw-radius-pill);
-    background: var(--_bg);
+    border: var(--nw-border-width) solid var(--_border);
+    border-radius: var(--nw-radius-button);
+    background: var(--_sheen) var(--_bg);
+    box-shadow: var(--_depth);
     color: var(--_fg);
     font-family: inherit;
     font-size: var(--_fs);
-    font-weight: 600;
+    font-weight: var(--nw-weight-ui);
     letter-spacing: 0.01em;
     line-height: 1;
     white-space: nowrap;
@@ -55,7 +58,7 @@
 
   .nw-button:hover {
     border-color: var(--_border-hover);
-    background: var(--_bg-hover);
+    background: var(--_sheen) var(--_bg-hover);
     color: var(--_fg-hover);
   }
 
@@ -63,11 +66,12 @@
   .nw-button:active,
   .nw-button.is-active {
     scale: var(--nw-scale-press);
+    translate: var(--nw-press-shift);
   }
 
   .nw-button:focus-visible {
-    outline: none;
-    box-shadow: var(--nw-focus-ring);
+    outline: var(--nw-focus-width) solid var(--nw-focus-color);
+    outline-offset: var(--nw-focus-offset);
   }
 
   .nw-button :where(svg, .nw-icon) {
@@ -79,41 +83,49 @@
     --_tone: var(--nw-primary);
     --_on-tone: var(--nw-primary-content);
     --_tone-text: var(--nw-primary-strong);
+    --_tone-hover: var(--nw-primary-hover);
   }
   .nw-button--secondary {
     --_tone: var(--nw-secondary);
     --_on-tone: var(--nw-secondary-content);
     --_tone-text: var(--nw-secondary-strong);
+    --_tone-hover: var(--nw-secondary-hover);
   }
   .nw-button--accent {
     --_tone: var(--nw-accent);
     --_on-tone: var(--nw-accent-content);
     --_tone-text: var(--nw-accent-strong);
+    --_tone-hover: var(--nw-accent-hover);
   }
   .nw-button--neutral {
     --_tone: var(--nw-neutral);
     --_on-tone: var(--nw-neutral-content);
     --_tone-text: var(--nw-neutral-strong);
+    --_tone-hover: var(--nw-neutral-hover);
   }
   .nw-button--info {
     --_tone: var(--nw-info);
     --_on-tone: var(--nw-info-content);
     --_tone-text: var(--nw-info-strong);
+    --_tone-hover: var(--nw-info-hover);
   }
   .nw-button--success {
     --_tone: var(--nw-success);
     --_on-tone: var(--nw-success-content);
     --_tone-text: var(--nw-success-strong);
+    --_tone-hover: var(--nw-success-hover);
   }
   .nw-button--warning {
     --_tone: var(--nw-warning);
     --_on-tone: var(--nw-warning-content);
     --_tone-text: var(--nw-warning-strong);
+    --_tone-hover: var(--nw-warning-hover);
   }
   .nw-button--error {
     --_tone: var(--nw-error);
     --_on-tone: var(--nw-error-content);
     --_tone-text: var(--nw-error-strong);
+    --_tone-hover: var(--nw-error-hover);
   }
 
   /* Solid fill for any colored button */
@@ -130,15 +142,8 @@
     --_bg: var(--_tone);
     --_fg: var(--_on-tone);
     --_border: var(--_tone);
-    --_bg-hover: color-mix(in oklab, var(--_tone) 86%, black);
+    --_bg-hover: var(--_tone-hover);
     --_border-hover: var(--_bg-hover);
-  }
-
-  /* neowave.one CTA: ink pill that shifts to the dark-gray accent on hover */
-  .nw-button.nw-button--primary {
-    --_bg-hover: var(--nw-accent);
-    --_fg-hover: var(--nw-accent-content);
-    --_border-hover: var(--nw-accent);
   }
 
   /* ---- Variants (declared after colors so they win) ------------------- */
@@ -149,12 +154,13 @@
     --_bg-hover: var(--nw-card-hover);
     --_fg-hover: var(--nw-ink);
     --_border-hover: var(--nw-accent);
-    box-shadow: var(--nw-shadow-sm);
+    --_depth: var(--nw-depth-field);
   }
 
   .nw-button.nw-button--outline,
   .nw-button.nw-button--dash {
     --_bg: transparent;
+    --_sheen: none;
     --_fg: var(--_tone-text);
     --_border: var(--_tone);
     --_bg-hover: color-mix(in srgb, var(--_tone) 10%, transparent);
@@ -166,6 +172,7 @@
   }
 
   .nw-button.nw-button--soft {
+    --_sheen: none;
     --_bg: color-mix(in srgb, var(--_tone) 14%, transparent);
     --_fg: var(--_tone-text);
     --_border: transparent;
@@ -176,6 +183,8 @@
 
   .nw-button.nw-button--ghost {
     --_bg: transparent;
+    --_sheen: none;
+    --_depth: none;
     --_fg: var(--_tone-text);
     --_border: transparent;
     --_bg-hover: color-mix(in srgb, var(--_tone) 8%, transparent);
@@ -185,6 +194,8 @@
 
   .nw-button.nw-button--link {
     --_bg: transparent;
+    --_sheen: none;
+    --_depth: none;
     --_fg: var(--_tone-text);
     --_border: transparent;
     --_bg-hover: transparent;
@@ -199,6 +210,7 @@
   }
   .nw-button.nw-button--link:active {
     scale: none;
+    translate: none;
   }
 
   /* ---- Sizes ---------------------------------------------------------- */
@@ -235,10 +247,10 @@
     padding-inline: 0;
   }
   .nw-button--square {
-    border-radius: var(--nw-radius-md);
+    border-radius: var(--nw-radius-button-square);
   }
   .nw-button--circle {
-    border-radius: 50%;
+    border-radius: var(--nw-radius-round);
   }
   .nw-button--wide {
     min-width: 16rem;
@@ -255,6 +267,7 @@
     opacity: 0.45;
     box-shadow: none;
     scale: none;
+    translate: none;
   }
   /* Anchors have no disabled attribute — block activation explicitly */
   .nw-button[aria-disabled='true'],
@@ -263,7 +276,7 @@
   }
   .nw-button:disabled:hover {
     border-color: var(--_border);
-    background: var(--_bg);
+    background: var(--_sheen) var(--_bg);
     color: var(--_fg);
   }
   /* Keep the loading state readable */

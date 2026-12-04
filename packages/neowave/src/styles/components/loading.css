@@ -83,7 +83,7 @@
   .nw-loading--spinner {
     border: calc(var(--_size) / 8) solid currentColor;
     border-right-color: transparent;
-    border-radius: 50%;
+    border-radius: var(--nw-radius-round);
     animation: nw-loading-spin 0.75s linear infinite;
   }
 
@@ -91,7 +91,7 @@
   .nw-loading--ring {
     border: calc(var(--_size) / 9) solid color-mix(in srgb, currentColor 20%, transparent);
     border-top-color: currentColor;
-    border-radius: 50%;
+    border-radius: var(--nw-radius-round);
     animation: nw-loading-spin 1s var(--nw-ease-in-out) infinite;
   }
 
@@ -127,7 +127,7 @@
   /* Infinity: a dot travelling a figure-eight track */
   .nw-loading--infinity {
     aspect-ratio: 2;
-    border-radius: var(--nw-radius-pill);
+    border-radius: var(--nw-radius-track);
     background:
       var(--_dot) 0% 50% / 30% 60%,
       linear-gradient(color-mix(in srgb, currentColor 18%, transparent) 0 0) 50% 50% / 100% 30% no-repeat;

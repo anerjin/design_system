@@ -14,7 +14,7 @@
   .nw-skeleton {
     position: relative;
     overflow: hidden;
-    border-radius: var(--nw-radius-sm);
+    border-radius: var(--nw-radius-item);
     background-color: var(--nw-surface);
   }
 

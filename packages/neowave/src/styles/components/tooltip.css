@@ -11,8 +11,8 @@
  */
 @layer components {
   .nw-tooltip {
-    --_tone: var(--nw-ink);
-    --_on-tone: var(--nw-card);
+    --_tone: var(--nw-inverse);
+    --_on-tone: var(--nw-inverse-content);
     --_gap: 0.5rem;
     --_arrow: 0.3125rem;
     --_shift-x: 0px;
@@ -55,13 +55,13 @@
     width: max-content;
     max-width: 20rem;
     padding: 0.375rem 0.625rem;
-    border-radius: var(--nw-radius-sm);
+    border-radius: var(--nw-radius-tooltip);
     background: var(--_tone);
     color: var(--_on-tone);
-    box-shadow: var(--nw-shadow-md);
+    box-shadow: var(--nw-depth-tooltip);
     font-family: var(--nw-font-sans);
     font-size: 0.75rem;
-    font-weight: 500;
+    font-weight: var(--nw-weight-medium);
     line-height: 1.4;
     text-align: center;
     white-space: normal;
@@ -218,13 +218,13 @@
     min-width: 1.25rem;
     height: 1.25rem;
     padding: 0 0.25rem;
-    border: 1px solid color-mix(in srgb, var(--_on-tone) 35%, transparent);
-    border-radius: var(--nw-radius-xs);
+    border: var(--nw-border-width) solid color-mix(in srgb, var(--_on-tone) 35%, transparent);
+    border-radius: var(--nw-radius-inline);
     background: color-mix(in srgb, var(--_on-tone) 14%, transparent);
     color: inherit;
     font-family: inherit;
     font-size: 0.6875rem;
-    font-weight: 600;
+    font-weight: var(--nw-weight-ui);
     line-height: 1;
   }
 }

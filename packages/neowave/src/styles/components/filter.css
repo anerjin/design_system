@@ -33,13 +33,13 @@
     margin: 0;
     padding-inline: 0.875rem;
     overflow: hidden;
-    border: 1px solid var(--nw-line-strong);
-    border-radius: var(--nw-radius-pill);
+    border: var(--nw-border-width) solid var(--nw-line-strong);
+    border-radius: var(--nw-radius-button);
     background: var(--nw-card);
     color: var(--nw-ink);
     font-family: inherit;
     font-size: var(--nw-control-fs-sm);
-    font-weight: 600;
+    font-weight: var(--nw-weight-ui);
     line-height: 1;
     white-space: nowrap;
     cursor: pointer;
@@ -70,7 +70,7 @@
   }
 
   .nw-filter__option:hover {
-    border-color: color-mix(in srgb, var(--nw-accent) 55%, var(--nw-line-strong));
+    border-color: color-mix(in srgb, var(--nw-selected) 55%, var(--nw-line-strong));
     background: var(--nw-card-hover);
   }
   .nw-filter__reset:hover {
@@ -79,15 +79,15 @@
   }
 
   .nw-filter__option:checked {
-    border-color: var(--nw-accent);
-    background: var(--nw-accent);
-    color: var(--nw-accent-content);
+    border-color: var(--nw-selected);
+    background: var(--nw-selected);
+    color: var(--nw-selected-content);
   }
 
   .nw-filter__reset:focus-visible,
   .nw-filter__option:focus-visible {
-    outline: none;
-    box-shadow: var(--nw-focus-ring);
+    outline: var(--nw-focus-width) solid var(--nw-focus-color);
+    outline-offset: var(--nw-focus-offset);
   }
 
   /* Nothing picked: hide the reset chip */

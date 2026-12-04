@@ -74,6 +74,8 @@
     top: 0;
     place-self: stretch;
     background: var(--nw-overlay);
+    -webkit-backdrop-filter: var(--nw-backdrop-overlay);
+    backdrop-filter: var(--nw-backdrop-overlay);
     cursor: pointer;
     opacity: 0;
     transition: opacity var(--nw-transition-fast);
@@ -83,11 +85,11 @@
     width: 18rem;
     max-width: calc(100vw - 3rem);
     min-height: 100%;
-    background: var(--nw-card);
+    background: var(--nw-sheen-box) var(--nw-card);
     color: var(--nw-ink);
-    box-shadow: var(--nw-shadow-lg);
-    border-start-end-radius: var(--nw-radius-lg);
-    border-end-end-radius: var(--nw-radius-lg);
+    box-shadow: var(--nw-depth-overlay);
+    border-start-end-radius: var(--nw-radius-box);
+    border-end-end-radius: var(--nw-radius-box);
     translate: calc(var(--nw-motion) * -100%) 0;
     transform: translateX(var(--_swipe-x, 0px));
     opacity: var(--nw-motion);
@@ -139,8 +141,8 @@
   }
   .nw-drawer--end > .nw-drawer__side > .nw-drawer__panel {
     border-radius: 0;
-    border-start-start-radius: var(--nw-radius-lg);
-    border-end-start-radius: var(--nw-radius-lg);
+    border-start-start-radius: var(--nw-radius-box);
+    border-end-start-radius: var(--nw-radius-box);
     translate: calc(var(--nw-motion) * 100%) 0;
   }
   [dir='rtl'] .nw-drawer--end > .nw-drawer__side > .nw-drawer__panel {

@@ -27,7 +27,7 @@
     width: 100%;
     height: calc(var(--_h) + env(safe-area-inset-bottom));
     padding: var(--_pad) 0.5rem calc(var(--_pad) + env(safe-area-inset-bottom));
-    border-top: 1px solid var(--nw-line);
+    border-top: var(--nw-divider-width) solid var(--nw-divider-color);
     background: color-mix(in srgb, var(--nw-card) 92%, transparent);
     color: var(--nw-ink-muted);
     backdrop-filter: blur(16px) saturate(1.2);
@@ -45,7 +45,7 @@
     height: 100%;
     padding: 0 0 0.25rem;
     border: 0;
-    border-radius: var(--nw-radius-md);
+    border-radius: var(--nw-radius-button-square);
     background: transparent;
     color: inherit;
     font: inherit;
@@ -58,6 +58,7 @@
   }
   .nw-dock__item:active {
     scale: var(--nw-scale-press);
+    translate: var(--nw-press-shift);
   }
 
   @media (hover: hover) {
@@ -68,8 +69,8 @@
   }
 
   .nw-dock__item:focus-visible {
-    outline: none;
-    box-shadow: var(--nw-focus-ring);
+    outline: var(--nw-focus-width) solid var(--nw-focus-color);
+    outline-offset: var(--nw-focus-offset);
   }
 
   /* Active bar (hidden until the item is current) */
@@ -79,7 +80,7 @@
     bottom: 0.125rem;
     width: 1rem;
     height: 3px;
-    border-radius: var(--nw-radius-pill);
+    border-radius: var(--nw-radius-track);
     background: transparent;
     transition:
       width var(--nw-transition-fast),
@@ -87,11 +88,11 @@
   }
 
   .nw-dock__item:is([aria-current='page'], .is-active) {
-    color: var(--nw-accent-strong);
+    color: var(--nw-selected-strong);
   }
   .nw-dock__item:is([aria-current='page'], .is-active)::after {
     width: 1.75rem;
-    background: var(--nw-accent);
+    background: var(--nw-selected);
   }
 
   /* ---- Sliding bar (measured by useActiveIndicator) -------------------- */
@@ -106,8 +107,8 @@
     left: 0;
     width: var(--_bar-w);
     height: var(--_bar-h);
-    border-radius: var(--nw-radius-pill);
-    background: var(--nw-accent);
+    border-radius: var(--nw-radius-track);
+    background: var(--nw-selected);
     pointer-events: none;
     translate: calc(var(--_ind-x) + (var(--_ind-w) - var(--_bar-w)) / 2)
       calc(var(--_ind-y) + var(--_ind-h) - 0.125rem - var(--_bar-h));
@@ -135,7 +136,7 @@
 
   .nw-dock__label {
     font-size: var(--_label-fs);
-    font-weight: 600;
+    font-weight: var(--nw-weight-ui);
     line-height: 1.2;
     white-space: nowrap;
   }

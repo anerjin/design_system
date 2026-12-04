@@ -30,7 +30,7 @@
 @layer components {
   .nw-progress {
     --_h: 0.5rem;
-    --_tone: var(--nw-accent);
+    --_tone: var(--nw-selected);
     --_dir: 1;
     --_progress-v: calc(var(--value, 0) / 100);
 
@@ -41,7 +41,7 @@
     height: var(--_h);
     overflow: hidden;
     border: 0;
-    border-radius: var(--nw-radius-pill);
+    border-radius: var(--nw-radius-track);
     background: var(--nw-surface);
     color: var(--_tone);
     vertical-align: middle;
@@ -80,16 +80,16 @@
   /* Bare <progress class="nw-progress">. Each vendor pseudo-element needs its own rule:
    * an unknown one drops the whole rule. */
   .nw-progress::-webkit-progress-bar {
-    border-radius: var(--nw-radius-pill);
+    border-radius: var(--nw-radius-track);
     background: transparent;
   }
   .nw-progress::-webkit-progress-value {
-    border-radius: var(--nw-radius-pill);
+    border-radius: var(--nw-radius-track);
     background: var(--_tone);
     transition: width var(--nw-transition-base);
   }
   .nw-progress::-moz-progress-bar {
-    border-radius: var(--nw-radius-pill);
+    border-radius: var(--nw-radius-track);
     background: var(--_tone);
   }
 
@@ -221,7 +221,7 @@
 
   .nw-progress-field__label {
     min-width: 0;
-    font-weight: 500;
+    font-weight: var(--nw-weight-medium);
   }
 
   .nw-progress-field__value {

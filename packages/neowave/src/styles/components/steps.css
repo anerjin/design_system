@@ -21,10 +21,10 @@
  */
 @layer components {
   .nw-steps {
-    --_tone: var(--nw-primary);
-    --_on-tone: var(--nw-primary-content);
+    --_tone: var(--nw-selected);
+    --_on-tone: var(--nw-selected-content);
     --_marker: 2rem;
-    --_line: 2px;
+    --_line: var(--nw-indicator-width);
 
     display: inline-grid;
     grid-auto-columns: minmax(0, 1fr);
@@ -83,12 +83,12 @@
     place-items: center;
     width: var(--_marker);
     height: var(--_marker);
-    border: 1.5px solid var(--nw-line-strong);
-    border-radius: 50%;
+    border: var(--nw-border-width-strong) solid var(--nw-line-strong);
+    border-radius: var(--nw-radius-round);
     background: var(--nw-card);
     color: var(--nw-ink-muted);
     font-size: 0.8125rem;
-    font-weight: 700;
+    font-weight: var(--nw-weight-numeral);
     font-variant-numeric: tabular-nums;
     line-height: 1;
     /* Leaving the active state: quick, no delay */
@@ -138,7 +138,7 @@
     animation: nw-pop var(--nw-spring-bounce) var(--nw-duration-base);
   }
   .nw-steps__step[aria-current='step'] > .nw-steps__label {
-    font-weight: 600;
+    font-weight: var(--nw-weight-ui);
   }
 
   /* ---- Vertical ------------------------------------------------------- */

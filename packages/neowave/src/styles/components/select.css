@@ -11,8 +11,8 @@
     --_fs: var(--nw-control-fs-md);
     --_bg: var(--nw-card);
     --_border: var(--nw-line-strong);
-    --_border-hover: color-mix(in srgb, var(--nw-accent) 45%, var(--nw-line-strong));
-    --_border-focus: var(--nw-accent);
+    --_border-hover: color-mix(in srgb, var(--nw-field-focus) 45%, var(--nw-line-strong));
+    --_border-focus: var(--nw-field-focus);
     --_chevron: var(--nw-ink-muted);
 
     appearance: none;
@@ -23,8 +23,8 @@
     height: var(--_h);
     padding-inline: var(--_px) calc(var(--_px) + 1.25rem);
     overflow: hidden;
-    border: 1px solid var(--_border);
-    border-radius: var(--nw-radius-md);
+    border: var(--nw-border-width) solid var(--_border);
+    border-radius: var(--nw-radius-field);
     background-color: var(--_bg);
     background-image:
       linear-gradient(45deg, transparent 50%, var(--_chevron) 50%),
@@ -43,7 +43,7 @@
     white-space: nowrap;
     vertical-align: middle;
     cursor: pointer;
-    box-shadow: var(--nw-shadow-sm);
+    box-shadow: var(--nw-depth-field);
     touch-action: manipulation;
     transition:
       background-color var(--nw-transition-fast),
@@ -64,9 +64,9 @@
 
   /* :is() keeps the rule alive in browsers that don't know :open */
   .nw-select:is(:focus, :open) {
-    outline: none;
     border-color: var(--_border-focus);
-    box-shadow: var(--nw-focus-ring);
+    outline: var(--nw-focus-width) solid var(--nw-focus-color);
+    outline-offset: var(--nw-focus-offset);
   }
 
   /* Placeholder option selected: read as a placeholder */
@@ -127,12 +127,14 @@
     .nw-select:not([multiple])::picker(select) {
       max-height: min(24rem, 70dvh);
       margin-block: 0.375rem;
-      padding: 0.375rem;
-      border: 1px solid var(--nw-line);
-      border-radius: var(--nw-radius-md);
-      background: var(--nw-card);
+      padding: var(--nw-popup-pad);
+      border: var(--nw-border-width) solid var(--nw-line);
+      border-radius: var(--nw-radius-popup);
+      background: var(--nw-sheen-popup) var(--nw-popup-fill);
+      -webkit-backdrop-filter: var(--nw-backdrop-popup);
+      backdrop-filter: var(--nw-backdrop-popup);
       color: var(--nw-ink);
-      box-shadow: var(--nw-shadow-lg);
+      box-shadow: var(--nw-depth-popup);
       /* Closed / exit: a quick rewind of the entry */
       opacity: 0;
       transform: translateY(calc(var(--nw-motion) * var(--nw-shift-sm) * -1)) scale(var(--nw-scale-menu));
@@ -167,7 +169,7 @@
       gap: 0.5rem;
       min-height: 2rem;
       padding: 0.375rem 0.75rem;
-      border-radius: var(--nw-radius-sm);
+      border-radius: var(--nw-radius-item);
       font-size: var(--_fs);
       white-space: normal;
       transition:
@@ -178,7 +180,7 @@
     .nw-select option::checkmark {
       order: 1;
       margin-inline-start: auto;
-      color: var(--nw-accent-strong);
+      color: var(--nw-selected-strong);
     }
 
     .nw-select option:not(:disabled):is(:hover, :focus-visible) {
@@ -188,9 +190,9 @@
     }
 
     .nw-select option:checked {
-      background: var(--nw-accent-soft);
-      color: var(--nw-accent-strong);
-      font-weight: 600;
+      background: var(--nw-selected-soft);
+      color: var(--nw-selected-strong);
+      font-weight: var(--nw-weight-ui);
     }
 
     .nw-select option:disabled {
@@ -207,7 +209,7 @@
       padding-top: 0.375rem;
       color: var(--nw-ink-muted);
       font-size: 0.75rem;
-      font-weight: 600;
+      font-weight: var(--nw-weight-ui);
     }
     .nw-select optgroup option {
       color: var(--nw-ink);

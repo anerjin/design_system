@@ -343,15 +343,16 @@
   --nw-shadow-glow: 0 8px 24px var(--nw-accent-glow);
   --nw-halo: 0 0 0 3px; /* geometry only: the component appends its tone */
 
-  /* Type */
-  --nw-font-heading: var(--nw-font-sans);
+  /* Type. initial = the property inherits (titles follow their context, as before);
+   * a theme that sets a value takes over. */
+  --nw-font-heading: initial;
   --nw-heading-weight: var(--nw-weight-strong);
   --nw-heading-tracking: var(--nw-tracking-tight);
-  --nw-heading-transform: none;
+  --nw-heading-transform: initial;
   --nw-weight-ui: 600; /* labels of buttons, tabs, badges, table heads */
   --nw-weight-medium: 500;
   --nw-weight-numeral: 700; /* countdown, step numbers */
-  --nw-label-transform: none; /* section labels in menus, dropdowns, lists */
+  --nw-label-transform: initial; /* section labels in menus, dropdowns, lists, table heads */
   --nw-label-tracking: 0.02em;
   --nw-overline-transform: uppercase;
   --nw-overline-tracking: 0.08em;

@@ -24,7 +24,7 @@
     position: relative;
     display: inline-flex;
     align-items: center;
-    border-radius: var(--nw-radius-sm);
+    border-radius: var(--nw-radius-item);
     vertical-align: middle;
     transition: box-shadow var(--nw-transition-fast);
   }
@@ -83,7 +83,8 @@
     scale: 1.12;
   }
   .nw-rating:has(:focus-visible) {
-    box-shadow: var(--nw-focus-ring);
+    outline: var(--nw-focus-width) solid var(--nw-focus-color);
+    outline-offset: var(--nw-focus-offset);
   }
 
   .nw-rating__clear:disabled,

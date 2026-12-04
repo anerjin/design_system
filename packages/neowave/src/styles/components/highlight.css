@@ -10,8 +10,8 @@
  */
 @layer components {
   .nw-highlight {
-    --_bg: var(--nw-accent-soft);
-    --_radius: var(--nw-radius-sm);
+    --_bg: var(--nw-selected-soft);
+    --_radius: var(--nw-radius-item);
 
     position: relative;
     isolation: isolate;

@@ -390,11 +390,11 @@
   }
 
   body {
-    background: var(--nw-canvas);
+    background: var(--nw-canvas-image) var(--nw-canvas);
     color: var(--nw-ink);
     font-family: var(--nw-font-sans);
     font-weight: var(--nw-weight-body);
-    line-height: 1.6;
+    line-height: var(--nw-leading-body);
   }
 
   /* Any element can opt into a theme scope and paint its own text color. */
@@ -408,12 +408,12 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--nw-focus-color);
-    outline-offset: 2px;
+    outline: var(--nw-focus-width) solid var(--nw-focus-color);
+    outline-offset: var(--nw-focus-offset);
   }
 
   :where(h1, h2, h3, h4, h5, h6) {
-    letter-spacing: var(--nw-tracking-tight);
+    letter-spacing: var(--nw-heading-tracking);
     word-break: keep-all;
   }
 
@@ -475,6 +475,11 @@
     display: inline-block;
     flex-shrink: 0;
     vertical-align: middle;
+  }
+  /* The theme's stroke, unless the Icon was given its own (strokeWidth / absoluteStrokeWidth
+   * set data-stroke, so the SVG attribute stays in charge). */
+  .nw-icon:where(:not([data-stroke])) {
+    stroke-width: var(--nw-icon-stroke);
   }
 
   /* Visually hidden but available to assistive technology. */

@@ -19,74 +19,83 @@
   .nw-typography {
     overflow-wrap: break-word;
   }
+  /* Headline variants take the theme's heading face; transform modifiers below still win */
+  .nw-typography:where(
+      .nw-typography--display1, .nw-typography--display2, .nw-typography--display3, .nw-typography--display4,
+      .nw-typography--h1, .nw-typography--h2, .nw-typography--h3,
+      .nw-typography--h4, .nw-typography--h5, .nw-typography--h6
+    ) {
+    font-family: var(--nw-font-heading);
+    text-transform: var(--nw-heading-transform);
+  }
 
   /* ---- Variants ------------------------------------------------------- */
   .nw-typography--display1 {
     font-size: clamp(2.75rem, 2rem + 4vw, 4.5rem);
-    font-weight: 900;
+    font-weight: calc(var(--nw-heading-weight) + 200);
     letter-spacing: var(--nw-tracking-display);
     line-height: 1.05;
   }
   .nw-typography--display2 {
     font-size: clamp(2.5rem, 1.85rem + 3.2vw, 3.75rem);
-    font-weight: 800;
+    font-weight: calc(var(--nw-heading-weight) + 100);
     letter-spacing: var(--nw-tracking-display);
     line-height: 1.1;
   }
   .nw-typography--display3 {
     font-size: clamp(2.125rem, 1.7rem + 2.2vw, 3rem);
-    font-weight: 800;
+    font-weight: calc(var(--nw-heading-weight) + 100);
     letter-spacing: -0.03em;
     line-height: 1.12;
   }
   .nw-typography--display4 {
     font-size: 2.25rem;
-    font-weight: 700;
+    font-weight: var(--nw-heading-weight);
     letter-spacing: -0.03em;
     line-height: 1.18;
   }
   .nw-typography--h1 {
     font-size: clamp(1.875rem, 1.6rem + 1.4vw, 2.25rem);
-    font-weight: 700;
-    letter-spacing: var(--nw-tracking-tight);
+    font-weight: var(--nw-heading-weight);
+    letter-spacing: var(--nw-heading-tracking);
     line-height: 1.2;
   }
   .nw-typography--h2 {
     font-size: 1.875rem;
-    font-weight: 700;
-    letter-spacing: var(--nw-tracking-tight);
+    font-weight: var(--nw-heading-weight);
+    letter-spacing: var(--nw-heading-tracking);
     line-height: 1.3;
   }
   .nw-typography--h3 {
     font-size: 1.5rem;
-    font-weight: 600;
-    letter-spacing: var(--nw-tracking-tight);
+    font-weight: calc(var(--nw-heading-weight) - 100);
+    letter-spacing: var(--nw-heading-tracking);
     line-height: 1.4;
   }
   .nw-typography--h4 {
     font-size: 1.25rem;
-    font-weight: 600;
+    font-weight: calc(var(--nw-heading-weight) - 100);
     letter-spacing: -0.01em;
     line-height: 1.5;
   }
   .nw-typography--h5 {
     font-size: 1.125rem;
-    font-weight: 600;
+    font-weight: calc(var(--nw-heading-weight) - 100);
     line-height: 1.55;
   }
   .nw-typography--h6 {
     font-size: 1rem;
-    font-weight: 600;
+    font-weight: calc(var(--nw-heading-weight) - 100);
     line-height: 1.6;
   }
   .nw-typography--subtitle1 {
     font-size: 1rem;
-    font-weight: 500;
+    font-weight: var(--nw-weight-medium);
     line-height: 1.6;
   }
   .nw-typography--subtitle2 {
     font-size: 0.875rem;
-    font-weight: 500;
+    font-weight: var(--nw-weight-medium);
     line-height: 1.55;
   }
   .nw-typography--body1 {
@@ -106,10 +115,10 @@
   .nw-typography--overline {
     color: var(--nw-accent-strong);
     font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.1em;
+    font-weight: var(--nw-weight-ui);
+    letter-spacing: var(--nw-overline-tracking);
     line-height: 1.5;
-    text-transform: uppercase;
+    text-transform: var(--nw-overline-transform);
   }
 
   /* ---- Colors --------------------------------------------------------- */

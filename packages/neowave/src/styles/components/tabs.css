@@ -40,12 +40,12 @@
     height: var(--_h);
     padding-inline: var(--_px);
     border: 0;
-    border-radius: var(--nw-radius-sm);
+    border-radius: var(--nw-radius-item);
     background: transparent;
     color: var(--nw-ink-muted);
     font: inherit;
     font-size: var(--_fs);
-    font-weight: 600;
+    font-weight: var(--nw-weight-ui);
     line-height: 1;
     white-space: nowrap;
     cursor: pointer;
@@ -65,8 +65,8 @@
   }
 
   .nw-tabs__tab:focus-visible {
-    outline: none;
-    box-shadow: var(--nw-focus-ring);
+    outline: var(--nw-focus-width) solid var(--nw-focus-color);
+    outline-offset: var(--nw-focus-offset);
   }
 
   .nw-tabs__tab:disabled {
@@ -92,29 +92,29 @@
     position: absolute;
     inset-inline: var(--_px);
     bottom: 0;
-    height: 2px;
-    border-radius: 2px;
+    height: var(--nw-indicator-width);
+    border-radius: var(--nw-radius-indicator);
     background: transparent;
     transition: background-color var(--nw-transition-fast);
   }
 
   /* ---- plain: text only, selected text in accent ---------------------- */
   .nw-tabs--plain > .nw-tabs__list > .nw-tabs__tab.is-active {
-    color: var(--nw-accent-strong);
+    color: var(--nw-selected-strong);
   }
 
   /* ---- border: hairline under the list, accent underline -------------- */
   .nw-tabs--border > .nw-tabs__list {
-    box-shadow: inset 0 -1px 0 var(--nw-line);
+    box-shadow: inset 0 calc(-1 * var(--nw-divider-width)) 0 var(--nw-divider-color);
   }
   .nw-tabs--border > .nw-tabs__list > .nw-tabs__tab {
-    border-radius: var(--nw-radius-sm) var(--nw-radius-sm) 0 0;
+    border-radius: var(--nw-radius-item) var(--nw-radius-item) 0 0;
   }
   .nw-tabs--border > .nw-tabs__list > .nw-tabs__tab:hover::after {
     background: var(--nw-line-strong);
   }
   .nw-tabs--border > .nw-tabs__list > .nw-tabs__tab.is-active::after {
-    background: var(--nw-accent);
+    background: var(--nw-selected);
   }
 
   /* ---- box: pill track, selected pill in accent (neowave.one .nav__pill) */
@@ -122,20 +122,20 @@
     gap: 2px;
     width: fit-content;
     padding: 3px;
-    border: 1px solid var(--nw-line);
-    border-radius: var(--nw-radius-pill);
+    border: var(--nw-border-width) solid var(--nw-line);
+    border-radius: var(--nw-radius-button);
     background: var(--nw-elevated);
   }
   .nw-tabs--box > .nw-tabs__list > .nw-tabs__tab {
-    border-radius: var(--nw-radius-pill);
+    border-radius: var(--nw-radius-button);
   }
   .nw-tabs--box > .nw-tabs__list > .nw-tabs__tab:hover {
     background: color-mix(in srgb, var(--nw-ink) 5%, transparent);
   }
   .nw-tabs--box > .nw-tabs__list > .nw-tabs__tab.is-active {
-    background: var(--nw-accent);
-    color: var(--nw-accent-content);
-    box-shadow: var(--nw-shadow-sm);
+    background: var(--nw-selected);
+    color: var(--nw-selected-content);
+    box-shadow: var(--nw-depth-thumb);
   }
   .nw-tabs--box > .nw-tabs__list > .nw-tabs__tab:disabled:hover {
     background: transparent;
@@ -144,12 +144,12 @@
   /* ---- lift: folder tabs; the selected tab sits on the card ----------- */
   .nw-tabs--lift > .nw-tabs__list {
     gap: 0;
-    box-shadow: inset 0 -1px 0 var(--nw-line);
+    box-shadow: inset 0 calc(-1 * var(--nw-divider-width)) 0 var(--nw-divider-color);
   }
   .nw-tabs--lift > .nw-tabs__list > .nw-tabs__tab {
-    border: 1px solid transparent;
+    border: var(--nw-border-width) solid transparent;
     border-bottom: 0;
-    border-radius: var(--nw-radius-md) var(--nw-radius-md) 0 0;
+    border-radius: var(--nw-radius-tile) var(--nw-radius-tile) 0 0;
   }
   .nw-tabs--lift > .nw-tabs__list > .nw-tabs__tab.is-active {
     border-color: var(--nw-line);
@@ -160,16 +160,16 @@
     bottom: auto;
   }
   .nw-tabs--lift > .nw-tabs__list > .nw-tabs__tab.is-active::after {
-    background: var(--nw-accent);
+    background: var(--nw-selected);
   }
 
   /* ---- bottom placement: flip the lines ------------------------------- */
   .nw-tabs--bottom.nw-tabs--border > .nw-tabs__list,
   .nw-tabs--bottom.nw-tabs--lift > .nw-tabs__list {
-    box-shadow: inset 0 1px 0 var(--nw-line);
+    box-shadow: inset 0 var(--nw-divider-width) 0 var(--nw-divider-color);
   }
   .nw-tabs--bottom.nw-tabs--border > .nw-tabs__list > .nw-tabs__tab {
-    border-radius: 0 0 var(--nw-radius-sm) var(--nw-radius-sm);
+    border-radius: 0 0 var(--nw-radius-item) var(--nw-radius-item);
   }
   .nw-tabs--bottom.nw-tabs--border > .nw-tabs__list > .nw-tabs__tab::after {
     top: 0;
@@ -177,8 +177,8 @@
   }
   .nw-tabs--bottom.nw-tabs--lift > .nw-tabs__list > .nw-tabs__tab {
     border-top: 0;
-    border-bottom: 1px solid transparent;
-    border-radius: 0 0 var(--nw-radius-md) var(--nw-radius-md);
+    border-bottom: var(--nw-border-width) solid transparent;
+    border-radius: 0 0 var(--nw-radius-tile) var(--nw-radius-tile);
   }
   .nw-tabs--bottom.nw-tabs--lift > .nw-tabs__list > .nw-tabs__tab.is-active {
     border-color: var(--nw-line);
@@ -235,9 +235,9 @@
   :where(.nw-tabs--border, .nw-tabs--lift) > .nw-tabs__list[data-indicator]::before {
     z-index: 1;
     width: calc(var(--_ind-w) - 2 * var(--_px));
-    height: 2px;
-    border-radius: 2px;
-    background: var(--nw-accent);
+    height: var(--nw-indicator-width);
+    border-radius: var(--nw-radius-indicator);
+    background: var(--nw-selected);
     translate: calc(var(--_ind-x) + var(--_px)) calc(var(--_ind-y) + var(--_ind-h) - 2px);
   }
   :where(.nw-tabs--border, .nw-tabs--lift) > .nw-tabs__list[data-indicator] > .nw-tabs__tab.is-active::after {
@@ -254,9 +254,9 @@
 
   /* box: the accent pill slides; the tab itself turns transparent */
   .nw-tabs--box > .nw-tabs__list[data-indicator]::before {
-    border-radius: var(--nw-radius-pill);
-    background: var(--nw-accent);
-    box-shadow: var(--nw-shadow-sm);
+    border-radius: var(--nw-radius-button);
+    background: var(--nw-selected);
+    box-shadow: var(--nw-depth-thumb);
   }
   .nw-tabs--box > .nw-tabs__list[data-indicator] > .nw-tabs__tab.is-active {
     background: transparent;
@@ -265,7 +265,7 @@
 
   /* plain: nothing at rest; a faint wash follows the pointer (hover mode) or keyboard focus */
   .nw-tabs--plain > .nw-tabs__list[data-indicator]::before {
-    border-radius: var(--nw-radius-sm);
+    border-radius: var(--nw-radius-item);
     background: color-mix(in srgb, var(--nw-ink) 5%, transparent);
     opacity: 0;
   }

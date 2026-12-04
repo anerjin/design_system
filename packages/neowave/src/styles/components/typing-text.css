@@ -18,7 +18,7 @@
     height: 1.05em;
     margin-inline-start: 0.06em;
     vertical-align: -0.15em;
-    border-radius: var(--nw-radius-pill);
+    border-radius: var(--nw-radius-track);
     background: currentColor;
   }
 

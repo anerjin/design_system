@@ -19,8 +19,8 @@
   .nw-pagination {
     --_h: var(--nw-control-md);
     --_fs: var(--nw-control-fs-md);
-    --_tone: var(--nw-primary);
-    --_on-tone: var(--nw-primary-content);
+    --_tone: var(--nw-selected);
+    --_on-tone: var(--nw-selected-content);
 
     container-type: inline-size;
     display: flex;
@@ -47,10 +47,10 @@
     max-width: 100%;
     overflow-x: auto;
     padding: 3px;
-    border: 1px solid var(--nw-line);
-    border-radius: var(--nw-radius-pill);
+    border: var(--nw-border-width) solid var(--nw-line);
+    border-radius: var(--nw-radius-button);
     background: var(--nw-card);
-    box-shadow: var(--nw-shadow-sm);
+    box-shadow: var(--nw-depth-field);
     scrollbar-width: none;
   }
 
@@ -64,12 +64,12 @@
     height: var(--_h);
     padding-inline: 0.5rem;
     border: 0;
-    border-radius: var(--nw-radius-pill);
+    border-radius: var(--nw-radius-button);
     background: transparent;
     color: var(--nw-ink-muted);
     font: inherit;
     font-size: var(--_fs);
-    font-weight: 600;
+    font-weight: var(--nw-weight-ui);
     font-variant-numeric: tabular-nums;
     line-height: 1;
     white-space: nowrap;
@@ -87,8 +87,8 @@
   }
 
   .nw-pagination__item:focus-visible {
-    outline: none;
-    box-shadow: var(--nw-focus-ring);
+    outline: var(--nw-focus-width) solid var(--nw-focus-color);
+    outline-offset: var(--nw-focus-offset);
   }
 
   .nw-pagination__item:is([aria-current='page'], .is-active),
@@ -124,7 +124,7 @@
     z-index: -1;
     width: var(--_ind-w);
     height: var(--_ind-h);
-    border-radius: var(--nw-radius-pill);
+    border-radius: var(--nw-radius-button);
     background: var(--_tone);
     translate: var(--_ind-x) var(--_ind-y);
     pointer-events: none;
@@ -177,7 +177,7 @@
   }
   .nw-pagination__total {
     opacity: 0.7;
-    font-weight: 500;
+    font-weight: var(--nw-weight-medium);
   }
 
   .nw-pagination.is-disabled .nw-pagination__item--count {

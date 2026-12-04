@@ -16,8 +16,8 @@
     --_bg: var(--nw-card);
     --_fg: var(--nw-ink);
     --_border: var(--nw-line);
-    --_shadow: var(--nw-shadow-sm);
-    --_tail: var(--nw-radius-xs);
+    --_shadow: var(--nw-depth-box);
+    --_tail: var(--nw-radius-inline);
     --_origin-x: 0%; /* tail side: bottom-start */
 
     display: grid;
@@ -87,7 +87,7 @@
     padding-inline: 0.25rem;
     color: var(--nw-ink);
     font-size: var(--nw-control-fs-xs);
-    font-weight: 600;
+    font-weight: var(--nw-weight-ui);
     line-height: 1.5;
   }
 
@@ -98,8 +98,8 @@
     min-width: 2.5rem;
     min-height: 2.5rem;
     padding: 0.5625rem 1rem;
-    border: 1px solid var(--_border);
-    border-radius: var(--nw-radius-lg);
+    border: var(--nw-border-width) solid var(--_border);
+    border-radius: var(--nw-radius-box);
     border-end-start-radius: var(--_tail);
     background: var(--_bg);
     color: var(--_fg);
@@ -109,7 +109,7 @@
     overflow-wrap: anywhere;
   }
   .nw-chat-bubble--end > .nw-chat-bubble__message {
-    border-end-start-radius: var(--nw-radius-lg);
+    border-end-start-radius: var(--nw-radius-box);
     border-end-end-radius: var(--_tail);
   }
 

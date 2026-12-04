@@ -32,7 +32,7 @@
   .nw-accordion--bordered {
     --_item-bg: var(--nw-card);
     --_item-border: var(--nw-line);
-    --_item-shadow: var(--nw-shadow-sm);
+    --_item-shadow: var(--nw-depth-box);
     --_item-hover: var(--nw-card-hover);
   }
   .nw-accordion--filled {
@@ -49,8 +49,8 @@
   /* ---- Item ----------------------------------------------------------- */
   .nw-accordion__item {
     overflow: hidden;
-    border: 1px solid var(--_item-border);
-    border-radius: var(--nw-radius-md);
+    border: var(--nw-border-width) solid var(--_item-border);
+    border-radius: var(--nw-radius-tile);
     background: var(--_item-bg);
     color: var(--nw-ink);
     box-shadow: var(--_item-shadow);
@@ -65,7 +65,8 @@
 
   /* The ring sits on the item so overflow: hidden never clips it */
   .nw-accordion__item:has(> .nw-accordion__trigger:focus-visible) {
-    box-shadow: var(--nw-focus-ring);
+    outline: var(--nw-focus-width) solid var(--nw-focus-color);
+    outline-offset: var(--nw-focus-offset);
   }
 
   .nw-accordion__item.is-disabled {
@@ -81,8 +82,10 @@
     padding: 0.875rem var(--_pad-x);
     color: var(--nw-ink);
     font-size: var(--nw-control-fs-md);
-    font-weight: var(--nw-weight-strong);
-    letter-spacing: var(--nw-tracking-tight);
+    font-family: var(--nw-font-heading);
+    font-weight: var(--nw-heading-weight);
+    letter-spacing: var(--nw-heading-tracking);
+    text-transform: var(--nw-heading-transform);
     line-height: 1.5;
     text-align: start;
     cursor: pointer;
@@ -107,8 +110,8 @@
     width: 0.5rem;
     height: 0.5rem;
     margin-inline: auto 0.25rem;
-    border-right: 1.5px solid currentColor;
-    border-bottom: 1.5px solid currentColor;
+    border-right: var(--nw-stroke) solid currentColor;
+    border-bottom: var(--nw-stroke) solid currentColor;
     color: var(--nw-ink-muted);
     translate: 0 -25%;
     rotate: 45deg;
@@ -131,8 +134,8 @@
     height: 0.75rem;
     margin-inline: auto 0.125rem;
     background:
-      linear-gradient(currentColor 0 0) center / 100% 1.5px no-repeat,
-      linear-gradient(currentColor 0 0) center / 1.5px 100% no-repeat;
+      linear-gradient(currentColor 0 0) center / 100% var(--nw-stroke) no-repeat,
+      linear-gradient(currentColor 0 0) center / var(--nw-stroke) 100% no-repeat;
     color: var(--nw-ink-muted);
     transition:
       background-size var(--nw-transition-base),

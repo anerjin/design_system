@@ -15,8 +15,8 @@
 @layer components {
   .nw-checkbox {
     --_size: 1rem;
-    --_tone: var(--nw-accent);
-    --_on-tone: var(--nw-accent-content);
+    --_tone: var(--nw-selected);
+    --_on-tone: var(--nw-selected-content);
     --_border: color-mix(in srgb, var(--nw-ink-muted) 65%, transparent);
     /* Check mark box (before rotation) and the sweep that reveals it */
     --_mark-w: calc(var(--_size) * 0.3);
@@ -30,8 +30,8 @@
     width: var(--_size);
     height: var(--_size);
     margin: 0;
-    border: 1.5px solid var(--_border);
-    border-radius: calc(var(--_size) / 4);
+    border: var(--nw-border-width-strong) solid var(--_border);
+    border-radius: var(--nw-radius-selector);
     background: var(--nw-card);
     color: var(--_on-tone);
     vertical-align: middle;
@@ -54,7 +54,7 @@
     width: var(--_mark-w);
     height: var(--_mark-h);
     border: solid currentColor;
-    border-width: 0 max(1.5px, calc(var(--_size) / 8)) max(1.5px, calc(var(--_size) / 8)) 0;
+    border-width: 0 max(var(--nw-stroke), calc(var(--_size) / 8)) max(var(--nw-stroke), calc(var(--_size) / 8)) 0;
     transform: translateY(-12%) rotate(45deg);
     opacity: 0;
     /* Half-plane y >= x + h - d, as a triangle much larger than the mark; d = --_draw */
@@ -91,15 +91,15 @@
   .nw-checkbox:indeterminate::before {
     width: calc(var(--_size) * 0.5);
     height: 0;
-    border-width: 0 0 max(1.5px, calc(var(--_size) / 8)) 0;
+    border-width: 0 0 max(var(--nw-stroke), calc(var(--_size) / 8)) 0;
     transform: none;
     opacity: 1;
     clip-path: none;
   }
 
   .nw-checkbox:focus-visible {
-    outline: none;
-    box-shadow: var(--nw-focus-ring);
+    outline: var(--nw-focus-width) solid var(--nw-focus-color);
+    outline-offset: var(--nw-focus-offset);
   }
 
   .nw-checkbox[aria-invalid='true'] {
@@ -201,7 +201,7 @@
     padding: 0;
     color: var(--nw-ink);
     font-size: var(--nw-control-fs-md);
-    font-weight: 600;
+    font-weight: var(--nw-weight-ui);
   }
 
   .nw-checkbox-group__required {
