@@ -59,7 +59,7 @@ function TileGrid({ tiles }: { tiles: Tile[] }) {
             {tile.title}
             {tile.duration ? `, 동영상 ${tile.duration}` : ''}, 좋아요 {tile.likes}개, 댓글 {tile.comments}개
           </span>
-          <span className="profile-card-art" data-pattern={tile.pattern} data-theme="neowave-light" />
+          <span className="profile-card-art" data-pattern={tile.pattern} data-nw-palette="neutral" data-nw-mode="light" />
           {tile.duration && (
             <span className="profile-card-duration" aria-hidden="true">
               <Icon name="play" size={10} />

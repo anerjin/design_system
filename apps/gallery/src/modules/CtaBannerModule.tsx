@@ -50,7 +50,7 @@ export function CtaBannerModule() {
       <section
         ref={bannerRef}
         className="cta-banner-main"
-        data-theme="neowave-dark"
+        data-nw-mode="dark"
         aria-labelledby={`${uid}-title`}
       >
         <div className="cta-banner-bg" aria-hidden="true">

@@ -5,7 +5,8 @@
  *   > .video-editor-split            ResizablePanelGroup(세로) — 위: 작업 영역, 아래: 타임라인
  *       .video-editor-workspace      미디어 | 미리보기 | 속성 (grid, 패널 접힘은 열 폭이 미끄러진다)
  *       .video-editor-timeline       도구 막대 + 눈금자 + 트랙 4개
- * 장면 그림(.video-editor-art)과 무대(.video-editor-stage)는 늘 어두운 테마 토큰으로 그린다(data-theme).
+ * 무대(.video-editor-stage)는 늘 어둡게(data-nw-mode="dark", 색은 스타일 테마를 따름), 장면 그림(.video-editor-art)은
+ * 콘텐츠라 늘 어두운 회색으로 그린다(+ data-nw-palette="neutral").
  *
  * 모션: 진입 ease-out·퇴장 instant, 스프링은 transform(scale·translate)에만, 이동 거리 × --nw-motion.
  * reduced: --_move/--_panel/--_frame 지속 시간이 0이 되어 패널·클립·프레임 변화가 즉시 일어나고,

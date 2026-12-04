@@ -115,7 +115,7 @@ export const Stage = memo(function Stage({ doc, time, aspect, guides }: StagePro
   const layers = layersAt(doc, t);
   const meta = ASPECTS[aspect];
   return (
-    <div className="video-editor-stage" data-theme="neowave-dark">
+    <div className="video-editor-stage" data-nw-mode="dark">
       <div
         className="video-editor-frame"
         style={{ '--ratio': meta.ratio } as CSSProperties}

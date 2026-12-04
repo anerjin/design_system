@@ -194,7 +194,8 @@ export function SocialPostModule() {
 
       <div
         className="social-post-photo"
-        data-theme="neowave-light"
+        data-nw-palette="neutral"
+        data-nw-mode="light"
         role="img"
         aria-label="성산 일출봉 앞바다 위로 해가 지는 풍경"
         title="두 번 눌러 좋아요"

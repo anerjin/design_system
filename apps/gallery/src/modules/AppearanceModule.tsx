@@ -19,8 +19,6 @@ const DENSITY: Record<Density, { label: string; gap: string; pad: string }> = {
 
 const DEFAULTS = { theme: 'system' as ThemeChoice, fontSize: 14, density: 'comfortable' as Density, reduce: false };
 
-const themeAttr = (dark: boolean) => (dark ? 'neowave-dark' : 'neowave-light');
-
 /** 운영체제의 다크 모드 여부를 따라간다 */
 function usePrefersDark() {
   const query = '(prefers-color-scheme: dark)';
@@ -83,7 +81,7 @@ export function AppearanceModule() {
             />
             <span className="appearance-swatch" data-system={option.value === 'system' ? '' : undefined} aria-hidden="true">
               {(option.value === 'system' ? [false, true] : [option.value === 'dark']).map((isDark) => (
-                <span key={String(isDark)} className="appearance-swatch-half" data-theme={themeAttr(isDark)}>
+                <span key={String(isDark)} className="appearance-swatch-half" data-nw-mode={isDark ? 'dark' : 'light'}>
                   <span className="appearance-swatch-bar" />
                   <span className="appearance-swatch-line" />
                   <span className="appearance-swatch-line appearance-swatch-line--short" />
@@ -131,7 +129,7 @@ export function AppearanceModule() {
         onChange={(event) => setReduce(event.target.checked)}
       />
 
-      <div className="appearance-preview" data-theme={themeAttr(dark)} style={previewStyle} aria-label="미리보기" role="group">
+      <div className="appearance-preview" data-nw-mode={dark ? 'dark' : 'light'} style={previewStyle} aria-label="미리보기" role="group">
         {/* 설정이 바뀔 때마다 다시 그려 전환을 보여 준다 */}
         <div key={summary} className="appearance-preview-body">
           <div className="appearance-preview-head">

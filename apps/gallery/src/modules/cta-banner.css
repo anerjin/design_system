@@ -1,7 +1,7 @@
 /* CTA 배너 (CtaBannerModule) — owner: mk. Scope every rule under .cta-banner-… classes; tokens only.
  *
- * The main banner carries data-theme="neowave-dark", so its tokens resolve to the dark palette in both
- * page themes: a near-black band on the light page, a deeper panel with a hairline border on the dark one.
+ * The main banner carries data-nw-mode="dark", so its tokens resolve to the dark palette in both
+ * page modes (colors still follow the style theme): a near-black band on the light page, a deeper panel with a hairline border on the dark one.
  *
  * Motion
  *  - background: light rays (a conic gradient) turn slowly, two soft glows drift, a dot grain sits on top.

@@ -11,8 +11,8 @@
  * Reduced motion: images and tiles only fade (blur, zoom and distances × --nw-motion), the
  * running dot keeps a slow opacity pulse, the skeleton pulses instead of sweeping.
  *
- * Generated images are content, not UI: they render in the light palette in both themes
- * (data-theme="neowave-light" on .ai-generate-art), like a photo would.
+ * Generated images are content, not UI: they render in the light gray palette in every mode and
+ * style theme (data-nw-palette="neutral" data-nw-mode="light" on .ai-generate-art), like a photo would.
  */
 .ai-generate {
   display: grid;

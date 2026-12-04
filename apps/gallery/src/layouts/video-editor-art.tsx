@@ -1,7 +1,7 @@
 /**
  * 비디오 에디터 — 그림 요소. owner: agent-v.
  * 외부 미디어 없이 화면(장면)·파형·아이콘 보충 글리프를 CSS로 그린다.
- * 장면은 늘 어두운 테마 토큰으로 그린다(data-theme) — 영상은 UI 테마를 따라 반전되지 않는다.
+ * 장면은 늘 어두운 회색으로 그린다(data-nw-palette="neutral" + data-nw-mode="dark") — 영상은 UI의 모드·스타일 테마를 따라 바뀌지 않는다.
  */
 import type { CSSProperties } from 'react';
 import { waveAmp, type ArtKind } from './video-editor-model';
@@ -37,7 +37,8 @@ export function SceneArt({ art, t = 0, className }: { art: ArtKind; t?: number; 
   return (
     <span
       className={['video-editor-art', ART_CLASS[art], className].filter(Boolean).join(' ')}
-      data-theme="neowave-dark"
+      data-nw-palette="neutral"
+      data-nw-mode="dark"
       style={{ '--t': t.toFixed(3) } as CSSProperties}
       aria-hidden="true"
     >

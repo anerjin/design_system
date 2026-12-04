@@ -186,7 +186,8 @@ function Art({ style, seed, index }: { style: Style; seed: number; index: number
     <span
       className="ai-generate-art"
       data-style={style}
-      data-theme="neowave-light"
+      data-nw-palette="neutral"
+      data-nw-mode="light"
       style={vars as CSSProperties}
       aria-hidden="true"
     >

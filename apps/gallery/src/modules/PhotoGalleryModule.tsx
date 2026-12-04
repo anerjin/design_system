@@ -140,7 +140,8 @@ const PhotoArt = forwardRef<HTMLSpanElement, HTMLAttributes<HTMLSpanElement> & {
       ref={ref}
       className={className ? `photo-gallery-art ${className}` : 'photo-gallery-art'}
       data-scene={scene}
-      data-theme="neowave-light"
+      data-nw-palette="neutral"
+      data-nw-mode="light"
       aria-hidden="true"
       {...props}
     />
@@ -419,12 +420,12 @@ export function PhotoGalleryModule() {
                 style={{ '--i': index, '--photo-gallery-vt': `photo-gallery-${photo.id}` } as CSSProperties}
               >
                 <PhotoArt scene={photo.scene} />
-                <span className="photo-gallery-caption" data-theme="neowave-light" aria-hidden="true">
+                <span className="photo-gallery-caption" data-nw-palette="neutral" data-nw-mode="light" aria-hidden="true">
                   <strong>{photo.title}</strong>
                   <span>{photo.place}</span>
                 </span>
                 {favorites.includes(photo.id) && (
-                  <span className="photo-gallery-fav" data-theme="neowave-light" aria-hidden="true">
+                  <span className="photo-gallery-fav" data-nw-palette="neutral" data-nw-mode="light" aria-hidden="true">
                     <Icon name="heart" size={12} />
                   </span>
                 )}
@@ -523,7 +524,7 @@ export function PhotoGalleryModule() {
                   data-dir={viewer.dir ?? undefined}
                   style={{ '--photo-gallery-origin': `${zoom.x}% ${zoom.y}%` } as CSSProperties}
                 />
-                <span className="photo-gallery-counter" data-theme="neowave-light" aria-hidden="true">
+                <span className="photo-gallery-counter" data-nw-palette="neutral" data-nw-mode="light" aria-hidden="true">
                   <SlidingNumber value={viewer.pos + 1} /> / {viewer.ids.length}
                 </span>
               </div>

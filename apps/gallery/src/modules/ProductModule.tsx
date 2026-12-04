@@ -116,7 +116,7 @@ function ProductFigure({ pattern, color }: { pattern: string; color: string }) {
   return (
     <span className="product-figure" data-pattern={pattern}>
       {/* The product keeps its real color in both themes: tokens resolve in a light scope */}
-      <span className="product-plate" data-theme="neowave-light" data-color={color}>
+      <span className="product-plate" data-nw-palette="neutral" data-nw-mode="light" data-color={color}>
         <span key={color} className="product-bag" aria-hidden="true">
           <Icon name="shopping-bag" size={96} strokeWidth={1.25} className="product-bag-fill" />
           <Icon name="shopping-bag" size={96} strokeWidth={1.25} className="product-bag-line" />
@@ -283,7 +283,8 @@ export function ProductModule() {
                   />
                   <span
                     className="product-swatch-chip"
-                    data-theme="neowave-light"
+                    data-nw-palette="neutral"
+                    data-nw-mode="light"
                     data-color={item.id}
                     aria-hidden="true"
                   />

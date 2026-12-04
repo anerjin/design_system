@@ -1,7 +1,7 @@
 /* 랜딩 페이지 (LandingLayout) — owner: 41. Scope every rule under .landing-… classes; tokens only.
  *
  * Structure: sticky nav → hero (copy + product visual) → logo marquee → features → pricing →
- * testimonials → FAQ → final CTA (dark palette via data-theme) → footer. The page scrolls with the
+ * testimonials → FAQ → final CTA (dark via data-nw-mode) → footer. The page scrolls with the
  * document; the nav sticks under the gallery header (var(--shell-header)).
  *
  * Motion
@@ -1767,7 +1767,7 @@
   min-width: 0;
 }
 
-/* ---- Final CTA (data-theme="neowave-dark" on the band) --------------------------- */
+/* ---- Final CTA (data-nw-mode="dark" on the band) ------------------------------- */
 .landing-cta {
   padding-top: 0;
   /* The band starts right at the section top, so keep it clear of the sticky nav */

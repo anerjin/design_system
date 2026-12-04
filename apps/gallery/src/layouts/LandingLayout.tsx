@@ -838,7 +838,7 @@ export function LandingLayout() {
       {/* ---- Final CTA (always drawn in the dark palette) -------------------------------- */}
       <section id={domId('start')} className="landing-section landing-cta" aria-labelledby={domId('start-title')}>
         <div className="landing-container">
-          <div className="landing-cta-band" data-theme="neowave-dark" data-reveal>
+          <div className="landing-cta-band" data-nw-mode="dark" data-reveal>
             <span className="landing-cta-glow" aria-hidden="true" />
             <div className="landing-cta-copy">
               <h2 id={domId('start-title')} tabIndex={-1} data-landing-heading>

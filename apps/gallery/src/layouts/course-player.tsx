@@ -353,7 +353,7 @@ export const CoursePlayer = forwardRef<CoursePlayerHandle, CoursePlayerProps>(
       <div
         ref={frame}
         className="course-frame"
-        data-theme="neowave-dark"
+        data-nw-mode="dark"
         tabIndex={0}
         role="group"
         aria-roledescription="동영상 플레이어"

@@ -353,8 +353,8 @@ const contrast = (a: number, b: number) => (Math.max(a, b) + 0.05) / (Math.min(a
 
 const RAMP_TOKENS = ['--nw-ink', '--nw-card'] as const;
 /**
- * 램프 단계마다 칸 안 글자를 ink로 쓸지 card로 쓸지. 테마마다 밝기 방향이 반대라 대비를 계산해 고른다
- * (CSS에서 [data-theme]로 나누지 않는다).
+ * 램프 단계마다 칸 안 글자를 ink로 쓸지 card로 쓸지. 모드·스타일 테마마다 밝기 방향이 달라 대비를 계산해 고른다
+ * (CSS에서 모드·테마 속성으로 나누지 않는다).
  */
 export function useRampInk(ref: RefObject<HTMLElement | null>) {
   const [ink, card] = useTokenColors(ref, RAMP_TOKENS);

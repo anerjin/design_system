@@ -1,6 +1,6 @@
 /* 온라인 강의 (CourseLayout) — owner: agent-d. Scope every rule under .course-… classes; tokens only.
  *
- * Regions: course bar | player (drawn 16:9 frame, always on dark tokens via data-theme) |
+ * Regions: course bar | player (drawn 16:9 frame, always dark via data-nw-mode) |
  * curriculum (aside, sticky beside the player) | lesson header + tabs (개요 · 노트 · Q&A · 자료).
  * The page scrolls with the gallery; the curriculum sticks under the gallery header and scrolls
  * on its own. The root is a named container (course):

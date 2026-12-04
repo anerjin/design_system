@@ -178,7 +178,7 @@ export function MusicPlayerModule() {
       data-playing={playing ? '' : undefined}
     >
       <div className="music-player-now">
-        <div className="music-player-art" data-theme="neowave-light" aria-hidden="true">
+        <div className="music-player-art" data-nw-palette="neutral" data-nw-mode="light" aria-hidden="true">
           <span className="music-player-vinyl">
             <span className="music-player-disc">
               <span key={track.id} className="music-player-label" data-art={track.art} />
