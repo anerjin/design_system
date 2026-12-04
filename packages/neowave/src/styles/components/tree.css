@@ -1,0 +1,250 @@
+/* NEOWAVE Tree — hierarchical list (WAI-ARIA tree)
+ *
+ *   .nw-tree                   role="tree"; --sm / --md, --guides
+ *   .nw-tree__node             one node: its row and, once opened, its group
+ *   .nw-tree__item             role="treeitem" row: toggle · icon · label · actions (--_level = depth − 1)
+ *   .nw-tree__toggle           chevron (data-leaf keeps the slot so labels line up)
+ *   .nw-tree__icon             node icon
+ *   .nw-tree__label            label slot (row flex; renderLabel replaces its content)
+ *   .nw-tree__text             one-line ellipsis text — the default label, reusable inside renderLabel
+ *   .nw-tree__actions          trailing buttons; on a fine pointer they show on hover / focus
+ *   .nw-tree__group            children: grid rows 0fr → 1fr (.is-open)
+ *
+ * State lives in ARIA: [aria-selected], [aria-expanded], [aria-disabled].
+ * Motion: the chevron turns on --nw-spring-pop (time × --nw-motion, so it still flips under reduced motion);
+ * a group opens on --nw-transition-height and its rows fade in (base, leaving on instant); rows that mount
+ * (first open, a new node) rise in with a capped --nw-stagger.
+ */
+@layer components {
+  .nw-tree {
+    --_row-h: 2rem;
+    --_fs: var(--nw-control-fs-md);
+    --_indent: 1rem;
+    --_toggle: 1.25rem;
+    --_pad: 0.25rem;
+    --_hover: color-mix(in srgb, var(--nw-ink) 6%, transparent);
+
+    display: grid;
+    min-width: 0;
+    color: var(--nw-ink);
+    font-size: var(--_fs);
+  }
+
+  .nw-tree__node {
+    display: grid;
+    min-width: 0;
+  }
+
+  /* ---- Row ------------------------------------------------------------ */
+  .nw-tree__item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-width: 0;
+    min-height: var(--_row-h);
+    margin-top: 1px;
+    padding-block: 0.125rem;
+    padding-inline: calc(var(--_pad) + var(--_level, 0) * var(--_indent)) 0.5rem;
+    border-radius: var(--nw-radius-item);
+    background: transparent;
+    color: var(--nw-ink);
+    line-height: 1.4;
+    cursor: pointer;
+    outline: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color var(--nw-transition-fast),
+      color var(--nw-transition-fast),
+      opacity var(--nw-transition-base),
+      translate var(--nw-transition-base);
+    transition-delay: 0s, 0s, calc(var(--_i, 0) * var(--nw-stagger)), calc(var(--_i, 0) * var(--nw-stagger));
+  }
+  .nw-tree > .nw-tree__node:first-child > .nw-tree__item {
+    margin-top: 0;
+  }
+
+  /* A row that mounts rises in (first render, a group opened for the first time, a new node) */
+  @starting-style {
+    .nw-tree__item {
+      opacity: 0;
+      translate: 0 calc(var(--nw-motion) * -4px);
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .nw-tree__item:not([aria-selected='true'], [aria-disabled='true']):hover {
+      background: var(--_hover);
+    }
+  }
+
+  .nw-tree__item[aria-selected='true'] {
+    background: var(--nw-selected-soft);
+    color: var(--nw-selected-strong);
+    font-weight: var(--nw-weight-medium);
+  }
+
+  /* Inset, so a scrolling sidebar never clips it (beats the context-menu trigger's outset ring) */
+  .nw-tree .nw-tree__item:focus-visible {
+    outline: var(--nw-focus-width) solid var(--nw-focus-color);
+    outline-offset: calc(-1 * var(--nw-focus-width));
+  }
+
+  .nw-tree__item[aria-disabled='true'] {
+    color: var(--nw-ink-subtle);
+    cursor: not-allowed;
+  }
+
+  /* ---- Toggle --------------------------------------------------------- */
+  .nw-tree__toggle {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: var(--_toggle);
+    height: var(--_toggle);
+    border-radius: var(--nw-radius-xs);
+    color: var(--nw-ink-subtle);
+    transition: background-color var(--nw-transition-fast), color var(--nw-transition-fast);
+  }
+  .nw-tree__toggle > svg {
+    transition: rotate var(--nw-spring-pop);
+    /* The end angle is the state: reduced motion shortens the turn, it still points the right way */
+    transition-duration: calc(var(--nw-motion) * 0.43s);
+  }
+  .nw-tree__item[aria-expanded='true'] > .nw-tree__toggle > svg {
+    rotate: 90deg;
+  }
+  .nw-tree__toggle:dir(rtl) > svg {
+    scale: -1 1;
+  }
+  .nw-tree__item[aria-expanded='true'] > .nw-tree__toggle:dir(rtl) > svg {
+    rotate: -90deg;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .nw-tree__item:not([aria-disabled='true']) > .nw-tree__toggle:not([data-leaf]):hover {
+      background: color-mix(in srgb, var(--nw-ink) 10%, transparent);
+      color: var(--nw-ink);
+    }
+  }
+
+  /* ---- Icon · label · actions ----------------------------------------- */
+  .nw-tree__icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    color: var(--nw-ink-muted);
+  }
+
+  .nw-tree__label {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 0.375rem;
+    min-width: 0;
+  }
+
+  .nw-tree__text {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .nw-tree__actions {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.125rem;
+    margin-inline-end: -0.25rem;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .nw-tree__actions {
+      opacity: 0;
+      transition: opacity var(--nw-transition-fast);
+    }
+    .nw-tree__item:is(:hover, :focus-visible, :focus-within) > .nw-tree__actions {
+      opacity: 1;
+    }
+  }
+
+  /* ---- Group ---------------------------------------------------------- */
+  .nw-tree__group {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition:
+      grid-template-rows var(--nw-transition-height),
+      visibility var(--nw-transition-base);
+  }
+  .nw-tree__group.is-open {
+    grid-template-rows: 1fr;
+    visibility: visible;
+  }
+
+  .nw-tree__group-inner {
+    position: relative;
+    display: grid;
+    min-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    translate: 0 calc(var(--nw-motion) * -4px);
+    transition:
+      opacity var(--nw-transition-instant),
+      translate var(--nw-transition-instant);
+  }
+  .nw-tree__group.is-open > .nw-tree__group-inner {
+    opacity: 1;
+    translate: 0;
+    transition:
+      opacity var(--nw-transition-base),
+      translate var(--nw-transition-base);
+  }
+
+  /* A group mounted already open (first expand) still grows from 0 */
+  @starting-style {
+    .nw-tree__group.is-open {
+      grid-template-rows: 0fr;
+    }
+    .nw-tree__group.is-open > .nw-tree__group-inner {
+      opacity: 0;
+      translate: 0 calc(var(--nw-motion) * -4px);
+    }
+  }
+
+  /* Indent guide under the parent's chevron */
+  .nw-tree--guides .nw-tree__group-inner::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(var(--_pad) + var(--_level, 0) * var(--_indent) + var(--_toggle) / 2 - 0.5px);
+    width: 1px;
+    background: var(--nw-line);
+    pointer-events: none;
+  }
+
+  /* ---- Sizes ---------------------------------------------------------- */
+  .nw-tree--sm {
+    --_row-h: 1.5rem;
+    --_fs: var(--nw-control-fs-sm);
+    --_indent: 0.75rem;
+    --_toggle: 1rem;
+  }
+  .nw-tree--md {
+    --_row-h: 2rem;
+    --_fs: var(--nw-control-fs-md);
+    --_indent: 1rem;
+    --_toggle: 1.25rem;
+  }
+
+  /* Forced colors drop backgrounds: mark the selected row with system colors */
+  @media (forced-colors: active) {
+    .nw-tree__item[aria-selected='true'] {
+      background: Highlight;
+      color: HighlightText;
+      forced-color-adjust: none;
+    }
+  }
+}

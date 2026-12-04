@@ -95,6 +95,9 @@ export type { TableProps, TableColumn, TableAlign, SortConfig, SortDirection } f
 export { Timeline } from './Timeline';
 export type { TimelineProps, TimelineItem, TimelineDirection } from './Timeline';
 
+export { Tree } from './Tree';
+export type { TreeProps, TreeNode, TreeItemState, TreeExpandedChange, TreeSize, TreeSelectable } from './Tree';
+
 /* ------------------------------------------------------------------ */
 /* Navigation                                                          */
 /* ------------------------------------------------------------------ */
