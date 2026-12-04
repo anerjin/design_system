@@ -1316,54 +1316,11 @@
   width: 100%;
 }
 
-/* @mention suggestions */
+/* @mention suggestions (core Suggestions, placement top): where it sits above the box */
 .team-chat-mentions {
-  position: absolute;
   bottom: calc(100% - 8px);
   inset-inline-start: 16px;
-  z-index: 6;
-  width: min(320px, calc(100% - 32px));
-  max-height: 280px;
-  padding: 6px;
-  overflow-y: auto;
-  border: var(--nw-border-width) solid var(--nw-line);
-  border-radius: var(--nw-radius-md);
-  background: var(--nw-card);
-  box-shadow: var(--nw-shadow-lg);
-  transform-origin: bottom left;
-  animation: team-chat-menu-in var(--nw-duration-fast) var(--nw-ease-out);
-}
-@keyframes team-chat-menu-in {
-  from {
-    opacity: 0;
-    scale: calc(1 - var(--nw-motion) * 0.04);
-    translate: 0 calc(var(--nw-motion) * 4px);
-  }
-}
-.team-chat-mentions-label {
-  margin: 2px 8px 6px;
-  color: var(--nw-ink-muted);
-  font-size: var(--nw-text-xs);
-  font-weight: 600;
-}
-.team-chat-mention-option {
-  display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr);
-  align-items: center;
-  gap: 8px;
-  padding: 6px 8px;
-  border-radius: var(--nw-radius-sm);
-  cursor: pointer;
-}
-.team-chat-mention-option[aria-selected='true'] {
-  background: var(--nw-elevated);
-}
-.team-chat-mention-option small {
-  overflow: hidden;
-  color: var(--nw-ink-muted);
-  font-size: 11px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  width: min(20rem, calc(100% - 32px));
 }
 .team-chat-mention-avatar {
   --_size: 24px;
@@ -1376,12 +1333,6 @@
   height: 24px;
   border-radius: 50%;
   background: var(--nw-elevated);
-}
-.team-chat-mentions-empty {
-  margin: 0;
-  padding: 8px;
-  color: var(--nw-ink-muted);
-  font-size: var(--nw-text-xs);
 }
 
 /* ---- Thread panel -------------------------------------------------------------------- */

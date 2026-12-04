@@ -1,5 +1,18 @@
 import { forwardRef, useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState, type ChangeEvent, type KeyboardEvent } from 'react';
-import { AutoHeight, Button, Checkbox, Dropdown, Icon, Progress, Textarea, type IconName } from '@neowave/core';
+import {
+  AutoHeight,
+  Button,
+  Checkbox,
+  Dropdown,
+  Icon,
+  Progress,
+  Suggestions,
+  Textarea,
+  suggestionId,
+  suggestionsKeyDown,
+  type IconName,
+  type SuggestionItem,
+} from '@neowave/core';
 import { TC_MAX_UPLOAD, TC_ME, tcRecentFiles, tcUser, type TcFile } from './team-chat-data';
 import { TcAvatar, fileIcon, statusLabel } from './team-chat-message';
 import { fileSize } from '../shared/format';
@@ -95,14 +108,43 @@ export const TcComposer = forwardRef<TcComposerHandle, TcComposerProps>(
           ...('here'.startsWith(mention.query.toLowerCase()) ? [null] : []),
         ].slice(0, 6)
       : [];
+    const mentionItems: SuggestionItem[] = candidates.map((user) =>
+      user
+        ? {
+            key: user.id,
+            label: user.name,
+            description: `${user.title} · ${statusLabel(user.status)}`,
+            icon: <TcAvatar userId={user.id} className="team-chat-mini-avatar team-chat-mention-avatar" />,
+          }
+        : {
+            key: 'here',
+            label: 'here',
+            description: '지금 접속한 모든 멤버에게 알림',
+            icon: (
+              <span className="team-chat-mention-here">
+                <Icon name="at-sign" size={14} />
+              </span>
+            ),
+          },
+    );
+    const pickMention = (index: number) => {
+      const user = candidates[index];
+      insertMention(user ? user.name : 'here');
+    };
     const uploading = Boolean(attachment && !attachment.error && attachment.progress < 100);
     const canSend = Boolean((draft.trim() || (attachment && attachment.progress >= 100 && !attachment.error)) && !uploading);
 
-    function detectMention(value: string, caret: number) {
+    // open: 입력으로 새로 열 수 있다. 캐럿 이동(onSelect)은 열린 목록을 따라가거나 닫기만 한다 —
+    // React의 onSelect는 Escape keydown과 같은 이벤트에서도 불려, 막 닫은 목록을 다시 열 수 있다
+    function detectMention(value: string, caret: number, open = true) {
       const match = /(^|\s)@([^\s@]{0,20})$/.exec(value.slice(0, caret));
       if (match) {
         const start = caret - match[2].length - 1;
-        setMention((current) => ({ start, query: match[2], index: current && current.start === start ? Math.min(current.index, 5) : 0 }));
+        setMention((current) =>
+          current || open
+            ? { start, query: match[2], index: current && current.start === start ? Math.min(current.index, 5) : 0 }
+            : null,
+        );
       } else setMention(null);
     }
 
@@ -202,26 +244,17 @@ export const TcComposer = forwardRef<TcComposerHandle, TcComposerProps>(
 
     function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
       if (event.nativeEvent.isComposing) return;
-      if (mention && candidates.length) {
-        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-          event.preventDefault();
-          const step = event.key === 'ArrowDown' ? 1 : -1;
-          setMention({ ...mention, index: (mention.index + step + candidates.length) % candidates.length });
-          return;
-        }
-        if (event.key === 'Enter' || event.key === 'Tab') {
-          event.preventDefault();
-          const picked = candidates[mention.index];
-          insertMention(picked ? picked.name : 'here');
-          return;
-        }
-      }
-      if (mention && event.key === 'Escape') {
-        event.preventDefault();
-        event.stopPropagation();
-        setMention(null);
+      if (
+        mention &&
+        suggestionsKeyDown(event, {
+          items: mentionItems,
+          activeIndex: mention.index,
+          onActiveIndexChange: (index) => setMention({ ...mention, index }),
+          onSelect: (_, index) => pickMention(index),
+          onClose: () => setMention(null),
+        })
+      )
         return;
-      }
       const mod = event.ctrlKey || event.metaKey;
       if (mod && event.key.toLowerCase() === 'b') {
         event.preventDefault();
@@ -240,7 +273,7 @@ export const TcComposer = forwardRef<TcComposerHandle, TcComposerProps>(
     }
 
     const listId = `${baseId}-mentions`;
-    const optionId = (index: number) => `${baseId}-mention-${index}`;
+    const activeMention = mention ? mentionItems[mention.index] : undefined;
     const tools: { kind: Format; label: string; icon: IconName; keys?: string }[] = [
       { kind: 'bold', label: '굵게', icon: 'bold', keys: 'Ctrl+B' },
       { kind: 'italic', label: '기울임', icon: 'italic', keys: 'Ctrl+I' },
@@ -260,45 +293,18 @@ export const TcComposer = forwardRef<TcComposerHandle, TcComposerProps>(
         }}
       >
         {mention && (
-          <div className="team-chat-mentions" id={listId} role="listbox" aria-label="멘션할 사람">
-            <p className="team-chat-mentions-label" aria-hidden="true">
-              {mention.query ? `‘${mention.query}’ 찾기` : '이 채널의 멤버'}
-            </p>
-            {candidates.length ? (
-              candidates.map((user, index) => (
-                <div
-                  key={user?.id ?? 'here'}
-                  id={optionId(index)}
-                  role="option"
-                  aria-selected={index === mention.index}
-                  className="team-chat-mention-option"
-                  onMouseDown={(event) => event.preventDefault()}
-                  onMouseMove={() => mention.index !== index && setMention({ ...mention, index })}
-                  onClick={() => insertMention(user ? user.name : 'here')}
-                >
-                  {user ? (
-                    <>
-                      <TcAvatar userId={user.id} className="team-chat-mini-avatar team-chat-mention-avatar" />
-                      <strong>{user.name}</strong>
-                      <small>
-                        {user.title} · {statusLabel(user.status)}
-                      </small>
-                    </>
-                  ) : (
-                    <>
-                      <span className="team-chat-mention-here" aria-hidden="true">
-                        <Icon name="at-sign" size={14} />
-                      </span>
-                      <strong>here</strong>
-                      <small>지금 접속한 모든 멤버에게 알림</small>
-                    </>
-                  )}
-                </div>
-              ))
-            ) : (
-              <p className="team-chat-mentions-empty">일치하는 멤버가 없습니다</p>
-            )}
-          </div>
+          <Suggestions
+            id={listId}
+            className="team-chat-mentions"
+            placement="top"
+            label="멘션할 사람"
+            heading={mention.query ? `‘${mention.query}’ 찾기` : '이 채널의 멤버'}
+            empty="일치하는 멤버가 없습니다"
+            items={mentionItems}
+            activeIndex={mention.index}
+            onActiveIndexChange={(index) => setMention({ ...mention, index })}
+            onSelect={(_, index) => pickMention(index)}
+          />
         )}
         <div className="team-chat-composer-box">
           <AutoHeight>
@@ -348,14 +354,14 @@ export const TcComposer = forwardRef<TcComposerHandle, TcComposerProps>(
             className="team-chat-input"
             aria-autocomplete="list"
             aria-controls={mention ? listId : undefined}
-            aria-activedescendant={mention && candidates.length ? optionId(mention.index) : undefined}
+            aria-activedescendant={activeMention ? suggestionId(listId, activeMention.key) : undefined}
             onChange={(event) => {
               onDraft(event.target.value);
               detectMention(event.target.value, event.target.selectionStart);
             }}
             onSelect={(event) => {
               const target = event.currentTarget;
-              if (mention) detectMention(target.value, target.selectionStart);
+              if (mention) detectMention(target.value, target.selectionStart, false);
             }}
             onBlur={() => window.setTimeout(() => setMention(null), 120)}
             onKeyDown={onKeyDown}

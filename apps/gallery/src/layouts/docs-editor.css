@@ -849,51 +849,9 @@
   }
 }
 
-/* ---- Slash menu ---------------------------------------------------------------------- */
-.docs-editor-slash {
-  position: absolute;
-  z-index: 5;
-  width: min(300px, 100%);
-  max-height: 320px;
-  padding: 6px;
-  overflow-y: auto;
-  border: var(--nw-border-width) solid var(--nw-line);
-  border-radius: var(--nw-radius-md);
-  background: var(--nw-card);
-  box-shadow: var(--nw-shadow-lg);
-  font-size: var(--nw-text-sm);
-  transform-origin: top left;
-  animation: docs-editor-menu-in var(--nw-duration-fast) var(--nw-ease-out);
-  scrollbar-width: thin;
-}
-@keyframes docs-editor-menu-in {
-  from {
-    opacity: 0;
-    scale: calc(1 - var(--nw-motion) * 0.04);
-    translate: 0 calc(var(--nw-motion) * -4px);
-  }
-}
-.docs-editor-slash-label {
-  margin: 2px 8px 6px;
-  color: var(--nw-ink-muted);
-  font-size: var(--nw-text-xs);
-  font-weight: 600;
-}
-.docs-editor-slash-option {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 5px 8px;
-  border-radius: var(--nw-radius-sm);
-  cursor: pointer;
-  transition: background-color var(--nw-transition-instant);
-}
-.docs-editor-slash-option[aria-selected='true'] {
-  background: var(--nw-elevated);
-}
+/* ---- Slash menu (core Suggestions, placed at the caret from JS) ------------------------- */
 .docs-editor-slash-icon {
   display: grid;
-  flex-shrink: 0;
   place-items: center;
   width: 34px;
   height: 34px;
@@ -905,27 +863,6 @@
 .docs-editor-slash-icon strong {
   font-size: 12px;
   letter-spacing: 0.02em;
-}
-.docs-editor-slash-text {
-  display: grid;
-  min-width: 0;
-  line-height: 1.35;
-}
-.docs-editor-slash-text strong {
-  font-weight: 500;
-}
-.docs-editor-slash-text small {
-  overflow: hidden;
-  color: var(--nw-ink-muted);
-  font-size: var(--nw-text-xs);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.docs-editor-slash-empty {
-  margin: 0;
-  padding: 10px 8px;
-  color: var(--nw-ink-muted);
-  font-size: var(--nw-text-xs);
 }
 
 /* ---- Outline & page info ------------------------------------------------------------- */

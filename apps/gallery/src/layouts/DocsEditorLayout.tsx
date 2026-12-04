@@ -29,12 +29,16 @@ import {
   Select,
   ShimmeringText,
   SlidingNumber,
+  Suggestions,
   Tabs,
   Textarea,
   Tooltip,
   Tree,
   type DropdownItem,
+  type SuggestionItem,
   type TreeNode,
+  suggestionId,
+  suggestionsKeyDown,
 } from '@neowave/core';
 import { notify } from '../shared/toast';
 import {
@@ -186,6 +190,25 @@ export function DocsEditorLayout() {
   const slashMenuId = `${baseId}-slash`;
   const commentsId = `${baseId}-comments`;
   const slashOptions = useMemo(() => (slash ? filterSlashCommands(slash.query) : []), [slash]);
+  const slashItems = useMemo<SuggestionItem[]>(
+    () =>
+      slashOptions.map((command) => ({
+        key: command.type,
+        label: command.label,
+        description: command.hint,
+        icon: (
+          <span className="docs-editor-slash-icon" data-level={command.type}>
+            {command.type === 'h1' || command.type === 'h2' || command.type === 'h3' ? (
+              <strong>{command.type.toUpperCase()}</strong>
+            ) : (
+              <Icon name={docsBlockIcons[command.type]} size={16} />
+            )}
+          </span>
+        ),
+      })),
+    [slashOptions],
+  );
+  const slashMenu = useRef<HTMLDivElement>(null);
 
   /* ---- derived ---- */
   const childrenOf = useMemo(() => {
@@ -345,17 +368,13 @@ export function DocsEditorLayout() {
     if (!slash) return;
     const close = (event: PointerEvent) => {
       const target = event.target as Node;
-      if (document.getElementById(slashMenuId)?.contains(target)) return;
+      if (slashMenu.current?.contains(target)) return;
       if (editables.current.get(slash.blockId)?.contains(target)) return;
       setSlash(null);
     };
     document.addEventListener('pointerdown', close);
     return () => document.removeEventListener('pointerdown', close);
-  }, [slash, slashMenuId]);
-  useEffect(() => {
-    if (!slash) return;
-    document.getElementById(`${slashMenuId}-${slashOptions[slash.index]?.type}`)?.scrollIntoView({ block: 'nearest' });
-  }, [slash, slashMenuId, slashOptions]);
+  }, [slash]);
 
   // 댓글 패널에서 특정 스레드로
   useEffect(() => {
@@ -663,25 +682,19 @@ export function DocsEditorLayout() {
     const index = blocks.findIndex((item) => item.id === block.id);
     const mod = event.ctrlKey || event.metaKey;
 
-    if (slash && slash.blockId === block.id) {
-      const count = slashOptions.length;
-      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-        event.preventDefault();
-        if (count) setSlash({ ...slash, index: (slash.index + (event.key === 'ArrowDown' ? 1 : -1) + count) % count });
-        return;
-      }
-      if (event.key === 'Enter' || event.key === 'Tab') {
-        event.preventDefault();
-        if (slashOptions[slash.index]) applySlash(slashOptions[slash.index]);
-        else setSlash(null);
-        return;
-      }
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        setSlash(null);
-        announce('블록 메뉴를 닫았습니다.');
-        return;
-      }
+    if (
+      slash &&
+      slash.blockId === block.id &&
+      suggestionsKeyDown(event, {
+        items: slashItems,
+        activeIndex: slash.index,
+        onActiveIndexChange: (index) => setSlash({ ...slash, index }),
+        onSelect: (_, index) => applySlash(slashOptions[index]),
+        onClose: () => setSlash(null),
+      })
+    ) {
+      if (event.key === 'Escape') announce('블록 메뉴를 닫았습니다.');
+      return;
     }
 
     if (mod && event.shiftKey && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
@@ -1541,8 +1554,8 @@ export function DocsEditorLayout() {
                               slash?.blockId === block.id
                                 ? {
                                     menuId: slashMenuId,
-                                    activeId: slashOptions[slash.index]
-                                      ? `${slashMenuId}-${slashOptions[slash.index].type}`
+                                    activeId: slashItems[slash.index]
+                                      ? suggestionId(slashMenuId, slashItems[slash.index].key)
                                       : undefined,
                                   }
                                 : undefined
@@ -1573,47 +1586,20 @@ export function DocsEditorLayout() {
                         </div>
                       ))}
                       {slash && (
-                        <div
+                        <Suggestions
+                          ref={slashMenu}
                           id={slashMenuId}
-                          className="docs-editor-slash"
-                          role="listbox"
-                          aria-label="넣을 블록"
+                          label="넣을 블록"
+                          heading={slash.query ? `‘${slash.query}’ 검색` : '기본 블록'}
+                          empty="일치하는 블록이 없습니다"
                           style={{ top: slash.top, left: slash.left }}
-                        >
-                          <p className="docs-editor-slash-label" aria-hidden="true">
-                            {slash.query ? `‘${slash.query}’ 검색` : '기본 블록'}
-                          </p>
-                          {slashOptions.length ? (
-                            slashOptions.map((command, index) => (
-                              <div
-                                key={command.type}
-                                id={`${slashMenuId}-${command.type}`}
-                                role="option"
-                                aria-selected={index === slash.index}
-                                className="docs-editor-slash-option"
-                                onMouseDown={(event) => event.preventDefault()}
-                                onMouseMove={() =>
-                                  setSlash((current) => (current && current.index !== index ? { ...current, index } : current))
-                                }
-                                onClick={() => applySlash(command)}
-                              >
-                                <span className="docs-editor-slash-icon" data-level={command.type} aria-hidden="true">
-                                  {command.type === 'h1' || command.type === 'h2' || command.type === 'h3' ? (
-                                    <strong>{command.type.toUpperCase()}</strong>
-                                  ) : (
-                                    <Icon name={docsBlockIcons[command.type]} size={16} />
-                                  )}
-                                </span>
-                                <span className="docs-editor-slash-text">
-                                  <strong>{command.label}</strong>
-                                  <small>{command.hint}</small>
-                                </span>
-                              </div>
-                            ))
-                          ) : (
-                            <p className="docs-editor-slash-empty">일치하는 블록이 없습니다</p>
-                          )}
-                        </div>
+                          items={slashItems}
+                          activeIndex={slash.index}
+                          onActiveIndexChange={(index) =>
+                            setSlash((current) => (current && current.index !== index ? { ...current, index } : current))
+                          }
+                          onSelect={(_, index) => applySlash(slashOptions[index])}
+                        />
                       )}
                     </div>
                     <button type="button" className="docs-editor-tail" tabIndex={-1} aria-hidden="true" onClick={focusEnd}>
