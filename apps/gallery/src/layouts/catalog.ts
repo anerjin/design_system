@@ -42,6 +42,13 @@ export const layoutCatalog = [
     source: 'DashboardType02.tsx',
   },
   {
+    id: 'dashboard-03',
+    pageId: 'NW-L-DASHBOARD-03',
+    title: '대시보드 타입 03',
+    group: '대시보드',
+    source: 'DashboardType03.tsx',
+  },
+  {
     id: 'mail',
     pageId: 'NW-L-MAIL',
     title: '메일',

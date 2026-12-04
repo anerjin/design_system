@@ -5,6 +5,7 @@ import { LoginType2 } from '../layouts/LoginType2';
 import { LoginType3 } from '../layouts/LoginType3';
 import { DashboardType01 } from '../layouts/DashboardType01';
 import { DashboardType02 } from '../layouts/DashboardType02';
+import { DashboardType03 } from '../layouts/DashboardType03';
 import { MailLayout } from '../layouts/MailLayout';
 import { SettingsLayout } from '../layouts/SettingsLayout';
 import { StorefrontLayout } from '../layouts/StorefrontLayout';
@@ -27,6 +28,7 @@ const examples = {
   'three-column': ThreeColumnLayout,
   'dashboard-01': DashboardType01,
   'dashboard-02': DashboardType02,
+  'dashboard-03': DashboardType03,
   'mail': MailLayout,
   'settings': SettingsLayout,
   'storefront': StorefrontLayout,
