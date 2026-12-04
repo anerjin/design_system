@@ -1,6 +1,6 @@
 import './command-palette.css';
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { AutoHeight, Button, Highlight, Icon, Input, Kbd, KbdGroup, Modal, type IconName } from '@neowave/core';
+import { useId, useMemo, useRef, useState } from 'react';
+import { Button, CommandDialog, Icon, KbdGroup, type CommandGroup, type CommandItem, type IconName } from '@neowave/core';
 import { relativeTime } from '../shared/time';
 
 type GroupId = 'recent' | 'page' | 'action';
@@ -32,110 +32,52 @@ const COMMANDS: Command[] = [
 
 const GROUP_LABEL: Record<GroupId, string> = { recent: '최근', page: '페이지', action: '작업' };
 
-/** 검색어와 맞는 부분을 굵게 */
-function Match({ text, query }: { text: string; query: string }) {
-  const at = query ? text.toLowerCase().indexOf(query.toLowerCase()) : -1;
-  if (at < 0) return <>{text}</>;
-  return (
-    <>
-      {text.slice(0, at)}
-      <mark className="command-palette-match">{text.slice(at, at + query.length)}</mark>
-      {text.slice(at + query.length)}
-    </>
-  );
-}
+/** 최근 그룹의 항목은 같은 명령을 다시 담으므로 id 앞에 붙여 구분한다 */
+const RECENT = 'recent:';
 
 export function CommandPaletteModule() {
   const id = useId();
-  const listId = `${id}-list`;
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
-  const [active, setActive] = useState(0);
   const [recent, setRecent] = useState<{ id: string; at: number }[]>([
     { id: 'billing', at: Date.now() - 12 * 60000 },
   ]);
   const [status, setStatus] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
 
-  // 검색어가 없으면 최근 실행을 맨 위에, 있으면 페이지·작업에서만 찾는다
-  const groups = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    const matches = (command: Command) =>
-      !q || `${command.label} ${command.hint} ${command.keywords ?? ''}`.toLowerCase().includes(q);
-    const recentCommands = q
+  // 검색어가 없으면 최근 실행을 맨 위에, 있으면 페이지·작업에서만 찾는다 (거르기·강조는 core Command)
+  const groups = useMemo((): CommandGroup[] => {
+    const toItem = (command: Command, recentItem = false): CommandItem => ({
+      id: (recentItem ? RECENT : '') + command.id,
+      label: command.label,
+      description: command.hint,
+      icon: <Icon name={recentItem ? 'clock' : command.icon} size={16} />,
+      keywords: command.keywords,
+      shortcut: command.shortcut,
+    });
+    const recentCommands = query.trim()
       ? []
       : recent
           .map((entry) => COMMANDS.find((command) => command.id === entry.id))
           .filter((command): command is Command => !!command)
           .slice(0, 3);
-    const list: { id: GroupId; items: Command[] }[] = [
-      { id: 'recent', items: recentCommands },
-      { id: 'page', items: COMMANDS.filter((command) => command.group === 'page' && matches(command)) },
-      { id: 'action', items: COMMANDS.filter((command) => command.group === 'action' && matches(command)) },
+    return [
+      { id: 'recent', heading: GROUP_LABEL.recent, items: recentCommands.map((command) => toItem(command, true)) },
+      { id: 'page', heading: GROUP_LABEL.page, items: COMMANDS.filter((command) => command.group === 'page').map((command) => toItem(command)) },
+      { id: 'action', heading: GROUP_LABEL.action, items: COMMANDS.filter((command) => command.group === 'action').map((command) => toItem(command)) },
     ];
-    return list.filter((group) => group.items.length > 0);
   }, [query, recent]);
-  const flat = groups.flatMap((group) => group.items.map((command) => ({ command, group: group.id })));
-  const current = flat[Math.min(active, flat.length - 1)];
-  const optionId = (group: GroupId, command: Command) => `${id}-${group}-${command.id}`;
-
-  // 하이라이트가 화면 밖으로 나가지 않게
-  useEffect(() => {
-    if (!open || !current) return;
-    document.getElementById(optionId(current.group, current.command))?.scrollIntoView({ block: 'nearest' });
-  }, [open, current?.group, current?.command.id]);
 
   const show = () => {
     setQuery('');
-    setActive(0);
     setOpen(true);
   };
 
-  const run = (command: Command) => {
-    setOpen(false);
+  const run = (commandId: string) => {
+    const command = COMMANDS.find((item) => item.id === commandId.replace(RECENT, ''));
+    if (!command) return;
     setRecent((list) => [{ id: command.id, at: Date.now() }, ...list.filter((entry) => entry.id !== command.id)].slice(0, 5));
     setStatus(`${command.done}.`);
-  };
-
-  // 입력에 포커스를 둔 채 화살표로 고르고 Enter로 실행한다 (aria-activedescendant)
-  const onListKey = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (!flat.length) return;
-    const last = flat.length - 1;
-    const at = Math.min(active, last);
-    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-      event.preventDefault();
-      setActive(event.key === 'ArrowDown' ? (at >= last ? 0 : at + 1) : at <= 0 ? last : at - 1);
-    } else if (event.key === 'Enter' && current) {
-      event.preventDefault();
-      run(current.command);
-    }
-  };
-
-  let index = -1;
-  const renderOption = (group: GroupId, command: Command): ReactNode => {
-    index += 1;
-    const position = index;
-    const selected = position === Math.min(active, flat.length - 1);
-    return (
-      <div
-        key={`${group}-${command.id}`}
-        id={optionId(group, command)}
-        role="option"
-        aria-selected={selected}
-        className="command-palette-option"
-        onPointerMove={() => position !== active && setActive(position)}
-        onClick={() => run(command)}
-      >
-        <Icon name={group === 'recent' ? 'clock' : command.icon} size={16} className="command-palette-option-icon" />
-        <span className="command-palette-option-text">
-          <span className="command-palette-option-label">
-            <Match text={command.label} query={query.trim()} />
-          </span>
-          <span className="command-palette-option-hint">{command.hint}</span>
-        </span>
-        {command.shortcut && <KbdGroup keys={command.shortcut} size="xs" separator="" />}
-      </div>
-    );
   };
 
   return (
@@ -184,76 +126,36 @@ export function CommandPaletteModule() {
         {status}
       </p>
 
-      <Modal
+      <CommandDialog
         open={open}
         onClose={() => setOpen(false)}
-        header={false}
-        placement="top"
-        size="sm"
-        aria-label="명령 찾기"
-        boxClassName="command-palette-box"
-        onOpen={() => requestAnimationFrame(() => inputRef.current?.focus())}
-      >
-        <div className="command-palette-search">
-          <Input
-            ref={inputRef}
-            leftIcon={<Icon name="search" size={16} />}
-            placeholder="명령 또는 페이지 검색"
-            aria-label="명령 검색"
-            role="combobox"
-            aria-expanded={flat.length > 0}
-            aria-controls={listId}
-            aria-activedescendant={current ? optionId(current.group, current.command) : undefined}
-            aria-autocomplete="list"
-            value={query}
-            onChange={(event) => {
-              setQuery(event.target.value);
-              setActive(0);
-            }}
-            onKeyDown={onListKey}
-          />
-        </div>
-        <AutoHeight>
-          {flat.length ? (
-            <Highlight
-              mode="active"
-              id={listId}
-              role="listbox"
-              aria-label="검색 결과"
-              className="command-palette-list"
+        label="명령 찾기"
+        query={query}
+        onQueryChange={setQuery}
+        inputRef={inputRef}
+        placeholder="명령 또는 페이지 검색"
+        inputLabel="명령 검색"
+        listLabel="검색 결과"
+        groups={groups}
+        onSelect={run}
+        empty={(text) => (
+          <div className="command-palette-empty">
+            <Icon name="search" size={24} />
+            <strong>‘{text}’에 맞는 결과가 없습니다</strong>
+            <span className="module-small">다른 검색어를 쓰거나 도움말 센터에서 찾아보세요.</span>
+            <Button
+              size="xs"
+              variant="surface"
+              onClick={() => {
+                setQuery('');
+                inputRef.current?.focus();
+              }}
             >
-              {groups.map((group) => (
-                <div key={group.id} role="group" aria-labelledby={`${id}-${group.id}`} className="command-palette-group">
-                  <div id={`${id}-${group.id}`} className="command-palette-group-label">
-                    {GROUP_LABEL[group.id]}
-                  </div>
-                  {group.items.map((command) => renderOption(group.id, command))}
-                </div>
-              ))}
-            </Highlight>
-          ) : (
-            <div className="command-palette-empty" role="status">
-              <Icon name="search" size={24} />
-              <strong>‘{query.trim()}’에 맞는 결과가 없습니다</strong>
-              <span className="module-small">다른 검색어를 쓰거나 도움말 센터에서 찾아보세요.</span>
-              <Button size="xs" variant="surface" onClick={() => setQuery('')}>
-                검색어 지우기
-              </Button>
-            </div>
-          )}
-        </AutoHeight>
-        <div className="command-palette-keys" aria-hidden="true">
-          <span>
-            <KbdGroup keys={['↑', '↓']} size="xs" separator="" /> 이동
-          </span>
-          <span>
-            <Kbd size="xs">Enter</Kbd> 실행
-          </span>
-          <span>
-            <Kbd size="xs">Esc</Kbd> 닫기
-          </span>
-        </div>
-      </Modal>
+              검색어 지우기
+            </Button>
+          </div>
+        )}
+      />
     </div>
   );
 }

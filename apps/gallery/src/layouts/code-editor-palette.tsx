@@ -1,5 +1,5 @@
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
-import { AutoHeight, Highlight, Icon, Input, Kbd, KbdGroup, Modal } from '@neowave/core';
+import { useEffect, useMemo, useState } from 'react';
+import { CommandDialog, Icon, Kbd, KbdGroup, type CommandItem } from '@neowave/core';
 import { basename, dirname, fuzzyMatch } from './code-editor-model';
 import { FileIcon, MatchText } from './code-editor-parts';
 
@@ -12,15 +12,22 @@ export interface PaletteCommand {
   disabled?: boolean;
 }
 
-type Item =
-  | { type: 'file'; id: string; path: string; indices: number[]; group: string }
-  | { type: 'command'; id: string; command: PaletteCommand; indices: number[]; group: string }
-  | { type: 'line'; id: string; line: number; col: number; group: string }
-  | { type: 'hint'; id: string; text: string; group: string };
+type Target =
+  | { type: 'file'; path: string }
+  | { type: 'command'; command: PaletteCommand }
+  | { type: 'line'; line: number; col: number };
+
+interface Group {
+  id: string;
+  heading: string;
+  items: CommandItem[];
+}
 
 /**
- * Quick open (Ctrl+P) and the command palette (Ctrl+Shift+P, F1) in one Modal, like VS Code:
+ * Quick open (Ctrl+P) and the command palette (Ctrl+Shift+P, F1) in one core CommandDialog, like VS Code:
  * the query prefix picks the mode — none: files (fuzzy), `>`: commands, `:`: go to line.
+ * Filtering is ours (fuzzy + prefix modes), so Command runs with filter={false} and draws the matched
+ * characters through `content`.
  */
 export function CommandPalette({
   open,
@@ -45,237 +52,180 @@ export function CommandPalette({
   onGoToLine: (line: number, col: number) => void;
   onClose: () => void;
 }) {
-  const baseId = useId();
-  const listId = `${baseId}-list`;
-  const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState(initialQuery);
-  const [active, setActive] = useState(0);
+  // highlighted item id; null = the first one (and back to it whenever the query changes)
+  const [active, setActive] = useState<string | null>(null);
 
   useEffect(() => {
     if (!open) return;
     setQuery(initialQuery);
-    setActive(0);
+    setActive(null);
   }, [open, initialQuery]);
+
+  const changeQuery = (next: string) => {
+    setQuery(next);
+    setActive(null);
+  };
 
   const mode = query.startsWith('>') ? 'commands' : query.startsWith(':') ? 'line' : 'files';
   const needle = mode === 'files' ? query.trim() : query.slice(1).trim();
 
-  const items = useMemo((): Item[] => {
+  // groups to draw, what each item id runs, and a hint shown instead of results
+  const { groups, targets, hint } = useMemo(() => {
+    const groups: Group[] = [];
+    const targets = new Map<string, Target>();
+    const add = (group: string, item: CommandItem, target: Target) => {
+      targets.set(item.id, target);
+      const last = groups[groups.length - 1];
+      if (last && last.id === group) last.items.push(item);
+      else groups.push({ id: group, heading: group, items: [item] });
+    };
+    const addFile = (group: string, path: string, indices: number[]) => {
+      const name = basename(path);
+      add(
+        group,
+        {
+          id: `file:${path}`,
+          label: path,
+          icon: <FileIcon path={path} />,
+          content: (
+            <>
+              <span className="code-editor-palette-name">
+                <MatchText text={name} indices={indices} offset={path.length - name.length} />
+              </span>
+              <span className="code-editor-palette-detail">
+                <MatchText text={dirname(path)} indices={indices} />
+              </span>
+            </>
+          ),
+          trailing: path === activePath ? '열려 있음' : undefined,
+        },
+        { type: 'file', path },
+      );
+    };
+
     if (mode === 'line') {
-      if (!activePath) return [{ type: 'hint', id: 'no-file', text: '줄로 이동하려면 먼저 파일을 여세요.', group: '줄 이동' }];
+      if (!activePath) return { groups, targets, hint: '줄로 이동하려면 먼저 파일을 여세요.' };
       const found = /^(\d+)(?:[:,](\d+))?$/.exec(needle);
-      if (!found) return [{ type: 'hint', id: 'line-hint', text: `줄 번호를 입력하세요 (1–${lineCount}). 열은 :줄:열`, group: '줄 이동' }];
+      if (!found) return { groups, targets, hint: `줄 번호를 입력하세요 (1–${lineCount}). 열은 :줄:열` };
       const line = Math.min(Math.max(1, Number(found[1])), lineCount);
       const col = Math.max(1, Number(found[2] ?? 1));
-      return [{ type: 'line', id: 'line', line, col, group: '줄 이동' }];
-    }
-    if (mode === 'commands') {
+      const text = `${line}번째 줄${col > 1 ? `, ${col}번째 열` : ''}로 이동`;
+      add(
+        '줄 이동',
+        {
+          id: 'line',
+          label: text,
+          icon: <Icon name="arrow-right" size={16} />,
+          content: (
+            <>
+              <span className="code-editor-palette-name">{text}</span>
+              <span className="code-editor-palette-detail">{activePath}</span>
+            </>
+          ),
+        },
+        { type: 'line', line, col },
+      );
+    } else if (mode === 'commands') {
       const scored = commands
         .map((command) => ({ command, match: fuzzyMatch(needle, `${command.category}: ${command.label}`) }))
         .filter((entry): entry is { command: PaletteCommand; match: NonNullable<typeof entry.match> } => entry.match !== null);
       if (needle) scored.sort((a, b) => b.match.score - a.match.score);
-      return scored.map(({ command, match }) => ({ type: 'command', id: command.id, command, indices: match.indices, group: '명령' }));
-    }
-    if (!needle) {
+      scored.forEach(({ command, match }) => {
+        const text = `${command.category}: ${command.label}`;
+        add(
+          '명령',
+          {
+            id: `command:${command.id}`,
+            label: text,
+            content: <MatchText text={text} indices={match.indices} />,
+            shortcut: command.keys,
+            disabled: command.disabled,
+          },
+          { type: 'command', command },
+        );
+      });
+    } else if (!needle) {
       const recents = recent.filter((path) => files.includes(path));
-      const rest = files.filter((path) => !recents.includes(path)).sort();
-      return [
-        ...recents.map((path): Item => ({ type: 'file', id: path, path, indices: [], group: '최근 연 파일' })),
-        ...rest.map((path): Item => ({ type: 'file', id: path, path, indices: [], group: '파일' })),
-      ];
+      recents.forEach((path) => addFile('최근 연 파일', path, []));
+      files
+        .filter((path) => !recents.includes(path))
+        .sort()
+        .forEach((path) => addFile('파일', path, []));
+    } else {
+      files
+        .map((path) => ({ path, match: fuzzyMatch(needle, path) }))
+        .filter((entry): entry is { path: string; match: NonNullable<typeof entry.match> } => entry.match !== null)
+        .sort((a, b) => b.match.score - a.match.score)
+        .slice(0, 50)
+        .forEach(({ path, match }) => addFile('파일', path, match.indices));
     }
-    return files
-      .map((path) => ({ path, match: fuzzyMatch(needle, path) }))
-      .filter((entry): entry is { path: string; match: NonNullable<typeof entry.match> } => entry.match !== null)
-      .sort((a, b) => b.match.score - a.match.score)
-      .slice(0, 50)
-      .map(({ path, match }) => ({ type: 'file', id: path, path, indices: match.indices, group: '파일' }));
+    return { groups, targets, hint: null as string | null };
   }, [mode, needle, commands, files, recent, activePath, lineCount]);
 
-  const selectable = items.filter((item) => item.type !== 'hint' && !(item.type === 'command' && item.command.disabled));
-  const current = selectable[Math.min(active, selectable.length - 1)];
-  const optionId = (item: Item) => `${baseId}-${item.type}-${item.id}`;
-
-  useEffect(() => {
-    if (!open || !current) return;
-    document.getElementById(optionId(current))?.scrollIntoView({ block: 'nearest' });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, current?.id]);
-
-  const run = (item: Item | undefined) => {
-    if (!item) return;
-    if (item.type === 'file') {
-      onClose();
-      onOpenFile(item.path);
-    } else if (item.type === 'command') {
-      if (item.command.disabled) return;
-      onClose();
-      // let the Modal close first (focus returns), then run — commands may open another dialog
-      requestAnimationFrame(() => item.command.run());
-    } else if (item.type === 'line') {
-      onClose();
-      onGoToLine(item.line, item.col);
-    }
-  };
-
-  const onKey = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.nativeEvent.isComposing) return;
-    const mod = event.ctrlKey || event.metaKey;
-    const last = selectable.length - 1;
-    const at = Math.min(active, last);
-    if (mod && event.key.toLowerCase() === 'p') {
-      // the shortcuts switch modes instead of printing the page
-      event.preventDefault();
-      if (event.shiftKey) setQuery((value) => (value.startsWith('>') ? value : `>${value}`));
-      else if (mode !== 'files') setQuery('');
-      else setActive(at >= last ? 0 : at + 1);
-      return;
-    }
-    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-      if (!selectable.length) return;
-      event.preventDefault();
-      setActive(event.key === 'ArrowDown' ? (at >= last ? 0 : at + 1) : at <= 0 ? last : at - 1);
-    } else if (event.key === 'Enter') {
-      event.preventDefault();
-      run(current);
-    }
-  };
-
-  const groups: { name: string; items: Item[] }[] = [];
-  items.forEach((item) => {
-    const group = groups[groups.length - 1];
-    if (group && group.name === item.group) group.items.push(item);
-    else groups.push({ name: item.group, items: [item] });
-  });
+  const selectable = groups.flatMap((group) => group.items).filter((item) => !item.disabled);
+  const current = selectable.find((item) => item.id === active) ?? selectable[0];
 
   const placeholder =
     mode === 'commands' ? '명령 이름' : mode === 'line' ? `줄 번호 (1–${lineCount || 1})` : '파일 이름으로 찾기 · > 명령 · : 줄 이동';
 
   return (
-    <Modal
+    <CommandDialog
       open={open}
       onClose={onClose}
-      header={false}
-      placement="top"
+      label={mode === 'commands' ? '명령 팔레트' : mode === 'line' ? '줄로 이동' : '파일 빠르게 열기'}
       size="md"
-      aria-label={mode === 'commands' ? '명령 팔레트' : mode === 'line' ? '줄로 이동' : '파일 빠르게 열기'}
       boxClassName="code-editor-palette-box"
-      onOpen={() => requestAnimationFrame(() => inputRef.current?.focus())}
-    >
-      <Input
-        ref={inputRef}
-        size="md"
-        leftIcon={<Icon name={mode === 'commands' ? 'command' : mode === 'line' ? 'hash' : 'search'} size={16} />}
-        placeholder={placeholder}
-        aria-label={placeholder}
-        role="combobox"
-        aria-expanded={selectable.length > 0}
-        aria-controls={listId}
-        aria-activedescendant={current ? optionId(current) : undefined}
-        aria-autocomplete="list"
-        autoComplete="off"
-        spellCheck={false}
-        value={query}
-        onChange={(event) => {
-          setQuery(event.target.value);
-          setActive(0);
-        }}
-        onKeyDown={onKey}
-      />
-      <AutoHeight>
-        {items.length ? (
-          <Highlight mode="active" id={listId} role="listbox" aria-label="결과" className="code-editor-palette-list">
-            {groups.map((group, groupIndex) => (
-              <div key={group.name} role="group" aria-labelledby={`${baseId}-group-${groupIndex}`} className="code-editor-palette-group">
-                <div id={`${baseId}-group-${groupIndex}`} className="code-editor-palette-label">
-                  {group.name}
-                </div>
-                {group.items.map((item) => {
-                  if (item.type === 'hint') {
-                    return (
-                      <p key={item.id} className="code-editor-palette-hint" role="status">
-                        {item.text}
-                      </p>
-                    );
-                  }
-                  const index = selectable.indexOf(item);
-                  const selected = item === current;
-                  const disabled = item.type === 'command' && item.command.disabled;
-                  return (
-                    <div
-                      key={item.id}
-                      id={optionId(item)}
-                      role="option"
-                      aria-selected={selected}
-                      aria-disabled={disabled || undefined}
-                      className="code-editor-palette-option"
-                      onPointerMove={() => index >= 0 && index !== active && setActive(index)}
-                      onClick={() => run(item)}
-                    >
-                      {item.type === 'file' && (
-                        <>
-                          <FileIcon path={item.path} />
-                          <span className="code-editor-palette-text">
-                            <span className="code-editor-palette-name">
-                              <MatchText text={basename(item.path)} indices={item.indices} offset={item.path.length - basename(item.path).length} />
-                            </span>
-                            <span className="code-editor-palette-detail">
-                              <MatchText text={dirname(item.path)} indices={item.indices} />
-                            </span>
-                          </span>
-                          {item.path === activePath && <span className="code-editor-palette-tag">열려 있음</span>}
-                        </>
-                      )}
-                      {item.type === 'command' && (
-                        <>
-                          <span className="code-editor-palette-text">
-                            <span className="code-editor-palette-name">
-                              <MatchText text={`${item.command.category}: ${item.command.label}`} indices={item.indices} />
-                            </span>
-                          </span>
-                          {item.command.keys && <KbdGroup keys={item.command.keys} size="xs" />}
-                        </>
-                      )}
-                      {item.type === 'line' && (
-                        <>
-                          <Icon name="arrow-right" size={16} />
-                          <span className="code-editor-palette-text">
-                            <span className="code-editor-palette-name">
-                              {item.line}번째 줄{item.col > 1 ? `, ${item.col}번째 열` : ''}로 이동
-                            </span>
-                            <span className="code-editor-palette-detail">{activePath}</span>
-                          </span>
-                        </>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            ))}
-          </Highlight>
-        ) : (
-          <p className="code-editor-palette-hint" role="status">
-            ‘{needle}’과(와) 일치하는 {mode === 'commands' ? '명령' : '파일'}이 없습니다.
-          </p>
-        )}
-      </AutoHeight>
-      <div className="code-editor-palette-keys" aria-hidden="true">
-        <span>
-          <KbdGroup keys={['↑', '↓']} size="xs" separator="" /> 이동
-        </span>
-        <span>
-          <Kbd size="xs">Enter</Kbd> {mode === 'commands' ? '실행' : '열기'}
-        </span>
-        <span>
-          <Kbd size="xs">&gt;</Kbd> 명령
-        </span>
-        <span>
-          <Kbd size="xs">:</Kbd> 줄 이동
-        </span>
-        <span>
-          <Kbd size="xs">Esc</Kbd> 닫기
-        </span>
-      </div>
-    </Modal>
+      filter={false}
+      query={query}
+      onQueryChange={changeQuery}
+      active={active}
+      onActiveChange={setActive}
+      icon={<Icon name={mode === 'commands' ? 'command' : mode === 'line' ? 'hash' : 'search'} size={16} />}
+      placeholder={placeholder}
+      groups={groups}
+      empty={hint ?? `‘${needle}’과(와) 일치하는 ${mode === 'commands' ? '명령' : '파일'}이 없습니다.`}
+      onInputKeyDown={(event) => {
+        if (event.nativeEvent.isComposing) return;
+        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'p') {
+          // the shortcuts switch modes instead of printing the page
+          event.preventDefault();
+          if (event.shiftKey) changeQuery(query.startsWith('>') ? query : `>${query}`);
+          else if (mode !== 'files') changeQuery('');
+          else if (selectable.length) {
+            const at = current ? selectable.indexOf(current) : -1;
+            setActive(selectable[at >= selectable.length - 1 ? 0 : at + 1].id);
+          }
+        }
+      }}
+      onSelect={(id) => {
+        // CommandDialog has already asked to close (focus returns) before this runs
+        const target = targets.get(id);
+        if (!target) return;
+        if (target.type === 'file') onOpenFile(target.path);
+        else if (target.type === 'line') onGoToLine(target.line, target.col);
+        // commands may open another dialog: let the Modal finish closing first
+        else requestAnimationFrame(() => target.command.run());
+      }}
+      footer={
+        <>
+          <span>
+            <KbdGroup keys={['↑', '↓']} size="xs" separator="" /> 이동
+          </span>
+          <span>
+            <Kbd size="xs">Enter</Kbd> {mode === 'commands' ? '실행' : '열기'}
+          </span>
+          <span>
+            <Kbd size="xs">&gt;</Kbd> 명령
+          </span>
+          <span>
+            <Kbd size="xs">:</Kbd> 줄 이동
+          </span>
+          <span>
+            <Kbd size="xs">Esc</Kbd> 닫기
+          </span>
+        </>
+      }
+    />
   );
 }

@@ -1444,67 +1444,13 @@
   }
 }
 
-/* ---- Command palette / quick open (inside Modal) --------------------------------- */
-.code-editor-palette-box > .nw-modal__body {
-  display: grid;
-  gap: 8px;
-  padding: 10px;
-}
-.code-editor-palette-box .nw-input {
-  width: 100%;
-}
-.code-editor-palette-list {
-  display: grid;
-  gap: 6px;
-  max-height: min(24rem, 55dvh);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-}
-.code-editor-palette-group {
-  display: grid;
-}
-.code-editor-palette-label {
-  padding: 6px 10px 4px;
-  color: var(--nw-ink-muted);
-  font-size: var(--nw-text-xs);
-  font-weight: var(--nw-weight-strong);
-  letter-spacing: var(--nw-overline-tracking);
-  text-transform: var(--nw-overline-transform);
-}
-.code-editor-palette-option {
+/* ---- Command palette / quick open (core CommandDialog) ---------------------------- */
+/* One line per result like VS Code: file name, then its folder (smaller, subtle). */
+.code-editor-palette-box .nw-command__label {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 2.25rem;
-  padding: 4px 10px;
-  border-radius: var(--nw-radius-item);
-  color: var(--nw-ink);
-  font-size: var(--nw-text-sm);
-  cursor: pointer;
-}
-.code-editor-palette-option[aria-selected='true'] {
-  color: var(--nw-selected-strong);
-}
-.code-editor-palette-option[aria-disabled='true'] {
-  color: var(--nw-ink-subtle);
-  cursor: default;
-}
-.code-editor-palette-option > svg {
-  flex-shrink: 0;
-  color: var(--nw-ink-muted);
-}
-.code-editor-palette-option .code-editor-file-icon {
-  color: inherit;
-}
-.code-editor-palette-text {
-  display: flex;
-  flex: 1;
   align-items: baseline;
   gap: 8px;
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
+  font-weight: inherit;
 }
 .code-editor-palette-name {
   flex-shrink: 0;
@@ -1519,38 +1465,16 @@
   font-size: var(--nw-text-xs);
   text-overflow: ellipsis;
 }
-.code-editor-palette-tag {
-  flex-shrink: 0;
-  color: var(--nw-ink-subtle);
-  font-size: var(--nw-text-xs);
+/* file-type colours give way to the row colour, as the other icons do */
+.code-editor-palette-box .code-editor-file-icon {
+  color: inherit;
 }
-.code-editor-palette-option .code-editor-match {
+.code-editor-palette-box .code-editor-match {
   background: none;
   color: inherit;
   text-decoration: underline;
   text-decoration-thickness: var(--nw-indicator-width);
   text-underline-offset: 2px;
-}
-.code-editor-palette-hint {
-  padding: 14px 10px;
-  color: var(--nw-ink-muted);
-  font-size: var(--nw-text-sm);
-  overflow-wrap: anywhere;
-  animation: nw-fade-in var(--nw-transition-fast);
-}
-.code-editor-palette-keys {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 16px;
-  padding: 8px 10px 0;
-  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
-  color: var(--nw-ink-muted);
-  font-size: var(--nw-text-xs);
-}
-.code-editor-palette-keys > span {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
 }
 
 /* ---- Dialogs ---------------------------------------------------------------------- */

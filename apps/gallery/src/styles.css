@@ -848,13 +848,18 @@ kbd {
   color: var(--nw-ink-muted);
   font-size: 12px;
 }
+/* 갤러리 검색(SearchDialog, core CommandDialog) — 이름 옆의 페이지 ID와 빈 상태 제목 */
 .search-page-id {
-  display: block;
-  margin-top: 3px;
+  margin-inline-start: 8px;
   color: var(--nw-ink-muted);
   font-family: var(--nw-font-mono);
   font-size: 12px;
   font-weight: 500;
+}
+.search-empty-title {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--nw-ink);
 }
 .detail-meta > span {
   display: inline-flex;
@@ -1443,10 +1448,10 @@ dialog:not(.nw-modal) {
   color: var(--nw-ink);
   background: var(--nw-card);
 }
-/* Shell dialogs (search, mobile menu) animate in AND out: transitions + @starting-style, with
+/* The shell's mobile menu dialog animates in AND out: transitions + @starting-style, with
  * display/overlay allow-discrete so the closing state stays visible until the fade ends.
- * Scoped to the shell dialogs so the Modal component keeps its own backdrop. */
-dialog:is(.search-dialog, .mobile-dialog)::backdrop {
+ * Scoped to the mobile menu so the Modal component keeps its own backdrop. */
+dialog.mobile-dialog::backdrop {
   background: var(--nw-overlay);
   -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
@@ -1456,140 +1461,14 @@ dialog:is(.search-dialog, .mobile-dialog)::backdrop {
     display var(--nw-duration-instant) allow-discrete,
     overlay var(--nw-duration-instant) allow-discrete;
 }
-dialog:is(.search-dialog, .mobile-dialog)[open]::backdrop {
+dialog.mobile-dialog[open]::backdrop {
   opacity: 1;
   transition-duration: var(--nw-duration-base);
 }
 @starting-style {
-  dialog:is(.search-dialog, .mobile-dialog)[open]::backdrop {
+  dialog.mobile-dialog[open]::backdrop {
     opacity: 0;
   }
-}
-dialog.search-dialog {
-  position: fixed;
-  inset: 0;
-  margin: 15vh auto auto;
-  width: min(580px, calc(100% - 32px));
-  max-height: 75dvh;
-  padding: 0;
-  border: var(--nw-border-width) solid var(--nw-line);
-  border-radius: var(--nw-radius-lg);
-  background: var(--nw-card);
-  color: var(--nw-ink);
-  box-shadow: var(--nw-shadow-lg);
-  overflow: hidden;
-  /* closed / leaving state: quick fade back down */
-  opacity: 0;
-  translate: 0 calc(var(--nw-motion) * var(--nw-shift-md));
-  scale: calc(1 - var(--nw-motion) * 0.04);
-  transition:
-    opacity var(--nw-transition-instant),
-    translate var(--nw-transition-instant),
-    scale var(--nw-transition-instant),
-    display var(--nw-duration-instant) allow-discrete,
-    overlay var(--nw-duration-instant) allow-discrete;
-}
-dialog.search-dialog[open] {
-  opacity: 1;
-  translate: 0 0;
-  scale: 1;
-  transition-duration: var(--nw-duration-base);
-  transition-timing-function: var(--nw-ease-out);
-}
-@starting-style {
-  dialog.search-dialog[open] {
-    opacity: 0;
-    translate: 0 calc(var(--nw-motion) * var(--nw-shift-md));
-    scale: calc(1 - var(--nw-motion) * 0.04);
-  }
-}
-.search-dialog-input {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 12px 12px 20px;
-  border-bottom: var(--nw-divider-width) solid var(--nw-divider-color);
-  color: var(--nw-ink-muted);
-}
-.search-dialog-input input {
-  flex: 1;
-  min-width: 0;
-  font-size: 16px;
-  background: transparent;
-  outline: 0;
-  height: 32px;
-  color: var(--nw-ink);
-}
-.search-dialog-input input::placeholder {
-  color: var(--nw-ink-subtle);
-}
-.search-caption {
-  padding: 14px 20px 8px;
-  color: var(--nw-ink-muted);
-  font-size: 12px;
-  font-weight: 600;
-}
-.search-results {
-  padding: 0 10px 10px;
-  max-height: 45dvh;
-  overflow-y: auto;
-}
-.search-result {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 12px;
-  border-radius: var(--nw-radius-md);
-  cursor: pointer;
-  transition: background-color var(--nw-transition-fast);
-}
-.search-result > span {
-  flex: 1;
-  min-width: 0;
-  font-size: 15px;
-  font-weight: 600;
-}
-.search-result small {
-  display: block;
-  color: var(--nw-ink-muted);
-  font-size: 12px;
-  font-weight: 500;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  margin-top: 2px;
-}
-.search-result[aria-selected='true'] {
-  background: var(--nw-accent-soft);
-}
-.search-result > svg {
-  color: var(--nw-ink-muted);
-  transition:
-    color var(--nw-transition-fast),
-    transform var(--nw-transition-fast);
-}
-.search-result[aria-selected='true'] > svg {
-  color: var(--nw-accent-strong);
-}
-.search-result[aria-selected='true'] > svg:last-child {
-  transform: translateX(calc(var(--nw-motion) * 2px));
-}
-.search-footer {
-  display: flex;
-  gap: 18px;
-  padding: 10px 20px;
-  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
-  background: var(--nw-elevated);
-  color: var(--nw-ink-muted);
-  font-size: 12px;
-}
-.search-footer > span {
-  display: flex;
-  gap: 4px;
-  align-items: center;
-}
-.search-footer kbd {
-  background: var(--nw-card);
 }
 .empty-state {
   display: flex;
@@ -1665,10 +1544,6 @@ dialog.mobile-dialog[open] {
   .category-filters button[aria-pressed='true'] {
     text-decoration: underline 2px;
     text-underline-offset: 4px;
-  }
-  .search-result[aria-selected='true'] {
-    outline: 2px solid Highlight;
-    outline-offset: -2px;
   }
 }
 @media (max-width: 1150px) {
