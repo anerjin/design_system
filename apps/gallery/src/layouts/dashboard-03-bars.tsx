@@ -12,7 +12,7 @@ import { CHANNELS, type Channel, type VersionSeries } from './dashboard-03-data'
 import { axisNumber, withAlpha } from './dashboard-03-parts';
 import { formatNumber } from '../shared/format';
 
-const SERIES_TOKENS = ['--nw-accent', '--nw-tone-2', '--nw-tone-4', '--nw-tone-3', '--nw-card'] as const;
+const SERIES_TOKENS = ['--nw-cat-1', '--nw-cat-2', '--nw-cat-3', '--nw-cat-4', '--nw-card'] as const;
 /** 누적 조각 사이에만 카드색 2px(막대 옆면에는 테를 두르지 않는다) */
 const GAP = { top: 2, right: 0, bottom: 0, left: 0 };
 

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react';
-import { Icon, Menu, SlidingNumber, type IconName } from '@neowave/core';
+import { Icon, Menu, SlidingNumber, observeTheme, resolveColors, type IconName } from '@neowave/core';
 import { scrollBehavior } from '../shared/motion';
 
 /** Shared by NW-L-DASHBOARD-01 (DashboardType01) and NW-L-DASHBOARD-02 (DashboardType02). */
@@ -158,30 +158,26 @@ export function SectionMenu<K extends string>({
 }
 
 /**
- * Resolved `--nw-*` values for canvas charts (a canvas can't read `var()`).
- * Re-read when the theme changes on the element or an ancestor, like core Chart does.
+ * `--nw-*` colors resolved to `rgb()` for canvas charts (a canvas can't read `var()` or `light-dark()`).
+ * Missing tokens come back as ''. Re-read when the theme changes on the element or an ancestor, like core Chart does.
  */
 export function useTokenColors(ref: RefObject<HTMLElement | null>, names: readonly string[]) {
   const [colors, setColors] = useState<string[]>([]);
   useEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    let key = '';
     const read = () => {
-      const node = ref.current;
-      if (!node) return;
+      // observeTheme also fires on unrelated style/class changes: resolve only when a token or the mode changed
       const style = getComputedStyle(node);
-      const next = names.map((name) => style.getPropertyValue(name).trim());
-      setColors((current) => (current.join('|') === next.join('|') ? current : next));
+      const next = names.map((name) => style.getPropertyValue(name)).join('|') + style.colorScheme;
+      if (next === key) return;
+      key = next;
+      const resolved = resolveColors(node, names).map((color) => color ?? '');
+      setColors((current) => (current.join('|') === resolved.join('|') ? current : resolved));
     };
     read();
-    const observer = new MutationObserver(read);
-    for (let node = ref.current; node; node = node.parentElement) {
-      observer.observe(node, { attributes: true, attributeFilter: ['data-theme', 'class'] });
-    }
-    const media = matchMedia('(prefers-color-scheme: dark)');
-    media.addEventListener('change', read);
-    return () => {
-      observer.disconnect();
-      media.removeEventListener('change', read);
-    };
+    return observeTheme(node, read);
   }, [ref, names]);
   return colors;
 }

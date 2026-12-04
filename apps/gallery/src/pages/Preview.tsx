@@ -1,4 +1,5 @@
 import { Component, Suspense, useEffect, useRef, type ReactNode } from 'react';
+import { applyAppearance, observeTheme, readAppearance } from '@neowave/core';
 import { findEntry } from '../registry';
 
 import '../../../../packages/neowave/src/styles/examples.css';
@@ -27,18 +28,14 @@ export function Preview() {
       'catalog-preview',
       new URLSearchParams(window.location.search).has('catalog-preview'),
     );
+    // Same-origin preview frames isolate dialogs, timers and theme examples from the docs shell.
+    // Copy the shell's theme · mode · brand (and theme fonts) without touching the shared storage.
+    const shell = window.parent !== window ? window.parent.document.documentElement : null;
     const syncTheme = () => {
-      // Same-origin preview frames isolate dialogs, timers and theme examples from the docs shell.
-      if (window.parent !== window)
-        document.documentElement.dataset.theme = window.parent.document.documentElement.dataset.theme;
+      if (shell) applyAppearance(readAppearance(shell), { storageKey: null });
     };
     syncTheme();
-    const themeObserver = new MutationObserver(syncTheme);
-    if (window.parent !== window)
-      themeObserver.observe(window.parent.document.documentElement, {
-        attributes: true,
-        attributeFilter: ['data-theme'],
-      });
+    const stopTheme = shell ? observeTheme(shell, syncTheme) : () => {};
     let frame = 0;
     const reportHeight = () => {
       const modalOpen = entry?.id === 'modal' && !!content.current?.querySelector('dialog[open]');
@@ -66,7 +63,7 @@ export function Preview() {
       mutation.disconnect();
       events.forEach((event) => content.current?.removeEventListener(event, scheduleHeight));
       resize.disconnect();
-      themeObserver.disconnect();
+      stopTheme();
     };
   }, []);
   return (

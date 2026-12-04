@@ -337,12 +337,8 @@ export function ChartCard({
 /** 히트맵 단계: 글자색(ink)을 카드색과 섞은 비율(%). 7단계 */
 export const RAMP = [8, 16, 26, 38, 52, 68, 84] as const;
 
+/** useTokenColors(resolveColors)가 돌려준 `rgb()`/`rgba()`의 r, g, b */
 const parse = (color: string) => {
-  const hex = color.trim().match(/^#([\da-f]{6})$/i);
-  if (hex) {
-    const n = parseInt(hex[1], 16);
-    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-  }
   const rgb = color.match(/rgba?\(([^)]+)\)/);
   return rgb ? rgb[1].split(',').slice(0, 3).map((part) => Number.parseFloat(part)) : null;
 };
@@ -376,7 +372,7 @@ export function useRampInk(ref: RefObject<HTMLElement | null>) {
   }, [ink, card]);
 }
 
-/** 알파를 준 색(캔버스용). #rrggbb와 rgb()만 다룬다 */
+/** 알파를 준 색(캔버스용). useTokenColors가 돌려준 rgb()/rgba()를 받는다 */
 export function withAlpha(color: string, alpha: number) {
   const rgb = parse(color);
   return rgb ? `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${alpha})` : color;
