@@ -26,7 +26,8 @@
     color: var(--nw-ink);
   }
 
-  .nw-command__input {
+  /* two classes: .nw-input (20rem) is loaded later in the same layer */
+  .nw-command .nw-command__input {
     width: 100%;
   }
 
