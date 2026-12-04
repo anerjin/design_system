@@ -40,8 +40,8 @@ jobs:
       - name: Unit tests
         run: npm test --workspace=packages/neowave
 
-      - name: Test gallery metadata extraction
-        run: node --test apps/gallery/plugins/story-manifest.test.mjs
+      - name: Gallery tests (metadata, chat models, shared utilities)
+        run: node --test apps/gallery/plugins/story-manifest.test.mjs apps/gallery/src/layouts/chatModels.test.mjs apps/gallery/src/shared/shared.test.mjs
 
       - name: Build gallery
         run: npm run build:gallery

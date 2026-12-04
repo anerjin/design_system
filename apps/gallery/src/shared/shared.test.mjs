@@ -1,0 +1,71 @@
+// node --test apps/gallery/src/shared/shared.test.mjs  (Node 22.18+ strips TypeScript types on import)
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { csvCell, toCsv } from './download.ts';
+import { isEmail, emailError, passwordScore, PASSWORD_STRENGTH } from './validate.ts';
+import { relativeTime, dayLabel, duration } from './time.ts';
+import { won, fileSize, signedPercent, formatNumber } from './format.ts';
+import { newId } from './ids.ts';
+
+test('csvCell: 수식 주입 차단, 따옴표·쉼표·줄바꿈, 숫자는 그대로', () => {
+  assert.equal(csvCell('=SUM(A1)'), "'=SUM(A1)");
+  assert.equal(csvCell('+82 10'), "'+82 10");
+  assert.equal(csvCell('-cmd'), "'-cmd");
+  assert.equal(csvCell('@admin'), "'@admin");
+  assert.equal(csvCell(-5), '-5');
+  assert.equal(csvCell(3.5), '3.5');
+  assert.equal(csvCell('a,b'), '"a,b"');
+  assert.equal(csvCell('say "hi"'), '"say ""hi"""');
+  assert.equal(csvCell('줄\n바꿈'), '"줄\n바꿈"');
+  assert.equal(csvCell(null), '');
+  assert.equal(toCsv([['이름', '값'], ['a', 1]]), '이름,값\r\na,1');
+});
+
+test('이메일 판정은 모든 화면에서 같다', () => {
+  assert.equal(isEmail('name@company.com'), true);
+  assert.equal(isEmail(' name@company.com '), true);
+  assert.equal(isEmail('a@b.c'), false);
+  assert.equal(isEmail('no-at.com'), false);
+  assert.equal(emailError(''), '이메일을 입력해 주세요.');
+  assert.equal(emailError('name@company.com'), '');
+});
+
+test('비밀번호 점수와 표시', () => {
+  assert.equal(passwordScore(''), 0);
+  assert.equal(passwordScore('abc'), 1);
+  assert.equal(passwordScore('abcdefgh'), 2);
+  assert.equal(passwordScore('abcdefg1'), 3);
+  assert.equal(passwordScore('abcdef1!'), 4);
+  assert.equal(PASSWORD_STRENGTH[4].label, '강함');
+});
+
+test('상대 시간·날짜 라벨·재생 시간', () => {
+  const now = new Date(2026, 11, 4, 12, 0).getTime();
+  assert.equal(relativeTime(now - 10_000, now), '방금 전');
+  assert.equal(relativeTime(now - 5 * 60_000, now), '5분 전');
+  assert.equal(relativeTime(now - 3 * 3_600_000, now), '3시간 전');
+  assert.equal(relativeTime(now - 2 * 86_400_000, now), '2일 전');
+  assert.match(relativeTime(now - 10 * 86_400_000, now), /11월 24일/);
+  assert.equal(dayLabel(now, now), '오늘');
+  assert.equal(dayLabel(now - 86_400_000, now), '어제');
+  assert.equal(duration(65), '1:05');
+  assert.equal(duration(3723), '1:02:03');
+});
+
+test('금액·크기·증감·숫자', () => {
+  assert.equal(won(12000), '₩12,000');
+  assert.equal(won(9999.6), '₩10,000');
+  assert.equal(fileSize(0), '0 B');
+  assert.equal(fileSize(532 * 1024), '532 KB');
+  assert.equal(fileSize(4.24 * 1024 * 1024), '4.2 MB');
+  assert.equal(signedPercent(4.3), '+4.3%');
+  assert.equal(signedPercent(-1.25), '−1.3%');
+  assert.equal(signedPercent(0.01), '±0%');
+  assert.equal(formatNumber(1234567), '1,234,567');
+});
+
+test('newId는 겹치지 않고 randomUUID를 쓰지 않는다', () => {
+  const ids = new Set(Array.from({ length: 1000 }, () => newId('card')));
+  assert.equal(ids.size, 1000);
+  assert.match([...ids][0], /^card-/);
+});

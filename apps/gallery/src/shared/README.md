@@ -1,0 +1,25 @@
+# Gallery shared utilities
+
+Helpers every layout and module uses, so the same thing works and reads the same on every screen.
+**Use these instead of writing a local copy.** If one is missing something, extend it here.
+UI belongs in `@neowave/core`; this folder holds behavior and formatting only.
+
+| File | Use it for | Instead of |
+|---|---|---|
+| `ids.ts` | `newId(prefix)` for objects a demo creates | `crypto.randomUUID()` (throws over http on a LAN address), local `newId` copies |
+| `clipboard.ts` | `copyText(text)` → `boolean`; `copyWithToast(text, { ok, fail })`; `TOAST_PLACEMENT` | `navigator.clipboard.writeText` with a success message after `catch` |
+| `download.ts` | `downloadFile(name, content, type)`, `downloadCsv(name, rows)`, `toCsv`, `csvCell` | hand-made links, CSV without formula-injection guard |
+| `validate.ts` | `isEmail`, `emailError`, `PASSWORD_RULES`, `passwordScore`, `PASSWORD_STRENGTH` | per-screen email regexes and strength formulas |
+| `time.ts` | `relativeTime`, `clock`, `shortDate`, `dayLabel`, `duration`, `useNow` | local "n분 전" helpers and ad-hoc timers |
+| `format.ts` | `formatNumber`, `won`, `compactNumber`, `signedPercent`, `fileSize` | mixed `₩`/`원`, 1000/1024, `-`/`−` |
+| `announce.tsx` | `useAnnouncer()` + `<LiveRegion message />` | per-screen `aria-live` paragraphs and `*-sr` classes (use core `nw-sr-only`) |
+| `motion.ts` | `prefersReducedMotion()`, `scrollBehavior()` | local `matchMedia` checks, always-smooth scrolling |
+
+Rules the helpers enforce:
+
+- Copy never reports success when it failed; the failure message tells the user what to do.
+- CSV text starting with `= + - @` (tab, CR) is prefixed with `'`; numbers are written as they are.
+- An announcement repeated word for word is still read again.
+- Every toast in the gallery uses `TOAST_PLACEMENT`.
+
+Tests: `node --test apps/gallery/src/shared/shared.test.mjs` (also run in CI).
