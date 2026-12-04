@@ -36,14 +36,9 @@ import { copyWithToast, TOAST_PLACEMENT } from '../shared/clipboard';
 import { downloadFile } from '../shared/download';
 import { formatNumber } from '../shared/format';
 import { newId } from '../shared/ids';
-import { duration, relativeTime } from '../shared/time';
+import { duration, durationText, relativeTime } from '../shared/time';
 
 /* ---- helpers ---------------------------------------------------------------------- */
-
-const minutesLabel = (seconds: number) => {
-  const minutes = Math.round(seconds / 60);
-  return minutes >= 60 ? `${Math.floor(minutes / 60)}시간 ${minutes % 60}분` : `${minutes}분`;
-};
 
 type Download = { state: 'loading' | 'done' | 'error'; progress: number };
 
@@ -360,7 +355,7 @@ export function CourseLayout() {
               수강생 {formatNumber(courseInfo.students)}명
             </li>
             <li>
-              <Icon name="clock" size={14} aria-hidden="true" />총 {total}강 · {minutesLabel(totalTime)}
+              <Icon name="clock" size={14} aria-hidden="true" />총 {total}강 · {durationText(totalTime)}
             </li>
           </ul>
         </div>
@@ -839,7 +834,7 @@ export function CourseLayout() {
             </div>
             <Progress value={done} max={total} size="sm" color="accent" aria-label={`전체 진도 ${percent}%`} />
             <p>
-              {total}개 중 <strong>{done}개</strong> 완료 · {minutesLabel(totalTime)}
+              {total}개 중 <strong>{done}개</strong> 완료 · {durationText(totalTime)}
             </p>
           </header>
           <div className="course-sections">
@@ -869,7 +864,7 @@ export function CourseLayout() {
                           {sectionIndex + 1}장 · {section.title}
                         </strong>
                         <small>
-                          {sectionDone}/{section.lessons.length} · {minutesLabel(sectionTime)}
+                          {sectionDone}/{section.lessons.length} · {durationText(sectionTime)}
                           {sectionDone === section.lessons.length && <Icon name="circle-check" size={12} aria-label="모두 완료" />}
                         </small>
                       </span>

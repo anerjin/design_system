@@ -43,7 +43,7 @@ import { TcComposer, type TcComposerHandle } from './team-chat-composer';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { newId } from '../shared/ids';
 import { scrollBehavior } from '../shared/motion';
-import { dayLabel, useNow } from '../shared/time';
+import { dayLabel, longDate, useNow } from '../shared/time';
 
 /* ---- helpers ---------------------------------------------------------------------- */
 
@@ -396,7 +396,7 @@ export function TeamChatLayout() {
         members: [TC_ME],
         unread: 0,
         mentions: 0,
-        created: new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' }),
+        created: longDate(Date.now()),
       },
     ]);
     setMessages((current) => ({ ...current, [id]: [] }));

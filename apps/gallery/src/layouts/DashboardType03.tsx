@@ -36,7 +36,7 @@ import {
   type Platform,
   type PlatformFilter,
 } from './dashboard-03-data';
-import { ChartCard, DataTable, Legend, nf, pct, signed } from './dashboard-03-parts';
+import { ChartCard, DataTable, Legend, pct } from './dashboard-03-parts';
 import { Histogram, LineChart } from './dashboard-03-lines';
 import { ChannelChart, VersionChart } from './dashboard-03-bars';
 import {
@@ -54,7 +54,7 @@ import {
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { TOAST_PLACEMENT } from '../shared/clipboard';
 import { downloadCsv } from '../shared/download';
-import { compactNumber } from '../shared/format';
+import { compactNumber, formatNumber, signedNumber } from '../shared/format';
 import { clock, dayLabel } from '../shared/time';
 
 interface Filters {
@@ -70,8 +70,8 @@ const FIRST_LOAD_MS = 700;
 
 const PLATFORM_OPTIONS = [{ value: 'all', label: '모든 플랫폼' }, ...PLATFORMS.map((p) => ({ value: p.value, label: p.label }))];
 const sameDay = (a: Date, b: Date) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
-const ms = (value: number) => `${nf(Math.round(value))}ms`;
-const people = (value: number) => `${nf(Math.round(value))}명`;
+const ms = (value: number) => `${formatNumber(Math.round(value))}ms`;
+const people = (value: number) => `${formatNumber(Math.round(value))}명`;
 
 export function DashboardType03() {
   const uid = useId();
@@ -342,7 +342,7 @@ export function DashboardType03() {
                   summary={
                     <>
                       일 평균 {people(activeKpi.value)}
-                      {compare && `, 이전 기간보다 ${signed(activeChange, 1, '%')}`}. 가장 많았던 때는 {longLabels[peakIndex]},{' '}
+                      {compare && `, 이전 기간보다 ${signedNumber(activeChange, { unit: '%' })}`}. 가장 많았던 때는 {longLabels[peakIndex]},{' '}
                       {people(active[peakIndex])}이에요.
                     </>
                   }
@@ -369,7 +369,7 @@ export function DashboardType03() {
                     revealKey={`${revealKey}|${compare}`}
                     height={240}
                     format={people}
-                    axisFormat={(v) => (v >= 10_000 ? compactNumber(v) : nf(v))}
+                    axisFormat={(v) => (v >= 10_000 ? compactNumber(v) : formatNumber(v))}
                     markers={markers}
                     zero={false}
                     ariaLabel="활성 사용자 추이 선 차트"
@@ -457,7 +457,7 @@ export function DashboardType03() {
                   loading={loading}
                   busy={busy}
                   plotHeight={240}
-                  summary={`${CHANNELS[topChannel].label}이 신규 사용자의 ${channelShares[topChannel]}%로 가장 커요(${periodInfo.unit}, 총 ${nf(channelSum)}명).`}
+                  summary={`${CHANNELS[topChannel].label}이 신규 사용자의 ${channelShares[topChannel]}%로 가장 커요(${periodInfo.unit}, 총 ${formatNumber(channelSum)}명).`}
                   legend={
                     <div className="dashboard-03-legend dashboard-03-legend--buttons" role="group" aria-label="유입 채널. 누르면 그 채널만 봅니다.">
                       {CHANNELS.map((channel, i) => (
@@ -505,12 +505,12 @@ export function DashboardType03() {
                   loading={loading}
                   busy={busy}
                   plotHeight={260}
-                  summary={`${riser.label} 사용률이 가장 많이 올랐어요(${signed(riser.value - riser.previous, 1, '%p')}).`}
+                  summary={`${riser.label} 사용률이 가장 많이 올랐어요(${signedNumber(riser.value - riser.previous, { unit: '%p' })}).`}
                   table={() => (
                     <DataTable
                       caption="기능 사용 순위 (활성 사용자 중 사용 비율)"
                       head={['기능', '이번 기간', '이전 기간', '변화']}
-                      rows={data.features.map((f) => [f.label, pct(f.value), pct(f.previous), signed(f.value - f.previous, 1, '%p')])}
+                      rows={data.features.map((f) => [f.label, pct(f.value), pct(f.previous), signedNumber(f.value - f.previous, { unit: '%p' })])}
                     />
                   )}
                 >
@@ -550,7 +550,7 @@ export function DashboardType03() {
                   loading={loading}
                   busy={busy}
                   plotHeight={240}
-                  summary={`전체 NPS ${signed(npsAll.promoters - npsAll.detractors, 0)}. ${npsWorst.label} 사용자의 비추천이 ${npsWorst.detractors}%로 가장 많아요.`}
+                  summary={`전체 NPS ${signedNumber(npsAll.promoters - npsAll.detractors, { digits: 0 })}. ${npsWorst.label} 사용자의 비추천이 ${npsWorst.detractors}%로 가장 많아요.`}
                   legend={
                     <Legend
                       items={[
@@ -569,7 +569,7 @@ export function DashboardType03() {
                         `${row.detractors}%`,
                         `${row.passives}%`,
                         `${row.promoters}%`,
-                        signed(row.promoters - row.detractors, 0),
+                        signedNumber(row.promoters - row.detractors, { digits: 0 }),
                         row.responses,
                       ])}
                     />
@@ -586,7 +586,7 @@ export function DashboardType03() {
                   loading={loading}
                   busy={busy}
                   plotHeight={230}
-                  summary={`${WEEKDAYS[busiest.row]} ${busiest.hour}시에 가장 활발해요(시간당 ${nf(busiest.value)}세션). 평일은 점심과 밤, 주말은 오후가 길어요.`}
+                  summary={`${WEEKDAYS[busiest.row]} ${busiest.hour}시에 가장 활발해요(시간당 ${formatNumber(busiest.value)}세션). 평일은 점심과 밤, 주말은 오후가 길어요.`}
                   table={() => (
                     <DataTable
                       caption="요일 × 시간대 활동 (시간당 평균 세션)"
@@ -608,15 +608,15 @@ export function DashboardType03() {
                   plotHeight={240}
                   summary={
                     breaches.length
-                      ? `p95가 ${breaches.length}개 구간에서 SLO ${nf(SLO_MS)}ms를 넘었어요(${breaches.map((i) => labels[i]).join(', ')}).`
-                      : `모든 구간의 p95가 SLO ${nf(SLO_MS)}ms 안이에요.`
+                      ? `p95가 ${breaches.length}개 구간에서 SLO ${formatNumber(SLO_MS)}ms를 넘었어요(${breaches.map((i) => labels[i]).join(', ')}).`
+                      : `모든 구간의 p95가 SLO ${formatNumber(SLO_MS)}ms 안이에요.`
                   }
                   legend={
                     <Legend
                       items={[
                         { key: 'p95', label: 'p95', tone: 'accent', shape: 'line' },
                         { key: 'p50', label: 'p50', tone: 'tone-3', shape: 'line' },
-                        { key: 'slo', label: `SLO ${nf(SLO_MS)}ms`, tone: 'context', shape: 'dash' },
+                        { key: 'slo', label: `SLO ${formatNumber(SLO_MS)}ms`, tone: 'context', shape: 'dash' },
                         ...(breaches.length ? [{ key: 'over', label: 'SLO 초과', tone: 'warning' as const, icon: 'triangle-alert' as const }] : []),
                       ]}
                     />
@@ -640,8 +640,8 @@ export function DashboardType03() {
                     revealKey={revealKey}
                     height={220}
                     format={ms}
-                    axisFormat={(v) => nf(v)}
-                    threshold={{ value: SLO_MS, label: `SLO ${nf(SLO_MS)}ms` }}
+                    axisFormat={(v) => formatNumber(v)}
+                    threshold={{ value: SLO_MS, label: `SLO ${formatNumber(SLO_MS)}ms` }}
                     warnLabel="SLO 초과"
                     ariaLabel="앱 응답 시간 선 차트"
                     series={[
@@ -722,7 +722,7 @@ export function DashboardType03() {
                       rows={SPRINT.days.map((day, i) => [
                         day,
                         SPRINT.remaining[i] ?? '—',
-                        nf(idealAt(i), { maximumFractionDigits: 1 }),
+                        formatNumber(idealAt(i), { maximumFractionDigits: 1 }),
                         SPRINT.scope.find((s) => s.index === i)?.label ?? (i === SPRINT.todayIndex ? '오늘' : ''),
                       ])}
                     />
@@ -733,8 +733,8 @@ export function DashboardType03() {
                     longLabels={SPRINT.days.map((day, i) => (i === SPRINT.todayIndex ? `${day} (오늘)` : day))}
                     revealKey="sprint"
                     height={220}
-                    format={(v) => `${nf(v, { maximumFractionDigits: 1 })}장`}
-                    axisFormat={(v) => nf(v)}
+                    format={(v) => `${formatNumber(v, { maximumFractionDigits: 1 })}장`}
+                    axisFormat={(v) => formatNumber(v)}
                     markers={SPRINT.scope.map((s) => ({ index: s.index, label: s.label }))}
                     maxY={16}
                     ariaLabel="스프린트 번다운 선 차트"
@@ -743,7 +743,7 @@ export function DashboardType03() {
                       { key: 'actual', label: '남은 카드', values: SPRINT.remaining, tone: 'accent', endLabel: true },
                     ]}
                     describe={(i) =>
-                      `${SPRINT.days[i]}, ${SPRINT.remaining[i] === null ? '아직 오지 않은 날' : `남은 카드 ${SPRINT.remaining[i]}장`}, 이상선 ${nf(idealAt(i), { maximumFractionDigits: 1 })}장`
+                      `${SPRINT.days[i]}, ${SPRINT.remaining[i] === null ? '아직 오지 않은 날' : `남은 카드 ${SPRINT.remaining[i]}장`}, 이상선 ${formatNumber(idealAt(i), { maximumFractionDigits: 1 })}장`
                     }
                   />
                 </ChartCard>
@@ -792,8 +792,8 @@ export function DashboardType03() {
                         const progress = goalProgress(goal);
                         return [
                           goal.label,
-                          `${nf(goal.current)}${goal.unit}`,
-                          `${nf(goal.target)}${goal.unit}`,
+                          `${formatNumber(goal.current)}${goal.unit}`,
+                          `${formatNumber(goal.target)}${goal.unit}`,
                           `${Math.round(progress)}%`,
                           progress < QUARTER_ELAPSED - 10 ? '뒤처짐' : '순조',
                         ];

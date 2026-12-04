@@ -14,6 +14,7 @@ import {
 } from '@neowave/core';
 import { LiveRegion } from '../shared/announce';
 import { copyWithToast, TOAST_PLACEMENT } from '../shared/clipboard';
+import { useNow } from '../shared/time';
 
 type PageId = 'not-found' | 'server' | 'maintenance' | 'offline' | 'forbidden';
 
@@ -109,7 +110,8 @@ export function ErrorPagesLayout() {
   const [maintenanceEnd] = useState(() => new Date(Date.now() + (83 * 60 + 12) * 1000));
   const [maintenanceStart] = useState(() => Date.now() - 37 * 60 * 1000);
   const [notify, setNotify] = useState(false);
-  const [now, setNow] = useState(Date.now());
+  // 점검 진행률 시계 — 점검 페이지에서만 1초마다 돈다(켜질 때 다른 탭에 있던 동안 멈춘 시각을 먼저 맞춘다)
+  const now = useNow(1000, page === 'maintenance');
   // 오프라인
   const [offline, setOffline] = useState({ wait: AUTO_RETRY, attempt: 1, trying: false, back: false });
   // 403
@@ -128,14 +130,6 @@ export function ErrorPagesLayout() {
     },
     [],
   );
-
-  // 점검 진행률을 위한 시계 — 다른 탭에 있던 동안 멈춘 시각을 먼저 맞춘다
-  useEffect(() => {
-    if (page !== 'maintenance') return undefined;
-    setNow(Date.now());
-    const timer = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(timer);
-  }, [page]);
 
   // 오프라인 — 몇 초 뒤에 스스로 다시 연결을 시도한다
   const tryReconnect = () => {

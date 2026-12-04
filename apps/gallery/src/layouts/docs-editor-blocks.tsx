@@ -17,7 +17,7 @@ import {
   toast,
 } from '@neowave/core';
 import { docsBlockLabels, type DocsBlock, type DocsBlockType, type DocsMember } from './docs-editor-data';
-import { copyText, TOAST_PLACEMENT } from '../shared/clipboard';
+import { COPY_FAIL_MESSAGE, copyText, TOAST_PLACEMENT } from '../shared/clipboard';
 
 /* ---- Caret helpers (contentEditable="plaintext-only") ------------------------------ */
 
@@ -283,7 +283,7 @@ export function DocsBlockRow({
               data-copied={copied || undefined}
               onClick={async () => {
                 if (!(await copyText(block.text))) {
-                  toast.error('복사하지 못했어요. 직접 선택해 복사해 주세요.', { placement: TOAST_PLACEMENT, autoClose: 3500 });
+                  toast.error(COPY_FAIL_MESSAGE, { placement: TOAST_PLACEMENT, autoClose: 3500 });
                   return;
                 }
                 setCopied(true);

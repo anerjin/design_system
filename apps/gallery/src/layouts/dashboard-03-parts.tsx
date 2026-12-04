@@ -16,23 +16,16 @@ import {
 import { Button, Icon, Skeleton, Table, type IconName, type TableColumn } from '@neowave/core';
 import { stagger, useTokenColors } from './dashboardShared';
 import { LiveRegion } from '../shared/announce';
-import { compactNumber } from '../shared/format';
+import { compactNumber, formatNumber } from '../shared/format';
 
 /* ---- 서식 -------------------------------------------------------------------------------- */
 
-const formatters = new Map<string, Intl.NumberFormat>();
-export const nf = (value: number, options?: Intl.NumberFormatOptions) => {
-  const key = JSON.stringify(options ?? {});
-  let formatter = formatters.get(key);
-  if (!formatter) formatters.set(key, (formatter = new Intl.NumberFormat('ko-KR', options)));
-  return formatter.format(value);
-};
 /** 축 눈금: 1만 미만은 그대로, 넘으면 '1.2만' */
 export const axisNumber = (value: number) =>
-  Math.abs(value) >= 10_000 ? compactNumber(value) : nf(value);
-export const pct = (value: number, digits = 1) => `${nf(value, { minimumFractionDigits: digits, maximumFractionDigits: digits })}%`;
-export const signed = (value: number, digits = 1, unit = '') =>
-  `${value > 0 ? '+' : value < 0 ? '−' : '±'}${nf(Math.abs(value), { minimumFractionDigits: digits, maximumFractionDigits: digits })}${unit}`;
+  Math.abs(value) >= 10_000 ? compactNumber(value) : formatNumber(value);
+/** 고정 자릿수 퍼센트 '12.3%' (증감은 shared/format의 signedNumber) */
+export const pct = (value: number, digits = 1) =>
+  `${formatNumber(value, { minimumFractionDigits: digits, maximumFractionDigits: digits })}%`;
 
 /** 0에서 시작하는 깔끔한 눈금(1·2·2.5·5 × 10^n) */
 export function niceTicks(min: number, max: number, count = 4) {
@@ -226,7 +219,7 @@ type Row = Record<string, string>;
 export function DataTable({ caption, head, rows }: { caption: string; head: string[]; rows: (string | number)[][] }) {
   const columns: TableColumn<Row>[] = head.map((label, i) => ({ key: `c${i}`, label, align: i === 0 ? 'left' : 'right' }));
   const data: Row[] = rows.map((row) =>
-    Object.fromEntries(row.map((cell, i) => [`c${i}`, typeof cell === 'number' ? nf(cell) : cell])),
+    Object.fromEntries(row.map((cell, i) => [`c${i}`, typeof cell === 'number' ? formatNumber(cell) : cell])),
   );
   return <Table size="sm" pinRows columns={columns} data={data} aria-label={caption} className="dashboard-03-table" />;
 }

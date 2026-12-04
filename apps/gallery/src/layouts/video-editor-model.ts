@@ -4,6 +4,7 @@
  */
 import { useSyncExternalStore } from 'react';
 import { newId } from '../shared/ids';
+import { durationText } from '../shared/time';
 
 export const FPS = 30;
 export const FRAME = 1 / FPS;
@@ -147,13 +148,8 @@ export function formatShort(t: number): string {
 }
 
 /** 6초 · 6.5초 · 1분 2초 */
-export function formatDuration(t: number): string {
-  const r = Math.round(t * 10) / 10;
-  if (r < 60) return `${Number.isInteger(r) ? r : r.toFixed(1)}초`;
-  const m = Math.floor(r / 60);
-  const s = Math.round(r - m * 60);
-  return s ? `${m}분 ${s}초` : `${m}분`;
-}
+/** 클립 길이 — 1분 미만은 0.1초까지('6.5초'), 넘으면 분·초('1분 2초'). 표기는 shared/time의 durationText */
+export const formatDuration = (t: number): string => durationText(t, { precise: t >= 60 });
 
 export const snapFrame = (t: number) => Math.round(t * FPS) / FPS;
 

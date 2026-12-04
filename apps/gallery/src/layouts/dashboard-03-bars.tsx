@@ -9,7 +9,8 @@ import { useMemo, useRef } from 'react';
 import { Chart, type ChartProps } from '@neowave/core';
 import { useTokenColors } from './dashboardShared';
 import { CHANNELS, type Channel, type VersionSeries } from './dashboard-03-data';
-import { axisNumber, nf, withAlpha } from './dashboard-03-parts';
+import { axisNumber, withAlpha } from './dashboard-03-parts';
+import { formatNumber } from '../shared/format';
 
 const SERIES_TOKENS = ['--nw-accent', '--nw-tone-2', '--nw-tone-4', '--nw-tone-3', '--nw-card'] as const;
 /** 누적 조각 사이에만 카드색 2px(막대 옆면에는 테를 두르지 않는다) */
@@ -63,8 +64,8 @@ export function ChannelChart({
             itemSort: (a: TipItem, b: TipItem) => a.datasetIndex - b.datasetIndex,
             callbacks: {
               title: (items: TipItem[]) => long.current[items[0]?.dataIndex ?? 0] ?? '',
-              label: (item: TipItem) => ` ${nf(item.parsed.y ?? 0)}명  ${item.dataset.label ?? ''}`,
-              footer: (items: TipItem[]) => `합계 ${nf(items.reduce((total, item) => total + (item.parsed.y ?? 0), 0))}명`,
+              label: (item: TipItem) => ` ${formatNumber(item.parsed.y ?? 0)}명  ${item.dataset.label ?? ''}`,
+              footer: (items: TipItem[]) => `합계 ${formatNumber(items.reduce((total, item) => total + (item.parsed.y ?? 0), 0))}명`,
             },
           },
         },
@@ -142,7 +143,7 @@ export function VersionChart({
             itemSort: (a: TipItem, b: TipItem) => a.datasetIndex - b.datasetIndex,
             callbacks: {
               title: (items: TipItem[]) => long.current[items[0]?.dataIndex ?? 0] ?? '',
-              label: (item: TipItem) => ` ${nf(item.parsed.y ?? 0, { maximumFractionDigits: 1 })}%  ${item.dataset.label ?? ''}`,
+              label: (item: TipItem) => ` ${formatNumber(item.parsed.y ?? 0, { maximumFractionDigits: 1 })}%  ${item.dataset.label ?? ''}`,
             },
           },
         },

@@ -69,7 +69,7 @@ import { copyWithToast, TOAST_PLACEMENT } from '../shared/clipboard';
 import { downloadFile } from '../shared/download';
 import { newId } from '../shared/ids';
 import { prefersReducedMotion, scrollBehavior } from '../shared/motion';
-import { relativeTime, useNow } from '../shared/time';
+import { longDate, relativeTime, useNow } from '../shared/time';
 import { emailError } from '../shared/validate';
 
 /* ---- helpers ---------------------------------------------------------------------- */
@@ -84,8 +84,6 @@ const NARROW = 900;
 const textBlock = (block: DocsBlock) => block.type !== 'divider';
 const words = (text: string) => text.trim().split(/\s+/).filter(Boolean).length;
 
-const today = () =>
-  new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' });
 
 function markdown(page: DocsPage) {
   const lines = page.blocks.map((block) => {
@@ -450,7 +448,7 @@ export function DocsEditorLayout() {
       favorite: false,
       cover: null,
       author: DOCS_ME,
-      createdAt: today(),
+      createdAt: longDate(Date.now()),
       updatedAt: Date.now(),
       blocks: [{ id: newId('b'), type: 'p', text: '' }],
     };

@@ -10,7 +10,7 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { CountingNumber, Icon, Progress, Skeleton, Tooltip, type TooltipPlacement } from '@neowave/core';
 import { stagger } from './dashboardShared';
-import { compactNumber } from '../shared/format';
+import { compactNumber, formatNumber, signedNumber } from '../shared/format';
 import {
   GOALS,
   QUARTER_ELAPSED,
@@ -26,9 +26,7 @@ import {
   CursorStatus,
   RAMP,
   Sparkline,
-  nf,
   pct,
-  signed,
   useElementSize,
   usePlotCursor,
   useRampInk,
@@ -37,7 +35,7 @@ import {
 const vars = (values: Record<string, string | number>) => values as CSSProperties;
 /** 큰 수는 '247만'처럼 줄인다(10만 이상) */
 export const count = (value: number) =>
-  value >= 100_000 ? compactNumber(value) : nf(value);
+  value >= 100_000 ? compactNumber(value) : formatNumber(value);
 
 /** 여러 줄 Tooltip 내용: 제목 + 값이 앞에 오는 줄들 */
 function TipBody({ title, lines }: { title: string; lines: string[] }) {
@@ -78,7 +76,7 @@ export function KpiTile({ kpi, compare, loading, index }: { kpi: Kpi; compare: b
           {compare && (
             <p className="dashboard-03-kpi-delta" data-trend={trend}>
               <Icon name={flat ? 'minus' : delta > 0 ? 'trending-up' : 'trending-down'} size={14} aria-hidden="true" />
-              <span>{signed(delta, digits, unit)}</span>
+              <span>{signedNumber(delta, { digits, unit })}</span>
               <span className="dashboard-03-muted">이전 기간 대비</span>
             </p>
           )}
@@ -131,7 +129,7 @@ export function PlatformSplit({
             style={vars({ '--share': shares[i] })}
             // 마지막 칸은 카드 오른쪽 끝이라 왼쪽으로 연다(가운데 정렬이면 스크롤러 밖으로 넘친다)
             placement={i === items.length - 1 ? 'left' : 'bottom'}
-            content={`${item.label} ${shares[i]}% · 일 평균 ${nf(item.users)}명`}
+            content={`${item.label} ${shares[i]}% · 일 평균 ${formatNumber(item.users)}명`}
           >
             <button
               type="button"
@@ -139,7 +137,7 @@ export function PlatformSplit({
               data-slot={i + 1}
               data-dim={(selected !== 'all' && selected !== item.platform) || undefined}
               aria-pressed={selected === item.platform}
-              aria-label={`${item.label} ${shares[i]}%, 일 평균 ${nf(item.users)}명`}
+              aria-label={`${item.label} ${shares[i]}%, 일 평균 ${formatNumber(item.users)}명`}
               onClick={() => onSelect(item.platform)}
             >
               {(shares[i] / 100) * width >= 40 && <span aria-hidden="true">{shares[i]}%</span>}
@@ -169,9 +167,9 @@ export function Funnel({ steps }: { steps: FunnelStep[] }) {
   const worst = rate.reduce((w, r, i) => (i > 0 && r < rate[w] ? i : w), 1);
   const lines = (i: number) =>
     i === 0
-      ? [`${nf(steps[0].count)}회 이번 기간`]
+      ? [`${formatNumber(steps[0].count)}회 이번 기간`]
       : [
-          `${nf(steps[i].count)}회 이번 기간`,
+          `${formatNumber(steps[i].count)}회 이번 기간`,
           `${pct(rate[i] * 100)} 앞 단계에서 전환`,
           `${pct((steps[i].count / first) * 100)} ${steps[0].label} 대비`,
         ];
@@ -218,7 +216,7 @@ export function FeatureBars({ features }: { features: DashboardData['features'] 
   const cursor = usePlotCursor(features.length, 'y');
   const lines = (i: number) => [
     `${pct(features[i].value)} 활성 사용자 중 사용`,
-    `${signed(features[i].value - features[i].previous, 1, '%p')} 이전 기간 대비`,
+    `${signedNumber(features[i].value - features[i].previous, { unit: '%p' })} 이전 기간 대비`,
   ];
   return (
     <div className="dashboard-03-rows" role="group" aria-label="기능 사용 순위. 화살표 키로 기능을 옮길 수 있어요." {...cursor.plotProps}>
@@ -270,7 +268,7 @@ export function NpsBars({ rows }: { rows: NpsRow[] }) {
     `${row.promoters}% 추천 (9–10점)`,
     `${row.passives}% 중립 (7–8점)`,
     `${row.detractors}% 비추천 (0–6점)`,
-    `${nf(row.responses)}건 응답`,
+    `${formatNumber(row.responses)}건 응답`,
   ];
   return (
     <div ref={ref} className="dashboard-03-rows" role="group" aria-label="만족도(NPS). 화살표 키로 행을 옮길 수 있어요." {...cursor.plotProps}>
@@ -285,11 +283,11 @@ export function NpsBars({ rows }: { rows: NpsRow[] }) {
           >
             <span className="dashboard-03-row-label">
               {row.label}
-              <small>응답 {nf(row.responses)}건</small>
+              <small>응답 {formatNumber(row.responses)}건</small>
             </span>
             <Tooltip
               className="dashboard-03-nps-tip"
-              content={<TipBody title={`${row.label} · NPS ${signed(score(row), 0)}`} lines={lines(row)} />}
+              content={<TipBody title={`${row.label} · NPS ${signedNumber(score(row), { digits: 0 })}`} lines={lines(row)} />}
               open={cursor.byKey && cursor.index === i}
               placement={i === 0 ? 'bottom' : 'top'}
             >
@@ -319,7 +317,7 @@ export function NpsBars({ rows }: { rows: NpsRow[] }) {
             </Tooltip>
             <span className="dashboard-03-nps-score">
               <span className="dashboard-03-muted">NPS </span>
-              {signed(score(row), 0)}
+              {signedNumber(score(row), { digits: 0 })}
             </span>
           </li>
         ))}
@@ -327,7 +325,7 @@ export function NpsBars({ rows }: { rows: NpsRow[] }) {
       <CursorStatus
         text={
           cursor.byKey && cursor.index !== null
-            ? `${rows[cursor.index].label}, NPS ${signed(score(rows[cursor.index]), 0)}, ${lines(rows[cursor.index]).join(', ')}`
+            ? `${rows[cursor.index].label}, NPS ${signedNumber(score(rows[cursor.index]), { digits: 0 })}, ${lines(rows[cursor.index]).join(', ')}`
             : ''
         }
       />
@@ -405,7 +403,7 @@ export function CohortHeatmap({ cohorts, revealKey }: { cohorts: DashboardData['
     const title = `${row.long} · ${n}${unit}차`;
     return value === null
       ? `${title}: 아직 지나지 않았어요`
-      : `${title}: ${pct(value)} (${nf(Math.round((row.size * value) / 100))}명 / ${nf(row.size)}명)`;
+      : `${title}: ${pct(value)} (${formatNumber(Math.round((row.size * value) / 100))}명 / ${formatNumber(row.size)}명)`;
   };
   return (
     <HeatScroller
@@ -429,7 +427,7 @@ export function CohortHeatmap({ cohorts, revealKey }: { cohorts: DashboardData['
           {rows.map((row, r) => (
             <div key={`${revealKey}|${row.label}`} className="dashboard-03-heat-row" style={vars({ '--r': r })}>
               <span className="dashboard-03-heat-label">{row.label}</span>
-              <span className="dashboard-03-heat-size">{nf(row.size)}</span>
+              <span className="dashboard-03-heat-size">{formatNumber(row.size)}</span>
               {row.values.map((value, n) => {
                 const index = r * cols + n;
                 const step = value === null ? undefined : n === 0 ? 'base' : cohortStep(value);
@@ -471,7 +469,7 @@ export function ActivityHeatmap({ activity, revealKey }: { activity: number[][];
   const min = Math.min(...flat);
   const max = Math.max(...flat);
   const step = (value: number) => Math.min(6, Math.floor(((value - min) / (max - min || 1)) * 7));
-  const text = (r: number, h: number) => `${WEEK_LONG[r]} ${h}시: 시간당 ${nf(activity[r][h])}세션`;
+  const text = (r: number, h: number) => `${WEEK_LONG[r]} ${h}시: 시간당 ${formatNumber(activity[r][h])}세션`;
   return (
     <>
       <HeatScroller
@@ -518,7 +516,7 @@ export function ActivityHeatmap({ activity, revealKey }: { activity: number[][];
           </div>
         )}
       </HeatScroller>
-      <RampLegend low={`${nf(min)}세션`} high={`${nf(max)}세션`} />
+      <RampLegend low={`${formatNumber(min)}세션`} high={`${formatNumber(max)}세션`} />
     </>
   );
 }
@@ -536,7 +534,7 @@ export function GoalMeters() {
         {GOALS.map((goal) => {
           const progress = goalProgress(goal);
           const behind = progress < QUARTER_ELAPSED - 10;
-          const value = (v: number) => nf(v, { minimumFractionDigits: goal.digits ?? 0, maximumFractionDigits: goal.digits ?? 0 });
+          const value = (v: number) => formatNumber(v, { minimumFractionDigits: goal.digits ?? 0, maximumFractionDigits: goal.digits ?? 0 });
           return (
             <li key={goal.key} className="dashboard-03-goal" data-behind={behind || undefined}>
               <span className="dashboard-03-goal-name">
