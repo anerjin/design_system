@@ -1,0 +1,130 @@
+/**
+ * NEOWAVE brand color.
+ *
+ * One input color (`--nw-brand`, optional `--nw-brand-dark`) drives the primary role and the
+ * selected/active role. Everything else (focus, status colors, tones, lines, ink) stays with the style.
+ *
+ *   <html data-nw-brand="blue">                                 preset
+ *   <html data-nw-brand="custom" style="--nw-brand: #e30613">   any color
+ *
+ * Inputs from the style (tokens.css for neowave, themes/<id>.css for the others):
+ *   --nw-style-primary[-content|-strong|-hover], --nw-style-selected[-content|-strong|-hover|-soft]
+ * Without a brand those pass straight through, so neowave looks exactly as before.
+ *
+ * Derivation works on WCAG luminance in linear sRGB, Y = 0.2126 r + 0.7152 g + 0.0722 b
+ * (relative color syntax: `color(from X srgb-linear r g b)`). Mirror in JS:
+ * src/react/theme/brandColor.ts — change both together; tests/brand-color.test.ts sweeps the hue wheel.
+ *   content  black when Y ≥ 0.1791 else white  → ≥ 4.58:1 on the fill, always
+ *   strong   light: scale linear channels down to Y ≤ 0.155  (≥ 4.6:1 on #f3f3f3)
+ *            dark:  mix toward white in linear light to Y ≥ 0.27 (≥ 4.6:1 on #262626)
+ *   fill     dark mode lifts the fill to Y ≥ 0.343 unless --nw-brand-dark is given
+ *   hover    keeps contrast and stays visible: lighter under black text or on near-black, darker under white text or on near-white
+ *
+ * Custom properties resolve where they are declared and are inherited as values, so the derived
+ * privates are declared on every [data-nw-brand] element, and the public roles on every scope.
+ */
+
+@layer tokens {
+  /* Presets — keep in sync with BRAND_PRESETS in src/react/theme/registry.ts (a test compares them). */
+  [data-nw-brand='blue'] { --nw-brand: #2563eb; }
+  [data-nw-brand='indigo'] { --nw-brand: #4f46e5; }
+  [data-nw-brand='violet'] { --nw-brand: #7c3aed; }
+  [data-nw-brand='pink'] { --nw-brand: #db2777; }
+  [data-nw-brand='red'] { --nw-brand: #dc2626; }
+  [data-nw-brand='orange'] { --nw-brand: #ea580c; }
+  [data-nw-brand='green'] { --nw-brand: #15803d; }
+  [data-nw-brand='teal'] { --nw-brand: #0f766e; }
+
+  [data-nw-brand] {
+    /* dark-mode fill: --nw-brand-dark, or the brand lifted to Y ≥ 0.343 */
+    --_nw-brand-fill-d: var(
+      --nw-brand-dark,
+      color(
+        from var(--nw-brand) srgb-linear
+          calc(r + max(0, (0.343 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) / (1 - (0.2126 * r + 0.7152 * g + 0.0722 * b))) * (1 - r))
+          calc(g + max(0, (0.343 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) / (1 - (0.2126 * r + 0.7152 * g + 0.0722 * b))) * (1 - g))
+          calc(b + max(0, (0.343 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) / (1 - (0.2126 * r + 0.7152 * g + 0.0722 * b))) * (1 - b))
+      )
+    );
+
+    --_nw-brand-fill: light-dark(var(--nw-brand), var(--_nw-brand-fill-d));
+
+    --_nw-brand-content: light-dark(
+      color(
+        from var(--nw-brand) srgb-linear
+          clamp(0, (0.1791 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1000000, 1)
+          clamp(0, (0.1791 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1000000, 1)
+          clamp(0, (0.1791 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1000000, 1)
+      ),
+      color(
+        from var(--_nw-brand-fill-d) srgb-linear
+          clamp(0, (0.1791 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1000000, 1)
+          clamp(0, (0.1791 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1000000, 1)
+          clamp(0, (0.1791 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1000000, 1)
+      )
+    );
+
+    --_nw-brand-strong: light-dark(
+      color(
+        from var(--nw-brand) srgb-linear
+          calc(r * min(1, 0.155 / max(0.000001, 0.2126 * r + 0.7152 * g + 0.0722 * b)))
+          calc(g * min(1, 0.155 / max(0.000001, 0.2126 * r + 0.7152 * g + 0.0722 * b)))
+          calc(b * min(1, 0.155 / max(0.000001, 0.2126 * r + 0.7152 * g + 0.0722 * b)))
+      ),
+      color(
+        from var(--nw-brand-dark, var(--nw-brand)) srgb-linear
+          calc(r + max(0, (0.27 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) / (1 - (0.2126 * r + 0.7152 * g + 0.0722 * b))) * (1 - r))
+          calc(g + max(0, (0.27 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) / (1 - (0.2126 * r + 0.7152 * g + 0.0722 * b))) * (1 - g))
+          calc(b + max(0, (0.27 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) / (1 - (0.2126 * r + 0.7152 * g + 0.0722 * b))) * (1 - b))
+      )
+    );
+
+    /* black text: 12% toward white · pale (Y > 0.8): ×0.82 · very dark (Y < 0.03): 3.5% toward white · else ×0.82 */
+    --_nw-brand-hover: light-dark(
+      color(
+        from var(--nw-brand) srgb-linear
+          calc((1 - clamp(0, (0.1791 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1000000, 1) - clamp(0, ((0.2126 * r + 0.7152 * g + 0.0722 * b) - 0.8) * 1000000, 1)) * (r + 0.12 * (1 - r)) + clamp(0, (0.03 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1000000, 1) * (r + 0.035 * (1 - r)) + (1 - (1 - clamp(0, (0.1791 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1000000, 1) - clamp(0, ((0.2126 * r + 0.7152 * g + 0.0722 * b) - 0.8) * 1000000, 1)) - clamp(0, (0.03 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1000000, 1)) * r * 0.82)
+          calc((1 - clamp(0, (0.1791 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1000000, 1) - clamp(0, ((0.2126 * r + 0.7152 * g + 0.0722 * b) - 0.8) * 1000000, 1)) * (g + 0.12 * (1 - g)) + clamp(0, (0.03 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1000000, 1) * (g + 0.035 * (1 - g)) + (1 - (1 - clamp(0, (0.1791 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1000000, 1) - clamp(0, ((0.2126 * r + 0.7152 * g + 0.0722 * b) - 0.8) * 1000000, 1)) - clamp(0, (0.03 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1000000, 1)) * g * 0.82)
+          calc((1 - clamp(0, (0.1791 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1000000, 1) - clamp(0, ((0.2126 * r + 0.7152 * g + 0.0722 * b) - 0.8) * 1000000, 1)) * (b + 0.12 * (1 - b)) + clamp(0, (0.03 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1000000, 1) * (b + 0.035 * (1 - b)) + (1 - (1 - clamp(0, (0.1791 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1000000, 1) - clamp(0, ((0.2126 * r + 0.7152 * g + 0.0722 * b) - 0.8) * 1000000, 1)) - clamp(0, (0.03 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1000000, 1)) * b * 0.82)
+      ),
+      color(
+        from var(--_nw-brand-fill-d) srgb-linear
+          calc((1 - clamp(0, (0.1791 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1000000, 1) - clamp(0, ((0.2126 * r + 0.7152 * g + 0.0722 * b) - 0.8) * 1000000, 1)) * (r + 0.12 * (1 - r)) + clamp(0, (0.03 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1000000, 1) * (r + 0.035 * (1 - r)) + (1 - (1 - clamp(0, (0.1791 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1000000, 1) - clamp(0, ((0.2126 * r + 0.7152 * g + 0.0722 * b) - 0.8) * 1000000, 1)) - clamp(0, (0.03 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1000000, 1)) * r * 0.82)
+          calc((1 - clamp(0, (0.1791 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1000000, 1) - clamp(0, ((0.2126 * r + 0.7152 * g + 0.0722 * b) - 0.8) * 1000000, 1)) * (g + 0.12 * (1 - g)) + clamp(0, (0.03 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1000000, 1) * (g + 0.035 * (1 - g)) + (1 - (1 - clamp(0, (0.1791 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1000000, 1) - clamp(0, ((0.2126 * r + 0.7152 * g + 0.0722 * b) - 0.8) * 1000000, 1)) - clamp(0, (0.03 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1000000, 1)) * g * 0.82)
+          calc((1 - clamp(0, (0.1791 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1000000, 1) - clamp(0, ((0.2126 * r + 0.7152 * g + 0.0722 * b) - 0.8) * 1000000, 1)) * (b + 0.12 * (1 - b)) + clamp(0, (0.03 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1000000, 1) * (b + 0.035 * (1 - b)) + (1 - (1 - clamp(0, (0.1791 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1000000, 1) - clamp(0, ((0.2126 * r + 0.7152 * g + 0.0722 * b) - 0.8) * 1000000, 1)) - clamp(0, (0.03 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1000000, 1)) * b * 0.82)
+      )
+    );
+
+    --_nw-brand-soft: color-mix(in oklab, var(--_nw-brand-fill) 12%, transparent);
+  }
+
+  /* Content scopes (photos, products, generated art) keep the neutral palette: cut the brand. */
+  [data-nw-palette] {
+    --nw-brand: initial;
+    --nw-brand-dark: initial;
+    --_nw-brand-fill: initial;
+    --_nw-brand-content: initial;
+    --_nw-brand-strong: initial;
+    --_nw-brand-hover: initial;
+    --_nw-brand-soft: initial;
+  }
+
+  /* Public roles, re-declared on every scope so a nested theme picks up its own style inputs. */
+  :root,
+  [data-theme],
+  [data-nw-theme],
+  [data-nw-mode],
+  [data-nw-palette],
+  [data-nw-brand] {
+    --nw-primary: var(--_nw-brand-fill, var(--nw-style-primary));
+    --nw-primary-content: var(--_nw-brand-content, var(--nw-style-primary-content));
+    --nw-primary-strong: var(--_nw-brand-strong, var(--nw-style-primary-strong));
+    --nw-primary-hover: var(--_nw-brand-hover, var(--nw-style-primary-hover));
+
+    --nw-selected: var(--_nw-brand-fill, var(--nw-style-selected));
+    --nw-selected-content: var(--_nw-brand-content, var(--nw-style-selected-content));
+    --nw-selected-strong: var(--_nw-brand-strong, var(--nw-style-selected-strong));
+    --nw-selected-hover: var(--_nw-brand-hover, var(--nw-style-selected-hover));
+    --nw-selected-soft: var(--_nw-brand-soft, var(--nw-style-selected-soft));
+  }
+}
