@@ -103,9 +103,8 @@
     background:
       linear-gradient(var(--nw-ink-subtle) 0 0) 50% 50% / 2px 40% no-repeat,
       var(--nw-card);
-    box-shadow:
-      0 0 0 1px var(--nw-line-strong),
-      var(--nw-shadow-md);
+    outline: 1px solid var(--nw-line-strong); /* ring; the shadow token stays alone (it may be none) */
+    box-shadow: var(--nw-shadow-md);
     translate: 50% -50%;
     pointer-events: none;
     transition: height var(--nw-transition-fast);

@@ -61,7 +61,7 @@
     width: calc(100% + 0.75rem);
     height: var(--_line);
     border-radius: var(--_line);
-    background: linear-gradient(var(--_tone), var(--_tone)) left / 0% 100% no-repeat var(--nw-line-strong);
+    background: linear-gradient(var(--_tone), var(--_tone)) left / 0% 100% no-repeat var(--nw-track);
     translate: -50% 0;
     transition: background-size var(--nw-transition-instant);
   }

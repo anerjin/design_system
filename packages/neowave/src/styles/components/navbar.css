@@ -76,10 +76,22 @@
     --_fg: var(--nw-primary-content);
   }
 
+  /* Depth from the token (a theme may set it to none, so nothing else shares this list) and a
+   * hairline just under the bar, where a 0 1px 0 shadow would sit, drawn by its own box */
   .nw-navbar--shadow {
-    box-shadow:
-      0 1px 0 var(--_line),
-      var(--nw-depth-bar);
+    box-shadow: var(--nw-depth-bar);
+  }
+  .nw-navbar--shadow:not(.nw-navbar--sticky, .nw-navbar--fixed-top, .nw-navbar--fixed-bottom) {
+    position: relative;
+  }
+  .nw-navbar--shadow::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    inset-inline: 0;
+    height: 1px;
+    background: var(--_line);
+    pointer-events: none;
   }
 
   /* ---- Position ------------------------------------------------------- */

@@ -25,6 +25,7 @@
     --_border-hover: var(--nw-line-strong);
     --_sheen: var(--nw-sheen-button); /* background-image over --_bg (glossy themes) */
     --_depth: var(--nw-depth-button);
+    --_shift: var(--nw-press-shift); /* variants without a shadow set 0 0 */
 
     display: inline-flex;
     flex-shrink: 0;
@@ -67,7 +68,7 @@
   .nw-button:active,
   .nw-button.is-active {
     scale: var(--nw-scale-press);
-    translate: var(--nw-press-shift);
+    translate: var(--_shift);
     box-shadow: var(--nw-depth-pressed, var(--_depth));
   }
 
@@ -187,6 +188,7 @@
     --_bg: transparent;
     --_sheen: none;
     --_depth: none;
+    --_shift: 0 0;
     --_fg: var(--_tone-text);
     --_border: transparent;
     --_bg-hover: color-mix(in srgb, var(--_tone) 8%, transparent);
@@ -198,6 +200,7 @@
     --_bg: transparent;
     --_sheen: none;
     --_depth: none;
+    --_shift: 0 0;
     --_fg: var(--_tone-text);
     --_border: transparent;
     --_bg-hover: transparent;

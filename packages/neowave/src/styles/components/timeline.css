@@ -55,7 +55,7 @@
     margin: 0;
     border: 0;
     border-radius: var(--_line);
-    background: linear-gradient(var(--nw-selected), var(--nw-selected)) no-repeat var(--nw-line-strong);
+    background: linear-gradient(var(--nw-selected), var(--nw-selected)) no-repeat var(--nw-track);
     background-position: var(--_line-start);
     background-size: var(--_line-empty);
     transition: background-size var(--nw-transition-instant);

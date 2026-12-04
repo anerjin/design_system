@@ -111,7 +111,7 @@
     border-radius: var(--nw-radius-item) var(--nw-radius-item) 0 0;
   }
   .nw-tabs--border > .nw-tabs__list > .nw-tabs__tab:hover::after {
-    background: var(--nw-line-strong);
+    background: var(--nw-track);
   }
   .nw-tabs--border > .nw-tabs__list > .nw-tabs__tab.is-active::after {
     background: var(--nw-selected);

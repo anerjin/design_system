@@ -56,10 +56,9 @@
       box-shadow var(--nw-transition-fast),
       scale var(--nw-spring-press);
   }
+  /* Items have no shadow, so a style's press shift and pressed depth do not apply */
   .nw-dock__item:active {
     scale: var(--nw-scale-press);
-    translate: var(--nw-press-shift);
-    box-shadow: var(--nw-depth-pressed, none); /* items have no resting shadow */
   }
 
   @media (hover: hover) {
