@@ -64,6 +64,13 @@ import {
   type DocsBlockAction,
   type SlashCommand,
 } from './docs-editor-blocks';
+import { LiveRegion, useAnnouncer } from '../shared/announce';
+import { copyWithToast, TOAST_PLACEMENT } from '../shared/clipboard';
+import { downloadFile } from '../shared/download';
+import { newId } from '../shared/ids';
+import { prefersReducedMotion, scrollBehavior } from '../shared/motion';
+import { relativeTime, useNow } from '../shared/time';
+import { emailError } from '../shared/validate';
 
 /* ---- helpers ---------------------------------------------------------------------- */
 
@@ -74,20 +81,8 @@ type Slash = { blockId: string; start: number; query: string; index: number; top
 type TreeRow = { page: DocsPage; level: number; hasChildren: boolean; expanded: boolean; posinset: number; setsize: number };
 
 const NARROW = 900;
-let uid = 0;
-const newId = (prefix: string) => `${prefix}-${Date.now().toString(36)}-${++uid}`;
-const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const textBlock = (block: DocsBlock) => block.type !== 'divider';
 const words = (text: string) => text.trim().split(/\s+/).filter(Boolean).length;
-
-function relative(at: number, now: number) {
-  const minutes = Math.floor(Math.max(0, now - at) / 60_000);
-  if (minutes < 1) return '방금 전';
-  if (minutes < 60) return `${minutes}분 전`;
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}시간 전`;
-  return `${Math.floor(hours / 24)}일 전`;
-}
 
 const today = () =>
   new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' });
@@ -158,7 +153,7 @@ export function DocsEditorLayout() {
   const [focusThread, setFocusThread] = useState<string | null>(null);
   const [saveState, setSaveState] = useState<'saved' | 'saving'>('saved');
   const [savedAt, setSavedAt] = useState(() => Date.now() - 12 * 60_000);
-  const [now, setNow] = useState(() => Date.now());
+  const now = useNow(30_000);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [slash, setSlash] = useState<Slash>(null);
   const [flashId, setFlashId] = useState<string | null>(null);
@@ -170,7 +165,7 @@ export function DocsEditorLayout() {
   const [inviteEmail, setInviteEmail] = useState('');
   const [inviteRole, setInviteRole] = useState('edit');
   const [inviteError, setInviteError] = useState('');
-  const [announcement, setAnnouncement] = useState('');
+  const [announcement, announce] = useAnnouncer();
 
   const page = pages.find((item) => item.id === currentId) ?? pages[0];
   const blocks = page.blocks;
@@ -255,9 +250,7 @@ export function DocsEditorLayout() {
 
   /* ---- effects ---- */
   useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), 30_000);
     return () => {
-      window.clearInterval(timer);
       window.clearTimeout(saveTimer.current);
       window.clearTimeout(flashTimer.current);
     };
@@ -287,7 +280,7 @@ export function DocsEditorLayout() {
     const before = flip.current;
     if (before && canvas.current) {
       flip.current = null;
-      if (!reducedMotion()) {
+      if (!prefersReducedMotion()) {
         canvas.current.querySelectorAll<HTMLElement>('[data-block-id]').forEach((element) => {
           const top = before.get(element.dataset.blockId ?? '');
           if (top === undefined) return;
@@ -374,7 +367,7 @@ export function DocsEditorLayout() {
     if (!commentsOpen || !focusThread) return;
     const frame = requestAnimationFrame(() => {
       const element = document.getElementById(`${baseId}-thread-${focusThread}`);
-      element?.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' });
+      element?.scrollIntoView({ block: 'nearest', behavior: scrollBehavior() });
       element?.focus({ preventScroll: true });
     });
     return () => cancelAnimationFrame(frame);
@@ -387,16 +380,14 @@ export function DocsEditorLayout() {
     saveTimer.current = window.setTimeout(() => {
       setSaveState('saved');
       setSavedAt(Date.now());
-      setNow(Date.now());
-      setAnnouncement('변경 사항을 저장했습니다.');
+      announce('변경 사항을 저장했습니다.');
     }, 900);
   }
   function saveNow() {
     window.clearTimeout(saveTimer.current);
     setSaveState('saved');
     setSavedAt(Date.now());
-    setNow(Date.now());
-    setAnnouncement('문서를 저장했습니다.');
+    announce('문서를 저장했습니다.');
   }
 
   function updatePage(id: string, change: (item: DocsPage) => DocsPage, dirty = true) {
@@ -467,7 +458,7 @@ export function DocsEditorLayout() {
     if (parentId) setExpanded((current) => new Set(current).add(parentId));
     setQuery('');
     markDirty();
-    setAnnouncement(`새 페이지를 만들었습니다${parentId ? ' (하위 페이지)' : ''}.`);
+    announce(`새 페이지를 만들었습니다${parentId ? ' (하위 페이지)' : ''}.`);
     // 새 페이지가 상태에 들어간 다음 연다
     requestAnimationFrame(() => openPage(id, { focusTitle: true }));
   }
@@ -488,7 +479,7 @@ export function DocsEditorLayout() {
       return [...current.slice(0, index + 1), copy, ...current.slice(index + 1)];
     });
     markDirty();
-    toast.success(`‘${copy.title}’을 만들었습니다.`, { placement: 'bottom-center', autoClose: 2600 });
+    toast.success(`‘${copy.title}’을 만들었습니다.`, { placement: TOAST_PLACEMENT, autoClose: 2600 });
   }
 
   function deletePage(id: string) {
@@ -512,7 +503,7 @@ export function DocsEditorLayout() {
     markDirty();
     let handle: { close: () => void } | undefined;
     handle = toast.info(`‘${target?.title || '제목 없음'}’ 페이지를 삭제했습니다.`, {
-      placement: 'bottom-center',
+      placement: TOAST_PLACEMENT,
       autoClose: 6000,
       actions: (
         <Button
@@ -521,7 +512,7 @@ export function DocsEditorLayout() {
           onClick={() => {
             setPages(snapshot);
             handle?.close();
-            setAnnouncement('삭제를 되돌렸습니다.');
+            announce('삭제를 되돌렸습니다.');
           }}
         >
           되돌리기
@@ -533,7 +524,7 @@ export function DocsEditorLayout() {
   function toggleFavorite(id: string) {
     const target = pages.find((item) => item.id === id);
     updatePage(id, (item) => ({ ...item, favorite: !item.favorite }), false);
-    setAnnouncement(target?.favorite ? '즐겨찾기에서 뺐습니다.' : '즐겨찾기에 추가했습니다.');
+    announce(target?.favorite ? '즐겨찾기에서 뺐습니다.' : '즐겨찾기에 추가했습니다.');
   }
 
   function toggleExpand(id: string, open?: boolean) {
@@ -598,7 +589,7 @@ export function DocsEditorLayout() {
       top: rect.bottom - box.top + 6,
       left: Math.max(0, Math.min(rect.left - box.left, box.width - menuWidth)),
     });
-    setAnnouncement('블록 메뉴를 열었습니다. 위아래 화살표로 고르고 Enter로 넣습니다.');
+    announce('블록 메뉴를 열었습니다. 위아래 화살표로 고르고 Enter로 넣습니다.');
   }
 
   function applySlash(command: SlashCommand) {
@@ -640,7 +631,7 @@ export function DocsEditorLayout() {
       );
       pending.current = { id: inserted.id, at: 'start' };
     }
-    setAnnouncement(`${command.label} 블록을 넣었습니다.`);
+    announce(`${command.label} 블록을 넣었습니다.`);
   }
 
   /* ---- block editing ---- */
@@ -681,19 +672,19 @@ export function DocsEditorLayout() {
         return next;
       });
       if (fromKeyboard && element) pending.current = { id, at: offset ?? 'end' };
-      setAnnouncement(action === 'up' ? '블록을 위로 옮겼습니다.' : '블록을 아래로 옮겼습니다.');
+      announce(action === 'up' ? '블록을 위로 옮겼습니다.' : '블록을 아래로 옮겼습니다.');
     } else if (action === 'duplicate') {
       const copy = { ...blocks[index], id: newId('b') };
       captureFlip();
       updateBlocks((list) => [...list.slice(0, index + 1), copy, ...list.slice(index + 1)]);
       flash(copy.id);
       if (textBlock(copy)) pending.current = { id: copy.id, at: 'end' };
-      setAnnouncement('블록을 복제했습니다.');
+      announce('블록을 복제했습니다.');
     } else if (action === 'delete') {
       const fallback = neighbour(index, -1) ?? neighbour(index, 1);
       updateBlocks((list) => list.filter((item) => item.id !== id));
       if (fallback) pending.current = { id: fallback.id, at: 'end' };
-      setAnnouncement('블록을 삭제했습니다.');
+      announce('블록을 삭제했습니다.');
     } else if (action === 'comment') {
       setCommentTarget(id);
       setCommentTab('open');
@@ -707,7 +698,7 @@ export function DocsEditorLayout() {
       list.map((item) => (item.id === id ? { ...item, type, ...(type === 'todo' ? { checked: Boolean(item.checked) } : {}) } : item)),
     );
     pending.current = { id, at: 'end' };
-    setAnnouncement(`${docsBlockLabels[type]} 블록으로 바꿨습니다.`);
+    announce(`${docsBlockLabels[type]} 블록으로 바꿨습니다.`);
   }
 
   function addBelow(id: string) {
@@ -742,7 +733,7 @@ export function DocsEditorLayout() {
       if (event.key === 'Escape') {
         event.preventDefault();
         setSlash(null);
-        setAnnouncement('블록 메뉴를 닫았습니다.');
+        announce('블록 메뉴를 닫았습니다.');
         return;
       }
     }
@@ -875,7 +866,7 @@ export function DocsEditorLayout() {
     const row = canvas.current?.querySelector<HTMLElement>(`[data-block-id="${id}"]`);
     if (!host || !row) return;
     const top = host.scrollTop + row.getBoundingClientRect().top - host.getBoundingClientRect().top - 32;
-    host.scrollTo({ top, behavior: reducedMotion() ? 'auto' : 'smooth' });
+    host.scrollTo({ top, behavior: scrollBehavior() });
     if (headings.some((block) => block.id === id)) {
       headingLock.current = Date.now() + 900;
       setActiveHeading(id);
@@ -905,7 +896,7 @@ export function DocsEditorLayout() {
     setCommentTarget(null);
     setCommentTab('open');
     setFocusThread(thread.id);
-    setAnnouncement('댓글을 남겼습니다.');
+    announce('댓글을 남겼습니다.');
   }
   function addReply(threadId: string) {
     const text = replyDraft.trim();
@@ -919,11 +910,11 @@ export function DocsEditorLayout() {
     );
     setReplyDraft('');
     setReplyTo(null);
-    setAnnouncement('답글을 남겼습니다.');
+    announce('답글을 남겼습니다.');
   }
   function resolveThread(threadId: string, resolved: boolean) {
     setThreads((current) => current.map((thread) => (thread.id === threadId ? { ...thread, resolved } : thread)));
-    setAnnouncement(resolved ? '댓글을 해결됨으로 옮겼습니다.' : '댓글을 다시 열었습니다.');
+    announce(resolved ? '댓글을 해결됨으로 옮겼습니다.' : '댓글을 다시 열었습니다.');
   }
   function showComments(blockId: string) {
     const thread = openThreads.find((item) => item.blockId === blockId);
@@ -935,33 +926,28 @@ export function DocsEditorLayout() {
   /* ---- sharing ---- */
   function copyLink() {
     const url = `${location.origin}${location.pathname}#/layout?layout=NW-L-DOCS-EDITOR&page=${page.id}`;
-    void navigator.clipboard?.writeText(url).catch(() => undefined);
-    toast.success('페이지 링크를 복사했습니다.', { placement: 'bottom-center', autoClose: 2400 });
+    void copyWithToast(url, { ok: '페이지 링크를 복사했습니다.' });
   }
   function exportMarkdown() {
-    const blob = new Blob([markdown(page)], { type: 'text/markdown' });
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = `${page.title || '제목 없음'}.md`;
-    link.click();
-    window.setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-    toast.success('Markdown 파일을 내려받았습니다.', { placement: 'bottom-center', autoClose: 2400 });
+    downloadFile(`${page.title || '제목 없음'}.md`, markdown(page), 'text/markdown');
+    toast.success('Markdown 파일을 내려받았습니다.', { placement: TOAST_PLACEMENT, autoClose: 2400 });
   }
   function changeAccess(next: Access) {
     setAccess(next);
     const label = next === 'team' ? '팀 전체' : next === 'link' ? '링크가 있는 사람' : '나만 보기';
-    toast.info(`공개 범위를 ‘${label}’(으)로 바꿨습니다.`, { placement: 'bottom-center', autoClose: 2400 });
+    toast.info(`공개 범위를 ‘${label}’(으)로 바꿨습니다.`, { placement: TOAST_PLACEMENT, autoClose: 2400 });
   }
   function sendInvite() {
     const email = inviteEmail.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setInviteError('올바른 이메일 주소를 입력하세요.');
+    const error = emailError(email);
+    if (error) {
+      setInviteError(error);
       return;
     }
     setInviteOpen(false);
     setInviteEmail('');
     setInviteError('');
-    toast.success(`${email}에 초대 메일을 보냈습니다.`, { placement: 'bottom-center', autoClose: 2800 });
+    toast.success(`${email}에 초대 메일을 보냈습니다.`, { placement: TOAST_PLACEMENT, autoClose: 2800 });
   }
 
   const shareItems: DropdownItem[] = [
@@ -981,7 +967,7 @@ export function DocsEditorLayout() {
     const index = docsCovers.findIndex((cover) => cover.id === page.cover);
     const next = docsCovers[(index + 1) % docsCovers.length];
     updatePage(page.id, (item) => ({ ...item, cover: next.id }));
-    setAnnouncement(`커버를 ‘${next.label}’ 무늬로 바꿨습니다.`);
+    announce(`커버를 ‘${next.label}’ 무늬로 바꿨습니다.`);
   };
 
   /* ---- render: sidebar ---- */
@@ -1244,7 +1230,7 @@ export function DocsEditorLayout() {
           <header className="docs-editor-thread-head">
             <Avatar size="xs" initials={author.initials} color={author.color} aria-hidden="true" />
             <strong>{author.name}</strong>
-            <time dateTime={new Date(thread.at).toISOString()}>{relative(thread.at, now)}</time>
+            <time dateTime={new Date(thread.at).toISOString()}>{relativeTime(thread.at, now)}</time>
           </header>
           <p>{thread.text}</p>
           {thread.replies.length > 0 && (
@@ -1256,7 +1242,7 @@ export function DocsEditorLayout() {
                     <header className="docs-editor-thread-head">
                       <Avatar size="xs" initials={who.initials} color={who.color} aria-hidden="true" />
                       <strong>{who.name}</strong>
-                      <time dateTime={new Date(reply.at).toISOString()}>{relative(reply.at, now)}</time>
+                      <time dateTime={new Date(reply.at).toISOString()}>{relativeTime(reply.at, now)}</time>
                     </header>
                     <p>{reply.text}</p>
                   </li>
@@ -1483,7 +1469,7 @@ export function DocsEditorLayout() {
                   <>
                     <Icon name="check" size={14} aria-hidden="true" />
                     <span>
-                      저장됨<span className="docs-editor-save-time"> · {relative(savedAt, now)}</span>
+                      저장됨<span className="docs-editor-save-time"> · {relativeTime(savedAt, now)}</span>
                     </span>
                   </>
                 )}
@@ -1603,7 +1589,7 @@ export function DocsEditorLayout() {
                         <Avatar size="xs" initials={author.initials} color={author.color} aria-hidden="true" />
                         <span>{author.name}</span>
                         <span aria-hidden="true">·</span>
-                        <span>{relative(page.updatedAt, now)} 수정</span>
+                        <span>{relativeTime(page.updatedAt, now)} 수정</span>
                         <span aria-hidden="true">·</span>
                         <span>
                           {access === 'team' ? '팀 전체 공개' : access === 'link' ? '링크 공개' : '나만 보기'}
@@ -1650,7 +1636,7 @@ export function DocsEditorLayout() {
                             }}
                             onToggle={(id, checked) => {
                               updateBlocks((list) => list.map((item) => (item.id === id ? { ...item, checked } : item)));
-                              setAnnouncement(checked ? '할 일을 완료했습니다.' : '할 일을 다시 열었습니다.');
+                              announce(checked ? '할 일을 완료했습니다.' : '할 일을 다시 열었습니다.');
                             }}
                             onAction={(id, action) => blockAction(id, action)}
                             onConvert={convertBlock}
@@ -1755,7 +1741,7 @@ export function DocsEditorLayout() {
                     </div>
                     <div>
                       <dt>수정 시간</dt>
-                      <dd>{relative(page.updatedAt, now)}</dd>
+                      <dd>{relativeTime(page.updatedAt, now)}</dd>
                     </div>
                     <div>
                       <dt>단어 수</dt>
@@ -1866,9 +1852,7 @@ export function DocsEditorLayout() {
         </form>
       </Modal>
 
-      <p className="nw-sr-only" role="status" aria-live="polite">
-        {announcement}
-      </p>
+      <LiveRegion message={announcement} />
     </div>
   );
 }

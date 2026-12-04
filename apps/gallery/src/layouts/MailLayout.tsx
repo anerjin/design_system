@@ -14,6 +14,8 @@ import {
   Tooltip,
   toast,
 } from '@neowave/core';
+import { LiveRegion, useAnnouncer } from '../shared/announce';
+import { TOAST_PLACEMENT } from '../shared/clipboard';
 import {
   FOLDERS,
   LABELS,
@@ -84,9 +86,7 @@ export function MailLayout() {
   });
   const [reply, setReply] = useState<{ mode: ReplyMode; text: string } | null>(null);
   const [compose, setCompose] = useState<Compose>(EMPTY_COMPOSE);
-  const [status, setStatus] = useState('');
-  // 같은 문구가 이어지면 role=status가 다시 읽지 않으므로, 그때는 끝에 보이지 않는 공백을 번갈아 붙인다
-  const announce = (message: string) => setStatus((current) => (current === message ? `${message}\u00a0` : message));
+  const [status, announce] = useAnnouncer();
   // 별표 pop은 사용자가 누른 그 별에서만 (행이 다시 그려질 때마다 재생되지 않게)
   const [poppedStar, setPoppedStar] = useState<string | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -238,7 +238,7 @@ export function MailLayout() {
     setMails((list) => list.map((mail) => (mail.id === selected.id ? { ...mail, thread: [...mail.thread, message] } : mail)));
     setExpanded((list) => [...list, message.id]);
     closeReply();
-    toast.success(reply.mode === 'reply' ? `${last.from}님께 답장을 보냈습니다.` : '전달했습니다.', { placement: 'bottom-start', autoClose: 2500 });
+    toast.success(reply.mode === 'reply' ? `${last.from}님께 답장을 보냈습니다.` : '전달했습니다.', { placement: TOAST_PLACEMENT, autoClose: 2500 });
   };
 
   const openCompose = () => {
@@ -260,7 +260,7 @@ export function MailLayout() {
         thread: [{ id: `c${Date.now()}`, from: ME.name, email: ME.email, to: compose.to || '(받는 사람 없음)', at: Date.now(), body: compose.body ? compose.body.split('\n') : [''] }],
       };
       setMails((list) => [mail, ...list]);
-      toast[send ? 'success' : 'info'](send ? '메일을 보냈습니다.' : '임시보관함에 저장했습니다.', { placement: 'bottom-start', autoClose: 2500 });
+      toast[send ? 'success' : 'info'](send ? '메일을 보냈습니다.' : '임시보관함에 저장했습니다.', { placement: TOAST_PLACEMENT, autoClose: 2500 });
     }
     setCompose(EMPTY_COMPOSE);
     // 창 안의 닫기·보내기 버튼이 사라지므로 연 자리로 포커스를 돌린다
@@ -328,7 +328,7 @@ export function MailLayout() {
                     <span className="mail-folder-count" aria-hidden="true">
                       {counts[item.id]}
                     </span>
-                    <span className="mail-sr">, {item.id === 'drafts' ? '' : '읽지 않은 메일 '}{counts[item.id]}통</span>
+                    <span className="nw-sr-only">, {item.id === 'drafts' ? '' : '읽지 않은 메일 '}{counts[item.id]}통</span>
                   </>
                 )}
               </button>
@@ -486,12 +486,12 @@ export function MailLayout() {
                         {hasFiles && (
                           <>
                             <Icon name="paperclip" size={13} aria-hidden="true" />
-                            <span className="mail-sr">첨부 있음, </span>
+                            <span className="nw-sr-only">첨부 있음, </span>
                           </>
                         )}
                         <time dateTime={new Date(last.at).toISOString()}>{timeLabel(last.at)}</time>
                       </span>
-                      {mail.unread && <span className="mail-sr">, 읽지 않음</span>}
+                      {mail.unread && <span className="nw-sr-only">, 읽지 않음</span>}
                     </button>
                   </li>
                 );
@@ -524,9 +524,7 @@ export function MailLayout() {
             <Kbd size="xs">c</Kbd> 새 메일
           </span>
         </footer>
-        <p className="mail-sr" role="status">
-          {status}
-        </p>
+        <LiveRegion message={status} />
       </section>
 
       {/* ---- 읽기 창 ---- */}
@@ -610,7 +608,7 @@ export function MailLayout() {
                                   <button
                                     type="button"
                                     className="mail-attachment"
-                                    onClick={() => toast.info(`${file.name} 다운로드 (데모)`, { placement: 'bottom-start', autoClose: 2000 })}
+                                    onClick={() => toast.info(`${file.name} 다운로드 (데모)`, { placement: TOAST_PLACEMENT, autoClose: 2000 })}
                                   >
                                     <Icon name={file.kind === 'image' ? 'image' : 'file'} size={18} />
                                     <span>

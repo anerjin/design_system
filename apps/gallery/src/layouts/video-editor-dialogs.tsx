@@ -5,6 +5,7 @@
 import { Fragment, useId, type ReactNode } from 'react';
 import { Button, Icon, Input, KbdGroup, Modal, Progress, Range, Select, SlidingNumber, Toggle } from '@neowave/core';
 import { ASPECTS, formatDuration, type AspectRatio } from './video-editor-model';
+import { formatNumber } from '../shared/format';
 
 export type ExportFormat = 'mp4' | 'mov' | 'webm' | 'gif';
 export type ExportResolution = '720' | '1080' | '2160';
@@ -97,7 +98,7 @@ export function ExportModal({ open, job, settings, aspect, duration, onSettings,
           <div>
             <dt>프레임</dt>
             <dd>
-              {done.toLocaleString('ko-KR')} / {frames.toLocaleString('ko-KR')}
+              {formatNumber(done)} / {formatNumber(frames)}
             </dd>
           </div>
           <div>
@@ -142,7 +143,7 @@ export function ExportModal({ open, job, settings, aspect, duration, onSettings,
           {job.settings.fileName}.{job.settings.format}
         </p>
         <p className="video-editor-export__done-sub">
-          {s.w}×{s.h} · {job.settings.fps}fps · {formatDuration(duration)} · {job.sizeMB.toLocaleString('ko-KR')}MB
+          {s.w}×{s.h} · {job.settings.fps}fps · {formatDuration(duration)} · {formatNumber(job.sizeMB)}MB
         </p>
       </div>
     );

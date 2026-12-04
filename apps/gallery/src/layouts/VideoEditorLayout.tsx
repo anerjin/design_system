@@ -49,7 +49,6 @@ import {
   snapFrame,
   splitClip,
   trimLimits,
-  uid,
   useTime,
   type ArtKind,
   type AspectRatio,
@@ -62,6 +61,10 @@ import {
 } from './video-editor-model';
 import { Stage, Transport } from './video-editor-preview';
 import { DEFAULT_ZOOM, Timeline, ZOOM_LEVELS, hitLane, laneOffset, type CutFlash, type DropHint } from './video-editor-timeline';
+import { LiveRegion, useAnnouncer } from '../shared/announce';
+import { TOAST_PLACEMENT } from '../shared/clipboard';
+import { newId } from '../shared/ids';
+import { relativeTime, useNow } from '../shared/time';
 
 /**
  * 비디오 에디터 — owner: agent-v.
@@ -99,13 +102,6 @@ function isTyping(el: Element | null): boolean {
   if (el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement) return true;
   if (el instanceof HTMLInputElement) return !['button', 'checkbox', 'radio', 'range', 'submit', 'reset'].includes(el.type);
   return false;
-}
-
-function relativeSaved(at: number, now: number): string {
-  const s = Math.max(0, Math.round((now - at) / 1000));
-  if (s < 45) return '방금';
-  const m = Math.round(s / 60);
-  return m < 60 ? `${m}분 전` : `${Math.round(m / 60)}시간 전`;
 }
 
 /** 무대 아래 진행 막대(좁은 화면) — 시간 저장소를 따라 움직인다 */
@@ -147,20 +143,20 @@ export function VideoEditorLayout() {
 
   const [saving, setSaving] = useState(false);
   const [savedAt, setSavedAt] = useState(() => Date.now());
-  const [now, setNow] = useState(() => Date.now());
+  const now = useNow(15_000);
   const saveTimer = useRef(0);
 
-  const [live, setLive] = useState('');
+  const [live, announceLive] = useAnnouncer();
   const [status, setStatus] = useState<{ key: number; text: string } | null>(null);
   const statusTimer = useRef(0);
   const announce = useCallback((text: string, pill?: string) => {
-    setLive(text);
+    announceLive(text);
     if (pill) {
       setStatus({ key: Date.now(), text: pill });
       window.clearTimeout(statusTimer.current);
       statusTimer.current = window.setTimeout(() => setStatus(null), 1800);
     }
-  }, []);
+  }, [announceLive]);
 
   const markDirty = useCallback(() => {
     setSaving(true);
@@ -168,7 +164,6 @@ export function VideoEditorLayout() {
     saveTimer.current = window.setTimeout(() => {
       setSaving(false);
       setSavedAt(Date.now());
-      setNow(Date.now());
     }, 900);
   }, []);
 
@@ -213,9 +208,7 @@ export function VideoEditorLayout() {
   }, [announce, markDirty]);
 
   useEffect(() => {
-    const id = window.setInterval(() => setNow(Date.now()), 15000);
     return () => {
-      window.clearInterval(id);
       window.clearTimeout(saveTimer.current);
       window.clearTimeout(statusTimer.current);
     };
@@ -452,7 +445,7 @@ export function VideoEditorLayout() {
     const ids: string[] = [];
     for (const c of sel) {
       const start = findFreeStart(clips, c.trackId, clipEnd(c), c.duration);
-      const copy: Clip = { ...c, id: uid(), start, name: c.name.endsWith('사본') ? c.name : `${c.name} 사본` };
+      const copy: Clip = { ...c, id: newId('c'), start, name: c.name.endsWith('사본') ? c.name : `${c.name} 사본` };
       ids.push(copy.id);
       clips = [...clips, copy];
     }
@@ -473,7 +466,7 @@ export function VideoEditorLayout() {
         return;
       }
       if (hit) return;
-      commit({ ...d, markers: [...d.markers, { id: uid('mk'), time: t }].sort((a, b) => a.time - b.time) }, '마커 추가');
+      commit({ ...d, markers: [...d.markers, { id: newId('mk'), time: t }].sort((a, b) => a.time - b.time) }, '마커 추가');
       announce(`${formatTimecode(t)}에 마커 추가됨`, '마커 추가됨');
     },
     [announce, commit, time],
@@ -612,9 +605,9 @@ export function VideoEditorLayout() {
       const n = String(importCount.current).padStart(2, '0');
       const audio = category === 'audio';
       const asset: Asset = audio
-        ? { id: uid('as'), category, kind: 'audio', art: 'sfx', name: `녹음 ${n}.wav`, duration: 6 + importCount.current, progress: 0 }
+        ? { id: newId('as'), category, kind: 'audio', art: 'sfx', name: `녹음 ${n}.wav`, duration: 6 + importCount.current, progress: 0 }
         : {
-            id: uid('as'),
+            id: newId('as'),
             category: 'media',
             kind: 'video',
             art: IMPORT_ART[(importCount.current - 1) % IMPORT_ART.length],
@@ -734,7 +727,7 @@ export function VideoEditorLayout() {
     if (prevPhase.current === 'running' && job.phase === 'done') {
       const file = `${job.settings.fileName}.${job.settings.format}`;
       announce(`내보내기 완료: ${file}`, '내보내기 완료');
-      toast.success(`${file} 파일이 준비되었습니다`, { title: '내보내기 완료', placement: 'bottom-end' });
+      toast.success(`${file} 파일이 준비되었습니다`, { title: '내보내기 완료', placement: TOAST_PLACEMENT });
     }
     prevPhase.current = job.phase;
   }, [job, announce]);
@@ -974,7 +967,7 @@ export function VideoEditorLayout() {
             )}
             <span className="video-editor-save" data-saving={saving || undefined} aria-live="off">
               <span className="video-editor-save__dot" aria-hidden="true" />
-              {saving ? '저장 중…' : `저장됨 · ${relativeSaved(savedAt, now)}`}
+              {saving ? '저장 중…' : `저장됨 · ${relativeTime(savedAt, now)}`}
             </span>
           </div>
         </div>
@@ -1215,9 +1208,7 @@ export function VideoEditorLayout() {
         </div>
       )}
 
-      <p className="nw-sr-only" role="status" aria-live="polite" aria-atomic="true">
-        {live}
-      </p>
+      <LiveRegion message={live} />
 
       <ExportModal
         open={exportOpen}
@@ -1235,7 +1226,7 @@ export function VideoEditorLayout() {
         }}
         onReset={() => setJob({ phase: 'idle' })}
         onDownload={() => {
-          toast.info('다운로드를 시작했습니다 — 데모라서 실제 파일은 만들지 않습니다', { placement: 'bottom-end' });
+          toast.info('다운로드를 시작했습니다 — 데모라서 실제 파일은 만들지 않습니다', { placement: TOAST_PLACEMENT });
           setExportOpen(false);
           setJob({ phase: 'idle' });
         }}

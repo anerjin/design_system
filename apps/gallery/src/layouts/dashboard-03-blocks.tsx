@@ -10,6 +10,7 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { CountingNumber, Icon, Progress, Skeleton, Tooltip, type TooltipPlacement } from '@neowave/core';
 import { stagger } from './dashboardShared';
+import { compactNumber } from '../shared/format';
 import {
   GOALS,
   QUARTER_ELAPSED,
@@ -36,7 +37,7 @@ import {
 const vars = (values: Record<string, string | number>) => values as CSSProperties;
 /** 큰 수는 '247만'처럼 줄인다(10만 이상) */
 export const count = (value: number) =>
-  value >= 100_000 ? nf(value, { notation: 'compact', maximumFractionDigits: 1 }) : nf(value);
+  value >= 100_000 ? compactNumber(value) : nf(value);
 
 /** 여러 줄 Tooltip 내용: 제목 + 값이 앞에 오는 줄들 */
 function TipBody({ title, lines }: { title: string; lines: string[] }) {

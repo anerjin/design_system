@@ -24,12 +24,13 @@ import {
   RELEASES,
   SLO_MS,
   SPRINT,
+  TODAY,
   UPDATED_AT,
   buildDashboard,
   channelLabel,
+  csvRows,
   goalProgress,
   platformLabel,
-  toCsv,
   type Channel,
   type Period,
   type Platform,
@@ -50,6 +51,11 @@ import {
   RampLegend,
   wholeShares,
 } from './dashboard-03-blocks';
+import { LiveRegion, useAnnouncer } from '../shared/announce';
+import { TOAST_PLACEMENT } from '../shared/clipboard';
+import { downloadCsv } from '../shared/download';
+import { compactNumber } from '../shared/format';
+import { clock, dayLabel } from '../shared/time';
 
 interface Filters {
   period: Period;
@@ -66,7 +72,6 @@ const PLATFORM_OPTIONS = [{ value: 'all', label: '모든 플랫폼' }, ...PLATFO
 const sameDay = (a: Date, b: Date) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 const ms = (value: number) => `${nf(Math.round(value))}ms`;
 const people = (value: number) => `${nf(Math.round(value))}명`;
-const timeText = (date: Date) => new Intl.DateTimeFormat('ko-KR', { hour: 'numeric', minute: '2-digit' }).format(date);
 
 export function DashboardType03() {
   const uid = useId();
@@ -80,9 +85,7 @@ export function DashboardType03() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [updatedAt, setUpdatedAt] = useState<Date | null>(null);
-  const [status, setStatus] = useState('');
-
-  const announce = (message: string) => setStatus((current) => (current === message ? `${message} ` : message));
+  const [status, announce] = useAnnouncer();
 
   useEffect(() => {
     const timer = window.setTimeout(() => setLoading(false), FIRST_LOAD_MS);
@@ -140,7 +143,7 @@ export function DashboardType03() {
       setRefreshing(false);
       const now = new Date(UPDATED_AT.getTime() + 60_000 * 7);
       setUpdatedAt(now);
-      announce(`${timeText(now)}에 새로 불러왔어요.`);
+      announce(`${clock(now.getTime())}에 새로 불러왔어요.`);
     }, 650);
     return () => window.clearTimeout(timer);
   }, [refreshing]);
@@ -169,14 +172,11 @@ export function DashboardType03() {
   };
 
   const exportCsv = () => {
-    const blob = new Blob([`﻿${toCsv(data, compare)}`], { type: 'text/csv;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `analytics-mobile-renewal-${applied.period}-${applied.platform}${applied.channel ? `-${applied.channel}` : ''}.csv`;
-    link.click();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    toast.success('CSV 파일을 내보냈어요.', { placement: 'bottom-end', autoClose: 2200 });
+    downloadCsv(
+      `analytics-mobile-renewal-${applied.period}-${applied.platform}${applied.channel ? `-${applied.channel}` : ''}.csv`,
+      csvRows(data, compare),
+    );
+    toast.success('CSV 파일을 내보냈어요.', { placement: TOAST_PLACEMENT, autoClose: 2200 });
   };
 
   /* ---- 요약(한 줄 인사이트) ---------------------------------------------------------------- */
@@ -279,7 +279,9 @@ export function DashboardType03() {
               <span className="dashboard-03-filters-end">
                 <span className="dashboard-03-updated">
                   <Icon name="clock" size={14} aria-hidden="true" />
-                  {updatedAt ? `${timeText(updatedAt)} 갱신` : `오늘 ${timeText(UPDATED_AT)} 갱신`}
+                  {updatedAt
+                    ? `${clock(updatedAt.getTime())} 갱신`
+                    : `${dayLabel(UPDATED_AT.getTime(), TODAY.getTime())} ${clock(UPDATED_AT.getTime())} 갱신`}
                 </span>
                 <Button
                   size="sm"
@@ -313,9 +315,7 @@ export function DashboardType03() {
                 ))}
               </div>
             )}
-            <p className="nw-sr-only" role="status">
-              {status}
-            </p>
+            <LiveRegion message={status} />
 
             {/* ---- 제품 사용 ------------------------------------------------------------- */}
             <section className="dashboard-03-section" aria-labelledby={`${uid}-product`}>
@@ -369,7 +369,7 @@ export function DashboardType03() {
                     revealKey={`${revealKey}|${compare}`}
                     height={240}
                     format={people}
-                    axisFormat={(v) => (v >= 10_000 ? `${nf(v / 10_000, { maximumFractionDigits: 1 })}만` : nf(v))}
+                    axisFormat={(v) => (v >= 10_000 ? compactNumber(v) : nf(v))}
                     markers={markers}
                     zero={false}
                     ariaLabel="활성 사용자 추이 선 차트"

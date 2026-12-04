@@ -1,10 +1,5 @@
 import { useCallback, useLayoutEffect, useRef, type RefObject } from 'react';
-
-/** --nw-motion이 0이면(운영체제 reduced motion) 이동 애니메이션을 하지 않는다 */
-export function motionReduced(element?: Element | null) {
-  const source = element ?? document.documentElement;
-  return getComputedStyle(source).getPropertyValue('--nw-motion').trim() === '0';
-}
+import { prefersReducedMotion } from '../shared/motion';
 
 /**
  * FLIP — 상태를 바꾸기 전에 `capture()`로 `[data-flip-id]` 요소의 위치를 재 두면, 다음 커밋 직후
@@ -18,7 +13,7 @@ export function useFlip(rootRef: RefObject<HTMLElement>) {
   const capture = useCallback(
     (options?: { skip?: string; from?: [string, DOMRect] }) => {
       const root = rootRef.current;
-      if (!root || motionReduced(root)) return;
+      if (!root || prefersReducedMotion()) return;
       const rects = new Map<string, DOMRect>();
       root.querySelectorAll<HTMLElement>('[data-flip-id]').forEach((element) => {
         const rect = element.getBoundingClientRect();

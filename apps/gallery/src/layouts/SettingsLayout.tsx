@@ -15,6 +15,9 @@ import {
   toast,
   type IconName,
 } from '@neowave/core';
+import { LiveRegion } from '../shared/announce';
+import { TOAST_PLACEMENT } from '../shared/clipboard';
+import { prefersReducedMotion, scrollBehavior } from '../shared/motion';
 
 type SectionId = 'account' | 'notifications' | 'security' | 'billing' | 'integrations' | 'team' | 'danger';
 
@@ -133,7 +136,6 @@ export function SettingsLayout() {
     return () => observer.disconnect();
   }, [id]);
 
-  const reduced = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /** 섹션이나 설정 한 줄로 이동한다. moveFocus가 false면(좁은 화면의 섹션 Select) 포커스는 그 자리에 둔다 */
   const goTo = (section: SectionId, focusKey?: Key, moveFocus = true) => {
@@ -147,14 +149,14 @@ export function SettingsLayout() {
       const top = focusKey
         ? offset - (root.clientHeight - target.offsetHeight) / 2
         : offset - (parseFloat(getComputedStyle(target).scrollMarginTop) || 16);
-      root.scrollTo({ top: Math.max(0, top), behavior: reduced() ? 'auto' : 'smooth' });
+      root.scrollTo({ top: Math.max(0, top), behavior: scrollBehavior() });
     }
     if (!moveFocus) return;
     if (focusKey) {
       setFlash(focusKey);
       // 그사이 다른 설정으로 옮겨 갔으면 그 깜빡임은 지우지 않는다
       window.setTimeout(() => setFlash((current) => (current === focusKey ? null : current)), 1400);
-      window.setTimeout(() => target?.querySelector<HTMLElement>('input, select, button')?.focus({ preventScroll: true }), reduced() ? 0 : 400);
+      window.setTimeout(() => target?.querySelector<HTMLElement>('input, select, button')?.focus({ preventScroll: true }), prefersReducedMotion() ? 0 : 400);
     } else {
       document.getElementById(`${id}-${section}-title`)?.focus({ preventScroll: true });
     }
@@ -252,9 +254,7 @@ export function SettingsLayout() {
           onChange={(event) => setQuery(event.target.value)}
         />
         {/* 결과 목록 전체 대신 개수만 알린다 */}
-        <span className="settings-sr" role="status">
-          {query.trim() ? (results.length ? `설정 ${results.length}개` : '맞는 설정이 없습니다') : ''}
-        </span>
+        <LiveRegion message={query.trim() ? (results.length ? `설정 ${results.length}개` : '맞는 설정이 없습니다') : ''} />
         {query.trim() ? (
           <div id={`${id}-results`} className="settings-results" role="region" aria-label="검색 결과">
             {results.length ? (
@@ -402,7 +402,7 @@ export function SettingsLayout() {
                   <span className="settings-row-label">비밀번호</span>
                   <span className="settings-row-desc">마지막 변경: 3개월 전</span>
                 </div>
-                <Button size="sm" variant="surface" onClick={() => toast.info('비밀번호 재설정 메일을 보냈습니다. (데모)', { placement: 'bottom-end', autoClose: 2500 })}>
+                <Button size="sm" variant="surface" onClick={() => toast.info('비밀번호 재설정 메일을 보냈습니다. (데모)', { placement: TOAST_PLACEMENT, autoClose: 2500 })}>
                   비밀번호 변경
                 </Button>
               </div>
@@ -429,7 +429,7 @@ export function SettingsLayout() {
                   <span className="settings-row-label">결제 수단</span>
                   <span className="settings-row-desc">신용카드 •••• 4242 · 만료 08/28</span>
                 </div>
-                <Button size="sm" variant="surface" onClick={() => toast.info('결제 수단 변경 창을 엽니다. (데모)', { placement: 'bottom-end', autoClose: 2500 })}>
+                <Button size="sm" variant="surface" onClick={() => toast.info('결제 수단 변경 창을 엽니다. (데모)', { placement: TOAST_PLACEMENT, autoClose: 2500 })}>
                   변경
                 </Button>
               </div>
@@ -488,7 +488,7 @@ export function SettingsLayout() {
                   <span className="settings-row-label">워크스페이스 소유권 이전</span>
                   <span className="settings-row-desc">다른 관리자에게 소유권을 넘깁니다.</span>
                 </div>
-                <Button size="sm" variant="outline" onClick={() => toast.info('소유권 이전 창을 엽니다. (데모)', { placement: 'bottom-end', autoClose: 2500 })}>
+                <Button size="sm" variant="outline" onClick={() => toast.info('소유권 이전 창을 엽니다. (데모)', { placement: TOAST_PLACEMENT, autoClose: 2500 })}>
                   이전
                 </Button>
               </div>
@@ -552,7 +552,7 @@ export function SettingsLayout() {
               disabled={deleteText !== WORKSPACE}
               onClick={() => {
                 setDeleteOpen(false);
-                toast.error('워크스페이스 삭제를 예약했습니다. (데모 — 실제로는 지워지지 않습니다)', { placement: 'bottom-end', autoClose: 3500 });
+                toast.error('워크스페이스 삭제를 예약했습니다. (데모 — 실제로는 지워지지 않습니다)', { placement: TOAST_PLACEMENT, autoClose: 3500 });
               }}
             >
               삭제

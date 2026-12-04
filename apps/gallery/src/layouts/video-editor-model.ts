@@ -3,6 +3,7 @@
  * 시간 단위는 초(timeline seconds), 프레임은 30fps. 모든 편집은 Doc 스냅숏을 바꿔 실행 취소 기록에 남는다.
  */
 import { useSyncExternalStore } from 'react';
+import { newId } from '../shared/ids';
 
 export const FPS = 30;
 export const FRAME = 1 / FPS;
@@ -259,9 +260,6 @@ export function editPoints(clips: Clip[], ignore: ReadonlySet<string> = new Set(
   return Array.from(set).sort((a, b) => a - b);
 }
 
-let counter = 0;
-export const uid = (prefix = 'c') => `${prefix}${Date.now().toString(36)}${(counter++).toString(36)}`;
-
 /** 재생 헤드에서 둘로 나눈다. 경계에서 너무 가까우면 null */
 export function splitClip(clip: Clip, t: number): [Clip, Clip] | null {
   const at = snapFrame(t);
@@ -270,7 +268,7 @@ export function splitClip(clip: Clip, t: number): [Clip, Clip] | null {
   const left: Clip = { ...clip, duration: leftDur, outT: 'none', fadeOut: 0 };
   const right: Clip = {
     ...clip,
-    id: uid(),
+    id: newId('c'),
     start: at,
     duration: clip.duration - leftDur,
     offset: clip.offset + leftDur * clip.speed,
@@ -485,7 +483,7 @@ export const INITIAL_ASSETS: Asset[] = [
 export function clipFromAsset(asset: Asset, trackId: TrackId, start: number): Clip {
   const duration = asset.kind === 'video' || asset.kind === 'audio' ? Math.min(asset.duration, asset.kind === 'audio' && asset.art === 'music' ? 20 : 8) : asset.duration;
   return base({
-    id: uid(),
+    id: newId('c'),
     trackId,
     kind: asset.kind,
     art: asset.art,

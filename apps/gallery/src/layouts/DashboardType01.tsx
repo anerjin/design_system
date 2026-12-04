@@ -33,7 +33,11 @@ import {
 import './dashboard.css';
 import { DashboardDaily } from './DashboardHighlights';
 import { DashboardCumulativeChart, DashboardProjectCharts } from './DashboardProjectCharts';
-import { SectionMenu, stagger, useLocalIds, useSectionNav, useTokenColors } from './dashboardShared';
+import { SectionMenu, stagger, useSectionNav, useTokenColors } from './dashboardShared';
+import { downloadCsv } from '../shared/download';
+import { formatNumber, signedPercent } from '../shared/format';
+import { newId } from '../shared/ids';
+import { relativeTime } from '../shared/time';
 
 const SECTIONS = ['overview', 'projects', 'activity'] as const;
 
@@ -54,11 +58,8 @@ const TREND_OPTIONS: ChartProps['options'] = {
 };
 const STATUS_OPTIONS: ChartProps['options'] = { cutout: '76%' };
 
-const signed = (value: number) => `${value >= 0 ? '+' : ''}${value.toFixed(1)}%`;
-
 export function DashboardType01() {
   const id = useId();
-  const nextId = useLocalIds('project');
   const nav = useSectionNav(SECTIONS);
   const statusChart = useRef<HTMLDivElement>(null);
   const statusColors = useTokenColors(statusChart, STATUS_TOKENS);
@@ -127,7 +128,7 @@ export function DashboardType01() {
     if (!name) return;
     const owner = String(fields.get('owner'));
     const project: DashboardProject = {
-      id: nextId(),
+      id: newId('project'),
       name,
       owner,
       category: 'New project',
@@ -136,7 +137,7 @@ export function DashboardType01() {
     };
     setProjects((current) => [project, ...current]);
     setActivity((current) => [
-      { id: nextId(), person: owner, subject: name, action: '프로젝트를 만들었어요', time: '방금', fresh: true },
+      { id: newId('activity'), person: owner, subject: name, action: '프로젝트를 만들었어요', time: relativeTime(Date.now()), fresh: true },
       ...current,
     ]);
     setFilter('all');
@@ -154,11 +155,11 @@ export function DashboardType01() {
     );
     setActivity((current) => [
       {
-        id: nextId(),
+        id: newId('activity'),
         person: selectedProject.owner,
         subject: selectedProject.name,
         action: '프로젝트를 완료했어요',
-        time: '방금',
+        time: relativeTime(Date.now()),
         fresh: true,
       },
       ...current,
@@ -168,11 +169,7 @@ export function DashboardType01() {
     setDetailOpen(false);
   }
   function downloadReport() {
-    const cell = (value: string | number) =>
-      `"${String(value)
-        .replace(/^[=+\-@\t\r]/, "'$&")
-        .replace(/"/g, '""')}"`;
-    const rows = [
+    downloadCsv('nw-projects.csv', [
       ['프로젝트', '담당자', '상태', '진행률'],
       ...visibleProjects.map((project) => [
         project.name,
@@ -180,17 +177,7 @@ export function DashboardType01() {
         projectStatuses[project.status],
         project.progress,
       ]),
-    ];
-    const url = URL.createObjectURL(
-      new Blob(['﻿' + rows.map((row) => row.map(cell).join(',')).join('\r\n')], {
-        type: 'text/csv;charset=utf-8;',
-      }),
-    );
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'nw-projects.csv';
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    ]);
     setAnnouncement('현재 목록을 CSV 파일로 다운로드했습니다.');
   }
   const columns: TableColumn<DashboardProject>[] = [
@@ -253,15 +240,15 @@ export function DashboardType01() {
     {
       id: 'tasks',
       title: '완료한 작업',
-      value: completedTasks.toLocaleString('en-US'),
-      description: `이전 기간 대비 ${signed(growth)}`,
+      value: formatNumber(completedTasks),
+      description: `이전 기간 대비 ${signedPercent(growth)}`,
       icon: 'circle-check' as const,
     },
     {
       id: 'goal',
       title: '기간 목표 달성',
       value: `${goal}%`,
-      description: `목표 ${report.target.toLocaleString('en-US')}개 작업`,
+      description: `목표 ${formatNumber(report.target)}개 작업`,
       icon: 'flag' as const,
     },
     {
@@ -368,7 +355,7 @@ export function DashboardType01() {
               <Card.Header>
                 <Card.Title level="h3">작업 완료 추이</Card.Title>
                 <Badge variant="soft" color={growth >= 0 ? 'success' : 'error'} size="sm">
-                  {signed(growth)}
+                  {signedPercent(growth)}
                 </Badge>
               </Card.Header>
               <Card.Body>

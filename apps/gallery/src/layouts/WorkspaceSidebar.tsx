@@ -1,5 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Avatar, Button, Drawer, Icon, Tooltip, TooltipShortcut, type AvatarProps, type IconName } from '@neowave/core';
+import { LiveRegion, useAnnouncer } from '../shared/announce';
 import './workspace-sidebar.css';
 
 export interface WorkspaceSidebarItem {
@@ -109,7 +110,7 @@ export function WorkspaceSidebar({
   const [menuOpen, setMenuOpen] = useState(false);
   // 첫 그림(저장값·폭으로 정한 상태)은 애니메이션 없이 — 두 프레임 뒤에 transition을 켠다
   const [ready, setReady] = useState(false);
-  const [message, setMessage] = useState('');
+  const [message, announce] = useAnnouncer();
 
   const setCollapsed = (next: boolean) => {
     if (!controlled) {
@@ -168,10 +169,7 @@ export function WorkspaceSidebar({
     return () => document.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  const unavailable = (label: string) => {
-    setMessage('');
-    requestAnimationFrame(() => setMessage(`‘${label}’ 화면은 이 예제에 포함되어 있지 않습니다.`));
-  };
+  const unavailable = (label: string) => announce(`‘${label}’ 화면은 이 예제에 포함되어 있지 않습니다.`);
 
   /** 항목 하나. `folded`면 Tooltip으로 라벨을 보여 준다 */
   const entry = (item: WorkspaceSidebarItem, current: 'page' | 'true' | undefined, folded: boolean, inMenu = false) => {
@@ -349,9 +347,7 @@ export function WorkspaceSidebar({
         </div>
       </Drawer>
       {/* 서랍이 본문을 inert로 만들어도 들리도록 Drawer 바깥에 둔다 */}
-      <div className="nw-sr-only" aria-live="polite" aria-atomic="true">
-        {message}
-      </div>
+      <LiveRegion message={message} />
     </div>
   );
 }

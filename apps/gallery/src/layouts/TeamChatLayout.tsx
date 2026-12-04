@@ -38,16 +38,17 @@ import {
   type TcMessage,
   type TcStatus,
 } from './team-chat-data';
-import { TcAvatar, TcMessageRow, dayLabel, mentionsMe, statusLabel } from './team-chat-message';
+import { TcAvatar, TcMessageRow, mentionsMe, statusLabel } from './team-chat-message';
 import { TcComposer, type TcComposerHandle } from './team-chat-composer';
+import { LiveRegion, useAnnouncer } from '../shared/announce';
+import { newId } from '../shared/ids';
+import { scrollBehavior } from '../shared/motion';
+import { dayLabel, useNow } from '../shared/time';
 
 /* ---- helpers ---------------------------------------------------------------------- */
 
 const NARROW = 760;
 const GROUP_GAP = 5 * 60_000;
-let uid = 0;
-const newId = (prefix: string) => `${prefix}-${Date.now().toString(36)}-${++uid}`;
-const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 type Thread = { channelId: string; messageId: string } | null;
 type Typing = { channelId: string; threadId?: string; userId: string } | null;
@@ -112,13 +113,13 @@ export function TeamChatLayout() {
   const [atBottom, setAtBottom] = useState(true);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [flashId, setFlashId] = useState<string | null>(null);
-  const [now, setNow] = useState(() => Date.now());
+  const now = useNow(30_000);
   const [myStatus, setMyStatus] = useState<TcStatus>('online');
   const [createOpen, setCreateOpen] = useState(false);
   const [newName, setNewName] = useState('');
   const [newPrivate, setNewPrivate] = useState(false);
   const [newError, setNewError] = useState('');
-  const [announcement, setAnnouncement] = useState('');
+  const [announcement, announce] = useAnnouncer();
 
   const scroller = useRef<HTMLDivElement>(null);
   const composer = useRef<TcComposerHandle>(null);
@@ -155,7 +156,6 @@ export function TeamChatLayout() {
 
   /* ---- effects ---- */
   useEffect(() => {
-    const tick = window.setInterval(() => setNow(Date.now()), 30_000);
     const pending = timers.current;
     tcAmbient.forEach((item) => {
       schedule(() => setTyping({ channelId: item.channelId, userId: item.author }), item.delay - 2400);
@@ -165,7 +165,6 @@ export function TeamChatLayout() {
       }, item.delay);
     });
     return () => {
-      window.clearInterval(tick);
       pending.forEach((timer) => window.clearTimeout(timer));
     };
     // 마운트할 때 한 번만 예약한다
@@ -197,7 +196,7 @@ export function TeamChatLayout() {
     if (!element) return;
     if (forceBottom.current || atBottomRef.current) {
       forceBottom.current = false;
-      element.scrollTo({ top: element.scrollHeight, behavior: reducedMotion() ? 'auto' : 'smooth' });
+      element.scrollTo({ top: element.scrollHeight, behavior: scrollBehavior() });
     }
   }, [list.length]);
 
@@ -226,7 +225,7 @@ export function TeamChatLayout() {
     const target = initialTcChannels.find((item) => item.id === channelId);
     if (channelId === activeRef.current) {
       if (!atBottomRef.current) setNewCount((count) => count + 1);
-      setAnnouncement(`${tcUser(message.author).name}: ${message.text.replace(/[*_`~]/g, '')}`);
+      announce(`${tcUser(message.author).name}: ${message.text.replace(/[*_`~]/g, '')}`);
     } else {
       setChannels((current) =>
         current.map((item) =>
@@ -235,7 +234,7 @@ export function TeamChatLayout() {
             : item,
         ),
       );
-      setAnnouncement(`${target?.kind === 'dm' ? target.name : `# ${target?.name ?? ''}`}에 새 메시지가 왔습니다.`);
+      announce(`${target?.kind === 'dm' ? target.name : `# ${target?.name ?? ''}`}에 새 메시지가 왔습니다.`);
     }
   }
 
@@ -259,7 +258,7 @@ export function TeamChatLayout() {
             message.id === threadId ? { ...message, replies: [...message.replies, reply] } : message,
           ),
         }));
-        setAnnouncement(`스레드에 ${tcUser(responder).name}님의 답글: ${text}`);
+        announce(`스레드에 ${tcUser(responder).name}님의 답글: ${text}`);
       } else deliver(channelId, reply);
     }, 3300);
   }
@@ -278,7 +277,7 @@ export function TeamChatLayout() {
         ...current,
         [channelId]: (current[channelId] ?? []).map((item) => (item.id === id ? { ...item, pending: false } : item)),
       }));
-      setAnnouncement('메시지를 보냈습니다.');
+      announce('메시지를 보냈습니다.');
     }, 450);
     simulateReply(channelId);
   }
@@ -298,7 +297,7 @@ export function TeamChatLayout() {
     });
     if (alsoToChannel) forceBottom.current = true;
     setThreadDrafts((current) => ({ ...current, [messageId]: '' }));
-    setAnnouncement('스레드에 답글을 보냈습니다.');
+    announce('스레드에 답글을 보냈습니다.');
     simulateReply(channelId, messageId);
   }
 
@@ -315,7 +314,7 @@ export function TeamChatLayout() {
         return item.id === message.id ? toggleReaction(item, icon) : item;
       }),
     }));
-    setAnnouncement(`${tcReactionLabel(icon)} 반응을 ${mine ? '취소했습니다' : '남겼습니다'}.`);
+    announce(`${tcReactionLabel(icon)} 반응을 ${mine ? '취소했습니다' : '남겼습니다'}.`);
   }
 
   function togglePin(message: TcMessage) {
@@ -323,14 +322,14 @@ export function TeamChatLayout() {
       ...current,
       [activeId]: (current[activeId] ?? []).map((item) => (item.id === message.id ? { ...item, pinned: !item.pinned } : item)),
     }));
-    setAnnouncement(message.pinned ? '고정을 해제했습니다.' : '메시지를 채널에 고정했습니다.');
+    announce(message.pinned ? '고정을 해제했습니다.' : '메시지를 채널에 고정했습니다.');
   }
 
   function jumpTo(messageId: string) {
     setQuery('');
     requestAnimationFrame(() => {
       const element = document.getElementById(`team-chat-msg-${messageId}`);
-      element?.scrollIntoView({ block: 'center', behavior: reducedMotion() ? 'auto' : 'smooth' });
+      element?.scrollIntoView({ block: 'center', behavior: scrollBehavior() });
       setFlashId(null);
       requestAnimationFrame(() => setFlashId(messageId));
       schedule(() => setFlashId(null), 1600);
@@ -339,7 +338,7 @@ export function TeamChatLayout() {
 
   function scrollToBottom() {
     const element = scroller.current;
-    element?.scrollTo({ top: element.scrollHeight, behavior: reducedMotion() ? 'auto' : 'smooth' });
+    element?.scrollTo({ top: element.scrollHeight, behavior: scrollBehavior() });
     setNewCount(0);
     composer.current?.focus();
   }
@@ -368,7 +367,7 @@ export function TeamChatLayout() {
     const fallback = channels.find((item) => item.workspace === id)?.id;
     const next = id === 'neowave' ? 'design-system' : lastByWorkspace[id] ?? fallback;
     if (next) openChannel(next);
-    setAnnouncement(`${tcWorkspaces.find((item) => item.id === id)?.name} 워크스페이스로 전환했습니다.`);
+    announce(`${tcWorkspaces.find((item) => item.id === id)?.name} 워크스페이스로 전환했습니다.`);
   }
 
   function openThread(channelId: string, message: TcMessage, trigger: HTMLElement) {
@@ -683,7 +682,7 @@ export function TeamChatLayout() {
         draft={threadDrafts[thread.messageId] ?? ''}
         onDraft={(value) => setThreadDrafts((current) => ({ ...current, [thread.messageId]: value }))}
         onSend={sendThread}
-        onAnnounce={setAnnouncement}
+        onAnnounce={announce}
       />
     </aside>
   );
@@ -991,7 +990,7 @@ export function TeamChatLayout() {
                 draft={drafts[activeId] ?? ''}
                 onDraft={(value) => setDrafts((current) => ({ ...current, [activeId]: value }))}
                 onSend={(text, file) => send(text, file)}
-                onAnnounce={setAnnouncement}
+                onAnnounce={announce}
               />
             </section>
             {threadPanel}
@@ -1057,9 +1056,7 @@ export function TeamChatLayout() {
         </form>
       </Modal>
 
-      <p className="nw-sr-only" role="status" aria-live="polite">
-        {announcement}
-      </p>
+      <LiveRegion message={announcement} />
     </div>
   );
 }

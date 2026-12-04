@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Button, Icon, Table } from '@neowave/core';
 import { CODE_SAMPLE, DURATION_ROWS, type DurationRow } from './article-data';
+import { copyText } from '../shared/clipboard';
 
 /** 아티클 본문 — 그림 1(히어로), 여섯 섹션, 표·코드·인용·그림 2. 제목에는 data-toc를 붙여 목차가 찾게 한다. */
 
@@ -95,15 +96,14 @@ function CodeBlock({ announce }: { announce: (message: string) => void }) {
   const lines = CODE_SAMPLE.source.split('\n');
 
   const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(CODE_SAMPLE.source);
-      setCopied(true);
-      announce('코드를 복사했어요.');
-      window.clearTimeout(timer.current);
-      timer.current = window.setTimeout(() => setCopied(false), 2000);
-    } catch {
+    if (!(await copyText(CODE_SAMPLE.source))) {
       announce('코드를 복사하지 못했어요. 직접 선택해 복사해 주세요.');
+      return;
     }
+    setCopied(true);
+    announce('코드를 복사했어요.');
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setCopied(false), 2000);
   };
 
   return (

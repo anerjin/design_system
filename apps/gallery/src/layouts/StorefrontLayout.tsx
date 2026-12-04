@@ -15,7 +15,9 @@ import {
   SlidingNumber,
   toast,
 } from '@neowave/core';
-import { CATEGORIES, FREE_SHIPPING, PRODUCTS, SHIPPING_FEE, won, type Category, type Product } from './StorefrontData';
+import { CATEGORIES, FREE_SHIPPING, PRODUCTS, SHIPPING_FEE, type Category, type Product } from './StorefrontData';
+import { TOAST_PLACEMENT } from '../shared/clipboard';
+import { won } from '../shared/format';
 
 const MAX_QTY = 9;
 interface CartLine {
@@ -125,7 +127,7 @@ export function StorefrontLayout() {
     const found = cart.find((line) => lineKey(line) === key);
     const current = found?.qty ?? 0;
     if (current >= MAX_QTY) {
-      toast.info(`${product.name}은(는) 한 번에 ${MAX_QTY}개까지 담을 수 있어요.`, { placement: 'bottom-start', autoClose: 2500 });
+      toast.info(`${product.name}은(는) 한 번에 ${MAX_QTY}개까지 담을 수 있어요.`, { placement: TOAST_PLACEMENT, autoClose: 2500 });
       return;
     }
     const next = Math.min(MAX_QTY, current + qty);
@@ -134,7 +136,7 @@ export function StorefrontLayout() {
       next - current < qty
         ? `${product.name}을(를) ${MAX_QTY}개(최대)까지 담았습니다.`
         : `${product.name}(${color})을(를) 장바구니에 담았습니다.`,
-      { placement: 'bottom-start', autoClose: 2200 },
+      { placement: TOAST_PLACEMENT, autoClose: 2200 },
     );
   };
 
@@ -196,7 +198,7 @@ export function StorefrontLayout() {
           max={MAX_PRICE}
           step={10000}
           value={filters.maxPrice}
-          aria-valuetext={filters.maxPrice >= MAX_PRICE ? '가격 제한 없음' : `${filters.maxPrice.toLocaleString()}원 이하`}
+          aria-valuetext={filters.maxPrice >= MAX_PRICE ? '가격 제한 없음' : `${won(filters.maxPrice)} 이하`}
           onChange={(event) => update({ maxPrice: Number(event.target.value) })}
         />
         <div className="storefront-range-ends" aria-hidden="true">
@@ -273,7 +275,7 @@ export function StorefrontLayout() {
               </dd>
             </div>
           </dl>
-          <Button color="primary" className="module-fill" onClick={() => toast.info('결제 단계로 넘어갑니다. (데모)', { placement: 'bottom-start', autoClose: 2200 })}>
+          <Button color="primary" className="module-fill" onClick={() => toast.info('결제 단계로 넘어갑니다. (데모)', { placement: TOAST_PLACEMENT, autoClose: 2200 })}>
             주문하기
           </Button>
         </>

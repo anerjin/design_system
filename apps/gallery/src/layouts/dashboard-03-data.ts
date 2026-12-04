@@ -608,7 +608,8 @@ export const goalProgress = (goal: Goal) => {
 
 /* ---- 내보내기 ---------------------------------------------------------------------------- */
 
-export function toCsv(data: DashboardData, compare: boolean) {
+/** CSV 행(첫 행이 머리글). 파일로 만드는 일은 shared/download의 downloadCsv가 한다 */
+export function csvRows(data: DashboardData, compare: boolean) {
   const head = ['구간', '활성 사용자(일 평균)', ...(compare ? ['이전 기간 활성 사용자'] : []), ...CHANNELS.map((c) => `신규 · ${c.label}`), 'p50(ms)', 'p95(ms)'];
   const rows = data.buckets.map((bucket, i) => [
     bucket.long,
@@ -618,9 +619,5 @@ export function toCsv(data: DashboardData, compare: boolean) {
     data.latency.p50[i],
     data.latency.p95[i],
   ]);
-  const escape = (value: string | number) => {
-    const text = String(value);
-    return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
-  };
-  return [head, ...rows].map((row) => row.map(escape).join(',')).join('\r\n');
+  return [head, ...rows];
 }

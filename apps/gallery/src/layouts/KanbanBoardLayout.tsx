@@ -44,7 +44,10 @@ import {
 } from './kanban-board-data';
 import { KanbanCardFace, summarizeTask } from './kanban-board-card';
 import { KanbanDetail } from './kanban-board-detail';
-import { motionReduced, useFlip } from './kanban-board-motion';
+import { useFlip } from './kanban-board-motion';
+import { LiveRegion, useAnnouncer } from '../shared/announce';
+import { copyText } from '../shared/clipboard';
+import { scrollBehavior } from '../shared/motion';
 import { WorkspaceSidebar } from './WorkspaceSidebar';
 import { WORKSPACE } from './workspace-sidebar-data';
 
@@ -145,7 +148,6 @@ export function KanbanBoardLayout() {
   const suppressClick = useRef(false);
   const dragRef = useRef<DragSession | null>(null);
   const seenIds = useRef<Set<string> | null>(null);
-  const announceToggle = useRef(false);
   const movedTimer = useRef(0);
   const opener = useRef<HTMLElement | null>(null);
 
@@ -168,7 +170,7 @@ export function KanbanBoardLayout() {
   const [adding, setAdding] = useState<KanbanStatus | null>(null);
   const [draft, setDraft] = useState('');
   const [moved, setMoved] = useState<string | null>(null);
-  const [announcement, setAnnouncement] = useState('');
+  const [announcement, announceToScreenReader] = useAnnouncer();
   const [statusLine, setStatusLine] = useState('');
   const [, rerender] = useReducer((count: number) => count + 1, 0);
 
@@ -201,10 +203,9 @@ export function KanbanBoardLayout() {
       : (reachable.find((task) => task.status === activeColumn) ?? reachable[0])?.id;
 
   // ---- 공지 ---------------------------------------------------------------
+  /** 스크린리더(assertive)와 바닥글 상태 줄에 같은 문장을 보낸다 */
   function announce(message: string) {
-    announceToggle.current = !announceToggle.current;
-    // 같은 문장도 다시 읽히도록 끝에 보이지 않는 공백을 번갈아 붙인다
-    setAnnouncement(message + (announceToggle.current ? ' ' : ''));
+    announceToScreenReader(message);
     setStatusLine(message);
   }
 
@@ -690,12 +691,11 @@ export function KanbanBoardLayout() {
   }
 
   async function share() {
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      announce('보드 링크를 클립보드에 복사했습니다.');
-    } catch {
-      announce('링크를 복사하지 못했습니다. 주소 표시줄의 링크를 사용해 주세요.');
-    }
+    announce(
+      (await copyText(window.location.href))
+        ? '보드 링크를 클립보드에 복사했습니다.'
+        : '링크를 복사하지 못했습니다. 주소 표시줄의 링크를 사용해 주세요.',
+    );
   }
 
   // ---- 레이아웃 효과 (선언 순서대로 돈다: FLIP → 본 카드 기록 → 포커스) ----------
@@ -729,7 +729,7 @@ export function KanbanBoardLayout() {
       cardEls.current.get(revealTarget)?.scrollIntoView({
         block: 'nearest',
         inline: 'nearest',
-        behavior: motionReduced() ? 'auto' : 'smooth',
+        behavior: scrollBehavior(),
       });
     }
     moving.current = false;
@@ -1354,9 +1354,7 @@ export function KanbanBoardLayout() {
         Space로 카드를 들고 화살표 키로 열과 순서를 옮긴 뒤 Space나 Enter로 놓습니다. Esc는 이동을 취소합니다. 들지
         않은 상태에서 화살표 키는 카드 사이를 이동하고, Enter는 카드 상세를 엽니다.
       </p>
-      <div className="nw-sr-only" aria-live="assertive" aria-atomic="true">
-        {announcement}
-      </div>
+      <LiveRegion message={announcement} politeness="assertive" />
 
       {overlayTask &&
         dragging &&

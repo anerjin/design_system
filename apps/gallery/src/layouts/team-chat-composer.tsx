@@ -2,6 +2,8 @@ import { forwardRef, useEffect, useId, useImperativeHandle, useLayoutEffect, use
 import { AutoHeight, Button, Checkbox, Dropdown, Icon, Progress, Textarea, type IconName } from '@neowave/core';
 import { TC_MAX_UPLOAD, TC_ME, tcRecentFiles, tcUser, type TcFile } from './team-chat-data';
 import { TcAvatar, fileIcon, statusLabel } from './team-chat-message';
+import { fileSize } from '../shared/format';
+import { newId } from '../shared/ids';
 
 export interface TcAttachment extends TcFile {
   id: string;
@@ -27,7 +29,6 @@ interface TcComposerProps {
 type Format = 'bold' | 'italic' | 'strike' | 'code' | 'link' | 'list';
 const WRAP: Record<Exclude<Format, 'link' | 'list'>, string> = { bold: '**', italic: '_', strike: '~', code: '`' };
 
-let attachmentSeed = 0;
 const kindOf = (name: string): TcFile['kind'] => {
   const ext = name.split('.').pop()?.toLowerCase() ?? '';
   if (ext === 'pdf') return 'pdf';
@@ -36,8 +37,6 @@ const kindOf = (name: string): TcFile['kind'] => {
   if (ext === 'fig') return 'fig';
   return 'doc';
 };
-const sizeOf = (bytes: number) =>
-  bytes < 1_000_000 ? `${Math.max(1, Math.round(bytes / 1000))} KB` : `${(bytes / 1_000_000).toFixed(1)} MB`;
 
 /**
  * 메시지 입력창 — 서식 도구 막대, @멘션 자동 완성, 파일 첨부(업로드 흉내), Enter로 보내기.
@@ -159,7 +158,7 @@ export const TcComposer = forwardRef<TcComposerHandle, TcComposerProps>(
     }
 
     function attach(file: { name: string; size: string; kind: TcFile['kind']; bytes: number }) {
-      const id = `att-${++attachmentSeed}`;
+      const id = newId('att');
       if (file.bytes > TC_MAX_UPLOAD) {
         setAttachment({ id, name: file.name, size: file.size, kind: file.kind, progress: 0, error: '100MB를 넘는 파일은 올릴 수 없습니다.' });
         onAnnounce(`${file.name} 업로드 실패: 100MB를 넘는 파일은 올릴 수 없습니다.`);
@@ -190,7 +189,7 @@ export const TcComposer = forwardRef<TcComposerHandle, TcComposerProps>(
     function onPick(event: ChangeEvent<HTMLInputElement>) {
       const file = event.target.files?.[0];
       event.target.value = '';
-      if (file) attach({ name: file.name, size: sizeOf(file.size), kind: kindOf(file.name), bytes: file.size });
+      if (file) attach({ name: file.name, size: fileSize(file.size), kind: kindOf(file.name), bytes: file.size });
     }
 
     function send() {

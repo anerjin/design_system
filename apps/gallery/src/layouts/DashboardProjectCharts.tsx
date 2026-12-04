@@ -7,6 +7,7 @@ import {
   type DashboardProject,
 } from './dashboardData';
 import { stagger } from './dashboardShared';
+import { formatNumber } from '../shared/format';
 
 /** Static options: the charts keep the core entry animation (stagger) and only update on data changes. */
 const CUMULATIVE_OPTIONS: ChartProps['options'] = {
@@ -84,7 +85,7 @@ export function DashboardCumulativeChart({ period, order }: { period: DashboardP
           </div>
           <Progress value={completed} max={report.target} color="primary" size="xs" aria-label="누적 작업 목표 달성" />
           <p>
-            {report.label} · 목표 {report.target.toLocaleString('en-US')}개
+            {report.label} · 목표 {formatNumber(report.target)}개
           </p>
         </div>
       </Card.Body>

@@ -27,15 +27,6 @@
   interpolate-size: allow-keywords;
 }
 
-.mail-sr {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 /* ---- Rail -------------------------------------------------------------- */
 .mail-rail {
   display: flex;

@@ -1,6 +1,7 @@
-import { useEffect, useId, useState } from 'react';
+import { useId } from 'react';
 import { Button, Icon, Input, Join, Range, Select, Toggle } from '@neowave/core';
 import type { LayoutDocument, DocumentChanges, DisplaySettings } from './useLayoutDocument';
+import { LiveRegion, useAnnouncer } from '../shared/announce';
 
 const ALIGNMENTS = [
   { value: 'left', label: '왼쪽' },
@@ -29,13 +30,7 @@ export function LayoutOptions({
   const { status, priority, readOnly } = document;
   const { fontSize, lineHeight, alignment, showCount, compact, showGuide } = display;
   const titleId = useId();
-  const [notice, setNotice] = useState('');
-  useEffect(() => {
-    if (!notice) return;
-    // Clear the announcement so the next reset is announced again.
-    const timer = window.setTimeout(() => setNotice(''), 3000);
-    return () => window.clearTimeout(timer);
-  }, [notice]);
+  const [notice, announce] = useAnnouncer();
 
   return (
     <aside id={id} className="three-column-options" aria-labelledby={titleId} hidden={!open}>
@@ -167,16 +162,14 @@ export function LayoutOptions({
           variant="surface"
           onClick={() => {
             onResetDisplay();
-            setNotice('화면 설정을 기본값으로 되돌렸습니다.');
+            announce('화면 설정을 기본값으로 되돌렸습니다.');
           }}
         >
           <Icon name="refresh-cw" size={14} />
           화면 설정 초기화
         </Button>
       </fieldset>
-      <p className="nw-sr-only" role="status">
-        {notice}
-      </p>
+      <LiveRegion message={notice} />
     </aside>
   );
 }

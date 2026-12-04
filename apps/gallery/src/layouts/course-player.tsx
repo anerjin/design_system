@@ -10,7 +10,10 @@ import {
   type PointerEvent,
 } from 'react';
 import { Avatar, Button, Countdown, Icon, Loading, Select, ShimmeringText } from '@neowave/core';
-import { courseInfo, fmtTime, type CourseLesson, type CourseMotif } from './course-data';
+import { courseInfo, type CourseLesson, type CourseMotif } from './course-data';
+import { scrollBehavior } from '../shared/motion';
+// 이 파일은 `duration`을 영상 길이 변수로 쓰므로 공용 시간 포맷은 예전 이름으로 가져온다
+import { duration as fmtTime } from '../shared/time';
 
 export interface CoursePlayerHandle {
   seek: (seconds: number, play?: boolean) => void;
@@ -265,7 +268,7 @@ export const CoursePlayer = forwardRef<CoursePlayerHandle, CoursePlayerProps>(
       () => ({
         seek: (seconds, play = true) => {
           seek(seconds, play);
-          frame.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+          frame.current?.scrollIntoView({ block: 'nearest', behavior: scrollBehavior() });
         },
         time: () => timeRef.current,
         focus: () => frame.current?.focus(),

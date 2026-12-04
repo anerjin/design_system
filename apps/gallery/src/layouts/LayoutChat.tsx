@@ -6,9 +6,11 @@ import { useChatWindow } from './useChatWindow';
 import './layout-chat.css';
 import { ChatModelPicker } from './ChatModelPicker';
 import { exampleChatModels, readModelPreferences, saveModelPreferences, type ChatModel } from './chatModels';
+import { newId } from '../shared/ids';
+import { scrollBehavior } from '../shared/motion';
 
 type ChatMessage = {
-  id: number;
+  id: string;
   role: 'user' | 'assistant';
   text: string;
   model: string;
@@ -66,7 +68,6 @@ export function LayoutChat({
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   // Demo replies still being "typed"; each send schedules one.
   const [pending, setPending] = useState(0);
-  const nextId = useRef(0);
   const replyTimers = useRef(new Set<number>());
   const selectedModel = useMemo(() => models.find((item) => item.id === model), [models, model]);
   useEffect(() => {
@@ -85,22 +86,21 @@ export function LayoutChat({
   useEffect(() => {
     const element = log.current;
     if (!element) return;
-    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    element.scrollTo({ top: element.scrollHeight, behavior: reduced ? 'auto' : 'smooth' });
+    element.scrollTo({ top: element.scrollHeight, behavior: scrollBehavior() });
   }, [messages.length, pending]);
 
   function send() {
     const text = draft.trim();
     if (!text || !selectedModel) return;
     const { name, id: modelId } = selectedModel;
-    const id = ++nextId.current;
+    const id = newId('msg');
     setMessages((current) => [...current, { id, role: 'user', text, model: name, modelId }]);
     setDraft('');
     setPending((count) => count + 1);
     const timer = window.setTimeout(
       () => {
         replyTimers.current.delete(timer);
-        const replyId = ++nextId.current;
+        const replyId = newId('msg');
         setPending((count) => Math.max(0, count - 1));
         setMessages((current) => [
           ...current,

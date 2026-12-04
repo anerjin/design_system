@@ -10,30 +10,9 @@ import {
   type TcMessage,
   type TcStatus,
 } from './team-chat-data';
+import { clock, relativeTime } from '../shared/time';
 
-/* ---- time & text helpers ---------------------------------------------------------- */
-
-export const clock = (at: number) =>
-  new Date(at).toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' });
-
-export function dayLabel(at: number) {
-  const date = new Date(at);
-  const today = new Date();
-  const yesterday = new Date();
-  yesterday.setDate(today.getDate() - 1);
-  if (date.toDateString() === today.toDateString()) return '오늘';
-  if (date.toDateString() === yesterday.toDateString()) return '어제';
-  return date.toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' });
-}
-
-export function ago(at: number, now: number) {
-  const minutes = Math.floor(Math.max(0, now - at) / 60_000);
-  if (minutes < 1) return '방금 전';
-  if (minutes < 60) return `${minutes}분 전`;
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}시간 전`;
-  return `${Math.floor(hours / 24)}일 전`;
-}
+/* ---- text helpers ------------------------------------------------------------------- */
 
 /** 검색어를 <mark>로 감싼다 */
 function marked(text: string, query: string, key: string): ReactNode {
@@ -273,7 +252,7 @@ export function TcMessageRow({
               ))}
             </span>
             <strong>답글 {message.replies.length}개</strong>
-            {lastReply && <span>마지막 답글 {ago(lastReply.at, now)}</span>}
+            {lastReply && <span>마지막 답글 {relativeTime(lastReply.at, now)}</span>}
             <Icon name="chevron-right" size={14} aria-hidden="true" />
           </button>
         )}

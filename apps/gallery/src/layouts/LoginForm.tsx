@@ -13,6 +13,8 @@ import {
   Tabs,
 } from '@neowave/core';
 import { modulesHref } from '../router';
+import { LiveRegion } from '../shared/announce';
+import { PASSWORD_STRENGTH, isEmail, passwordScore } from '../shared/validate';
 
 type AuthMode = 'login' | 'signup';
 type SocialStyle = 'google' | 'github' | 'multiple';
@@ -29,33 +31,21 @@ type AuthResult =
 
 /** UI demo only: nothing is sent. A real product asks its auth service. */
 const DEMO = { email: 'demo@neowave.example', password: 'neowave1234', name: '김서준' };
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PENDING_MS = 900;
 const FIELD_ORDER: Record<AuthMode, FieldKey[]> = {
   login: ['email', 'password'],
   signup: ['name', 'email', 'password'],
 };
-const STRENGTH = ['', '약함', '보통', '좋음', '강함'];
 
 function validate(mode: AuthMode, values: Values): Errors {
   const errors: Errors = {};
   const email = values.email.trim();
   if (mode === 'signup' && !values.name.trim()) errors.name = '이름을 입력해 주세요.';
   if (!email) errors.email = '이메일을 입력해 주세요.';
-  else if (!EMAIL_PATTERN.test(email)) errors.email = '이메일 형식이 올바르지 않습니다. 예: name@company.com';
+  else if (!isEmail(email)) errors.email = '이메일 형식이 올바르지 않습니다. 예: name@company.com';
   if (!values.password) errors.password = '비밀번호를 입력해 주세요.';
   else if (mode === 'signup' && values.password.length < 8) errors.password = '비밀번호는 8자 이상이어야 합니다.';
   return errors;
-}
-
-function passwordStrength(password: string) {
-  if (!password) return 0;
-  let score = 0;
-  if (password.length >= 8) score += 1;
-  if (password.length >= 12) score += 1;
-  if (/[a-zA-Z]/.test(password) && /\d/.test(password)) score += 1;
-  if (/[^a-zA-Z\d]/.test(password)) score += 1;
-  return Math.max(1, Math.min(4, score));
 }
 
 function displayName(email: string) {
@@ -237,7 +227,7 @@ function CredentialsForm({
   const busy = pending !== null;
   const providers =
     social === 'multiple' ? ['Apple', 'Google', 'GitHub'] : [social === 'github' ? 'GitHub' : 'Google'];
-  const level = signup ? passwordStrength(values.password) : 0;
+  const level = signup ? passwordScore(values.password) : 0;
   const capsWarning = caps && !errors.password ? 'Caps Lock이 켜져 있습니다.' : undefined;
   const messageId = (key: FieldKey) => `${id}-${key}-message`;
   const describedBy = (...ids: (string | false | undefined)[]) => ids.filter(Boolean).join(' ') || undefined;
@@ -454,7 +444,7 @@ function CredentialsForm({
                   ))}
                 </span>
                 <span className="login-strength-text">
-                  {level ? `보안 수준: ${STRENGTH[level]}` : '문자·숫자·기호를 섞으면 더 안전해요.'}
+                  {level ? `보안 수준: ${PASSWORD_STRENGTH[level].label}` : '문자·숫자·기호를 섞으면 더 안전해요.'}
                 </span>
               </div>
             )}
@@ -495,10 +485,17 @@ function CredentialsForm({
           </p>
         )}
       </form>
-      <p className="nw-sr-only" role="status">
-        {pending === 'form' ? (signup ? '계정을 만드는 중입니다.' : '로그인 정보를 확인하는 중입니다.') : ''}
-        {pending && pending !== 'form' ? `${pending} 계정으로 연결하는 중입니다.` : ''}
-      </p>
+      <LiveRegion
+        message={
+          pending === 'form'
+            ? signup
+              ? '계정을 만드는 중입니다.'
+              : '로그인 정보를 확인하는 중입니다.'
+            : pending
+              ? `${pending} 계정으로 연결하는 중입니다.`
+              : ''
+        }
+      />
       <Modal
         open={recoverOpen}
         onClose={() => setRecoverOpen(false)}
@@ -633,7 +630,7 @@ function PasswordRecovery({
   }, [sentTo, inputRef]);
 
   const problem = (value: string) =>
-    !value.trim() ? '이메일을 입력해 주세요.' : EMAIL_PATTERN.test(value.trim()) ? '' : '이메일 형식이 올바르지 않습니다.';
+    !value.trim() ? '이메일을 입력해 주세요.' : isEmail(value) ? '' : '이메일 형식이 올바르지 않습니다.';
 
   if (sentTo) {
     return (

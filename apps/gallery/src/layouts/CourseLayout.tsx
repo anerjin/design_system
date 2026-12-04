@@ -22,7 +22,6 @@ import {
   courseKindIcon,
   courseKindLabel,
   courseResources,
-  fmtTime,
   initialCourseNotes,
   initialCourseQuestions,
   initialCourseSections,
@@ -32,20 +31,15 @@ import {
   type CourseSection,
 } from './course-data';
 import { CoursePlayer, type CoursePlayerHandle } from './course-player';
+import { LiveRegion, useAnnouncer } from '../shared/announce';
+import { copyWithToast, TOAST_PLACEMENT } from '../shared/clipboard';
+import { downloadFile } from '../shared/download';
+import { formatNumber } from '../shared/format';
+import { newId } from '../shared/ids';
+import { duration, relativeTime } from '../shared/time';
 
 /* ---- helpers ---------------------------------------------------------------------- */
 
-let uid = 0;
-const newId = (prefix: string) => `${prefix}-${Date.now().toString(36)}-${++uid}`;
-
-function ago(at: number) {
-  const minutes = Math.floor(Math.max(0, Date.now() - at) / 60_000);
-  if (minutes < 1) return '방금 전';
-  if (minutes < 60) return `${minutes}분 전`;
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}시간 전`;
-  return `${Math.floor(hours / 24)}일 전`;
-}
 const minutesLabel = (seconds: number) => {
   const minutes = Math.round(seconds / 60);
   return minutes >= 60 ? `${Math.floor(minutes / 60)}시간 ${minutes % 60}분` : `${minutes}분`;
@@ -79,7 +73,7 @@ export function CourseLayout() {
   const [rate, setRate] = useState('1');
   const [captions, setCaptions] = useState(true);
   const [retried, setRetried] = useState<Set<string>>(() => new Set());
-  const [announcement, setAnnouncement] = useState('');
+  const [announcement, announce] = useAnnouncer();
 
   const [notes, setNotes] = useState<CourseNote[]>(initialCourseNotes);
   const [noteDraft, setNoteDraft] = useState('');
@@ -156,9 +150,9 @@ export function CourseLayout() {
     const nextPercent = Math.round((nextDone / total) * 100);
     if (completed) {
       if (id === lessonId) setCelebrate((value) => value + 1);
-      toast.success(`‘${target.title}’ 완료 · 진도 ${nextPercent}%`, { placement: 'bottom-center', autoClose: 2600 });
-      setAnnouncement(`${auto ? '끝까지 시청해 ' : ''}‘${target.title}’ 강의를 완료했습니다. 전체 진도 ${nextPercent}%.`);
-    } else setAnnouncement(`‘${target.title}’ 강의를 완료하지 않은 상태로 바꿨습니다. 전체 진도 ${nextPercent}%.`);
+      toast.success(`‘${target.title}’ 완료 · 진도 ${nextPercent}%`, { placement: TOAST_PLACEMENT, autoClose: 2600 });
+      announce(`${auto ? '끝까지 시청해 ' : ''}‘${target.title}’ 강의를 완료했습니다. 전체 진도 ${nextPercent}%.`);
+    } else announce(`‘${target.title}’ 강의를 완료하지 않은 상태로 바꿨습니다. 전체 진도 ${nextPercent}%.`);
   }
 
   const openLesson = useCallback(
@@ -168,7 +162,7 @@ export function CourseLayout() {
       const section = initialCourseSections.find((item) => item.lessons.some((entry) => entry.id === id));
       if (section) setOpenSections((currentOpen) => new Set(currentOpen).add(section.id));
       setEditing(null);
-      setAnnouncement(`강의를 열었습니다: ${initialCourseSections.flatMap((item) => item.lessons).find((entry) => entry.id === id)?.title}`);
+      announce(`강의를 열었습니다: ${initialCourseSections.flatMap((item) => item.lessons).find((entry) => entry.id === id)?.title}`);
     },
     [lessonId],
   );
@@ -187,7 +181,7 @@ export function CourseLayout() {
     setNotes((currentNotes) => [...currentNotes, note]);
     setNoteDraft('');
     setFreshNote(note.id);
-    setAnnouncement(`${fmtTime(second)}에 노트를 남겼습니다.`);
+    announce(`${duration(second)}에 노트를 남겼습니다.`);
   }
 
   /* ---- Q&A ---- */
@@ -232,7 +226,7 @@ export function CourseLayout() {
     setAskTitle('');
     setAskBody('');
     setAskError('');
-    setAnnouncement('질문을 올렸습니다. 강사가 답하면 알려 드립니다.');
+    announce('질문을 올렸습니다. 강사가 답하면 알려 드립니다.');
   }
   function answer(id: string) {
     const text = (answerDrafts[id] ?? '').trim();
@@ -245,7 +239,7 @@ export function CourseLayout() {
       ),
     );
     setAnswerDrafts((currentDrafts) => ({ ...currentDrafts, [id]: '' }));
-    setAnnouncement('답변을 남겼습니다.');
+    announce('답변을 남겼습니다.');
   }
 
   /* ---- resources ---- */
@@ -284,22 +278,28 @@ export function CourseLayout() {
       const resource = courseResources.find((item) => item.id === id);
       if (!resource) return;
       if (entry.state === 'error') {
-        setAnnouncement(`${resource.name}: 연결하지 못했습니다. 다시 시도하세요.`);
+        announce(`${resource.name}: 연결하지 못했습니다. 다시 시도하세요.`);
         finished.current.delete(`${id}:done`);
         return;
       }
       if (resource.kind === 'link') {
-        void navigator.clipboard?.writeText('https://github.com/neowave/course-tokens').catch(() => undefined);
-        toast.success('저장소 주소를 복사했습니다.', { placement: 'bottom-center', autoClose: 2400 });
+        void copyWithToast('https://github.com/neowave/course-tokens', { ok: '저장소 주소를 복사했습니다.' }).then((ok) => {
+          if (ok) {
+            announce(`${resource.name} 주소를 복사했습니다.`);
+            return;
+          }
+          // 복사하지 못했으면 '복사됨'을 거두고 버튼으로 돌려 다시 누를 수 있게 한다
+          finished.current.delete(`${id}:done`);
+          setDownloads((current) => {
+            const next = { ...current };
+            delete next[id];
+            return next;
+          });
+        });
       } else {
-        const blob = new Blob([`${resource.name}\n${courseInfo.title} 강의 자료 (예제 파일)`], { type: 'text/plain' });
-        const link = document.createElement('a');
-        link.href = URL.createObjectURL(blob);
-        link.download = `${resource.name}.txt`;
-        link.click();
-        window.setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+        downloadFile(`${resource.name}.txt`, `${resource.name}\n${courseInfo.title} 강의 자료 (예제 파일)`, 'text/plain');
+        announce(`${resource.name} 내려받기를 마쳤습니다.`);
       }
-      setAnnouncement(`${resource.name} ${resource.kind === 'link' ? '주소를 복사했습니다' : '내려받기를 마쳤습니다'}.`);
       finished.current.delete(`${id}:error`);
     });
   }, [downloads]);
@@ -336,7 +336,7 @@ export function CourseLayout() {
                     aria-current={active ? 'step' : undefined}
                     onClick={() => player.current?.seek(chapter.at)}
                   >
-                    <span className="course-stamp">{fmtTime(chapter.at)}</span>
+                    <span className="course-stamp">{duration(chapter.at)}</span>
                     {chapter.title}
                   </button>
                 </li>
@@ -353,11 +353,11 @@ export function CourseLayout() {
           <ul className="course-stats">
             <li>
               <Icon name="star" size={14} aria-hidden="true" />
-              평점 {courseInfo.rating} ({courseInfo.reviews.toLocaleString('ko-KR')})
+              평점 {courseInfo.rating} ({formatNumber(courseInfo.reviews)})
             </li>
             <li>
               <Icon name="users" size={14} aria-hidden="true" />
-              수강생 {courseInfo.students.toLocaleString('ko-KR')}명
+              수강생 {formatNumber(courseInfo.students)}명
             </li>
             <li>
               <Icon name="clock" size={14} aria-hidden="true" />총 {total}강 · {minutesLabel(totalTime)}
@@ -399,7 +399,7 @@ export function CourseLayout() {
         <label htmlFor={`${baseId}-note`} className="course-note-label">
           <Icon name="clock" size={14} aria-hidden="true" />
           <span>
-            <strong>{fmtTime(second)}</strong>에 노트 추가
+            <strong>{duration(second)}</strong>에 노트 추가
           </span>
         </label>
         <Textarea
@@ -440,7 +440,7 @@ export function CourseLayout() {
               <button
                 type="button"
                 className="course-stamp-button"
-                aria-label={`${note.lessonId === lessonId ? '' : `${lessonTitle(note.lessonId)} 강의의 `}${fmtTime(note.at)}로 이동`}
+                aria-label={`${note.lessonId === lessonId ? '' : `${lessonTitle(note.lessonId)} 강의의 `}${duration(note.at)}로 이동`}
                 onClick={() => {
                   if (note.lessonId !== lessonId) {
                     openLesson(note.lessonId);
@@ -449,7 +449,7 @@ export function CourseLayout() {
                 }}
               >
                 <Icon name="play" size={12} aria-hidden="true" />
-                {fmtTime(note.at)}
+                {duration(note.at)}
               </button>
               <div className="course-note-body">
                 {noteScope === 'all' && <span className="course-note-lesson">{lessonTitle(note.lessonId)}</span>}
@@ -461,7 +461,7 @@ export function CourseLayout() {
                       const text = editing.text.trim();
                       if (text) setNotes((currentNotes) => currentNotes.map((item) => (item.id === note.id ? { ...item, text } : item)));
                       setEditing(null);
-                      setAnnouncement('노트를 고쳤습니다.');
+                      announce('노트를 고쳤습니다.');
                     }}
                   >
                     <Input
@@ -479,7 +479,7 @@ export function CourseLayout() {
                 ) : (
                   <p>{note.text}</p>
                 )}
-                <small>{ago(note.created)}</small>
+                <small>{relativeTime(note.created)}</small>
               </div>
               {editing?.id !== note.id && (
                 <div className="course-note-tools">
@@ -499,7 +499,7 @@ export function CourseLayout() {
                     aria-label="노트 삭제"
                     onClick={() => {
                       setNotes((currentNotes) => currentNotes.filter((item) => item.id !== note.id));
-                      setAnnouncement('노트를 삭제했습니다.');
+                      announce('노트를 삭제했습니다.');
                       noteInput.current?.focus();
                     }}
                   >
@@ -598,7 +598,7 @@ export function CourseLayout() {
               size="sm"
               rows={3}
               value={askBody}
-              placeholder={`${fmtTime(second)} 장면에서 궁금한 점, 시도해 본 방법을 적어 주세요.`}
+              placeholder={`${duration(second)} 장면에서 궁금한 점, 시도해 본 방법을 적어 주세요.`}
               onChange={(event) => setAskBody(event.target.value)}
             />
             <div className="course-ask-actions">
@@ -648,7 +648,7 @@ export function CourseLayout() {
                     <Avatar size="xs" initials={question.initials} color="neutral" className="course-mini-avatar" aria-hidden="true" />
                     <span>{question.author}</span>
                     <span aria-hidden="true">·</span>
-                    <span>{ago(question.at)}</span>
+                    <span>{relativeTime(question.at)}</span>
                     <span aria-hidden="true">·</span>
                     <span>{lessonTitle(question.lessonId)}</span>
                     <span className="course-answer-count" data-empty={question.answers.length === 0 || undefined}>
@@ -677,7 +677,7 @@ export function CourseLayout() {
                             <p className="course-answer-head">
                               <strong>{item.author}</strong>
                               {item.instructor && <span className="course-badge">강사</span>}
-                              <span>{ago(item.at)}</span>
+                              <span>{relativeTime(item.at)}</span>
                             </p>
                             <p>{item.text}</p>
                           </div>
@@ -797,8 +797,8 @@ export function CourseLayout() {
             aria-disabled={percent < 100}
             className="course-certificate"
             onClick={() => {
-              if (percent === 100) toast.success('수료증을 발급했습니다.', { placement: 'bottom-center' });
-              else setAnnouncement(`수료까지 ${total - done}개 강의가 남았습니다.`);
+              if (percent === 100) toast.success('수료증을 발급했습니다.', { placement: TOAST_PLACEMENT });
+              else announce(`수료까지 ${total - done}개 강의가 남았습니다.`);
             }}
           >
             수료증
@@ -826,7 +826,7 @@ export function CourseLayout() {
             onSecond={setSecond}
             onEnded={onEnded}
             onNavigate={openLesson}
-            onAnnounce={setAnnouncement}
+            onAnnounce={announce}
             onPlaying={setPlaying}
           />
         </section>
@@ -908,7 +908,7 @@ export function CourseLayout() {
                               </span>
                               <span className="course-lesson-meta">
                                 <Icon name={courseKindIcon[item.kind]} size={12} aria-hidden="true" />
-                                {courseKindLabel[item.kind]} · {fmtTime(item.duration)}
+                                {courseKindLabel[item.kind]} · {duration(item.duration)}
                                 {isCurrent && (
                                   <span className="course-now" data-playing={playing || undefined}>
                                     <span className="course-eq" aria-hidden="true">
@@ -950,7 +950,7 @@ export function CourseLayout() {
               </h2>
               <div className="course-lesson-byline">
                 <Avatar size="xs" initials={courseInfo.instructor.initials} color="primary" className="course-mini-avatar" aria-hidden="true" />
-                {courseInfo.instructor.name} · {courseKindLabel[lesson.kind]} {fmtTime(lesson.duration)} · {courseInfo.updated} 업데이트
+                {courseInfo.instructor.name} · {courseKindLabel[lesson.kind]} {duration(lesson.duration)} · {courseInfo.updated} 업데이트
               </div>
             </div>
             <div className="course-complete-wrap">
@@ -1004,9 +1004,7 @@ export function CourseLayout() {
         </section>
       </div>
 
-      <p className="nw-sr-only" role="status" aria-live="polite">
-        {announcement}
-      </p>
+      <LiveRegion message={announcement} />
     </div>
   );
 }

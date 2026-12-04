@@ -274,11 +274,3 @@ export const courseResources: CourseResource[] = [
   { id: 'r3', name: '2-3 완성 코드.zip', kind: 'zip', size: '1.1 MB' },
   { id: 'r4', name: '실습 저장소 (GitHub)', kind: 'link', size: '외부 링크', failsOnce: true },
 ];
-
-export const fmtTime = (seconds: number) => {
-  const total = Math.max(0, Math.floor(seconds));
-  const h = Math.floor(total / 3600);
-  const m = Math.floor((total % 3600) / 60);
-  const s = String(total % 60).padStart(2, '0');
-  return h ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`;
-};

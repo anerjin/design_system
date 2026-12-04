@@ -14,8 +14,10 @@ import {
   ContextMenuSubTrigger,
   ContextMenuTrigger,
   Icon,
+  toast,
 } from '@neowave/core';
 import { docsBlockLabels, type DocsBlock, type DocsBlockType, type DocsMember } from './docs-editor-data';
+import { copyText, TOAST_PLACEMENT } from '../shared/clipboard';
 
 /* ---- Caret helpers (contentEditable="plaintext-only") ------------------------------ */
 
@@ -279,8 +281,11 @@ export function DocsBlockRow({
               type="button"
               className="docs-editor-code-copy"
               data-copied={copied || undefined}
-              onClick={() => {
-                void navigator.clipboard?.writeText(block.text).catch(() => undefined);
+              onClick={async () => {
+                if (!(await copyText(block.text))) {
+                  toast.error('복사하지 못했어요. 직접 선택해 복사해 주세요.', { placement: TOAST_PLACEMENT, autoClose: 3500 });
+                  return;
+                }
                 setCopied(true);
                 window.setTimeout(() => setCopied(false), 1600);
               }}

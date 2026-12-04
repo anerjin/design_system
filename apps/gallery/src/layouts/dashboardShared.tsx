@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import { Icon, Menu, SlidingNumber, type IconName } from '@neowave/core';
+import { scrollBehavior } from '../shared/motion';
 
 /** Shared by NW-L-DASHBOARD-01 (DashboardType01) and NW-L-DASHBOARD-02 (DashboardType02). */
 
 /** Entrance order for a card: `animation-delay: calc(var(--i) * var(--nw-stagger))` in the layout CSS. */
 export const stagger = (index: number) => ({ '--i': index }) as CSSProperties;
-
-const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /**
  * In-page section navigation for a page that scrolls with the document.
@@ -97,7 +96,7 @@ export function useSectionNav<K extends string>(keys: readonly K[]) {
     setActive(key);
     lockUntil.current = performance.now() + 1200;
     node.querySelector<HTMLElement>('[data-section-heading]')?.focus({ preventScroll: true });
-    node.scrollIntoView({ behavior: reducedMotion() ? 'instant' : 'smooth', block: 'start' });
+    node.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
   }, []);
 
   return { active, refs, go };
@@ -185,10 +184,4 @@ export function useTokenColors(ref: RefObject<HTMLElement | null>, names: readon
     };
   }, [ref, names]);
   return colors;
-}
-
-/** Ids for objects created in the demo (crypto.randomUUID needs a secure context). */
-export function useLocalIds(prefix: string) {
-  const next = useRef(0);
-  return useCallback(() => `${prefix}-${Date.now().toString(36)}-${(next.current += 1)}`, [prefix]);
 }

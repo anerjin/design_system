@@ -43,21 +43,21 @@ import {
   type LandingSectionId,
 } from './landing-data';
 import { LandingProduct } from './landing-product';
+import { LiveRegion } from '../shared/announce';
+import { TOAST_PLACEMENT } from '../shared/clipboard';
+import { won } from '../shared/format';
+import { scrollBehavior } from '../shared/motion';
+import { isEmail } from '../shared/validate';
 
 const PAGE_HREF = '#/layout?layout=NW-L-LANDING';
 const LOGIN_HREF = '#/layout?layout=NW-L-LOGIN-1';
 /** Below this layout width the nav links collapse into the menu button (matches landing.css). */
 const MENU_BREAKPOINT = 860;
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const won = (value: number) => value.toLocaleString('ko-KR');
 const days = ['월', '화', '수', '목', '금', '토', '일'];
 
 type JumpTarget = LandingSectionId | 'start' | 'top';
 
 const canReveal = typeof IntersectionObserver !== 'undefined';
-
-const prefersReducedMotion = () =>
-  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Plain left clicks are handled in the page; modified clicks keep the deep link (new tab etc.). */
 const isPlainClick = (event: MouseEvent) =>
@@ -67,7 +67,7 @@ const isPlainClick = (event: MouseEvent) =>
  * 랜딩 페이지 — marketing page for the fictional SaaS "릴레이".
  * The page scrolls with the document: the nav sticks under the gallery header, turns into a
  * floating bar once the page scrolls, and tracks the section in view. Sections reveal as they
- * enter the viewport (IntersectionObserver; only with prefers-reduced-motion: no-preference).
+ * enter the viewport (IntersectionObserver; only when the user has not asked for reduced motion).
  */
 export function LandingLayout() {
   const uid = useId();
@@ -102,7 +102,7 @@ export function LandingLayout() {
       const element = target === 'top' ? rootRef.current : document.getElementById(domId(target));
       if (!element) return;
       setMenuOpen(false);
-      element.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+      element.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
       const focusable =
         focusTarget ??
         (target === 'top' ? heroTitleRef.current : element.querySelector<HTMLElement>('[data-landing-heading]'));
@@ -122,7 +122,7 @@ export function LandingLayout() {
   const onDemoLink = (event: MouseEvent, label: string) => {
     if (!isPlainClick(event)) return;
     event.preventDefault();
-    toast.info(`‘${label}’ 페이지는 이 데모에 포함되어 있지 않아요.`, { placement: 'bottom-center', autoClose: 3200 });
+    toast.info(`‘${label}’ 페이지는 이 데모에 포함되어 있지 않아요.`, { placement: TOAST_PLACEMENT, autoClose: 3200 });
   };
 
   /* ---- Section reveal: mark [data-reveal] elements once they enter the viewport ---- */
@@ -292,7 +292,7 @@ export function LandingLayout() {
     event.preventDefault();
     if (step === 'sending') return;
     const value = email.trim();
-    if (!value || !EMAIL.test(value)) {
+    if (!isEmail(value)) {
       setError(value ? '이메일 형식을 확인해 주세요. 예: name@company.com' : '업무용 이메일을 입력해 주세요.');
       setErrorAttempt((count) => count + 1);
       emailRef.current?.focus();
@@ -649,11 +649,11 @@ export function LandingLayout() {
                 <span className="landing-billing-save">20% 할인</span>
               </label>
             </div>
-            <p className="nw-sr-only" role="status">
-              {yearly
-                ? '연간 결제 가격을 표시합니다. 유료 요금제가 20% 할인돼요.'
-                : '월간 결제 가격을 표시합니다.'}
-            </p>
+            <LiveRegion
+              message={
+                yearly ? '연간 결제 가격을 표시합니다. 유료 요금제가 20% 할인돼요.' : '월간 결제 가격을 표시합니다.'
+              }
+            />
           </div>
 
           <ul className="landing-plans">
@@ -664,7 +664,7 @@ export function LandingLayout() {
                 item.monthly === 0
                   ? '카드 등록 없이 바로 시작'
                   : yearly
-                    ? `멤버당 연 ₩${won(price * 12)} 한 번 결제`
+                    ? `멤버당 연 ${won(price * 12)} 한 번 결제`
                     : '매월 결제 · 언제든 해지';
               const cta = (
                 <Button
@@ -694,7 +694,7 @@ export function LandingLayout() {
                     <div className="landing-plan-price">
                       <span className="landing-plan-was" data-visible={discounted || undefined} aria-hidden={!discounted}>
                         <span className="nw-sr-only">정가 </span>
-                        <s>₩{won(item.monthly)}</s>
+                        <s>{won(item.monthly)}</s>
                       </span>
                       <span className="landing-plan-amount">
                         <span className="landing-plan-currency">₩</span>

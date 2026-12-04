@@ -84,5 +84,3 @@ export const PRODUCTS: Product[] = RAW.map(([name, category, price, listPrice, d
 
 export const FREE_SHIPPING = 50000;
 export const SHIPPING_FEE = 3000;
-
-export const won = (value: number) => `₩${value.toLocaleString('ko-KR')}`;

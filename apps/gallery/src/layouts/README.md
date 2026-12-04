@@ -72,7 +72,8 @@ container. Without a page ID the first layout (login type 1) is shown and marked
   gallery's `.layout-library`, `.layout-example` and `.layout-page-toolbar`.
 - `dashboardShared.tsx`: shared by both dashboards — card entrance `stagger(i)`,
   `useSectionNav`/`SectionMenu` (sliding menu highlight that follows scrolling),
-  `useTokenColors` (chart colors read from `--nw-*` tokens) and `useLocalIds`.
+  and `useTokenColors` (chart colors read from `--nw-*` tokens). Ids for demo objects come from
+  `newId()` in `../shared/ids`.
 - `DashboardType01.tsx`: workspace overview composed from core Card, Stat, Chart,
   Table, Progress, Avatar, Badge, Button, Input, Select, Fieldset, Label and Modal.
   Period selection updates the animated area chart and metrics; project search,

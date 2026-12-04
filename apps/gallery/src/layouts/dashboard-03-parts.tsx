@@ -15,6 +15,8 @@ import {
 } from 'react';
 import { Button, Icon, Skeleton, Table, type IconName, type TableColumn } from '@neowave/core';
 import { stagger, useTokenColors } from './dashboardShared';
+import { LiveRegion } from '../shared/announce';
+import { compactNumber } from '../shared/format';
 
 /* ---- 서식 -------------------------------------------------------------------------------- */
 
@@ -27,7 +29,7 @@ export const nf = (value: number, options?: Intl.NumberFormatOptions) => {
 };
 /** 축 눈금: 1만 미만은 그대로, 넘으면 '1.2만' */
 export const axisNumber = (value: number) =>
-  Math.abs(value) >= 10_000 ? nf(value, { notation: 'compact', maximumFractionDigits: 1 }) : nf(value);
+  Math.abs(value) >= 10_000 ? compactNumber(value) : nf(value);
 export const pct = (value: number, digits = 1) => `${nf(value, { minimumFractionDigits: digits, maximumFractionDigits: digits })}%`;
 export const signed = (value: number, digits = 1, unit = '') =>
   `${value > 0 ? '+' : value < 0 ? '−' : '±'}${nf(Math.abs(value), { minimumFractionDigits: digits, maximumFractionDigits: digits })}${unit}`;
@@ -417,9 +419,5 @@ export function Sparkline({ values }: { values: number[] }) {
 
 /** 키보드로 옮길 때만 읽히는 live region */
 export function CursorStatus({ text }: { text: string }) {
-  return (
-    <span className="nw-sr-only" aria-live="polite">
-      {text}
-    </span>
-  );
+  return <LiveRegion message={text} />;
 }

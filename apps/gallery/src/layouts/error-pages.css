@@ -450,16 +450,6 @@
   }
 }
 
-.error-pages-sr {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 /* Reduced motion: the broken server's LED stops blinking (it holds the error color) */
 @media (prefers-reduced-motion: reduce) {
   .error-pages-unit[data-broken] .error-pages-led {

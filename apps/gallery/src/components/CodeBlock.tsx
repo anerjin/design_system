@@ -1,4 +1,5 @@
 ﻿import { useEffect, useRef, useState } from 'react';
+import { copyText } from '../shared/clipboard';
 import { Glyph } from './Glyph';
 
 export function CodeBlock({ code, title = 'TypeScript / React' }: { code: string; title?: string }) {
@@ -6,12 +7,7 @@ export function CodeBlock({ code, title = 'TypeScript / React' }: { code: string
   const timer = useRef<ReturnType<typeof setTimeout>>();
   useEffect(() => () => clearTimeout(timer.current), []);
   async function copy() {
-    try {
-      await navigator.clipboard.writeText(code);
-      setStatus('copied');
-    } catch {
-      setStatus('error');
-    }
+    setStatus((await copyText(code)) ? 'copied' : 'error');
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setStatus('idle'), 2200);
   }

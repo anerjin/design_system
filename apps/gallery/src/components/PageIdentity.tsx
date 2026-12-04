@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { copyText } from '../shared/clipboard';
 import { Glyph } from './Glyph';
 
 export function PageIdentity({ pageId, compact = false }: { pageId: string; compact?: boolean }) {
@@ -8,10 +9,9 @@ export function PageIdentity({ pageId, compact = false }: { pageId: string; comp
   useEffect(() => () => clearTimeout(timer.current), []);
 
   async function copy() {
-    try {
-      await navigator.clipboard.writeText(pageId);
+    if (await copyText(pageId)) {
       setStatus('copied');
-    } catch {
+    } else {
       field.current?.focus();
       field.current?.select();
       setStatus('error');

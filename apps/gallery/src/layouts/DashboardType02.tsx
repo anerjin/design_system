@@ -31,6 +31,7 @@ import {
 } from './dashboardCommerceData';
 import './dashboard-commerce.css';
 import { SectionMenu, stagger, useSectionNav } from './dashboardShared';
+import { formatNumber, signedPercent, won } from '../shared/format';
 
 const SECTIONS = ['overview', 'orders', 'campaigns'] as const;
 
@@ -71,7 +72,7 @@ export function DashboardType02() {
   const revenue = report.revenue.reduce((sum, value) => sum + value, 0);
   const previous = report.previous.reduce((sum, value) => sum + value, 0);
   const growth = (revenue / previous - 1) * 100;
-  const growthText = `${growth >= 0 ? '+' : ''}${growth.toFixed(1)}%`;
+  const growthText = signedPercent(growth);
   const goal = Math.round((revenue / report.target) * 100);
   const remaining = Math.max(0, report.target - revenue);
   const chosenOrder = orders.find((order) => order.id === selected);
@@ -134,7 +135,7 @@ export function DashboardType02() {
       key: 'amount',
       label: '결제 금액',
       sortable: true,
-      render: (_, order) => `₩${order.amount.toLocaleString('en-US')}`,
+      render: (_, order) => won(order.amount),
     },
     {
       key: 'status',
@@ -150,21 +151,21 @@ export function DashboardType02() {
     {
       id: 'revenue',
       title: '총 매출',
-      value: `₩${(revenue * 10000).toLocaleString('en-US')}`,
+      value: won(revenue * 10000),
       description: `이전 기간 대비 ${growthText}`,
       icon: 'credit-card' as const,
     },
     {
       id: 'orders',
       title: '주문 수',
-      value: report.orders.toLocaleString('en-US'),
+      value: formatNumber(report.orders),
       description: '선택 기간 접수 주문',
       icon: 'shopping-bag' as const,
     },
     {
       id: 'customers',
       title: '신규 고객',
-      value: report.customers.toLocaleString('en-US'),
+      value: formatNumber(report.customers),
       description: '스토어를 처음 만난 고객',
       icon: 'users' as const,
     },
@@ -404,12 +405,12 @@ export function DashboardType02() {
             <h4>{remaining > 0 ? '목표에 한 걸음 더 가까이' : '이번 기간 목표 달성'}</h4>
             <p>
               {remaining > 0
-                ? `${remaining.toLocaleString('en-US')}만원을 더 달성하면 이번 기간 목표를 채울 수 있어요.`
+                ? `${formatNumber(remaining)}만원을 더 달성하면 이번 기간 목표를 채울 수 있어요.`
                 : '선택 기간의 매출 목표를 모두 채웠어요.'}
             </p>
             <div className="commerce-goal-total">
               <span>목표 매출</span>
-              <strong>{report.target.toLocaleString('en-US')}만원</strong>
+              <strong>{formatNumber(report.target)}만원</strong>
             </div>
           </Card.Body>
         </Card>
@@ -523,7 +524,7 @@ export function DashboardType02() {
             </div>
             <div>
               <dt>결제 금액</dt>
-              <dd>₩{chosenOrder.amount.toLocaleString('en-US')}</dd>
+              <dd>{won(chosenOrder.amount)}</dd>
             </div>
             <div>
               <dt>주문 상태</dt>

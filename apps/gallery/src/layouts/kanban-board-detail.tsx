@@ -13,7 +13,8 @@ import {
   type KanbanStatus,
   type KanbanTask,
 } from './kanban-board-data';
-import { motionReduced } from './kanban-board-motion';
+import { newId } from '../shared/ids';
+import { scrollBehavior } from '../shared/motion';
 
 interface KanbanDetailProps {
   task: KanbanTask;
@@ -55,7 +56,7 @@ export function KanbanDetail({ task, titleId, closeRef, onClose, onUpdate, onAnn
     event.preventDefault();
     const text = checkText.trim();
     if (!text) return;
-    update({ checklist: [...task.checklist, { id: crypto.randomUUID(), text, done: false }] });
+    update({ checklist: [...task.checklist, { id: newId('check'), text, done: false }] });
     setCheckText('');
     onAnnounce(`체크리스트에 “${text}” 항목을 추가했습니다.`);
   }
@@ -66,14 +67,14 @@ export function KanbanDetail({ task, titleId, closeRef, onClose, onUpdate, onAnn
     if (!text) return;
     onUpdate(task.id, (current) => ({
       ...current,
-      comments: [...current.comments, { id: crypto.randomUUID(), author: ME, text, time: '방금' }],
+      comments: [...current.comments, { id: newId('comment'), author: ME, text, time: '방금' }],
     }));
     setComment('');
     onAnnounce('댓글을 등록했습니다.');
     requestAnimationFrame(() =>
       commentList.current?.lastElementChild?.scrollIntoView({
         block: 'nearest',
-        behavior: motionReduced() ? 'auto' : 'smooth',
+        behavior: scrollBehavior(),
       }),
     );
   }

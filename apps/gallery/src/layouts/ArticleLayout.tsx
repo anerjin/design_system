@@ -20,6 +20,9 @@ import {
 import { ARTICLE, ARTICLE_TOC, INITIAL_COMMENTS, RELATED_POSTS } from './article-data';
 import { ArticleBody, ArticleHero } from './article-content';
 import { ArticleComments } from './article-comments';
+import { LiveRegion, useAnnouncer } from '../shared/announce';
+import { copyWithToast, TOAST_PLACEMENT } from '../shared/clipboard';
+import { scrollBehavior } from '../shared/motion';
 
 /**
  * 아티클 (NW-L-ARTICLE) — 블로그 글 읽기 화면.
@@ -27,10 +30,7 @@ import { ArticleComments } from './article-comments';
  * 목차 하이라이트(IntersectionObserver)는 모두 그 상자를 기준으로 한다.
  */
 
-const prefersReduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const scrollBehavior = (): ScrollBehavior => (prefersReduced() ? 'instant' : 'smooth');
 /** 좁은 화면의 아래 도구 막대를 가리지 않게 토스트는 위에 띄운다 */
-const TOAST_AT = 'top-center' as const;
 
 /** 처음 누른 뒤에만 pop 애니메이션을 허락한다 — 처음부터 눌려 있던 버튼이 로드 때 튀지 않게 */
 const markTouched = (event: MouseEvent<HTMLElement>) => {
@@ -111,7 +111,6 @@ export function ArticleLayout() {
   /** 목차를 눌러 이동하는 동안에는 관찰 결과로 활성 항목을 바꾸지 않는다 */
   const lockRef = useRef(false);
   const pendingRef = useRef<(() => void) | null>(null);
-  const flipRef = useRef(false);
 
   const [active, setActive] = useState(ARTICLE_TOC[0].key);
   const [pastTitle, setPastTitle] = useState(false);
@@ -122,13 +121,7 @@ export function ArticleLayout() {
   const [liked, setLiked] = useState(false);
   const [following, setFollowing] = useState(false);
   const [comments, setComments] = useState(INITIAL_COMMENTS);
-  const [status, setStatus] = useState('');
-
-  const announce = useCallback((message: string) => {
-    // 같은 문장을 연달아 알려도 다시 읽히게 보이지 않는 글자를 번갈아 붙인다
-    flipRef.current = !flipRef.current;
-    setStatus(flipRef.current ? message + String.fromCharCode(160) : message);
-  }, []);
+  const [status, announce] = useAnnouncer();
 
   /** 스크롤 상자 안에서 요소를 sticky 머리글 아래(start) 또는 가운데로 옮긴다. 이동할 거리를 돌려준다 */
   const reveal = useCallback((element: HTMLElement, align: 'start' | 'center' = 'start') => {
@@ -291,8 +284,8 @@ export function ArticleLayout() {
     markTouched(event);
     const next = !bookmarked;
     setBookmarked(next);
-    if (next) toast.success('북마크에 저장했어요. 내 서재에서 다시 볼 수 있어요.', { placement: TOAST_AT, autoClose: 2500 });
-    else toast.info('북마크에서 뺐어요.', { placement: TOAST_AT, autoClose: 2000 });
+    if (next) toast.success('북마크에 저장했어요. 내 서재에서 다시 볼 수 있어요.', { placement: TOAST_PLACEMENT, autoClose: 2500 });
+    else toast.info('북마크에서 뺐어요.', { placement: TOAST_PLACEMENT, autoClose: 2000 });
   };
 
   const toggleLike = (event: MouseEvent<HTMLElement>) => {
@@ -300,14 +293,11 @@ export function ArticleLayout() {
     setLiked((value) => !value);
   };
 
-  const copyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      toast.success('글 링크를 복사했어요.', { placement: TOAST_AT, autoClose: 2500 });
-    } catch {
-      toast.error('링크를 복사하지 못했어요. 주소창에서 직접 복사해 주세요.', { placement: TOAST_AT, autoClose: 3500 });
-    }
-  };
+  const copyLink = () =>
+    void copyWithToast(window.location.href, {
+      ok: '글 링크를 복사했어요.',
+      fail: '링크를 복사하지 못했어요. 주소창에서 직접 복사해 주세요.',
+    });
 
   const shareItems: DropdownItem[] = [
     { key: 'copy', label: '링크 복사', icon: <Icon name="link" size={16} />, onClick: copyLink },
@@ -521,7 +511,7 @@ export function ArticleLayout() {
                       className="article-related-card"
                       onClick={(event) => {
                         event.preventDefault();
-                        toast.info('예제 화면이라 다른 글로 이동하지 않아요.', { placement: TOAST_AT, autoClose: 2000 });
+                        toast.info('예제 화면이라 다른 글로 이동하지 않아요.', { placement: TOAST_PLACEMENT, autoClose: 2000 });
                       }}
                     >
                       <span className="article-related-thumb" data-art={post.art} aria-hidden="true">
@@ -587,9 +577,7 @@ export function ArticleLayout() {
         <ShareMenu items={shareItems} placement="top" align="end" trigger={shareTrigger} />
       </div>
 
-      <p className="nw-sr-only" role="status" aria-live="polite">
-        {status}
-      </p>
+      <LiveRegion message={status} />
     </div>
   );
 }

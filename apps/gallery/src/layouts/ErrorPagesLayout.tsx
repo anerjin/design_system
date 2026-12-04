@@ -12,6 +12,8 @@ import {
   Textarea,
   toast,
 } from '@neowave/core';
+import { LiveRegion } from '../shared/announce';
+import { copyWithToast, TOAST_PLACEMENT } from '../shared/clipboard';
 
 type PageId = 'not-found' | 'server' | 'maintenance' | 'offline' | 'forbidden';
 
@@ -166,7 +168,7 @@ export function ErrorPagesLayout() {
           role="search"
           onSubmit={(event) => {
             event.preventDefault();
-            toast.info('검색 결과 페이지로 이동합니다. (데모)', { placement: 'bottom-end', autoClose: 2200 });
+            toast.info('검색 결과 페이지로 이동합니다. (데모)', { placement: TOAST_PLACEMENT, autoClose: 2200 });
           }}
         >
           <Input className="module-fill" leftIcon={<Icon name="search" size={16} />} placeholder="찾으시는 페이지를 검색해 보세요" aria-label="사이트 검색" />
@@ -219,14 +221,7 @@ export function ErrorPagesLayout() {
             variant="ghost"
             aria-label="오류 ID 복사"
             leftIcon={<Icon name="copy" size={12} />}
-            onClick={async () => {
-              try {
-                await navigator.clipboard.writeText(ERROR_ID);
-                toast.success('오류 ID를 복사했어요.', { placement: 'bottom-end', autoClose: 2000 });
-              } catch {
-                toast.error('복사하지 못했어요. 직접 선택해 복사해 주세요.', { placement: 'bottom-end' });
-              }
-            }}
+            onClick={() => void copyWithToast(ERROR_ID, { ok: '오류 ID를 복사했어요.' })}
           >
             복사
           </Button>
@@ -253,7 +248,7 @@ export function ErrorPagesLayout() {
             leftIcon={<Icon name={notify ? 'check' : 'bell'} size={16} />}
             onClick={() => {
               setNotify((value) => !value);
-              if (!notify) toast.success('점검이 끝나면 알려 드릴게요.', { placement: 'bottom-end', autoClose: 2200 });
+              if (!notify) toast.success('점검이 끝나면 알려 드릴게요.', { placement: TOAST_PLACEMENT, autoClose: 2200 });
             }}
           >
             끝나면 알림 받기
@@ -272,9 +267,9 @@ export function ErrorPagesLayout() {
         art={<Art page="offline" />}
       >
         {/* 매초 바뀌는 초읽기는 status로 두지 않고, 시도와 연결만 따로 알린다 */}
-        <p className="error-pages-sr" role="status">
-          {offline.back ? '다시 연결됐어요.' : offline.trying ? `${offline.attempt}번째 연결 시도 중` : offline.attempt > 1 ? `연결하지 못했어요. ${AUTO_RETRY}초 뒤에 다시 시도해요.` : ''}
-        </p>
+        <LiveRegion
+          message={offline.back ? '다시 연결됐어요.' : offline.trying ? `${offline.attempt}번째 연결 시도 중` : offline.attempt > 1 ? `연결하지 못했어요. ${AUTO_RETRY}초 뒤에 다시 시도해요.` : ''}
+        />
         <div className="error-pages-offline" data-back={offline.back || undefined}>
           {offline.back ? (
             <>
