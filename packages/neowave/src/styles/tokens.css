@@ -281,6 +281,125 @@
   --nw-z-tooltip: 120;
 }
 
+/* ---- Role tokens (theme hooks) --------------------------------------------
+ * What a style theme may change, named by role instead of by size. Every default
+ * equals today's value, so adding them changes nothing on screen.
+ *
+ * The selector includes [data-theme] on purpose: a custom property that refers to
+ * another one (`var(--nw-card)`) is resolved where it is declared and then inherited.
+ * Re-declaring on every theme scope lets a nested scope rebuild these from its own
+ * colors and scales instead of inheriting the outer scope's results.
+ *
+ * Never put a component-local variable (`--_tone`) inside a token: it would resolve
+ * here, where it does not exist. When a color differs per component, the token
+ * holds only the geometry and the component appends the color.
+ */
+:root,
+[data-theme] {
+  /* Radius by role */
+  --nw-radius-button: var(--nw-radius-pill); /* buttons, chips, nav links, filter options */
+  --nw-radius-field: var(--nw-radius-md); /* input, select, file input, date field */
+  --nw-radius-button-square: var(--nw-radius-field); /* square icon button */
+  --nw-radius-box: var(--nw-radius-lg); /* card, modal, drawer, alert, table, menu */
+  --nw-radius-tile: var(--nw-radius-md); /* accordion, collapse, timeline box, icon tile */
+  --nw-radius-popup: var(--nw-radius-md); /* dropdown, context menu, select picker, popovers */
+  --nw-radius-tooltip: var(--nw-radius-sm);
+  --nw-radius-item: var(--nw-radius-sm); /* rows inside popups and menus, tabs */
+  --nw-radius-badge: var(--nw-radius-pill);
+  --nw-radius-inline: var(--nw-radius-xs); /* kbd-like inline boxes, link focus boxes */
+  --nw-radius-selector: 25%; /* checkbox (= size / 4) */
+  --nw-radius-track: var(--nw-radius-pill); /* progress, range, toggle track, scroll progress */
+  --nw-radius-indicator: 2px; /* tab underline */
+  --nw-radius-mark: 2px; /* small bars, swatches, cursors, markers */
+  --nw-radius-round: 50%; /* true circles: radio, status dot, avatar, step marker */
+
+  /* Lines */
+  --nw-border-width: 1px; /* controls, boxes, popups */
+  --nw-border-width-strong: 1.5px; /* card frame, checkbox / radio / step marker */
+  --nw-divider-width: 1px;
+  --nw-divider-color: var(--nw-line);
+  --nw-indicator-width: 2px; /* tab underline, steps / timeline line */
+  --nw-stroke: 1.5px; /* CSS-drawn glyphs: chevrons, plus, breadcrumb separator */
+  --nw-icon-stroke: 2; /* Icon (lucide) stroke width */
+  --nw-focus-width: 2px;
+  --nw-focus-offset: 2px;
+
+  /* Depth — box-shadow is for depth only; focus uses outline */
+  --nw-depth-box: var(--nw-shadow-sm);
+  --nw-depth-field: var(--nw-shadow-sm);
+  --nw-depth-button: none;
+  --nw-depth-thumb: var(--nw-shadow-sm); /* toggle thumb, active segment, grips */
+  --nw-depth-popup: var(--nw-shadow-lg);
+  --nw-depth-tooltip: var(--nw-shadow-md);
+  --nw-depth-fab: var(--nw-shadow-md);
+  --nw-depth-overlay: var(--nw-shadow-lg); /* modal, drawer */
+  --nw-depth-hover: var(--nw-shadow-hover);
+  --nw-depth-bar: var(--nw-shadow-sm); /* navbar --shadow (its hairline is added by the component) */
+  --nw-press-shift: 0 0; /* translate on press (brutalism: the shadow offset) */
+  --nw-lift-hover: -4px; /* hover lift of interactive cards; multiplied by --nw-motion */
+  --nw-ring-cutout: 0 0 0 2px var(--nw-card); /* ring that cuts an avatar / dot out of the card */
+  --nw-ring-selected: 0 0 0 2px var(--nw-card), 0 0 0 4px var(--nw-selected);
+  --nw-focus-ring-inset: inset 0 0 0 var(--nw-focus-width) var(--nw-focus-color);
+  --nw-shadow-glow: 0 8px 24px var(--nw-accent-glow);
+  --nw-halo: 0 0 0 3px; /* geometry only: the component appends its tone */
+
+  /* Type */
+  --nw-font-heading: var(--nw-font-sans);
+  --nw-heading-weight: var(--nw-weight-strong);
+  --nw-heading-tracking: var(--nw-tracking-tight);
+  --nw-heading-transform: none;
+  --nw-weight-ui: 600; /* labels of buttons, tabs, badges, table heads */
+  --nw-weight-medium: 500;
+  --nw-weight-numeral: 700; /* countdown, step numbers */
+  --nw-label-transform: none; /* section labels in menus, dropdowns, lists */
+  --nw-label-tracking: 0.02em;
+  --nw-overline-transform: uppercase;
+  --nw-overline-tracking: 0.08em;
+  --nw-leading-body: 1.6;
+
+  /* Surface */
+  --nw-sheen-box: none; /* background-image layered over the box color */
+  --nw-sheen-popup: none;
+  --nw-sheen-button: none;
+  --nw-popup-fill: var(--nw-card);
+  --nw-backdrop-popup: none; /* backdrop-filter of popups */
+  --nw-backdrop-overlay: none; /* backdrop-filter of modal / drawer backdrops */
+  --nw-glass: blur(24px) saturate(1.3); /* translucent bars */
+  --nw-canvas-image: none; /* page background image */
+
+  /* Color roles */
+  --nw-style-primary-light: #171717; /* a style's primary, the input of brand derivation */
+  --nw-style-primary-dark: #fafafa;
+  --nw-selected: var(--nw-accent); /* checked / selected / active / progress */
+  --nw-selected-content: var(--nw-accent-content);
+  --nw-selected-soft: var(--nw-accent-soft);
+  --nw-selected-strong: var(--nw-accent-strong);
+  --nw-selected-hover: var(--nw-accent-hover);
+  --nw-field-focus: var(--nw-selected); /* focused field border */
+  --nw-primary-hover: var(--nw-accent);
+  --nw-secondary-hover: color-mix(in oklab, var(--nw-secondary) 86%, black);
+  --nw-neutral-hover: color-mix(in oklab, var(--nw-neutral) 86%, black);
+  --nw-info-hover: color-mix(in oklab, var(--nw-info) 86%, black);
+  --nw-success-hover: color-mix(in oklab, var(--nw-success) 86%, black);
+  --nw-warning-hover: color-mix(in oklab, var(--nw-warning) 86%, black);
+  --nw-error-hover: color-mix(in oklab, var(--nw-error) 86%, black);
+  --nw-inverse: var(--nw-ink); /* tooltip surface, default solid button */
+  --nw-inverse-content: var(--nw-card);
+  --nw-device: var(--nw-ink); /* device mockup body — never the brand */
+
+  /* Categorical colors (charts, legends, category tags). A style may give them hues. */
+  --nw-cat-1: var(--nw-accent);
+  --nw-cat-2: var(--nw-tone-2);
+  --nw-cat-3: var(--nw-tone-4);
+  --nw-cat-4: var(--nw-tone-3);
+  --nw-cat-5: var(--nw-tone-1);
+  --nw-cat-6: var(--nw-info);
+
+  /* Density */
+  --nw-density: 1; /* multiplies component padding (compact < 1 < airy) */
+  --nw-popup-pad: 0.375rem;
+}
+
 /* Reduced motion: movement goes, fades and colors stay. Springs become short ease-outs.
  * Components multiply every distance / start scale by --nw-motion, so this one switch is enough;
  * infinite loops (spinners, pings, shimmer) provide their own calmer fallback. */
