@@ -1,4 +1,5 @@
 import '../src/styles/neowave.css';
+import '../src/styles/themes/index.css';
 import '../src/styles/examples.css';
 import { createElement } from 'react';
 import { applyAppearance } from '../src/react/theme/appearance';

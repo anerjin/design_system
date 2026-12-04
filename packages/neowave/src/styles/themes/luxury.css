@@ -1,0 +1,95 @@
+/**
+ * Luxury Institutional — the quiet of a museum, a private bank, a fashion house.
+ *
+ * Warm paper and ink, a serif for titles (Cormorant Garamond / Noto Serif KR, loaded by
+ * applyAppearance / themeScript), spaced capitals for labels, hairlines instead of boxes,
+ * barely-there shadows, slow and settled motion. Primary is ink; selection is a muted bronze.
+ *
+ * Contract (checked by scripts/check-themes.js): one `[data-nw-theme='luxury']` block in
+ * `@layer themes`, custom properties only, colors as light-dark(light, dark), no outputs
+ * (--nw-primary*, --nw-selected* come from brand.css), no --nw-motion.
+ */
+@layer themes {
+  [data-nw-theme='luxury'] {
+    /* Surfaces, lines, text: warm paper / warm black */
+    --nw-canvas: light-dark(#f5f3ee, #11100e);
+    --nw-elevated: light-dark(#eeebe4, #1a1816);
+    --nw-surface: light-dark(#e3dfd6, #282522);
+    --nw-card: light-dark(#fbfaf7, #161412);
+    --nw-card-hover: light-dark(#f8f6f1, #1c1a17);
+    --nw-overlay: light-dark(rgb(27 25 22 / 0.36), rgb(0 0 0 / 0.6));
+    --nw-line: light-dark(rgb(27 25 22 / 0.14), rgb(242 239 232 / 0.14));
+    --nw-line-strong: light-dark(rgb(27 25 22 / 0.34), rgb(242 239 232 / 0.34));
+    --nw-ink: light-dark(#1b1b1b, #f2efe8);
+    --nw-ink-muted: light-dark(#5c5852, #aaa49b);
+    --nw-ink-subtle: light-dark(#9c978e, #6e6962);
+    --nw-focus-color: light-dark(#1b1b1b, #f2efe8);
+
+    /* Primary = ink on paper */
+    --nw-style-primary: light-dark(#1b1b1b, #f2efe8);
+    --nw-style-primary-content: light-dark(#f5f3ee, #1b1b1b);
+    --nw-style-primary-strong: light-dark(#1b1b1b, #f2efe8);
+    --nw-style-primary-hover: light-dark(#3b3834, #d8d3c9);
+
+    /* Selected = muted bronze. Light: deriveBrand('#8a6d3b'), strong darkened for warm surfaces.
+       Dark: deriveBrand('#c2a56f').dark — a light bronze from the start (lifting the dark bronze turns it gray-beige) */
+    --nw-style-selected: light-dark(#8a6d3b, #c2a56f);
+    --nw-style-selected-content: light-dark(#ffffff, #000000);
+    --nw-style-selected-strong: light-dark(#76592c, #c2a56f);
+    --nw-style-selected-hover: light-dark(#7e6335, #cbb38b);
+    --nw-style-selected-soft: light-dark(rgb(138 109 59 / 0.1), rgb(194 165 111 / 0.14));
+
+    /* Categories: bronze, ink, warm grays, a deep green */
+    --nw-cat-1: light-dark(#8a6d3b, #c2a56f);
+    --nw-cat-2: light-dark(#1b1b1b, #f2efe8);
+    --nw-cat-3: light-dark(#7a746b, #8f897f);
+    --nw-cat-4: light-dark(#b8b1a5, #4a4640);
+    --nw-cat-5: light-dark(#2f4a3a, #8fb39c);
+    --nw-cat-6: light-dark(#5c5852, #aaa49b);
+
+    /* Shape: near-square, hairline frames */
+    --nw-radius-xs: 0;
+    --nw-radius-sm: 2px;
+    --nw-radius-md: 2px;
+    --nw-radius-lg: 4px;
+    --nw-radius-xl: 6px;
+    --nw-radius-button: 0;
+    --nw-radius-button-square: 0;
+    --nw-radius-badge: 0;
+    --nw-radius-selector: 0;
+
+    /* Hairlines */
+    --nw-border-width-strong: 1px;
+    --nw-indicator-width: 2px; /* tab underline is the active cue; 1px bronze is too faint */
+    --nw-stroke: 1px;
+    --nw-icon-stroke: 1.5;
+
+    /* Depth: frames, not shadows; popups float on a long soft shadow */
+    --nw-shadow-sm: none;
+    --nw-shadow-md: 0 8px 24px light-dark(rgb(27 25 22 / 0.06), rgb(0 0 0 / 0.4));
+    --nw-shadow-lg: 0 24px 56px light-dark(rgb(27 25 22 / 0.1), rgb(0 0 0 / 0.5));
+    --nw-shadow-hover: 0 16px 40px light-dark(rgb(27 25 22 / 0.08), rgb(0 0 0 / 0.45));
+    --nw-lift-hover: -2px;
+    --nw-depth-thumb: 0 0 0 1px var(--nw-line-strong); /* toggle thumb, active segment: a frame, not a shadow */
+
+    /* Type: serif titles, spaced capitals */
+    --nw-font-heading: 'Cormorant Garamond', 'Noto Serif KR', 'Times New Roman', serif;
+    --nw-heading-weight: 600;
+    --nw-heading-tracking: 0;
+    --nw-weight-body: 400;
+    --nw-weight-ui: 500;
+    --nw-label-transform: uppercase;
+    --nw-label-tracking: 0.1em; /* Hangul labels take the tracking too; wider reads scattered */
+    --nw-overline-tracking: 0.22em;
+    --nw-leading-body: 1.7;
+
+    /* Motion: slow, settled, no overshoot */
+    --nw-duration-fast: 0.28s;
+    --nw-duration-base: 0.45s;
+    --nw-duration-slow: 0.7s;
+    --nw-spring-press: var(--nw-duration-fast) var(--nw-ease-out);
+    --nw-spring-pop: var(--nw-duration-base) var(--nw-ease-out);
+    --nw-spring-bounce: var(--nw-duration-base) var(--nw-ease-out);
+    --nw-ease-drawer: var(--nw-ease-out);
+  }
+}

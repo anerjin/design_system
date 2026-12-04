@@ -5,12 +5,17 @@
  *   dist/neowave.css         reset + 토큰 + base + 컴포넌트 전체 (한 파일)
  *   dist/neowave.min.css     위와 같은 내용의 압축본
  *   dist/neowave-tokens.css  --nw-* 토큰만: tokens.css + brand.css (테마 변수만 쓰고 싶은 소비자용)
+ *   dist/neowave-themes.css  스타일 테마 전부 (themes/index.css). neowave.css 다음에 싣는다
+ *   dist/themes/<id>.css     스타일 테마 하나씩
+ *
+ * 먼저 scripts/check-themes.js(테마 계약·대비 검사)를 돌리고, 실패하면 빌드하지 않는다.
  *
  * 사용법:
  *   node scripts/build-css.js
  */
 
 import { build } from 'esbuild';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -20,17 +25,22 @@ const STYLES = path.join(ROOT, 'src/styles');
 const ENTRY = path.join(STYLES, 'neowave.css');
 const TOKENS_ENTRY = path.join(STYLES, 'neowave-tokens.css');
 const OUT_DIR = path.join(ROOT, 'dist');
+const THEMES = path.join(STYLES, 'themes');
+// 테마 파일은 @layer themes 블록뿐이다. 단독으로 neowave.css보다 먼저 실려도 레이어 순서가 바뀌지 않게
+// 산출물 맨 앞에 순서 선언을 붙인다(같은 선언이 두 번 와도 순서는 그대로다).
+const LAYER_ORDER = '@layer tokens, themes, prefs, base, components;';
 
 function kb(file) {
   return `${(fs.statSync(file).size / 1024).toFixed(1)} KB`;
 }
 
-async function bundle(outFile, { minify = false, entry = ENTRY } = {}) {
+async function bundle(outFile, { minify = false, entry = ENTRY, banner } = {}) {
   await build({
     entryPoints: [entry],
     outfile: outFile,
     bundle: true,
     minify,
+    banner: banner ? { css: banner } : undefined,
     logLevel: 'warning',
     // 브라우저 기본 지원 범위 — @layer, color-mix(), light-dark(), :has()를 그대로 둔다
     target: ['chrome111', 'edge111', 'firefox113', 'safari16.4'],
@@ -39,6 +49,13 @@ async function bundle(outFile, { minify = false, entry = ENTRY } = {}) {
 
 console.log('NEOWAVE CSS 빌드');
 console.log('='.repeat(40));
+
+// 테마 계약·대비 검사 — 실패하면 빌드하지 않는다
+const check = spawnSync(process.execPath, [path.join(ROOT, 'scripts/check-themes.js')], { stdio: 'inherit' });
+if (check.status !== 0) {
+  console.error('테마 검사 실패 — node scripts/check-themes.js --verbose 로 자세히 본다');
+  process.exit(1);
+}
 
 fs.mkdirSync(OUT_DIR, { recursive: true });
 
@@ -50,6 +67,19 @@ await bundle(full);
 await bundle(min, { minify: true });
 // 토큰만: primary·selected는 brand.css가 선언하므로 둘을 함께 묶는다(레이어 순서 선언 포함)
 await bundle(tokens, { entry: TOKENS_ENTRY });
+
+// 스타일 테마: 전부 한 파일 + 하나씩
+const themeIds = fs
+  .readdirSync(THEMES)
+  .filter((f) => f.endsWith('.css') && f !== 'index.css')
+  .map((f) => f.replace(/\.css$/, ''))
+  .sort();
+const themesAll = path.join(OUT_DIR, 'neowave-themes.css');
+await bundle(themesAll, { entry: path.join(THEMES, 'index.css'), banner: LAYER_ORDER });
+fs.mkdirSync(path.join(OUT_DIR, 'themes'), { recursive: true });
+for (const id of themeIds) {
+  await bundle(path.join(OUT_DIR, 'themes', `${id}.css`), { entry: path.join(THEMES, `${id}.css`), banner: LAYER_ORDER });
+}
 
 /**
  * 안전장치.
@@ -91,6 +121,15 @@ for (const needle of ['@layer tokens, themes, prefs, base, components', '--nw-st
   if (!tokensBuilt.includes(needle)) missing.push(`neowave-tokens.css: ${needle}`);
 }
 
+/** 테마 파일이 themes/index.css에 빠짐없이 등록돼 묶였는지, 하나씩 묶은 파일에도 들어 있는지 */
+const themesBuilt = fs.readFileSync(themesAll, 'utf8').replace(/'/g, '"');
+for (const id of themeIds) {
+  const selector = `[data-nw-theme=${id}]`; // esbuild drops the quotes
+  if (!themesBuilt.includes(selector)) missing.push(`neowave-themes.css: ${selector} (themes/index.css에 @import가 있는지)`);
+  const one = fs.readFileSync(path.join(OUT_DIR, 'themes', `${id}.css`), 'utf8').replace(/'/g, '"');
+  if (!one.includes(selector) || !one.startsWith(LAYER_ORDER)) missing.push(`themes/${id}.css: ${selector} 또는 레이어 순서 선언`);
+}
+
 /** daisyUI·Tailwind가 다시 끼어들지 않았는지도 확인한다 */
 const forbidden = [
   '.btn-primary',
@@ -108,6 +147,7 @@ console.log('');
 console.log(`  dist/neowave.css         ${kb(full)}`);
 console.log(`  dist/neowave.min.css     ${kb(min)}`);
 console.log(`  dist/neowave-tokens.css  ${kb(tokens)}`);
+console.log(`  dist/neowave-themes.css  ${kb(themesAll)}  (${themeIds.join(', ')})`);
 
 if (missing.length > 0 || forbidden.length > 0) {
   console.error('');

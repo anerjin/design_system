@@ -1,0 +1,98 @@
+/**
+ * Frutiger Aero.
+ *
+ * Blue sky, glass UI, green leaves, water drops: a sky gradient behind everything, frosted translucent
+ * popups and bars, a glossy top highlight on boxes and buttons, soft blue-tinted shadows, rounded shapes.
+ * Primary is a deep aqua blue that keeps white text (5.28:1); selection is a brighter aqua.
+ * Cards stay opaque: other code paints with --nw-card (cut-out rings, text on dark fills), so glass is
+ * only on popups (--nw-popup-fill + --nw-backdrop-popup) and bars (--nw-glass).
+ * No web font: Segoe UI (the Aero-era system face) where present, then the neowave stack.
+ *
+ * Contract (checked by scripts/check-themes.js): one `[data-nw-theme='aero']` block in
+ * `@layer themes`, custom properties only, colors as light-dark(light, dark), no outputs
+ * (--nw-primary*, --nw-selected* come from brand.css), no --nw-motion.
+ */
+@layer themes {
+  [data-nw-theme='aero'] {
+    /* Surfaces, lines, text: day sky / night sky */
+    --nw-canvas: light-dark(#e8f4ff, #06182b);
+    --nw-elevated: light-dark(#f3f9ff, #0b2238);
+    --nw-surface: light-dark(#d4e8fb, #143252);
+    --nw-card: light-dark(#fbfdff, #0d2540);
+    --nw-card-hover: light-dark(#f2f8ff, #12304d);
+    --nw-overlay: light-dark(rgb(11 37 64 / 0.32), rgb(0 8 20 / 0.6));
+    --nw-line: light-dark(rgb(11 37 64 / 0.14), rgb(170 210 255 / 0.16));
+    --nw-line-strong: light-dark(rgb(11 37 64 / 0.3), rgb(170 210 255 / 0.32));
+    --nw-ink: light-dark(#0b2540, #e8f4ff);
+    --nw-ink-muted: light-dark(#3d5a78, #a9c4dd);
+    --nw-ink-subtle: light-dark(#7d93aa, #6f8ca8);
+    --nw-focus-color: light-dark(#1479e0, #6cb8ff);
+    --nw-accent-glow: light-dark(rgb(30 144 255 / 0.3), rgb(74 163 245 / 0.32));
+
+    /* Primary = deep aqua. Light from brandColor.ts deriveBrand('#0b6bcb'); dark is a bright aqua with navy text */
+    --nw-style-primary: light-dark(#0b6bcb, #4aa3f5);
+    --nw-style-primary-content: light-dark(#ffffff, #06182b);
+    --nw-style-primary-strong: light-dark(#0b6bcb, #7cc0ff);
+    --nw-style-primary-hover: light-dark(#0961ba, #6cb5f7);
+
+    /* Selected = brighter aqua (deriveBrand('#1172d6') in light) */
+    --nw-style-selected: light-dark(#1172d6, #4aa3f5);
+    --nw-style-selected-content: light-dark(#ffffff, #06182b);
+    --nw-style-selected-strong: light-dark(#0d64bd, #7cc0ff);
+    --nw-style-selected-hover: light-dark(#0f68c4, #6cb5f7);
+    --nw-style-selected-soft: light-dark(rgb(30 144 255 / 0.14), rgb(74 163 245 / 0.2));
+
+    /* Categories: sky, leaf, water, navy, lime, sun */
+    --nw-cat-1: light-dark(#1479e0, #4aa3f5);
+    --nw-cat-2: light-dark(#2e9e3e, #5fcf6a);
+    --nw-cat-3: light-dark(#0e8f9c, #3fd0dc);
+    --nw-cat-4: light-dark(#0b2540, #e8f4ff);
+    --nw-cat-5: light-dark(#5b8f1f, #a8d86b);
+    --nw-cat-6: light-dark(#c06500, #ffad4d);
+
+    /* Shape: neowave is already round; boxes a little softer */
+    --nw-radius-lg: 22px;
+    --nw-radius-xl: 30px;
+
+    /* Soft blue-tinted depth (black at night, the sky does the glow) */
+    --nw-shadow-sm:
+      0 1px 2px light-dark(rgb(11 37 64 / 0.08), rgb(0 0 0 / 0.35)),
+      0 2px 8px light-dark(rgb(30 110 200 / 0.08), rgb(0 0 0 / 0.25));
+    --nw-shadow-md:
+      0 2px 4px light-dark(rgb(11 37 64 / 0.06), rgb(0 0 0 / 0.3)),
+      0 6px 18px light-dark(rgb(30 110 200 / 0.14), rgb(0 10 30 / 0.45));
+    --nw-shadow-lg:
+      0 4px 10px light-dark(rgb(11 37 64 / 0.06), rgb(0 0 0 / 0.3)),
+      0 18px 44px light-dark(rgb(30 110 200 / 0.2), rgb(0 10 30 / 0.55));
+    --nw-shadow-hover:
+      0 4px 10px light-dark(rgb(11 37 64 / 0.06), rgb(0 0 0 / 0.3)),
+      0 14px 34px light-dark(rgb(30 130 230 / 0.24), rgb(30 144 255 / 0.18));
+    --nw-depth-button: 0 1px 3px light-dark(rgb(11 37 64 / 0.16), rgb(0 0 0 / 0.4));
+
+    /* Glass and gloss. The button gloss is a thin cap: it fades to 5% white by 26% and stops at 28%,
+     * above the top of Hangul glyphs (29–36% of the button height), so white button text keeps 4.5:1 */
+    --nw-sheen-box: linear-gradient(180deg, light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.07)), transparent 3rem);
+    --nw-sheen-popup: linear-gradient(180deg, light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.08)), transparent 2rem);
+    --nw-sheen-button: linear-gradient(
+      180deg,
+      light-dark(rgb(255 255 255 / 0.38), rgb(255 255 255 / 0.16)) 0,
+      light-dark(rgb(255 255 255 / 0.05), rgb(255 255 255 / 0.03)) 26%,
+      transparent 28%
+    );
+    --nw-popup-fill: light-dark(rgb(251 253 255 / 0.78), rgb(13 37 64 / 0.78));
+    --nw-backdrop-popup: blur(16px) saturate(1.6);
+    --nw-backdrop-overlay: blur(4px) saturate(1.2);
+    --nw-glass: blur(24px) saturate(1.8);
+    --nw-canvas-image:
+      radial-gradient(ellipse 80% 50% at 15% -5%, light-dark(rgb(255 255 255 / 0.9), rgb(80 170 255 / 0.18)), transparent 70%),
+      radial-gradient(ellipse 70% 40% at 100% 0%, light-dark(rgb(120 200 255 / 0.35), rgb(30 144 255 / 0.12)), transparent 70%),
+      linear-gradient(180deg, light-dark(#cfe7ff, #0a2742) 0, light-dark(#e8f4ff, #06182b) 480px, light-dark(#eef8f0, #061f22) 100%);
+
+    /* Type: Segoe UI first, lighter body */
+    --nw-font-sans:
+      'Segoe UI Variable Text', 'Segoe UI', 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont,
+      system-ui, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+    --nw-font-heading: var(--nw-font-sans);
+    --nw-weight-body: 400;
+  }
+}

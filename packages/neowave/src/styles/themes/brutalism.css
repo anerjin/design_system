@@ -1,0 +1,93 @@
+/**
+ * Neo Brutalism.
+ *
+ * Thick black lines, hard offset shadows that collapse on press, flat loud colors,
+ * small radii, a grotesk with attitude (Space Grotesk, loaded by applyAppearance / themeScript).
+ *
+ * Contract (checked by scripts/check-themes.js): one `[data-nw-theme='brutalism']` block in
+ * `@layer themes`, custom properties only, colors as light-dark(light, dark), no outputs
+ * (--nw-primary*, --nw-selected* come from brand.css), no --nw-motion.
+ */
+@layer themes {
+  [data-nw-theme='brutalism'] {
+    /* Surfaces, lines, text */
+    --nw-canvas: light-dark(#fffdf2, #1c1c1c);
+    --nw-elevated: light-dark(#fbf3d5, #262626);
+    --nw-surface: light-dark(#ece4c8, #333333);
+    --nw-card: light-dark(#ffffff, #2b2b2b);
+    --nw-card-hover: light-dark(#fffbe6, #323232);
+    --nw-overlay: light-dark(rgb(0 0 0 / 0.5), rgb(0 0 0 / 0.7));
+    --nw-line: light-dark(#000000, #f2f2f2);
+    --nw-line-strong: light-dark(#000000, #ffffff);
+    --nw-ink: light-dark(#000000, #fafafa);
+    --nw-ink-muted: light-dark(#3d3d3d, #c4c4c4);
+    --nw-ink-subtle: light-dark(#8a8a8a, #808080);
+    --nw-focus-color: light-dark(#000000, #fafafa);
+
+    /* Primary = yellow with black text (15.7:1). Strong/hover from brandColor.ts deriveBrand('#ffde03'). */
+    --nw-style-primary: #ffde03;
+    --nw-style-primary-content: #000000;
+    --nw-style-primary-strong: light-dark(#7f6d01, #ffde03);
+    --nw-style-primary-hover: #ffe261;
+
+    /* Selected = ink, soft selection is a yellow wash */
+    --nw-style-selected: light-dark(#000000, #fafafa);
+    --nw-style-selected-content: light-dark(#ffffff, #000000);
+    --nw-style-selected-strong: light-dark(#000000, #fafafa);
+    --nw-style-selected-hover: light-dark(#333333, #d4d4d4);
+    --nw-style-selected-soft: light-dark(#fff2a8, rgb(255 222 3 / 0.18));
+
+    /* Categories: flat loud hues, each ≥ 3:1 on its canvas */
+    --nw-cat-1: light-dark(#2f6bff, #6b9bff);
+    --nw-cat-2: light-dark(#ff4d4d, #ff6b6b);
+    --nw-cat-3: light-dark(#00a676, #2ed39a);
+    --nw-cat-4: light-dark(#000000, #fafafa);
+    --nw-cat-5: light-dark(#9b5de5, #b388ff);
+    --nw-cat-6: light-dark(#d46a00, #ffa94d);
+
+    /* Shape: small radii, rectangular buttons; badges and tracks keep their pill */
+    --nw-radius-xs: 2px;
+    --nw-radius-sm: 4px;
+    --nw-radius-md: 6px;
+    --nw-radius-lg: 8px;
+    --nw-radius-xl: 10px;
+    --nw-radius-button: var(--nw-radius-sm);
+    --nw-radius-selector: 2px;
+
+    /* Thick lines */
+    --nw-border-width: 2px;
+    --nw-border-width-strong: 3px;
+    --nw-divider-width: 2px;
+    --nw-indicator-width: 3px;
+    --nw-stroke: 2px;
+    --nw-icon-stroke: 2.5;
+    --nw-focus-width: 3px;
+
+    /* Hard offset shadows in the line color: black on light, light on dark (a black shadow vanishes on the dark canvas) */
+    --nw-shadow-sm: 2px 2px 0 light-dark(#000000, #f2f2f2);
+    --nw-shadow-md: 4px 4px 0 light-dark(#000000, #f2f2f2);
+    --nw-shadow-lg: 6px 6px 0 light-dark(#000000, #f2f2f2);
+    --nw-shadow-hover: 6px 6px 0 light-dark(#000000, #f2f2f2);
+    --nw-depth-box: var(--nw-shadow-md); /* cards, alerts, tables: a clear 4px block */
+    --nw-depth-button: 3px 3px 0 light-dark(#000000, #f2f2f2);
+    --nw-depth-fab: var(--nw-depth-button); /* same offset as --nw-press-shift so a press lands on its shadow */
+    --nw-depth-pressed: 0 0 0 transparent; /* the shadow collapses while the control moves into it */
+    --nw-press-shift: 3px 3px;
+    --nw-scale-press: 1;
+    --nw-lift-hover: -2px;
+
+    /* Type */
+    --nw-font-sans:
+      'Space Grotesk', 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI',
+      'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+    --nw-font-heading: var(--nw-font-sans);
+    --nw-heading-weight: 700;
+    --nw-heading-tracking: -0.02em;
+    --nw-weight-ui: 700;
+    --nw-label-transform: uppercase;
+    --nw-label-tracking: 0.04em;
+
+    /* Motion: snappy, no float */
+    --nw-spring-press: var(--nw-duration-instant) linear;
+  }
+}

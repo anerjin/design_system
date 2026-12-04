@@ -1,0 +1,85 @@
+/**
+ * Swiss — International Typographic Style.
+ *
+ * Grid and sans-serif, objective and quiet: square corners, no shadows, hairline rules,
+ * black on white with one red. Selection is black; the primary action is Swiss red.
+ *
+ * Contract (checked by scripts/check-themes.js): one `[data-nw-theme='swiss']` block in
+ * `@layer themes`, custom properties only, colors as light-dark(light, dark), no outputs
+ * (--nw-primary*, --nw-selected* come from brand.css), no --nw-motion.
+ */
+@layer themes {
+  [data-nw-theme='swiss'] {
+    /* Surfaces, lines, text */
+    --nw-canvas: light-dark(#ffffff, #0b0b0b);
+    --nw-elevated: light-dark(#f2f2f2, #1c1c1c);
+    --nw-surface: light-dark(#e4e4e4, #2a2a2a);
+    --nw-card: light-dark(#ffffff, #121212);
+    --nw-card-hover: light-dark(#f7f7f7, #181818);
+    --nw-line: light-dark(rgb(0 0 0 / 0.16), rgb(255 255 255 / 0.16));
+    --nw-line-strong: light-dark(#111111, #f2f2f2);
+    --nw-ink: light-dark(#111111, #f5f5f5);
+    --nw-ink-muted: light-dark(#4d4d4d, #a8a8a8);
+    --nw-ink-subtle: light-dark(#9a9a9a, #6b6b6b);
+    --nw-focus-color: light-dark(#111111, #f5f5f5);
+
+    /* Primary = Swiss red, toned down from #e30613 (white text 5.14:1). Strong/hover from brandColor.ts deriveBrand('#cc3333'). */
+    --nw-style-primary: #cc3333;
+    --nw-style-primary-content: #ffffff;
+    --nw-style-primary-strong: light-dark(#cc3333, #d47171);
+    --nw-style-primary-hover: #bb2e2e;
+
+    /* Selected = black / white */
+    --nw-style-selected: light-dark(#111111, #f5f5f5);
+    --nw-style-selected-content: light-dark(#ffffff, #111111);
+    --nw-style-selected-strong: light-dark(#111111, #f5f5f5);
+    --nw-style-selected-hover: light-dark(#333333, #d4d4d4);
+    --nw-style-selected-soft: light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.08));
+
+    /* Categories: red, black, then grays */
+    --nw-cat-1: #cc3333;
+    --nw-cat-2: light-dark(#111111, #f5f5f5);
+    --nw-cat-3: light-dark(#8c8c8c, #8c8c8c);
+    --nw-cat-4: light-dark(#c8c8c8, #4d4d4d);
+    --nw-cat-5: light-dark(#4d4d4d, #c8c8c8);
+    --nw-cat-6: light-dark(#6b6b6b, #a3a3a3); /* stays in red, black and grays */
+
+    /* Shape: square everywhere, true circles stay round */
+    --nw-radius-xs: 0;
+    --nw-radius-sm: 0;
+    --nw-radius-md: 0;
+    --nw-radius-lg: 0;
+    --nw-radius-xl: 0;
+    --nw-radius-pill: 0;
+    --nw-radius-selector: 0;
+    --nw-radius-indicator: 0;
+    --nw-radius-mark: 0;
+
+    /* Rules instead of depth */
+    --nw-border-width-strong: 2px;
+    --nw-indicator-width: 3px;
+    --nw-shadow-sm: none;
+    --nw-shadow-md: none;
+    --nw-shadow-lg: none;
+    --nw-shadow-hover: none;
+    --nw-lift-hover: 0px;
+    --nw-depth-thumb: 0 0 0 1px var(--nw-line-strong); /* toggle thumb, active segment: a rule, not a shadow */
+
+    /* Type: neo-grotesque, tight headlines */
+    --nw-font-sans:
+      'Helvetica Neue', Helvetica, Arial, 'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR',
+      'Malgun Gothic', sans-serif;
+    --nw-font-heading: var(--nw-font-sans);
+    --nw-weight-body: 400;
+    --nw-heading-weight: 700;
+    --nw-heading-tracking: -0.03em;
+    --nw-label-tracking: 0.01em;
+    --nw-overline-tracking: 0.04em;
+
+    /* Motion: precise, no overshoot */
+    --nw-spring-press: var(--nw-duration-fast) var(--nw-ease-out);
+    --nw-spring-pop: var(--nw-duration-fast) var(--nw-ease-out);
+    --nw-spring-bounce: var(--nw-duration-base) var(--nw-ease-out);
+    --nw-ease-drawer: var(--nw-ease-out);
+  }
+}

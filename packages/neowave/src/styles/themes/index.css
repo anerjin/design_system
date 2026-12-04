@@ -1,0 +1,9 @@
+/**
+ * Every style theme. Load after neowave.css (it declares the layer order:
+ * tokens, themes, prefs, base, components), or use dist/themes/<id>.css one by one.
+ * Each file only overrides tokens under [data-nw-theme='<id>'] inside @layer themes.
+ */
+@import './swiss.css';
+@import './brutalism.css';
+@import './aero.css';
+@import './luxury.css';

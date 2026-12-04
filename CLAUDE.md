@@ -19,7 +19,7 @@ npm workspaces 모노레포입니다. 색은 **흰색~검은색 사이 순수 �
   - `src/react/` — 컴포넌트 + Storybook 스토리. **공개 API는 `src/react/index.ts` 한 곳**
   - `src/styles/` — CSS 진입점(`neowave.css`), 토큰, 컴포넌트 CSS. **규칙은 `src/styles/README.md`**
   - `src/next/` — Next.js 서버/클라이언트 예제 2개
-  - `scripts/` — `build-css.js`, `build-js.js`
+  - `scripts/` — `build-css.js`(먼저 `check-themes.js`로 테마 계약·대비를 검사), `build-js.js`
   - `tests/` — Vitest + jsdom 단위 테스트(`npm test --workspace=packages/neowave`)
 - **`apps/gallery`** — 카탈로그·문서 Vite 앱(포트 5180). 구조는 `apps/gallery/README.md`
 - **`html_markup/`** — v1 정적 문서 사이트. **레거시이며 현재 패키지와 연결돼 있지 않다**
@@ -68,16 +68,22 @@ Button.displayName = 'Button';
 
 ### 스타일 — 작업 전에 `src/styles/README.md`를 읽을 것
 
-- 진입점 `src/styles/neowave.css` — `@layer base, components;` 선언 후
-  `tokens.css` → `base.css`(리셋 + 문서 기본값) → `components/index.css`.
-- **토큰은 `--nw-*`** (`tokens.css`): 색, 글자 크기(`--nw-text-*`), 라운드, 그림자, 모션, z-index.
-  테마는 `neowave-light`(기본, `:root`) / `neowave-dark`, `[data-theme]`로 전환.
+- 진입점 `src/styles/neowave.css` — `@layer tokens, themes, prefs, base, components;` 선언 후
+  `tokens.css` → `brand.css` → `base.css`(리셋 + 문서 기본값) → `components/index.css`.
+- **토큰은 `--nw-*`** (`tokens.css`): 색(`light-dark()`), 글자 크기(`--nw-text-*`), 라운드, 그림자, 모션, z-index, 역할 토큰.
+- **테마는 세 축**이고 모두 HTML 속성이라 어느 요소에서든 범위를 연다 — 규칙은 `src/styles/themes/README.md`.
+  - 모드 `data-nw-mode="light|dark|system"`(예전 `data-theme="neowave-light|dark"`는 별칭)
+  - 스타일 `data-nw-theme="neowave|swiss|brutalism|aero|luxury"`(`src/styles/themes/<id>.css`, `@layer themes`, 토큰만 덮어씀)
+  - 브랜드 `data-nw-brand="<프리셋>|custom"` + `--nw-brand` → 주요 버튼·선택 상태만(`brand.css`)
+  - 콘텐츠 범위 `data-nw-palette="neutral"`(색만 neowave 회색으로)
+  - JS: `applyAppearance`·`useAppearance`·`themeScript`(첫 페인트 전)·`ThemeController axis`. 색을 JS로 읽으면 `resolveColor`·`observeTheme`.
 - 스토리·갤러리 예제의 배치는 `examples.css`의 `ex-*` 클래스(`ex-row`, `ex-stack`, `ex-grid`, `ex-caption` …)나
   인라인 style로 씁니다. 패키지 API가 아닙니다.
 - 컴포넌트 CSS는 `src/styles/components/<kebab>.css` 하나씩, 전부 `@layer components` 안,
   클래스는 BEM + `nw-` 접두사(`nw-card__body`, `nw-button--outline`), 상태는 `is-*`/ARIA.
   색 × 변형은 로컬 변수(`--_tone`, `--_on-tone`, `--_tone-text`)로 풉니다 — `components/button.css`가 기준.
-- 컴포넌트 CSS에 hex 값·`[data-theme]` 분기를 쓰지 않습니다. 역할색 글자는 `--nw-<role>-strong`(AA).
+- 컴포넌트 CSS에 hex 값·`[data-theme]`·`[data-nw-mode]`·`[data-nw-theme]` 분기를 쓰지 않습니다. 역할색 글자는 `--nw-<role>-strong`(AA).
+  강조·선택에는 ink가 아니라 primary·selected 토큰. 테마마다 달라야 하면 역할 토큰을 추가합니다(기본값 = 지금 값).
 - 글자 크기는 16px rem 기준. UI 본문 `--nw-text-sm`(14px), 캡션 `--nw-text-xs`(12px). Pretendard / Varino / Caveat.
 - **컴포넌트 CSS를 추가하면 `components/index.css`에 등록**합니다. `build-css.js`(esbuild)가 `@import`를 묶고,
   `REQUIRED`의 대표 클래스가 빠지거나 daisyUI·Tailwind 흔적(`--tw-`, `@apply`, `@theme` …)이 있으면 실패합니다.
@@ -87,7 +93,8 @@ Button.displayName = 'Button';
 | 파일 | 내용 |
 |------|------|
 | `dist/neowave.css` / `.min.css` | 리셋 + NEOWAVE 토큰·테마·컴포넌트 (esbuild 번들) |
-| `dist/neowave-tokens.css` | `--nw-*` 토큰만 |
+| `dist/neowave-tokens.css` | `--nw-*` 토큰만 (tokens + brand) |
+| `dist/neowave-themes.css` / `dist/themes/<id>.css` | 스타일 테마 전부 / 하나씩. `neowave.css` 다음에 싣는다(`@neowave/core/styles/themes`, `…/themes/<id>`) |
 | `dist/index.js` / `.cjs` / `neowave.umd.js` | Vite 라이브러리 번들 (ESM/CJS/UMD) |
 | `dist/*.d.ts` | `tsc`가 내보내는 타입 선언 — `build`는 JS를 내보내지 않는다 |
 

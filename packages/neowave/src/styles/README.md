@@ -7,8 +7,11 @@
 
 | 파일 | 역할 |
 | --- | --- |
-| `neowave.css` | 진입점. `@layer base, components` 선언 후 tokens → base → components 순서로 import |
-| `tokens.css` | `--nw-*` 토큰(색·글자 크기 `--nw-text-*`·라운드·그림자·모션). `neowave-light`(기본) / `neowave-dark` |
+| `neowave.css` | 진입점. `@layer tokens, themes, prefs, base, components;` 선언 후 tokens → brand → base → components 순서로 import |
+| `tokens.css` | `--nw-*` 토큰(색·글자 크기 `--nw-text-*`·라운드·그림자·모션). 색은 `light-dark(라이트, 다크)` 한 줄, 모드는 `data-nw-mode`(예전 `data-theme="neowave-light\|dark"`도 별칭) |
+| `brand.css` | 브랜드 색(`data-nw-brand`) → `--nw-primary*`·`--nw-selected*` 계산. 스타일 테마의 입력 `--nw-style-*`도 여기서 출력으로 바뀐다 |
+| `neowave-tokens.css` | 토큰만 묶는 진입점(tokens + brand) → `dist/neowave-tokens.css` |
+| `themes/` | 스타일 테마(`data-nw-theme`: swiss·brutalism·aero·luxury). 규칙·만드는 법은 `themes/README.md`, 검사는 `scripts/check-themes.js` |
 | `base.css` | 리셋(Tailwind preflight에서 옮김), 문서 기본값, 포커스, `.nw-icon`, `.nw-sr-only` |
 | `components/<kebab>.css` | 컴포넌트 하나당 파일 하나. `components/index.css`에 등록 |
 | `examples.css` | 갤러리·Storybook 예제 전용 배치 클래스(`ex-row`, `ex-stack`, `ex-grid`, `ex-caption` …). 패키지 API가 아님 |
@@ -56,9 +59,11 @@ const COLOR: Record<ButtonColor, string> = {
 ```
 
 5. 크기 수정자(`--xs`…`--xl`)는 `--nw-control-*` 높이와 `--nw-control-fs-*` 글자 크기를 씁니다.
-6. 포커스는 `:focus-visible { box-shadow: var(--nw-focus-ring); outline: none; }` 으로 통일합니다.
+6. 포커스는 `:focus-visible { outline: var(--nw-focus-width) solid var(--nw-focus-color); outline-offset: var(--nw-focus-offset); }`로 통일합니다.
+   안쪽 링이 필요한 곳(잘리는 목록 항목 등)만 `box-shadow: var(--nw-focus-ring-inset)`.
 7. 전환은 `transition: <props> var(--nw-transition-fast)`. `prefers-reduced-motion`은 `base.css`가 처리합니다.
-8. 다크 테마는 토큰이 처리합니다. 컴포넌트 CSS에 `[data-theme='neowave-dark']` 분기를 쓰지 않습니다.
+8. 다크 모드·스타일 테마·브랜드는 토큰이 처리합니다. 컴포넌트 CSS에 `[data-theme]`·`[data-nw-mode]`·`[data-nw-theme]`·`[data-nw-brand]` 분기를 쓰지 않습니다.
+   테마마다 달라야 하는 값은 역할 토큰으로 빼고(기본값 = 지금 값) 테마가 그 토큰을 정합니다.
 
 ## 색 역할
 

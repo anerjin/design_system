@@ -24,6 +24,8 @@
     "./styles": "./dist/neowave.css",
     "./styles/min": "./dist/neowave.min.css",
     "./styles/tokens": "./dist/neowave-tokens.css",
+    "./styles/themes": "./dist/neowave-themes.css",
+    "./styles/themes/*": "./dist/themes/*.css",
     "./package.json": "./package.json"
   },
   "scripts": {
