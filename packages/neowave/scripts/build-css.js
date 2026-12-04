@@ -97,6 +97,7 @@ const REQUIRED = [
   '.nw-tabs',
   '.nw-menu',
   '.nw-table',
+  '.nw-swatch__chip',
   '--nw-radius-md: 12px',
   '--nw-text-5xl: 3rem',
   'neowave-dark]', // esbuild drops the quotes: [data-theme=neowave-dark] (legacy mode alias)

@@ -164,6 +164,9 @@ export type { InputProps, TextareaProps, FieldColor } from './Input';
 export { Radio, RadioGroup } from './Radio';
 export type { RadioProps, RadioGroupProps } from './Radio';
 
+export { Swatch, SwatchGroup } from './Swatch';
+export type { SwatchProps, SwatchGroupProps, SwatchShape } from './Swatch';
+
 export { Range } from './Range';
 export type { RangeProps } from './Range';
 
