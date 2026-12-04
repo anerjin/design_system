@@ -94,8 +94,13 @@ export function Guide() {
         <section id="theming" className="doc-section">
           <h2>Theming</h2>
           <p>
-            neowave-light와 neowave-dark는 같은 이름의 --nw-* 토큰을 공유합니다. 루트 요소의 data-theme 속성으로
-            전환하며, 속성이 없으면 neowave-light가 적용됩니다.
+            모드·스타일 테마·브랜드 색을 루트 요소의 속성 세 개로 고릅니다. data-nw-mode(light·dark·system)는
+            color-scheme만 바꾸고, 같은 이름의 --nw-* 토큰이 light-dark()로 그 자리에서 풀립니다.
+            data-nw-theme(neowave·swiss·brutalism·aero·luxury)은 스타일 테마이고 @neowave/core/styles/themes를 함께
+            불러와야 합니다. data-nw-brand(프리셋 이름, 또는 custom과 --nw-brand 색)는 primary·selected를 브랜드
+            색으로 바꿉니다. 속성이 없으면 neowave 라이트이고, 예전 data-theme="neowave-dark"도 모드 별칭으로
+            동작합니다. 첫 페인트 전에 저장된 값을 적으려면 themeScript()가 돌려주는 스크립트를 head에 넣고,
+            React에서는 useAppearance()로 읽고 바꿉니다.
           </p>
           <p>
             색은 흰색과 검은색 사이의 순수 회색만 씁니다. 옅은 회색 canvas 위에 elevated·surface 단계와 흰
@@ -107,7 +112,7 @@ export function Guide() {
           <CodeBlock
             title="index.html"
             code={
-              '<html lang="ko" data-theme="neowave-light">\n  <!-- Use neowave-dark for dark mode. -->\n</html>'
+              '<html lang="ko" data-nw-mode="system" data-nw-theme="aero" data-nw-brand="blue">\n  <!-- data-nw-mode: light | dark | system (follows the OS) -->\n</html>'
             }
           />
           <div className="token-swatches">
