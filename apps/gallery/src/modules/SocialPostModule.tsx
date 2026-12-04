@@ -1,6 +1,16 @@
 import './social-post.css';
 import { useId, useRef, useState, type CSSProperties, type FormEvent, type MouseEvent } from 'react';
-import { AutoHeight, Avatar, AvatarGroup, Button, Card, Dropdown, Icon, Input, SlidingNumber } from '@neowave/core';
+import {
+  AutoHeight,
+  Avatar,
+  AvatarGroup,
+  Button,
+  Card,
+  Dropdown,
+  Icon,
+  Input,
+  SlidingNumber,
+} from '@neowave/core';
 import { notify } from '../shared/toast';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { copyText } from '../shared/clipboard';

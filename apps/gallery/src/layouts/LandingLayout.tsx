@@ -10,7 +10,20 @@ import {
   type FormEvent,
   type MouseEvent,
 } from 'react';
-import { Accordion, AutoHeight, Avatar, Button, CountingNumber, Icon, Input, RotatingText, Shine, SlidingNumber, Status, Tilt } from '@neowave/core';
+import {
+  Accordion,
+  AutoHeight,
+  Avatar,
+  Button,
+  CountingNumber,
+  Icon,
+  Input,
+  RotatingText,
+  Shine,
+  SlidingNumber,
+  Status,
+  Tilt,
+} from '@neowave/core';
 import { notify } from '../shared/toast';
 import {
   LANDING_YEARLY_RATE,

@@ -1,5 +1,20 @@
 import { useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
-import { Avatar, Checkbox, ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuRadioGroup, ContextMenuRadioItem, ContextMenuSeparator, ContextMenuShortcut, ContextMenuSub, ContextMenuSubContent, ContextMenuSubTrigger, ContextMenuTrigger, Icon } from '@neowave/core';
+import {
+  Avatar,
+  Checkbox,
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuRadioGroup,
+  ContextMenuRadioItem,
+  ContextMenuSeparator,
+  ContextMenuShortcut,
+  ContextMenuSub,
+  ContextMenuSubContent,
+  ContextMenuSubTrigger,
+  ContextMenuTrigger,
+  Icon,
+} from '@neowave/core';
 import { notify } from '../shared/toast';
 import { docsBlockLabels, type DocsBlock, type DocsBlockType, type DocsMember } from './docs-editor-data';
 import { COPY_FAIL_MESSAGE, copyText } from '../shared/clipboard';

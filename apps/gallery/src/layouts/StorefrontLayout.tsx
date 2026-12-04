@@ -1,6 +1,19 @@
 import './storefront.css';
 import { useId, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Badge, Button, Checkbox, Drawer, Icon, Input, Modal, Progress, Range, Rating, Select, SlidingNumber } from '@neowave/core';
+import {
+  Badge,
+  Button,
+  Checkbox,
+  Drawer,
+  Icon,
+  Input,
+  Modal,
+  Progress,
+  Range,
+  Rating,
+  Select,
+  SlidingNumber,
+} from '@neowave/core';
 import { notify } from '../shared/toast';
 import { CATEGORIES, FREE_SHIPPING, PRODUCTS, SHIPPING_FEE, type Category, type Product } from './StorefrontData';
 

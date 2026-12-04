@@ -2,7 +2,20 @@ import './product.css';
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import { won } from '../shared/format';
 import { scrollBehavior } from '../shared/motion';
-import { Accordion, AutoHeight, Avatar, Badge, Button, Carousel, Icon, Join, Progress, Radio, Rating, Select } from '@neowave/core';
+import {
+  Accordion,
+  AutoHeight,
+  Avatar,
+  Badge,
+  Button,
+  Carousel,
+  Icon,
+  Join,
+  Progress,
+  Radio,
+  Rating,
+  Select,
+} from '@neowave/core';
 import { notify } from '../shared/toast';
 
 /* ---- Data ------------------------------------------------------------ */

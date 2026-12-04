@@ -1,6 +1,18 @@
 import './mail.css';
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
-import { Avatar, Badge, Button, Checkbox, Highlight, Icon, Input, Kbd, Select, Textarea, Tooltip } from '@neowave/core';
+import {
+  Avatar,
+  Badge,
+  Button,
+  Checkbox,
+  Highlight,
+  Icon,
+  Input,
+  Kbd,
+  Select,
+  Textarea,
+  Tooltip,
+} from '@neowave/core';
 import { notify } from '../shared/toast';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 

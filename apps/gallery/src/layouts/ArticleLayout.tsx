@@ -1,7 +1,21 @@
 import './article.css';
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
-import { Avatar, Badge, Button, Collapse, Dropdown, Highlight, Icon, ScrollProgress, SlidingNumber, cx, type DropdownAlign, type DropdownItem, type DropdownPlacement } from '@neowave/core';
+import {
+  Avatar,
+  Badge,
+  Button,
+  Collapse,
+  Dropdown,
+  Highlight,
+  Icon,
+  ScrollProgress,
+  SlidingNumber,
+  cx,
+  type DropdownAlign,
+  type DropdownItem,
+  type DropdownPlacement,
+} from '@neowave/core';
 import { notify } from '../shared/toast';
 import { ARTICLE, ARTICLE_TOC, INITIAL_COMMENTS, RELATED_POSTS } from './article-data';
 import { ArticleBody, ArticleHero } from './article-content';

@@ -1,6 +1,16 @@
 import './error-pages.css';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { Alert, Button, Countdown, CountdownTimer, Icon, Input, Progress, Tabs, Textarea } from '@neowave/core';
+import {
+  Alert,
+  Button,
+  Countdown,
+  CountdownTimer,
+  Icon,
+  Input,
+  Progress,
+  Tabs,
+  Textarea,
+} from '@neowave/core';
 import { notify } from '../shared/toast';
 import { LiveRegion } from '../shared/announce';
 import { copyWithToast } from '../shared/clipboard';

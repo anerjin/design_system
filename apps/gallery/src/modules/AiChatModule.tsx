@@ -9,7 +9,17 @@ import {
   type FormEvent,
   type ReactNode,
 } from 'react';
-import { Badge, Button, ChatBubble, Icon, Select, ShimmeringText, Textarea, Tooltip, type IconName } from '@neowave/core';
+import {
+  Badge,
+  Button,
+  ChatBubble,
+  Icon,
+  Select,
+  ShimmeringText,
+  Textarea,
+  Tooltip,
+  type IconName,
+} from '@neowave/core';
 import { notify } from '../shared/toast';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { copyWithToast } from '../shared/clipboard';

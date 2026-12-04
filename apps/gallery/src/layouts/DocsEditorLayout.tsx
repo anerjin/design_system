@@ -10,7 +10,32 @@ import {
   type FormEvent,
   type KeyboardEvent,
 } from 'react';
-import { Avatar, AvatarGroup, Badge, Breadcrumb, Button, ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger, Drawer, Dropdown, Highlight, Icon, Input, Modal, ScrollProgress, Select, ShimmeringText, SlidingNumber, Tabs, Textarea, Tooltip, type DropdownItem } from '@neowave/core';
+import {
+  Avatar,
+  AvatarGroup,
+  Badge,
+  Breadcrumb,
+  Button,
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuSeparator,
+  ContextMenuTrigger,
+  Drawer,
+  Dropdown,
+  Highlight,
+  Icon,
+  Input,
+  Modal,
+  ScrollProgress,
+  Select,
+  ShimmeringText,
+  SlidingNumber,
+  Tabs,
+  Textarea,
+  Tooltip,
+  type DropdownItem,
+} from '@neowave/core';
 import { notify } from '../shared/toast';
 import {
   DOCS_ME,

@@ -8,7 +8,19 @@ import {
   type CSSProperties,
   type PointerEvent as ReactPointerEvent,
 } from 'react';
-import { Alert, Button, Icon, Input, Range, ResizableHandle, ResizablePanel, ResizablePanelGroup, Select, Tooltip, TooltipShortcut } from '@neowave/core';
+import {
+  Alert,
+  Button,
+  Icon,
+  Input,
+  Range,
+  ResizableHandle,
+  ResizablePanel,
+  ResizablePanelGroup,
+  Select,
+  Tooltip,
+  TooltipShortcut,
+} from '@neowave/core';
 import { notify } from '../shared/toast';
 import { SceneArt } from './video-editor-art';
 import { ExportModal, ShortcutsModal, estimateMB, type ExportJob, type ExportSettings } from './video-editor-dialogs';

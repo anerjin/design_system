@@ -1,6 +1,18 @@
 import './prompt-library.css';
 import { useId, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react';
-import { Alert, Badge, Button, Card, Icon, Input, Label, Modal, Progress, Select, Textarea } from '@neowave/core';
+import {
+  Alert,
+  Badge,
+  Button,
+  Card,
+  Icon,
+  Input,
+  Label,
+  Modal,
+  Progress,
+  Select,
+  Textarea,
+} from '@neowave/core';
 import { notify } from '../shared/toast';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { copyWithToast } from '../shared/clipboard';

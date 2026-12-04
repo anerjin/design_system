@@ -1,6 +1,17 @@
 import './feedback.css';
 import { useId, useRef, useState } from 'react';
-import { AutoHeight, Badge, Button, Checkbox, Filter, Icon, Input, Label, Rating, Textarea } from '@neowave/core';
+import {
+  AutoHeight,
+  Badge,
+  Button,
+  Checkbox,
+  Filter,
+  Icon,
+  Input,
+  Label,
+  Rating,
+  Textarea,
+} from '@neowave/core';
 import { notify } from '../shared/toast';
 
 const MAX = 500;

@@ -1,6 +1,20 @@
 import './api-keys.css';
 import { useId, useRef, useState } from 'react';
-import { Alert, Badge, Button, Checkbox, CheckboxGroup, Fieldset, Icon, Input, Label, Modal, Select, Table, type TableColumn } from '@neowave/core';
+import {
+  Alert,
+  Badge,
+  Button,
+  Checkbox,
+  CheckboxGroup,
+  Fieldset,
+  Icon,
+  Input,
+  Label,
+  Modal,
+  Select,
+  Table,
+  type TableColumn,
+} from '@neowave/core';
 import { notify } from '../shared/toast';
 import { copyWithToast } from '../shared/clipboard';
 import { newId } from '../shared/ids';

@@ -11,7 +11,17 @@ import {
   type PointerEvent,
 } from 'react';
 import { flushSync } from 'react-dom';
-import { Badge, Button, Checkbox, Highlight, Icon, Kbd, Modal, Progress, SlidingNumber } from '@neowave/core';
+import {
+  Badge,
+  Button,
+  Checkbox,
+  Highlight,
+  Icon,
+  Kbd,
+  Modal,
+  Progress,
+  SlidingNumber,
+} from '@neowave/core';
 import { notify } from '../shared/toast';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { fileSize } from '../shared/format';

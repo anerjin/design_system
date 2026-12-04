@@ -1,6 +1,21 @@
 import './course.css';
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { AutoHeight, Avatar, Button, Icon, Input, Kbd, Progress, RadialProgress, Select, SlidingNumber, Tabs, Textarea, Toggle, Tooltip } from '@neowave/core';
+import {
+  AutoHeight,
+  Avatar,
+  Button,
+  Icon,
+  Input,
+  Kbd,
+  Progress,
+  RadialProgress,
+  Select,
+  SlidingNumber,
+  Tabs,
+  Textarea,
+  Toggle,
+  Tooltip,
+} from '@neowave/core';
 import { notify } from '../shared/toast';
 import {
   courseInfo,

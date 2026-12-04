@@ -1,6 +1,19 @@
 import './settings.css';
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Avatar, Badge, Button, Highlight, Icon, Input, Modal, Radio, RadioGroup, Select, Toggle, type IconName } from '@neowave/core';
+import {
+  Avatar,
+  Badge,
+  Button,
+  Highlight,
+  Icon,
+  Input,
+  Modal,
+  Radio,
+  RadioGroup,
+  Select,
+  Toggle,
+  type IconName,
+} from '@neowave/core';
 import { notify } from '../shared/toast';
 import { LiveRegion } from '../shared/announce';
 

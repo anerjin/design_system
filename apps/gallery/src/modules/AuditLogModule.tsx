@@ -1,6 +1,20 @@
 import './audit-log.css';
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { AutoHeight, Avatar, Badge, Button, Icon, Input, Join, Select, SlidingNumber, Table, Timeline, type IconName, type TableColumn } from '@neowave/core';
+import {
+  AutoHeight,
+  Avatar,
+  Badge,
+  Button,
+  Icon,
+  Input,
+  Join,
+  Select,
+  SlidingNumber,
+  Table,
+  Timeline,
+  type IconName,
+  type TableColumn,
+} from '@neowave/core';
 import { notify } from '../shared/toast';
 import { downloadCsv } from '../shared/download';
 import { clock, dateTime, dayLabel } from '../shared/time';
