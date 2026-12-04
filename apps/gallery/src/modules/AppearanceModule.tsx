@@ -43,24 +43,12 @@ export function AppearanceModule() {
   const changed =
     theme !== DEFAULTS.theme || fontSize !== DEFAULTS.fontSize || density !== DEFAULTS.density || reduce !== DEFAULTS.reduce;
 
-  // 미리보기 안에서만 바뀐다 — 갤러리 전체 테마·모션은 그대로 둔다
+  // 미리보기 안에서만 바뀐다 — 갤러리 전체 테마·모션은 그대로 둔다.
+  // 애니메이션 줄이기는 코어의 data-nw-motion="reduced"(prefs 레이어)를 미리보기에만 붙인다
   const previewStyle = {
     '--appearance-fs': `${fontSize}px`,
     '--appearance-gap': DENSITY[density].gap,
     '--appearance-pad': DENSITY[density].pad,
-    ...(reduce && {
-      '--nw-motion': 0,
-      '--nw-spring-press': 'var(--nw-duration-fast) var(--nw-ease-out)',
-      '--nw-spring-pop': 'var(--nw-duration-fast) var(--nw-ease-out)',
-      '--nw-spring-bounce': 'var(--nw-duration-fast) var(--nw-ease-out)',
-      '--nw-scale-press': 1,
-      '--nw-scale-menu': 1,
-      '--nw-scale-popover': 1,
-      '--nw-scale-tooltip': 1,
-      '--nw-blur-sm': '0px',
-      '--nw-blur-md': '0px',
-      '--nw-stagger': '0ms',
-    }),
   } as CSSProperties;
 
   const summary = `${THEMES.find((t) => t.value === theme)?.label}${theme === 'system' ? `(${dark ? '다크' : '라이트'})` : ''} · 글자 ${fontSize}px · 밀도 ${DENSITY[density].label}${reduce ? ' · 애니메이션 줄임' : ''}`;
@@ -129,7 +117,14 @@ export function AppearanceModule() {
         onChange={(event) => setReduce(event.target.checked)}
       />
 
-      <div className="appearance-preview" data-nw-mode={dark ? 'dark' : 'light'} style={previewStyle} aria-label="미리보기" role="group">
+      <div
+        className="appearance-preview"
+        data-nw-mode={dark ? 'dark' : 'light'}
+        data-nw-motion={reduce ? 'reduced' : undefined}
+        style={previewStyle}
+        aria-label="미리보기"
+        role="group"
+      >
         {/* 설정이 바뀔 때마다 다시 그려 전환을 보여 준다 */}
         <div key={summary} className="appearance-preview-body">
           <div className="appearance-preview-head">
