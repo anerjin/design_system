@@ -311,9 +311,7 @@
   animation: nw-fade-in var(--nw-transition-base);
 }
 
-/* Shared row look: tree items, search results, changes */
-.code-editor-tree-item,
-.code-editor-tree-edit,
+/* Shared row look: search results, changes (the explorer is a core Tree) */
 .code-editor-result-file,
 .code-editor-result-hit,
 .code-editor-change-open {
@@ -340,7 +338,6 @@
     color var(--nw-transition-fast),
     box-shadow var(--nw-transition-fast);
 }
-.code-editor-tree-item:focus-visible,
 .code-editor-result-file:focus-visible,
 .code-editor-result-hit:focus-visible,
 .code-editor-change-open:focus-visible {
@@ -348,7 +345,6 @@
   box-shadow: var(--nw-focus-ring-inset);
 }
 @media (hover: hover) and (pointer: fine) {
-  .code-editor-tree-item:hover,
   .code-editor-result-file:hover,
   .code-editor-result-hit:hover,
   .code-editor-change-open:enabled:hover {
@@ -356,35 +352,8 @@
   }
 }
 
-/* Explorer tree */
-.code-editor-tree {
-  display: grid;
-  gap: 1px;
-}
-.code-editor-tree-item,
-.code-editor-tree-edit {
-  padding-inline-start: calc(4px + var(--level, 0) * 12px);
-}
-.code-editor-tree-item {
-  transition:
-    background-color var(--nw-transition-fast),
-    color var(--nw-transition-fast),
-    box-shadow var(--nw-transition-fast),
-    opacity var(--nw-transition-base),
-    translate var(--nw-transition-base);
-  transition-delay: 0s, 0s, 0s, calc(var(--i, 0) * var(--nw-stagger)), calc(var(--i, 0) * var(--nw-stagger));
-}
-@starting-style {
-  .code-editor-tree-item {
-    opacity: 0;
-    translate: 0 calc(var(--nw-motion) * -4px);
-  }
-}
-.code-editor-tree-item[aria-selected='true'] {
-  background: var(--nw-selected-soft);
-  color: var(--nw-selected-strong);
-  font-weight: var(--nw-weight-medium);
-}
+/* Explorer: the rows are a core Tree (nw-tree); these are the explorer's own marks.
+   The chevron and status letter are also used by the search and changes groups. */
 .code-editor-tree-chevron {
   display: grid;
   flex-shrink: 0;
@@ -399,24 +368,13 @@
 .code-editor-tree-chevron[data-open] > svg {
   rotate: 90deg;
 }
-.code-editor-tree-folder {
-  flex-shrink: 0;
-  color: var(--nw-ink-muted);
-}
-.code-editor-tree-name {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.code-editor-tree-item[data-change='modified'] .code-editor-tree-name {
+.code-editor-tree-name[data-change='modified'] {
   color: var(--nw-warning-strong);
 }
-.code-editor-tree-item[data-change='added'] .code-editor-tree-name {
+.code-editor-tree-name[data-change='added'] {
   color: var(--nw-success-strong);
 }
-.code-editor-tree-item[data-problem='error'] .code-editor-tree-name {
+.code-editor-tree-name[data-problem='error'] {
   color: var(--nw-error-strong);
   text-decoration: underline wavy color-mix(in srgb, var(--nw-error) 60%, transparent);
   text-decoration-thickness: var(--nw-border-width);
@@ -440,15 +398,7 @@
 .code-editor-tree-status[data-change='deleted'] {
   color: var(--nw-error-strong);
 }
-.code-editor-tree-edit {
-  align-items: flex-start;
-  padding-block: 2px;
-  cursor: default;
-}
-.code-editor-tree-edit > .code-editor-tree-chevron,
-.code-editor-tree-edit > svg {
-  margin-top: 4px;
-}
+/* Name field of a new or renamed entry (inside the tree row's label) */
 .code-editor-tree-edit-field {
   display: grid;
   flex: 1;
@@ -507,7 +457,7 @@
   opacity: 0.75;
   animation: nw-pop var(--nw-spring-bounce);
 }
-.code-editor-tree-item .code-editor-dirty-dot {
+.code-editor-tree-name ~ .code-editor-dirty-dot {
   color: var(--nw-ink-muted);
 }
 

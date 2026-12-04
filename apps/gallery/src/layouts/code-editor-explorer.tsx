@@ -1,24 +1,23 @@
-import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import {
   Button,
-  ContextMenu,
   ContextMenuContent,
   ContextMenuItem,
   ContextMenuSeparator,
   ContextMenuShortcut,
-  ContextMenuTrigger,
   Icon,
   Input,
   Tooltip,
+  Tree,
+  type TreeNode,
 } from '@neowave/core';
 import {
   basename,
   buildTree,
   dirname,
-  flattenTree,
   type ChangeStatus,
   type ProblemSeverity,
-  type TreeRow,
+  type TreeNode as FileNode,
 } from './code-editor-model';
 import { FileIcon } from './code-editor-parts';
 
@@ -52,6 +51,14 @@ const STATUS_LETTER: Record<ChangeStatus, string> = { modified: 'M', added: 'A',
 const STATUS_LABEL: Record<ChangeStatus, string> = { modified: '수정됨', added: '추가됨', deleted: '삭제됨' };
 const PROBLEM_LABEL: Record<ProblemSeverity, string> = { error: '오류 있음', warning: '경고 있음', info: '메모 있음' };
 
+/** The row that holds the name field of a new file or folder (never a real path: paths have no NUL) */
+const NEW_ID = '\u0000new';
+
+/**
+ * Explorer — the project's files in a core `Tree` (`selectable="leaves"`: folders open on click).
+ * The tree owns arrows, Home/End, type-ahead and roving focus; this view adds F2 / Delete, the name field
+ * (renderLabel), the unsaved dot and change letter, and the row menu (contextMenu).
+ */
 export function Explorer(props: ExplorerProps) {
   const {
     projectName,
@@ -72,48 +79,35 @@ export function Explorer(props: ExplorerProps) {
     reveal,
   } = props;
   const baseId = useId();
-  const [focusId, setFocusId] = useState<string | null>(activePath);
   const [editing, setEditing] = useState<Editing>(null);
-  const items = useRef(new Map<string, HTMLElement>());
+  const treeRef = useRef<HTMLDivElement>(null);
   const pendingFocus = useRef<string | null>(null);
 
   const tree = useMemo(() => buildTree(files, folders), [files, folders]);
-  const rows = useMemo(() => flattenTree(tree, expanded), [tree, expanded]);
-  const current = rows.some((row) => row.node.path === focusId)
-    ? focusId
-    : (rows.find((row) => row.node.path === activePath)?.node.path ?? rows[0]?.node.path ?? null);
+
+  /** Focus a row by path; false when it is not rendered (yet) */
+  const focusRow = (path: string) => {
+    const element = treeRef.current?.querySelector<HTMLElement>(`[data-node-id="${CSS.escape(path)}"]`);
+    if (!element) return false;
+    element.focus();
+    element.scrollIntoView({ block: 'nearest' });
+    return true;
+  };
 
   // focus after the tree re-rendered (rename, create, reveal)
   useEffect(() => {
     const path = pendingFocus.current;
-    if (!path) return;
-    const element = items.current.get(path);
-    if (element) {
-      pendingFocus.current = null;
-      element.focus();
-      element.scrollIntoView({ block: 'nearest' });
-    }
+    if (path && focusRow(path)) pendingFocus.current = null;
   });
 
   useEffect(() => {
     if (!reveal) return;
-    setFocusId(reveal.path);
     pendingFocus.current = reveal.path;
-    // the rows may not exist yet (ancestors expanding) — the effect above retries on the next render
+    // the row may not exist yet (ancestors expanding) — the effect above retries on the next render
     requestAnimationFrame(() => {
-      const element = items.current.get(reveal.path);
-      if (element && pendingFocus.current === reveal.path) {
-        pendingFocus.current = null;
-        element.focus();
-        element.scrollIntoView({ block: 'nearest' });
-      }
+      if (pendingFocus.current === reveal.path && focusRow(reveal.path)) pendingFocus.current = null;
     });
   }, [reveal]);
-
-  const focusRow = (path: string) => {
-    setFocusId(path);
-    items.current.get(path)?.focus();
-  };
 
   const startCreate = (parent: string, kind: 'file' | 'folder') => {
     if (parent) onToggleFolder(parent, true);
@@ -145,226 +139,152 @@ export function Explorer(props: ExplorerProps) {
         ? (dirname(editing.target) ? `${dirname(editing.target)}/` : '') + value
         : (editing.target ? `${editing.target}/` : '') + value;
     setEditing(null);
-    setFocusId(next);
     if (!fromBlur && editing.kind !== 'file') pendingFocus.current = next;
   };
 
   const cancel = () => {
     if (!editing) return;
-    const back = editing.kind === 'rename' ? editing.target : editing.target || current;
+    const back = editing.kind === 'rename' ? editing.target : editing.target || activePath;
     setEditing(null);
     if (back) pendingFocus.current = back;
   };
 
-  const treeKey = (event: KeyboardEvent<HTMLElement>, row: TreeRow) => {
-    if (event.target !== event.currentTarget) return;
-    const index = rows.findIndex((item) => item.node.path === row.node.path);
-    const { node } = row;
-    const open = node.folder && expanded.has(node.path);
-    let target: string | undefined;
-    switch (event.key) {
-      case 'ArrowDown':
-        target = rows[index + 1]?.node.path;
-        break;
-      case 'ArrowUp':
-        target = rows[index - 1]?.node.path;
-        break;
-      case 'Home':
-        target = rows[0]?.node.path;
-        break;
-      case 'End':
-        target = rows[rows.length - 1]?.node.path;
-        break;
-      case 'ArrowRight':
-        if (node.folder && !open) onToggleFolder(node.path, true);
-        else if (open) target = rows[index + 1]?.node.path;
-        break;
-      case 'ArrowLeft':
-        if (open) onToggleFolder(node.path, false);
-        else target = row.parent || undefined;
-        break;
-      case 'Enter':
-        if (node.folder) onToggleFolder(node.path);
-        else onOpen(node.path, true);
-        break;
-      case ' ':
-        if (node.folder) onToggleFolder(node.path);
-        else onOpen(node.path, false);
-        break;
-      case 'F2':
-        startRename(node.path);
-        break;
-      case 'Delete':
-        onDelete(node.path, node.folder);
-        break;
-      default:
-        // type-ahead: jump to the next row starting with the letter
-        if (event.key.length === 1 && /\S/.test(event.key) && !event.ctrlKey && !event.metaKey && !event.altKey) {
-          const letter = event.key.toLowerCase();
-          const order = [...rows.slice(index + 1), ...rows.slice(0, index + 1)];
-          target = order.find((item) => item.node.name.toLowerCase().startsWith(letter))?.node.path;
-          if (!target) return;
-          break;
-        }
-        return;
-    }
-    event.preventDefault();
-    if (target) focusRow(target);
-  };
+  const creating = editing && editing.kind !== 'rename' ? editing : null;
+  const folderIcon = (open: boolean) => <Icon name={open ? 'folder-open' : 'folder'} size={16} />;
 
-  const editRow = (level: number, kind: 'rename' | 'file' | 'folder', path: string) => {
+  const toItems = (nodes: FileNode[], parent: string): TreeNode[] => {
+    const list = nodes.map<TreeNode>((node) => {
+      const change = status.get(node.path);
+      const problem = problems.get(node.path);
+      const extra = [dirty.has(node.path) ? '저장 안 됨' : '', change ? STATUS_LABEL[change] : '', problem ? PROBLEM_LABEL[problem] : '']
+        .filter(Boolean)
+        .join(', ');
+      return {
+        id: node.path,
+        label: node.name,
+        icon: node.folder ? folderIcon(expanded.has(node.path)) : <FileIcon path={node.path} />,
+        description: extra || undefined,
+        children: node.folder ? toItems(node.children, node.path) : undefined,
+      };
+    });
+    if (creating?.target !== parent) return list;
+    const field: TreeNode = {
+      id: NEW_ID,
+      label: '',
+      icon: creating.kind === 'folder' ? folderIcon(false) : <FileIcon path={creating.value || 'file'} />,
+    };
+    return [field, ...list];
+  };
+  const items = toItems(tree, '');
+
+  const nameField = (kind: 'rename' | 'file' | 'folder', path: string) => {
     const errorId = `${baseId}-edit-error`;
-    const icon = kind === 'folder' ? <Icon name="folder" size={16} /> : <FileIcon path={kind === 'rename' ? path : editing?.value || 'file'} />;
     return (
-      <div
-        key={`edit-${kind}-${path}`}
-        className="code-editor-tree-edit"
-        role="treeitem"
-        aria-level={level}
-        aria-selected={false}
-        style={{ '--level': level - 1 } as CSSProperties}
-      >
-        <span className="code-editor-tree-chevron" data-leaf="" aria-hidden="true" />
-        {icon}
-        <span className="code-editor-tree-edit-field">
-          <Input
-            size="xs"
-            autoFocus
-            value={editing?.value ?? ''}
-            aria-label={kind === 'rename' ? `${basename(path)} 새 이름` : kind === 'file' ? '새 파일 이름' : '새 폴더 이름'}
-            placeholder={kind === 'folder' ? '폴더 이름' : '파일 이름 (예: Button.tsx)'}
-            color={editing?.error ? 'error' : undefined}
-            aria-invalid={editing?.error ? true : undefined}
-            aria-describedby={editing?.error ? errorId : undefined}
-            onFocus={(event) => {
-              if (kind !== 'rename') return;
-              const dot = event.target.value.lastIndexOf('.');
-              event.target.setSelectionRange(0, dot > 0 ? dot : event.target.value.length);
-            }}
-            onChange={(event) => editing && setEditing({ ...editing, value: event.target.value, error: '' })}
-            onKeyDown={(event) => {
-              event.stopPropagation();
-              if (event.nativeEvent.isComposing) return;
-              if (event.key === 'Enter') {
-                event.preventDefault();
-                commit();
-              } else if (event.key === 'Escape') {
-                event.preventDefault();
-                cancel();
-              }
-            }}
-            onBlur={() => commit(true)}
-          />
-          {editing?.error && (
-            <span id={errorId} className="code-editor-tree-error" role="alert">
-              {editing.error}
-            </span>
-          )}
-        </span>
-      </div>
+      <span className="code-editor-tree-edit-field">
+        <Input
+          size="xs"
+          autoFocus
+          value={editing?.value ?? ''}
+          aria-label={kind === 'rename' ? `${basename(path)} 새 이름` : kind === 'file' ? '새 파일 이름' : '새 폴더 이름'}
+          placeholder={kind === 'folder' ? '폴더 이름' : '파일 이름 (예: Button.tsx)'}
+          color={editing?.error ? 'error' : undefined}
+          aria-invalid={editing?.error ? true : undefined}
+          aria-describedby={editing?.error ? errorId : undefined}
+          onFocus={(event) => {
+            if (kind !== 'rename') return;
+            const dot = event.target.value.lastIndexOf('.');
+            event.target.setSelectionRange(0, dot > 0 ? dot : event.target.value.length);
+          }}
+          onChange={(event) => editing && setEditing({ ...editing, value: event.target.value, error: '' })}
+          onKeyDown={(event) => {
+            event.stopPropagation();
+            if (event.nativeEvent.isComposing) return;
+            if (event.key === 'Enter') {
+              event.preventDefault();
+              commit();
+            } else if (event.key === 'Escape') {
+              event.preventDefault();
+              cancel();
+            }
+          }}
+          onBlur={() => commit(true)}
+        />
+        {editing?.error && (
+          <span id={errorId} className="code-editor-tree-error" role="alert">
+            {editing.error}
+          </span>
+        )}
+      </span>
     );
   };
 
-  const creatingAt = editing && editing.kind !== 'rename' ? editing.target : null;
-  const rendered: ReactNode[] = [];
-  if (creatingAt === '' && editing) rendered.push(editRow(1, editing.kind, ''));
-  rows.forEach((row) => {
-    const { node } = row;
-    if (editing?.kind === 'rename' && editing.target === node.path) {
-      rendered.push(editRow(row.level, 'rename', node.path));
-    } else {
-      rendered.push(treeRow(row));
-    }
-    if (editing && creatingAt === node.path && node.folder) rendered.push(editRow(row.level + 1, editing.kind, node.path));
-  });
-
-  function treeRow(row: TreeRow) {
-    const { node } = row;
-    const open = node.folder && expanded.has(node.path);
-    const change = status.get(node.path);
-    const problem = problems.get(node.path);
-    const folderOf = node.folder ? node.path : dirname(node.path);
-    const extra = [dirty.has(node.path) ? '저장 안 됨' : '', change ? STATUS_LABEL[change] : '', problem ? PROBLEM_LABEL[problem] : '']
-      .filter(Boolean)
-      .join(', ');
+  const renderLabel = (node: TreeNode): ReactNode => {
+    if (node.id === NEW_ID && creating) return nameField(creating.kind, creating.target);
+    if (editing?.kind === 'rename' && editing.target === node.id) return nameField('rename', node.id);
+    const change = status.get(node.id);
     return (
-      <ContextMenu key={node.path}>
-        <ContextMenuTrigger
-          ref={(element) => {
-            if (element) items.current.set(node.path, element);
-            else items.current.delete(node.path);
-          }}
-          role="treeitem"
-          aria-level={row.level}
-          aria-setsize={row.setsize}
-          aria-posinset={row.posinset}
-          aria-expanded={node.folder ? open : undefined}
-          aria-selected={!node.folder && node.path === activePath}
-          aria-description={extra || undefined}
-          tabIndex={node.path === current ? 0 : -1}
-          className="code-editor-tree-item"
-          data-folder={node.folder || undefined}
-          data-problem={problem}
-          data-change={change}
-          style={{ '--level': row.level - 1, '--i': Math.min(row.posinset - 1, 12) } as CSSProperties}
-          onClick={() => {
-            setFocusId(node.path);
-            if (node.folder) onToggleFolder(node.path);
-            else onOpen(node.path, false);
-          }}
-          onDoubleClick={() => !node.folder && onOpen(node.path, true)}
-          onFocus={() => setFocusId(node.path)}
-          onKeyDown={(event) => treeKey(event, row)}
-        >
-          <span className="code-editor-tree-chevron" data-open={open || undefined} data-leaf={!node.folder || undefined} aria-hidden="true">
-            {node.folder && <Icon name="chevron-right" size={14} />}
+      <>
+        <span className="nw-tree__text code-editor-tree-name" data-change={change} data-problem={problems.get(node.id)}>
+          {node.label}
+        </span>
+        {dirty.has(node.id) && <span className="code-editor-dirty-dot" aria-hidden="true" />}
+        {change && !node.children && (
+          <span className="code-editor-tree-status" data-change={change} aria-hidden="true">
+            {STATUS_LETTER[change]}
           </span>
-          {node.folder ? (
-            <Icon name={open ? 'folder-open' : 'folder'} size={16} className="code-editor-tree-folder" />
-          ) : (
-            <FileIcon path={node.path} />
-          )}
-          <span className="code-editor-tree-name">{node.name}</span>
-          {dirty.has(node.path) && <span className="code-editor-dirty-dot" aria-hidden="true" />}
-          {change && !node.folder && (
-            <span className="code-editor-tree-status" data-change={change} aria-hidden="true">
-              {STATUS_LETTER[change]}
-            </span>
-          )}
-        </ContextMenuTrigger>
-        <ContextMenuContent className="code-editor-menu">
-          {!node.folder && (
-            <ContextMenuItem onClick={() => onOpen(node.path, true)}>
-              <Icon name="external-link" size={16} />
-              열기
-            </ContextMenuItem>
-          )}
-          <ContextMenuItem onClick={() => startCreate(folderOf, 'file')}>
-            <Icon name="plus" size={16} />새 파일…
-          </ContextMenuItem>
-          <ContextMenuItem onClick={() => startCreate(folderOf, 'folder')}>
-            <Icon name="folder" size={16} />새 폴더…
-          </ContextMenuItem>
-          <ContextMenuSeparator />
-          <ContextMenuItem onClick={() => startRename(node.path)}>
-            <Icon name="pencil" size={16} />
-            이름 바꾸기
-            <ContextMenuShortcut>F2</ContextMenuShortcut>
-          </ContextMenuItem>
-          <ContextMenuItem onClick={() => onCopyPath(node.path)}>
-            <Icon name="copy" size={16} />
-            경로 복사
-          </ContextMenuItem>
-          <ContextMenuSeparator />
-          <ContextMenuItem variant="destructive" onClick={() => onDelete(node.path, node.folder)}>
-            <Icon name="trash-2" size={16} />
-            삭제
-            <ContextMenuShortcut>Delete</ContextMenuShortcut>
-          </ContextMenuItem>
-        </ContextMenuContent>
-      </ContextMenu>
+        )}
+      </>
     );
-  }
+  };
+
+  const rowMenu = (node: TreeNode) => {
+    if (node.id === NEW_ID || (editing?.kind === 'rename' && editing.target === node.id)) return null;
+    const folder = node.children !== undefined;
+    const folderOf = folder ? node.id : dirname(node.id);
+    return (
+      <ContextMenuContent className="code-editor-menu">
+        {!folder && (
+          <ContextMenuItem onClick={() => onOpen(node.id, true)}>
+            <Icon name="external-link" size={16} />
+            열기
+          </ContextMenuItem>
+        )}
+        <ContextMenuItem onClick={() => startCreate(folderOf, 'file')}>
+          <Icon name="plus" size={16} />새 파일…
+        </ContextMenuItem>
+        <ContextMenuItem onClick={() => startCreate(folderOf, 'folder')}>
+          <Icon name="folder" size={16} />새 폴더…
+        </ContextMenuItem>
+        <ContextMenuSeparator />
+        <ContextMenuItem onClick={() => startRename(node.id)}>
+          <Icon name="pencil" size={16} />
+          이름 바꾸기
+          <ContextMenuShortcut>F2</ContextMenuShortcut>
+        </ContextMenuItem>
+        <ContextMenuItem onClick={() => onCopyPath(node.id)}>
+          <Icon name="copy" size={16} />
+          경로 복사
+        </ContextMenuItem>
+        <ContextMenuSeparator />
+        <ContextMenuItem variant="destructive" onClick={() => onDelete(node.id, folder)}>
+          <Icon name="trash-2" size={16} />
+          삭제
+          <ContextMenuShortcut>Delete</ContextMenuShortcut>
+        </ContextMenuItem>
+      </ContextMenuContent>
+    );
+  };
+
+  // F2 and Delete on a row (the tree handles the navigation keys first)
+  const extraKeys = (event: KeyboardEvent<HTMLDivElement>) => {
+    const row = event.target as HTMLElement;
+    const path = row.getAttribute('role') === 'treeitem' ? row.dataset.nodeId : undefined;
+    if (!path || path === NEW_ID) return;
+    if (event.key === 'F2') startRename(path);
+    else if (event.key === 'Delete') onDelete(path, row.hasAttribute('aria-expanded'));
+    else return;
+    event.preventDefault();
+  };
 
   const treeLabel = `${baseId}-label`;
   return (
@@ -392,10 +312,26 @@ export function Explorer(props: ExplorerProps) {
         </span>
       </header>
       <div className="code-editor-view-scroll">
-        {rows.length || editing ? (
-          <div role="tree" aria-labelledby={treeLabel} className="code-editor-tree">
-            {rendered}
-          </div>
+        {items.length ? (
+          <Tree
+            ref={treeRef}
+            aria-labelledby={treeLabel}
+            size="sm"
+            selectable="leaves"
+            items={items}
+            expanded={expanded}
+            onExpandedChange={(_, change) => change.ids.forEach((path) => onToggleFolder(path, change.expanded))}
+            selected={activePath}
+            // a click or Space shows the file; Enter and double click (onActivate) also move focus into the editor
+            onSelect={(path, _node, event) => {
+              if (path === NEW_ID || (event.type === 'keydown' && (event as KeyboardEvent).key === 'Enter')) return;
+              onOpen(path, false);
+            }}
+            onActivate={(path) => path !== NEW_ID && onOpen(path, true)}
+            renderLabel={renderLabel}
+            contextMenu={rowMenu}
+            onKeyDown={extraKeys}
+          />
         ) : (
           <div className="code-editor-view-empty">
             <p>프로젝트가 비었습니다.</p>

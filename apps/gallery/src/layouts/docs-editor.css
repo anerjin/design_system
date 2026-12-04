@@ -168,7 +168,7 @@
   justify-content: flex-start;
 }
 
-/* Rows shared by the tree, favourites and search results */
+/* Rows shared by favourites and search results (the page tree is a core Tree) */
 .docs-editor-favorites,
 .docs-editor-results {
   display: grid;
@@ -177,11 +177,6 @@
   padding: 0;
   list-style: none;
 }
-.docs-editor-tree {
-  display: grid;
-  gap: 1px;
-}
-.docs-editor-tree-item,
 .docs-editor-fav,
 .docs-editor-result {
   position: relative;
@@ -206,98 +201,24 @@
     color var(--nw-transition-fast),
     box-shadow var(--nw-transition-fast);
 }
-.docs-editor-tree-item {
-  padding-inline-start: calc(4px + var(--level, 0) * 16px);
-  transition:
-    background-color var(--nw-transition-fast),
-    color var(--nw-transition-fast),
-    box-shadow var(--nw-transition-fast),
-    opacity var(--nw-transition-base),
-    translate var(--nw-transition-base);
-  transition-delay: 0s, 0s, 0s, calc(var(--i, 0) * var(--nw-stagger)), calc(var(--i, 0) * var(--nw-stagger));
-}
-@starting-style {
-  .docs-editor-tree-item {
-    opacity: 0;
-    translate: 0 calc(var(--nw-motion) * -4px);
-  }
-}
-.docs-editor-tree-item:focus-visible,
 .docs-editor-fav:focus-visible,
 .docs-editor-result:focus-visible {
   box-shadow: var(--nw-focus-ring);
 }
-.docs-editor-tree-item[aria-selected='true'],
+/* The current page reads the same as the selected row of the page tree (core Tree) */
 .docs-editor-fav[aria-current='page'],
 .docs-editor-result[aria-current='page'] {
-  background: var(--nw-card);
-  color: var(--nw-ink);
-  font-weight: 600;
-  box-shadow: var(--nw-shadow-sm);
-}
-.docs-editor-tree-item[aria-selected='true']:focus-visible {
-  box-shadow: var(--nw-focus-ring);
-}
-.docs-editor-drawer-panel .docs-editor-tree-item[aria-selected='true'],
-.docs-editor-drawer-panel .docs-editor-fav[aria-current='page'] {
-  background: var(--nw-elevated);
-  box-shadow: none;
+  background: var(--nw-selected-soft);
+  color: var(--nw-selected-strong);
+  font-weight: var(--nw-weight-medium);
 }
 @media (hover: hover) and (pointer: fine) {
-  .docs-editor-tree-item:hover,
-  .docs-editor-fav:hover,
-  .docs-editor-result:hover {
+  .docs-editor-fav:not([aria-current='page']):hover,
+  .docs-editor-result:not([aria-current='page']):hover {
     color: var(--nw-ink);
     background: color-mix(in srgb, var(--nw-ink) 6%, transparent);
   }
-  .docs-editor-tree-item[aria-selected='true']:hover {
-    background: var(--nw-card);
-  }
-  .docs-editor-tree-item:hover .docs-editor-tree-add {
-    opacity: 1;
-  }
-  .docs-editor-tree-toggle:hover,
-  .docs-editor-tree-add:hover {
-    background: color-mix(in srgb, var(--nw-ink) 10%, transparent);
-    color: var(--nw-ink);
-  }
 }
-.docs-editor-tree-toggle,
-.docs-editor-tree-add {
-  display: grid;
-  flex-shrink: 0;
-  place-items: center;
-  width: 20px;
-  height: 20px;
-  border-radius: var(--nw-radius-xs);
-  color: var(--nw-ink-subtle);
-}
-.docs-editor-tree-toggle {
-  transition:
-    rotate var(--nw-spring-pop),
-    background-color var(--nw-transition-fast);
-}
-.docs-editor-tree-toggle[data-open] {
-  rotate: 90deg;
-}
-.docs-editor-tree-toggle[data-leaf] {
-  visibility: hidden;
-}
-.docs-editor-tree-add {
-  opacity: 0;
-  transition:
-    opacity var(--nw-transition-fast),
-    background-color var(--nw-transition-fast);
-}
-@media (hover: none) {
-  .docs-editor-tree-add {
-    display: none;
-  }
-}
-.docs-editor-tree-icon {
-  flex-shrink: 0;
-}
-.docs-editor-tree-title,
 .docs-editor-fav > span {
   flex: 1;
   min-width: 0;

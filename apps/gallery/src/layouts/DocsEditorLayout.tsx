@@ -16,11 +16,9 @@ import {
   Badge,
   Breadcrumb,
   Button,
-  ContextMenu,
   ContextMenuContent,
   ContextMenuItem,
   ContextMenuSeparator,
-  ContextMenuTrigger,
   Drawer,
   Dropdown,
   Highlight,
@@ -34,7 +32,9 @@ import {
   Tabs,
   Textarea,
   Tooltip,
+  Tree,
   type DropdownItem,
+  type TreeNode,
 } from '@neowave/core';
 import { notify } from '../shared/toast';
 import {
@@ -78,7 +78,6 @@ type Access = 'team' | 'link' | 'private';
 type Thread = DocsThread & { resolved?: boolean };
 type Pending = { id: string; at: number | 'start' | 'end'; slash?: boolean } | null;
 type Slash = { blockId: string; start: number; query: string; index: number; top: number; left: number } | null;
-type TreeRow = { page: DocsPage; level: number; hasChildren: boolean; expanded: boolean; posinset: number; setsize: number };
 
 const NARROW = 900;
 const textBlock = (block: DocsBlock) => block.type !== 'divider';
@@ -139,7 +138,6 @@ export function DocsEditorLayout() {
   const [pages, setPages] = useState<DocsPage[]>(initialDocsPages);
   const [currentId, setCurrentId] = useState('motion');
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set(['system', 'roadmap']));
-  const [treeFocus, setTreeFocus] = useState('motion');
   const [query, setQuery] = useState('');
   const [threads, setThreads] = useState<Thread[]>(initialDocsThreads);
   const [commentsOpen, setCommentsOpen] = useState(false);
@@ -170,7 +168,7 @@ export function DocsEditorLayout() {
 
   const editables = useRef(new Map<string, HTMLElement>());
   const handles = useRef(new Map<string, HTMLElement>());
-  const treeItems = useRef(new Map<string, HTMLElement>());
+  const treeRef = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -207,20 +205,17 @@ export function DocsEditorLayout() {
     return chain;
   }, [page, pages]);
 
-  const rows = useMemo(() => {
-    const list: TreeRow[] = [];
-    const walk = (parentId: string | null, level: number) => {
-      const siblings = childrenOf.get(parentId) ?? [];
-      siblings.forEach((item, index) => {
-        const hasChildren = (childrenOf.get(item.id) ?? []).length > 0;
-        const open = hasChildren && expanded.has(item.id);
-        list.push({ page: item, level, hasChildren, expanded: open, posinset: index + 1, setsize: siblings.length });
-        if (open) walk(item.id, level + 1);
-      });
-    };
-    walk(null, 1);
-    return list;
-  }, [childrenOf, expanded]);
+  // 페이지 트리(core Tree): 하위 페이지가 있는 노드만 children을 갖는다
+  const treeNodes = useMemo(() => {
+    const build = (parentId: string | null): TreeNode[] =>
+      (childrenOf.get(parentId) ?? []).map((item) => ({
+        id: item.id,
+        label: item.title || '제목 없음',
+        icon: <Icon name={item.icon} size={16} />,
+        children: childrenOf.has(item.id) ? build(item.id) : undefined,
+      }));
+    return build(null);
+  }, [childrenOf]);
 
   const results = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -260,7 +255,9 @@ export function DocsEditorLayout() {
 
   useEffect(() => {
     if (!(narrow && drawerOpen)) return;
-    const frame = requestAnimationFrame(() => (treeItems.current.get(currentId) ?? searchRef.current)?.focus());
+    const frame = requestAnimationFrame(() =>
+      (treeRef.current?.querySelector<HTMLElement>(`[data-node-id="${CSS.escape(currentId)}"]`) ?? searchRef.current)?.focus(),
+    );
     return () => cancelAnimationFrame(frame);
     // 열릴 때 한 번만 옮긴다
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -416,7 +413,6 @@ export function DocsEditorLayout() {
   function openPage(id: string, options: { focusTitle?: boolean } = {}) {
     setSlash(null);
     setCurrentId(id);
-    setTreeFocus(id);
     setReplyTo(null);
     setCommentTarget(null);
     setFocusThread(null);
@@ -522,53 +518,6 @@ export function DocsEditorLayout() {
     const target = pages.find((item) => item.id === id);
     updatePage(id, (item) => ({ ...item, favorite: !item.favorite }), false);
     announce(target?.favorite ? '즐겨찾기에서 뺐습니다.' : '즐겨찾기에 추가했습니다.');
-  }
-
-  function toggleExpand(id: string, open?: boolean) {
-    setExpanded((current) => {
-      const next = new Set(current);
-      if (open ?? !next.has(id)) next.add(id);
-      else next.delete(id);
-      return next;
-    });
-  }
-
-  function treeKey(event: KeyboardEvent<HTMLElement>, row: TreeRow) {
-    const index = rows.findIndex((item) => item.page.id === row.page.id);
-    let target: string | undefined;
-    switch (event.key) {
-      case 'ArrowDown':
-        target = rows[index + 1]?.page.id;
-        break;
-      case 'ArrowUp':
-        target = rows[index - 1]?.page.id;
-        break;
-      case 'Home':
-        target = rows[0]?.page.id;
-        break;
-      case 'End':
-        target = rows[rows.length - 1]?.page.id;
-        break;
-      case 'ArrowRight':
-        if (row.hasChildren && !row.expanded) toggleExpand(row.page.id, true);
-        else if (row.expanded) target = rows[index + 1]?.page.id;
-        break;
-      case 'ArrowLeft':
-        if (row.expanded) toggleExpand(row.page.id, false);
-        else target = row.page.parentId ?? undefined;
-        break;
-      case 'Enter':
-      case ' ':
-        openPage(row.page.id);
-        break;
-      default:
-        return;
-    }
-    event.preventDefault();
-    if (target) {
-      setTreeFocus(target);
-      treeItems.current.get(target)?.focus();
-    }
   }
 
   /* ---- slash menu ---- */
@@ -1104,84 +1053,65 @@ export function DocsEditorLayout() {
                   </Button>
                 </Tooltip>
               </div>
-              <div role="tree" aria-labelledby={`${baseId}-tree`} className="docs-editor-tree">
-                {rows.map((row) => (
-                  <ContextMenu key={row.page.id}>
-                    <ContextMenuTrigger
-                      ref={(element) => {
-                        if (element) treeItems.current.set(row.page.id, element);
-                        else treeItems.current.delete(row.page.id);
-                      }}
-                      role="treeitem"
-                      aria-level={row.level}
-                      aria-setsize={row.setsize}
-                      aria-posinset={row.posinset}
-                      aria-expanded={row.hasChildren ? row.expanded : undefined}
-                      aria-selected={row.page.id === currentId}
-                      tabIndex={row.page.id === treeFocus ? 0 : -1}
-                      className="docs-editor-tree-item"
-                      style={{ '--level': row.level - 1, '--i': row.posinset - 1 } as CSSProperties}
-                      onClick={() => openPage(row.page.id)}
-                      onFocus={() => setTreeFocus(row.page.id)}
-                      onKeyDown={(event) => treeKey(event, row)}
-                    >
-                      <span
-                        className="docs-editor-tree-toggle"
-                        data-open={row.expanded || undefined}
-                        data-leaf={!row.hasChildren || undefined}
-                        aria-hidden="true"
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          if (row.hasChildren) toggleExpand(row.page.id);
-                        }}
-                      >
-                        <Icon name="chevron-right" size={14} />
-                      </span>
-                      <Icon name={row.page.icon} size={16} className="docs-editor-tree-icon" />
-                      <span className="docs-editor-tree-title">{row.page.title || '제목 없음'}</span>
-                      {row.page.favorite && <Icon name="star" size={12} className="docs-editor-tree-star" aria-hidden="true" />}
-                      <span
-                        className="docs-editor-tree-add"
-                        aria-hidden="true"
-                        title="하위 페이지 추가"
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          addPage(row.page.id);
-                        }}
-                      >
-                        <Icon name="plus" size={14} />
-                      </span>
-                    </ContextMenuTrigger>
-                    <ContextMenuContent className="docs-editor-tree-menu">
-                      <ContextMenuItem onClick={() => openPage(row.page.id)}>
+              <Tree
+                ref={treeRef}
+                aria-labelledby={`${baseId}-tree`}
+                className="docs-editor-tree"
+                items={treeNodes}
+                expanded={expanded}
+                onExpandedChange={(next) => setExpanded(new Set(next))}
+                selected={currentId}
+                onSelect={(id) => openPage(id)}
+                renderLabel={(node) => (
+                  <>
+                    <span className="nw-tree__text">{node.label}</span>
+                    {pages.find((item) => item.id === node.id)?.favorite && (
+                      <Icon name="star" size={12} className="docs-editor-tree-star" aria-hidden="true" />
+                    )}
+                  </>
+                )}
+                actions={(node) => (
+                  <Button
+                    variant="ghost"
+                    size="xs"
+                    shape="square"
+                    tabIndex={-1}
+                    aria-label="하위 페이지 추가"
+                    title="하위 페이지 추가"
+                    onClick={() => addPage(node.id)}
+                  >
+                    <Icon name="plus" size={14} />
+                  </Button>
+                )}
+                contextMenu={(node) => {
+                  const target = pages.find((item) => item.id === node.id);
+                  return (
+                    <ContextMenuContent>
+                      <ContextMenuItem onClick={() => openPage(node.id)}>
                         <Icon name="external-link" size={16} />
                         열기
                       </ContextMenuItem>
-                      <ContextMenuItem onClick={() => addPage(row.page.id)}>
+                      <ContextMenuItem onClick={() => addPage(node.id)}>
                         <Icon name="plus" size={16} />
                         하위 페이지 추가
                       </ContextMenuItem>
-                      <ContextMenuItem onClick={() => toggleFavorite(row.page.id)}>
+                      <ContextMenuItem onClick={() => toggleFavorite(node.id)}>
                         <Icon name="star" size={16} />
-                        {row.page.favorite ? '즐겨찾기에서 빼기' : '즐겨찾기에 추가'}
+                        {target?.favorite ? '즐겨찾기에서 빼기' : '즐겨찾기에 추가'}
                       </ContextMenuItem>
-                      <ContextMenuItem onClick={() => duplicatePage(row.page.id)}>
+                      <ContextMenuItem onClick={() => duplicatePage(node.id)}>
                         <Icon name="copy" size={16} />
                         복제
                       </ContextMenuItem>
                       <ContextMenuSeparator />
-                      <ContextMenuItem
-                        variant="destructive"
-                        disabled={pages.length <= 1}
-                        onClick={() => deletePage(row.page.id)}
-                      >
+                      <ContextMenuItem variant="destructive" disabled={pages.length <= 1} onClick={() => deletePage(node.id)}>
                         <Icon name="trash-2" size={16} />
                         삭제
                       </ContextMenuItem>
                     </ContextMenuContent>
-                  </ContextMenu>
-                ))}
-              </div>
+                  );
+                }}
+              />
               <p className="docs-editor-side-hint docs-editor-tree-hint">
                 화살표로 이동 · Shift+F10으로 페이지 메뉴
               </p>
