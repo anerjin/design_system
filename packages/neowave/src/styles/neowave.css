@@ -1,10 +1,12 @@
 /**
  * NEOWAVE CSS entry — plain CSS, no framework.
- * Order: reset/base → tokens → components. Layers keep component rules below
- * anything a consumer writes without a layer, so app CSS always wins.
+ * Layers, lowest first: tokens (neowave values + brand derivation) → themes (style files,
+ * dist/themes) → prefs (reduced motion) → base (reset) → components. Anything a consumer
+ * writes without a layer beats all of them, so app CSS always wins.
  */
-@layer base, components;
+@layer tokens, themes, prefs, base, components;
 
 @import './tokens.css';
+@import './brand.css';
 @import './base.css';
 @import './components/index.css';

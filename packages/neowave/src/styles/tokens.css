@@ -1,412 +1,433 @@
 /**
- * NEOWAVE design tokens.
+ * NEOWAVE design tokens — the neowave style, in light and dark.
  *
  * Monochrome: every surface, line, text, accent and decorative tone is a pure gray
  * (R = G = B) between white and black. The only hues are the four status roles
  * (info, success, warning, error), kept clean and non-warm so state stays readable.
  * Every component reads these `--nw-*` custom properties — never hard-code a color
- * in component CSS. Themes switch with `[data-theme]` on any element.
- *
- *   neowave-light  default (also used when no data-theme is set)
- *   neowave-dark   inverted gray scale
+ * in component CSS.
  *
  * Text contrast: every `--nw-<role>-content` meets WCAG AA (4.5:1) on its role
  * color, and every `--nw-<role>-strong` meets AA on canvas, elevated and card.
  * `--nw-ink-subtle` does NOT — use it only for placeholders, disabled text and
  * decorative captions, never for body copy.
- */
-
-:root,
-[data-theme='neowave-light'] {
-  color-scheme: light;
-
-  /* Surfaces */
-  --nw-canvas: #fafafa; /* page background */
-  --nw-elevated: #f3f3f3; /* alternate sections, sidebars, hover fills, zebra rows */
-  --nw-surface: #e5e5e5; /* sunken fills: tracks, skeletons, inactive segments */
-  --nw-card: #ffffff; /* cards, popovers, inputs, menus */
-  --nw-card-hover: #fafafa;
-  --nw-overlay: rgba(0, 0, 0, 0.4); /* modal / drawer backdrop */
-
-  /* Lines */
-  --nw-line: rgba(0, 0, 0, 0.1); /* default border */
-  --nw-line-strong: rgba(0, 0, 0, 0.2); /* hover border, input border */
-
-  /* Text */
-  --nw-ink: #171717;
-  --nw-ink-muted: #525252;
-  --nw-ink-subtle: #a3a3a3;
-
-  /* Accent — selected / checked / progress / active states */
-  --nw-accent: #404040;
-  --nw-accent-hover: #525252;
-  --nw-accent-strong: #262626; /* accent-colored text/icons on light surfaces */
-  --nw-accent-soft: rgba(0, 0, 0, 0.06);
-  --nw-accent-glow: rgba(0, 0, 0, 0.12);
-
-  /* Decorative gray tones (charts, avatars, tags, illustrations). 1 = darkest. */
-  --nw-tone-1: #525252;
-  --nw-tone-1-soft: rgba(82, 82, 82, 0.12);
-  --nw-tone-2: #737373;
-  --nw-tone-2-soft: rgba(115, 115, 115, 0.12);
-  --nw-tone-3: #a3a3a3;
-  --nw-tone-3-soft: rgba(163, 163, 163, 0.16);
-  --nw-tone-4: #d4d4d4;
-  --nw-tone-4-soft: rgba(212, 212, 212, 0.24);
-
-  /* Semantic roles — what a component `color` prop maps to */
-  --nw-primary: #171717; /* main CTA: black */
-  --nw-primary-content: #ffffff;
-  --nw-secondary: #d4d4d4; /* light gray */
-  --nw-secondary-content: #171717;
-  --nw-accent-content: #ffffff;
-  --nw-neutral: #525252;
-  --nw-neutral-content: #ffffff;
-  --nw-info: #2563eb;
-  --nw-info-content: #ffffff;
-  --nw-success: #15803d;
-  --nw-success-content: #ffffff;
-  --nw-warning: #f59e0b;
-  --nw-warning-content: #171717;
-  --nw-error: #dc2626;
-  --nw-error-content: #ffffff;
-
-  /* Role color as text/icon on canvas/card (outline, soft, ghost, link variants) — AA */
-  --nw-primary-strong: #171717;
-  --nw-secondary-strong: #404040;
-  --nw-neutral-strong: #525252;
-  --nw-info-strong: #1d4ed8;
-  --nw-success-strong: #166534;
-  --nw-warning-strong: #bc3f0c;
-  --nw-error-strong: #b91c1c;
-
-  /* Focus — 2px gap + 2px ring */
-  --nw-focus-color: #171717;
-  --nw-focus-ring: 0 0 0 2px var(--nw-card), 0 0 0 4px var(--nw-focus-color);
-
-  /* Elevation (neutral shadows) */
-  --nw-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
-  --nw-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.04);
-  --nw-shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.1), 0 4px 8px rgba(0, 0, 0, 0.05);
-  --nw-shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.12), 0 4px 8px rgba(0, 0, 0, 0.06);
-}
-
-[data-theme='neowave-dark'] {
-  color-scheme: dark;
-
-  --nw-canvas: #0a0a0a;
-  --nw-elevated: #262626;
-  --nw-surface: #303030;
-  --nw-card: #171717;
-  --nw-card-hover: #1f1f1f;
-  --nw-overlay: rgba(0, 0, 0, 0.6);
-
-  --nw-line: rgba(255, 255, 255, 0.1);
-  --nw-line-strong: rgba(255, 255, 255, 0.2);
-
-  --nw-ink: #fafafa;
-  --nw-ink-muted: #a3a3a3;
-  --nw-ink-subtle: #737373;
-
-  --nw-accent: #c8c8c8;
-  --nw-accent-hover: #d9d9d9;
-  --nw-accent-strong: #e5e5e5;
-  --nw-accent-soft: rgba(255, 255, 255, 0.08);
-  --nw-accent-glow: rgba(255, 255, 255, 0.16);
-
-  --nw-tone-1: #e5e5e5;
-  --nw-tone-1-soft: rgba(229, 229, 229, 0.12);
-  --nw-tone-2: #a3a3a3;
-  --nw-tone-2-soft: rgba(163, 163, 163, 0.12);
-  --nw-tone-3: #737373;
-  --nw-tone-3-soft: rgba(115, 115, 115, 0.16);
-  --nw-tone-4: #525252;
-  --nw-tone-4-soft: rgba(82, 82, 82, 0.24);
-
-  --nw-primary: #fafafa;
-  --nw-primary-content: #0a0a0a;
-  --nw-secondary: #404040;
-  --nw-secondary-content: #fafafa;
-  --nw-accent-content: #0a0a0a;
-  --nw-neutral: #a3a3a3;
-  --nw-neutral-content: #0a0a0a;
-  --nw-info: #60a5fa;
-  --nw-info-content: #0a0a0a;
-  --nw-success: #4ade80;
-  --nw-success-content: #0a0a0a;
-  --nw-warning: #fbbf24;
-  --nw-warning-content: #0a0a0a;
-  --nw-error: #f87171;
-  --nw-error-content: #0a0a0a;
-
-  --nw-primary-strong: #fafafa;
-  --nw-secondary-strong: #d4d4d4;
-  --nw-neutral-strong: #a3a3a3;
-  --nw-info-strong: #93c5fd;
-  --nw-success-strong: #86efac;
-  --nw-warning-strong: #fcd34d;
-  --nw-error-strong: #fca5a5;
-
-  --nw-focus-color: #fafafa;
-  /* Re-declared so nested [data-theme] scopes resolve their own --nw-card */
-  --nw-focus-ring: 0 0 0 2px var(--nw-card), 0 0 0 4px var(--nw-focus-color);
-
-  --nw-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.2);
-  --nw-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.32), 0 2px 4px rgba(0, 0, 0, 0.2);
-  --nw-shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.4), 0 4px 8px rgba(0, 0, 0, 0.24);
-  --nw-shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.44), 0 4px 8px rgba(0, 0, 0, 0.26);
-}
-
-/* Theme-independent tokens */
-:root {
-  /* Typography */
-  --nw-font-sans:
-    'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI',
-    'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
-  --nw-font-display: 'Varino', var(--nw-font-sans); /* English headlines, logo */
-  --nw-font-hand: 'Caveat', cursive; /* handwritten annotations, sparingly */
-  --nw-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
-  --nw-weight-body: 500;
-  --nw-weight-strong: 700;
-  --nw-tracking-tight: -0.02em;
-  --nw-tracking-display: -0.04em;
-
-  /* Type scale (16px rem). UI copy uses --nw-text-sm (14px), captions --nw-text-xs (12px). */
-  --nw-text-xs: 0.75rem;
-  --nw-text-xs-leading: 1.5;
-  --nw-text-sm: 0.875rem;
-  --nw-text-sm-leading: calc(20 / 14);
-  --nw-text-base: 1rem;
-  --nw-text-base-leading: 1.6;
-  --nw-text-lg: 1.125rem;
-  --nw-text-lg-leading: calc(28 / 18);
-  --nw-text-xl: 1.25rem;
-  --nw-text-xl-leading: 1.5;
-  --nw-text-2xl: 1.5rem;
-  --nw-text-2xl-leading: 1.4;
-  --nw-text-3xl: 1.875rem;
-  --nw-text-3xl-leading: 1.3;
-  --nw-text-4xl: 2.25rem;
-  --nw-text-4xl-leading: 1.2;
-  --nw-text-5xl: 3rem;
-  --nw-text-5xl-leading: 1.15;
-  --nw-text-6xl: 3.75rem;
-  --nw-text-6xl-leading: 1.1;
-  --nw-text-7xl: 4.5rem;
-  --nw-text-7xl-leading: 1.05;
-
-  /* Radius: 8 / 12 / 20 / 28 / pill */
-  --nw-radius-xs: 4px;
-  --nw-radius-sm: 8px;
-  --nw-radius-md: 12px;
-  --nw-radius-lg: 20px;
-  --nw-radius-xl: 28px;
-  --nw-radius-pill: 9999px;
-
-  /* Control sizing — buttons, inputs, selects share these */
-  --nw-control-xs: 1.5rem; /* 24px */
-  --nw-control-sm: 2rem; /* 32px */
-  --nw-control-md: 2.25rem; /* 36px */
-  --nw-control-lg: 2.5rem; /* 40px */
-  --nw-control-xl: 3rem; /* 48px */
-  --nw-control-fs-xs: 0.75rem;
-  --nw-control-fs-sm: 0.8125rem;
-  --nw-control-fs-md: 0.875rem;
-  --nw-control-fs-lg: 0.9375rem;
-  --nw-control-fs-xl: 1rem;
-
-  /* Spacing (layout) */
-  --nw-space-section: clamp(80px, 12vh, 140px);
-  --nw-space-gutter: clamp(20px, 5vw, 80px);
-  --nw-container: min(1280px, 90vw);
-
-  /* ---- Motion ------------------------------------------------------------
-   * Rules (styles/README.md "모션"):
-   *  - enter on --nw-ease-out; exit faster (instant) and never ease-in
-   *  - springs only on transforms (scale / rotate / translate), never on width/height
-   *  - every distance or start scale is multiplied by --nw-motion (0 under reduced motion)
-   */
-  --nw-motion: 1; /* 1 = full motion, 0 = reduced. Use calc(var(--nw-motion) * 12px) */
-
-  /* Durations */
-  --nw-duration-instant: 0.12s; /* exits (tooltip, menu), press release */
-  --nw-duration-fast: 0.2s; /* hover, press, menu enter, icon swap */
-  --nw-duration-base: 0.3s; /* popover, check, toggle color, sliding highlight, heights */
-  --nw-duration-slow: 0.45s; /* modal, drawer, toast enter */
-  --nw-duration-count: 1.2s; /* number count-up */
-
-  /* Easings — UI never uses ease-in */
-  --nw-ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* enter + state changes */
-  --nw-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1); /* moving between two places, rolling */
-  --nw-ease-drawer: cubic-bezier(0.34, 1.2, 0.64, 1); /* a hint of overshoot for panels */
-  --nw-ease-out-expo: var(--nw-ease-out); /* legacy alias */
-  --nw-ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
-
-  /* Springs as CSS linear() curves, duration included: `transition: scale var(--nw-spring-press)` */
-  /* press — stiffness 550 / damping 30, 7% overshoot: button press, toggle thumb stretch */
-  --nw-spring-press: 0.47s
-    linear(0, 0.094, 0.295, 0.508, 0.711, 0.862, 0.972, 1.036, 1.065, 1.071, 1.063, 1.048, 1.033, 1.019, 1.008, 1.001, 0.997, 0.995, 0.995, 0.996, 0.997, 0.998, 0.999, 0.999, 1);
-  /* pop — 400 / 29, 3.5%: toggle thumb, popover/tooltip scale, toast enter, chevrons, markers */
-  --nw-spring-pop: 0.43s
-    linear(0, 0.058, 0.187, 0.345, 0.504, 0.648, 0.768, 0.863, 0.932, 0.98, 1.01, 1.026, 1.033, 1.035, 1.032, 1.027, 1.021, 1.016, 1.011, 1.007, 1.004, 1.002, 1, 0.999, 1);
-  /* bounce — 200 / 16, 11%: radio dot, check / star / badge pop */
-  --nw-spring-bounce: 0.76s
-    linear(0, 0.089, 0.286, 0.51, 0.725, 0.897, 1.013, 1.083, 1.112, 1.111, 1.094, 1.068, 1.043, 1.021, 1.004, 0.994, 0.988, 0.987, 0.988, 0.991, 0.994, 0.996, 0.999, 1, 1);
-
-  /* Shorthands: `transition: opacity var(--nw-transition-fast)` */
-  --nw-transition-instant: var(--nw-duration-instant) var(--nw-ease-out);
-  --nw-transition-fast: var(--nw-duration-fast) var(--nw-ease-out);
-  --nw-transition-base: var(--nw-duration-base) var(--nw-ease-out);
-  --nw-transition-slow: var(--nw-duration-slow) var(--nw-ease-out);
-  --nw-transition-height: var(--nw-duration-base) var(--nw-ease-out); /* grid rows, ::details-content, AutoHeight */
-
-  /* Choreography — multiply distances by --nw-motion */
-  --nw-stagger: 30ms; /* sibling delay: calc(var(--i) * var(--nw-stagger)) */
-  --nw-shift-sm: 6px;
-  --nw-shift-md: 12px;
-  --nw-shift-lg: 24px;
-  --nw-blur-sm: 2px; /* icon / disclosure swaps */
-  --nw-blur-md: 4px; /* surfaces (dialogs, toasts) — never more on large elements */
-  --nw-scale-press: 0.97;
-  --nw-scale-menu: 0.9;
-  --nw-scale-popover: 0.8;
-  --nw-scale-tooltip: 0.7;
-
-  /* Layering */
-  --nw-z-sticky: 40;
-  --nw-z-dropdown: 50;
-  --nw-z-overlay: 90;
-  --nw-z-modal: 100;
-  --nw-z-toast: 110;
-  --nw-z-tooltip: 120;
-}
-
-/* ---- Role tokens (theme hooks) --------------------------------------------
- * What a style theme may change, named by role instead of by size. Every default
- * equals today's value, so adding them changes nothing on screen.
  *
- * The selector includes [data-theme] on purpose: a custom property that refers to
- * another one (`var(--nw-card)`) is resolved where it is declared and then inherited.
- * Re-declaring on every theme scope lets a nested scope rebuild these from its own
- * colors and scales instead of inheriting the outer scope's results.
+ * ---- Three axes, each opened on any element --------------------------------
+ *   data-nw-theme="neowave|swiss|…"   style (themes/<id>.css, layer `themes`)
+ *   data-nw-mode="light|dark|system"   color-scheme only
+ *   data-nw-brand="<preset>|custom"    primary + selected (brand.css)
+ *   data-nw-palette="neutral"          colors back to NEOWAVE grays (content images)
+ *   data-theme="neowave-light|dark"    legacy alias of data-nw-mode
+ *
+ * ---- Mode = light-dark() + color-scheme ------------------------------------
+ * Colors are written once as light-dark(light, dark). light-dark() resolves where the
+ * color is USED, from that element's color-scheme, so a nested mode scope only switches
+ * color-scheme and re-declares no token. In JS, getPropertyValue() returns the raw
+ * light-dark(…) text: read colors with resolveColor() (src/react/theme).
+ *
+ * ---- Which scope re-declares what ------------------------------------------
+ * A custom property that refers to another one (`var(--nw-card)`) is resolved where it
+ * is declared and then inherited. A declaration on an element also beats what it
+ * inherits. So each group is re-declared exactly on the scopes that restart it:
+ *   G1 shape · type · motion · surface · density   :root, [data-nw-theme]
+ *   G2 color · color-derived · style color inputs   :root, [data-nw-theme], [data-nw-palette]
+ *   G3 derived from brand outputs (selected)        :root, [data-nw-theme], [data-nw-palette], [data-nw-brand]
+ * A nested [data-nw-theme] starts again from these neowave values (its theme file, in a
+ * later layer, overrides them on the same element). Mode and brand scopes inherit the
+ * outer style untouched. Themes override inputs, never tokens derived from brand outputs.
  *
  * Never put a component-local variable (`--_tone`) inside a token: it would resolve
  * here, where it does not exist. When a color differs per component, the token
  * holds only the geometry and the component appends the color.
  */
-:root,
-[data-theme] {
-  /* Radius by role */
-  --nw-radius-button: var(--nw-radius-pill); /* buttons, chips, nav links, filter options */
-  --nw-radius-field: var(--nw-radius-md); /* input, select, file input, date field */
-  --nw-radius-button-square: var(--nw-radius-field); /* square icon button */
-  --nw-radius-box: var(--nw-radius-lg); /* card, modal, drawer, alert, table, menu */
-  --nw-radius-tile: var(--nw-radius-md); /* accordion, collapse, timeline box, icon tile */
-  --nw-radius-popup: var(--nw-radius-md); /* dropdown, context menu, select picker, popovers */
-  --nw-radius-tooltip: var(--nw-radius-sm);
-  --nw-radius-item: var(--nw-radius-sm); /* rows inside popups and menus, tabs */
-  --nw-radius-badge: var(--nw-radius-pill);
-  --nw-radius-inline: var(--nw-radius-xs); /* kbd-like inline boxes, link focus boxes */
-  --nw-radius-selector: 25%; /* checkbox (= size / 4) */
-  --nw-radius-track: var(--nw-radius-pill); /* progress, range, toggle track, scroll progress */
-  --nw-radius-indicator: 2px; /* tab underline */
-  --nw-radius-mark: 2px; /* small bars, swatches, cursors, markers */
-  --nw-radius-round: 50%; /* true circles: radio, status dot, avatar, step marker */
+@layer tokens, themes, prefs, base, components;
 
-  /* Lines */
-  --nw-border-width: 1px; /* controls, boxes, popups */
-  --nw-border-width-strong: 1.5px; /* card frame, checkbox / radio / step marker */
-  --nw-divider-width: 1px;
-  --nw-divider-color: var(--nw-line);
-  --nw-indicator-width: 2px; /* tab underline, steps / timeline line */
-  --nw-stroke: 1.5px; /* CSS-drawn glyphs: chevrons, plus, breadcrumb separator */
-  --nw-icon-stroke: 2; /* Icon (lucide) stroke width */
-  --nw-focus-width: 2px;
-  --nw-focus-offset: 2px;
+@layer tokens {
+  /* ---- Mode ------------------------------------------------------------------- */
+  :root,
+  [data-nw-mode='light'] {
+    color-scheme: light;
+  }
+  [data-nw-mode='dark'] {
+    color-scheme: dark;
+  }
+  [data-nw-mode='system'] {
+    color-scheme: light dark;
+  }
+  /* Legacy alias: decides the mode only where data-nw-mode is absent, so an element
+   * carrying both (data-nw-mode="system" + data-theme="neowave-light") follows the OS. */
+  [data-theme='neowave-light']:not([data-nw-mode]) {
+    color-scheme: light;
+  }
+  [data-theme='neowave-dark']:not([data-nw-mode]) {
+    color-scheme: dark;
+  }
 
-  /* Depth — box-shadow is for depth only; focus uses outline */
-  --nw-depth-box: var(--nw-shadow-sm);
-  --nw-depth-field: var(--nw-shadow-sm);
-  --nw-depth-button: none;
-  --nw-depth-thumb: var(--nw-shadow-sm); /* toggle thumb, active segment, grips */
-  --nw-depth-popup: var(--nw-shadow-lg);
-  --nw-depth-tooltip: var(--nw-shadow-md);
-  --nw-depth-fab: var(--nw-shadow-md);
-  --nw-depth-overlay: var(--nw-shadow-lg); /* modal, drawer */
-  --nw-depth-hover: var(--nw-shadow-hover);
-  --nw-depth-bar: var(--nw-shadow-sm); /* navbar --shadow (its hairline is added by the component) */
-  --nw-press-shift: 0 0; /* translate on press (brutalism: the shadow offset) */
-  --nw-lift-hover: -4px; /* hover lift of interactive cards; multiplied by --nw-motion */
-  --nw-ring-cutout: 0 0 0 2px var(--nw-card); /* ring that cuts an avatar / dot out of the card */
-  --nw-ring-selected: 0 0 0 2px var(--nw-card), 0 0 0 4px var(--nw-selected);
-  --nw-focus-ring-inset: inset 0 0 0 var(--nw-focus-width) var(--nw-focus-color);
-  --nw-shadow-glow: 0 8px 24px var(--nw-accent-glow);
-  --nw-halo: 0 0 0 3px; /* geometry only: the component appends its tone */
+  /* Motion switch: 1 = full, 0 = reduced (prefs layer). Declared once, never per scope,
+   * so a nested theme cannot switch motion back on. */
+  :root {
+    --nw-motion: 1; /* Use calc(var(--nw-motion) * 12px) */
+  }
 
-  /* Type. initial = the property inherits (titles follow their context, as before);
-   * a theme that sets a value takes over. */
-  --nw-font-heading: initial;
-  --nw-heading-weight: var(--nw-weight-strong);
-  --nw-heading-tracking: var(--nw-tracking-tight);
-  --nw-heading-transform: initial;
-  --nw-weight-ui: 600; /* labels of buttons, tabs, badges, table heads */
-  --nw-weight-medium: 500;
-  --nw-weight-numeral: 700; /* countdown, step numbers */
-  --nw-label-transform: initial; /* section labels in menus, dropdowns, lists, table heads */
-  --nw-label-tracking: 0.02em;
-  --nw-overline-transform: uppercase;
-  --nw-overline-tracking: 0.08em;
-  --nw-leading-body: 1.6;
+  /* ---- G2: color -------------------------------------------------------------- */
+  :root,
+  [data-nw-theme],
+  [data-nw-palette] {
+    /* Surfaces */
+    --nw-canvas: light-dark(#fafafa, #0a0a0a); /* page background */
+    --nw-elevated: light-dark(#f3f3f3, #262626); /* alternate sections, sidebars, hover fills, zebra rows */
+    --nw-surface: light-dark(#e5e5e5, #303030); /* sunken fills: tracks, skeletons, inactive segments */
+    --nw-card: light-dark(#ffffff, #171717); /* cards, popovers, inputs, menus */
+    --nw-card-hover: light-dark(#fafafa, #1f1f1f);
+    --nw-overlay: light-dark(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.6)); /* modal / drawer backdrop */
 
-  /* Surface */
-  --nw-sheen-box: none; /* background-image layered over the box color */
-  --nw-sheen-popup: none;
-  --nw-sheen-button: none;
-  --nw-popup-fill: var(--nw-card);
-  --nw-backdrop-popup: none; /* backdrop-filter of popups */
-  --nw-backdrop-overlay: none; /* backdrop-filter of modal / drawer backdrops */
-  --nw-glass: blur(24px) saturate(1.3); /* translucent bars */
-  --nw-canvas-image: none; /* page background image */
+    /* Lines */
+    --nw-line: light-dark(rgba(0, 0, 0, 0.1), rgba(255, 255, 255, 0.1)); /* default border */
+    --nw-line-strong: light-dark(rgba(0, 0, 0, 0.2), rgba(255, 255, 255, 0.2)); /* hover border, input border */
 
-  /* Color roles */
-  --nw-style-primary-light: #171717; /* a style's primary, the input of brand derivation */
-  --nw-style-primary-dark: #fafafa;
-  --nw-selected: var(--nw-accent); /* checked / selected / active / progress */
-  --nw-selected-content: var(--nw-accent-content);
-  --nw-selected-soft: var(--nw-accent-soft);
-  --nw-selected-strong: var(--nw-accent-strong);
-  --nw-selected-hover: var(--nw-accent-hover);
-  --nw-field-focus: var(--nw-selected); /* focused field border */
-  --nw-primary-hover: var(--nw-accent);
-  --nw-secondary-hover: color-mix(in oklab, var(--nw-secondary) 86%, black);
-  --nw-neutral-hover: color-mix(in oklab, var(--nw-neutral) 86%, black);
-  --nw-info-hover: color-mix(in oklab, var(--nw-info) 86%, black);
-  --nw-success-hover: color-mix(in oklab, var(--nw-success) 86%, black);
-  --nw-warning-hover: color-mix(in oklab, var(--nw-warning) 86%, black);
-  --nw-error-hover: color-mix(in oklab, var(--nw-error) 86%, black);
-  --nw-inverse: var(--nw-ink); /* tooltip surface, default solid button */
-  --nw-inverse-content: var(--nw-card);
-  --nw-device: var(--nw-ink); /* device mockup body — never the brand */
+    /* Text */
+    --nw-ink: light-dark(#171717, #fafafa);
+    --nw-ink-muted: light-dark(#525252, #a3a3a3);
+    --nw-ink-subtle: light-dark(#a3a3a3, #737373);
 
-  /* Categorical colors (charts, legends, category tags). A style may give them hues. */
-  --nw-cat-1: var(--nw-accent);
-  --nw-cat-2: var(--nw-tone-2);
-  --nw-cat-3: var(--nw-tone-4);
-  --nw-cat-4: var(--nw-tone-3);
-  --nw-cat-5: var(--nw-tone-1);
-  --nw-cat-6: var(--nw-info);
+    /* Accent — decorative emphasis. Not the brand: selected / checked states use --nw-selected */
+    --nw-accent: light-dark(#404040, #c8c8c8);
+    --nw-accent-hover: light-dark(#525252, #d9d9d9);
+    --nw-accent-strong: light-dark(#262626, #e5e5e5); /* accent-colored text/icons */
+    --nw-accent-soft: light-dark(rgba(0, 0, 0, 0.06), rgba(255, 255, 255, 0.08));
+    --nw-accent-glow: light-dark(rgba(0, 0, 0, 0.12), rgba(255, 255, 255, 0.16));
+    --nw-accent-content: light-dark(#ffffff, #0a0a0a);
 
-  /* Density */
-  --nw-density: 1; /* multiplies component padding (compact < 1 < airy) */
-  --nw-popup-pad: 0.375rem;
+    /* Decorative gray tones (avatars, tags, illustrations). 1 = darkest in light mode;
+     * the scale inverts in dark. A style may tint them but keeps the lightness order. */
+    --nw-tone-1: light-dark(#525252, #e5e5e5);
+    --nw-tone-1-soft: light-dark(rgba(82, 82, 82, 0.12), rgba(229, 229, 229, 0.12));
+    --nw-tone-2: light-dark(#737373, #a3a3a3);
+    --nw-tone-2-soft: light-dark(rgba(115, 115, 115, 0.12), rgba(163, 163, 163, 0.12));
+    --nw-tone-3: light-dark(#a3a3a3, #737373);
+    --nw-tone-3-soft: light-dark(rgba(163, 163, 163, 0.16), rgba(115, 115, 115, 0.16));
+    --nw-tone-4: light-dark(#d4d4d4, #525252);
+    --nw-tone-4-soft: light-dark(rgba(212, 212, 212, 0.24), rgba(82, 82, 82, 0.24));
+
+    /* Semantic roles — what a component `color` prop maps to.
+     * primary and selected are declared by brand.css from the --nw-style-* inputs below. */
+    --nw-secondary: light-dark(#d4d4d4, #404040);
+    --nw-secondary-content: light-dark(#171717, #fafafa);
+    --nw-neutral: light-dark(#525252, #a3a3a3);
+    --nw-neutral-content: light-dark(#ffffff, #0a0a0a);
+    --nw-info: light-dark(#2563eb, #60a5fa);
+    --nw-info-content: light-dark(#ffffff, #0a0a0a);
+    --nw-success: light-dark(#15803d, #4ade80);
+    --nw-success-content: light-dark(#ffffff, #0a0a0a);
+    --nw-warning: light-dark(#f59e0b, #fbbf24);
+    --nw-warning-content: light-dark(#171717, #0a0a0a);
+    --nw-error: light-dark(#dc2626, #f87171);
+    --nw-error-content: light-dark(#ffffff, #0a0a0a);
+
+    /* Role color as text/icon on canvas/card (outline, soft, ghost, link variants) — AA */
+    --nw-secondary-strong: light-dark(#404040, #d4d4d4);
+    --nw-neutral-strong: light-dark(#525252, #a3a3a3);
+    --nw-info-strong: light-dark(#1d4ed8, #93c5fd);
+    --nw-success-strong: light-dark(#166534, #86efac);
+    --nw-warning-strong: light-dark(#bc3f0c, #fcd34d);
+    --nw-error-strong: light-dark(#b91c1c, #fca5a5);
+
+    /* Hover fills of the solid role colors */
+    --nw-secondary-hover: color-mix(in oklab, var(--nw-secondary) 86%, black);
+    --nw-neutral-hover: color-mix(in oklab, var(--nw-neutral) 86%, black);
+    --nw-info-hover: color-mix(in oklab, var(--nw-info) 86%, black);
+    --nw-success-hover: color-mix(in oklab, var(--nw-success) 86%, black);
+    --nw-warning-hover: color-mix(in oklab, var(--nw-warning) 86%, black);
+    --nw-error-hover: color-mix(in oklab, var(--nw-error) 86%, black);
+
+    /* Style inputs of brand.css: a style's own primary and selected colors. With no
+     * brand they pass through unchanged. A theme changes these, never --nw-primary*. */
+    --nw-style-primary: light-dark(#171717, #fafafa); /* main CTA: black */
+    --nw-style-primary-content: light-dark(#ffffff, #0a0a0a);
+    --nw-style-primary-strong: light-dark(#171717, #fafafa);
+    --nw-style-primary-hover: light-dark(#404040, #c8c8c8);
+    --nw-style-selected: light-dark(#404040, #c8c8c8); /* checked / selected / active / progress */
+    --nw-style-selected-content: light-dark(#ffffff, #0a0a0a);
+    --nw-style-selected-strong: light-dark(#262626, #e5e5e5);
+    --nw-style-selected-hover: light-dark(#525252, #d9d9d9);
+    --nw-style-selected-soft: light-dark(rgba(0, 0, 0, 0.06), rgba(255, 255, 255, 0.08));
+
+    /* Focus — follows the ink, never the brand (contrast is guaranteed) */
+    --nw-focus-color: light-dark(#171717, #fafafa);
+    --nw-focus-ring: 0 0 0 2px var(--nw-card), 0 0 0 4px var(--nw-focus-color); /* legacy: components use outline */
+    --nw-focus-ring-inset: inset 0 0 0 var(--nw-focus-width) var(--nw-focus-color);
+
+    /* Color-derived role tokens */
+    --nw-canvas-image: none; /* page background image (may carry color: a palette scope resets it) */
+    --nw-divider-color: var(--nw-line);
+    --nw-popup-fill: var(--nw-card);
+    --nw-ring-cutout: 0 0 0 2px var(--nw-card); /* ring that cuts an avatar / dot out of the card */
+    --nw-shadow-glow: 0 8px 24px var(--nw-accent-glow);
+    --nw-inverse: var(--nw-ink); /* tooltip surface, default solid button */
+    --nw-inverse-content: var(--nw-card);
+    --nw-device: var(--nw-ink); /* device mockup body — never the brand */
+
+    /* Categorical colors (charts, legends, category tags). A style may give them hues. */
+    --nw-cat-1: var(--nw-accent);
+    --nw-cat-2: var(--nw-tone-2);
+    --nw-cat-3: var(--nw-tone-4);
+    --nw-cat-4: var(--nw-tone-3);
+    --nw-cat-5: var(--nw-tone-1);
+    --nw-cat-6: var(--nw-info);
+  }
+
+  /* ---- G3: derived from brand outputs ----------------------------------------- */
+  :root,
+  [data-nw-theme],
+  [data-nw-palette],
+  [data-nw-brand] {
+    --nw-field-focus: var(--nw-selected); /* focused field border */
+    --nw-ring-selected: 0 0 0 2px var(--nw-card), 0 0 0 4px var(--nw-selected);
+  }
+
+  /* ---- G1: shape · type · motion · surface · density -------------------------- */
+  :root,
+  [data-nw-theme] {
+    /* Typography */
+    --nw-font-sans:
+      'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI',
+      'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+    --nw-font-display: 'Varino', var(--nw-font-sans); /* English headlines, logo */
+    --nw-font-hand: 'Caveat', cursive; /* handwritten annotations, sparingly */
+    --nw-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+    --nw-weight-body: 500;
+    --nw-weight-strong: 700;
+    --nw-tracking-tight: -0.02em;
+    --nw-tracking-display: -0.04em;
+
+    /* Type scale (16px rem). UI copy uses --nw-text-sm (14px), captions --nw-text-xs (12px). */
+    --nw-text-xs: 0.75rem;
+    --nw-text-xs-leading: 1.5;
+    --nw-text-sm: 0.875rem;
+    --nw-text-sm-leading: calc(20 / 14);
+    --nw-text-base: 1rem;
+    --nw-text-base-leading: 1.6;
+    --nw-text-lg: 1.125rem;
+    --nw-text-lg-leading: calc(28 / 18);
+    --nw-text-xl: 1.25rem;
+    --nw-text-xl-leading: 1.5;
+    --nw-text-2xl: 1.5rem;
+    --nw-text-2xl-leading: 1.4;
+    --nw-text-3xl: 1.875rem;
+    --nw-text-3xl-leading: 1.3;
+    --nw-text-4xl: 2.25rem;
+    --nw-text-4xl-leading: 1.2;
+    --nw-text-5xl: 3rem;
+    --nw-text-5xl-leading: 1.15;
+    --nw-text-6xl: 3.75rem;
+    --nw-text-6xl-leading: 1.1;
+    --nw-text-7xl: 4.5rem;
+    --nw-text-7xl-leading: 1.05;
+
+    /* Type roles. initial = the property inherits (titles follow their context, as before);
+     * a theme that sets a value takes over. */
+    --nw-font-heading: initial;
+    --nw-heading-weight: var(--nw-weight-strong);
+    --nw-heading-tracking: var(--nw-tracking-tight);
+    --nw-heading-transform: initial;
+    --nw-weight-ui: 600; /* labels of buttons, tabs, badges, table heads */
+    --nw-weight-medium: 500;
+    --nw-weight-numeral: 700; /* countdown, step numbers */
+    --nw-label-transform: initial; /* section labels in menus, dropdowns, lists, table heads */
+    --nw-label-tracking: 0.02em;
+    --nw-overline-transform: uppercase;
+    --nw-overline-tracking: 0.08em;
+    --nw-leading-body: 1.6;
+
+    /* Radius scale: 4 / 8 / 12 / 20 / 28 / pill */
+    --nw-radius-xs: 4px;
+    --nw-radius-sm: 8px;
+    --nw-radius-md: 12px;
+    --nw-radius-lg: 20px;
+    --nw-radius-xl: 28px;
+    --nw-radius-pill: 9999px;
+
+    /* Radius by role */
+    --nw-radius-button: var(--nw-radius-pill); /* buttons, chips, nav links, filter options */
+    --nw-radius-field: var(--nw-radius-md); /* input, select, file input, date field */
+    --nw-radius-button-square: var(--nw-radius-field); /* square icon button */
+    --nw-radius-box: var(--nw-radius-lg); /* card, modal, drawer, alert, table, menu */
+    --nw-radius-tile: var(--nw-radius-md); /* accordion, collapse, timeline box, icon tile */
+    --nw-radius-popup: var(--nw-radius-md); /* dropdown, context menu, select picker, popovers */
+    --nw-radius-tooltip: var(--nw-radius-sm);
+    --nw-radius-item: var(--nw-radius-sm); /* rows inside popups and menus, tabs; chart bars use 3/4 */
+    --nw-radius-badge: var(--nw-radius-pill);
+    --nw-radius-inline: var(--nw-radius-xs); /* kbd-like inline boxes, link focus boxes */
+    --nw-radius-selector: 25%; /* checkbox (= size / 4) */
+    --nw-radius-track: var(--nw-radius-pill); /* progress, range, toggle track, scroll progress */
+    --nw-radius-indicator: 2px; /* tab underline */
+    --nw-radius-mark: 2px; /* small bars, swatches, cursors, markers */
+    --nw-radius-round: 50%; /* true circles: radio, status dot, avatar, step marker */
+
+    /* Lines */
+    --nw-border-width: 1px; /* controls, boxes, popups */
+    --nw-border-width-strong: 1.5px; /* card frame, checkbox / radio / step marker */
+    --nw-divider-width: 1px;
+    --nw-indicator-width: 2px; /* tab underline, steps / timeline line */
+    --nw-stroke: 1.5px; /* CSS-drawn glyphs: chevrons, plus, breadcrumb separator */
+    --nw-icon-stroke: 2; /* Icon (lucide) stroke width */
+    --nw-focus-width: 2px;
+    --nw-focus-offset: 2px;
+
+    /* Elevation scale (neutral shadows) */
+    --nw-shadow-sm:
+      0 1px 3px light-dark(rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.3)),
+      0 1px 2px light-dark(rgba(0, 0, 0, 0.04), rgba(0, 0, 0, 0.2));
+    --nw-shadow-md:
+      0 4px 12px light-dark(rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.32)),
+      0 2px 4px light-dark(rgba(0, 0, 0, 0.04), rgba(0, 0, 0, 0.2));
+    --nw-shadow-lg:
+      0 12px 32px light-dark(rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.4)),
+      0 4px 8px light-dark(rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.24));
+    --nw-shadow-hover:
+      0 8px 24px light-dark(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.44)),
+      0 4px 8px light-dark(rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.26));
+
+    /* Depth by role — box-shadow is for depth only; focus uses outline */
+    --nw-depth-box: var(--nw-shadow-sm);
+    --nw-depth-field: var(--nw-shadow-sm);
+    --nw-depth-button: none;
+    --nw-depth-thumb: var(--nw-shadow-sm); /* toggle thumb, active segment, grips */
+    --nw-depth-popup: var(--nw-shadow-lg);
+    --nw-depth-tooltip: var(--nw-shadow-md);
+    --nw-depth-fab: var(--nw-shadow-md);
+    --nw-depth-overlay: var(--nw-shadow-lg); /* modal, drawer */
+    --nw-depth-hover: var(--nw-shadow-hover);
+    --nw-depth-bar: var(--nw-shadow-sm); /* navbar --shadow (its hairline is added by the component) */
+    --nw-press-shift: 0 0; /* translate on press (brutalism: the shadow offset) */
+    /* Shadow while pressed. initial = undefined: each component falls back to the shadow it
+     * shows now (button, card, fab, dock :active). brutalism folds it: 0 0 0 #000. */
+    --nw-depth-pressed: initial;
+    --nw-lift-hover: -4px; /* hover lift of interactive cards; multiplied by --nw-motion */
+    --nw-halo: 0 0 0 3px; /* geometry only: the component appends its tone */
+
+    /* Surface */
+    --nw-sheen-box: none; /* background-image layered over the box color */
+    --nw-sheen-popup: none;
+    --nw-sheen-button: none;
+    --nw-backdrop-popup: none; /* backdrop-filter of popups */
+    --nw-backdrop-overlay: none; /* backdrop-filter of modal / drawer backdrops */
+    --nw-glass: blur(24px) saturate(1.3); /* translucent bars */
+
+    /* Control sizing — buttons, inputs, selects share these */
+    --nw-control-xs: 1.5rem; /* 24px */
+    --nw-control-sm: 2rem; /* 32px */
+    --nw-control-md: 2.25rem; /* 36px */
+    --nw-control-lg: 2.5rem; /* 40px */
+    --nw-control-xl: 3rem; /* 48px */
+    --nw-control-fs-xs: 0.75rem;
+    --nw-control-fs-sm: 0.8125rem;
+    --nw-control-fs-md: 0.875rem;
+    --nw-control-fs-lg: 0.9375rem;
+    --nw-control-fs-xl: 1rem;
+
+    /* Density */
+    --nw-density: 1; /* multiplies component padding (compact < 1 < airy) */
+    --nw-popup-pad: 0.375rem;
+
+    /* Spacing (layout) */
+    --nw-space-section: clamp(80px, 12vh, 140px);
+    --nw-space-gutter: clamp(20px, 5vw, 80px);
+    --nw-container: min(1280px, 90vw);
+
+    /* ---- Motion ----------------------------------------------------------------
+     * Rules (styles/README.md "모션"):
+     *  - enter on --nw-ease-out; exit faster (instant) and never ease-in
+     *  - springs only on transforms (scale / rotate / translate), never on width/height
+     *  - every distance or start scale is multiplied by --nw-motion (0 under reduced motion)
+     */
+
+    /* Durations */
+    --nw-duration-instant: 0.12s; /* exits (tooltip, menu), press release */
+    --nw-duration-fast: 0.2s; /* hover, press, menu enter, icon swap */
+    --nw-duration-base: 0.3s; /* popover, check, toggle color, sliding highlight, heights */
+    --nw-duration-slow: 0.45s; /* modal, drawer, toast enter */
+    --nw-duration-count: 1.2s; /* number count-up */
+
+    /* Easings — UI never uses ease-in */
+    --nw-ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* enter + state changes */
+    --nw-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1); /* moving between two places, rolling */
+    --nw-ease-drawer: cubic-bezier(0.34, 1.2, 0.64, 1); /* a hint of overshoot for panels */
+    --nw-ease-out-expo: var(--nw-ease-out); /* legacy alias */
+    --nw-ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+
+    /* Springs as CSS linear() curves, duration included: `transition: scale var(--nw-spring-press)` */
+    /* press — stiffness 550 / damping 30, 7% overshoot: button press, toggle thumb stretch */
+    --nw-spring-press: 0.47s
+      linear(0, 0.094, 0.295, 0.508, 0.711, 0.862, 0.972, 1.036, 1.065, 1.071, 1.063, 1.048, 1.033, 1.019, 1.008, 1.001, 0.997, 0.995, 0.995, 0.996, 0.997, 0.998, 0.999, 0.999, 1);
+    /* pop — 400 / 29, 3.5%: toggle thumb, popover/tooltip scale, toast enter, chevrons, markers */
+    --nw-spring-pop: 0.43s
+      linear(0, 0.058, 0.187, 0.345, 0.504, 0.648, 0.768, 0.863, 0.932, 0.98, 1.01, 1.026, 1.033, 1.035, 1.032, 1.027, 1.021, 1.016, 1.011, 1.007, 1.004, 1.002, 1, 0.999, 1);
+    /* bounce — 200 / 16, 11%: radio dot, check / star / badge pop */
+    --nw-spring-bounce: 0.76s
+      linear(0, 0.089, 0.286, 0.51, 0.725, 0.897, 1.013, 1.083, 1.112, 1.111, 1.094, 1.068, 1.043, 1.021, 1.004, 0.994, 0.988, 0.987, 0.988, 0.991, 0.994, 0.996, 0.999, 1, 1);
+
+    /* Shorthands: `transition: opacity var(--nw-transition-fast)` */
+    --nw-transition-instant: var(--nw-duration-instant) var(--nw-ease-out);
+    --nw-transition-fast: var(--nw-duration-fast) var(--nw-ease-out);
+    --nw-transition-base: var(--nw-duration-base) var(--nw-ease-out);
+    --nw-transition-slow: var(--nw-duration-slow) var(--nw-ease-out);
+    --nw-transition-height: var(--nw-duration-base) var(--nw-ease-out); /* grid rows, ::details-content, AutoHeight */
+
+    /* Choreography — multiply distances by --nw-motion */
+    --nw-stagger: 30ms; /* sibling delay: calc(var(--i) * var(--nw-stagger)) */
+    --nw-shift-sm: 6px;
+    --nw-shift-md: 12px;
+    --nw-shift-lg: 24px;
+    --nw-blur-sm: 2px; /* icon / disclosure swaps */
+    --nw-blur-md: 4px; /* surfaces (dialogs, toasts) — never more on large elements */
+    --nw-scale-press: 0.97;
+    --nw-scale-menu: 0.9;
+    --nw-scale-popover: 0.8;
+    --nw-scale-tooltip: 0.7;
+
+    /* Layering */
+    --nw-z-sticky: 40;
+    --nw-z-dropdown: 50;
+    --nw-z-overlay: 90;
+    --nw-z-modal: 100;
+    --nw-z-toast: 110;
+    --nw-z-tooltip: 120;
+  }
 }
 
-/* Reduced motion: movement goes, fades and colors stay. Springs become short ease-outs.
- * Components multiply every distance / start scale by --nw-motion, so this one switch is enough;
- * infinite loops (spinners, pings, shimmer) provide their own calmer fallback. */
-@media (prefers-reduced-motion: reduce) {
-  :root {
+/* ---- Reduced motion ------------------------------------------------------------
+ * Movement goes, fades and colors stay. Springs become short ease-outs. Components multiply
+ * every distance / start scale by --nw-motion, so that switch does most of the work; infinite
+ * loops (spinners, pings, shimmer) provide their own calmer fallback.
+ * In its own layer after `themes`: a theme's springs never outlive the preference.
+ * Opt in per subtree with data-nw-motion="reduced". */
+@layer prefs {
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --nw-motion: 0;
+    }
+    :root,
+    [data-nw-theme] {
+      --nw-spring-press: var(--nw-duration-fast) var(--nw-ease-out);
+      --nw-spring-pop: var(--nw-duration-fast) var(--nw-ease-out);
+      --nw-spring-bounce: var(--nw-duration-fast) var(--nw-ease-out);
+      --nw-ease-drawer: var(--nw-ease-out);
+      --nw-stagger: 0ms;
+      --nw-scale-press: 1;
+      --nw-scale-menu: 1;
+      --nw-scale-popover: 1;
+      --nw-scale-tooltip: 1;
+      --nw-blur-sm: 0px;
+      --nw-blur-md: 0px;
+      --nw-transition-height: 0s linear; /* heights snap: no layout movement */
+    }
+  }
+  [data-nw-motion='reduced'] {
     --nw-motion: 0;
+  }
+  [data-nw-motion='reduced'],
+  [data-nw-motion='reduced'] [data-nw-theme] {
     --nw-spring-press: var(--nw-duration-fast) var(--nw-ease-out);
     --nw-spring-pop: var(--nw-duration-fast) var(--nw-ease-out);
     --nw-spring-bounce: var(--nw-duration-fast) var(--nw-ease-out);
@@ -418,6 +439,6 @@
     --nw-scale-tooltip: 1;
     --nw-blur-sm: 0px;
     --nw-blur-md: 0px;
-    --nw-transition-height: 0s linear; /* heights snap: no layout movement */
+    --nw-transition-height: 0s linear;
   }
 }

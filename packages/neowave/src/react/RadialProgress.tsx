@@ -15,7 +15,7 @@ const COLOR: Record<Color, string> = {
 export interface RadialProgressProps extends React.HTMLAttributes<HTMLDivElement> {
   /** 진행 값 (0~100). @default 0 */
   value?: number;
-  /** 진행 링 색상. @default 'primary' */
+  /** 진행 링 색상. 주지 않으면 테마의 선택 색(--nw-selected). @default undefined */
   color?: Color;
   /** 지름 (CSS 길이). @default '5rem' */
   size?: string;
@@ -38,7 +38,7 @@ export const RadialProgress = forwardRef<HTMLDivElement, RadialProgressProps>(
   (
     {
       value = 0,
-      color = 'primary',
+      color,
       size = '5rem',
       thickness,
       showValue = true,
@@ -54,7 +54,7 @@ export const RadialProgress = forwardRef<HTMLDivElement, RadialProgressProps>(
     return (
       <div
         ref={ref}
-        className={cx('nw-radial-progress', COLOR[color], className)}
+        className={cx('nw-radial-progress', color && COLOR[color], className)}
         style={
           {
             '--value': clamped,

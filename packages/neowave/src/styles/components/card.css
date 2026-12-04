@@ -27,6 +27,10 @@
     --_radius: var(--nw-radius-box);
     /* Radius for children that paint a background flush with the card edge */
     --_inner-radius: calc(var(--_radius) - var(--_bw));
+    /* Shadow at rest (variants set none) and the one showing now (hover swaps it). A press
+     * folds it to --nw-depth-pressed when the style sets one, else keeps what is showing. */
+    --_depth: var(--nw-depth-box);
+    --_shadow: var(--_depth);
 
     position: relative;
     display: flex;
@@ -36,7 +40,7 @@
     border-radius: var(--_radius);
     background: var(--nw-sheen-box) var(--nw-card);
     color: var(--nw-ink);
-    box-shadow: var(--nw-depth-box);
+    box-shadow: var(--_shadow);
     font-size: var(--_fs);
     line-height: 1.6;
     transition:
@@ -50,19 +54,19 @@
   .nw-card--bordered {
     --_bw: var(--nw-border-width);
     border-color: var(--nw-line-strong);
-    box-shadow: none;
+    --_depth: none;
   }
   .nw-card--dash {
     --_bw: var(--nw-border-width-strong);
     border-style: dashed;
     border-color: var(--nw-line-strong);
-    box-shadow: none;
+    --_depth: none;
   }
   .nw-card--ghost {
     --_bw: 0px;
     border-color: transparent;
     background: transparent;
-    box-shadow: none;
+    --_depth: none;
   }
 
   /* ---- Interactive ---------------------------------------------------- */
@@ -71,8 +75,8 @@
   }
   @media (hover: hover) and (pointer: fine) {
     .nw-card:where([role='button'], [role='link'], [tabindex]:not([tabindex='-1'])):hover {
+      --_shadow: var(--nw-depth-hover);
       border-color: var(--nw-line-strong);
-      box-shadow: var(--nw-depth-hover);
     }
     /* A pressed card does not keep its lift */
     .nw-card:where([role='button'], [role='link'], [tabindex]:not([tabindex='-1'])):hover:not(:active) {
@@ -83,6 +87,7 @@
   .nw-card:where([role='button'], [role='link'], [tabindex]:not([tabindex='-1'])):active {
     scale: var(--nw-scale-press);
     translate: var(--nw-press-shift);
+    box-shadow: var(--nw-depth-pressed, var(--_shadow));
   }
   /* …but not when the press lands on a control inside the card */
   .nw-card:where([role='button'], [role='link'], [tabindex]:not([tabindex='-1'])):active:has(
@@ -90,6 +95,7 @@
     ) {
     scale: none;
     translate: none;
+    box-shadow: var(--_shadow);
   }
   .nw-card:focus-visible {
     outline: var(--nw-focus-width) solid var(--nw-focus-color);

@@ -24,6 +24,8 @@ import {
   type ScriptableContext,
 } from 'chart.js';
 import { color as parseColor, merge } from 'chart.js/helpers';
+import { observeTheme } from './theme/observeTheme';
+import { resolveColors } from './theme/resolveColor';
 
 /**
  * `chart.js/auto`는 모든 컨트롤러·스케일·플러그인을 등록해 번들이 커진다.
@@ -90,16 +92,17 @@ export interface ChartProps {
 type ChartTheme = NonNullable<ChartProps['theme']>;
 
 /**
- * NEOWAVE brand palette: the accent, then gray tones ordered so neighbouring series
- * differ in lightness in BOTH themes (the tone scale inverts in dark), then info blue.
+ * Categorical palette (`--nw-cat-1…6`, set per theme). In neowave: the accent, then gray tones
+ * ordered so neighbouring series differ in lightness in BOTH modes (the tone scale inverts in
+ * dark), then info blue.
  *   light  #262626 #737373 #d4d4d4 #a3a3a3 #525252
  *   dark   #e5e5e5 #a3a3a3 #525252 #737373 #d4d4d4
  */
-const BRAND_TOKENS = ['--nw-accent', '--nw-tone-2', '--nw-tone-4', '--nw-tone-3', '--nw-tone-1', '--nw-info'];
+const BRAND_TOKENS = ['--nw-cat-1', '--nw-cat-2', '--nw-cat-3', '--nw-cat-4', '--nw-cat-5', '--nw-cat-6'];
 
 /**
- * Series colors per `theme`, as token names. They are resolved with getComputedStyle
- * on every render, so the chart follows the nearest `[data-theme]` scope.
+ * Series colors per `theme`, as token names. They are resolved in place (resolveColors) on
+ * every render, so the chart follows the nearest theme / mode / brand scope.
  *   default  brand palette
  *   pastel   brand palette mixed toward the lighter of card / ink (soft in both themes)
  *   vivid    semantic role colors
@@ -120,8 +123,22 @@ const WATCHED_TOKENS = [
     '--nw-ink',
     '--nw-ink-muted',
     '--nw-line',
+    '--nw-radius-item',
   ]),
 ];
+
+const SURFACE_TOKENS = ['--nw-card', '--nw-ink', '--nw-ink-muted', '--nw-line'];
+
+/** A length token in px, or null. A display:none probe's `width` computes rem / calc() to px. */
+function resolveLengthPx(el: Element, token: string): number | null {
+  const probe = el.ownerDocument.createElement('span');
+  probe.style.display = 'none';
+  probe.style.width = `var(${token})`;
+  el.appendChild(probe);
+  const value = getComputedStyle(probe).width;
+  probe.remove();
+  return value.endsWith('px') ? parseFloat(value) : null;
+}
 
 /** Mixes a color toward another (weight is the share of `value`). Falls back to `value`. */
 const mix = (value: string, other: string, weight: number) => {
@@ -190,7 +207,7 @@ function reuseDatasets(current: Dataset[], next: Dataset[]): Dataset[] {
  * NEOWAVE Chart — `nw-chart`, rendered with Chart.js.
  *
  * Series, axis, grid and tooltip colors come from the `--nw-*` tokens and are re-read
- * whenever `data-theme` (or class/style) changes on the chart or any ancestor.
+ * whenever the theme scope changes on the chart or any ancestor (observeTheme).
  */
 export const Chart = forwardRef<HTMLDivElement, ChartProps>(
   (
@@ -236,18 +253,9 @@ export const Chart = forwardRef<HTMLDivElement, ChartProps>(
         );
       };
       sync();
-      const observer = new MutationObserver(sync);
-      let node: HTMLElement | null = canvas.current;
-      while (node) {
-        observer.observe(node, { attributes: true, attributeFilter: ['data-theme', 'class', 'style'] });
-        node = node.parentElement;
-      }
-      const media = matchMedia('(prefers-color-scheme: dark)');
-      media.addEventListener('change', sync);
-      return () => {
-        observer.disconnect();
-        media.removeEventListener('change', sync);
-      };
+      // The key above changes only when a token or the mode does, so unrelated style / class
+      // mutations re-read cheaply and redraw nothing.
+      return canvas.current ? observeTheme(canvas.current, sync) : undefined;
     }, []);
     useEffect(
       () => () => {
@@ -261,9 +269,17 @@ export const Chart = forwardRef<HTMLDivElement, ChartProps>(
       // and an update turns the entry delays into longer durations.
       if (!canvas.current || !appearance) return;
       const style = getComputedStyle(canvas.current);
-      // Without the NEOWAVE stylesheet the tokens are empty: fall back to Chart.js defaults.
+      // Tokens may be light-dark() / color-mix() / relative colors, which Chart.js can't parse:
+      // resolve them to rgb() in place. Without the NEOWAVE stylesheet they are empty: fall back
+      // to Chart.js defaults.
+      const names = [...new Set([...PALETTE_TOKENS[theme], ...SURFACE_TOKENS])];
+      const resolved = resolveColors(canvas.current, names);
+      const colors = new Map(names.map((name, i) => [name, resolved[i]]));
       const fallback = String(ChartJS.defaults.color);
-      const token = (name: string) => style.getPropertyValue(name).trim() || fallback;
+      const token = (name: string) => colors.get(name) ?? fallback;
+      // Bars round with 3/4 of the theme's item radius: 6px in neowave, 0 in square themes
+      const itemRadius = resolveLengthPx(canvas.current, '--nw-radius-item');
+      const barRadius = itemRadius === null ? 6 : itemRadius * 0.75;
       const surface = token('--nw-card');
       // Pastel always lightens: toward the white card in light mode, toward the light ink in dark
       // mode (mixing toward a dark card made the dark-theme pastel muddy).
@@ -300,7 +316,7 @@ export const Chart = forwardRef<HTMLDivElement, ChartProps>(
             // Round charts separate their segments with the card surface
             borderColor: round ? (set.borderColor ?? surface) : lineColor,
             borderWidth: set.borderWidth ?? (type === 'bar' ? 0 : 2),
-            borderRadius: type === 'bar' ? 6 : 0,
+            borderRadius: type === 'bar' ? barRadius : 0,
             fill: set.fill ?? type === 'area',
             tension: 0.3,
             pointBackgroundColor: lineColor,

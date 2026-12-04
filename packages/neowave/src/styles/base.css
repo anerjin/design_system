@@ -397,9 +397,13 @@
     line-height: var(--nw-leading-body);
   }
 
-  /* Any element can opt into a theme scope and paint its own text color. */
-  [data-theme] {
+  /* Any element can open a scope (style, mode, brand, palette or the legacy data-theme alias).
+   * `color` and `font-family` inherit as values computed on the ancestor, so the scope
+   * re-declares them: a nested neowave scope inside another style gets its own ink and face,
+   * and a nested dark scope its dark ink. */
+  :is([data-theme], [data-nw-theme], [data-nw-mode], [data-nw-palette], [data-nw-brand]) {
     color: var(--nw-ink);
+    font-family: var(--nw-font-sans);
   }
 
   ::selection {

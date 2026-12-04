@@ -20,7 +20,7 @@ const meta: Meta<typeof Steps> = {
       props: [
         { name: 'steps', type: '(string | StepItem)[]', description: '문자열만 주면 라벨로 쓴다' },
         { name: 'currentStep', type: 'number', defaultValue: '0', description: '0부터 시작' },
-        { name: 'color', type: 'neutral | primary | … | error', defaultValue: 'primary' },
+        { name: 'color', type: 'neutral | primary | … | error', description: '완료 단계 색. 없으면 테마의 선택 색(selected)' },
         { name: 'direction', type: 'horizontal | vertical', defaultValue: 'horizontal' },
       ],
     },

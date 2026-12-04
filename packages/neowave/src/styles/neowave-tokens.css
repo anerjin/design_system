@@ -1,0 +1,9 @@
+/**
+ * NEOWAVE tokens only — dist/neowave-tokens.css: the --nw-* custom properties (neowave style,
+ * light and dark, brand derivation) without reset or components. The layer statement keeps
+ * the same order as neowave.css so themes and app CSS stack the same way.
+ */
+@layer tokens, themes, prefs, base, components;
+
+@import './tokens.css';
+@import './brand.css';

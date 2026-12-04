@@ -42,8 +42,8 @@ export interface StepsProps extends React.HTMLAttributes<HTMLUListElement> {
   currentStep?: number;
 
   /**
-   * 완료된 단계의 색상
-   * @default 'primary'
+   * 완료된 단계의 색상. 주지 않으면 테마의 선택 색(--nw-selected)
+   * @default undefined
    */
   color?: Color;
 
@@ -66,8 +66,8 @@ export interface StepsProps extends React.HTMLAttributes<HTMLUListElement> {
  * ```
  */
 export const Steps = forwardRef<HTMLUListElement, StepsProps>(
-  ({ steps, currentStep = 0, color = 'primary', direction = 'horizontal', className, ...props }, ref) => (
-    <ul ref={ref} className={cx('nw-steps', DIRECTION[direction], COLOR[color], className)} {...props}>
+  ({ steps, currentStep = 0, color, direction = 'horizontal', className, ...props }, ref) => (
+    <ul ref={ref} className={cx('nw-steps', DIRECTION[direction], color && COLOR[color], className)} {...props}>
       {steps.map((step, index) => {
         const item: StepItem = typeof step === 'string' ? { label: step } : step;
         const hasIcon = item.content != null && typeof item.content !== 'string';

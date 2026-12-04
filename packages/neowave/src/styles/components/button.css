@@ -62,11 +62,13 @@
     color: var(--_fg-hover);
   }
 
-  /* Press: a quick spring down to --nw-scale-press (1 under reduced motion) */
+  /* Press: a quick spring down to --nw-scale-press (1 under reduced motion). A style may also
+   * shift the button (--nw-press-shift) and fold its shadow (--nw-depth-pressed, unset = keep). */
   .nw-button:active,
   .nw-button.is-active {
     scale: var(--nw-scale-press);
     translate: var(--nw-press-shift);
+    box-shadow: var(--nw-depth-pressed, var(--_depth));
   }
 
   .nw-button:focus-visible {

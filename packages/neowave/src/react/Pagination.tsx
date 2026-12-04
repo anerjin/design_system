@@ -74,8 +74,8 @@ export interface PaginationProps extends Omit<React.HTMLAttributes<HTMLElement>,
   size?: Size;
 
   /**
-   * 현재 페이지 버튼의 색상
-   * @default 'primary'
+   * 현재 페이지 버튼의 색상. 주지 않으면 테마의 선택 색(--nw-selected)
+   * @default undefined
    */
   color?: Color;
 
@@ -139,7 +139,7 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
       showPrevNext = true,
       showEllipsis = true,
       size = 'md',
-      color = 'primary',
+      color,
       align = 'center',
       showPageInfo = false,
       showJumpTo = false,
@@ -203,7 +203,7 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
         className={cx(
           'nw-pagination',
           SIZE[size],
-          COLOR[color],
+          color && COLOR[color],
           ALIGN[align],
           showPrevNext && pages.length > 5 && 'nw-pagination--compactable',
           disabled && 'is-disabled',

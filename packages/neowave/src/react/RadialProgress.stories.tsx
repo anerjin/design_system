@@ -18,7 +18,7 @@ const meta: Meta<typeof RadialProgress> = {
       cssClass: 'nw-radial-progress',
       props: [
         { name: 'value', type: 'number', defaultValue: '0', description: '0~100' },
-        { name: 'color', type: 'neutral | primary | … | error', defaultValue: 'primary' },
+        { name: 'color', type: 'neutral | primary | … | error', description: '링 색. 없으면 테마의 선택 색(selected)' },
         { name: 'size', type: 'string', defaultValue: "'5rem'", description: '지름 (CSS 길이)' },
         { name: 'thickness', type: 'string', description: '링 두께 (CSS 길이), 기본값은 지름의 1/14' },
         { name: 'showValue', type: 'boolean', defaultValue: 'true', description: '중앙 퍼센트 표시' },

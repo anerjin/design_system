@@ -4,7 +4,7 @@
  *
  *   dist/neowave.css         reset + 토큰 + base + 컴포넌트 전체 (한 파일)
  *   dist/neowave.min.css     위와 같은 내용의 압축본
- *   dist/neowave-tokens.css  --nw-* 토큰만 (테마 변수만 쓰고 싶은 소비자용)
+ *   dist/neowave-tokens.css  --nw-* 토큰만: tokens.css + brand.css (테마 변수만 쓰고 싶은 소비자용)
  *
  * 사용법:
  *   node scripts/build-css.js
@@ -18,20 +18,21 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const STYLES = path.join(ROOT, 'src/styles');
 const ENTRY = path.join(STYLES, 'neowave.css');
+const TOKENS_ENTRY = path.join(STYLES, 'neowave-tokens.css');
 const OUT_DIR = path.join(ROOT, 'dist');
 
 function kb(file) {
   return `${(fs.statSync(file).size / 1024).toFixed(1)} KB`;
 }
 
-async function bundle(outFile, { minify = false } = {}) {
+async function bundle(outFile, { minify = false, entry = ENTRY } = {}) {
   await build({
-    entryPoints: [ENTRY],
+    entryPoints: [entry],
     outfile: outFile,
     bundle: true,
     minify,
     logLevel: 'warning',
-    // 브라우저 기본 지원 범위 — @layer, color-mix(), :has()를 그대로 둔다
+    // 브라우저 기본 지원 범위 — @layer, color-mix(), light-dark(), :has()를 그대로 둔다
     target: ['chrome111', 'edge111', 'firefox113', 'safari16.4'],
   });
 }
@@ -47,7 +48,8 @@ const tokens = path.join(OUT_DIR, 'neowave-tokens.css');
 
 await bundle(full);
 await bundle(min, { minify: true });
-fs.copyFileSync(path.join(STYLES, 'tokens.css'), tokens);
+// 토큰만: primary·selected는 brand.css가 선언하므로 둘을 함께 묶는다(레이어 순서 선언 포함)
+await bundle(tokens, { entry: TOKENS_ENTRY });
 
 /**
  * 안전장치.
@@ -67,7 +69,13 @@ const REQUIRED = [
   '.nw-table',
   '--nw-radius-md: 12px',
   '--nw-text-5xl: 3rem',
-  'neowave-dark]', // esbuild drops the quotes: [data-theme=neowave-dark]
+  'neowave-dark]', // esbuild drops the quotes: [data-theme=neowave-dark] (legacy mode alias)
+  '@layer tokens, themes, prefs, base, components',
+  'light-dark(',
+  'data-nw-mode=dark]',
+  '--nw-style-primary:',
+  '--_nw-brand-fill',
+  '--nw-primary:',
   'Pretendard',
   'box-sizing: border-box',
 ];
@@ -76,6 +84,12 @@ const built = fs.readFileSync(full, 'utf8');
 // CSS quote style is formatting, not a missing selector.
 const normalized = built.replace(/'/g, '"');
 const missing = REQUIRED.filter((needle) => !normalized.includes(needle));
+
+/** 토큰만 묶은 파일에도 브랜드 출력(primary·selected)과 레이어 순서가 있어야 한다 */
+const tokensBuilt = fs.readFileSync(tokens, 'utf8');
+for (const needle of ['@layer tokens, themes, prefs, base, components', '--nw-style-primary:', '--nw-primary:', '--nw-selected:']) {
+  if (!tokensBuilt.includes(needle)) missing.push(`neowave-tokens.css: ${needle}`);
+}
 
 /** daisyUI·Tailwind가 다시 끼어들지 않았는지도 확인한다 */
 const forbidden = [

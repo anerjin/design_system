@@ -23,7 +23,7 @@ const meta: Meta<typeof Pagination> = {
         { name: 'onPageChange', type: '(page: number) => void' },
         { name: 'showFirstLast', type: 'boolean', defaultValue: 'false' },
         { name: 'showJumpTo', type: 'boolean', defaultValue: 'false', description: '페이지 직접 입력' },
-        { name: 'color', type: 'neutral | primary | … | error', defaultValue: 'primary', description: '현재 페이지 색' },
+        { name: 'color', type: 'neutral | primary | … | error', description: '현재 페이지 색. 없으면 테마의 선택 색(selected)' },
       ],
     },
   },
