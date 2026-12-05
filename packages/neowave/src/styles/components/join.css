@@ -43,7 +43,8 @@
   .nw-join.nw-join > :is(:hover, :focus-visible, :focus-within) {
     z-index: 1;
   }
-  .nw-join.nw-join > :is(:focus-visible, :has(:focus-visible)) {
+  /* Buttons get the ring; text fields and selects keep their border-only focus (like everywhere else) */
+  .nw-join.nw-join > :is(:focus-visible, :has(:focus-visible)):not(.nw-input, .nw-select, .nw-textarea) {
     outline: var(--nw-focus-width) solid var(--nw-focus-color);
     outline-offset: var(--nw-focus-offset);
   }
