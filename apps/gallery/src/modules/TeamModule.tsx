@@ -47,7 +47,7 @@ export function TeamModule() {
             <Avatar
               size="xs"
               color={member.pending ? 'secondary' : 'primary'}
-              initials={member.name.slice(-2)}
+              name={member.name}
             />
           ),
           content: (

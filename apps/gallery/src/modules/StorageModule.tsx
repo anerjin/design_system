@@ -1,5 +1,5 @@
 ﻿import { useRef, useState } from 'react';
-import { Alert, Badge, Button, FileInput, Icon, List, RadialProgress } from '@neowave/core';
+import { Alert, Badge, Button, EmptyState, FileInput, Icon, List, RadialProgress } from '@neowave/core';
 import { fileSize } from '../shared/format';
 import { newId } from '../shared/ids';
 const MB = 1024 * 1024;
@@ -95,9 +95,12 @@ export function StorageModule() {
           }))}
         />
       ) : (
-        <Alert
-          icon={<Icon name="folder" size={20} />}
-          description="아직 파일이 없습니다. 첫 파일을 추가해 보세요."
+        <EmptyState
+          size="sm"
+          variant="dashed"
+          icon={<Icon name="folder" />}
+          title="아직 파일이 없습니다"
+          description="첫 파일을 추가해 보세요."
         />
       )}
       <p className="module-small">선택한 파일은 서버에 업로드되지 않습니다.</p>
