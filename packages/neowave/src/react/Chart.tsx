@@ -98,11 +98,9 @@ export interface ChartProps {
 type ChartTheme = NonNullable<ChartProps['theme']>;
 
 /**
- * Categorical palette (`--nw-cat-1…6`, set per theme). In neowave: the accent, then gray tones
- * ordered so neighbouring series differ in lightness in BOTH modes (the tone scale inverts in
- * dark), then info blue.
- *   light  #262626 #737373 #d4d4d4 #a3a3a3 #525252
- *   dark   #e5e5e5 #a3a3a3 #525252 #737373 #d4d4d4
+ * Categorical palette (`--nw-cat-1…6`, set per theme). In neowave: six content hues clear of the
+ * status hues, ordered so neighbouring series differ — indigo, ochre, teal, pink, purple, olive.
+ * A [data-nw-palette] scope turns them back to grays.
  */
 const BRAND_TOKENS = ['--nw-cat-1', '--nw-cat-2', '--nw-cat-3', '--nw-cat-4', '--nw-cat-5', '--nw-cat-6'];
 

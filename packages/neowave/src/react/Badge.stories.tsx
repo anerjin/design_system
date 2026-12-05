@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Badge } from './Badge';
 import { Button } from './Button';
-import type { BadgeVariant } from './Badge';
+import type { BadgeCategory, BadgeVariant } from './Badge';
 import type { Color, Size } from './utils';
 
 const COLORS: Color[] = [
@@ -54,6 +54,33 @@ export const Colors: Story = {
     <div className="ex-row ex-items-stretch ex-gap-2">
       <Badge>default</Badge>
       {COLORS.map((color) => <Badge key={color} color={color}>{color}</Badge>)}
+    </div>
+  ),
+};
+
+const CATEGORIES: { category: BadgeCategory; label: string }[] = [
+  { category: 1, label: '개발' },
+  { category: 2, label: '기획' },
+  { category: 3, label: '디자인' },
+  { category: 4, label: '마케팅' },
+  { category: 5, label: '데이터' },
+  { category: 6, label: '운영' },
+];
+
+/** 분류 색 — 상태가 아니라 종류만 나누는 태그. 같은 종류는 늘 같은 번호(UI는 회색, 색은 콘텐츠에만) */
+export const Categories: Story = {
+  parameters: { layout: 'padded' },
+  render: () => (
+    <div className="ex-stack ex-gap-3">
+      {(['soft', 'solid', 'outline'] as const).map((variant) => (
+        <div key={variant} className="ex-row ex-gap-2">
+          {CATEGORIES.map(({ category, label }) => (
+            <Badge key={category} category={category} variant={variant}>
+              {label}
+            </Badge>
+          ))}
+        </div>
+      ))}
     </div>
   ),
 };

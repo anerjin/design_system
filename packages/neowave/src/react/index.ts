@@ -72,7 +72,7 @@ export { Avatar, AvatarGroup, AvatarLabel, avatarInitials } from './Avatar';
 export type { AvatarProps, AvatarGroupProps, AvatarLabelProps, AvatarShape, AvatarSize } from './Avatar';
 
 export { Badge } from './Badge';
-export type { BadgeProps, BadgeVariant } from './Badge';
+export type { BadgeProps, BadgeVariant, BadgeCategory } from './Badge';
 
 export { Card, CardFigure, CardHeader, CardBody, CardTitle, CardActions, CardFooter } from './Card';
 export type {

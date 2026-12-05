@@ -103,6 +103,38 @@
     --_tone-text: var(--nw-error-strong);
   }
 
+  /* Category colors (content tags: track, field, kind) — the --nw-cat-N pair */
+  .nw-badge--cat-1 {
+    --_tone: var(--nw-cat-1);
+    --_on-tone: var(--nw-cat-content);
+    --_tone-text: var(--nw-cat-1-strong);
+  }
+  .nw-badge--cat-2 {
+    --_tone: var(--nw-cat-2);
+    --_on-tone: var(--nw-cat-content);
+    --_tone-text: var(--nw-cat-2-strong);
+  }
+  .nw-badge--cat-3 {
+    --_tone: var(--nw-cat-3);
+    --_on-tone: var(--nw-cat-content);
+    --_tone-text: var(--nw-cat-3-strong);
+  }
+  .nw-badge--cat-4 {
+    --_tone: var(--nw-cat-4);
+    --_on-tone: var(--nw-cat-content);
+    --_tone-text: var(--nw-cat-4-strong);
+  }
+  .nw-badge--cat-5 {
+    --_tone: var(--nw-cat-5);
+    --_on-tone: var(--nw-cat-content);
+    --_tone-text: var(--nw-cat-5-strong);
+  }
+  .nw-badge--cat-6 {
+    --_tone: var(--nw-cat-6);
+    --_on-tone: var(--nw-cat-content);
+    --_tone-text: var(--nw-cat-6-strong);
+  }
+
   /* Solid fill for any colored badge */
   .nw-badge:where(
       .nw-badge--primary,
@@ -112,7 +144,13 @@
       .nw-badge--info,
       .nw-badge--success,
       .nw-badge--warning,
-      .nw-badge--error
+      .nw-badge--error,
+      .nw-badge--cat-1,
+      .nw-badge--cat-2,
+      .nw-badge--cat-3,
+      .nw-badge--cat-4,
+      .nw-badge--cat-5,
+      .nw-badge--cat-6
     ) {
     --_bg: var(--_tone);
     --_fg: var(--_on-tone);

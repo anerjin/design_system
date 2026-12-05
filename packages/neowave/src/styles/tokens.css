@@ -16,7 +16,7 @@
  *   data-nw-theme="neowave|swiss|…"   style (themes/<id>.css, layer `themes`)
  *   data-nw-mode="light|dark|system"   color-scheme only
  *   data-nw-brand="<preset>|custom"    primary + selected (brand.css)
- *   data-nw-palette="neutral"          colors back to NEOWAVE grays (content images)
+ *   data-nw-palette="neutral"          colors back to NEOWAVE defaults, category colours gray (content images)
  *   data-theme="neowave-light|dark"    legacy alias of data-nw-mode
  *
  * ---- Mode = light-dark() + color-scheme ------------------------------------
@@ -169,13 +169,42 @@
     --nw-inverse-content: var(--nw-card);
     --nw-device: var(--nw-ink); /* device mockup body — never the brand */
 
-    /* Categorical colors (charts, legends, category tags). A style may give them hues. */
+    /* Categorical colors — the only hues besides the four statuses, and only for CONTENT:
+     * chart series, legends, category tags, the colour that tells one product / track / kind
+     * from another. UI chrome (buttons, menus, titles, surfaces) stays gray. Hues stay clear
+     * of the status hues; adjacent numbers contrast. A style may give them its own hues.
+     * Each is ≥ 3:1 on canvas/card (a series mark) and ≥ 4.5:1 under its -content text. */
+    --nw-cat-1: light-dark(#4f46e5, #818cf8); /* indigo */
+    --nw-cat-2: light-dark(#a16207, #eab308); /* ochre */
+    --nw-cat-3: light-dark(#0f766e, #2dd4bf); /* teal */
+    --nw-cat-4: light-dark(#be185d, #f472b6); /* pink */
+    --nw-cat-5: light-dark(#9333ea, #c084fc); /* purple */
+    --nw-cat-6: light-dark(#4d7c0f, #84cc16); /* olive */
+    --nw-cat-content: light-dark(#ffffff, #0a0a0a); /* text on a solid category fill */
+    /* Tag pairs: a 14% tint of the colour and the colour pulled toward ink for text on it (AA).
+     * Derived, so a style's own hues get their pairs too. */
+    --nw-cat-1-soft: color-mix(in srgb, var(--nw-cat-1) 14%, transparent);
+    --nw-cat-2-soft: color-mix(in srgb, var(--nw-cat-2) 14%, transparent);
+    --nw-cat-3-soft: color-mix(in srgb, var(--nw-cat-3) 14%, transparent);
+    --nw-cat-4-soft: color-mix(in srgb, var(--nw-cat-4) 14%, transparent);
+    --nw-cat-5-soft: color-mix(in srgb, var(--nw-cat-5) 14%, transparent);
+    --nw-cat-6-soft: color-mix(in srgb, var(--nw-cat-6) 14%, transparent);
+    --nw-cat-1-strong: color-mix(in srgb, var(--nw-cat-1) 70%, var(--nw-ink));
+    --nw-cat-2-strong: color-mix(in srgb, var(--nw-cat-2) 70%, var(--nw-ink));
+    --nw-cat-3-strong: color-mix(in srgb, var(--nw-cat-3) 70%, var(--nw-ink));
+    --nw-cat-4-strong: color-mix(in srgb, var(--nw-cat-4) 70%, var(--nw-ink));
+    --nw-cat-5-strong: color-mix(in srgb, var(--nw-cat-5) 70%, var(--nw-ink));
+    --nw-cat-6-strong: color-mix(in srgb, var(--nw-cat-6) 70%, var(--nw-ink));
+  }
+
+  /* Neutral palette scope (content images, the NEOWAVE mark): category colours back to grays */
+  [data-nw-palette='neutral'] {
     --nw-cat-1: var(--nw-accent);
     --nw-cat-2: var(--nw-tone-2);
     --nw-cat-3: var(--nw-tone-4);
     --nw-cat-4: var(--nw-tone-3);
     --nw-cat-5: var(--nw-tone-1);
-    --nw-cat-6: var(--nw-info);
+    --nw-cat-6: var(--nw-neutral);
   }
 
   /* ---- G3: derived from brand outputs ----------------------------------------- */

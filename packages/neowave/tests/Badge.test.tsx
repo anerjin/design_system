@@ -4,6 +4,20 @@ import { Badge } from '../src/react/Badge';
 
 const badge = (container: HTMLElement) => container.firstElementChild as HTMLElement;
 
+describe('Badge category', () => {
+  it('분류 번호를 리터럴 클래스로 붙이고 color보다 앞선다', () => {
+    const { container } = render(
+      <Badge category={3} color="error" variant="soft">
+        디자인
+      </Badge>,
+    );
+    const el = badge(container);
+    expect(el.classList.contains('nw-badge--cat-3')).toBe(true);
+    expect(el.classList.contains('nw-badge--error')).toBe(false);
+    expect(el.classList.contains('nw-badge--soft')).toBe(true);
+  });
+});
+
 describe('Badge count', () => {
   it('count를 그리고 숫자 뱃지 클래스를 붙인다. children은 무시한다', () => {
     const { container } = render(<Badge count={7}>무시</Badge>);

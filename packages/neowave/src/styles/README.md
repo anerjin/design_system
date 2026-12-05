@@ -1,7 +1,7 @@
 # NEOWAVE 스타일 규칙
 
 `@neowave/core`의 스타일은 **프레임워크 없는 순수 CSS**입니다(daisyUI·Tailwind 없음). 유틸리티 클래스는 없습니다.
-색은 **흰색과 검은색 사이의 순수 회색(R = G = B)만** 씁니다. 색상이 있는 것은 상태 4가지(info·success·warning·error)뿐입니다. Pretendard 본문, 중립 그림자, 큰 라운드를 씁니다(형태 기준은 neowave.one).
+UI는 **흰색과 검은색 사이의 순수 회색(R = G = B)만** 씁니다. 색상이 있는 것은 상태 4가지(info·success·warning·error)와, 콘텐츠에만 쓰는 분류색 6개(`cat-1…6`)뿐입니다. Pretendard 본문, 중립 그림자, 큰 라운드를 씁니다(형태 기준은 neowave.one).
 
 ## 파일
 
@@ -75,9 +75,10 @@ const COLOR: Record<ButtonColor, string> = {
 | `accent` | 짙은 회색 `#404040` / 흰 글자 | 선택·체크·진행·활성 표시 |
 | `secondary` | 옅은 회색 `#D4D4D4` / 검정 글자 | 보조 버튼 |
 | `neutral` | 중간 회색 `#525252` / 흰 글자 | 무채색 강조 |
-| `info` `success` `warning` `error` | 파랑/초록/앰버/빨강 | 상태 (**유일한 유채색**) |
+| `info` `success` `warning` `error` | 파랑/초록/앰버/빨강 | 상태 — 상태를 말할 때만 |
+| `cat-1` … `cat-6` (+ `-soft` `-strong`, `cat-content`) | 남색/황토/청록/분홍/보라/올리브 | **콘텐츠의 분류**만: 차트 계열, 분류 태그(Badge `category`), 트랙·분야·제품 구분. 버튼·메뉴·제목·바탕에는 쓰지 않는다. `-soft`(14% tint) 위 `-strong` 글자는 AA |
 | `canvas` `elevated` `surface` `card` | `#FAFAFA` `#F3F3F3` `#E5E5E5` `#FFFFFF` | 바탕 → 카드 |
-| `tone-1` … `tone-4` | `#525252` → `#D4D4D4` | 차트·아바타·태그용 장식 회색 (1이 가장 짙음) |
+| `tone-1` … `tone-4` | `#525252` → `#D4D4D4` | 아바타·그림의 장식 회색 (1이 가장 짙음). 뜻이 있는 분류는 `cat-*` |
 | `ink` `ink-muted` `ink-subtle` | 본문 / 보조 / 플레이스홀더 전용 | 텍스트 |
 | `<역할>-strong` | 역할색의 진한 버전 | 밝은 바탕 위 역할색 **텍스트·아이콘** (outline·soft·ghost·link). `accent`는 `accent-strong` |
 

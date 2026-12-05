@@ -96,6 +96,7 @@ function readBase() {
     for (const { prelude, body, statement } of list) {
       if (statement) continue; // `@layer tokens, themes, …;` 같은 최상위 문
       if (prelude.startsWith('@media')) continue; // reduced motion 등 조건부 값은 기준이 아니다
+      if (prelude.startsWith('[data-nw-palette=')) continue; // 콘텐츠 범위(neutral)가 분류색을 회색으로 되돌리는 것은 기준이 아니다
       if (/^@layer\s+prefs/.test(prelude)) continue; // 사용자 설정(모션 줄이기 등)은 기준이 아니다
       if (prelude.startsWith('@layer')) {
         visit(blocks(body));
@@ -219,6 +220,18 @@ function pickMode(v, mode) {
 /** → [r, g, b, a] (0–255, 0–1) 또는 null */
 function parseColor(v) {
   v = v.trim().toLowerCase();
+  // color-mix(in srgb, A p%, B) — 분류색 짝(-soft, -strong)처럼 tokens.css가 만든 색. srgb 섞기만 읽는다
+  const mixed = v.match(/^color-mix\(\s*in srgb\s*,(.*)\)$/);
+  if (mixed) {
+    const [a, b] = splitTop(mixed[1], ',').map((s) => s.trim());
+    const pa = a.match(/^(.*\S)\s+([\d.]+)%$/);
+    const ca = parseColor(pa ? pa[1] : a);
+    const cb = parseColor(b);
+    if (!ca || !cb) return null;
+    const p = pa ? Number(pa[2]) / 100 : 0.5;
+    if (cb[3] === 0) return [ca[0], ca[1], ca[2], ca[3] * p];
+    return [0, 1, 2, 3].map((k) => ca[k] * p + cb[k] * (1 - p));
+  }
   if (v === 'white') return [255, 255, 255, 1];
   if (v === 'black') return [0, 0, 0, 1];
   if (v === 'transparent') return [0, 0, 0, 0];
@@ -285,6 +298,12 @@ function pairs() {
   }
   ['--nw-canvas', '--nw-card'].forEach((bg) => list.push({ fg: ['--nw-focus-color'], bg, min: 3, kind: 'focus' }));
   for (let i = 1; i <= 6; i++) ['--nw-canvas', '--nw-card'].forEach((bg) => list.push({ fg: [`--nw-cat-${i}`], bg, min: 3, kind: 'warn' }));
+  // 분류 태그: 옅은 tint 위의 -strong 글자(AA), 꽉 찬 분류색 위의 -content 글자
+  for (let i = 1; i <= 6; i++) {
+    for (const surface of ['--nw-canvas', '--nw-elevated', '--nw-card'])
+      list.push({ fg: [`--nw-cat-${i}-strong`], bg: [`--nw-cat-${i}-soft`], on: surface, min: 4.5, kind: 'warn' });
+    list.push({ fg: ['--nw-cat-content'], bg: [`--nw-cat-${i}`], min: 4.5, kind: 'warn' });
+  }
   return list.map((p) => ({ ...p, bg: Array.isArray(p.bg) ? p.bg : [p.bg] }));
 }
 

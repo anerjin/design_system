@@ -4,6 +4,18 @@ import { cx, type Color, type Size } from './utils';
 
 export type BadgeVariant = 'solid' | 'outline' | 'dash' | 'soft' | 'ghost';
 
+/** 분류 색 번호 — `--nw-cat-1…6` */
+export type BadgeCategory = 1 | 2 | 3 | 4 | 5 | 6;
+
+const CATEGORY: Record<BadgeCategory, string> = {
+  1: 'nw-badge--cat-1',
+  2: 'nw-badge--cat-2',
+  3: 'nw-badge--cat-3',
+  4: 'nw-badge--cat-4',
+  5: 'nw-badge--cat-5',
+  6: 'nw-badge--cat-6',
+};
+
 const COLOR: Record<Color, string> = {
   neutral: 'nw-badge--neutral',
   primary: 'nw-badge--primary',
@@ -34,6 +46,12 @@ const SIZE: Record<Size, string> = {
 export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
   /** 시맨틱 색상. 생략하면 기본 뱃지 */
   color?: Color;
+
+  /**
+   * 분류 색(`--nw-cat-1…6`) — 상태가 아니라 종류만 나누는 태그(트랙 · 분야 · 제품 · 라벨).
+   * 같은 종류는 늘 같은 번호를 준다. `variant="soft"`(옅은 바탕 + 진한 글자)와 쓰는 것이 기본. `color`보다 앞선다
+   */
+  category?: BadgeCategory;
 
   /**
    * 뱃지 스타일. `color`와 조합해서 쓴다.
@@ -93,12 +111,14 @@ export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
  * <Badge variant="outline" color="error" size="sm">실패</Badge>
  * <Badge dot color="warning" size="xs" />
  * <Badge count={unread} max={99} color="primary" size="sm" />
+ * <Badge category={3} variant="soft">디자인</Badge>
  * ```
  */
 export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
   (
     {
       color,
+      category,
       variant = 'solid',
       size = 'md',
       dot = false,
@@ -127,7 +147,7 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
 
     const classes = cx(
       'nw-badge',
-      color && COLOR[color],
+      category ? CATEGORY[category] : color && COLOR[color],
       VARIANT[variant],
       SIZE[size],
       dot && 'nw-badge--dot',
