@@ -1,0 +1,152 @@
+/* NEOWAVE RatingSummary
+ *
+ *   .nw-rating-summary            root; --stack (평균 위, 막대 아래) | --side (평균 왼쪽, 막대 오른쪽)
+ *     --sm | --md                 평균 숫자 크기·줄 간격
+ *     .nw-rating-summary__score   평균 숫자 · 별(core Rating) · 개수 문장
+ *     .nw-rating-summary__bars    점수 줄 묶음 (role=group 버튼 | role=list)
+ *       .nw-rating-summary__all   '전체' 토글(고를 수 있을 때)
+ *       .nw-rating-summary__row   점수 · 막대 · 개수; 버튼이면 [aria-pressed]
+ *         __label | __track > __fill | __count
+ *
+ * Motion: 막대가 처음 그려질 때 왼쪽에서 자란다(@starting-style, scale × --nw-motion, base).
+ * 고른 줄의 배경·글자색은 빠르게 바뀐다. 움직이는 hover는 없다(색만).
+ */
+@layer components {
+  .nw-rating-summary {
+    --_value: var(--nw-text-5xl);
+    --_row-gap: 0.125rem;
+
+    display: grid;
+    gap: 1rem;
+    min-width: 0;
+    color: var(--nw-ink);
+  }
+  .nw-rating-summary--sm {
+    --_value: var(--nw-text-4xl);
+    --_row-gap: 0;
+  }
+  .nw-rating-summary--side {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 1.5rem 2rem;
+  }
+
+  .nw-rating-summary__score {
+    display: grid;
+    justify-items: start;
+    gap: 0.375rem;
+  }
+  .nw-rating-summary--side .nw-rating-summary__score {
+    justify-items: center;
+    text-align: center;
+  }
+  .nw-rating-summary__score > p {
+    margin: 0;
+  }
+  .nw-rating-summary__value {
+    font-family: var(--nw-font-heading);
+    font-size: var(--_value);
+    font-weight: var(--nw-weight-strong);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: var(--nw-tracking-display);
+    line-height: 1;
+  }
+  .nw-rating-summary__total {
+    color: var(--nw-ink-muted);
+    font-size: var(--nw-text-sm);
+  }
+
+  .nw-rating-summary__bars {
+    display: grid;
+    gap: var(--_row-gap);
+    min-width: 0;
+  }
+
+  .nw-rating-summary__all,
+  .nw-rating-summary__row {
+    width: 100%;
+    margin: 0;
+    padding: 0.3125rem 0.5rem;
+    border: 0;
+    border-radius: var(--nw-radius-item);
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: var(--nw-text-sm);
+    text-align: start;
+  }
+  .nw-rating-summary__all {
+    margin-bottom: 0.25rem;
+    font-weight: var(--nw-weight-medium);
+  }
+  .nw-rating-summary__row {
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr) 3.5rem;
+    align-items: center;
+    gap: 0.625rem;
+  }
+  :is(button.nw-rating-summary__row, .nw-rating-summary__all) {
+    cursor: pointer;
+    transition:
+      background-color var(--nw-transition-fast),
+      color var(--nw-transition-fast);
+  }
+  :is(button.nw-rating-summary__row, .nw-rating-summary__all):hover:not(:disabled) {
+    background: var(--nw-surface);
+  }
+  :is(button.nw-rating-summary__row, .nw-rating-summary__all):focus-visible {
+    outline: var(--nw-focus-width) solid var(--nw-focus-color);
+    outline-offset: calc(var(--nw-focus-offset) * -1);
+  }
+  :is(button.nw-rating-summary__row, .nw-rating-summary__all)[aria-pressed='true'] {
+    background: var(--nw-selected-soft);
+    color: var(--nw-selected-strong);
+  }
+  button.nw-rating-summary__row:disabled {
+    cursor: default;
+    opacity: 0.5;
+  }
+
+  .nw-rating-summary__label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.1875rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .nw-rating-summary__label > svg {
+    color: var(--nw-warning);
+  }
+  .nw-rating-summary__track {
+    display: block;
+    height: 0.375rem;
+    overflow: hidden;
+    border-radius: var(--nw-radius-track);
+    background: color-mix(in srgb, var(--nw-ink-muted) 18%, transparent);
+  }
+  .nw-rating-summary__fill {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--nw-warning);
+    transform-origin: left center;
+    scale: var(--_share) 1;
+    transition: scale var(--nw-transition-base);
+  }
+  .nw-rating-summary__fill:dir(rtl) {
+    transform-origin: right center;
+  }
+  @starting-style {
+    .nw-rating-summary__fill {
+      scale: calc(var(--_share) * (1 - var(--nw-motion))) 1;
+    }
+  }
+  .nw-rating-summary__count {
+    color: var(--nw-ink-muted);
+    font-size: var(--nw-text-xs);
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+  [aria-pressed='true'] > .nw-rating-summary__count {
+    color: inherit;
+  }
+}
