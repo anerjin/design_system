@@ -46,7 +46,7 @@ import {
 } from './kanban-board-data';
 import { KanbanCardFace, summarizeTask } from './kanban-board-card';
 import { KanbanDetail } from './kanban-board-detail';
-import { useFlip } from './kanban-board-motion';
+import { useFlip } from '../shared/flip';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { copyText } from '../shared/clipboard';
 import { scrollBehavior } from '../shared/motion';

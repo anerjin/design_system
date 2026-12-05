@@ -1,5 +1,5 @@
 import { useCallback, useLayoutEffect, useRef, type RefObject } from 'react';
-import { prefersReducedMotion } from '../shared/motion';
+import { prefersReducedMotion } from './motion';
 
 /**
  * FLIP — 상태를 바꾸기 전에 `capture()`로 `[data-flip-id]` 요소의 위치를 재 두면, 다음 커밋 직후
