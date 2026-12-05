@@ -69,7 +69,14 @@ export { Carousel } from './Carousel';
 export type { CarouselProps, CarouselItem, CarouselDirection, CarouselSnap, CarouselEffect } from './Carousel';
 
 export { ChatBubble } from './ChatBubble';
-export type { ChatBubbleProps, ChatSide } from './ChatBubble';
+export type {
+  ChatBubbleProps,
+  ChatSide,
+  ChatBubbleSize,
+  ChatBubbleVariant,
+  ChatBubblePosition,
+  ChatBubbleStatus,
+} from './ChatBubble';
 
 export { Collapse } from './Collapse';
 export type { CollapseProps, CollapseIcon, CollapseVariant } from './Collapse';

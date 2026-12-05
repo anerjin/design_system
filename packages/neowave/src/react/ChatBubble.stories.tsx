@@ -23,6 +23,15 @@ const meta: Meta<typeof ChatBubble> = {
         { name: 'avatar', type: 'ReactNode' },
         { name: 'header', type: 'ReactNode', description: '이름·시각' },
         { name: 'footer', type: 'ReactNode', description: '읽음·전송 상태' },
+        { name: 'size', type: 'sm | md', defaultValue: 'md', description: 'sm = 본문 14px(카드·패널 안)' },
+        { name: 'variant', type: 'bubble | plain', defaultValue: 'bubble', description: 'plain = 말풍선 없이 글만(AI 답변)' },
+        {
+          name: 'position',
+          type: 'single | first | middle | last',
+          defaultValue: 'single',
+          description: '잇단 메시지 묶음 — 꼬리·아바타는 last에만',
+        },
+        { name: 'status', type: 'sent | sending | failed', defaultValue: 'sent', description: '보내는 중(흐림)·실패(오류 톤)' },
       ],
     },
   },
@@ -121,4 +130,55 @@ export const NewMessages: Story = {
       </div>
     );
   },
+};
+
+/** 잇단 메시지 묶음 — `position`. 꼬리와 아바타는 마지막에만, 이름은 첫 메시지에만. `size="sm"`은 카드 안 대화 크기 */
+export const Grouped: Story = {
+  parameters: { layout: 'padded' },
+  render: () => {
+    const avatar = <Avatar size="xs" name="김서준" color="primary" />;
+    return (
+      <div className="ex-stack" style={{ maxWidth: 420, gap: 0 }}>
+        <ChatBubble size="sm" position="first" avatar={avatar} header="김서준">
+          회의 자료 올려 두었어요.
+        </ChatBubble>
+        <ChatBubble size="sm" position="middle" avatar={avatar}>
+          {'슬라이드 12쪽 숫자만\n한 번 확인해 주세요.'}
+        </ChatBubble>
+        <ChatBubble size="sm" position="last" avatar={avatar}>
+          고마워요!
+        </ChatBubble>
+        <ChatBubble size="sm" side="end" color="primary" position="first">
+          네, 지금 볼게요.
+        </ChatBubble>
+        <ChatBubble size="sm" side="end" color="primary" position="last" status="sending" footer="보내는 중…">
+          숫자 고쳐서 다시 올릴게요.
+        </ChatBubble>
+        <ChatBubble size="sm" side="end" color="primary" status="failed" footer="보내지 못했습니다">
+          파일이 너무 커요.
+        </ChatBubble>
+      </div>
+    );
+  },
+};
+
+/** 말풍선 없이 — `variant="plain"`. AI 답변처럼 폭을 다 쓰는 긴 글 */
+export const Plain: Story = {
+  parameters: { layout: 'padded' },
+  render: () => (
+    <div className="ex-stack" style={{ maxWidth: 520 }}>
+      <ChatBubble size="sm" side="end" color="primary">
+        이번 주 배포 일정을 요약해 줘.
+      </ChatBubble>
+      <ChatBubble
+        variant="plain"
+        size="sm"
+        header="NEOWAVE"
+        avatar={<Avatar size="xs" initials="AI" color="accent" />}
+        footer="방금"
+      >
+        {'이번 주에는 배포가 두 번 있습니다.\n\n· 화요일 — 결제 화면 개선\n· 목요일 — 알림 설정 이전\n\n목요일 배포 전에 QA 확인이 하나 남아 있어요.'}
+      </ChatBubble>
+    </div>
+  ),
 };
