@@ -27,7 +27,10 @@ const PERIODS: { key: PeriodKey; label: string; long: string }[] = [
   { key: '90d', label: '90일', long: '최근 90일' },
 ];
 
-/** 순서 = 차트 조각 색 순서(Chart 기본 팔레트). 목록의 색 견본도 같은 순서로 칠한다. */
+/**
+ * 순서 = 분류색 번호(Chart 기본 팔레트 cat-1…5): 검색 1 · 직접 방문 2 · 소셜 3 · 추천 4 · 이메일 5.
+ * 대시보드 02 방문 채널(dashboardCommerceData)과 같은 번호. 목록 · 견본도 이 순서라 정렬해도 채널 색은 그대로다.
+ */
 const CHANNELS = [
   { id: 'search', name: '검색' },
   { id: 'direct', name: '직접 방문' },

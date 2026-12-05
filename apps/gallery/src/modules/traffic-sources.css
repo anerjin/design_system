@@ -106,7 +106,7 @@
   width: 10px;
   height: 10px;
   border-radius: var(--nw-radius-xs);
-  background: var(--traffic-sources-color, var(--nw-accent));
+  background: var(--traffic-sources-color, var(--nw-cat-1));
   transition: scale var(--nw-spring-pop);
 }
 .traffic-sources-row[data-active] .traffic-sources-swatch {
