@@ -27,7 +27,7 @@ core 컴포넌트, 모듈, 레이아웃 CSS 모두에 적용된다. 원문은 `p
 - **색 × 변형**은 로컬 변수로: 색 수정자는 `--_tone`/`--_on-tone`만 바꾸고 변형(outline·soft·ghost)이 그 값을 소비한다(`components/button.css`가 기준).
 - **포커스**: `:focus-visible { outline: var(--nw-focus-width) solid var(--nw-focus-color); outline-offset: var(--nw-focus-offset); }`.
   잘리는 목록 항목만 `box-shadow: var(--nw-focus-ring-inset)`.
-  글자 입력 필드(Input·Textarea·Composer·DatePicker·NumberInput, 화면이 직접 만든 입력칸도)는 바깥 링 없이 테두리 색 `--nw-field-focus`만 — 검은 outline·`--nw-focus-ring`을 두르지 않는다.
+  필드(Input·Textarea·Composer·DatePicker·NumberInput·Select, 화면이 직접 만든 입력칸도)는 바깥 링 없이 테두리 색 `--nw-field-focus`만 — 검은 outline·`--nw-focus-ring`을 두르지 않는다.
 - **글자 크기**: 16px rem 기준. UI 본문 `--nw-text-sm`(14px), 캡션 `--nw-text-xs`(12px). 12px 밑으로 내리지 않는다.
 
 ## 2. 토큰 고르기
