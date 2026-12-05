@@ -115,6 +115,15 @@ const KNOWN = [
     answer: 'core SectionHeading (제목·설명까지 한 묶음) · 한 줄만이면 Typography variant=overline. 히어로 디스플레이(cta-banner·landing-hero)·기사·강의 머리는 한 화면짜리 제목이라 둔다',
   },
   {
+    name: '상세 페이지 구역(목차 점프 제목) · 머리 / 본문 | 붙는 옆 칸을 직접 짬',
+    // 구역 제목(h2 · -section-title)에 scroll-margin-top — 목차가 점프해 포커스하는 제목. 랜딩 · 대시보드의 앵커 구역(구역 자체에만)은 빼고
+    test: (f) =>
+      /\.css$/.test(f.name) &&
+      !/(^|\/)(detail-page|section-nav)\.css$/.test(f.name) &&
+      /^\.[a-z0-9-]+-section(-head)?(\s+h2|-title)\s*\{[^}]*scroll-margin-top/m.test(f.src),
+    answer: 'layouts/detail-page — DetailSection(id · title · extra · divided) · 머리 / 본문 | 옆 칸은 DetailPage(head · aside · after)',
+  },
+  {
     name: '복사 버튼의 복사됨 상태를 직접 짬',
     test: (f) => /.tsx$/.test(f.name) && /setCopied|'복사됨'/.test(f.src) && !/CopyButton/.test(f.src),
     answer: 'core CopyButton (복사만 하고 토스트로 알리면 shared copyWithToast)',
