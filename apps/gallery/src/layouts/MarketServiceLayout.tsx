@@ -6,6 +6,7 @@ import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { formatNumber, won } from '../shared/format';
 import { layoutPage, useHashParam, hashParam } from '../shared/hash';
 import { notify } from '../shared/toast';
+import { DetailSection } from './detail-page';
 import { SectionNav, useSectionSpy } from './section-nav';
 import { ThumbArt, type ThumbTone } from './thumb-art';
 import {
@@ -118,12 +119,9 @@ function MarketServicePage({ service }: { service: MarketService }) {
   ];
 
   const section = (id: SectionId, title: ReactNode, children: ReactNode) => (
-    <section id={elementId(id)} className="market-service-section" aria-labelledby={`${elementId(id)}-title`}>
-      <h2 id={`${elementId(id)}-title`} className="market-service-section-title">
-        {title}
-      </h2>
+    <DetailSection id={elementId(id)} title={title}>
       {children}
-    </section>
+    </DetailSection>
   );
 
   const panel = (where: 'side' | 'drawer') => (
@@ -261,12 +259,9 @@ function MarketServicePage({ service }: { service: MarketService }) {
               {section('faq', '자주 묻는 질문', <MarketFaq service={service} />)}
 
               {more.list.length > 0 && (
-                <section className="market-service-section" aria-labelledby={`${uid}-more`}>
-                  <h2 id={`${uid}-more`} className="market-service-section-title">
-                    {more.title}
-                  </h2>
+                <DetailSection id={`${uid}-more`} title={more.title}>
                   <MarketMore list={more.list} />
-                </section>
+                </DetailSection>
               )}
             </div>
 

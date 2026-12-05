@@ -205,29 +205,7 @@
 }
 
 /* ---- 구역 ---------------------------------------------------------------- */
-.course-detail-section {
-  display: grid;
-  gap: 16px;
-  scroll-margin-top: 56px;
-}
-.course-detail-section-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-}
-.course-detail-section h2 {
-  margin: 0;
-  font-size: var(--nw-text-xl);
-  /* 목차 아래로 숨지 않게 */
-  scroll-margin-top: 64px;
-}
-.course-detail-section h2:focus-visible {
-  outline: none;
-  border-radius: var(--nw-radius-xs);
-  box-shadow: var(--nw-focus-ring);
-}
+/* 구역 제목 · 점프 위치 · 포커스는 detail-page의 DetailSection */
 .course-detail-link {
   display: inline-flex;
   align-items: center;

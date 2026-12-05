@@ -73,12 +73,15 @@
 .detail-section {
   display: grid;
   gap: 16px;
-  padding: 28px 0;
-  border-bottom: var(--nw-divider-width) solid var(--nw-divider-color);
+  min-width: 0;
   /* 붙은 목차 아래로 숨지 않게 */
   scroll-margin-top: 56px;
 }
-.detail-section:last-child {
+.detail-section--divided {
+  padding: 28px 0;
+  border-bottom: var(--nw-divider-width) solid var(--nw-divider-color);
+}
+.detail-section--divided:last-child {
   border-bottom: 0;
 }
 .detail-section-head {

@@ -7,6 +7,7 @@ import { copyWithToast } from '../shared/clipboard';
 import { formatNumber, won } from '../shared/format';
 import { layoutPage, useHashParam } from '../shared/hash';
 import { notify } from '../shared/toast';
+import { DetailPage, DetailSection } from './detail-page';
 import { ListingPrice, ListingRating } from './listing-card';
 import { SectionNav, useSectionSpy } from './section-nav';
 import { StayBookCard, type StayBookPanel } from './stay-detail-book';
@@ -163,15 +164,9 @@ function StayDetail({ stay }: { stay: Stay }) {
   const share = () => copyWithToast(`${window.location.origin}${window.location.pathname}${stayHref.detail(stay.id)}`, { ok: '숙소 링크를 복사했어요.' });
 
   const section = (id: SectionId, title: ReactNode, children: ReactNode, extra?: ReactNode) => (
-    <section id={sectionId(id)} className="stay-detail-section" aria-labelledby={`${sectionId(id)}-h`}>
-      <div className="stay-detail-section-head">
-        <h2 id={`${sectionId(id)}-h`} tabIndex={-1}>
-          {title}
-        </h2>
-        {extra}
-      </div>
+    <DetailSection divided id={sectionId(id)} title={title} extra={extra}>
       {children}
-    </section>
+    </DetailSection>
   );
 
   const searchQuery = { ...query, region: stay.region, range, guests: { ...guests, rooms: 1 } };
@@ -179,8 +174,10 @@ function StayDetail({ stay }: { stay: Stay }) {
   return (
     <StaySite bodyRef={bodyRef}>
       <div className="stay-detail">
-        <div className="stay-detail-body">
-          <header className="stay-detail-head">
+        <DetailPage
+          asideLabel="예약"
+          head={
+            <>
             <Breadcrumb
               size="sm"
               items={[
@@ -221,9 +218,9 @@ function StayDetail({ stay }: { stay: Stay }) {
               </div>
             </div>
             <StayPhotos stay={stay} onOpen={setViewer} />
-          </header>
-
-          <aside className="stay-detail-aside">
+            </>
+          }
+          aside={
             <StayBookCard
               id={uid}
               stay={stay}
@@ -250,9 +247,8 @@ function StayDetail({ stay }: { stay: Stay }) {
               }}
               ctaRef={ctaRef}
             />
-          </aside>
-
-          <div className="stay-detail-main">
+          }
+        >
             <SectionNav
               label="숙소 정보"
               items={SECTIONS.map((s) => ({ id: s.id, label: s.label, extra: s.id === 'reviews' ? formatNumber(stay.reviews) : undefined }))}
@@ -334,8 +330,7 @@ function StayDetail({ stay }: { stay: Stay }) {
             {section('reviews', `후기 ${formatNumber(stay.reviews)}개`, <StayReviews stay={stay} />)}
             {section('location', '위치', <StayLocation stay={stay} />)}
             {section('policy', '취소 규정', <StayPolicy stay={stay} checkIn={range.start} total={quote?.total ?? null} />)}
-          </div>
-        </div>
+        </DetailPage>
 
         {/* 좁을 때만 보이는 아래 예약 줄 */}
         <div className="stay-detail-bar">

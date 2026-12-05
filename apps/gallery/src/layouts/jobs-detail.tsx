@@ -190,16 +190,16 @@ export function JobDetail({ job, saved, application, savedIds, appliedIds, onTog
         href={(id) => layoutPage(JOBS_ID, { job: job.id, section: id })}
         onJump={jump}
       />
-      <DetailSection id={sectionId('duties')} title="주요 업무">
+      <DetailSection divided id={sectionId('duties')} title="주요 업무">
         {list(job.duties)}
       </DetailSection>
-      <DetailSection id={sectionId('requirements')} title="자격 요건">
+      <DetailSection divided id={sectionId('requirements')} title="자격 요건">
         {list(job.requirements)}
       </DetailSection>
-      <DetailSection id={sectionId('preferred')} title="우대 사항">
+      <DetailSection divided id={sectionId('preferred')} title="우대 사항">
         {list(job.preferred)}
       </DetailSection>
-      <DetailSection id={sectionId('process')} title="채용 절차">
+      <DetailSection divided id={sectionId('process')} title="채용 절차">
         <Steps
           className="jobs-detail-steps"
           direction="vertical"
@@ -209,7 +209,7 @@ export function JobDetail({ job, saved, application, savedIds, appliedIds, onTog
         />
         <p className="jobs-detail-note">단계마다 결과를 메일로 알려 드려요. 서류 검토는 보통 일주일 안에 끝나요.</p>
       </DetailSection>
-      <DetailSection id={sectionId('company')} title={`${company.name}은 이런 곳이에요`}>
+      <DetailSection divided id={sectionId('company')} title={`${company.name}은 이런 곳이에요`}>
         <p className="jobs-detail-text">{company.about}</p>
         <ul className="jobs-detail-benefits" aria-label="복지 · 혜택">
           {company.benefits.map((benefit) => (

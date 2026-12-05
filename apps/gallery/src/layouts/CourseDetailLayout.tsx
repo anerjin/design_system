@@ -9,6 +9,7 @@ import { copyWithToast } from '../shared/clipboard';
 import { layoutPage, useHashParam } from '../shared/hash';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { ThumbArt } from './thumb-art';
+import { DetailSection } from './detail-page';
 import { SectionNav, useSectionSpy } from './section-nav';
 import { CoursePrice, CourseRating, CourseSite, courseHref, useCourseStore } from './course-site';
 import { CourseCurriculum, CourseFaq, CourseInstructorCard, CourseRelated, CourseReviews } from './course-detail-sections';
@@ -116,15 +117,9 @@ function CourseDetail({ course }: { course: CatalogCourse }) {
   ];
 
   const section = (id: SectionId, title: ReactNode, children: ReactNode, extra?: ReactNode) => (
-    <section id={sectionId(id)} className="course-detail-section" aria-labelledby={`${sectionId(id)}-h`}>
-      <div className="course-detail-section-head">
-        <h2 id={`${sectionId(id)}-h`} tabIndex={-1}>
-          {title}
-        </h2>
-        {extra}
-      </div>
+    <DetailSection id={sectionId(id)} title={title} extra={extra}>
       {children}
-    </section>
+    </DetailSection>
   );
 
   return (
@@ -246,16 +241,18 @@ function CourseDetail({ course }: { course: CatalogCourse }) {
             {section('reviews', '수강평', <CourseReviews course={course} />)}
             {section('faq', '자주 묻는 질문', <CourseFaq />)}
 
-            <section className="course-detail-section" aria-labelledby={`${uid}-related`}>
-              <div className="course-detail-section-head">
-                <h2 id={`${uid}-related`}>함께 보는 강의</h2>
+            <DetailSection
+              id={`${uid}-related`}
+              title="함께 보는 강의"
+              extra={
                 <a className="course-detail-link" href={courseHref.catalog({ field: course.field })}>
                   {fieldLabel(course.field)} 강의 모두 보기
                   <Icon name="arrow-right" size={14} />
                 </a>
-              </div>
+              }
+            >
               <CourseRelated course={course} />
-            </section>
+            </DetailSection>
           </div>
         </div>
 

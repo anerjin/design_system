@@ -113,21 +113,7 @@
 }
 
 /* ---- 구역 ---------------------------------------------------------------- */
-.market-service-section {
-  display: grid;
-  gap: 16px;
-  min-width: 0;
-}
-.market-service-section-title {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  margin: 0;
-  font-size: var(--nw-text-lg);
-  font-weight: var(--nw-heading-weight);
-  scroll-margin-top: 64px;
-  outline: none;
-}
+/* 구역 제목 · 점프 위치 · 포커스는 detail-page의 DetailSection */
 .market-service-intro {
   max-width: 68ch;
 }
