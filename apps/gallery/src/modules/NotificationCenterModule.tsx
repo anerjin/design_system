@@ -1,6 +1,6 @@
 import './notification-center.css';
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
-import { Avatar, Badge, Button, EmptyState, FieldsetHint, Icon, MentionText, Tabs } from '@neowave/core';
+import { Avatar, Badge, Button, EmptyState, FieldsetHint, Icon, MentionText, Status, Tabs } from '@neowave/core';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { dayLabel, relativeTime, useNow } from '../shared/time';
 import { notify } from '../shared/toast';
@@ -265,7 +265,7 @@ export function NotificationCenterModule({
               <Icon name="x" size={14} />
             </Button>
           </div>
-          {!item.read && <span className="notification-center-dot" aria-hidden="true" />}
+          {!item.read && <Status color="primary" size="sm" aria-hidden="true" className="notification-center-dot" />}
         </div>
       </li>
     );

@@ -399,7 +399,7 @@ export const moduleCatalog: ModuleDefinition[] = [
     description: '나를 부른 소식과 읽지 않은 알림을 날짜별로 모아 확인하세요.',
     category: '커뮤니케이션',
     icon: 'bell',
-    components: ['Tabs', 'Avatar', 'Mention', 'Badge', 'FieldsetHint', 'EmptyState', 'Button', 'Toast', 'Icon'],
+    components: ['Tabs', 'Avatar', 'Mention', 'Badge', 'Status', 'FieldsetHint', 'EmptyState', 'Button', 'Toast', 'Icon'],
     source: 'NotificationCenterModule.tsx',
   },
   {
