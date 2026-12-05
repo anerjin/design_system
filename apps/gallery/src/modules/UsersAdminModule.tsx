@@ -1,12 +1,15 @@
 import './users-admin.css';
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import {
   AutoHeight,
   Avatar,
+  AvatarLabel,
   Badge,
   Button,
   Dropdown,
+  EmptyState,
   Fieldset,
+  HighlightText,
   Icon,
   Input,
   Label,
@@ -96,23 +99,6 @@ const matchesSearch = (user: User, filters: Filters) => {
 const matchesAll = (user: User, filters: Filters) =>
   matchesSearch(user, filters) && (filters.status === 'all' || user.status === filters.status);
 
-
-/** 한글 이름은 끝 두 글자, 영문(초대 직후 메일 아이디)은 앞 두 글자 */
-const initialsOf = (name: string) => (/[가-힣]/.test(name) ? name.slice(-2) : name.slice(0, 2));
-
-/** 검색어와 겹치는 부분을 <mark>로 감싼다 */
-function mark(text: string, query: string): ReactNode {
-  const needle = query.trim().toLowerCase();
-  const at = needle ? text.toLowerCase().indexOf(needle) : -1;
-  if (at < 0) return text;
-  return (
-    <>
-      {text.slice(0, at)}
-      <mark className="users-admin-mark">{text.slice(at, at + needle.length)}</mark>
-      {text.slice(at + needle.length)}
-    </>
-  );
-}
 
 /** 한 명이면 이름, 여럿이면 인원수. 뒤에 붙는 조사는 둘 다 받침이 있다(님을 · 명을) */
 const subject = (list: User[]) => (list.length === 1 ? `${list[0].name} 님` : `${list.length}명`);
@@ -294,16 +280,17 @@ export function UsersAdminModule() {
       sortable: true,
       sortFn: (a, b) => a.name.localeCompare(b.name, 'ko'),
       render: (_, user) => (
-        <span className="users-admin-person">
-          <Avatar size="xs" color={user.status === 'invited' ? 'secondary' : 'neutral'} initials={initialsOf(user.name)} />
-          <strong className="users-admin-name">{mark(user.name, filters.query)}</strong>
-        </span>
+        <AvatarLabel
+          className="users-admin-person"
+          avatar={<Avatar size="xs" color={user.status === 'invited' ? 'secondary' : 'neutral'} name={user.name} />}
+          title={<HighlightText text={user.name} query={filters.query} />}
+        />
       ),
     },
     {
       key: 'email',
       label: '이메일',
-      render: (_, user) => <span className="users-admin-email">{mark(user.email, filters.query)}</span>,
+      render: (_, user) => <HighlightText className="users-admin-email" text={user.email} query={filters.query} />,
     },
     {
       key: 'role',
@@ -373,31 +360,30 @@ export function UsersAdminModule() {
         )
       }
     />
+  ) : users.length ? (
+    <EmptyState
+      variant="dashed"
+      icon={<Icon name="search" />}
+      title="조건에 맞는 사용자가 없습니다"
+      description={`${filters.query.trim() ? `‘${filters.query.trim()}’ 검색어나 ` : ''}필터를 바꾸거나 초기화해 보세요.`}
+      actions={
+        <Button size="sm" variant="surface" leftIcon={<Icon name="refresh-cw" size={14} />} onClick={() => updateFilters(ALL)}>
+          필터 초기화
+        </Button>
+      }
+    />
   ) : (
-    <div className="users-admin-empty">
-      <span className="users-admin-empty-icon" aria-hidden="true">
-        <Icon name={users.length ? 'search' : 'users'} size={22} />
-      </span>
-      {users.length ? (
-        <>
-          <strong>조건에 맞는 사용자가 없습니다</strong>
-          <p className="module-muted">
-            {filters.query.trim() ? `‘${filters.query.trim()}’ 검색어나 ` : ''}필터를 바꾸거나 초기화해 보세요.
-          </p>
-          <Button size="sm" variant="surface" leftIcon={<Icon name="refresh-cw" size={14} />} onClick={() => updateFilters(ALL)}>
-            필터 초기화
-          </Button>
-        </>
-      ) : (
-        <>
-          <strong>사용자가 없습니다</strong>
-          <p className="module-muted">팀원을 초대해 워크스페이스를 함께 쓰세요.</p>
-          <Button size="sm" color="primary" leftIcon={<Icon name="user-round-plus" size={14} />} onClick={openInvite}>
-            사용자 초대
-          </Button>
-        </>
-      )}
-    </div>
+    <EmptyState
+      variant="dashed"
+      icon={<Icon name="users" />}
+      title="사용자가 없습니다"
+      description="팀원을 초대해 워크스페이스를 함께 쓰세요."
+      actions={
+        <Button size="sm" color="primary" leftIcon={<Icon name="user-round-plus" size={14} />} onClick={openInvite}>
+          사용자 초대
+        </Button>
+      }
+    />
   );
 
   const actionLabel = (label: string) => (compact ? { 'aria-label': label, title: label, shape: 'square' as const } : {});
@@ -413,23 +399,7 @@ export function UsersAdminModule() {
           aria-label="이름 또는 이메일로 검색"
           placeholder="이름 또는 이메일 검색"
           leftIcon={<Icon name="search" size={16} />}
-          rightIcon={
-            filters.query ? (
-              <Button
-                size="xs"
-                variant="ghost"
-                shape="circle"
-                className="users-admin-clear"
-                aria-label="검색어 지우기"
-                onClick={() => {
-                  updateFilters({ query: '' });
-                  searchRef.current?.focus();
-                }}
-              >
-                <Icon name="x" size={12} />
-              </Button>
-            ) : undefined
-          }
+          clearable
           value={filters.query}
           onChange={(event) => updateFilters({ query: event.target.value })}
         />
@@ -452,15 +422,11 @@ export function UsersAdminModule() {
           className="users-admin-tabs"
           activeKey={filters.status}
           onChange={(key) => updateFilters({ status: key as Filters['status'] })}
-          contentClassName="users-admin-panels"
+          panelSpacing="sm"
           items={STATUS_TABS.map((tab) => ({
             key: tab.key,
             label: tab.label,
-            badge: (
-              <Badge size="xs" variant="soft">
-                {tab.key === 'all' ? searched.length : searched.filter((user) => user.status === tab.key).length}
-              </Badge>
-            ),
+            count: tab.key === 'all' ? searched.length : searched.filter((user) => user.status === tab.key).length,
             content: tab.key === filters.status ? results : null,
           }))}
         />
@@ -535,8 +501,6 @@ export function UsersAdminModule() {
                   tabIndex={0}
                   size="sm"
                   variant="ghost"
-                  className="nw-dropdown__trigger"
-                  aria-haspopup="true"
                   leftIcon={compact ? undefined : <Icon name="user-round" size={16} />}
                   rightIcon={<Icon name="chevron-down" size={14} />}
                 >
@@ -621,11 +585,7 @@ export function UsersAdminModule() {
         <ul className="users-admin-confirm-list" aria-label="대상 사용자">
           {shownConfirm?.targets.slice(0, 4).map((user) => (
             <li key={user.id}>
-              <Avatar size="xs" initials={initialsOf(user.name)} />
-              <span className="users-admin-confirm-name">
-                <strong>{user.name}</strong>
-                <span className="module-small">{user.email}</span>
-              </span>
+              <AvatarLabel avatar={<Avatar size="xs" name={user.name} />} title={user.name} description={user.email} />
             </li>
           ))}
           {(shownConfirm?.targets.length ?? 0) > 4 && (
@@ -689,7 +649,8 @@ export function UsersAdminModule() {
             </div>
             <Fieldset.Hint
               id={`${id}-email-hint`}
-              className={error ? 'users-admin-error' : undefined}
+              color={error ? 'error' : undefined}
+              icon={Boolean(error)}
               aria-live="polite"
             >
               {error || '초대 링크는 7일 동안 유효합니다.'}

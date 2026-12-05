@@ -11,7 +11,7 @@
  *    --nw-transition-instant; visibility flips after the exit so it leaves the tab order.
  *  - Rows: a changed row (role, status, undo) flashes a neutral tint; an invited row also rises
  *    in; a deleted row fades and slides toward the end (instant) before it is removed.
- *  - Built in: Tabs panel slide, Badge count pop, SlidingNumber in the bar, Table sort
+ *  - Built in: Tabs panel slide and count pill, EmptyState rise, SlidingNumber in the bar, Table sort
  *    (animateSort), AutoHeight, Modal.
  *  Reduced motion: --nw-motion is 0, so nothing moves; fades and the tint flash remain.
  */
@@ -38,37 +38,7 @@
   flex: none;
   width: 8.5rem;
 }
-/* The module draws its own clear button (Chrome's native one ignores the theme) */
-.users-admin-search input::-webkit-search-cancel-button {
-  appearance: none;
-}
-.users-admin-clear {
-  margin-inline-end: -6px;
-  animation: nw-pop var(--nw-spring-pop);
-}
-
-.users-admin-panels {
-  padding-block: 12px 0;
-}
-
 /* ---- Cells -------------------------------------------------------------- */
-.users-admin-person {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-  max-width: 100%;
-}
-.users-admin-person > .nw-avatar {
-  flex-shrink: 0;
-}
-.users-admin-name {
-  min-width: 0;
-  overflow: hidden;
-  font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 .users-admin-email {
   display: block;
   overflow: hidden;
@@ -85,12 +55,6 @@
 .users-admin-seen {
   color: var(--nw-ink-muted);
   white-space: nowrap;
-}
-.users-admin-mark {
-  padding-inline: 1px;
-  border-radius: calc(var(--nw-radius-mark) * 1.5);
-  background: color-mix(in srgb, var(--nw-ink) 14%, transparent);
-  color: inherit;
 }
 .users-admin-row-inactive .users-admin-person,
 .users-admin-row-inactive .users-admin-email {
@@ -128,32 +92,6 @@
   25% {
     background-color: color-mix(in srgb, var(--nw-accent) 22%, var(--nw-card));
   }
-}
-
-/* ---- Empty results ------------------------------------------------------ */
-.users-admin-empty {
-  display: grid;
-  justify-items: center;
-  gap: 8px;
-  padding: 40px 16px;
-  border: var(--nw-border-width) dashed var(--nw-line-strong);
-  border-radius: var(--nw-radius-lg);
-  text-align: center;
-  animation: nw-rise-in var(--nw-transition-slow);
-}
-.users-admin-empty > .module-muted {
-  margin-bottom: 4px;
-  font-size: var(--nw-text-sm);
-}
-.users-admin-empty-icon {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  margin-bottom: 4px;
-  border-radius: var(--nw-radius-pill);
-  background: var(--nw-elevated);
-  color: var(--nw-ink-muted);
 }
 
 /* ---- Summary / result line (the bulk bar covers it while rows are selected) */
@@ -266,20 +204,6 @@
   margin: 0;
   padding: 0;
   list-style: none;
-}
-.users-admin-confirm-list > li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-.users-admin-confirm-name {
-  display: grid;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.users-admin-error {
-  color: var(--nw-error-strong);
 }
 /* Shake once per failed submit; alternating names restart it */
 .users-admin-field[data-shake='a'] {
