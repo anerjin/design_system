@@ -1,0 +1,178 @@
+/* 가계부 (FinanceLayout) — 모든 규칙은 .finance… 아래, 토큰만.
+ *
+ * 머리줄(제목 · 이번 달 · 동작) · 본문: 계좌 카드 줄(MetricCards) + 월별 차트 카드 + 거래 내역 카드 | 예산 카드(1080 이상 옆 칸, 아래는 core Drawer).
+ * 카드 안의 거래 내역 · 예산은 모듈(TransactionsModule · BudgetModule)이 그린다 — 이 파일은 배치만.
+ *
+ * Motion
+ * - 카드가 차례로 떠오른다(nw-rise-in, --i × --nw-stagger). 계좌 잔액은 CountingNumber, 차트는 core Chart가 자란다.
+ * - 거래를 더하면 그 줄이 nw-flash(TransactionsModule), 예산 막대가 따라간다(core Progress).
+ * Reduced motion: 거리 × --nw-motion(0) — 페이드만.
+ */
+.finance {
+  container: finance / inline-size;
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: max(620px, calc(100dvh - var(--shell-header, 56px) - 72px));
+  min-width: 0;
+  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
+  background: var(--nw-surface);
+  color: var(--nw-ink);
+  font-size: var(--nw-text-sm);
+}
+
+/* ---- 머리줄 ---------------------------------------------------------------------------- */
+.finance-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 16px 24px;
+  border-bottom: var(--nw-divider-width) solid var(--nw-divider-color);
+  background: var(--nw-card);
+}
+.finance-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: var(--nw-text-lg);
+  font-weight: var(--nw-weight-strong);
+}
+.finance-month {
+  color: var(--nw-ink-muted);
+}
+.finance-net {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  margin: 0;
+  padding-inline-start: 16px;
+  border-inline-start: var(--nw-divider-width) solid var(--nw-divider-color);
+  color: var(--nw-ink-muted);
+}
+.finance-net strong {
+  color: var(--nw-ink);
+  font-size: var(--nw-text-base);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--nw-weight-strong);
+}
+.finance-net-note {
+  font-size: var(--nw-text-xs);
+}
+.finance-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+/* ---- 본문 ------------------------------------------------------------------------------ */
+.finance-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+  padding: 20px 24px 28px;
+}
+.finance-body[data-side] {
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
+}
+.finance-main {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.finance-card,
+.finance-accounts {
+  animation: nw-rise-in var(--nw-transition-base) backwards;
+}
+.finance-main > :nth-child(2) {
+  animation-delay: calc(var(--nw-stagger) * 2);
+}
+.finance-main > :nth-child(3) {
+  animation-delay: calc(var(--nw-stagger) * 4);
+}
+.finance-side {
+  position: sticky;
+  top: 16px;
+  min-width: 0;
+}
+.finance-side .finance-card {
+  animation-delay: calc(var(--nw-stagger) * 6);
+}
+
+/* 차트 */
+.finance-chart {
+  display: grid;
+  gap: 10px;
+}
+.finance-chart-legend {
+  justify-self: end;
+}
+.finance-chart-note {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.finance-chart-note strong {
+  color: var(--nw-ink);
+  font-variant-numeric: tabular-nums;
+}
+.finance-chart-note[data-tone='more'] strong {
+  color: var(--nw-warning-strong);
+}
+
+/* Drawer 안 예산 */
+.finance-drawer-panel {
+  width: min(380px, calc(100% - 32px));
+}
+.finance-drawer-budget {
+  padding: 20px;
+}
+
+/* ---- 거래 더하기 폼 ------------------------------------------------------------------- */
+.finance-form {
+  display: grid;
+  gap: 14px;
+}
+.finance-form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 12px;
+}
+.finance-field {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+}
+.finance-number {
+  width: 100%;
+}
+.finance-label {
+  font-size: var(--nw-text-sm);
+  font-weight: var(--nw-weight-medium);
+}
+
+@container finance (max-width: 720px) {
+  .finance-head {
+    padding: 12px 16px;
+  }
+  .finance-month,
+  .finance-net {
+    order: 3;
+    width: 100%;
+  }
+  .finance-net {
+    padding-inline-start: 0;
+    border-inline-start: 0;
+  }
+  .finance-body {
+    padding: 16px;
+  }
+}

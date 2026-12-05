@@ -95,7 +95,8 @@ export function TransactionsModule({
   const uid = useId();
   const [initialNow] = useState(() => Date.now());
   const now = nowProp ?? initialNow;
-  const [inner, setInner] = useState<Transaction[]>(() => defaultTransactions ?? demoTransactions(now));
+  // 제어되면 데모를 만들지 않는다
+  const [inner, setInner] = useState<Transaction[]>(() => (transactions ? [] : (defaultTransactions ?? demoTransactions(now))));
   const list = transactions ?? inner;
   const listRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);

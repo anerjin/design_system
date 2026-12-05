@@ -206,6 +206,14 @@ export const layoutCatalog = [
     source: 'CrmLayout.tsx',
   },
   {
+    id: 'finance',
+    pageId: 'NW-L-FINANCE',
+    title: '가계부',
+    tab: 'system',
+    group: '금융',
+    source: 'FinanceLayout.tsx',
+  },
+  {
     id: 'video-editor',
     pageId: 'NW-L-VIDEO-EDITOR',
     title: '비디오 에디터',

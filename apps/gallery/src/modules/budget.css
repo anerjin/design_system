@@ -71,9 +71,10 @@
 }
 .budget-line-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 4px 8px;
   min-width: 0;
 }
 .budget-name {
@@ -81,6 +82,7 @@
   align-items: center;
   gap: 8px;
   min-width: 0;
+  white-space: nowrap;
   font-size: var(--nw-text-sm);
   font-weight: var(--nw-weight-medium);
 }

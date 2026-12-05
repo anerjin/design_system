@@ -40,6 +40,7 @@ gallery toolbar and preview container. Without a page ID the first layout (the l
 | 시스템 · 관리 | `NW-L-ADMIN-LOGS` | 로그 탐색 | `AdminLogsLayout.tsx`, `admin-logs-*.ts(x)`, `admin-logs.css` (+ AdminConsole) |
 | 시스템 · 고객 지원 | `NW-L-HELPDESK` | 고객 지원 | `HelpdeskLayout.tsx`, `helpdesk-data.ts`, `helpdesk-queue.tsx`, `helpdesk-thread.tsx`, `helpdesk-customer.tsx`, `helpdesk.css` |
 | 시스템 · 영업 | `NW-L-CRM` | 고객 관리 | `CrmLayout.tsx`, `crm-data.ts`, `crm-board.tsx`, `crm-detail.tsx`, `crm-dialogs.tsx`, `crm.css` (+ `shared/board-drag` · `shared/flip`, 모듈 `CommentsModule`) |
+| 시스템 · 금융 | `NW-L-FINANCE` | 가계부 | `FinanceLayout.tsx`, `finance-chart.tsx`, `finance-add.tsx`, `finance.css` (+ 모듈 `TransactionsModule` · `BudgetModule`, `modules/financeData.ts`, `MetricCards`) |
 | 도구 · 편집기 | `NW-L-VIDEO-EDITOR` | 비디오 에디터 | `VideoEditorLayout.tsx`, `video-editor-*.ts(x)`, `video-editor.css` |
 | 도구 · 편집기 | `NW-L-DOCS-EDITOR` | 문서 편집기 | `DocsEditorLayout.tsx`, `docs-editor-*.ts(x)`, `docs-editor.css` |
 | 도구 · 편집기 | `NW-L-CODE-EDITOR` | 코드 편집기 | `CodeEditorLayout.tsx`, `code-editor-*.ts(x)`, `code-editor.css` |
@@ -326,6 +327,14 @@ Every one keeps its data in memory for the mounted example and contacts no servi
   has stage and owner Selects, contact lines with copy, the next action (완료 → record → set a new one with a due Select),
   an activity log (통화/메일/미팅) on a Timeline, and notes from `CommentsModule` (size sm). 새 거래 (C) opens a validated
   form. 내 거래 / 전체 and search filter the board; / search, ? shortcuts. Below 720px columns snap one at a time.
+- **가계부** (`FinanceLayout`, `finance-chart.tsx` · `finance-add.tsx`): account balances (net worth, then each account;
+  the card shows what is due) on `MetricCards`, six months of income/expense bars (core Chart) with a line comparing
+  this month's spending to the same days last month, and the transactions and budget modules. The layout owns the
+  transaction list and budgets and controls both modules, so adding a transaction or changing a category moves the
+  balances, the chart and the budget bars together; transfers between accounts never count as income or spending.
+  거래 더하기 (N) opens a validated Modal (kind, amount, date — no future days, place, category, account, memo); the
+  new row flashes, and crossing a budget raises a warning toast. From 1080px the budget sits beside the list; below
+  it opens in a Drawer from 예산 (B), whose badge counts categories over budget. / search, ? shortcuts.
 - **아티클** (`ArticleLayout`): reading progress on the inner scroller, a top bar that swaps
   to the title, a table of contents that follows the section, a reaction rail, article
   body (figure, table, code with copy, quote), related posts and comments. Up to 979px the
