@@ -36,13 +36,9 @@
   height: 100%;
   grid-template-rows: minmax(0, 1fr);
 }
-.team-chat-drawer > .nw-drawer__content {
-  min-height: 0;
-}
 .team-chat-drawer-panel {
   height: 100%;
   width: min(328px, calc(100% - 48px));
-  max-width: none;
   overflow: hidden;
 }
 

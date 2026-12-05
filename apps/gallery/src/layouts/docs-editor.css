@@ -34,13 +34,9 @@
   height: 100%;
   grid-template-rows: minmax(0, 1fr);
 }
-.docs-editor-drawer > .nw-drawer__content {
-  min-height: 0;
-}
 .docs-editor-drawer-panel {
   height: 100%;
   width: min(300px, calc(100% - 56px));
-  max-width: none;
 }
 .docs-editor-drawer-dialog {
   height: 100%;
