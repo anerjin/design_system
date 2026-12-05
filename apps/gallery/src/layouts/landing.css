@@ -1159,44 +1159,17 @@
   padding-block: clamp(72px, 9cqi, 120px);
   scroll-margin-top: calc(var(--shell-header, 56px) + 8px);
 }
-.landing-section-head {
-  display: grid;
-  justify-items: center;
-  gap: 14px;
-  max-width: 700px;
-  margin: 0 auto clamp(36px, 5cqi, 56px);
-  text-align: center;
-}
-.landing-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0;
-  color: var(--nw-ink-muted);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: calc(var(--nw-overline-tracking) * 1.75);
-}
-.landing-eyebrow::before {
-  content: '';
+/* the short rule before each section's eyebrow (SectionHeading eyebrowIcon) */
+.landing-eyebrow-rule {
+  display: block;
   width: 18px;
   height: 1px;
   background: currentColor;
 }
-.landing-section-head h2 {
-  margin: 0;
-  font-size: clamp(1.625rem, 0.8rem + 2.6cqi, 2.75rem);
-  font-weight: 800;
-  line-height: 1.2;
-  letter-spacing: var(--nw-tracking-display);
+.landing-section-head {
+  max-width: 700px;
+  margin: 0 auto clamp(36px, 5cqi, 56px);
 }
-.landing-section-head > p:not(.landing-eyebrow) {
-  margin: 0;
-  color: var(--nw-ink-muted);
-  font-size: var(--nw-text-lg);
-  line-height: 1.7;
-}
-
 /* ---- Features ------------------------------------------------------------------- */
 .landing-feature-grid {
   display: grid;
@@ -1756,12 +1729,7 @@
 .landing-faq-head {
   position: sticky;
   top: calc(var(--shell-header, 56px) + var(--landing-nav-h) + 24px);
-  justify-items: start;
   margin: 0;
-  text-align: start;
-}
-.landing-faq-head .nw-button {
-  margin-top: 8px;
 }
 .landing-faq-list {
   min-width: 0;
@@ -2071,8 +2039,7 @@
   .landing-menu-button {
     display: grid;
   }
-  .landing-intro-lead,
-  .landing-section-head > p:not(.landing-eyebrow) {
+  .landing-intro-lead {
     font-size: var(--nw-text-base);
   }
   .landing-feature-grid {

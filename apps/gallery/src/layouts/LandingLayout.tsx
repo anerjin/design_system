@@ -19,6 +19,7 @@ import {
   Icon,
   Input,
   RotatingText,
+  SectionHeading,
   Shine,
   SlidingNumber,
   Status,
@@ -550,15 +551,17 @@ export function LandingLayout() {
         aria-labelledby={domId('features-title')}
       >
         <div className="landing-container">
-          <header className="landing-section-head" data-reveal>
-            <p className="landing-eyebrow">기능</p>
-            <h2 id={domId('features-title')} tabIndex={-1} data-landing-heading>
-              회의가 끝나면, 일은 이미 시작돼 있어요
-            </h2>
-            <p>
-              누가 무엇을 언제까지 하는지 다시 묻지 않아도 됩니다. 릴레이가 회의·문서·할 일 사이의 빈틈을 메워요.
-            </p>
-          </header>
+          <SectionHeading
+            size="lg"
+            align="center"
+            className="landing-section-head"
+            data-reveal
+            eyebrow="기능"
+            eyebrowIcon={<span className="landing-eyebrow-rule" />}
+            title="회의가 끝나면, 일은 이미 시작돼 있어요"
+            titleProps={{ id: domId('features-title'), tabIndex: -1, 'data-landing-heading': '' }}
+            description="누가 무엇을 언제까지 하는지 다시 묻지 않아도 됩니다. 릴레이가 회의·문서·할 일 사이의 빈틈을 메워요."
+          />
 
           <ul className="landing-feature-grid">
             {[
@@ -614,13 +617,17 @@ export function LandingLayout() {
         aria-labelledby={domId('pricing-title')}
       >
         <div className="landing-container">
-          <header className="landing-section-head" data-reveal>
-            <p className="landing-eyebrow">요금제</p>
-            <h2 id={domId('pricing-title')} tabIndex={-1} data-landing-heading>
-              팀 규모에 맞게, 투명하게
-            </h2>
-            <p>모든 유료 요금제는 14일 무료 체험으로 시작해요. 연간 결제를 고르면 20% 할인됩니다.</p>
-          </header>
+          <SectionHeading
+            size="lg"
+            align="center"
+            className="landing-section-head"
+            data-reveal
+            eyebrow="요금제"
+            eyebrowIcon={<span className="landing-eyebrow-rule" />}
+            title="팀 규모에 맞게, 투명하게"
+            titleProps={{ id: domId('pricing-title'), tabIndex: -1, 'data-landing-heading': '' }}
+            description="모든 유료 요금제는 14일 무료 체험으로 시작해요. 연간 결제를 고르면 20% 할인됩니다."
+          />
 
           <div className="landing-billing-row" data-reveal style={{ '--i': 1 } as CSSProperties}>
             <div className="landing-billing" role="radiogroup" aria-label="결제 주기" data-yearly={yearly || undefined}>
@@ -750,13 +757,17 @@ export function LandingLayout() {
         aria-labelledby={domId('customers-title')}
       >
         <div className="landing-container">
-          <header className="landing-section-head" data-reveal>
-            <p className="landing-eyebrow">고객 사례</p>
-            <h2 id={domId('customers-title')} tabIndex={-1} data-landing-heading>
-              먼저 써 본 팀들이 말하는 릴레이
-            </h2>
-            <p>회의가 많은 팀일수록 차이가 커집니다. 도입한 팀들이 직접 잰 숫자예요.</p>
-          </header>
+          <SectionHeading
+            size="lg"
+            align="center"
+            className="landing-section-head"
+            data-reveal
+            eyebrow="고객 사례"
+            eyebrowIcon={<span className="landing-eyebrow-rule" />}
+            title="먼저 써 본 팀들이 말하는 릴레이"
+            titleProps={{ id: domId('customers-title'), tabIndex: -1, 'data-landing-heading': '' }}
+            description="회의가 많은 팀일수록 차이가 커집니다. 도입한 팀들이 직접 잰 숫자예요."
+          />
 
           <dl className="landing-stats">
             {landingStats.map((stat, index) => (
@@ -813,22 +824,28 @@ export function LandingLayout() {
         aria-labelledby={domId('faq-title')}
       >
         <div className="landing-container landing-faq-grid">
-          <header className="landing-section-head landing-faq-head" data-reveal>
-            <p className="landing-eyebrow">자주 묻는 질문</p>
-            <h2 id={domId('faq-title')} tabIndex={-1} data-landing-heading>
-              궁금한 점이 있으신가요?
-            </h2>
-            <p>찾는 답이 없다면 언제든 물어보세요. 평일 오전 9시부터 오후 6시까지 30분 안에 답해 드려요.</p>
-            <Button
-              as="a"
-              href={PAGE_HREF}
-              variant="outline"
-              leftIcon={<Icon name="messages-square" size={16} />}
-              onClick={(event: MouseEvent) => onDemoLink(event, '고객지원 채팅')}
-            >
-              고객지원팀과 채팅
-            </Button>
-          </header>
+          <SectionHeading
+            size="lg"
+            align="start"
+            className="landing-section-head landing-faq-head"
+            data-reveal
+            eyebrow="자주 묻는 질문"
+            eyebrowIcon={<span className="landing-eyebrow-rule" />}
+            title="궁금한 점이 있으신가요?"
+            titleProps={{ id: domId('faq-title'), tabIndex: -1, 'data-landing-heading': '' }}
+            description="찾는 답이 없다면 언제든 물어보세요. 평일 오전 9시부터 오후 6시까지 30분 안에 답해 드려요."
+            actions={
+              <Button
+                as="a"
+                href={PAGE_HREF}
+                variant="outline"
+                leftIcon={<Icon name="messages-square" size={16} />}
+                onClick={(event: MouseEvent) => onDemoLink(event, '고객지원 채팅')}
+              >
+                고객지원팀과 채팅
+              </Button>
+            }
+          />
           <div className="landing-faq-list" data-reveal style={{ '--i': 1 } as CSSProperties}>
             <Accordion exclusive icon="plus" defaultActiveIds={['trial']} items={landingFaq} />
           </div>
