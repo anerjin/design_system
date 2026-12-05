@@ -2,6 +2,7 @@ import { useState } from 'react';
 import {
   Badge,
   Button,
+  EmptyState,
   Icon,
   Join,
   MockupBrowser,
@@ -136,11 +137,13 @@ export function CodeStartPanel({ id, session, tab, onTab, file, onFile, onClose,
       );
     } else {
       body = (
-        <div className="code-start-empty code-start-panel-empty">
-          <Icon name="eye-off" size={26} />
-          <p>아직 보여 드릴 결과물이 없습니다.</p>
-          <small>{status === 'error' ? '오류를 해결한 뒤 다시 시도해 주세요.' : '요청을 보내면 여기에 결과물이 나타납니다.'}</small>
-        </div>
+        <EmptyState
+          variant="dashed"
+          className="code-start-panel-empty"
+          icon={<Icon name="eye-off" />}
+          title="아직 보여 드릴 결과물이 없습니다."
+          description={status === 'error' ? '오류를 해결한 뒤 다시 시도해 주세요.' : '요청을 보내면 여기에 결과물이 나타납니다.'}
+        />
       );
     }
   } else if (tab === 'code') {
@@ -170,11 +173,13 @@ export function CodeStartPanel({ id, session, tab, onTab, file, onFile, onClose,
         </div>
       </div>
     ) : (
-      <div className="code-start-empty code-start-panel-empty">
-        <Icon name="files" size={26} />
-        <p>아직 만든 파일이 없습니다.</p>
-        <small>{status === 'running' || status === 'waiting' ? '‘파일 만들기’ 단계에서 여기에 나타납니다.' : '요청을 보내면 만든 파일이 여기에 나타납니다.'}</small>
-      </div>
+      <EmptyState
+        variant="dashed"
+        className="code-start-panel-empty"
+        icon={<Icon name="files" />}
+        title="아직 만든 파일이 없습니다."
+        description={status === 'running' || status === 'waiting' ? '‘파일 만들기’ 단계에서 여기에 나타납니다.' : '요청을 보내면 만든 파일이 여기에 나타납니다.'}
+      />
     );
   } else {
     body = (
@@ -206,7 +211,7 @@ export function CodeStartPanel({ id, session, tab, onTab, file, onFile, onClose,
               key: 'code',
               label: '코드',
               icon: <Icon name="code-xml" size={14} />,
-              badge: output.files.length ? output.files.length : undefined,
+              count: output.files.length,
             },
             { key: 'terminal', label: '터미널', icon: <Icon name="terminal" size={14} /> },
           ]}

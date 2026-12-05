@@ -221,15 +221,7 @@
 }
 
 .code-start-side-empty {
-  display: grid;
-  justify-items: start;
-  gap: 0.25rem;
   padding: 0.5rem 0.625rem;
-  color: var(--nw-ink-muted);
-  font-size: var(--nw-text-xs);
-}
-.code-start-side-empty p {
-  margin: 0;
 }
 
 .code-start-user {
@@ -1129,11 +1121,6 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.code-start-app-empty {
-  margin: 0;
-  color: var(--nw-ink-muted);
-  text-align: center;
-}
 .code-start-app-site {
   display: grid;
   gap: 1.5rem;
@@ -1394,9 +1381,8 @@
   color: var(--nw-ink-muted);
   font-size: var(--nw-text-xs);
 }
-.code-start-empty-line {
-  margin: 0;
-  color: var(--nw-ink-muted);
+.code-start-recent-empty {
+  padding: 0;
 }
 
 /* ---------- my work ---------- */
@@ -1478,29 +1464,7 @@
   font-size: var(--nw-text-xs);
 }
 
-/* ---------- empty ---------- */
-.code-start-empty {
-  display: grid;
-  justify-items: center;
-  gap: 0.5rem;
-  padding: 3rem 1.5rem;
-  border: var(--nw-border-width) dashed var(--nw-line-strong);
-  border-radius: var(--nw-radius-box);
-  color: var(--nw-ink-muted);
-  text-align: center;
-  animation: nw-fade-in var(--nw-transition-base) both;
-}
-.code-start-empty p {
-  margin: 0;
-  color: var(--nw-ink);
-  font-weight: var(--nw-weight-ui);
-}
-.code-start-empty small {
-  max-width: 28rem;
-  margin-bottom: 0.5rem;
-  font-size: var(--nw-text-xs);
-}
-
+/* ---------- dialogs ---------- */
 .code-start-dialog-text {
   margin: 0;
   line-height: 1.6;

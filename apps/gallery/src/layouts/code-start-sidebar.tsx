@@ -1,5 +1,5 @@
 import { useId, useRef, useState } from 'react';
-import { Avatar, Badge, Button, Dropdown, Icon, Input, Join, Status, Tooltip, TooltipShortcut, type IconName } from '@neowave/core';
+import { Avatar, Badge, Button, Dropdown, EmptyState, Icon, Input, Join, Status, Tooltip, TooltipShortcut, type IconName } from '@neowave/core';
 import { CODE_USER } from './code-start-data';
 import {
   STATUS_LABEL,
@@ -242,20 +242,27 @@ export function CodeStartSidebar({
             })}
           </ul>
         ) : (
-          <div className="code-start-side-empty" role="status">
-            <p>{query.trim() ? `‘${query.trim()}’에 맞는 세션이 없습니다.` : `${filterLabel} 세션이 없습니다.`}</p>
-            <Button
-              type="button"
-              size="xs"
-              variant="link"
-              onClick={() => {
-                setQuery('');
-                setFilter('all');
-              }}
-            >
-              조건 지우기
-            </Button>
-          </div>
+          <EmptyState
+            role="status"
+            size="sm"
+            align="start"
+            className="code-start-side-empty"
+            description={query.trim() ? `‘${query.trim()}’에 맞는 세션이 없습니다.` : `${filterLabel} 세션이 없습니다.`}
+            actions={
+              <Button
+                type="button"
+                size="xs"
+                variant="link"
+                inline
+                onClick={() => {
+                  setQuery('');
+                  setFilter('all');
+                }}
+              >
+                조건 지우기
+              </Button>
+            }
+          />
         )}
       </section>
 

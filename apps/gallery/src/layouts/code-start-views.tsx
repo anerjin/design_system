@@ -1,5 +1,5 @@
 import { forwardRef, useId, useRef, useState } from 'react';
-import { Button, Icon, Join, Modal } from '@neowave/core';
+import { Button, EmptyState, Icon, Join, Modal } from '@neowave/core';
 import { relativeTime } from '../shared/time';
 import { CODE_USER, SUGGESTIONS, type CodeSuggestion } from './code-start-data';
 import {
@@ -147,7 +147,7 @@ export const CodeStartHome = forwardRef<HTMLHeadingElement, CodeStartHomeProps>(
             ))}
           </ul>
         ) : (
-          <p className="code-start-empty-line">아직 세션이 없습니다. 새 세션으로 시작해 보세요.</p>
+          <EmptyState size="sm" align="start" className="code-start-recent-empty" description="아직 세션이 없습니다. 새 세션으로 시작해 보세요." />
         )}
       </section>
     </div>
@@ -255,19 +255,23 @@ export const CodeStartWork = forwardRef<HTMLHeadingElement, CodeStartWorkProps>(
             })}
           </ul>
         ) : (
-          <div className="code-start-empty" role="status">
-            <Icon name="folder-open" size={28} />
-            <p>{filter === 'all' ? '아직 세션이 없습니다.' : '이 상태의 세션이 없습니다.'}</p>
-            {filter === 'all' ? (
-              <Button size="sm" color="primary" onClick={onNew}>
-                새 세션 시작
-              </Button>
-            ) : (
-              <Button size="sm" variant="surface" onClick={() => setFilter('all')}>
-                전체 보기
-              </Button>
-            )}
-          </div>
+          <EmptyState
+            role="status"
+            variant="dashed"
+            icon={<Icon name="folder-open" />}
+            title={filter === 'all' ? '아직 세션이 없습니다.' : '이 상태의 세션이 없습니다.'}
+            actions={
+              filter === 'all' ? (
+                <Button size="sm" color="primary" onClick={onNew}>
+                  새 세션 시작
+                </Button>
+              ) : (
+                <Button size="sm" variant="surface" onClick={() => setFilter('all')}>
+                  전체 보기
+                </Button>
+              )
+            }
+          />
         )}
 
         <Modal
@@ -302,14 +306,17 @@ export const CodeStartAutomations = forwardRef<HTMLHeadingElement, { onCreate: (
     <h1 ref={headingRef} tabIndex={-1}>
       자동화
     </h1>
-    <div className="code-start-empty">
-      <Icon name="repeat" size={28} />
-      <p>아직 자동화가 없습니다.</p>
-      <small>정해진 시간마다 세션을 실행해 테스트·의존성 점검 같은 일을 맡길 수 있습니다.</small>
-      <Button size="sm" color="primary" leftIcon={<Icon name="plus" size={15} />} onClick={onCreate}>
-        자동화 만들기
-      </Button>
-    </div>
+    <EmptyState
+      variant="dashed"
+      icon={<Icon name="repeat" />}
+      title="아직 자동화가 없습니다."
+      description="정해진 시간마다 세션을 실행해 테스트·의존성 점검 같은 일을 맡길 수 있습니다."
+      actions={
+        <Button size="sm" color="primary" leftIcon={<Icon name="plus" size={15} />} onClick={onCreate}>
+          자동화 만들기
+        </Button>
+      }
+    />
   </div>
 ));
 CodeStartAutomations.displayName = 'CodeStartAutomations';

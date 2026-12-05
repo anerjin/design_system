@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from 'react';
-import { Badge, Button, Icon, Input, Join, Range } from '@neowave/core';
+import { Badge, Button, EmptyState, Icon, Input, Join, Range } from '@neowave/core';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { newId } from '../shared/ids';
 import type { PreviewKind } from './code-start-model';
@@ -135,7 +135,7 @@ function ListPreview({ title }: { title: string }) {
           ))}
         </ul>
       ) : (
-        <p className="code-start-app-empty">아직 {noun}이 없습니다. 위에서 추가해 보세요.</p>
+        <EmptyState size="sm" description={`아직 ${noun}이 없습니다. 위에서 추가해 보세요.`} />
       )}
     </div>
   );
