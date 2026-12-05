@@ -1,13 +1,12 @@
-import { forwardRef, useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState, type ChangeEvent, type KeyboardEvent } from 'react';
+import { forwardRef, useEffect, useId, useImperativeHandle, useRef, useState, type ChangeEvent, type KeyboardEvent } from 'react';
 import {
   AutoHeight,
-  Button,
   Checkbox,
+  Composer,
   Dropdown,
   Icon,
   Progress,
   Suggestions,
-  Textarea,
   suggestionId,
   suggestionsKeyDown,
   type IconName,
@@ -52,7 +51,8 @@ const kindOf = (name: string): TcFile['kind'] => {
 };
 
 /**
- * 메시지 입력창 — 서식 도구 막대, @멘션 자동 완성, 파일 첨부(업로드 흉내), Enter로 보내기.
+ * 메시지 입력창 — core Composer에 서식 도구 막대, @멘션 자동 완성, 파일 첨부(업로드 흉내)를 얹는다.
+ * Enter 보내기·자동 높이·한글 조합은 Composer가 한다.
  * 채널과 스레드가 같은 컴포넌트를 쓴다.
  */
 export const TcComposer = forwardRef<TcComposerHandle, TcComposerProps>(
@@ -77,27 +77,6 @@ export const TcComposer = forwardRef<TcComposerHandle, TcComposerProps>(
       // 업로드가 끝난 순간 한 번만 알린다
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [uploaded]);
-
-    // 내용에 맞춰 높이가 자란다(최대 높이는 CSS). 폭이 바뀌어도 다시 잰다.
-    const fit = () => {
-      const element = area.current;
-      if (!element) return;
-      element.style.height = 'auto';
-      element.style.height = `${element.scrollHeight + 2}px`;
-    };
-    useLayoutEffect(fit, [draft]);
-    useEffect(() => {
-      const element = area.current;
-      if (!element) return;
-      let width = element.clientWidth;
-      const observer = new ResizeObserver(() => {
-        if (element.clientWidth === width) return;
-        width = element.clientWidth;
-        fit();
-      });
-      observer.observe(element);
-      return () => observer.disconnect();
-    }, []);
 
     const candidates = mention
       ? [
@@ -271,10 +250,7 @@ export const TcComposer = forwardRef<TcComposerHandle, TcComposerProps>(
         format('italic');
         return;
       }
-      if (event.key === 'Enter' && !event.shiftKey) {
-        event.preventDefault();
-        send();
-      }
+      // Enter 보내기는 Composer가 한다(멘션 목록이 Enter를 쓰면 preventDefault로 건너뛴다)
     }
 
     const listId = `${baseId}-mentions`;
@@ -289,14 +265,7 @@ export const TcComposer = forwardRef<TcComposerHandle, TcComposerProps>(
     ];
 
     return (
-      <form
-        className="team-chat-composer"
-        data-thread={thread || undefined}
-        onSubmit={(event) => {
-          event.preventDefault();
-          send();
-        }}
-      >
+      <div className="team-chat-composer" data-thread={thread || undefined}>
         {mention && (
           <Suggestions
             id={listId}
@@ -311,152 +280,145 @@ export const TcComposer = forwardRef<TcComposerHandle, TcComposerProps>(
             onSelect={(_, index) => pickMention(index)}
           />
         )}
-        <div className="team-chat-composer-box">
-          <AutoHeight>
-            {attachment && (
-              <div className="team-chat-attachment" data-error={attachment.error ? true : undefined}>
-                <span className="team-chat-file-icon" data-kind={attachment.kind} aria-hidden="true">
-                  <Icon name={attachment.error ? 'triangle-alert' : fileIcon(attachment.kind)} size={18} />
-                </span>
-                <span className="team-chat-attachment-meta">
-                  <strong>{attachment.name}</strong>
-                  {attachment.error ? (
-                    <small role="alert">{attachment.error}</small>
-                  ) : attachment.progress < 100 ? (
-                    <Progress
-                      size="xs"
-                      value={attachment.progress}
-                      max={100}
-                      color="accent"
-                      aria-label={`${attachment.name} 업로드 ${attachment.progress}%`}
-                    />
-                  ) : (
-                    <small>
-                      <Icon name="circle-check" size={12} aria-hidden="true" /> 업로드됨 · {attachment.size}
-                    </small>
-                  )}
-                </span>
+        <Composer
+          ref={area}
+          className="team-chat-composer-box"
+          maxRows={7}
+          value={draft}
+          aria-label={label}
+          placeholder={placeholder}
+          aria-autocomplete="list"
+          aria-controls={mention ? listId : undefined}
+          aria-activedescendant={activeMention ? suggestionId(listId, activeMention.key) : undefined}
+          onChange={(event) => {
+            onDraft(event.target.value);
+            detectMention(event.target.value, event.target.selectionStart);
+          }}
+          onSelect={(event) => {
+            const target = event.currentTarget;
+            if (mention) detectMention(target.value, target.selectionStart, false);
+          }}
+          onBlur={() => window.setTimeout(() => setMention(null), 120)}
+          onKeyDown={onKeyDown}
+          canSubmit={canSend}
+          onSubmit={send}
+          attachments={
+            <AutoHeight>
+              {attachment && (
+                <div className="team-chat-attachment" data-error={attachment.error ? true : undefined}>
+                  <span className="team-chat-file-icon" data-kind={attachment.kind} aria-hidden="true">
+                    <Icon name={attachment.error ? 'triangle-alert' : fileIcon(attachment.kind)} size={18} />
+                  </span>
+                  <span className="team-chat-attachment-meta">
+                    <strong>{attachment.name}</strong>
+                    {attachment.error ? (
+                      <small role="alert">{attachment.error}</small>
+                    ) : attachment.progress < 100 ? (
+                      <Progress
+                        size="xs"
+                        value={attachment.progress}
+                        max={100}
+                        color="accent"
+                        aria-label={`${attachment.name} 업로드 ${attachment.progress}%`}
+                      />
+                    ) : (
+                      <small>
+                        <Icon name="circle-check" size={12} aria-hidden="true" /> 업로드됨 · {attachment.size}
+                      </small>
+                    )}
+                  </span>
+                  <button
+                    type="button"
+                    className="team-chat-attachment-remove"
+                    aria-label={`${attachment.name} 첨부 취소`}
+                    onClick={() => {
+                      setAttachment(null);
+                      area.current?.focus();
+                    }}
+                  >
+                    <Icon name="x" size={14} aria-hidden="true" />
+                  </button>
+                </div>
+              )}
+            </AutoHeight>
+          }
+          tools={
+            <>
+              <div className="team-chat-tools" role="toolbar" aria-label="서식">
+                {tools.map((tool) => (
+                  <button
+                    key={tool.kind}
+                    type="button"
+                    className="team-chat-tool"
+                    aria-label={tool.keys ? `${tool.label} (${tool.keys})` : tool.label}
+                    title={tool.keys ? `${tool.label} · ${tool.keys}` : tool.label}
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={() => format(tool.kind)}
+                  >
+                    <Icon name={tool.icon} size={16} aria-hidden="true" />
+                  </button>
+                ))}
+                <span className="team-chat-tools-sep" aria-hidden="true" />
                 <button
-                  type="button"
-                  className="team-chat-attachment-remove"
-                  aria-label={`${attachment.name} 첨부 취소`}
-                  onClick={() => {
-                    setAttachment(null);
-                    area.current?.focus();
-                  }}
-                >
-                  <Icon name="x" size={14} aria-hidden="true" />
-                </button>
-              </div>
-            )}
-          </AutoHeight>
-          <Textarea
-            ref={area}
-            rows={1}
-            value={draft}
-            aria-label={label}
-            placeholder={placeholder}
-            className="team-chat-input"
-            aria-autocomplete="list"
-            aria-controls={mention ? listId : undefined}
-            aria-activedescendant={activeMention ? suggestionId(listId, activeMention.key) : undefined}
-            onChange={(event) => {
-              onDraft(event.target.value);
-              detectMention(event.target.value, event.target.selectionStart);
-            }}
-            onSelect={(event) => {
-              const target = event.currentTarget;
-              if (mention) detectMention(target.value, target.selectionStart, false);
-            }}
-            onBlur={() => window.setTimeout(() => setMention(null), 120)}
-            onKeyDown={onKeyDown}
-          />
-          <div className="team-chat-composer-bar">
-            <div className="team-chat-tools" role="toolbar" aria-label="서식">
-              {tools.map((tool) => (
-                <button
-                  key={tool.kind}
                   type="button"
                   className="team-chat-tool"
-                  aria-label={tool.keys ? `${tool.label} (${tool.keys})` : tool.label}
-                  title={tool.keys ? `${tool.label} · ${tool.keys}` : tool.label}
+                  aria-label="멘션"
+                  title="멘션 · @"
                   onMouseDown={(event) => event.preventDefault()}
-                  onClick={() => format(tool.kind)}
+                  onClick={() => {
+                    const element = area.current;
+                    const caret = element?.selectionStart ?? draft.length;
+                    const spacer = caret > 0 && !/\s/.test(draft[caret - 1]) ? ' ' : '';
+                    const next = `${draft.slice(0, caret)}${spacer}@${draft.slice(caret)}`;
+                    onDraft(next);
+                    setMention({ start: caret + spacer.length, query: '', index: 0 });
+                    requestAnimationFrame(() => {
+                      element?.focus();
+                      element?.setSelectionRange(caret + spacer.length + 1, caret + spacer.length + 1);
+                    });
+                  }}
                 >
-                  <Icon name={tool.icon} size={16} aria-hidden="true" />
+                  <Icon name="at-sign" size={16} aria-hidden="true" />
                 </button>
-              ))}
-              <span className="team-chat-tools-sep" aria-hidden="true" />
-              <button
-                type="button"
-                className="team-chat-tool"
-                aria-label="멘션"
-                title="멘션 · @"
-                onMouseDown={(event) => event.preventDefault()}
-                onClick={() => {
-                  const element = area.current;
-                  const caret = element?.selectionStart ?? draft.length;
-                  const spacer = caret > 0 && !/\s/.test(draft[caret - 1]) ? ' ' : '';
-                  const next = `${draft.slice(0, caret)}${spacer}@${draft.slice(caret)}`;
-                  onDraft(next);
-                  setMention({ start: caret + spacer.length, query: '', index: 0 });
-                  requestAnimationFrame(() => {
-                    element?.focus();
-                    element?.setSelectionRange(caret + spacer.length + 1, caret + spacer.length + 1);
-                  });
-                }}
-              >
-                <Icon name="at-sign" size={16} aria-hidden="true" />
-              </button>
-              <Dropdown
-                placement="top"
-                size="sm"
-                menuClassName="team-chat-attach-menu"
-                trigger={
-                  <span role="button" tabIndex={0} className="team-chat-tool" aria-label="파일 첨부" aria-haspopup="menu" title="파일 첨부">
-                    <Icon name="paperclip" size={16} aria-hidden="true" />
-                  </span>
-                }
-                items={[
-                  { key: 'title', type: 'title', label: '최근 파일' },
-                  ...tcRecentFiles.map((file) => ({
-                    key: file.name,
-                    icon: <Icon name={fileIcon(file.kind)} size={16} aria-hidden="true" />,
-                    label: (
-                      <span className="team-chat-attach-item">
-                        {file.name}
-                        <small>{file.size}</small>
-                      </span>
-                    ),
-                    onClick: () => attach(file),
-                  })),
-                  { key: 'divider', type: 'divider' },
-                  {
-                    key: 'computer',
-                    icon: <Icon name="upload" size={16} aria-hidden="true" />,
-                    label: '컴퓨터에서 선택…',
-                    onClick: () => fileInput.current?.click(),
-                  },
-                ]}
-              />
-              <input ref={fileInput} type="file" hidden onChange={onPick} />
-            </div>
-            <span className="team-chat-composer-hint" aria-hidden="true">
-              Enter 보내기 · Shift+Enter 줄바꿈
-            </span>
-            <Button
-              type="submit"
-              size="sm"
-              shape="square"
-              color="primary"
-              className="team-chat-send"
-              disabled={!canSend}
-              aria-label="보내기"
-            >
-              <Icon name="send" size={16} />
-            </Button>
-          </div>
-        </div>
+                <Dropdown
+                  placement="top"
+                  size="sm"
+                  menuClassName="team-chat-attach-menu"
+                  trigger={
+                    <span role="button" tabIndex={0} className="team-chat-tool" aria-label="파일 첨부" aria-haspopup="menu" title="파일 첨부">
+                      <Icon name="paperclip" size={16} aria-hidden="true" />
+                    </span>
+                  }
+                  items={[
+                    { key: 'title', type: 'title', label: '최근 파일' },
+                    ...tcRecentFiles.map((file) => ({
+                      key: file.name,
+                      icon: <Icon name={fileIcon(file.kind)} size={16} aria-hidden="true" />,
+                      label: (
+                        <span className="team-chat-attach-item">
+                          {file.name}
+                          <small>{file.size}</small>
+                        </span>
+                      ),
+                      onClick: () => attach(file),
+                    })),
+                    { key: 'divider', type: 'divider' },
+                    {
+                      key: 'computer',
+                      icon: <Icon name="upload" size={16} aria-hidden="true" />,
+                      label: '컴퓨터에서 선택…',
+                      onClick: () => fileInput.current?.click(),
+                    },
+                  ]}
+                />
+                <input ref={fileInput} type="file" hidden onChange={onPick} />
+              </div>
+              <span className="team-chat-composer-hint" aria-hidden="true">
+                Enter 보내기 · Shift+Enter 줄바꿈
+              </span>
+            </>
+          }
+        />
         {thread && (
           <Checkbox
             size="xs"
@@ -466,7 +428,7 @@ export const TcComposer = forwardRef<TcComposerHandle, TcComposerProps>(
             onChange={(event) => setAlsoToChannel(event.target.checked)}
           />
         )}
-      </form>
+      </div>
     );
   },
 );

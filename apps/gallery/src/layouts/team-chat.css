@@ -1172,45 +1172,7 @@
   position: relative;
   padding: 0 16px 14px;
 }
-.team-chat-composer-box {
-  min-width: 0;
-  border: var(--nw-border-width) solid var(--nw-line-strong);
-  border-radius: var(--nw-radius-md);
-  background: var(--nw-card);
-  transition:
-    border-color var(--nw-transition-fast),
-    box-shadow var(--nw-transition-fast);
-}
-.team-chat-composer-box:focus-within {
-  border-color: var(--nw-ink-muted);
-  box-shadow: var(--nw-halo) color-mix(in srgb, var(--nw-ink) 8%, transparent);
-}
-.team-chat-input.nw-textarea {
-  display: block;
-  width: 100%;
-  min-height: 42px;
-  max-height: 180px;
-  padding: 10px 12px 4px;
-  border: 0;
-  border-radius: var(--nw-radius-md);
-  background: transparent;
-  box-shadow: none;
-  line-height: 1.55;
-  resize: none;
-}
-.team-chat-input.nw-textarea:focus,
-.team-chat-input.nw-textarea:focus-visible {
-  outline: none;
-  border: 0;
-  box-shadow: none;
-}
-.team-chat-composer-bar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  padding: 2px 6px 6px;
-}
+/* 상자·글 칸·보내기 버튼은 core Composer(.team-chat-composer-box) — 여기는 서식 도구와 첨부만 */
 .team-chat-tools {
   display: flex;
   flex: 0 1 auto;
@@ -1284,17 +1246,8 @@
 .team-chat-composer[data-thread] .team-chat-composer-hint {
   display: none;
 }
-.team-chat-composer[data-thread] .team-chat-send {
-  margin-inline-start: auto;
-}
-.team-chat-send {
-  flex-shrink: 0;
-}
-.team-chat-send:not(:disabled) svg {
-  animation: nw-pop var(--nw-spring-pop);
-}
 .team-chat-attachment {
-  margin: 8px 8px 0;
+  margin: 4px 8px 0;
   background: var(--nw-elevated);
   animation: nw-rise-in var(--nw-duration-base) var(--nw-ease-out);
 }

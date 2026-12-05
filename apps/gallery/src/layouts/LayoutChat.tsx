@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type RefObject } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
 import { createPortal } from 'react-dom';
-import { Avatar, Button, ChatBubble, Icon, Textarea } from '@neowave/core';
+import { Avatar, Button, ChatBubble, Composer, Icon } from '@neowave/core';
 import { useChatWindow } from './useChatWindow';
 import './layout-chat.css';
 import { ChatModelPicker } from './ChatModelPicker';
@@ -251,36 +251,20 @@ export function LayoutChat({
               </ChatBubble>
             )}
           </div>
-          <form
+          <Composer
+            ref={input}
             className="layout-chat-compose"
-            onSubmit={(event) => {
-              event.preventDefault();
-              send();
-            }}
-          >
-            <Textarea
-              ref={input}
-              rows={2}
-              size="sm"
-              aria-label="채팅 메시지"
-              placeholder="메시지를 입력하세요…"
-              title="Enter 전송 · Shift+Enter 줄바꿈"
-              value={draft}
-              maxLength={2000}
-              onChange={(event) => setDraft(event.target.value)}
-              onKeyDown={(event) => {
-                if (
-                  event.key === 'Enter' &&
-                  !event.shiftKey &&
-                  !event.nativeEvent.isComposing &&
-                  event.keyCode !== 229
-                ) {
-                  event.preventDefault();
-                  send();
-                }
-              }}
-            />
-            <div className="layout-chat-compose-tools">
+            rows={2}
+            maxRows={6}
+            aria-label="채팅 메시지"
+            placeholder="메시지를 입력하세요…"
+            value={draft}
+            maxLength={2000}
+            onChange={(event) => setDraft(event.target.value)}
+            canSubmit={!!draft.trim() && !!selectedModel}
+            submitLabel="채팅 메시지 보내기"
+            onSubmit={() => send()}
+            tools={
               <ChatModelPicker
                 models={models}
                 sourceLabel={modelSourceLabel}
@@ -290,18 +274,8 @@ export function LayoutChat({
                   saveModelPreferences('nw-chat-selected-model', [selected.id]);
                 }}
               />
-              <Button
-                type="submit"
-                size="sm"
-                shape="circle"
-                color="primary"
-                aria-label="채팅 메시지 보내기"
-                disabled={!draft.trim() || !selectedModel}
-              >
-                <Icon name="send" size={16} />
-              </Button>
-            </div>
-          </form>
+            }
+          />
           {!docked && (
             <button
               type="button"
