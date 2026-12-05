@@ -2,8 +2,11 @@
  *
  *   .nw-accordion                      list of items (flex column)
  *     --bordered | --ghost | --filled  item surface (set on the block, read by items)
+ *     --flush                          divided list (no gap, radius or card): sidebar contents;
+ *                                      the body has no padding, so a list or menu goes in as is
  *     --arrow | --plus                 expand indicator drawn by the trigger's ::after
  *   .nw-accordion__item                one row; .is-open / .is-disabled
+ *   .nw-accordion__heading             optional h2–h6 around the trigger (headingLevel)
  *   .nw-accordion__trigger             role="button" title row, aria-expanded
  *   .nw-accordion__panel               role="region"; grid row 0fr → 1fr
  *   .nw-accordion__content             clipped panel body
@@ -45,6 +48,31 @@
     --_item-border: transparent;
     --_item-hover: var(--nw-elevated);
   }
+  .nw-accordion--flush {
+    --_item-bg: transparent;
+    --_item-border: transparent;
+    --_item-hover: var(--nw-elevated);
+    gap: 0;
+  }
+  .nw-accordion--flush > .nw-accordion__item {
+    border-width: 0 0 var(--nw-divider-width);
+    border-color: var(--nw-divider-color);
+    border-radius: 0;
+  }
+  /* The focus ring goes inside: a flush list sits edge to edge in its pane */
+  .nw-accordion--flush > .nw-accordion__item:has(> .nw-accordion__trigger:focus-visible),
+  .nw-accordion--flush > .nw-accordion__item:has(> .nw-accordion__heading > .nw-accordion__trigger:focus-visible) {
+    outline-offset: calc(var(--nw-focus-width) * -1);
+  }
+  .nw-accordion--flush .nw-accordion__content,
+  .nw-accordion--flush .nw-accordion__item.is-open > .nw-accordion__panel > .nw-accordion__content {
+    padding: 0;
+  }
+
+  .nw-accordion__heading {
+    margin: 0;
+    font: inherit;
+  }
 
   /* ---- Item ----------------------------------------------------------- */
   .nw-accordion__item {
@@ -64,7 +92,8 @@
   }
 
   /* The ring sits on the item so overflow: hidden never clips it */
-  .nw-accordion__item:has(> .nw-accordion__trigger:focus-visible) {
+  .nw-accordion__item:has(> .nw-accordion__trigger:focus-visible),
+  .nw-accordion__item:has(> .nw-accordion__heading > .nw-accordion__trigger:focus-visible) {
     outline: var(--nw-focus-width) solid var(--nw-focus-color);
     outline-offset: var(--nw-focus-offset);
   }
@@ -121,7 +150,8 @@
     /* The end angle is the open/closed state, so --nw-motion scales the time, not the angle (as collapse.css). */
     transition-duration: calc(var(--nw-motion) * 0.43s);
   }
-  .nw-accordion--arrow .nw-accordion__item.is-open > .nw-accordion__trigger::after {
+  .nw-accordion--arrow .nw-accordion__item.is-open > .nw-accordion__trigger::after,
+  .nw-accordion--arrow .nw-accordion__item.is-open > .nw-accordion__heading > .nw-accordion__trigger::after {
     translate: 0 25%;
     rotate: 225deg;
   }
@@ -142,7 +172,8 @@
       rotate var(--nw-spring-pop);
     transition-duration: var(--nw-duration-base), calc(var(--nw-motion) * 0.43s);
   }
-  .nw-accordion--plus .nw-accordion__item.is-open > .nw-accordion__trigger::after {
+  .nw-accordion--plus .nw-accordion__item.is-open > .nw-accordion__trigger::after,
+  .nw-accordion--plus .nw-accordion__item.is-open > .nw-accordion__heading > .nw-accordion__trigger::after {
     background-size:
       100% 1.5px,
       1.5px 0;

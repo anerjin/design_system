@@ -1,13 +1,23 @@
 import React, { forwardRef, useEffect, useId, useState } from 'react';
 import { cx } from './utils';
 
-export type AccordionVariant = 'bordered' | 'ghost' | 'filled';
+export type AccordionVariant = 'bordered' | 'ghost' | 'filled' | 'flush';
+export type AccordionHeadingLevel = 2 | 3 | 4 | 5 | 6;
 export type AccordionIcon = 'arrow' | 'plus' | 'none';
 
 const VARIANT: Record<AccordionVariant, string> = {
   bordered: 'nw-accordion--bordered',
   ghost: 'nw-accordion--ghost',
   filled: 'nw-accordion--filled',
+  flush: 'nw-accordion--flush',
+};
+
+const HEADING: Record<AccordionHeadingLevel, 'h2' | 'h3' | 'h4' | 'h5' | 'h6'> = {
+  2: 'h2',
+  3: 'h3',
+  4: 'h4',
+  5: 'h5',
+  6: 'h6',
 };
 
 const ICON: Record<AccordionIcon, string> = {
@@ -40,10 +50,16 @@ export interface AccordionProps extends Omit<React.HTMLAttributes<HTMLDivElement
   exclusive?: boolean;
 
   /**
-   * 항목 외형
+   * 항목 외형. `flush`는 사이드바·패널 안의 목차처럼 칸 없이 구분선으로 나뉘고,
+   * 펼친 본문에 안쪽 여백이 없다(목록·메뉴를 그대로 넣는다)
    * @default 'bordered'
    */
   variant?: AccordionVariant;
+
+  /**
+   * 항목 제목을 감쌀 제목 수준. 문서 개요에 항목이 나와야 할 때(목차의 장, FAQ 묶음) 준다
+   */
+  headingLevel?: AccordionHeadingLevel;
 
   /**
    * 펼침 표시 아이콘
@@ -80,11 +96,13 @@ export const Accordion = forwardRef<HTMLDivElement, AccordionProps>(({
   exclusive = false,
   variant = 'bordered',
   icon = 'arrow',
+  headingLevel,
   onChange,
   className,
   ...props
 }, ref) => {
   const isControlled = activeIds !== undefined;
+  const Heading = headingLevel ? HEADING[headingLevel] : null;
   const [openIds, setOpenIds] = useState<string[]>(activeIds ?? defaultActiveIds);
   // 같은 id를 쓰는 Accordion이 한 페이지에 둘 있어도 패널 id가 겹치지 않게 한다
   const baseId = useId();
@@ -111,6 +129,26 @@ export const Accordion = forwardRef<HTMLDivElement, AccordionProps>(({
     >
       {items.map((item) => {
         const isOpen = openIds.includes(item.id);
+        const trigger = (
+          <div
+            className="nw-accordion__trigger"
+            role="button"
+            tabIndex={item.disabled ? -1 : 0}
+            aria-expanded={isOpen}
+            aria-controls={`${baseId}accordion-panel-${item.id}`}
+            aria-disabled={item.disabled}
+            onClick={() => !item.disabled && toggle(item.id)}
+            onKeyDown={(event) => {
+              if (item.disabled) return;
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                toggle(item.id);
+              }
+            }}
+          >
+            {item.title}
+          </div>
+        );
 
         return (
           <div
@@ -121,24 +159,7 @@ export const Accordion = forwardRef<HTMLDivElement, AccordionProps>(({
               item.disabled && 'is-disabled',
             )}
           >
-            <div
-              className="nw-accordion__trigger"
-              role="button"
-              tabIndex={item.disabled ? -1 : 0}
-              aria-expanded={isOpen}
-              aria-controls={`${baseId}accordion-panel-${item.id}`}
-              aria-disabled={item.disabled}
-              onClick={() => !item.disabled && toggle(item.id)}
-              onKeyDown={(event) => {
-                if (item.disabled) return;
-                if (event.key === 'Enter' || event.key === ' ') {
-                  event.preventDefault();
-                  toggle(item.id);
-                }
-              }}
-            >
-              {item.title}
-            </div>
+            {Heading ? <Heading className="nw-accordion__heading">{trigger}</Heading> : trigger}
             <div
               id={`${baseId}accordion-panel-${item.id}`}
               className="nw-accordion__panel"

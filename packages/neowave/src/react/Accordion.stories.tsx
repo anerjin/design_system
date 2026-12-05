@@ -4,7 +4,7 @@ import { Accordion } from './Accordion';
 import { Button } from './Button';
 import type { AccordionIcon, AccordionVariant } from './Accordion';
 
-const VARIANTS: AccordionVariant[] = ['bordered', 'ghost', 'filled'];
+const VARIANTS: AccordionVariant[] = ['bordered', 'ghost', 'filled', 'flush'];
 const ICONS: AccordionIcon[] = ['arrow', 'plus', 'none'];
 
 const faq = [
@@ -24,7 +24,8 @@ const meta: Meta<typeof Accordion> = {
       props: [
         { name: 'items', type: 'AccordionItem[]', description: 'id · title · content' },
         { name: 'exclusive', type: 'boolean', defaultValue: 'false', description: '한 번에 하나만 열린다' },
-        { name: 'variant', type: 'bordered | ghost | filled', defaultValue: 'bordered' },
+        { name: 'variant', type: 'bordered | ghost | filled | flush', defaultValue: 'bordered', description: 'flush: 구분선 목록, 본문 여백 없음(사이드바 목차)' },
+        { name: 'headingLevel', type: '2 | 3 | 4 | 5 | 6', description: '항목 제목을 h2–h6로 감싼다' },
         { name: 'icon', type: 'arrow | plus | none', defaultValue: 'arrow' },
         { name: 'activeIds', type: 'string[]', description: '제어 컴포넌트로 쓸 때' },
       ],
@@ -105,4 +106,22 @@ export const Controlled: Story = {
       </div>
     );
   },
+};
+
+/** 사이드바 목차 — flush는 구분선으로 나뉘고 본문 여백이 없어 목록을 그대로 넣는다. 장 제목은 h3 */
+export const Flush: Story = {
+  render: () => (
+    <div style={{ width: 300, border: 'var(--nw-border-width) solid var(--nw-line)', borderRadius: 'var(--nw-radius-box)', overflow: 'hidden' }}>
+      <Accordion
+        variant="flush"
+        headingLevel={3}
+        defaultActiveIds={['ch2']}
+        items={[
+          { id: 'ch1', title: '1장 · 시작하기', content: <ul className="ex-stack ex-gap-2" style={{ margin: 0, padding: '0.5rem 1.25rem 1rem' }}><li>설치</li><li>첫 화면</li></ul> },
+          { id: 'ch2', title: '2장 · 디자인 토큰', content: <ul className="ex-stack ex-gap-2" style={{ margin: 0, padding: '0.5rem 1.25rem 1rem' }}><li>색을 역할로 나누기</li><li>간격과 타이포그래피</li><li>토큰 퀴즈</li></ul> },
+          { id: 'ch3', title: '3장 · 모션', content: <ul className="ex-stack ex-gap-2" style={{ margin: 0, padding: '0.5rem 1.25rem 1rem' }}><li>지속 시간</li><li>스프링</li></ul> },
+        ]}
+      />
+    </div>
+  ),
 };

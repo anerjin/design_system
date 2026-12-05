@@ -56,7 +56,7 @@ export type { FabProps, FabAction } from './Fab';
 /* Data display                                                        */
 /* ------------------------------------------------------------------ */
 export { Accordion } from './Accordion';
-export type { AccordionProps, AccordionItem, AccordionVariant, AccordionIcon } from './Accordion';
+export type { AccordionProps, AccordionItem, AccordionVariant, AccordionIcon, AccordionHeadingLevel } from './Accordion';
 
 export { Avatar, AvatarGroup, AvatarLabel, avatarInitials } from './Avatar';
 export type { AvatarProps, AvatarGroupProps, AvatarLabelProps, AvatarShape, AvatarSize } from './Avatar';
