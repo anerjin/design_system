@@ -44,6 +44,7 @@ gallery toolbar and preview container. Without a page ID the first layout (the l
 | 기타 · 오류·상태 | `NW-L-ERROR-PAGES` | 오류 페이지 | `ErrorPagesLayout.tsx`, `error-pages.css` |
 | 기타 · 오류·상태 | `NW-L-MAINTENANCE` | 점검 안내 | `MaintenanceLayout.tsx` (+ EntryFrame, `MaintenanceModule`) |
 | 기타 · 콘텐츠 페이지 | `NW-L-ARTICLE` | 아티클 | `ArticleLayout.tsx`, `article-*.ts(x)`, `article.css` |
+| 기타 · 게시판 | `NW-L-BOARD-VIEW` | 글 보기 | `BoardViewLayout.tsx`, `board-view-comments.tsx`, `board-view.css` (+ 공용 `board-data.ts`·`board-shared.tsx`·`board-shared.css`) |
 
 ## Adding a layout
 

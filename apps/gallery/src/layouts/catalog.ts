@@ -253,6 +253,14 @@ export const layoutCatalog = [
     group: '콘텐츠 페이지',
     source: 'ArticleLayout.tsx',
   },
+  {
+    id: 'board-view',
+    pageId: 'NW-L-BOARD-VIEW',
+    title: '글 보기',
+    tab: 'etc',
+    group: '게시판',
+    source: 'BoardViewLayout.tsx',
+  },
 ] as const satisfies readonly { id: string; pageId: string; title: string; tab: LayoutTab; group: string; source: string }[];
 
 export type LayoutEntry = (typeof layoutCatalog)[number];
