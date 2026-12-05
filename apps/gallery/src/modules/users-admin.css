@@ -138,60 +138,11 @@
   height: 0;
   margin-top: -12px; /* cancels the grid gap: the bar sits exactly over the summary line */
 }
-.users-admin-bulk {
+/* the core ActionBar floats over the summary line instead of taking room under it */
+.users-admin-dock > .nw-action-bar {
   position: absolute;
   inset-inline: 0;
   bottom: 0;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 48px;
-  padding: 6px 6px 6px 8px;
-  border: var(--nw-border-width) solid var(--nw-line-strong);
-  border-radius: var(--nw-radius-lg);
-  background: var(--nw-card);
-  box-shadow: var(--nw-shadow-lg);
-  opacity: 0;
-  translate: 0 calc(var(--nw-motion) * 100%);
-  visibility: hidden;
-  transition:
-    opacity var(--nw-transition-instant),
-    translate var(--nw-transition-instant),
-    visibility 0s linear var(--nw-duration-instant);
-}
-.users-admin-bulk[data-open] {
-  opacity: 1;
-  translate: 0 0;
-  visibility: visible;
-  transition:
-    opacity var(--nw-transition-fast),
-    translate var(--nw-spring-pop),
-    visibility 0s;
-}
-.users-admin-bulk-count {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: var(--nw-text-sm);
-  font-weight: 600;
-  white-space: nowrap;
-}
-.users-admin-bulk-num {
-  display: inline-grid;
-  place-items: center;
-  min-width: 1.75rem;
-  height: 1.5rem;
-  padding-inline: 6px;
-  border-radius: var(--nw-radius-pill);
-  background: var(--nw-primary);
-  color: var(--nw-primary-content);
-  font-variant-numeric: tabular-nums;
-}
-.users-admin-bulk-actions {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin-inline-start: auto;
 }
 .users-admin-role-menu {
   width: 10rem;

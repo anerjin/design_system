@@ -1,6 +1,7 @@
 import './users-admin.css';
 import { useEffect, useId, useRef, useState } from 'react';
 import {
+  ActionBar,
   AutoHeight,
   Avatar,
   AvatarLabel,
@@ -15,7 +16,6 @@ import {
   Label,
   Modal,
   Select,
-  SlidingNumber,
   Table,
   Tabs,
   cx,
@@ -463,32 +463,14 @@ export function UsersAdminModule() {
 
       {/* 선택이 생기면 카드 아래에서 올라오고, 선택이 비면 내려간다 */}
       <div className="users-admin-dock">
-        <div
-          className="users-admin-bulk"
-          data-open={count > 0 || undefined}
-          role="region"
+        <ActionBar
+          open={count > 0}
+          count={count}
+          label="명 선택됨"
           aria-label="선택한 사용자 일괄 작업"
-          onKeyDown={(event) => {
-            if (event.key === 'Escape') clearSelection();
-          }}
-        >
-          <span className="users-admin-bulk-count">
-            <span className="users-admin-bulk-num">
-              <SlidingNumber value={count || lastCount.current} />
-            </span>
-            명 선택됨
-          </span>
-          <Button
-            size="sm"
-            variant="ghost"
-            shape="square"
-            aria-label="선택 해제"
-            title="선택 해제 (Esc)"
-            onClick={clearSelection}
-          >
-            <Icon name="x" size={16} />
-          </Button>
-          <div className="users-admin-bulk-actions">
+          onClear={clearSelection}
+          actions={
+            <>
             <Dropdown
               placement="top"
               align="end"
@@ -551,8 +533,9 @@ export function UsersAdminModule() {
             >
               {compact ? <Icon name="trash-2" size={16} /> : '삭제'}
             </Button>
-          </div>
-        </div>
+            </>
+          }
+        />
       </div>
 
       {/* 비활성화·삭제 확인 */}
