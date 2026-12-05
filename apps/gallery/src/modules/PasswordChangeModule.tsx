@@ -1,8 +1,8 @@
 import './password-change.css';
 import { useEffect, useId, useRef, useState } from 'react';
-import { Alert, Badge, Button, FieldsetHint, Icon, Input, Label, Progress } from '@neowave/core';
-import { PASSWORD_STRENGTH, passwordScore } from '../shared/validate';
+import { Alert, Badge, Button, Icon, Input, Label } from '@neowave/core';
 import { relativeTime } from '../shared/time';
+import { NewPasswordFields, newPasswordState } from './NewPasswordFields';
 
 export interface PasswordChangeModuleProps {
   /** 마지막으로 바꾼 때(ms) — "3개월 전에 바꿨습니다". 기본: 약 3개월 전 */
@@ -37,7 +37,6 @@ export function PasswordChangeModule({
   const [current, setCurrent] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
-  const [touched, setTouched] = useState(false);
   const [phase, setPhase] = useState<'idle' | 'saving' | 'done'>('idle');
   const [error, setError] = useState('');
   const currentRef = useRef<HTMLInputElement>(null);
@@ -49,15 +48,12 @@ export function PasswordChangeModule({
     [],
   );
 
-  const score = passwordScore(password);
-  const level = PASSWORD_STRENGTH[score];
-  const match = confirm.length > 0 && confirm === password;
-  const mismatch = touched && confirm.length > 0 && !match;
+  const { score, match } = newPasswordState(password, confirm);
   const same = password.length > 0 && password === current;
   const canSave = current.length > 0 && score >= 3 && match && !same && phase !== 'saving';
 
-  const edit = (setter: (value: string) => void) => (event: React.ChangeEvent<HTMLInputElement>) => {
-    setter(event.target.value);
+  const change = (setter: (value: string) => void) => (value: string) => {
+    setter(value);
     setError('');
     if (phase === 'done') setPhase('idle');
   };
@@ -83,7 +79,6 @@ export function PasswordChangeModule({
     setCurrent('');
     setPassword('');
     setConfirm('');
-    setTouched(false);
     onChanged?.();
   };
 
@@ -113,71 +108,20 @@ export function PasswordChangeModule({
           autoComplete="current-password"
           value={current}
           aria-invalid={error ? true : undefined}
-          onChange={edit(setCurrent)}
+          onChange={(event) => change(setCurrent)(event.target.value)}
         />
       </div>
 
-      <div className={columns === 2 ? 'password-change-fields password-change-fields--2' : 'password-change-fields'}>
-        <div className="module-field">
-          <Label htmlFor={`${id}-new`} required>
-            새 비밀번호
-          </Label>
-          <Input
-            id={`${id}-new`}
-            className="module-fill"
-            type="password"
-            revealable
-            autoComplete="new-password"
-            value={password}
-            aria-describedby={`${id}-strength ${id}-rule`}
-            onChange={edit(setPassword)}
-          />
-          <div id={`${id}-strength`} className="password-change-meter" aria-live="polite">
-            <Progress
-              value={score}
-              max={4}
-              segments={4}
-              color={level.color}
-              size="sm"
-              layout="inline"
-              showValue
-              formatValue={(shown) => PASSWORD_STRENGTH[shown]?.label}
-              aria-label="새 비밀번호 강도"
-            />
-          </div>
-          <span id={`${id}-rule`} className="module-small">
-            {same ? '지금 비밀번호와 달라야 합니다.' : '8자 이상, 영문·숫자·특수문자 중 세 가지 이상을 섞어 주세요.'}
-          </span>
-        </div>
-        <div className="module-field">
-          <Label htmlFor={`${id}-confirm`} required>
-            새 비밀번호 확인
-          </Label>
-          <Input
-            id={`${id}-confirm`}
-            className="module-fill"
-            type="password"
-            autoComplete="new-password"
-            value={confirm}
-            aria-invalid={mismatch || undefined}
-            aria-describedby={`${id}-match`}
-            onChange={edit(setConfirm)}
-            onBlur={() => setTouched(true)}
-          />
-          <div id={`${id}-match`} role="status">
-            {match && (
-              <FieldsetHint key="ok" color="success" icon>
-                두 비밀번호가 같습니다
-              </FieldsetHint>
-            )}
-            {mismatch && (
-              <FieldsetHint key="no" color="error" icon>
-                두 비밀번호가 다릅니다
-              </FieldsetHint>
-            )}
-          </div>
-        </div>
-      </div>
+      <NewPasswordFields
+        idPrefix={id}
+        password={password}
+        onPasswordChange={change(setPassword)}
+        confirm={confirm}
+        onConfirmChange={change(setConfirm)}
+        hint={same ? '지금 비밀번호와 달라야 합니다.' : undefined}
+        revealable
+        columns={columns}
+      />
 
       {error && <Alert color="error" description={error} />}
       {phase === 'done' && (

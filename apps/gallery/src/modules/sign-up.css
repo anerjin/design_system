@@ -1,7 +1,7 @@
 /* 회원가입 (SignUpModule) — owner: 54. Scope every rule under .sign-up-… classes; tokens only.
  * The login layouts use this module for sign-up, with their own heading and footer.
  *
- * Motion: steps slide in from the side they come from (StepPanel, step-panel.css); each password rule lights up as it is met (mark pops, spring-bounce);
+ * Motion: steps slide in from the side they come from (StepPanel, step-panel.css); each password rule lights up as it is met (NewPasswordFields);
  * the profile avatar pops when the initials change; the done screen bursts grayscale
  * confetti out from the sparkles (translate/rotate x --nw-motion). Reduced motion: fades.
  */
@@ -19,42 +19,7 @@
   flex: 1;
   min-width: 0;
 }
-/* ---- Password rules ---------------------------------------------------- */
-.sign-up-rules {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px 12px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.sign-up-rules > li {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--nw-ink-muted);
-  font-size: var(--nw-text-xs);
-  transition: color var(--nw-transition-fast);
-}
-.sign-up-rule-mark {
-  display: grid;
-  place-items: center;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: var(--nw-elevated);
-  transition:
-    background-color var(--nw-transition-fast),
-    color var(--nw-transition-fast);
-}
-.sign-up-rules > li[data-ok] {
-  color: var(--nw-ink);
-}
-.sign-up-rules > li[data-ok] .sign-up-rule-mark {
-  background: var(--nw-success);
-  color: var(--nw-success-content);
-  animation: nw-pop var(--nw-spring-bounce);
-}
+/* Password: the shared NewPasswordFields with its rule checklist (new-password.css) */
 
 /* ---- Profile ----------------------------------------------------------- */
 .sign-up-profile {
@@ -108,11 +73,6 @@
     opacity: 0;
     translate: calc(var(--_x) * var(--nw-motion)) calc(var(--_y) * var(--nw-motion));
     rotate: calc(var(--_r) * var(--nw-motion));
-  }
-}
-@media (max-width: 400px) {
-  .sign-up-rules {
-    grid-template-columns: 1fr;
   }
 }
 

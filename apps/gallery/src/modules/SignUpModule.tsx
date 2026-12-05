@@ -11,13 +11,12 @@ import {
   Icon,
   Input,
   Label,
-  Progress,
   Select,
   StepPanel,
   Steps,
 } from '@neowave/core';
-import { LiveRegion } from '../shared/announce';
-import { PASSWORD_RULES, PASSWORD_STRENGTH, isEmail, passwordScore } from '../shared/validate';
+import { isEmail } from '../shared/validate';
+import { NewPasswordFields, newPasswordState } from './NewPasswordFields';
 import { VerifyCode } from './VerifyCode';
 
 const TAKEN = ['seojun@neowave.example', 'admin@neowave.example'];
@@ -81,9 +80,8 @@ export function SignUpModule({ heading, footer, onSignIn, onStatusChange, autoFo
   const doneRef = useRef<HTMLSpanElement>(null);
   const checkTimer = useRef(0);
 
-  const passed = PASSWORD_RULES.filter((rule) => rule.test(password));
-  const score = passwordScore(password);
-  const passwordOk = ['length', 'letter', 'number'].every((rule) => passed.some((p) => p.id === rule));
+  const { passed } = newPasswordState(password);
+  const passwordOk = (['length', 'letter', 'number'] as const).every((rule) => passed.includes(rule));
   const requiredOk = TERMS.filter((term) => term.required).every((term) => agreed.includes(term.id));
   const allAgreed = agreed.length === TERMS.length;
 
@@ -179,7 +177,6 @@ export function SignUpModule({ heading, footer, onSignIn, onStatusChange, autoFo
     );
   }
 
-  const strength = PASSWORD_STRENGTH[score];
   const emailHint = EMAIL_HINT[emailState];
 
   return (
@@ -230,47 +227,7 @@ export function SignUpModule({ heading, footer, onSignIn, onStatusChange, autoFo
                 </FieldsetHint>
               </div>
             </div>
-            <div className="module-field">
-              <Label htmlFor={`${id}-password`} required>
-                비밀번호
-              </Label>
-              <Input
-                id={`${id}-password`}
-                className="module-fill"
-                type="password"
-                autoComplete="new-password"
-                value={password}
-                aria-describedby={`${id}-rules`}
-                onChange={(event) => setPassword(event.target.value)}
-              />
-              <Progress
-                value={score}
-                max={4}
-                segments={4}
-                layout="inline"
-                showValue
-                formatValue={(shown) => PASSWORD_STRENGTH[shown]?.label ?? strength.label}
-                color={strength.color}
-                size="sm"
-                aria-label="비밀번호 강도"
-                aria-valuetext={strength.label}
-              />
-              <LiveRegion message={score > 0 ? `비밀번호 강도 ${strength.label}` : ''} />
-              <ul id={`${id}-rules`} className="sign-up-rules" aria-label="비밀번호 규칙">
-                {PASSWORD_RULES.map((rule) => {
-                  const ok = rule.test(password);
-                  return (
-                    <li key={rule.id} data-ok={ok || undefined}>
-                      <span className="sign-up-rule-mark" aria-hidden="true">
-                        <Icon name={ok ? 'check' : 'minus'} size={12} />
-                      </span>
-                      {rule.label}
-                      <span className="nw-sr-only">{ok ? ' 충족' : ' 미충족'}</span>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
+            <NewPasswordFields idPrefix={id} label="비밀번호" password={password} onPasswordChange={setPassword} rules />
             <div className="step-panel-actions">
               <span className="module-small">{passwordOk ? '' : '8자 이상, 영문과 숫자를 섞어 주세요.'}</span>
               <Button type="submit" color="primary" disabled={emailState !== 'available' || !passwordOk} rightIcon={<Icon name="arrow-right" size={16} />}>

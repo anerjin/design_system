@@ -4,18 +4,16 @@ import {
   Alert,
   Button,
   EmptyState,
-  FieldsetHint,
   Icon,
   Input,
   Label,
   Link,
-  Progress,
   ResendButton,
   StepPanel,
   Steps,
   type IconName,
 } from '@neowave/core';
-import { PASSWORD_STRENGTH, passwordScore } from '../shared/validate';
+import { NewPasswordFields, newPasswordState } from './NewPasswordFields';
 import { VerifyCode } from './VerifyCode';
 
 type Phase = 'request' | 'sent' | 'reset' | 'done';
@@ -60,10 +58,7 @@ export function PasswordResetModule({
   const [touched, setTouched] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  const score = passwordScore(password);
-  const level = PASSWORD_STRENGTH[score];
-  const match = confirm.length > 0 && confirm === password;
-  const mismatch = !match && confirm.length > 0 && (touched || confirm.length >= password.length);
+  const { score, match } = newPasswordState(password, confirm);
   const canSave = score >= 3 && match;
 
   // 단계가 바뀌면 StepPanel이 새 단계 제목으로(코드 단계는 첫 칸이 autoFocus로) 포커스를 옮기고,
@@ -188,63 +183,14 @@ export function PasswordResetModule({
           }}
         >
           {heading('새 비밀번호 만들기', '이전에 쓰지 않은 비밀번호로 만들어 주세요.')}
-          <div className="module-field">
-            <Label htmlFor={`${id}-new`} required>
-              새 비밀번호
-            </Label>
-            <Input
-              id={`${id}-new`}
-              className="module-fill"
-              type="password"
-              autoComplete="new-password"
-              value={password}
-              aria-describedby={`${id}-strength`}
-              onChange={(event) => setPassword(event.target.value)}
-            />
-            <div id={`${id}-strength`} className="password-reset-meter" aria-live="polite">
-              <Progress
-                value={score}
-                max={4}
-                segments={4}
-                color={level.color}
-                size="sm"
-                layout="inline"
-                showValue
-                formatValue={(shown) => PASSWORD_STRENGTH[shown]?.label}
-                aria-label="비밀번호 강도"
-              />
-            </div>
-            <span className="module-small">8자 이상, 영문·숫자·특수문자 중 세 가지 이상을 섞어 주세요.</span>
-          </div>
-          <div className="module-field">
-            <Label htmlFor={`${id}-confirm`} required>
-              새 비밀번호 확인
-            </Label>
-            <Input
-              id={`${id}-confirm`}
-              className="module-fill"
-              type="password"
-              autoComplete="new-password"
-              value={confirm}
-              aria-invalid={mismatch || undefined}
-              aria-describedby={`${id}-match`}
-              onChange={(event) => setConfirm(event.target.value)}
-              onBlur={() => setTouched(true)}
-            />
-            {/* The live region stays mounted; the hint inside remounts so it rises in on each change */}
-            <div id={`${id}-match`} className="password-reset-match" role="status">
-              {match && (
-                <FieldsetHint key="ok" color="success" icon>
-                  두 비밀번호가 같습니다
-                </FieldsetHint>
-              )}
-              {mismatch && (
-                <FieldsetHint key="bad" color="error" icon>
-                  두 비밀번호가 다릅니다
-                </FieldsetHint>
-              )}
-            </div>
-          </div>
+          <NewPasswordFields
+            idPrefix={id}
+            password={password}
+            onPasswordChange={setPassword}
+            confirm={confirm}
+            onConfirmChange={setConfirm}
+            showMismatch={touched}
+          />
           <Button type="submit" color="primary" className="module-fill" loading={saving} disabled={touched && !canSave}>
             비밀번호 변경
           </Button>
