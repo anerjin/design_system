@@ -125,7 +125,8 @@
     box-shadow var(--nw-transition-base);
 }
 .landing[data-scrolled] .landing-nav-bar {
-  max-width: 1000px;
+  /* 80px in from the content edges on each side, so the pill reads as shrunk */
+  max-width: calc(var(--landing-max) - 160px);
   height: 52px;
   margin-top: 6px;
   padding: 0 6px 0 16px;
