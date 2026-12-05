@@ -62,6 +62,19 @@ export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
   /** 닫기 이벤트 */
   onClose?: (event: React.MouseEvent<HTMLButtonElement>) => void;
 
+  /**
+   * 숫자 뱃지(안 읽은 수·개수). 주면 `children` 대신 이 수를 그린다 — 한 자리면 원, 넘으면 알약,
+   * `max`를 넘으면 '99+'. 색을 주지 않으면 Menu의 개수(`nw-menu__count`)와 같은 조용한 회색이고,
+   * Menu의 현재 항목 안에서는 선택 색을 따라간다.
+   */
+  count?: number;
+
+  /**
+   * `count`가 이 값을 넘으면 `${max}+`로 줄인다
+   * @default 99
+   */
+  max?: number;
+
   children?: React.ReactNode;
 }
 
@@ -73,6 +86,7 @@ export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
  * <Badge color="success">완료</Badge>
  * <Badge variant="outline" color="error" size="sm">실패</Badge>
  * <Badge dot color="warning" size="xs" />
+ * <Badge count={unread} max={99} color="primary" size="sm" />
  * ```
  */
 export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
@@ -84,12 +98,16 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
       dot = false,
       closable = false,
       onClose,
+      count,
+      max = 99,
       className,
-      children,
+      children: content,
       ...props
     },
     ref,
   ) => {
+    const isCount = count !== undefined;
+    const children = isCount ? (count > max ? `${max}+` : String(count)) : content;
     // 글자·숫자 내용은 key로 다시 마운트해 바뀔 때마다 pop한다. 첫 렌더에서는 pop하지 않는다.
     const label =
       typeof children === 'number' || (typeof children === 'string' && children !== '') ? String(children) : null;
@@ -106,6 +124,7 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
       VARIANT[variant],
       SIZE[size],
       dot && 'nw-badge--dot',
+      isCount && 'nw-badge--count',
       className,
     );
 

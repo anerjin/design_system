@@ -25,6 +25,8 @@ const meta: Meta<typeof Badge> = {
         { name: 'size', type: 'xs | sm | md | lg | xl', defaultValue: 'md' },
         { name: 'dot', type: 'boolean', defaultValue: 'false', description: '내용 없는 점 형태' },
         { name: 'closable', type: 'boolean', defaultValue: 'false', description: '닫기 버튼 표시' },
+        { name: 'count', type: 'number', description: '숫자 뱃지 — 한 자리면 원, 색이 없으면 Menu 개수와 같은 회색' },
+        { name: 'max', type: 'number', defaultValue: '99', description: '넘으면 “99+”' },
       ],
     },
   },
@@ -102,6 +104,26 @@ export const Closable: Story = {
       <Badge closable color="primary">React</Badge>
       <Badge closable variant="outline">TypeScript</Badge>
       <Badge closable variant="soft" color="accent">Tailwind</Badge>
+    </div>
+  ),
+};
+
+/** 숫자 뱃지 — 한 자리면 원, 넘으면 알약, max를 넘으면 “99+”. 색이 없으면 조용한 회색 */
+export const Count: Story = {
+  parameters: { layout: 'padded' },
+  render: () => (
+    <div className="ex-stack ex-gap-3">
+      {(['xs', 'sm', 'md'] as const).map((size) => (
+        <div key={size} className="ex-row ex-gap-2">
+          <span className="ex-caption" style={{ width: '2rem' }}>{size}</span>
+          <Badge count={3} size={size} />
+          <Badge count={12} size={size} />
+          <Badge count={3} color="primary" size={size} />
+          <Badge count={42} color="error" size={size} />
+          <Badge count={128} color="error" size={size} />
+          <Badge count={1200} max={999} variant="soft" color="info" size={size} />
+        </div>
+      ))}
     </div>
   ),
 };

@@ -1,0 +1,40 @@
+import { describe, expect, it } from 'vitest';
+import { render } from '@testing-library/react';
+import { Badge } from '../src/react/Badge';
+
+const badge = (container: HTMLElement) => container.firstElementChild as HTMLElement;
+
+describe('Badge count', () => {
+  it('count를 그리고 숫자 뱃지 클래스를 붙인다. children은 무시한다', () => {
+    const { container } = render(<Badge count={7}>무시</Badge>);
+    expect(badge(container).textContent).toBe('7');
+    expect(badge(container).classList.contains('nw-badge--count')).toBe(true);
+  });
+
+  it('0도 그린다', () => {
+    const { container } = render(<Badge count={0} />);
+    expect(badge(container).textContent).toBe('0');
+  });
+
+  it('max를 넘으면 “max+”로 줄인다 (기본 99)', () => {
+    const { container, rerender } = render(<Badge count={99} />);
+    expect(badge(container).textContent).toBe('99');
+    rerender(<Badge count={100} />);
+    expect(badge(container).textContent).toBe('99+');
+    rerender(<Badge count={1200} max={999} />);
+    expect(badge(container).textContent).toBe('999+');
+  });
+
+  it('바뀐 수는 pop하고, 처음 그릴 때는 pop하지 않는다', () => {
+    const { container, rerender } = render(<Badge count={1} color="primary" />);
+    expect(container.querySelector('.nw-badge__label--pop')).toBeNull();
+    rerender(<Badge count={2} color="primary" />);
+    expect(container.querySelector('.nw-badge__label--pop')?.textContent).toBe('2');
+  });
+
+  it('count가 없으면 예전처럼 children을 그린다', () => {
+    const { container } = render(<Badge color="success">완료</Badge>);
+    expect(badge(container).textContent).toBe('완료');
+    expect(badge(container).classList.contains('nw-badge--count')).toBe(false);
+  });
+});

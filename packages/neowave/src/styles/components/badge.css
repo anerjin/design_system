@@ -8,7 +8,9 @@
  *     --outline | --dash | --soft | --ghost    variant (solid is the default)
  *     --xs … --xl                              size
  *     --dot                                    empty round marker
- *   .nw-badge__label                           text / number content (React wraps it)
+ *     --count                                  number badge (count prop): round for one digit, tabular;
+ *                                              with no color it is the quiet gray of .nw-menu__count
+ *   .nw-badge__label                          text / number content (React wraps it)
  *     --pop                                    set after the first change: plays nw-pop on --nw-spring-bounce
  *   .nw-badge__close                           remove button
  *
@@ -207,5 +209,31 @@
     outline: var(--nw-focus-width) solid var(--nw-focus-color);
     outline-offset: var(--nw-focus-offset);
     opacity: 1;
+  }
+
+  /* ---- Count ---------------------------------------------------------- */
+  /* At least as wide as tall: one digit is a circle, more digits grow into a pill. */
+  .nw-badge--count {
+    min-width: var(--_h);
+    padding-inline: calc(var(--_px) * 0.75);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+  }
+  /* No color: the same quiet gray as .nw-menu__count (variants still win: they are more specific) */
+  .nw-badge--count:not(
+      :where(
+        .nw-badge--primary,
+        .nw-badge--secondary,
+        .nw-badge--accent,
+        .nw-badge--neutral,
+        .nw-badge--info,
+        .nw-badge--success,
+        .nw-badge--warning,
+        .nw-badge--error
+      )
+    ) {
+    --_bg: var(--nw-surface);
+    --_fg: var(--nw-ink-muted);
+    --_border: transparent;
   }
 }

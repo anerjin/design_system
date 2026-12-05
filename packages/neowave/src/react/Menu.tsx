@@ -62,7 +62,8 @@ export interface MenuItem {
 
   /**
    * 라벨 오른쪽에 붙일 내용 (뱃지 등).
-   * 숫자 뱃지는 `<span className="nw-menu__count">12</span>`로 쓰면 활성 상태 색을 따라간다.
+   * 숫자 뱃지는 `<Badge count={12} size="sm" />`(또는 `<span className="nw-menu__count">12</span>`)로 쓰면
+   * 활성 상태 색을 따라간다.
    */
   trailing?: React.ReactNode;
 

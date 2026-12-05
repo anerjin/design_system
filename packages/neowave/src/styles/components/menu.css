@@ -192,6 +192,25 @@
     background: var(--nw-selected);
     color: var(--nw-selected-content);
   }
+  /* <Badge count> with no color looks like .nw-menu__count, so it follows the current item too */
+  .nw-menu__item:is(.is-active, [aria-current='page'])
+    .nw-badge--count:not(
+      .nw-badge--primary,
+      .nw-badge--secondary,
+      .nw-badge--accent,
+      .nw-badge--neutral,
+      .nw-badge--info,
+      .nw-badge--success,
+      .nw-badge--warning,
+      .nw-badge--error,
+      .nw-badge--outline,
+      .nw-badge--dash,
+      .nw-badge--soft,
+      .nw-badge--ghost
+    ) {
+    --_bg: var(--nw-selected);
+    --_fg: var(--nw-selected-content);
+  }
 
   /* ---- Section titles ------------------------------------------------- */
   .nw-menu__title {
