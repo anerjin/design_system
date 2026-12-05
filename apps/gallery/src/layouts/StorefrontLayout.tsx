@@ -250,8 +250,8 @@ export function StorefrontLayout() {
                     value={qty}
                     onChange={(next) => setQty(lineKey({ id: product.id, color }), next)}
                     aria-label={`${product.name} ${color} 수량`}
-                    decrementLabel="하나 줄이기"
-                    incrementLabel="하나 늘리기"
+                    decrementLabel={`${product.name} ${color} 수량 줄이기`}
+                    incrementLabel={`${product.name} ${color} 수량 늘리기`}
                   />
                 </div>
                 <Button size="xs" variant="ghost" shape="circle" aria-label={`${product.name} ${color} 빼기`} onClick={() => setQty(lineKey({ id: product.id, color }), 0)}>
