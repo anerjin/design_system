@@ -90,6 +90,17 @@ export interface InputProps extends Omit<React.InputHTMLAttributes<HTMLInputElem
    * @default '비밀번호 표시'
    */
   revealLabel?: string;
+  /**
+   * `maxLength`와 함께 쓰면 필드 안 오른쪽에 "n / 최대" 글자 수를 보이고 `aria-describedby`로 잇는다(제목 칸).
+   * 남은 글자가 `countWarnAt` 이하면 경고 톤. 껍데기(`<label>`)가 생기므로 `className`은 껍데기에 붙는다.
+   * @default false
+   */
+  showCount?: boolean;
+  /**
+   * 남은 글자가 이 수 이하면 글자 수가 경고 톤이 된다
+   * @default maxLength의 10%
+   */
+  countWarnAt?: number;
 }
 
 /**
@@ -111,8 +122,12 @@ export interface InputProps extends Omit<React.InputHTMLAttributes<HTMLInputElem
  * <Input leftIcon={<Icon name="search" size="1em"  />} placeholder="검색" />
  * <Input type="search" leftIcon={<Icon name="search" size="1em" />} clearable value={q} onChange={(e) => setQ(e.target.value)} />
  * <Input type="password" revealable autoComplete="current-password" />
+ * <Input aria-label="제목" maxLength={100} showCount value={title} onChange={(e) => setTitle(e.target.value)} />
  * ```
  */
+/** 글자 수 "1,234" */
+const formatCount = (n: number) => n.toLocaleString('ko-KR');
+
 /** 지우기·보기 버튼을 눌러도 포커스는 필드에 남는다 */
 const keepFocus = (event: React.MouseEvent) => event.preventDefault();
 
@@ -126,11 +141,15 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(({
   clearLabel = '검색어 지우기',
   revealable = false,
   revealLabel = '비밀번호 표시',
+  showCount = false,
+  countWarnAt,
   className,
   type,
   onChange,
+  'aria-describedby': describedBy,
   ...props
 }, ref) => {
+  const countId = useId();
   const field = useRef<HTMLInputElement>(null);
   useImperativeHandle(ref, () => field.current as HTMLInputElement);
   // 지우기 버튼은 값이 있을 때만 보인다 — 비제어면 입력을 따라 값을 기억한다
@@ -139,6 +158,9 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(({
   const [revealed, setRevealed] = useState(false);
   const canReveal = revealable && type === 'password';
   const showClear = clearable && text !== '' && !props.disabled && !props.readOnly;
+  const max = props.maxLength;
+  const counting = showCount && max !== undefined && max > 0;
+  const warn = counting && max - text.length <= (countWarnAt ?? Math.ceil(max * 0.1));
 
   const classes = cx(
     'nw-input',
@@ -150,7 +172,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(({
   );
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    if (clearable && props.value === undefined) setTyped(event.target.value);
+    if ((clearable || counting) && props.value === undefined) setTyped(event.target.value);
     onChange?.(event);
   };
 
@@ -169,12 +191,13 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(({
       ref={field}
       className={shell ? 'nw-input__control' : classes}
       type={canReveal && revealed ? 'text' : type}
+      aria-describedby={counting ? cx(describedBy, countId) : describedBy}
       onChange={handleChange}
       {...props}
     />
   );
 
-  if (!(leftIcon || rightIcon || clearable || canReveal)) return control(false);
+  if (!(leftIcon || rightIcon || clearable || canReveal || counting)) return control(false);
 
   return (
     <label className={classes}>
@@ -207,6 +230,11 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(({
           <Icon name={revealed ? 'eye-off' : 'eye'} size="1em" />
         </button>
       )}
+      {counting && (
+        <span id={countId} className="nw-input__count" data-warn={warn || undefined}>
+          {formatCount(text.length)} / {formatCount(max)}
+        </span>
+      )}
       {rightIcon && <span className="nw-input__addon">{rightIcon}</span>}
     </label>
   );
@@ -238,8 +266,6 @@ export interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextArea
    */
   countWarnAt?: number;
 }
-
-const formatCount = (n: number) => n.toLocaleString('ko-KR');
 
 /**
  * NEOWAVE Textarea — `nw-textarea`

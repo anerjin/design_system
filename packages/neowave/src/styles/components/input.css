@@ -7,6 +7,7 @@
  *     .nw-input__clear     the clear button: pops in when the field gets a value, leaves at once
  *   .nw-input--clearable   shell with a clear button (hides the browser's search ✕)
  *   .nw-input--revealable  password shell with a reveal toggle (hides the browser's reveal eye)
+ *   .nw-input__count       "n / max" at the end of the shell (showCount), [data-warn] near the limit
  *   .nw-textarea           multi-line field
  *   .nw-textarea-field     shell of a Textarea with showCount: field + __count ("n / max", [data-warn])
  *
@@ -132,6 +133,19 @@
   }
   .nw-input--revealable > .nw-input__control::-ms-reveal {
     display: none;
+  }
+
+  /* ---- Input with a character count (inside the shell, at the end) ------ */
+  .nw-input__count {
+    flex-shrink: 0;
+    color: var(--nw-ink-muted);
+    font-size: var(--nw-text-xs);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    transition: color var(--nw-transition-fast);
+  }
+  .nw-input__count[data-warn] {
+    color: var(--nw-warning-strong);
   }
 
   /* ---- Textarea with a character count ------------------------------- */

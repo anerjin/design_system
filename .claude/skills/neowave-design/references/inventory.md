@@ -33,7 +33,7 @@
 | 글자 효과 | `TypingText`, `RotatingText`, `Shine`, `Tilt`, 스크롤 진행 막대 `ScrollProgress` · 검색어 표시 `HighlightText`(`<mark>` 쪼개기 대신) |
 | 폼 필드(라벨·설명·오류) | `Fieldset`(+ `nw-fieldset__field`), `Label`/`FloatingLabel`, `Validator` · 상태색 도움말 `FieldsetHint color icon`(key로 다시 떠오름) |
 | 수량·숫자 올리기/내리기 | `NumberInput` (`min`·`max`·`step`, −/+ 버튼, ↑↓·PageUp/Down·Home/End, 제어/비제어) |
-| 입력 | `Input`(지우기 ✕ `clearable`, 비밀번호 보기 `revealable`), 글자 수 `Textarea showCount`, `Textarea`(`./Input`), `NumberInput`, `Select`, `Checkbox`, `Radio`, `Toggle`, `Range`, `Rating`, `FileInput`, `DatePicker`, 색 `Swatch`/`SwatchGroup`, 고르면 접히는 선택 `Filter` |
+| 입력 | `Input`(지우기 ✕ `clearable`, 비밀번호 보기 `revealable`, 제목 칸 글자 수 `showCount` — 필드 안 오른쪽), 글자 수 `Textarea showCount`, `Textarea`(`./Input`), `NumberInput`, `Select`, `Checkbox`, `Radio`, `Toggle`, `Range`, `Rating`, `FileInput`, `DatePicker`, 색 `Swatch`/`SwatchGroup`, 고르면 접히는 선택 `Filter` |
 | 버튼 | `Button`(`color`, `variant`, `size`, `leftIcon`, square/circle), 켜짐/꺼짐(좋아요·북마크·반응) `pressed`, 글 사이 링크 버튼 `variant="link" inline`, 떠 있는 버튼 `Fab`, 두 상태 바꾸기 `Swap` |
 | 복사 버튼(복사 → 복사됨 → 돌아옴) | `CopyButton value`(`iconOnly`+`label`, `copiedLabel`, 실패 알림 내장) · 버튼 없이 복사만 `copyToClipboard`(갤러리는 `shared/clipboard`의 `copyText`·`copyWithToast`) |
 | 테마 바꾸기 | `ThemeController axis="mode|theme|brand"`, `applyAppearance`, `useAppearance` |

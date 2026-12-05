@@ -180,6 +180,21 @@ export const TextareaSizes: StoryObj<typeof Textarea> = {
 };
 
 /** 글자 수 — maxLength와 showCount. 남은 글자가 10% 이하면 경고 톤 */
+/** 제목 칸 — 필드 안 오른쪽에 글자 수, 남은 글자가 적으면 경고 톤 */
+export const InputCount: Story = {
+  name: '글자 수',
+  parameters: { layout: 'padded' },
+  render: function InputCountStory() {
+    const [title, setTitle] = useState('게시글 제목은 100자까지 쓸 수 있습니다');
+    return (
+      <div className="ex-stack ex-gap-2">
+        <Input aria-label="제목" maxLength={100} showCount value={title} onChange={(event) => setTitle(event.target.value)} />
+        <Input aria-label="닉네임" size="sm" maxLength={12} showCount defaultValue="네오웨이브123" placeholder="비제어 — 12자까지" />
+      </div>
+    );
+  },
+};
+
 export const TextareaCount: StoryObj<typeof Textarea> = {
   name: 'Textarea 글자 수',
   parameters: { layout: 'padded' },

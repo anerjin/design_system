@@ -82,6 +82,37 @@ describe('Input revealable', () => {
   });
 });
 
+describe('Input showCount', () => {
+  it('maxLength와 함께 필드 안에 "n / 최대", aria-describedby로 잇고, 남은 글자가 적으면 경고', () => {
+    function Title() {
+      const [value, setValue] = useState('안녕');
+      return <Input aria-label="제목" aria-describedby="help" maxLength={10} showCount value={value} onChange={(e) => setValue(e.target.value)} className="shell" />;
+    }
+    render(<Title />);
+    const field = screen.getByRole('textbox', { name: '제목' });
+    const ids = (field.getAttribute('aria-describedby') ?? '').split(' ');
+    expect(ids[0]).toBe('help');
+    const count = document.getElementById(ids[1])!;
+    expect(count.textContent).toBe('2 / 10');
+    expect(count.hasAttribute('data-warn')).toBe(false);
+    expect(field.closest('label')?.classList.contains('shell')).toBe(true);
+    fireEvent.change(field, { target: { value: '123456789' } });
+    expect(count.textContent).toBe('9 / 10');
+    expect(count.hasAttribute('data-warn')).toBe(true);
+  });
+
+  it('비제어도 센다. maxLength가 없으면 예전처럼 맨 input', () => {
+    render(<Input aria-label="닉네임" maxLength={12} showCount defaultValue="네오" />);
+    const field = screen.getByRole('textbox', { name: '닉네임' });
+    fireEvent.change(field, { target: { value: '네오웨이브' } });
+    expect(document.getElementById(field.getAttribute('aria-describedby') ?? '')?.textContent).toBe('5 / 12');
+    render(<Input aria-label="이름" showCount />);
+    const bare = screen.getByRole('textbox', { name: '이름' });
+    expect(bare.classList.contains('nw-input')).toBe(true);
+    expect(bare.hasAttribute('aria-describedby')).toBe(false);
+  });
+});
+
 describe('Textarea showCount', () => {
   it('maxLength와 함께 "n / 최대"를 보이고 aria-describedby로 잇는다. 남은 글자가 적으면 경고', () => {
     function Note() {
