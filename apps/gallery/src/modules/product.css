@@ -4,7 +4,8 @@
  *  - color swatch: the chosen chip's dot springs in (bounce); the product re-enters in the new color
  *    (fade + small scale) on every image and thumbnail.
  *  - thumbnails scroll the Carousel smoothly; the active one lifts to full opacity.
- *  - add to cart: Button loading → success (check pops) → Toast; a missing size shakes the size row.
+ *  - add to cart: Button loading → color="success" (check pops) → Toast; a missing size shakes the size
+ *    row and the error hint rises in (FieldsetHint). Like = Button pressed (the heart fills and pops).
  *  - reviews: rating bars fill (Progress), the list rises in staggered whenever the filter or sort changes.
  * Reduced motion: no scale/shift/shake (× --nw-motion), Carousel jumps instead of scrolling; fades stay.
  */
@@ -204,12 +205,6 @@
   display: grid;
   gap: 4px;
 }
-.product-brand {
-  color: var(--nw-ink-muted);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-}
 .product-title {
   margin: 0;
   font-size: var(--nw-text-2xl);
@@ -221,10 +216,6 @@
   align-items: center;
   gap: 6px;
   font-size: var(--nw-text-sm);
-}
-.product-review-link {
-  padding-inline: 2px;
-  color: var(--nw-ink-muted);
 }
 .product-price {
   display: flex;
@@ -274,14 +265,6 @@
 }
 .product-option[data-invalid] .product-size-row {
   animation: nw-shake var(--nw-duration-slow) var(--nw-ease-out);
-}
-.product-error {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0;
-  color: var(--nw-error-strong);
-  font-size: 12px;
 }
 
 /* Swatches: the Radio is a transparent ring over a light-scoped color chip */
@@ -392,20 +375,7 @@
 .product-add {
   flex: 1;
 }
-.product-add[data-state='done'] {
-  background: var(--nw-success);
-  border-color: var(--nw-success);
-  color: var(--nw-success-content);
-}
 .product-add-check {
-  animation: nw-pop var(--nw-spring-bounce);
-}
-.product-like[aria-pressed='true'] {
-  border-color: var(--nw-error);
-  color: var(--nw-error);
-}
-.product-like[aria-pressed='true'] svg {
-  fill: currentColor;
   animation: nw-pop var(--nw-spring-bounce);
 }
 
@@ -475,11 +445,9 @@
   padding: 0;
   list-style: none;
 }
+/* A rating row is a filter toggle; inside it Progress layout="inline" draws label | bar | count */
 .product-bar {
-  display: grid;
-  grid-template-columns: 40px minmax(0, 1fr) 32px;
-  align-items: center;
-  gap: 10px;
+  display: block;
   width: 100%;
   padding: 5px 8px;
   border: 0;
@@ -512,13 +480,6 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-}
-.product-bar-track {
-  width: 100%;
-}
-.product-bar-count {
-  font-variant-numeric: tabular-nums;
-  text-align: end;
 }
 
 .product-review-toolbar {
@@ -557,10 +518,8 @@
   gap: 10px;
 }
 .product-review-who {
-  display: grid;
   flex: 1;
   min-width: 0;
-  font-size: var(--nw-text-sm);
 }
 .product-review-text {
   margin: 0;
@@ -570,16 +529,4 @@
 .product-more {
   justify-self: center;
   margin-top: 4px;
-}
-.product-review-empty {
-  display: grid;
-  justify-items: center;
-  gap: 8px;
-  padding: 32px 16px;
-  border: var(--nw-border-width) dashed var(--nw-line-strong);
-  border-radius: var(--nw-radius-lg);
-  color: var(--nw-ink-muted);
-  font-size: var(--nw-text-sm);
-  text-align: center;
-  animation: nw-rise-in var(--nw-duration-base) var(--nw-ease-out);
 }

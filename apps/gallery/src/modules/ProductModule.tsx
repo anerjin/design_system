@@ -6,9 +6,12 @@ import {
   Accordion,
   AutoHeight,
   Avatar,
+  AvatarLabel,
   Badge,
   Button,
   Carousel,
+  EmptyState,
+  FieldsetHint,
   Icon,
   Join,
   NumberInput,
@@ -16,6 +19,7 @@ import {
   Radio,
   Rating,
   Select,
+  Typography,
 } from '@neowave/core';
 import { notify } from '../shared/toast';
 
@@ -229,7 +233,9 @@ export function ProductModule() {
 
         <div className="product-info">
           <div className="product-heading">
-            <span className="product-brand">NEOWAVE STUDIO</span>
+            <Typography variant="overline" color="muted">
+              NEOWAVE STUDIO
+            </Typography>
             <h3 className="product-title">캔버스 데일리 토트백</h3>
             <div className="product-rating-row">
               <Rating
@@ -241,9 +247,8 @@ export function ProductModule() {
               />
               <strong>{average.toFixed(1)}</strong>
               <Button
-                size="xs"
                 variant="link"
-                className="product-review-link"
+                inline
                 onClick={() =>
                   reviewsRef.current?.scrollIntoView({ block: 'start', behavior: scrollBehavior() })
                 }
@@ -323,16 +328,15 @@ export function ProductModule() {
               </Join>
             </div>
             {sizeError > 0 ? (
-              <p id={`${uid}-size-error`} className="product-error" role="alert">
-                <Icon name="triangle-alert" size={14} />
+              <FieldsetHint key={sizeError} id={`${uid}-size-error`} color="error" icon role="alert">
                 사이즈를 선택해 주세요.
-              </p>
+              </FieldsetHint>
             ) : (
-              <p className="module-small">
+              <FieldsetHint>
                 {size
                   ? sizes.find((item) => item.id === size)!.detail
                   : '품절된 사이즈는 선택할 수 없습니다.'}
-              </p>
+              </FieldsetHint>
             )}
           </fieldset>
 
@@ -360,9 +364,8 @@ export function ProductModule() {
 
           <div className="product-cta">
             <Button
-              color="primary"
+              color={cart === 'done' ? 'success' : 'primary'}
               className="product-add"
-              data-state={cart}
               loading={cart === 'loading'}
               leftIcon={
                 cart === 'done' ? (
@@ -379,8 +382,8 @@ export function ProductModule() {
             <Button
               variant="outline"
               shape="square"
-              className="product-like"
-              aria-pressed={liked}
+              color="error"
+              pressed={liked}
               aria-label="찜하기"
               onClick={() => setLiked((value) => !value)}
             >
@@ -454,19 +457,22 @@ export function ProductModule() {
                   aria-label={`${row.score}점 ${row.count}개${filter === row.score ? ', 필터 해제' : ', 이 평점만 보기'}`}
                   onClick={() => setFilter((current) => (current === row.score ? null : row.score))}
                 >
-                  <span className="product-bar-label">
-                    <Icon name="star" size={12} />
-                    {row.score}
-                  </span>
                   <Progress
+                    layout="inline"
                     size="sm"
                     color={filter === row.score ? 'primary' : 'neutral'}
                     value={row.count}
                     max={reviewTotal}
+                    label={
+                      <span className="product-bar-label">
+                        <Icon name="star" size={12} />
+                        {row.score}
+                      </span>
+                    }
+                    showValue
+                    formatValue={(shown) => shown}
                     aria-hidden="true"
-                    className="product-bar-track"
                   />
-                  <span className="product-bar-count">{row.count}</span>
                 </button>
               </li>
             ))}
@@ -503,13 +509,17 @@ export function ProductModule() {
 
         <AutoHeight>
           {shown.length === 0 ? (
-            <div className="product-review-empty">
-              <Icon name="message-square-more" size={22} />
-              <span>최근 리뷰 중 {filter}점 리뷰가 없습니다.</span>
-              <Button size="xs" variant="surface" onClick={() => setFilter(null)}>
-                전체 리뷰 보기
-              </Button>
-            </div>
+            <EmptyState
+              size="sm"
+              variant="dashed"
+              icon={<Icon name="message-square-more" />}
+              description={`최근 리뷰 중 ${filter}점 리뷰가 없습니다.`}
+              actions={
+                <Button size="xs" variant="surface" onClick={() => setFilter(null)}>
+                  전체 리뷰 보기
+                </Button>
+              }
+            />
           ) : (
             <ul key={`${filter}-${sort}`} className="product-review-list" id={`${uid}-review-list`}>
               {(expanded ? shown : shown.slice(0, 3)).map((review, index) => {
@@ -518,13 +528,12 @@ export function ProductModule() {
                 return (
                   <li key={review.id} className="product-review" style={{ '--i': index } as CSSProperties}>
                     <div className="product-review-head">
-                      <Avatar size="xs" initials={review.name.slice(1)} color="neutral" />
-                      <div className="product-review-who">
-                        <strong>{review.name.slice(0, 1)}**</strong>
-                        <span className="module-small">
-                          {date.getMonth() + 1}월 {date.getDate()}일 · {review.option}
-                        </span>
-                      </div>
+                      <AvatarLabel
+                        className="product-review-who"
+                        avatar={<Avatar size="xs" name={review.name} color="neutral" />}
+                        title={`${review.name.slice(0, 1)}**`}
+                        description={`${date.getMonth() + 1}월 ${date.getDate()}일 · ${review.option}`}
+                      />
                       <Rating
                         readOnly
                         size="xs"
