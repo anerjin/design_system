@@ -177,6 +177,18 @@ import {
   WholeWord,
   Regex,
   ChevronsUp,
+  Ticket,
+  MapPin,
+  Flame,
+  TrainFront,
+  Award,
+  Timer,
+  Droplet,
+  Leaf,
+  Dumbbell,
+  Presentation,
+  QrCode,
+  Coffee,
 } from 'lucide-react';
 
 export const ICONS = {
@@ -358,6 +370,19 @@ export const ICONS = {
   'whole-word': WholeWord,
   regex: Regex,
   'chevrons-up': ChevronsUp,
+  // 랜딩(앱 소개·행사·에이전시)
+  ticket: Ticket,
+  'map-pin': MapPin,
+  flame: Flame,
+  'train-front': TrainFront,
+  award: Award,
+  timer: Timer,
+  droplet: Droplet,
+  leaf: Leaf,
+  dumbbell: Dumbbell,
+  presentation: Presentation,
+  'qr-code': QrCode,
+  coffee: Coffee,
 } as const;
 export type IconName = keyof typeof ICONS;
 export const ICON_NAMES = Object.keys(ICONS).sort() as IconName[];
