@@ -11,6 +11,7 @@ import {
   type KeyboardEvent,
 } from 'react';
 import {
+  Status,
   HighlightText,
   EmptyState,
   Avatar,
@@ -1364,7 +1365,7 @@ export function DocsEditorLayout() {
               <span className="docs-editor-save" data-state={saveState}>
                 {saveState === 'saving' ? (
                   <>
-                    <span className="docs-editor-save-dot" aria-hidden="true" />
+                    <Status size="sm" color="warning" pulse aria-hidden="true" />
                     <ShimmeringText>저장 중…</ShimmeringText>
                   </>
                 ) : (

@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import {
+  Status,
   EmptyState,
   Button,
   ContextMenuContent,
@@ -228,7 +229,7 @@ export function Explorer(props: ExplorerProps) {
         <span className="nw-tree__text code-editor-tree-name" data-change={change} data-problem={problems.get(node.id)}>
           {node.label}
         </span>
-        {dirty.has(node.id) && <span className="code-editor-dirty-dot" aria-hidden="true" />}
+        {dirty.has(node.id) && <Status aria-hidden="true" />}
         {change && !node.children && (
           <span className="code-editor-tree-status" data-change={change} aria-hidden="true">
             {STATUS_LETTER[change]}

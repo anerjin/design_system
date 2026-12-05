@@ -287,13 +287,6 @@
   color: var(--nw-success-strong);
   animation: nw-pop var(--nw-spring-bounce);
 }
-.docs-editor-save-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--nw-warning);
-  animation: nw-pulse 1.2s var(--nw-ease-in-out) infinite;
-}
 .docs-editor-topbar-actions {
   display: flex;
   flex-shrink: 0;

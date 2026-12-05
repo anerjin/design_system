@@ -1055,7 +1055,7 @@ export function CodeEditorLayout() {
                   {active ? basename(active) : CODE_EDITOR_PROJECT}
                   {activeDirty && (
                     <>
-                      <span className="code-editor-dirty-dot" aria-hidden="true" />
+                      <Status aria-hidden="true" />
                       <span className="nw-sr-only">, 저장 안 됨</span>
                     </>
                   )}

@@ -430,20 +430,6 @@
   color: var(--nw-ink-subtle);
 }
 
-/* Unsaved marker */
-.code-editor-dirty-dot {
-  flex-shrink: 0;
-  width: 8px;
-  height: 8px;
-  border-radius: var(--nw-radius-round);
-  background: currentColor;
-  opacity: 0.75;
-  animation: nw-pop var(--nw-spring-bounce);
-}
-.code-editor-tree-name ~ .code-editor-dirty-dot {
-  color: var(--nw-ink-muted);
-}
-
 /* Case / word / regex toggles inside a field */
 .code-editor-toggles {
   display: inline-flex;
