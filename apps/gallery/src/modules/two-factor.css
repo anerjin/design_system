@@ -46,11 +46,11 @@
     box-shadow var(--nw-transition-fast),
     background-color var(--nw-transition-fast);
 }
+/* Like core Input: the border alone shows focus, no outer ring */
 .two-factor-digit:focus-visible,
 .two-factor-digit:focus {
   outline: none;
   border-color: var(--nw-field-focus);
-  box-shadow: var(--nw-focus-ring);
 }
 .two-factor-digit[data-filled] {
   border-color: var(--nw-ink-muted);

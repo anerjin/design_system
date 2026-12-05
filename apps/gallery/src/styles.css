@@ -618,10 +618,9 @@ kbd {
 .catalog-search input::placeholder {
   color: var(--nw-ink-subtle);
 }
+/* Like core Input: the border alone shows focus, no outer ring */
 .catalog-search:focus-within {
-  border-color: var(--nw-accent);
-  outline: 2px solid var(--nw-focus-color);
-  outline-offset: 2px;
+  border-color: var(--nw-field-focus);
 }
 .category-filters {
   display: flex;
@@ -804,6 +803,11 @@ kbd {
   border: var(--nw-border-width) solid var(--nw-line);
   border-radius: var(--nw-radius-pill);
   box-shadow: var(--nw-shadow-sm);
+  transition: border-color var(--nw-transition-fast);
+}
+/* the read-only ID field: the pill border shows focus (core Input style) */
+.page-identity-control:has(input:focus) {
+  border-color: var(--nw-field-focus);
 }
 .page-identity-control label {
   flex-shrink: 0;
@@ -813,6 +817,7 @@ kbd {
   letter-spacing: calc(var(--nw-overline-tracking) * 1.25);
 }
 .page-identity-control input {
+  outline: none;
   min-width: 0;
   max-width: 100%;
   font-family: var(--nw-font-mono);
