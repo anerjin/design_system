@@ -20,7 +20,7 @@ const meta: Meta<typeof SettingRow> = {
         { name: 'description', type: 'ReactNode', description: '이름 아래 설명 — 컨트롤의 aria-describedby' },
         { name: 'icon', type: 'ReactNode', description: '앞쪽 타일 아이콘(장식)' },
         { name: 'htmlFor', type: 'string', description: '생략하면 자식 컨트롤의 id, 그것도 없으면 aria-labelledby' },
-        { name: 'children', type: 'ReactNode', description: '컨트롤(Toggle·Select·Button …)' },
+        { name: 'children', type: 'ReactNode', description: '컨트롤. 폼 컨트롤이면 이름·설명을 잇고, 버튼은 제 글이 이름(설명만)' },
       ],
     },
   },

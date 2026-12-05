@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { SettingRow } from '../src/react/SettingRow';
+import { Button } from '../src/react/Button';
 import { Toggle } from '../src/react/Toggle';
 
 describe('SettingRow', () => {
@@ -43,5 +44,17 @@ describe('SettingRow', () => {
     );
     expect(screen.getByRole('checkbox', { name: '2단계 인증' }).id).toBe('tf');
     expect(container.querySelector('.nw-setting-row__icon')?.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('버튼은 제 글이 이름이고(id가 있어도) 설명만 잇는다', () => {
+    render(
+      <SettingRow label="비밀번호" description="마지막 변경 3개월 전">
+        <Button id="pw">비밀번호 변경</Button>
+      </SettingRow>,
+    );
+    const button = screen.getByRole('button', { name: '비밀번호 변경' });
+    expect(button.hasAttribute('aria-labelledby')).toBe(false);
+    expect(document.getElementById(button.getAttribute('aria-describedby')!)?.textContent).toBe('마지막 변경 3개월 전');
+    expect(screen.getByText('비밀번호').tagName).toBe('SPAN');
   });
 });
