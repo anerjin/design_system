@@ -1,7 +1,7 @@
 /**
  * 갤러리 테마 패널 — 스타일 테마 · 모드 · 브랜드 색을 고르는 옆 시트(core Modal placement="end").
  *
- * 전부 core로 조합한다: 스타일·브랜드는 SwatchGroup + Swatch, 모드는 Join segmented, 값은 useAppearance.
+ * 전부 core로 조합한다: 스타일·브랜드는 SwatchGroup + Swatch, 직접 고르는 색은 ColorPicker, 모드는 Join segmented, 값은 useAppearance.
  * 값은 <html>의 data-nw-theme · data-nw-mode · data-nw-brand(+ --nw-brand)에 적히고 neowave-appearance에
  * 저장된다. 다음 로드는 index.html의 themeScript가 첫 페인트 전에 다시 적는다.
  * 예제 iframe(pages/Preview.tsx)은 셸의 세 속성을 관찰해 따라간다.
@@ -11,6 +11,7 @@ import type { ChangeEvent } from 'react';
 import {
   BRAND_PRESETS,
   Button,
+  ColorPicker,
   Fieldset,
   Join,
   Modal,
@@ -32,7 +33,7 @@ const MODES: { value: NeowaveAppearance['mode']; label: string }[] = [
 /** vite.config.ts의 themeScript 기본값과 같다 */
 const DEFAULTS: NeowaveAppearance = { theme: 'neowave', mode: 'system', brand: null };
 
-/** rgb(r g b) / rgb(r, g, b) → #rrggbb. color input은 hex만 받는다 */
+/** rgb(r g b) / rgb(r, g, b) → #rrggbb. ColorPicker는 hex만 받는다 */
 function toHex(color: string | null) {
   const parts = color?.match(/[\d.]+/g);
   if (!parts || parts.length < 3) return '#000000';
@@ -116,16 +117,15 @@ export function ThemePanel({ open, onClose }: { open: boolean; onClose: () => vo
             ))}
             {custom && <Swatch value="custom" color={custom} label={`직접 고른 색 ${custom}`} />}
           </SwatchGroup>
-          <label className="theme-panel-custom">
-            <input
-              type="color"
-              className="theme-panel-color"
+          <div className="theme-panel-custom">
+            <label htmlFor="theme-panel-custom-color">직접 고르기</label>
+            <ColorPicker
+              id="theme-panel-custom-color"
+              size="sm"
               value={pickerColor}
-              onChange={(event) => setAppearance({ brand: event.target.value })}
+              onChange={(hex) => setAppearance({ brand: hex })}
             />
-            <span>직접 고르기</span>
-            {custom && <code>{custom}</code>}
-          </label>
+          </div>
         </Fieldset>
       </div>
     </Modal>
