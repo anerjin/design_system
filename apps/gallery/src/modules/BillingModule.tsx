@@ -1,3 +1,4 @@
+import './billing.css';
 import { useId, useState } from 'react';
 import { Alert, Badge, Button, Card, Modal, Radio, Toggle } from '@neowave/core';
 import { won } from '../shared/format';
@@ -42,7 +43,7 @@ export function BillingModule() {
                 size="sm"
                 color="primary"
                 label={
-                  <span className="module-option-label">
+                  <span className="billing-option-label">
                     {item.name} · {won(item.price * (annual ? 0.8 : 1))} / 월
                   </span>
                 }

@@ -1,7 +1,9 @@
+import './inbox.css';
 import { useEffect, useRef, useState } from 'react';
 import { Popover } from '@base-ui/react/popover';
 import {
   Avatar,
+  AvatarLabel,
   Badge,
   Button,
   Card,
@@ -89,30 +91,30 @@ export function InboxModule() {
         <span className="module-small">구분선을 드래그해 보세요</span>
       </div>
       <div ref={root}>
-        <Card variant="border" className="module-inbox-shell">
+        <Card variant="border" className="inbox-shell">
           <ResizablePanelGroup
             orientation={vertical ? 'vertical' : 'horizontal'}
             style={{ height: vertical ? 640 : 540 }}
           >
             <ResizablePanel defaultSize="32%" minSize="25%" maxSize="45%">
-              <div className="module-inbox-list" role="group" aria-label="문의 선택">
+              <div className="inbox-list" role="group" aria-label="문의 선택">
                 {contacts.map((item) => (
                   <Button
                     key={item.id}
                     variant={selected === item.id ? 'soft' : 'ghost'}
                     color={selected === item.id ? 'primary' : undefined}
-                    className="module-inbox-contact"
+                    className="inbox-contact"
                     aria-pressed={selected === item.id}
                     onClick={() => {
                       setSelected(item.id);
                       setEmojiOpen(false);
                     }}
                   >
-                    <Avatar size="xs" initials={item.name.slice(1)} />
-                    <span className="module-member">
-                      <strong>{item.name}</strong>
-                      <span className="module-small">{item.subject}</span>
-                    </span>
+                    <AvatarLabel
+                      avatar={<Avatar size="xs" name={item.name} />}
+                      title={item.name}
+                      description={item.subject}
+                    />
                     {resolved.includes(item.id) && <Icon name="check" size={14} />}
                   </Button>
                 ))}
@@ -120,9 +122,9 @@ export function InboxModule() {
             </ResizablePanel>
             <ResizableHandle withHandle aria-label="문의 목록과 대화 영역 크기 조절" />
             <ResizablePanel minSize="55%">
-              <div className="module-inbox-thread">
+              <div className="inbox-thread">
                 <div className="module-row">
-                  <strong className="module-contact-name">{contact.name}</strong>
+                  <strong className="inbox-contact-name">{contact.name}</strong>
                   <Button
                     size="xs"
                     variant="surface"
@@ -138,20 +140,20 @@ export function InboxModule() {
                   </Button>
                 </div>
                 <div
-                  className="module-inbox-log"
+                  className="inbox-log"
                   ref={log}
                   role="log"
                   aria-label={`${contact.name} 대화`}
                   aria-live="polite"
                 >
-                  <ChatBubble side="start" header={contact.name}>
+                  <ChatBubble side="start" size="sm" header={contact.name}>
                     {contact.question}
                   </ChatBubble>
                   {thread.map((reply) => (
-                    <ChatBubble key={reply.id} side="end" color="primary" header="나" footer="전송됨">
-                      {reply.text && <div className="module-reply-text">{reply.text}</div>}
+                    <ChatBubble key={reply.id} side="end" color="primary" size="sm" header="나" footer="전송됨">
+                      {reply.text && <div>{reply.text}</div>}
                       {reply.attachments.map((file) => (
-                        <div key={file.id} className="module-reply-sent-file">
+                        <div key={file.id} className="inbox-sent-file">
                           <Icon name="file" size={16} />
                           <span>
                             {file.name} <small>· {fileSize(file.size)}</small>
@@ -163,7 +165,7 @@ export function InboxModule() {
                 </div>
                 <Composer
                   ref={textarea}
-                  className="module-reply-form"
+                  className="inbox-reply-form"
                   rows={3}
                   maxRows={8}
                   aria-label="문의 답변"
@@ -188,7 +190,7 @@ export function InboxModule() {
                   }}
                   attachments={
                     pendingFiles.length > 0 && (
-                    <ul className="module-reply-attachments" aria-label="첨부 대기 파일">
+                    <ul className="inbox-attachments" aria-label="첨부 대기 파일">
                       {pendingFiles.map((file) => (
                         <li key={file.id}>
                           <Icon name="file" size={14} />
@@ -260,11 +262,11 @@ export function InboxModule() {
                             side="top"
                             align="start"
                             sideOffset={8}
-                            className="module-emoji-positioner"
+                            className="inbox-emoji-positioner"
                           >
-                            <Popover.Popup className="module-emoji-picker" finalFocus={textarea}>
-                              <Popover.Title className="module-emoji-title">이모지</Popover.Title>
-                              <div className="module-emoji-grid">
+                            <Popover.Popup className="inbox-emoji-picker" finalFocus={textarea}>
+                              <Popover.Title className="inbox-emoji-title">이모지</Popover.Title>
+                              <div className="inbox-emoji-grid">
                                 {emojis.map((emoji) => (
                                   <Button
                                     key={emoji.label}
@@ -275,7 +277,7 @@ export function InboxModule() {
                                     aria-label={emoji.label}
                                     onClick={() => insertEmoji(emoji.value)}
                                   >
-                                    <span className="module-emoji-symbol">{emoji.value}</span>
+                                    <span className="inbox-emoji-symbol">{emoji.value}</span>
                                   </Button>
                                 ))}
                               </div>

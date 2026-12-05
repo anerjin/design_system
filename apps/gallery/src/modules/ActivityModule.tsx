@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Avatar, Badge, Button, List, Tabs } from '@neowave/core';
+import { Avatar, Badge, Button, EmptyState, Icon, List, Tabs } from '@neowave/core';
 const initial = [
   {
     id: 'event-1',
@@ -45,7 +45,7 @@ export function ActivityModule() {
         aria-label="활동 목록"
         items={visible.map((event) => ({
           id: event.id,
-          leading: <Avatar size="xs" initials={event.name.slice(1)} />,
+          leading: <Avatar size="xs" name={event.name} />,
           content: (
             <div className="module-member">
               <strong>{event.name}</strong>
@@ -73,9 +73,12 @@ export function ActivityModule() {
         }))}
       />
     ) : (
-      <p role="status" className="module-small module-placeholder">
-        확인하지 않은 활동이 없습니다.
-      </p>
+      <EmptyState
+        size="sm"
+        role="status"
+        icon={<Icon name="circle-check" size={18} />}
+        description="확인하지 않은 활동이 없습니다."
+      />
     );
   };
   return (

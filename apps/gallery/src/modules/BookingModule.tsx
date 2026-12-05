@@ -1,3 +1,4 @@
+import './booking.css';
 import { useState } from 'react';
 import { Alert, Badge, Button, DatePicker, Fieldset, Icon, List, Select } from '@neowave/core';
 import { newId } from '../shared/ids';
@@ -51,7 +52,7 @@ export function BookingModule() {
         />
       </Fieldset>
       <Fieldset legend="시작 시간">
-        <div className="module-time-slots">
+        <div className="booking-slots">
           {times.map((slot) => (
             <Button
               key={slot}

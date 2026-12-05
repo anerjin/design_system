@@ -1,3 +1,4 @@
+import './kanban.css';
 import { useState } from 'react';
 import {
   Avatar,
@@ -64,11 +65,11 @@ export function KanbanModule() {
           작업 추가
         </Button>
       </form>
-      <div className="module-kanban">
+      <div className="kanban-columns">
         {columns.map((column) => (
           <section key={column.value} aria-label={column.label} className="module-stack">
             <div className="module-row">
-              <strong className="module-column-title">{column.label}</strong>
+              <strong className="kanban-column-title">{column.label}</strong>
               <Badge variant="outline" size="sm">
                 {tasks.filter((task) => task.status === column.value).length}
               </Badge>
@@ -80,9 +81,9 @@ export function KanbanModule() {
                   <ContextMenuTrigger aria-label={`${task.title} 작업 메뉴`}>
                     <Card variant="border" size="sm">
                       <Card.Body>
-                        <p className="module-task-title">{task.title}</p>
+                        <p className="kanban-task-title">{task.title}</p>
                         <div className="module-row">
-                          <Avatar initials={task.owner} size="xs" />
+                          <Avatar name={task.owner} size="xs" />
                           <span className="module-small">{task.owner}</span>
                         </div>
                         <Select

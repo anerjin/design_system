@@ -1,0 +1,122 @@
+/* 고객 문의함 (InboxModule) — owner: 31. Scope every rule under .inbox-… classes; tokens only.
+ *
+ * Motion
+ *  - messages enter with ChatBubble's own rise (size="sm"); the panels resize live (core Resizable).
+ *  - the emoji popover opens with base-ui's own fade; contact rows use Button's press spring.
+ * Reduced motion: core components drop their distances; nothing here moves on its own.
+ */
+.inbox-shell {
+  overflow: hidden;
+}
+.inbox-list {
+  height: 100%;
+  overflow-y: auto;
+  padding: 8px;
+}
+/* Contact rows are Buttons laid out as list rows (until core List has selectable rows) */
+.inbox-contact {
+  width: 100%;
+  height: auto;
+  min-height: 60px;
+  justify-content: flex-start;
+  padding: 10px;
+  margin-bottom: 4px;
+  white-space: normal;
+  text-align: left;
+}
+.inbox-contact > .nw-avatar-label {
+  flex: 1;
+}
+.inbox-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+  min-width: 0;
+  padding: 12px;
+}
+.inbox-contact-name {
+  font-size: var(--nw-text-sm);
+  line-height: var(--nw-text-sm-leading);
+}
+.inbox-log {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+
+/* ---- Reply ------------------------------------------------------------- */
+/* 답변 입력은 core Composer — 여기는 대화 열에서 줄지 않게, 숨긴 파일 입력만 */
+.inbox-reply-form {
+  flex: none;
+}
+.inbox-reply-form [hidden] {
+  display: none;
+}
+.inbox-attachments {
+  display: grid;
+  max-height: 76px;
+  overflow-y: auto;
+  list-style: none;
+  margin: 0 12px 8px;
+  padding: 0;
+  gap: 4px;
+}
+.inbox-attachments li {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: 3px 6px;
+  gap: 6px;
+  border-radius: var(--nw-radius-sm);
+  background: var(--nw-elevated);
+  font-size: 12px;
+}
+.inbox-attachments li > span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.inbox-attachments small {
+  flex-shrink: 0;
+  color: var(--nw-ink-muted);
+}
+.inbox-sent-file {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-block: 4px;
+}
+.inbox-sent-file span {
+  min-width: 0;
+}
+
+/* ---- Emoji popover ----------------------------------------------------- */
+.inbox-emoji-positioner {
+  z-index: 100;
+}
+.inbox-emoji-picker {
+  padding: 12px;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-md);
+  background: var(--nw-card);
+  color: var(--nw-ink);
+  box-shadow: var(--nw-shadow-lg);
+}
+.inbox-emoji-title {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--nw-ink-muted);
+}
+.inbox-emoji-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 32px);
+  gap: 4px;
+}
+.inbox-emoji-symbol {
+  font-size: 20px;
+  line-height: 1;
+}

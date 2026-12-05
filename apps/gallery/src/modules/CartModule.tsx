@@ -1,5 +1,6 @@
+import './cart.css';
 import { useState } from 'react';
-import { Alert, Badge, Button, Divider, Icon, List, Modal, NumberInput, Progress } from '@neowave/core';
+import { Alert, Badge, Button, Divider, EmptyState, Icon, List, Modal, NumberInput, Progress } from '@neowave/core';
 import { won } from '../shared/format';
 const initial = [
   { id: 'notebook', name: '그리드 노트', detail: 'A5 · 차콜', price: 18000, quantity: 2 },
@@ -38,7 +39,7 @@ export function CartModule() {
             items={items.map((item) => ({
               id: item.id,
               leading: (
-                <span className="module-product-icon">
+                <span className="cart-product-icon">
                   <Icon name="package" size={24} />
                 </span>
               ),
@@ -46,7 +47,7 @@ export function CartModule() {
                 <div className="module-member">
                   <strong>{item.name}</strong>
                   <span className="module-small">{item.detail}</span>
-                  <span className="module-price">{won(item.price)}</span>
+                  <span className="cart-price">{won(item.price)}</span>
                 </div>
               ),
               trailing: (
@@ -115,13 +116,16 @@ export function CartModule() {
           {ordered && <Alert color="success" description="예제 주문을 완료했습니다." />}
         </>
       ) : (
-        <div className="module-stack module-placeholder">
-          <Icon name="shopping-bag" size={28} />
-          <p className="module-muted">장바구니가 비어 있습니다.</p>
-          <Button size="sm" variant="surface" onClick={() => setItems(initial)}>
-            상품 다시 담기
-          </Button>
-        </div>
+        <EmptyState
+          size="sm"
+          icon={<Icon name="shopping-bag" size={20} />}
+          description="장바구니가 비어 있습니다."
+          actions={
+            <Button size="sm" variant="surface" onClick={() => setItems(initial)}>
+              상품 다시 담기
+            </Button>
+          }
+        />
       )}
       <Modal
         open={open}

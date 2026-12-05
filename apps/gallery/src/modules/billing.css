@@ -1,0 +1,7 @@
+/* 결제 수단·요금제 (BillingModule) — owner: 31. Scope every rule under .billing-… classes; tokens only.
+ *
+ * Motion: plan radios and the confirmation use core motion; nothing here moves on its own.
+ */
+.billing-option-label {
+  font-weight: 500;
+}

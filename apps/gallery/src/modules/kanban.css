@@ -1,0 +1,18 @@
+/* 칸반 보드 (KanbanModule) — owner: 31. Scope every rule under .kanban-… classes; tokens only.
+ *
+ * Motion: cards use core Card and ContextMenu motion; nothing here moves on its own.
+ */
+.kanban-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  align-items: start;
+  gap: 16px;
+}
+.kanban-column-title,
+.kanban-task-title {
+  font-size: var(--nw-text-sm);
+  line-height: var(--nw-text-sm-leading);
+}
+.kanban-task-title {
+  font-weight: 500;
+}
