@@ -13,7 +13,7 @@ export interface FilterBarProps extends React.HTMLAttributes<HTMLDivElement> {
 
   /**
    * 거르기 컨트롤 — Select·Join·Toggle·체크박스 칩. 제 폭으로 놓이고,
-   * Select·Input은 기본 20rem 대신 10rem에서 시작해 줄이 좁으면 남은 폭을 나눠 갖는다
+   * Select·Input은 기본 20rem 대신 10rem에서 시작해 자기들끼리 한 줄에 남으면 그 폭을 나눠 갖는다
    */
   children?: React.ReactNode;
 }
@@ -22,7 +22,7 @@ export interface FilterBarProps extends React.HTMLAttributes<HTMLDivElement> {
  * NEOWAVE FilterBar — `nw-filter-bar`
  *
  * 목록·표 위의 검색·거르기 줄. 검색 칸은 남는 폭을 쓰고, 거르기 컨트롤은 제 폭으로, 동작은 오른쪽 끝에 붙는다.
- * 폭이 모자라면 줄을 바꾸고, 아주 좁으면(32rem 이하) 검색이 한 줄을 차지하고 나머지가 다음 줄을 나눈다.
+ * 폭이 모자라면 줄을 바꾼다 — 검색이 첫 줄을 차지하고 거르기가 다음 줄을 나눈다(컨테이너 쿼리 없이 줄바꿈만으로).
  * 바 자체는 배치만 한다 — 이름(`aria-label`)이나 `role`은 쓰는 쪽이 정한다.
  *
  * @example
