@@ -110,7 +110,8 @@ export const tcRecentFiles: (TcFile & { bytes: number })[] = [
   { name: '모션_데모.mp4', size: '18.4 MB', kind: 'image', bytes: 18_400_000 },
   { name: '디자인_원본.fig', size: '512 MB', kind: 'fig', bytes: 512_000_000 },
 ];
-export const TC_MAX_UPLOAD = 100_000_000;
+/** 첨부 하나의 크기 상한 — shared fileSize와 같은 1024 단위(100 MB) */
+export const TC_MAX_UPLOAD = 100 * 1024 * 1024;
 
 const MINUTE = 60_000;
 const at = (daysAgo: number, hour: number, minute: number) => {

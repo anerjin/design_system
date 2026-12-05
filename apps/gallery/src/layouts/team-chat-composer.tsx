@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useId, useImperativeHandle, useRef, useState, type ChangeEvent, type KeyboardEvent } from 'react';
+import { forwardRef, useId, useImperativeHandle, useRef, useState, type ChangeEvent, type KeyboardEvent } from 'react';
 import {
   Attachment,
   AutoHeight,
@@ -15,8 +15,8 @@ import {
 import { TC_MAX_UPLOAD, TC_ME, tcRecentFiles, tcUser, type TcFile } from './team-chat-data';
 import { TcAvatar, fileIcon, fileTone, statusLabel } from './team-chat-message';
 import { fileSize } from '../shared/format';
-import { newId } from '../shared/ids';
 import { applyTextFormat, type TextFormat } from '../shared/textFormat';
+import { useUploads } from '../shared/upload';
 
 export interface TcAttachment extends TcFile {
   id: string;
@@ -60,23 +60,25 @@ export const TcComposer = forwardRef<TcComposerHandle, TcComposerProps>(
     const baseId = useId();
     const area = useRef<HTMLTextAreaElement>(null);
     const fileInput = useRef<HTMLInputElement>(null);
-    const timers = useRef(new Set<number>());
-    const [attachment, setAttachment] = useState<TcAttachment | null>(null);
+    // 첨부 하나 — 새로 고르면 바꾼다. 시작·끝·실패 알림은 훅이 onAnnounce로
+    const uploads = useUploads({ max: 1, replace: true, maxBytes: TC_MAX_UPLOAD, onAnnounce });
+    /** 보이는 크기 — 최근 파일은 데이터에 적힌 글자 그대로 */
+    const sizeLabels = useRef(new Map<string, string>());
+    const upload = uploads.files[0];
+    const attachment: TcAttachment | null = upload
+      ? {
+          id: upload.id,
+          name: upload.name,
+          size: sizeLabels.current.get(upload.id) ?? fileSize(upload.size),
+          kind: kindOf(upload.name),
+          progress: upload.progress,
+          error: upload.error,
+        }
+      : null;
     const [mention, setMention] = useState<{ start: number; query: string; index: number } | null>(null);
     const [alsoToChannel, setAlsoToChannel] = useState(false);
 
     useImperativeHandle(ref, () => ({ focus: () => area.current?.focus() }), []);
-    useEffect(() => {
-      const pending = timers.current;
-      return () => pending.forEach((timer) => window.clearInterval(timer));
-    }, []);
-
-    const uploaded = attachment && !attachment.error && attachment.progress >= 100 ? attachment.name : '';
-    useEffect(() => {
-      if (uploaded) onAnnounce(`${uploaded} 업로드를 마쳤습니다.`);
-      // 업로드가 끝난 순간 한 번만 알린다
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [uploaded]);
 
     const candidates = mention
       ? [
@@ -157,31 +159,10 @@ export const TcComposer = forwardRef<TcComposerHandle, TcComposerProps>(
       });
     }
 
-    function attach(file: { name: string; size: string; kind: TcFile['kind']; bytes: number }) {
-      const id = newId('att');
-      if (file.bytes > TC_MAX_UPLOAD) {
-        setAttachment({ id, name: file.name, size: file.size, kind: file.kind, progress: 0, error: '100MB를 넘는 파일은 올릴 수 없습니다.' });
-        onAnnounce(`${file.name} 업로드 실패: 100MB를 넘는 파일은 올릴 수 없습니다.`);
-        requestAnimationFrame(() => area.current?.focus());
-        return;
-      }
-      setAttachment({ id, name: file.name, size: file.size, kind: file.kind, progress: 0 });
-      onAnnounce(`${file.name} 업로드를 시작했습니다.`);
-      const timer = window.setInterval(() => {
-        setAttachment((current) => {
-          if (!current || current.id !== id) {
-            window.clearInterval(timer);
-            return current;
-          }
-          const progress = Math.min(100, current.progress + 9 + Math.round(Math.random() * 14));
-          if (progress >= 100) {
-            window.clearInterval(timer);
-            timers.current.delete(timer);
-          }
-          return { ...current, progress };
-        });
-      }, 140);
-      timers.current.add(timer);
+    /** 최근 파일(이름 · 보이는 크기 · 바이트)이나 고른 파일 — 크기 초과는 오류 줄로 남는다 */
+    function attach(file: { name: string; size: string; bytes: number }) {
+      const [added] = uploads.add([{ name: file.name, size: file.bytes }]);
+      if (added) sizeLabels.current.set(added.id, file.size);
       // 드롭다운이 항목을 고른 뒤 포커스를 풀므로 한 프레임 뒤에 돌려준다
       requestAnimationFrame(() => area.current?.focus());
     }
@@ -189,14 +170,14 @@ export const TcComposer = forwardRef<TcComposerHandle, TcComposerProps>(
     function onPick(event: ChangeEvent<HTMLInputElement>) {
       const file = event.target.files?.[0];
       event.target.value = '';
-      if (file) attach({ name: file.name, size: fileSize(file.size), kind: kindOf(file.name), bytes: file.size });
+      if (file) attach({ name: file.name, size: fileSize(file.size), bytes: file.size });
     }
 
     function send() {
       if (!canSend) return;
       const file = attachment && !attachment.error ? { name: attachment.name, size: attachment.size, kind: attachment.kind } : undefined;
       onSend(draft.trim(), file, alsoToChannel);
-      setAttachment(null);
+      uploads.clear();
       setMention(null);
     }
 
@@ -292,7 +273,7 @@ export const TcComposer = forwardRef<TcComposerHandle, TcComposerProps>(
                     </>
                   }
                   onRemove={() => {
-                    setAttachment(null);
+                    uploads.clear();
                     area.current?.focus();
                   }}
                 />
