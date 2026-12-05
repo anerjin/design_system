@@ -172,18 +172,16 @@ export function SurveyModule({
   return (
     <div className="survey">
       {phase === 'question' || phase === 'review' ? (
-        <div className="survey-progress">
-          <Progress
-            size="xs"
-            value={phase === 'review' ? visible.length : index}
-            max={visible.length}
-            aria-label="설문 진행"
-            aria-valuetext={phase === 'review' ? '모든 문항 끝, 검토 중' : `${visible.length}문항 중 ${index + 1}번째`}
-          />
-          <span className="survey-progress-text" aria-hidden="true">
-            {phase === 'review' ? '검토' : `${index + 1} / ${visible.length}`}
-          </span>
-        </div>
+        <Progress
+          size="xs"
+          layout="inline"
+          showValue
+          value={phase === 'review' ? visible.length : index}
+          max={visible.length}
+          formatValue={(shown, max) => (shown >= max ? '검토' : `${shown + 1} / ${max}`)}
+          aria-label="설문 진행"
+          aria-valuetext={phase === 'review' ? '모든 문항 끝, 검토 중' : `${visible.length}문항 중 ${index + 1}번째`}
+        />
       ) : null}
 
       <StepPanel step={panelKey} direction={direction}>

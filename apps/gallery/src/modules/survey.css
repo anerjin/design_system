@@ -1,34 +1,13 @@
 /* 설문 (SurveyModule, NW-M-SURVEY) — 모든 규칙은 .survey-… 아래, 토큰만.
  *
  * 한 문항씩 core StepPanel이 바꾼다(다음은 오른쪽에서, 이전은 왼쪽에서 + 새 제목으로 포커스).
- * 진행 막대(core Progress)는 보이는 문항 수를 따른다. 선택지는 core Radio/Checkbox(기본 · chip).
+ * 진행 막대(core Progress inline + 값)는 보이는 문항 수를 따른다. 선택지는 core Radio/Checkbox(기본 · chip).
  * 모션: 기타 입력 칸 · 결과 막대 줄이 ease-out으로 떠오른다(이동 × --nw-motion). reduced에서는 불투명도만.
  */
 .survey {
   display: grid;
   gap: 16px;
   container: survey / inline-size;
-}
-
-/* ---- 진행 ------------------------------------------------------------- */
-.survey-progress {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.survey-progress > :first-child {
-  flex: 1;
-}
-
-.survey-progress-text {
-  flex-shrink: 0;
-  min-width: 3.5em;
-  font-size: var(--nw-text-xs);
-  line-height: var(--nw-text-xs-leading);
-  color: var(--nw-ink-muted);
-  text-align: end;
-  font-variant-numeric: tabular-nums;
 }
 
 /* ---- 첫 화면 ----------------------------------------------------------- */
