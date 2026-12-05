@@ -86,6 +86,11 @@ const KNOWN = [
     answer: 'AvatarGroup',
   },
   {
+    name: '섹션 머리글(eyebrow·kicker)을 직접 짬',
+    test: (f) => /\.css$/.test(f.name) && /^\.[a-z0-9-]+-(eyebrow|kicker)\s*\{/m.test(f.src),
+    answer: 'core SectionHeading (제목·설명까지 한 묶음) · 한 줄만이면 Typography variant=overline',
+  },
+  {
     name: '복사 버튼의 복사됨 상태를 직접 짬',
     test: (f) => /.tsx$/.test(f.name) && /setCopied|'복사됨'/.test(f.src) && !/CopyButton/.test(f.src),
     answer: 'core CopyButton (복사만 하고 토스트로 알리면 shared copyWithToast)',
