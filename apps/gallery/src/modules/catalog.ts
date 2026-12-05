@@ -196,6 +196,16 @@ export const moduleCatalog: ModuleDefinition[] = [
     wide: true,
   },
   {
+    id: 'contact-form',
+    pageId: 'NW-M-CONTACT-FORM',
+    title: '문의하기',
+    description: '유형을 고르고 내용과 파일을 첨부해 고객센터에 문의하세요.',
+    category: '폼 & 설정',
+    icon: 'mail',
+    components: ['Radio', 'Input', 'Select', 'Textarea', 'FileInput', 'Attachment', 'Checkbox', 'Fieldset', 'FieldsetHint', 'AutoHeight', 'EmptyState', 'DescriptionList', 'CopyButton', 'Button'],
+    source: 'ContactFormModule.tsx',
+  },
+  {
     id: 'checkout',
     pageId: 'NW-M-CHECKOUT',
     title: '결제하기',

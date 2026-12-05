@@ -1,0 +1,69 @@
+/* 문의하기 (ContactFormModule) — 모든 규칙은 .contact-form… 아래, 토큰만.
+ * 필드·칩·첨부·빈 상태는 core. 여기는 칸 사이 간격, 유형에 따라 열리는 칸의 자리, 보내기 줄.
+ *
+ * Motion
+ * - 유형에 따라 열리는 칸(주문 번호 · 사용 환경)은 AutoHeight로 높이가 따라오고 떠오른다(nw-rise-in).
+ * - 접수 화면이 떠오르며 들어온다. core에서 오는 것: 칩 선택, 첨부 진행 막대, 오류 힌트 흔들림, Button loading.
+ * Reduced motion: 이동 거리 × --nw-motion(0) — 페이드와 높이만 남는다.
+ */
+.contact-form {
+  container: contact-form / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  min-width: 0;
+}
+.contact-form-fields {
+  display: grid;
+  gap: 16px;
+}
+/* 비어 있으면 0 높이 — 앞의 간격을 당겨 없애고 칸이 열릴 때 위 여백으로 되돌린다 */
+.contact-form-extra-wrap {
+  margin-top: -16px;
+}
+.contact-form-extra {
+  padding-top: 16px;
+  animation: nw-rise-in var(--nw-transition-base) backwards;
+}
+.contact-form-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.contact-form-files > li {
+  min-width: 0;
+  max-width: 100%;
+}
+.contact-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.contact-form-done {
+  animation: nw-rise-in var(--nw-transition-base) backwards;
+}
+.contact-form-done-title {
+  border-radius: var(--nw-radius-xs);
+}
+.contact-form-done-title:focus-visible {
+  outline: var(--nw-focus-width) solid var(--nw-focus-color);
+  outline-offset: var(--nw-focus-offset);
+}
+.contact-form-summary {
+  width: min(100%, 22rem);
+  margin-top: 8px;
+  text-align: start;
+}
+
+/* 카드 한 칸이 좁으면 보내기 버튼이 줄을 다 쓴다 */
+@container contact-form (max-width: 380px) {
+  .contact-form-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+}
