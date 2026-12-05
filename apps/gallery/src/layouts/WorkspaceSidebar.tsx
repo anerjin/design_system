@@ -2,6 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } f
 import { Avatar, Badge, Button, Drawer, Icon, Tooltip, TooltipShortcut, type AvatarProps, type IconName } from '@neowave/core';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { isTypingTarget } from '../shared/keyboard';
+import { useElementWidth } from '../shared/size';
 import './workspace-sidebar.css';
 
 export interface WorkspaceSidebarItem {
@@ -100,7 +101,9 @@ export function WorkspaceSidebar({
   // null = 아직 모름(첫 측정 전)
   const [innerCollapsed, setInnerCollapsed] = useState<boolean | null>(null);
   const collapsed = controlled ? collapsedProp : (innerCollapsed ?? true);
-  const [narrow, setNarrow] = useState(false);
+  // 좁으면 사이드바 대신 메뉴 Drawer를 그린다 — 그리는 것이 바뀌므로 @container가 아니라 폭을 잰다
+  const frameWidth = useElementWidth(frameRef);
+  const narrow = frameWidth > 0 && frameWidth <= NARROW;
   const [menuOpen, setMenuOpen] = useState(false);
   // 첫 그림(저장값·폭으로 정한 상태)은 애니메이션 없이 — 두 프레임 뒤에 transition을 켠다
   const [ready, setReady] = useState(false);
@@ -116,19 +119,10 @@ export function WorkspaceSidebar({
   const latest = useRef({ collapsed, narrow, setCollapsed });
   latest.current = { collapsed, narrow, setCollapsed };
 
+  // 저장값이 없으면 처음 폭으로 접을지 정한다(한 번만)
   useLayoutEffect(() => {
-    const frame = frameRef.current;
-    if (!frame) return undefined;
-    const measure = () => {
-      const width = frame.getBoundingClientRect().width;
-      setNarrow(width > 0 && width <= NARROW);
-      return width;
-    };
-    const width = measure();
+    const width = frameRef.current?.getBoundingClientRect().width ?? 0;
     setInnerCollapsed((current) => current ?? readStored() ?? width < WIDE);
-    const observer = new ResizeObserver(() => measure());
-    observer.observe(frame);
-    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
