@@ -2,12 +2,19 @@ import React, { forwardRef } from 'react';
 import { cx, type Color } from './utils';
 
 export type TooltipPlacement = 'top' | 'bottom' | 'left' | 'right';
+export type TooltipAlign = 'center' | 'start' | 'end';
 
 const PLACEMENT: Record<TooltipPlacement, string> = {
   top: 'nw-tooltip--top',
   bottom: 'nw-tooltip--bottom',
   left: 'nw-tooltip--left',
   right: 'nw-tooltip--right',
+};
+
+const ALIGN: Record<TooltipAlign, string | undefined> = {
+  center: undefined,
+  start: 'nw-tooltip--align-start',
+  end: 'nw-tooltip--align-end',
 };
 
 const COLOR: Record<Color, string> = {
@@ -35,6 +42,14 @@ export interface TooltipProps extends Omit<React.HTMLAttributes<HTMLDivElement>,
    */
   placement?: TooltipPlacement;
 
+  /**
+   * 말풍선을 트리거의 어느 끝에 맞출지. 위·아래 툴팁은 왼쪽(start)·오른쪽(end),
+   * 왼쪽·오른쪽 툴팁은 위(start)·아래(end) 끝에 맞춘다. 화살표는 그대로 트리거 가운데를 가리킨다.
+   * 줄 끝의 좁은 칸처럼 말풍선이 바깥 쪽으로 나가지 않아야 할 때 쓴다.
+   * @default 'center'
+   */
+  align?: TooltipAlign;
+
   /** 툴팁 색상 */
   color?: Color;
 
@@ -59,6 +74,8 @@ export interface TooltipProps extends Omit<React.HTMLAttributes<HTMLDivElement>,
  *
  * 순수 CSS 툴팁이다. 위치를 재는 JS 없이 `:hover`·키보드 포커스(`:focus-visible`)·
  * `open`(`is-open`)으로 열린다.
+ * CSS 앵커 위치를 지원하는 브라우저에서는 말풍선이 트리거에 붙은 채 화면 기준으로 떠서
+ * `overflow`가 있는 패널에 잘리거나 가로 스크롤을 만들지 않고, 화면 가장자리에서는 안으로 밀린다.
  *
  * 그 대신 CSS로 표현할 수 없는 `delay` / `interactive` / `onShow` / `onHide`는 없어졌다.
  * 마우스를 올려 안쪽을 클릭해야 하는 UI라면 `Dropdown`을 쓴다.
@@ -73,6 +90,7 @@ export interface TooltipProps extends Omit<React.HTMLAttributes<HTMLDivElement>,
 export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(({
   content,
   placement = 'top',
+  align = 'center',
   color,
   open = false,
   disabled = false,
@@ -92,6 +110,7 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(({
       className={cx(
         'nw-tooltip',
         PLACEMENT[placement],
+        ALIGN[align],
         color && COLOR[color],
         open && 'is-open',
         className,

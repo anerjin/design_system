@@ -1,10 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Tooltip, TooltipShortcut } from './Tooltip';
-import type { TooltipPlacement } from './Tooltip';
+import type { TooltipAlign, TooltipPlacement } from './Tooltip';
 import { Button } from './Button';
+import { Icon } from './Icon';
 import type { Color } from './utils';
 
 const PLACEMENTS: TooltipPlacement[] = ['top', 'bottom', 'left', 'right'];
+const ALIGNS: TooltipAlign[] = ['start', 'center', 'end'];
 const COLORS: Color[] = [
   'neutral', 'primary', 'secondary', 'accent', 'info', 'success', 'warning', 'error',
 ];
@@ -20,6 +22,7 @@ const meta: Meta<typeof Tooltip> = {
       props: [
         { name: 'content', type: 'ReactNode', description: '문자열이면 data-tip, 아니면 nw-tooltip__content' },
         { name: 'placement', type: 'top | bottom | left | right', defaultValue: 'top' },
+        { name: 'align', type: 'center | start | end', defaultValue: 'center', description: '말풍선을 트리거 가운데 또는 한쪽 끝에 맞춘다' },
         { name: 'color', type: 'neutral | primary | … | error' },
         { name: 'open', type: 'boolean', defaultValue: 'false', description: '항상 열어 둔다' },
       ],
@@ -28,6 +31,7 @@ const meta: Meta<typeof Tooltip> = {
   tags: ['autodocs'],
   argTypes: {
     placement: { control: 'select', options: PLACEMENTS },
+    align: { control: 'select', options: ALIGNS },
     color: { control: 'select', options: COLORS },
     open: { control: 'boolean' },
     disabled: { control: 'boolean' },
@@ -56,6 +60,32 @@ export const Placements: Story = {
           <Button variant="outline">{placement}</Button>
         </Tooltip>
       ))}
+    </div>
+  ),
+};
+
+/**
+ * `align`으로 말풍선을 트리거의 한쪽 끝에 맞춘다. 화살표는 트리거 가운데에 남는다.
+ * 줄 양 끝의 좁은 칸처럼 말풍선이 바깥 쪽으로 나가지 않아야 할 때 쓴다.
+ */
+export const Align: Story = {
+  parameters: { layout: 'padded' },
+  render: () => (
+    <div className="ex-stack" style={{ gap: 72, paddingBlock: 48, paddingInline: 96 }}>
+      <div className="ex-row" style={{ gap: 120 }}>
+        {ALIGNS.map((align) => (
+          <Tooltip key={align} content={`align="${align}"`} align={align} open>
+            <Button variant="outline" size="sm">{align}</Button>
+          </Tooltip>
+        ))}
+      </div>
+      <div className="ex-row" style={{ gap: 200 }}>
+        {ALIGNS.map((align) => (
+          <Tooltip key={align} content={<span style={{ display: 'block', textAlign: 'start' }}>{`align="${align}"`}<br />오른쪽 툴팁은 위·아래 끝에 맞춘다</span>} placement="right" align={align} open>
+            <Button variant="outline" size="sm">{align}</Button>
+          </Tooltip>
+        ))}
+      </div>
     </div>
   ),
 };
@@ -98,6 +128,38 @@ export const RichContent: Story = {
       >
         <Button variant="outline">배포</Button>
       </Tooltip>
+    </div>
+  ),
+};
+
+/**
+ * 좁은 패널 가장자리. 말풍선은 트리거에 붙은 채 화면 기준으로 떠서
+ * `overflow: hidden`인 패널에 잘리지 않고 가로 스크롤도 만들지 않는다.
+ * 화면 가장자리에 닿으면 같은 쪽에서 안으로 밀려 들어오고, 화살표는 트리거를 가리킨다.
+ */
+export const PanelEdge: Story = {
+  parameters: { layout: 'padded' },
+  render: () => (
+    <div className="ex-row" style={{ alignItems: 'flex-start', gap: 96, paddingBlock: 8 }}>
+      <div style={{ width: 200, height: 120, overflow: 'hidden', border: '1px solid var(--nw-line)', borderRadius: 'var(--nw-radius-box)' }}>
+        <div className="ex-row" style={{ justifyContent: 'space-between', padding: 4 }}>
+          <span className="ex-caption" style={{ paddingInline: 8 }}>탐색기</span>
+          <Tooltip content="모두 접기" placement="bottom" open>
+            <Button size="xs" variant="ghost" shape="square" aria-label="모두 접기">
+              <Icon name="chevrons-left" size={14} />
+            </Button>
+          </Tooltip>
+        </div>
+      </div>
+      <div style={{ width: 200, height: 120, overflow: 'auto', border: '1px solid var(--nw-line)', borderRadius: 'var(--nw-radius-box)' }}>
+        <div className="ex-row" style={{ justifyContent: 'flex-end', padding: 4 }}>
+          <Tooltip content={<TooltipShortcut label="찾기" keys={['Ctrl', 'F']} />} placement="bottom" open>
+            <Button size="xs" variant="ghost" shape="square" aria-label="찾기">
+              <Icon name="search" size={14} />
+            </Button>
+          </Tooltip>
+        </div>
+      </div>
     </div>
   ),
 };

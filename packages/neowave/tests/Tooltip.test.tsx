@@ -58,3 +58,47 @@ describe('Tooltip — 켜고 꺼도 자식이 다시 마운트되지 않는다 (
     }
   });
 });
+
+describe('tooltip.css — 말풍선이 트리거에 붙어 화면 기준으로 뜬다', () => {
+  // jsdom은 레이아웃을 하지 않으므로 계약을 CSS에서 본다. 이게 빠지면 absolute 말풍선이
+  // overflow: hidden 패널에 잘리고 overflow: auto 패널에 가로 스크롤을 만든다(코드 편집기의 모두 접기·찾기).
+  it('@supports 안에서 말풍선과 화살표가 position: fixed + 트리거 앵커이고, 방향마다 같은 쪽으로만 밀린다', async () => {
+    const fs = await import('node:fs');
+    const path = await import('node:path');
+    const css = fs.readFileSync(path.resolve(__dirname, '../src/styles/components/tooltip.css'), 'utf8');
+    const block = css.slice(css.indexOf('@supports (anchor-scope: all) and (position-area: top)'));
+    expect(block).not.toBe(css);
+    expect(block).toMatch(/\.nw-tooltip \{\s*anchor-name: --nw-tooltip;\s*anchor-scope: --nw-tooltip;/);
+    expect(block).toMatch(/\.nw-tooltip::after \{\s*position: fixed;\s*position-anchor: --nw-tooltip;\s*inset: auto;\s*translate: none;/);
+    for (const [side, cross] of [['top', 'left'], ['bottom', 'left'], ['left', 'top'], ['right', 'top']]) {
+      const other = cross === 'left' ? 'right' : 'bottom';
+      expect(block).toContain(`position-try-fallbacks: ${side} span-${cross}, ${side} span-${other};`);
+    }
+  });
+});
+
+describe('Tooltip align', () => {
+  it('start·end는 리터럴 클래스를, center(기본)는 아무 클래스도 붙이지 않는다', () => {
+    const { rerender } = render(
+      <Tooltip content="도움말">
+        <button type="button">저장</button>
+      </Tooltip>,
+    );
+    const wrapper = screen.getByRole('button').parentElement!;
+    expect(wrapper.className).not.toContain('nw-tooltip--align');
+    rerender(
+      <Tooltip content="도움말" align="end" placement="bottom">
+        <button type="button">저장</button>
+      </Tooltip>,
+    );
+    expect(wrapper.className).toContain('nw-tooltip--bottom');
+    expect(wrapper.className).toContain('nw-tooltip--align-end');
+    rerender(
+      <Tooltip content="도움말" align="start">
+        <button type="button">저장</button>
+      </Tooltip>,
+    );
+    expect(wrapper.className).toContain('nw-tooltip--align-start');
+    expect(wrapper.className).not.toContain('nw-tooltip--align-end');
+  });
+});

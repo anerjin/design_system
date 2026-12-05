@@ -168,6 +168,163 @@
     border-right-color: var(--_tone);
   }
 
+  /* ---- Align (align="start" | "end") ---------------------------------- */
+  /* The bubble lines up with one end of the trigger instead of centering; the arrow stays centered.
+     Top/bottom tips align left (start) or right (end), left/right tips align top or bottom. */
+  .nw-tooltip--align-start {
+    --_origin: 0 100%;
+  }
+  .nw-tooltip--align-end {
+    --_origin: 100% 100%;
+  }
+  .nw-tooltip--bottom.nw-tooltip--align-start {
+    --_origin: 0 0;
+  }
+  .nw-tooltip--bottom.nw-tooltip--align-end {
+    --_origin: 100% 0;
+  }
+  .nw-tooltip--left.nw-tooltip--align-start {
+    --_origin: 100% 0;
+  }
+  .nw-tooltip--left.nw-tooltip--align-end {
+    --_origin: 100% 100%;
+  }
+  .nw-tooltip--right.nw-tooltip--align-start {
+    --_origin: 0 0;
+  }
+  .nw-tooltip--right.nw-tooltip--align-end {
+    --_origin: 0 100%;
+  }
+
+  @supports not ((anchor-scope: all) and (position-area: top)) {
+    .nw-tooltip--align-start:not(.nw-tooltip--left, .nw-tooltip--right) > .nw-tooltip__content,
+    .nw-tooltip--align-start:not(.nw-tooltip--left, .nw-tooltip--right)[data-tip]::before {
+      left: 0;
+      translate: 0 0;
+    }
+    .nw-tooltip--align-end:not(.nw-tooltip--left, .nw-tooltip--right) > .nw-tooltip__content,
+    .nw-tooltip--align-end:not(.nw-tooltip--left, .nw-tooltip--right)[data-tip]::before {
+      left: auto;
+      right: 0;
+      translate: 0 0;
+    }
+    :is(.nw-tooltip--left, .nw-tooltip--right).nw-tooltip--align-start > .nw-tooltip__content,
+    :is(.nw-tooltip--left, .nw-tooltip--right).nw-tooltip--align-start[data-tip]::before {
+      top: 0;
+      translate: 0 0;
+    }
+    :is(.nw-tooltip--left, .nw-tooltip--right).nw-tooltip--align-end > .nw-tooltip__content,
+    :is(.nw-tooltip--left, .nw-tooltip--right).nw-tooltip--align-end[data-tip]::before {
+      top: auto;
+      bottom: 0;
+      translate: 0 0;
+    }
+  }
+
+  /* ---- Anchored to the trigger ------------------------------------------
+   * With CSS anchor positioning the bubble and arrow are fixed to the viewport and tied to the
+   * trigger, so an `overflow: hidden | auto` ancestor (a side panel, a resizable pane, a card)
+   * no longer clips them or grows a scrollbar for them. Near a viewport edge the bubble slides
+   * along its side (span-left/right, span-top/bottom) while the arrow keeps pointing at the
+   * trigger. align="start" | "end" span from that end of the trigger instead (span-right/left,
+   * span-bottom/top). Without support the absolute layout above stays. */
+  @supports (anchor-scope: all) and (position-area: top) {
+    .nw-tooltip {
+      anchor-name: --nw-tooltip;
+      anchor-scope: --nw-tooltip;
+    }
+    .nw-tooltip > .nw-tooltip__content,
+    .nw-tooltip[data-tip]::before,
+    .nw-tooltip::after {
+      position: fixed;
+      position-anchor: --nw-tooltip;
+      inset: auto;
+      translate: none;
+      position-area: top;
+      margin: 0 0 var(--_gap);
+    }
+    .nw-tooltip > .nw-tooltip__content,
+    .nw-tooltip[data-tip]::before {
+      position-try-fallbacks: top span-left, top span-right;
+    }
+    .nw-tooltip::after {
+      margin: 0 0 calc(var(--_gap) - var(--_arrow) * 2);
+    }
+    .nw-tooltip--align-start > .nw-tooltip__content,
+    .nw-tooltip--align-start[data-tip]::before {
+      position-area: top span-right;
+      position-try-fallbacks: top span-left;
+    }
+    .nw-tooltip--align-end > .nw-tooltip__content,
+    .nw-tooltip--align-end[data-tip]::before {
+      position-area: top span-left;
+      position-try-fallbacks: top span-right;
+    }
+
+    .nw-tooltip--bottom > .nw-tooltip__content,
+    .nw-tooltip--bottom[data-tip]::before {
+      position-area: bottom;
+      position-try-fallbacks: bottom span-left, bottom span-right;
+      margin: var(--_gap) 0 0;
+    }
+    .nw-tooltip--bottom::after {
+      position-area: bottom;
+      margin: calc(var(--_gap) - var(--_arrow) * 2) 0 0;
+    }
+    .nw-tooltip--bottom.nw-tooltip--align-start > .nw-tooltip__content,
+    .nw-tooltip--bottom.nw-tooltip--align-start[data-tip]::before {
+      position-area: bottom span-right;
+      position-try-fallbacks: bottom span-left;
+    }
+    .nw-tooltip--bottom.nw-tooltip--align-end > .nw-tooltip__content,
+    .nw-tooltip--bottom.nw-tooltip--align-end[data-tip]::before {
+      position-area: bottom span-left;
+      position-try-fallbacks: bottom span-right;
+    }
+
+    .nw-tooltip--left > .nw-tooltip__content,
+    .nw-tooltip--left[data-tip]::before {
+      position-area: left;
+      position-try-fallbacks: left span-top, left span-bottom;
+      margin: 0 var(--_gap) 0 0;
+    }
+    .nw-tooltip--left::after {
+      position-area: left;
+      margin: 0 calc(var(--_gap) - var(--_arrow) * 2) 0 0;
+    }
+    .nw-tooltip--left.nw-tooltip--align-start > .nw-tooltip__content,
+    .nw-tooltip--left.nw-tooltip--align-start[data-tip]::before {
+      position-area: left span-bottom;
+      position-try-fallbacks: left span-top;
+    }
+    .nw-tooltip--left.nw-tooltip--align-end > .nw-tooltip__content,
+    .nw-tooltip--left.nw-tooltip--align-end[data-tip]::before {
+      position-area: left span-top;
+      position-try-fallbacks: left span-bottom;
+    }
+
+    .nw-tooltip--right > .nw-tooltip__content,
+    .nw-tooltip--right[data-tip]::before {
+      position-area: right;
+      position-try-fallbacks: right span-top, right span-bottom;
+      margin: 0 0 0 var(--_gap);
+    }
+    .nw-tooltip--right::after {
+      position-area: right;
+      margin: 0 0 0 calc(var(--_gap) - var(--_arrow) * 2);
+    }
+    .nw-tooltip--right.nw-tooltip--align-start > .nw-tooltip__content,
+    .nw-tooltip--right.nw-tooltip--align-start[data-tip]::before {
+      position-area: right span-bottom;
+      position-try-fallbacks: right span-top;
+    }
+    .nw-tooltip--right.nw-tooltip--align-end > .nw-tooltip__content,
+    .nw-tooltip--right.nw-tooltip--align-end[data-tip]::before {
+      position-area: right span-top;
+      position-try-fallbacks: right span-bottom;
+    }
+  }
+
   /* ---- Color roles ---------------------------------------------------- */
   .nw-tooltip--primary {
     --_tone: var(--nw-primary);
