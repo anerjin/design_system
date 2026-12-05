@@ -1,6 +1,28 @@
 import './appearance.css';
 import { useEffect, useId, useState, type CSSProperties } from 'react';
-import { Avatar, Badge, Button, Icon, Progress, Radio, RadioGroup, Range, SettingRow, Toggle, type IconName } from '@neowave/core';
+import {
+  Avatar,
+  Badge,
+  BRAND_PRESETS,
+  Button,
+  Icon,
+  NEOWAVE_STYLE_THEMES,
+  Progress,
+  Radio,
+  RadioGroup,
+  Range,
+  SettingRow,
+  Toggle,
+  type IconName,
+} from '@neowave/core';
+
+export interface AppearanceModuleProps {
+  /**
+   * 스타일 테마(네오웨이브·스위스·브루탈리즘…)와 강조 색(브랜드 프리셋)도 고른다.
+   * 모드·글자 크기처럼 미리보기에만 적용된다(`data-nw-theme`·`data-nw-brand`)
+   */
+  styles?: boolean;
+}
 
 type ThemeChoice = 'light' | 'dark' | 'system';
 type Density = 'compact' | 'comfortable' | 'spacious';
@@ -17,7 +39,8 @@ const DENSITY: Record<Density, { label: string; gap: string; pad: string }> = {
   spacious: { label: '넓게', gap: '14px', pad: '22px' },
 };
 
-const DEFAULTS = { theme: 'system' as ThemeChoice, fontSize: 14, density: 'comfortable' as Density, reduce: false };
+const DEFAULTS = { theme: 'system' as ThemeChoice, fontSize: 14, density: 'comfortable' as Density, reduce: false, style: 'neowave', brand: '' };
+const BRANDS: { id: string; label: string }[] = [{ id: '', label: '기본' }, ...BRAND_PRESETS];
 
 /** 운영체제의 다크 모드 여부를 따라간다 */
 function usePrefersDark() {
@@ -32,16 +55,24 @@ function usePrefersDark() {
   return dark;
 }
 
-export function AppearanceModule() {
+export function AppearanceModule({ styles = false }: AppearanceModuleProps = {}) {
   const id = useId();
   const [theme, setTheme] = useState<ThemeChoice>(DEFAULTS.theme);
   const [fontSize, setFontSize] = useState(DEFAULTS.fontSize);
   const [density, setDensity] = useState<Density>(DEFAULTS.density);
   const [reduce, setReduce] = useState(DEFAULTS.reduce);
+  const [style, setStyle] = useState(DEFAULTS.style);
+  const [brand, setBrand] = useState(DEFAULTS.brand);
   const prefersDark = usePrefersDark();
   const dark = theme === 'dark' || (theme === 'system' && prefersDark);
+  const mode = dark ? 'dark' : 'light';
   const changed =
-    theme !== DEFAULTS.theme || fontSize !== DEFAULTS.fontSize || density !== DEFAULTS.density || reduce !== DEFAULTS.reduce;
+    theme !== DEFAULTS.theme ||
+    fontSize !== DEFAULTS.fontSize ||
+    density !== DEFAULTS.density ||
+    reduce !== DEFAULTS.reduce ||
+    style !== DEFAULTS.style ||
+    brand !== DEFAULTS.brand;
 
   // 미리보기 안에서만 바뀐다 — 갤러리 전체 테마·모션은 그대로 둔다.
   // 애니메이션 줄이기는 코어의 data-nw-motion="reduced"(prefs 레이어)를 미리보기에만 붙인다
@@ -51,7 +82,9 @@ export function AppearanceModule() {
     '--appearance-pad': DENSITY[density].pad,
   } as CSSProperties;
 
-  const summary = `${THEMES.find((t) => t.value === theme)?.label}${theme === 'system' ? `(${dark ? '다크' : '라이트'})` : ''} · 글자 ${fontSize}px · 밀도 ${DENSITY[density].label}${reduce ? ' · 애니메이션 줄임' : ''}`;
+  const styleLabel = NEOWAVE_STYLE_THEMES.find((item) => item.id === style)?.label ?? style;
+  const brandLabel = BRANDS.find((item) => item.id === brand)?.label ?? brand;
+  const summary = `${THEMES.find((t) => t.value === theme)?.label}${theme === 'system' ? `(${dark ? '다크' : '라이트'})` : ''}${styles ? ` · ${styleLabel} · 강조 ${brandLabel}` : ''} · 글자 ${fontSize}px · 밀도 ${DENSITY[density].label}${reduce ? ' · 애니메이션 줄임' : ''}`;
 
   return (
     <div className="appearance">
@@ -87,6 +120,63 @@ export function AppearanceModule() {
         ))}
       </fieldset>
 
+      {styles && (
+        <fieldset className="appearance-styles">
+          <legend className="appearance-legend">스타일</legend>
+          {NEOWAVE_STYLE_THEMES.map((option) => (
+            <label key={option.id} className="appearance-theme appearance-style">
+              <input
+                type="radio"
+                name={`${id}-style`}
+                value={option.id}
+                checked={style === option.id}
+                onChange={() => setStyle(option.id)}
+                className="appearance-theme-input nw-sr-only"
+              />
+              {/* each card renders with that style's own tokens (font, radius, primary) */}
+              <span className="appearance-swatch appearance-style-swatch" data-nw-theme={option.id} data-nw-mode={mode} aria-hidden="true">
+                <span className="appearance-style-aa">Aa</span>
+                <span className="appearance-style-chip" />
+                <span className="appearance-swatch-check">
+                  <Icon name="check" size={12} />
+                </span>
+              </span>
+              <span className="appearance-theme-label">{option.label}</span>
+            </label>
+          ))}
+        </fieldset>
+      )}
+
+      {styles && (
+        <fieldset className="appearance-brands">
+          <legend className="appearance-legend">
+            강조 색 <span className="module-small">{brandLabel}</span>
+          </legend>
+          {BRANDS.map((option) => (
+            <label key={option.id || 'style'} className="appearance-brand" title={option.label}>
+              <input
+                type="radio"
+                name={`${id}-brand`}
+                value={option.id}
+                checked={brand === option.id}
+                onChange={() => setBrand(option.id)}
+                aria-label={option.id ? option.label : '스타일 기본색'}
+                className="appearance-theme-input nw-sr-only"
+              />
+              <span
+                className="appearance-brand-dot"
+                data-nw-theme={style}
+                data-nw-mode={mode}
+                data-nw-brand={option.id || undefined}
+                aria-hidden="true"
+              >
+                <Icon name="check" size={12} />
+              </span>
+            </label>
+          ))}
+        </fieldset>
+      )}
+
       <div className="module-field">
         <label className="appearance-legend" htmlFor={`${id}-size`}>
           글자 크기 <span className="module-small">{fontSize}px</span>
@@ -117,7 +207,9 @@ export function AppearanceModule() {
 
       <div
         className="appearance-preview"
-        data-nw-mode={dark ? 'dark' : 'light'}
+        data-nw-mode={mode}
+        data-nw-theme={styles ? style : undefined}
+        data-nw-brand={styles && brand ? brand : undefined}
         data-nw-motion={reduce ? 'reduced' : undefined}
         style={previewStyle}
         aria-label="미리보기"
@@ -161,6 +253,8 @@ export function AppearanceModule() {
             setFontSize(DEFAULTS.fontSize);
             setDensity(DEFAULTS.density);
             setReduce(DEFAULTS.reduce);
+            setStyle(DEFAULTS.style);
+            setBrand(DEFAULTS.brand);
           }}
         >
           기본값으로

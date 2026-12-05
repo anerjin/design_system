@@ -1,13 +1,25 @@
 ﻿import './profile.css';
 import { useEffect, useRef, useState } from 'react';
 import { Alert, Avatar, Button, Fieldset, FileInput, Icon, Input, Label } from '@neowave/core';
-interface Profile {
+export interface ProfileValue {
   name: string;
   email: string;
   /** Data URL of the chosen image */
   photo: string | null;
 }
-const initial: Profile = { name: '김서준', email: 'seojun@neowave.example', photo: null };
+export interface ProfileModuleProps {
+  /**
+   * 지금 값. `onChange`와 함께 주면 제어 모드 — 저장·취소 줄과 완료 알림을 그리지 않고, 바뀔 때마다 `onChange`를 부른다
+   * (설정 페이지처럼 화면의 저장 바가 저장할 때)
+   */
+  value?: ProfileValue;
+  onChange?: (value: ProfileValue) => void;
+  /** 이름·이메일을 나란히 두 칸으로(넓은 카드). 좁으면 한 칸으로 접힌다 */
+  columns?: 1 | 2;
+  /** 입력 id 앞부분 — `<prefix>-name`·`<prefix>-email`. 한 화면에 둘 이상 그리거나 페이지가 칸을 찾을 때 */
+  idPrefix?: string;
+}
+const initial: ProfileValue = { name: '김서준', email: 'seojun@neowave.example', photo: null };
 const readAsDataUrl = (file: File) =>
   new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
@@ -15,9 +27,20 @@ const readAsDataUrl = (file: File) =>
     reader.onerror = () => reject(reader.error);
     reader.readAsDataURL(file);
   });
-export function ProfileModule() {
+export function ProfileModule({ value, onChange, columns = 1, idPrefix = 'module-profile' }: ProfileModuleProps = {}) {
+  const controlled = value !== undefined && onChange !== undefined;
   const [saved, setSaved] = useState(initial);
-  const [draft, setDraft] = useState(initial);
+  const [ownDraft, setOwnDraft] = useState(initial);
+  const draft = controlled ? value : ownDraft;
+  /** 사진을 읽는 사이에 이름이 바뀌어도 그 값 위에 얹는다 */
+  const latest = useRef(draft);
+  latest.current = draft;
+  const setDraft = (next: ProfileValue | ((current: ProfileValue) => ProfileValue)) => {
+    const resolved = typeof next === 'function' ? next(latest.current) : next;
+    latest.current = resolved;
+    if (controlled) onChange(resolved);
+    else setOwnDraft(resolved);
+  };
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
@@ -58,6 +81,7 @@ export function ProfileModule() {
       className="module-form"
       onSubmit={(event) => {
         event.preventDefault();
+        if (controlled) return; // 화면의 저장 바가 저장한다
         if (!draft.name.trim()) {
           setError('이름을 입력해 주세요.');
           return;
@@ -114,13 +138,13 @@ export function ProfileModule() {
           event.target.value = '';
         }}
       />
-      <Fieldset>
+      <Fieldset className={columns === 2 ? 'profile-fields profile-fields--2' : undefined}>
         <div className="module-field">
-          <Label htmlFor="module-profile-name" required>
+          <Label htmlFor={`${idPrefix}-name`} required>
             이름
           </Label>
           <Input
-            id="module-profile-name"
+            id={`${idPrefix}-name`}
             required
             maxLength={40}
             value={draft.name}
@@ -131,11 +155,11 @@ export function ProfileModule() {
           />
         </div>
         <div className="module-field">
-          <Label htmlFor="module-profile-email" required>
+          <Label htmlFor={`${idPrefix}-email`} required>
             이메일
           </Label>
           <Input
-            id="module-profile-email"
+            id={`${idPrefix}-email`}
             type="email"
             required
             value={draft.email}
@@ -148,26 +172,28 @@ export function ProfileModule() {
       </Fieldset>
       {error && <Alert color="error" description={error} />}
       {message && <Alert icon={<Icon name="check" size={20} />} description={message} />}
-      <div className="module-row">
-        <Button
-          type="button"
-          variant="surface"
-          size="sm"
-          disabled={!dirty && !pending && !error}
-          onClick={() => {
-            request.current++;
-            setPending(false);
-            setDraft(saved);
-            setError('');
-            setMessage('');
-          }}
-        >
-          취소
-        </Button>
-        <Button color="primary" type="submit" size="sm" disabled={!dirty || pending}>
-          {pending ? '이미지 확인 중' : '프로필 저장'}
-        </Button>
-      </div>
+      {!controlled && (
+        <div className="module-row">
+          <Button
+            type="button"
+            variant="surface"
+            size="sm"
+            disabled={!dirty && !pending && !error}
+            onClick={() => {
+              request.current++;
+              setPending(false);
+              setDraft(saved);
+              setError('');
+              setMessage('');
+            }}
+          >
+            취소
+          </Button>
+          <Button color="primary" type="submit" size="sm" disabled={!dirty || pending}>
+            {pending ? '이미지 확인 중' : '프로필 저장'}
+          </Button>
+        </div>
+      )}
     </form>
   );
 }

@@ -40,6 +40,7 @@ import { SignUpModule } from '../modules/SignUpModule';
 import { PasswordResetModule } from '../modules/PasswordResetModule';
 import { SessionsModule } from '../modules/SessionsModule';
 import { DangerZoneModule } from '../modules/DangerZoneModule';
+import { PasswordChangeModule } from '../modules/PasswordChangeModule';
 import { UsersAdminModule } from '../modules/UsersAdminModule';
 import { RolesMatrixModule } from '../modules/RolesMatrixModule';
 import { AuditLogModule } from '../modules/AuditLogModule';
@@ -100,6 +101,7 @@ const components: Record<string, ComponentType> = {
   'password-reset': PasswordResetModule,
   'sessions': SessionsModule,
   'danger-zone': DangerZoneModule,
+  'password-change': PasswordChangeModule,
   'users-admin': UsersAdminModule,
   'roles-matrix': RolesMatrixModule,
   'audit-log': AuditLogModule,

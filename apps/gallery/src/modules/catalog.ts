@@ -395,6 +395,16 @@ export const moduleCatalog: ModuleDefinition[] = [
     source: 'SessionsModule.tsx',
   },
   {
+    id: 'password-change',
+    pageId: 'NW-M-PASSWORD-CHANGE',
+    title: '비밀번호 변경',
+    description: '지금 비밀번호를 확인하고, 강도를 보며 새 비밀번호로 바꾸세요.',
+    category: '인증 & 계정',
+    icon: 'lock',
+    components: ['Input', 'Label', 'Progress', 'FieldsetHint', 'Alert', 'Badge', 'Button'],
+    source: 'PasswordChangeModule.tsx',
+  },
+  {
     id: 'danger-zone',
     pageId: 'NW-M-DANGER-ZONE',
     title: '계정 삭제',

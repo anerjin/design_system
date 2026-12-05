@@ -1,0 +1,35 @@
+/* 알림 설정 (NotificationsModule) — Scope every rule under .notifications-… classes; tokens only.
+ *
+ * variant="matrix": one core Table per group (활동 · 프로젝트 · 계정), event | email | push | app.
+ * The first header cell names the group; channel columns stay narrow and centred.
+ * Motion comes from the core parts (Checkbox check, Table row hover).
+ */
+.notifications-matrix {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.notifications-matrix-event {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.notifications-matrix-label {
+  font-weight: var(--nw-weight-ui);
+}
+.notifications-matrix-channel {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+/* the checkbox alone in its cell: no stray label gap */
+.notifications-matrix-table .nw-checkbox {
+  vertical-align: middle;
+}
+
+@container (max-width: 420px) {
+  .notifications-matrix-channel .nw-icon {
+    display: none;
+  }
+}

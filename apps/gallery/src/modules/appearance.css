@@ -131,6 +131,95 @@
   box-shadow: var(--nw-focus-ring);
 }
 
+/* ---- Style cards and brand dots (styles prop) ---------------------------
+ * Same card as the mode picker; the swatch carries data-nw-theme, so its font, radius and
+ * primary come from that style. Brand dots carry data-nw-brand: --nw-primary is the brand there. */
+.appearance-styles,
+.appearance-brands {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.appearance-styles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 6.5rem), 1fr));
+  gap: 10px;
+}
+.appearance-styles > .appearance-legend,
+.appearance-brands > .appearance-legend {
+  grid-column: 1 / -1;
+}
+.appearance-style-swatch {
+  align-content: space-between;
+  justify-items: start;
+  aspect-ratio: 16 / 9;
+  padding: 8px 10px;
+  border-radius: var(--nw-radius-box);
+  background: var(--nw-canvas);
+  color: var(--nw-ink);
+}
+.appearance-style-aa {
+  font-family: var(--nw-font-heading);
+  font-size: var(--nw-text-lg);
+  font-weight: var(--nw-weight-strong);
+  line-height: 1;
+}
+.appearance-style-chip {
+  width: 44%;
+  height: 8px;
+  border-radius: var(--nw-radius-field);
+  background: var(--nw-primary);
+}
+
+.appearance-brands {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.appearance-brand {
+  display: grid;
+  cursor: pointer;
+}
+.appearance-brand-dot {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--nw-primary);
+  color: var(--nw-primary-content);
+  box-shadow: inset 0 0 0 var(--nw-border-width) var(--nw-line);
+  transition:
+    box-shadow var(--nw-transition-fast),
+    scale var(--nw-spring-press);
+}
+.appearance-brand-dot .nw-icon {
+  opacity: 0;
+  scale: calc(1 - var(--nw-motion) * 0.5);
+  transition:
+    opacity var(--nw-transition-instant),
+    scale var(--nw-transition-instant);
+}
+.appearance-brand:active .appearance-brand-dot {
+  scale: var(--nw-scale-press);
+}
+.appearance-brand:has(> .appearance-theme-input:checked) .appearance-brand-dot {
+  box-shadow:
+    0 0 0 2px var(--nw-card),
+    0 0 0 4px var(--nw-selected);
+}
+.appearance-brand:has(> .appearance-theme-input:checked) .appearance-brand-dot .nw-icon {
+  opacity: 1;
+  scale: 1;
+  transition:
+    opacity var(--nw-transition-fast),
+    scale var(--nw-spring-bounce);
+}
+.appearance-brand:has(> .appearance-theme-input:focus-visible) .appearance-brand-dot {
+  box-shadow: var(--nw-focus-ring);
+}
+
 /* ---- Live preview ------------------------------------------------------ */
 .appearance-preview {
   padding: 12px;
@@ -186,7 +275,7 @@
   gap: 8px;
 }
 
-@media (max-width: 400px) {
+@container (max-width: 400px) {
   .appearance-themes {
     gap: 6px;
   }
