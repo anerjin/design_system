@@ -215,6 +215,20 @@
 .board-body li::marker {
   color: var(--nw-ink-muted);
 }
+/* - [ ] 체크리스트 — 표시 없이 core Checkbox, 끝낸 항목은 흐려지고 줄이 그어진다 */
+.board-body .board-body-tasks {
+  gap: 2px;
+  padding-inline-start: 0;
+  list-style: none;
+}
+.board-body-task {
+  transition: color var(--nw-transition-base);
+}
+.board-body-tasks li[data-done] .board-body-task {
+  color: var(--nw-ink-muted);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, currentColor 60%, transparent);
+}
 .board-body blockquote {
   padding: 4px 0 4px 14px;
   border-inline-start: 3px solid var(--nw-line-strong);

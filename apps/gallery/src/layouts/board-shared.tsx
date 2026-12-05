@@ -11,7 +11,7 @@
  */
 import './board-shared.css';
 import { Fragment, useRef, type ReactNode } from 'react';
-import { Badge, Button, HighlightText, Icon, Link, List, Table, Tabs, type TableColumn } from '@neowave/core';
+import { Badge, Button, Checkbox, HighlightText, Icon, Link, List, Table, Tabs, type TableColumn } from '@neowave/core';
 import { useNow } from '../shared/time';
 import { useElementWidth } from '../shared/size';
 import { formatNumber } from '../shared/format';
@@ -311,13 +311,16 @@ type Block =
   | { type: 'h'; depth: number; text: string }
   | { type: 'p'; lines: string[] }
   | { type: 'ul' | 'ol'; items: string[] }
+  | { type: 'tasks'; items: { text: string; done: boolean; line: number }[] }
   | { type: 'quote'; lines: string[] }
   | { type: 'code'; code: string }
   | { type: 'image'; alt: string; src: string };
 
 const BLOCK_START = /^(#{1,3} |[-*] |\d+\. |> |```|!\[[^\]]*\]\([^)]*\)\s*$)/;
 
-/** ## 제목, - 목록, 1. 목록, > 인용, ``` 코드, ![그림](주소) 한 줄 — 나머지는 문단(줄바꿈 유지) */
+const TASK = /^[-*] \[([ xX])\] /;
+
+/** ## 제목, - 목록, - [ ] 체크리스트, 1. 목록, > 인용, ``` 코드, ![그림](주소) 한 줄 — 나머지는 문단(줄바꿈 유지) */
 export function parseBoardBody(text: string): Block[] {
   const lines = text.replace(/\r\n/g, '\n').split('\n');
   const blocks: Block[] = [];
@@ -353,8 +356,16 @@ export function parseBoardBody(text: string): Block[] {
       while (i < lines.length && pattern.test(lines[i])) items.push(lines[i++].replace(pattern, ''));
       blocks.push({ type, items });
     };
+    if (TASK.test(line)) {
+      const items: { text: string; done: boolean; line: number }[] = [];
+      for (let task = TASK.exec(lines[i]); i < lines.length && task; task = TASK.exec(lines[++i] ?? '')) {
+        items.push({ text: lines[i].replace(TASK, ''), done: task[1] !== ' ', line: i });
+      }
+      blocks.push({ type: 'tasks', items });
+      continue;
+    }
     if (/^[-*] /.test(line)) {
-      list(/^[-*] /, 'ul');
+      list(/^[-*] (?!\[[ xX]\] )/, 'ul');
       continue;
     }
     if (/^\d+\. /.test(line)) {
@@ -412,11 +423,13 @@ export interface BoardBodyProps {
    * @default 3
    */
   headingLevel?: 2 | 3 | 4;
+  /** 체크리스트 항목을 눌렀을 때(원문 줄 번호, 새 상태) — 없으면 체크는 보기 전용 */
+  onToggleTask?: (line: number, done: boolean) => void;
   className?: string;
 }
 
 /** 본문 — dangerouslySetInnerHTML 없이 요소로 만든다. 그림은 첨부 파일만(주소가 없으면 자리 표시) */
-export function BoardBody({ text, attachments = [], headingLevel = 3, className }: BoardBodyProps) {
+export function BoardBody({ text, attachments = [], headingLevel = 3, onToggleTask, className }: BoardBodyProps) {
   const blocks = parseBoardBody(text);
   return (
     <div className={['board-body', className].filter(Boolean).join(' ')}>
@@ -439,6 +452,22 @@ export function BoardBody({ text, attachments = [], headingLevel = 3, className 
               </ListTag>
             );
           }
+          case 'tasks':
+            return (
+              <ul key={key} className="board-body-tasks">
+                {block.items.map((item) => (
+                  <li key={item.line} data-done={item.done || undefined}>
+                    <Checkbox
+                      size="sm"
+                      checked={item.done}
+                      disabled={!onToggleTask}
+                      onChange={() => onToggleTask?.(item.line, !item.done)}
+                      label={<span className="board-body-task">{inline(item.text, `${key}-${item.line}`)}</span>}
+                    />
+                  </li>
+                ))}
+              </ul>
+            );
           case 'quote':
             return (
               <blockquote key={key}>

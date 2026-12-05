@@ -6,7 +6,7 @@ import { isEmail, emailError, passwordScore, PASSWORD_STRENGTH } from './validat
 import { relativeTime, dayLabel, duration, durationText, longDate, dateTime, clock } from './time.ts';
 import { won, fileSize, signedPercent, signedNumber, formatNumber } from './format.ts';
 import { newId } from './ids.ts';
-import { applyTextFormat, insertTextBlock } from './textFormat.ts';
+import { applyTextFormat, insertTextBlock, toggleTask, continueList } from './textFormat.ts';
 import { moveWithin } from './reorder.ts';
 
 test('csvCell: 수식 주입 차단, 따옴표·쉼표·줄바꿈, 숫자는 그대로', () => {
@@ -118,4 +118,31 @@ test('moveWithin: 걸러진 목록에서 옮긴 자리를 전체 목록에 반�
   // 보이는 목록 맨 끝: 마지막 보이는 항목 뒤
   assert.equal(ids(moveWithin(all, ['a', 'c'], 'a', 1)), 'bcade');
   assert.equal(ids(moveWithin(all, ['a', 'b', 'c', 'd', 'e'], 'b', 3)), 'acdbe');
+});
+
+test('applyTextFormat task: 체크리스트 줄을 붙이고 떼며, 목록 ↔ 체크리스트를 바꾼다', () => {
+  assert.equal(applyTextFormat('우유\n빵', 0, 5, 'task').text, '- [ ] 우유\n- [ ] 빵');
+  assert.equal(applyTextFormat('- [ ] 우유\n- [x] 빵', 0, 15, 'task').text, '우유\n빵');
+  assert.equal(applyTextFormat('- 우유', 0, 0, 'task').text, '- [ ] 우유');
+  // 목록 버튼은 체크리스트 줄을 보통 목록으로
+  assert.equal(applyTextFormat('- [x] 우유', 0, 0, 'list').text, '- 우유');
+  assert.equal(applyTextFormat('- 우유', 0, 0, 'list').text, '우유');
+});
+
+test('toggleTask: 그 줄의 체크만 바꾼다', () => {
+  const text = '장보기\n- [ ] 우유\n- [x] 빵\n- 그냥 목록';
+  assert.equal(toggleTask(text, 1, true), '장보기\n- [x] 우유\n- [x] 빵\n- 그냥 목록');
+  assert.equal(toggleTask(text, 2, false), '장보기\n- [ ] 우유\n- [ ] 빵\n- 그냥 목록');
+  assert.equal(toggleTask(text, 3, true), text);
+  assert.equal(toggleTask(text, 9, true), text);
+});
+
+test('continueList: Enter로 목록을 잇고, 빈 항목에서 끝낸다', () => {
+  assert.deepEqual(continueList('- [x] 우유', 8, 8), { text: '- [x] 우유\n- [ ] ', caret: 15 });
+  assert.deepEqual(continueList('1. 하나', 5, 5), { text: '1. 하나\n2. ', caret: 9 });
+  assert.deepEqual(continueList('> 인용', 4, 4), { text: '> 인용\n> ', caret: 7 });
+  assert.deepEqual(continueList('- 하나\n- ', 7, 7), { text: '- 하나\n', caret: 5 });
+  assert.equal(continueList('보통 문장', 5, 5), null);
+  assert.equal(continueList('- 하나', 0, 0), null);
+  assert.equal(continueList('- 하나', 2, 4), null);
 });
