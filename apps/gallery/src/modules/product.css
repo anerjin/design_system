@@ -267,84 +267,11 @@
   animation: nw-shake var(--nw-duration-slow) var(--nw-ease-out);
 }
 
-/* Swatches: the Radio is a transparent ring over a light-scoped color chip */
+/* Color swatches: core Swatch (the product's real colors, not theme colors) */
 .product-swatches {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-}
-.product-swatch {
-  display: grid;
-  width: 34px;
-  height: 34px;
-  cursor: pointer;
-}
-.product-swatch > * {
-  grid-area: 1 / 1;
-}
-.product-swatch-chip {
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--nw-tone-1);
-}
-.product-swatch-chip[data-color='black'] {
-  background: var(--nw-ink);
-}
-.product-swatch-chip[data-color='gray'] {
-  background: var(--nw-tone-3);
-}
-.product-swatch-chip[data-color='ivory'] {
-  background: var(--nw-elevated);
-}
-.product-swatch-chip::after {
-  content: '';
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--nw-card);
-  opacity: 0;
-  scale: calc(1 - var(--nw-motion));
-  transition:
-    opacity var(--nw-transition-instant),
-    scale var(--nw-transition-instant);
-}
-.product-swatch-chip:is([data-color='gray'], [data-color='ivory'])::after {
-  background: var(--nw-ink);
-}
-.product-swatch:has(:checked) .product-swatch-chip::after {
-  opacity: 1;
-  scale: 1;
-  transition:
-    opacity var(--nw-transition-fast),
-    scale var(--nw-spring-bounce);
-}
-.product-swatch-radio.nw-radio {
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  height: 100%;
-  border: var(--nw-border-width) solid var(--nw-line-strong); /* page-theme outline so dark chips read on dark cards */
-  background: transparent;
-}
-.product-swatch-radio.nw-radio::before {
-  display: none;
-}
-.product-swatch-radio.nw-radio:checked {
-  border-color: var(--nw-line-strong);
-  background: transparent;
-  box-shadow: var(--nw-ring-selected);
-}
-.product-swatch-radio.nw-radio:focus-visible {
-  box-shadow: var(--nw-focus-ring);
-}
-@media (hover: hover) and (pointer: fine) {
-  .product-swatch-radio.nw-radio:not(:checked):hover {
-    border-color: var(--nw-line-strong);
-    box-shadow:
-      var(--nw-ring-cutout),
-      0 0 0 4px var(--nw-line-strong);
-  }
 }
 
 .product-sizes {

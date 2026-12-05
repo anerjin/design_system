@@ -51,13 +51,6 @@
   gap: 12px;
   padding-inline: 14px;
 }
-.profile-card-avatar > .nw-avatar__frame {
-  box-shadow: 0 0 0 4px var(--nw-card);
-}
-.profile-card-avatar::after {
-  /* status dot sits on the ring, not under it */
-  z-index: 1;
-}
 .profile-card-buttons {
   display: flex;
   align-items: center;

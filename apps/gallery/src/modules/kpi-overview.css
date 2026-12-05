@@ -47,6 +47,7 @@
 .kpi-overview-value {
   display: flex;
   align-items: baseline;
+  line-height: 1; /* the number box is exactly one line tall (CountingNumber / SlidingNumber inherit it) */
   gap: 2px;
   min-width: 0;
   margin-block: 2px;
@@ -57,10 +58,6 @@
   letter-spacing: var(--nw-tracking-tight);
   line-height: 1;
   white-space: nowrap;
-}
-.kpi-overview-value > .nw-counting-number,
-.kpi-overview-value > .nw-sliding-number {
-  line-height: 1;
 }
 .kpi-overview-unit {
   color: var(--nw-ink-muted);

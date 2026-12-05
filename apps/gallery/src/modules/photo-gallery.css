@@ -219,9 +219,6 @@
 
 /* ---- Empty ------------------------------------------------------------- */
 /* ---- Lightbox ---------------------------------------------------------- */
-.photo-gallery-box > .nw-modal__body {
-  padding: 16px;
-}
 .photo-gallery-head {
   display: grid;
   gap: 2px;

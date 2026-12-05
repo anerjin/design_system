@@ -16,7 +16,7 @@ import {
   Join,
   NumberInput,
   Progress,
-  Radio,
+  Swatch,
   Rating,
   Select,
   Typography,
@@ -25,11 +25,12 @@ import { notify } from '../shared/toast';
 
 /* ---- Data ------------------------------------------------------------ */
 
+/** 상품 색은 화면 테마와 상관없는 실제 색이다 — 다크 모드에서도 블랙은 검다(흰색·검은색을 섞은 회색) */
 const colors = [
-  { id: 'black', label: '블랙' },
-  { id: 'charcoal', label: '차콜' },
-  { id: 'gray', label: '그레이' },
-  { id: 'ivory', label: '아이보리' },
+  { id: 'black', label: '블랙', swatch: 'color-mix(in srgb, black 92%, white)' },
+  { id: 'charcoal', label: '차콜', swatch: 'color-mix(in srgb, black 68%, white)' },
+  { id: 'gray', label: '그레이', swatch: 'color-mix(in srgb, black 36%, white)' },
+  { id: 'ivory', label: '아이보리', swatch: 'color-mix(in srgb, black 4%, white)' },
 ];
 const sizes = [
   { id: 'mini', label: '미니', detail: '24 × 20cm' },
@@ -275,26 +276,19 @@ export function ProductModule() {
             </legend>
             <div className="product-swatches">
               {colors.map((item) => (
-                <label key={item.id} className="product-swatch" title={item.label}>
-                  <Radio
-                    name={`${uid}-color`}
-                    value={item.id}
-                    className="product-swatch-radio"
-                    checked={color === item.id}
-                    aria-label={item.label}
-                    onChange={() => {
-                      setColor(item.id);
-                      if (size && soldOut[item.id]?.includes(size)) setSize(null);
-                    }}
-                  />
-                  <span
-                    className="product-swatch-chip"
-                    data-nw-palette="neutral"
-                    data-nw-mode="light"
-                    data-color={item.id}
-                    aria-hidden="true"
-                  />
-                </label>
+                <Swatch
+                  key={item.id}
+                  size="lg"
+                  name={`${uid}-color`}
+                  value={item.id}
+                  color={item.swatch}
+                  label={item.label}
+                  checked={color === item.id}
+                  onChange={() => {
+                    setColor(item.id);
+                    if (size && soldOut[item.id]?.includes(size)) setSize(null);
+                  }}
+                />
               ))}
             </div>
           </fieldset>
