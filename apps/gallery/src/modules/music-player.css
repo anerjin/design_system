@@ -236,14 +236,10 @@
   justify-content: center;
   gap: 6px;
 }
+/* "On" dot under a toggle (Button pressed gives the off/on colours and the filled icon) */
 .music-player-toggle {
   position: relative;
-  color: var(--nw-ink-muted);
 }
-.music-player-toggle[aria-pressed='true'] {
-  color: var(--nw-ink);
-}
-/* "On" dot under a toggle */
 .music-player-toggle::after {
   content: '';
   position: absolute;

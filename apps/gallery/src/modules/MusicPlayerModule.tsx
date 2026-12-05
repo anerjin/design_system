@@ -219,7 +219,7 @@ export function MusicPlayerModule() {
               shape="circle"
               size="sm"
               className="music-player-toggle music-player-shuffle"
-              aria-pressed={shuffle}
+              pressed={shuffle}
               aria-label="셔플"
               title="셔플"
               onClick={() => setShuffle((value) => !value)}
@@ -251,7 +251,7 @@ export function MusicPlayerModule() {
               size="sm"
               className="music-player-toggle music-player-repeat"
               data-repeat={repeat}
-              aria-pressed={repeat !== 'off'}
+              pressed={repeat !== 'off'}
               aria-label={`반복: ${REPEAT_LABEL[repeat]}`}
               title={REPEAT_LABEL[repeat]}
               onClick={() => setRepeat((value) => NEXT_REPEAT[value])}
@@ -266,7 +266,7 @@ export function MusicPlayerModule() {
               variant="ghost"
               shape="circle"
               size="sm"
-              aria-pressed={level === 0}
+              pressed={level === 0}
               aria-label="음소거"
               title="음소거 (M)"
               onClick={toggleMute}
