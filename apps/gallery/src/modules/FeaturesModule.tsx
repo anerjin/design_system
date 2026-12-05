@@ -1,6 +1,6 @@
 import './features.css';
 import { useEffect, useId, useRef, type CSSProperties } from 'react';
-import { Badge, Card, Highlight, Icon, Link, Tilt, type IconName } from '@neowave/core';
+import { Badge, Card, Highlight, Icon, Link, SectionHeading, Tilt, type IconName } from '@neowave/core';
 
 /* ---- Data ------------------------------------------------------------ */
 
@@ -75,25 +75,25 @@ export function FeaturesModule() {
 
   return (
     <section ref={rootRef} className="features" aria-labelledby={`${uid}-title`}>
-      <header className="features-head" data-features-reveal>
-        <div className="features-intro">
-          <p className="features-eyebrow">
+      <SectionHeading
+        data-features-reveal
+        eyebrow={
+          <Badge variant="outline" size="sm">
             <Icon name="sparkles" size={14} />
             기능
-          </p>
-          <h3 id={`${uid}-title`} className="features-title">
-            제품을 만드는 데 필요한 모든 것
-          </h3>
-          <p className="features-lead">
-            컴포넌트부터 모션·테마·접근성까지 기본으로 들어 있어요. 처음부터 다시 만들지 말고 조립해서
-            출시하세요.
-          </p>
-        </div>
-        <Link href="#/components" hoverOnly className="features-all">
-          모든 기능 보기
-          <Icon name="arrow-right" size={16} />
-        </Link>
-      </header>
+          </Badge>
+        }
+        title="제품을 만드는 데 필요한 모든 것"
+        titleAs="h3"
+        titleProps={{ id: `${uid}-title` }}
+        description="컴포넌트부터 모션·테마·접근성까지 기본으로 들어 있어요. 처음부터 다시 만들지 말고 조립해서 출시하세요."
+        actions={
+          <Link href="#/components" hoverOnly className="features-all">
+            모든 기능 보기
+            <Icon name="arrow-right" size={16} />
+          </Link>
+        }
+      />
 
       <Highlight className="features-grid">
         <div className="features-slot features-slot-featured" data-features-reveal>

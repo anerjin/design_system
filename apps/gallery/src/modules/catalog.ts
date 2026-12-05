@@ -496,7 +496,7 @@ export const moduleCatalog: ModuleDefinition[] = [
     description: '제품의 핵심 기능을 카드로 소개하세요.',
     category: '마케팅',
     icon: 'layout-grid',
-    components: ['Card', 'Highlight', 'Tilt', 'Badge', 'Link', 'Icon'],
+    components: ['Card', 'Highlight', 'Tilt', 'Badge', 'Link', 'Icon', 'SectionHeading'],
     source: 'FeaturesModule.tsx',
     wide: true,
   },
