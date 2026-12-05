@@ -24,7 +24,9 @@ const meta: Meta<typeof Tabs> = {
       description: '내용을 나눠 보여주는 탭. 선택한 탭은 짙은 회색 밑줄·알약으로 표시되며, 활성 표시가 CSS라 위치를 재는 JS가 없다.',
       cssClass: 'nw-tabs',
       props: [
-        { name: 'items', type: 'TabItem[]', description: 'key · label · content · icon · badge' },
+        { name: 'items', type: 'TabItem[]', description: 'key · label · content · icon · badge · count' },
+        { name: 'panelSpacing', type: 'none | sm | md | lg', defaultValue: 'md' },
+        { name: 'countLabel', type: '(count) => string', defaultValue: '(n) => `${n}개`' },
         { name: 'variant', type: 'plain | box | border | lift', defaultValue: 'border' },
         { name: 'size', type: 'xs | sm | md | lg | xl', defaultValue: 'md' },
         { name: 'placement', type: 'top | bottom', defaultValue: 'top' },
@@ -99,6 +101,20 @@ export const WithIconsAndBadges: Story = {
           icon: <Icon name="trash-2" size="1em" />,
           content: <p>비어 있습니다</p>,
         },
+      ]}
+    />
+  ),
+};
+
+/** 개수 알약(count) — 숫자만이면 badge 대신. 선택한 탭의 알약은 선택 색, 0이면 숨김 */
+export const WithCounts: Story = {
+  render: () => (
+    <Tabs
+      panelSpacing="sm"
+      items={[
+        { key: 'open', label: '열림', count: 12, content: <p>열린 댓글 12개</p> },
+        { key: 'resolved', label: '해결됨', count: 3, content: <p>해결한 댓글 3개</p> },
+        { key: 'mine', label: '내 댓글', count: 0, content: <p>아직 없습니다</p> },
       ]}
     />
   ),

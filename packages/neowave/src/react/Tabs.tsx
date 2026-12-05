@@ -13,6 +13,15 @@ const VARIANT: Record<TabsVariant, string> = {
   lift: 'nw-tabs--lift',
 };
 
+export type TabsPanelSpacing = 'none' | 'sm' | 'md' | 'lg';
+
+const PANEL_SPACING: Record<TabsPanelSpacing, string> = {
+  none: 'nw-tabs--panel-none',
+  sm: 'nw-tabs--panel-sm',
+  md: 'nw-tabs--panel-md',
+  lg: 'nw-tabs--panel-lg',
+};
+
 const SIZE: Record<Size, string> = {
   xs: 'nw-tabs--xs',
   sm: 'nw-tabs--sm',
@@ -42,8 +51,11 @@ export interface TabItem {
   /** 라벨 왼쪽 아이콘 */
   icon?: React.ReactNode;
 
-  /** 라벨 오른쪽 뱃지 */
+  /** 라벨 오른쪽 뱃지(자유 내용). 개수만이면 `count` */
   badge?: React.ReactNode;
+
+  /** 라벨 오른쪽 개수 알약(0이면 숨김). 화면 낭독기는 `countLabel`로 읽는다 */
+  count?: number;
 
   /** 닫기(×) 표시. Tabs의 `onClose`와 함께 쓴다 — ×, 가운데 버튼 클릭, Delete 키로 닫는다 */
   closable?: boolean;
@@ -138,6 +150,18 @@ export interface TabsProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'o
    * @default '저장 안 됨'
    */
   dirtyLabel?: string;
+
+  /**
+   * 탭 줄과 내용 사이 여백(내용 아래는 0)
+   * @default 'md'
+   */
+  panelSpacing?: TabsPanelSpacing;
+
+  /**
+   * `count`를 화면 낭독기에 읽어 줄 말
+   * @default (count) => `${count}개`
+   */
+  countLabel?: (count: number) => string;
 }
 
 /**
@@ -180,6 +204,8 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(({
   onReorder,
   closeLabel = '닫기',
   dirtyLabel = '저장 안 됨',
+  panelSpacing = 'md',
+  countLabel = (count: number) => `${count}개`,
   id,
   ...props
 }, ref) => {
@@ -344,6 +370,12 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(({
             {item.label}
             {item.hint && <span className="nw-tabs__hint">{item.hint}</span>}
             {item.badge && <span className="nw-tabs__badge">{item.badge}</span>}
+            {item.count ? (
+              <span className="nw-tabs__count">
+                <span aria-hidden="true">{item.count}</span>
+                <span className="nw-sr-only">, {countLabel(item.count)}</span>
+              </span>
+            ) : null}
             {item.dirty && <span className="nw-sr-only">, {dirtyLabel}</span>}
             {closable && (
               // 탭(button) 안에는 버튼을 둘 수 없다 — 마우스용 ×이고, 키보드는 Delete(aria-keyshortcuts)
@@ -390,6 +422,7 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(({
         VARIANT[variant],
         SIZE[size],
         PLACEMENT[placement],
+        PANEL_SPACING[panelSpacing],
         justified && 'nw-tabs--justified',
         className,
       )}

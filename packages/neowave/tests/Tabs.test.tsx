@@ -130,3 +130,27 @@ describe('Tabs — 키보드 탐색 (WAI-ARIA Tabs 패턴)', () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 });
+
+describe('Tabs — 개수 알약과 패널 여백', () => {
+  it('count는 숫자를 보이고 화면 낭독기에는 countLabel로 읽힌다(0이면 숨김)', () => {
+    render(
+      <Tabs
+        items={[
+          { key: 'code', label: '코드', count: 6 },
+          { key: 'log', label: '기록', count: 0 },
+        ]}
+        countLabel={(count) => `파일 ${count}개`}
+        panels={false}
+      />,
+    );
+    expect(screen.getByRole('tab', { name: /^코드\s*, 파일 6개$/ })).toBeTruthy();
+    expect(screen.getByRole('tab', { name: '기록' }).querySelector('.nw-tabs__count')).toBeNull();
+  });
+
+  it('panelSpacing은 루트에 여백 클래스를 단다(기본 md)', () => {
+    const { container, rerender } = render(<Tabs items={items} />);
+    expect(container.firstElementChild?.className).toContain('nw-tabs--panel-md');
+    rerender(<Tabs items={items} panelSpacing="none" />);
+    expect(container.firstElementChild?.className).toContain('nw-tabs--panel-none');
+  });
+});

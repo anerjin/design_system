@@ -10,6 +10,8 @@
  *     .is-active / [aria-selected='true']   selected (accent: underline or pill)
  *     :disabled
  *   .nw-tabs__icon / __badge           leading icon / trailing badge
+ *   .nw-tabs__count                    count pill (items[].count; selected tab = selected tone)
+ *   --panel-none|sm|md|lg              gap between the tab row and the panel (none below)
  *   .nw-tabs__panels / __panel         role=tabpanel wrappers
  *
  * Rules use child combinators so tabs nested inside a panel keep their own look.
@@ -81,8 +83,43 @@
     align-items: center;
   }
 
+  /* 탭 줄과 내용 사이만 띄운다 — 내용 아래 여백은 바깥 배치가 정한다 */
   .nw-tabs__panels {
-    padding-block: 1rem;
+    padding-block: var(--_panel-gap, 1rem) 0;
+  }
+
+  .nw-tabs--panel-none {
+    --_panel-gap: 0;
+  }
+  .nw-tabs--panel-sm {
+    --_panel-gap: 0.75rem;
+  }
+  .nw-tabs--panel-lg {
+    --_panel-gap: 1.25rem;
+  }
+
+  /* 개수 알약 — 숫자 폭이 바뀌어도 탭 폭이 흔들리지 않게 tabular */
+  .nw-tabs__count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.25rem;
+    height: 1.125rem;
+    padding-inline: 0.375rem;
+    border-radius: var(--nw-radius-pill);
+    background: var(--nw-surface);
+    color: var(--nw-ink-muted);
+    font-size: var(--nw-text-xs);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--nw-weight-medium);
+    line-height: 1;
+    transition:
+      background-color var(--nw-transition-fast),
+      color var(--nw-transition-fast);
+  }
+
+  .nw-tabs__tab[aria-selected='true'] > .nw-tabs__count {
+    background: var(--nw-selected-soft);
+    color: var(--nw-selected-strong);
   }
 
   /* Indicator bar (border + lift); painted inside the tab so the scrolling
