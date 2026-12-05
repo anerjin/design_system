@@ -60,54 +60,7 @@
   justify-content: space-between;
   gap: 10px;
 }
-.ai-generate-styles {
-  --_bg: var(--nw-accent);
-  --_radius: var(--nw-radius-pill);
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  min-width: 0;
-}
-.ai-generate-style {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: var(--nw-control-sm);
-  padding-inline: 4px 12px;
-  border: var(--nw-border-width) solid var(--nw-line);
-  border-radius: var(--nw-radius-pill);
-  background: transparent;
-  color: var(--nw-ink-muted);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-  transition:
-    color var(--nw-transition-fast),
-    border-color var(--nw-transition-fast),
-    scale var(--nw-spring-press);
-}
-.ai-generate-style[aria-pressed='true'] {
-  border-color: transparent;
-  color: var(--nw-accent-content);
-}
-/* Until Highlight has measured (first paint) the pressed chip paints its own pill */
-.ai-generate-styles:not([data-indicator]) .ai-generate-style[aria-pressed='true'] {
-  background: var(--nw-accent);
-}
-.ai-generate-style:active {
-  scale: var(--nw-scale-press);
-}
-.ai-generate-style:focus-visible {
-  outline: none;
-  box-shadow: var(--nw-focus-ring);
-}
-@media (hover: hover) and (pointer: fine) {
-  .ai-generate-style[aria-pressed='false']:hover {
-    border-color: var(--nw-line-strong);
-    color: var(--nw-ink);
-  }
-}
+/* Art thumbnail inside a style chip's label */
 .ai-generate-swatch {
   position: relative;
   flex: none;

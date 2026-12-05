@@ -6,11 +6,12 @@ import {
   Button,
   EmptyState,
   FieldsetHint,
-  Highlight,
   Icon,
   Input,
   Join,
   Progress,
+  Radio,
+  RadioGroup,
   Skeleton,
   SlidingNumber,
   Tooltip,
@@ -373,28 +374,28 @@ export function AiGenerateModule() {
           </FieldsetHint>
         )}
         <div className="ai-generate-options">
-          <Highlight
-            mode="active"
-            activeSelector='[aria-pressed="true"]'
-            className="ai-generate-styles"
-            role="group"
+          <RadioGroup
+            name={`${uid}-style`}
+            value={style}
+            onChange={(event) => setStyle(event.target.value as typeof style)}
             aria-label="스타일"
           >
             {STYLES.map((item) => (
-              <button
+              <Radio
                 key={item.value}
-                type="button"
-                className="ai-generate-style"
-                aria-pressed={style === item.value}
-                onClick={() => setStyle(item.value)}
-              >
-                <span className="ai-generate-swatch" aria-hidden="true">
-                  <Art style={item.value} seed={7} index={0} />
-                </span>
-                {item.label}
-              </button>
+                variant="chip"
+                value={item.value}
+                label={
+                  <>
+                    <span className="ai-generate-swatch" aria-hidden="true">
+                      <Art style={item.value} seed={7} index={0} />
+                    </span>
+                    {item.label}
+                  </>
+                }
+              />
             ))}
-          </Highlight>
+          </RadioGroup>
           <Join segmented role="group" aria-label="생성할 장수" className="ai-generate-count">
             {COUNTS.map((value) => (
               <Button

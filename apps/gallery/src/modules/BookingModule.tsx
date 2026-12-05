@@ -1,11 +1,12 @@
 import './booking.css';
-import { useState } from 'react';
-import { Alert, Badge, Button, DatePicker, Fieldset, Icon, List, Select } from '@neowave/core';
+import { useId, useState } from 'react';
+import { Alert, Badge, Button, DatePicker, Fieldset, Icon, List, Radio, Select } from '@neowave/core';
 import { newId } from '../shared/ids';
 import { longDate } from '../shared/time';
 const times = ['09:00', '10:30', '13:00', '14:30', '16:00'];
 type Reservation = { id: string; day: string; time: string; room: string };
 export function BookingModule() {
+  const uid = useId();
   const [today] = useState(() => {
     const day = new Date();
     day.setHours(0, 0, 0, 0);
@@ -54,20 +55,19 @@ export function BookingModule() {
       <Fieldset legend="시작 시간">
         <div className="booking-slots">
           {times.map((slot) => (
-            <Button
+            <Radio
               key={slot}
-              size="sm"
-              color={time === slot ? 'primary' : undefined}
-              variant={time === slot ? 'solid' : 'surface'}
-              aria-pressed={time === slot}
+              variant="chip"
+              name={`${uid}-time`}
+              value={slot}
+              label={slot}
+              checked={time === slot}
               disabled={booked(slot)}
-              onClick={() => {
+              onChange={() => {
                 setTime(slot);
                 setMessage('');
               }}
-            >
-              {slot}
-            </Button>
+            />
           ))}
         </div>
       </Fieldset>

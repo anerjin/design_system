@@ -1,6 +1,6 @@
 /* 예약 (BookingModule) — owner: 31. Scope every rule under .booking-… classes; tokens only.
  *
- * Motion: time slots are core Buttons (press spring); nothing here moves on its own.
+ * Motion: time slots are core Radio chips (press spring); nothing here moves on its own.
  */
 .booking-slots {
   display: flex;
