@@ -43,6 +43,7 @@ import {
 import { LiveRegion } from '../shared/announce';
 import { fileSize } from '../shared/format';
 import { newId } from '../shared/ids';
+import { useElementWidth } from '../shared/size';
 import { clock, dayLabel, longDate, shortDate } from '../shared/time';
 
 /* ---- Data ------------------------------------------------------------ */
@@ -163,6 +164,8 @@ const openMenuAt = (element: HTMLElement) => {
 export function FileManagerModule() {
   const formId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
+  // 좁으면 크기·날짜 열을 빼고 이름 아래 한 줄로
+  const compact = useElementWidth(rootRef) < 520;
   const surfaceRef = useRef<HTMLDivElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const nameInput = useRef<HTMLInputElement>(null);
@@ -185,16 +188,8 @@ export function FileManagerModule() {
   const [dialog, setDialog] = useState<{ mode: 'rename' | 'create'; entry?: Entry } | null>(null);
   const [name, setName] = useState('');
   const [nameError, setNameError] = useState('');
-  const [compact, setCompact] = useState(false);
   const [dragging, setDragging] = useState(false);
 
-  useEffect(() => {
-    const node = rootRef.current;
-    if (!node) return;
-    const observer = new ResizeObserver(() => setCompact(node.clientWidth < 520));
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
   useEffect(() => {
     const map = timers.current;
     return () => map.forEach((timer) => window.clearInterval(timer));

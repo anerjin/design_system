@@ -18,6 +18,7 @@ import {
 } from '@neowave/core';
 import { fileSize } from '../shared/format';
 import { newId } from '../shared/ids';
+import { useElementWidth } from '../shared/size';
 const contacts = [
   {
     id: 'lee',
@@ -48,11 +49,12 @@ type Reply = { id: string; text: string; attachments: Attachment[] };
 
 export function InboxModule() {
   const root = useRef<HTMLDivElement>(null);
+  // 좁으면 목록 위·대화 아래로 나눈다(Resizable orientation)
+  const vertical = useElementWidth(root) < 560;
   const log = useRef<HTMLDivElement>(null);
   const textarea = useRef<HTMLTextAreaElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const [emojiOpen, setEmojiOpen] = useState(false);
-  const [vertical, setVertical] = useState(false);
   const [selected, setSelected] = useState('lee');
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [attachments, setAttachments] = useState<Record<string, Attachment[]>>({});
@@ -75,13 +77,6 @@ export function InboxModule() {
       textarea.current?.setSelectionRange(start + value.length, start + value.length);
     });
   }
-  useEffect(() => {
-    const node = root.current;
-    if (!node) return;
-    const observer = new ResizeObserver(() => setVertical(node.clientWidth < 560));
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
   useEffect(() => {
     if (log.current) log.current.scrollTop = log.current.scrollHeight;
   }, [selected, thread.length]);

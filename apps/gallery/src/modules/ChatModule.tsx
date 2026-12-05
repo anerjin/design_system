@@ -18,6 +18,7 @@ import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { fileSize } from '../shared/format';
 import { newId } from '../shared/ids';
 import { scrollBehavior } from '../shared/motion';
+import { useElementWidth } from '../shared/size';
 import { clock, dayLabel as sharedDayLabel } from '../shared/time';
 
 /* ---- Data ------------------------------------------------------------ */
@@ -154,6 +155,8 @@ function seed(): Conversation[] {
 
 export function ChatModule() {
   const rootRef = useRef<HTMLDivElement>(null);
+  // 좁으면 목록과 대화를 한 칸씩(뒤로 가기) 그린다
+  const narrow = useElementWidth(rootRef) < 600;
   const logRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -167,7 +170,6 @@ export function ChatModule() {
   const [conversations, setConversations] = useState(seed);
   const [activeId, setActiveId] = useState('minji');
   const [pane, setPane] = useState<'list' | 'thread'>('thread');
-  const [narrow, setNarrow] = useState(true);
   const [query, setQuery] = useState('');
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [typing, setTyping] = useState<Record<string, string>>({});
@@ -179,13 +181,6 @@ export function ChatModule() {
   const totalUnread = conversations.reduce((sum, item) => sum + item.unread, 0);
   viewing.current = narrow && pane === 'list' ? '' : activeId;
 
-  useEffect(() => {
-    const node = rootRef.current;
-    if (!node) return;
-    const observer = new ResizeObserver(() => setNarrow(node.clientWidth < 600));
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
   useEffect(() => {
     const list = timers.current;
     return () => list.forEach((timer) => window.clearTimeout(timer));
