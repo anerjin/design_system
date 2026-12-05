@@ -280,7 +280,9 @@ export function CrmDetail({
             ),
             end: (
               <span className="crm-timeline-text" data-fresh={activity.fresh ? '' : undefined}>
-                <span className="crm-timeline-kind">{ACTIVITY[activity.kind].label}</span>
+                <Badge size="sm" category={ACTIVITY[activity.kind].category} variant="soft" className="crm-timeline-kind">
+                  {ACTIVITY[activity.kind].label}
+                </Badge>
                 {activity.text}
                 <span className="crm-timeline-rep">{reps.find((rep) => rep.id === activity.repId)?.name}</span>
               </span>

@@ -20,6 +20,7 @@ import {
   ShimmeringText,
   Tooltip,
   type IconName,
+  type BadgeCategory,
 } from '@neowave/core';
 import { notify } from '../shared/toast';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
@@ -32,6 +33,8 @@ type Model = {
   value: ModelId;
   name: string;
   label: string;
+  /** 모델마다 분류색 하나 — 답의 머리에 어느 모델이 썼는지 */
+  category: BadgeCategory;
   /** "생각 중" before the first token (ms) */
   think: number;
   /** One streaming tick (ms) and how many tokens it reveals */
@@ -41,9 +44,9 @@ type Model = {
   busy?: boolean;
 };
 const MODELS: Model[] = [
-  { value: 'pro', name: 'NEO-4 Pro', label: 'NEO-4 Pro · 균형', think: 1300, tick: 40, perTick: 3 },
-  { value: 'fast', name: 'NEO-4 Fast', label: 'NEO-4 Fast · 빠름', think: 550, tick: 28, perTick: 4 },
-  { value: 'ultra', name: 'NEO-4 Ultra', label: 'NEO-4 Ultra · 혼잡', think: 1600, tick: 46, perTick: 3, busy: true },
+  { value: 'pro', name: 'NEO-4 Pro', label: 'NEO-4 Pro · 균형', category: 1, think: 1300, tick: 40, perTick: 3 },
+  { value: 'fast', name: 'NEO-4 Fast', label: 'NEO-4 Fast · 빠름', category: 3, think: 550, tick: 28, perTick: 4 },
+  { value: 'ultra', name: 'NEO-4 Ultra', label: 'NEO-4 Ultra · 혼잡', category: 5, think: 1600, tick: 46, perTick: 3, busy: true },
 ];
 const modelOf = (id: ModelId) => MODELS.find((model) => model.value === id)!;
 
@@ -659,7 +662,9 @@ function AnswerBubble({
       header={
         <>
           NEO 어시스턴트
-          <span className="ai-chat-model-tag">{spec.name}</span>
+          <Badge size="xs" category={spec.category} variant="soft" className="ai-chat-model-tag">
+            {spec.name}
+          </Badge>
         </>
       }
       footer={

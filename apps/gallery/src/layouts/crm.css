@@ -532,9 +532,10 @@
 .crm-timeline-text[data-fresh] {
   animation: nw-rise-in var(--nw-transition-base) backwards;
 }
+/* 활동 종류 배지(Badge category) — 글줄 안에 */
 .crm-timeline-kind {
   margin-inline-end: 6px;
-  font-weight: 600;
+  vertical-align: 1px;
 }
 .crm-timeline-rep {
   margin-inline-start: 6px;

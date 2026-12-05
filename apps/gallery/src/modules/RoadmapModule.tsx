@@ -12,6 +12,7 @@ import {
   Tabs,
   cx,
   type Color,
+  type BadgeCategory,
 } from '@neowave/core';
 import { LiveRegion } from '../shared/announce';
 
@@ -23,11 +24,15 @@ type IssueState = 'open' | 'progress' | 'closed';
 
 type Milestone = { label: string; date: string; done: boolean };
 type Issue = { key: string; title: string; state: IssueState };
+/** 제품 영역 — 분류색 번호 하나씩(영역 배지) */
+const AREA_CATEGORY = { 모바일: 1, 결제: 2, 플랫폼: 3, 협업: 4, AI: 5, 보안: 6 } as const satisfies Record<string, BadgeCategory>;
+type RoadmapArea = keyof typeof AREA_CATEGORY;
+
 type RoadmapItem = {
   id: string;
   quarter: string;
   title: string;
-  area: string;
+  area: RoadmapArea;
   owner: string;
   stage: Stage;
   progress: number;
@@ -151,7 +156,7 @@ const ITEMS: RoadmapItem[] = [
     id: 'accessibility',
     quarter: '2026-q4',
     title: '웹 접근성 인증',
-    area: '디자인',
+    area: '플랫폼',
     owner: '정민서',
     stage: 'done',
     progress: 100,
@@ -392,7 +397,7 @@ export function RoadmapModule() {
                     >
                       <div className="roadmap-item-summary">
                         <div className="roadmap-item-tags">
-                          <Badge size="sm" variant="outline">
+                          <Badge size="sm" category={AREA_CATEGORY[item.area]} variant="soft">
                             {item.area}
                           </Badge>
                           <Badge size="sm" variant={STAGE_BADGE[item.stage].variant} color={STAGE_BADGE[item.stage].color}>

@@ -1,4 +1,4 @@
-import type { IconName } from '@neowave/core';
+import type { BadgeCategory, IconName } from '@neowave/core';
 import type { ThreadComment } from '../modules/commentsData';
 
 /** 고객 관리(CrmLayout)의 데이터 모양 · 데모 · 순수 함수(합계 · 가중 합계 · 거르기). React 없음 */
@@ -63,12 +63,13 @@ export interface Contact {
 }
 
 export type ActivityKind = 'call' | 'email' | 'meeting' | 'stage' | 'task';
-export const ACTIVITY: Record<ActivityKind, { label: string; icon: IconName }> = {
-  call: { label: '통화', icon: 'phone' },
-  email: { label: '메일', icon: 'mail' },
-  meeting: { label: '미팅', icon: 'users' },
-  stage: { label: '단계', icon: 'circle-dot' },
-  task: { label: '할 일', icon: 'circle-check' },
+/** 활동 종류 — 분류색 번호(category)는 타임라인의 종류 배지가 쓴다 */
+export const ACTIVITY: Record<ActivityKind, { label: string; icon: IconName; category: BadgeCategory }> = {
+  meeting: { label: '미팅', icon: 'users', category: 1 },
+  call: { label: '통화', icon: 'phone', category: 2 },
+  email: { label: '메일', icon: 'mail', category: 3 },
+  task: { label: '할 일', icon: 'circle-check', category: 4 },
+  stage: { label: '단계', icon: 'circle-dot', category: 5 },
 };
 
 export interface Activity {
