@@ -25,6 +25,7 @@ const meta: Meta<typeof Badge> = {
         { name: 'size', type: 'xs | sm | md | lg | xl', defaultValue: 'md' },
         { name: 'dot', type: 'boolean', defaultValue: 'false', description: '내용 없는 점 형태' },
         { name: 'closable', type: 'boolean', defaultValue: 'false', description: '닫기 버튼 표시' },
+        { name: 'closeLabel', type: 'string', defaultValue: "'제거'", description: '닫기 버튼 이름 — 무엇을 지우는지' },
         { name: 'count', type: 'number', description: '숫자 뱃지 — 한 자리면 원, 색이 없으면 Menu 개수와 같은 회색' },
         { name: 'max', type: 'number', defaultValue: '99', description: '넘으면 “99+”' },
       ],
@@ -101,7 +102,7 @@ export const Closable: Story = {
   parameters: { layout: 'padded' },
   render: () => (
     <div className="ex-row ex-items-stretch ex-gap-2">
-      <Badge closable color="primary">React</Badge>
+      <Badge closable closeLabel="React 빼기" color="primary">React</Badge>
       <Badge closable variant="outline">TypeScript</Badge>
       <Badge closable variant="soft" color="accent">Tailwind</Badge>
     </div>

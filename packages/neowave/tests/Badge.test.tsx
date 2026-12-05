@@ -32,6 +32,13 @@ describe('Badge count', () => {
     expect(container.querySelector('.nw-badge__label--pop')?.textContent).toBe('2');
   });
 
+  it('closeLabel로 닫기 버튼 이름을 준다(기본 “제거”)', () => {
+    const { getByRole, rerender } = render(<Badge closable>디자인</Badge>);
+    expect(getByRole('button', { name: '제거' })).toBeTruthy();
+    rerender(<Badge closable closeLabel="디자인 필터 빼기">디자인</Badge>);
+    expect(getByRole('button', { name: '디자인 필터 빼기' })).toBeTruthy();
+  });
+
   it('count가 없으면 예전처럼 children을 그린다', () => {
     const { container } = render(<Badge color="success">완료</Badge>);
     expect(badge(container).textContent).toBe('완료');

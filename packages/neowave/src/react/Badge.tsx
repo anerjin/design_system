@@ -63,6 +63,12 @@ export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
   onClose?: (event: React.MouseEvent<HTMLButtonElement>) => void;
 
   /**
+   * 닫기 버튼 이름. 여러 개가 나란히 있으면 무엇을 지우는지 넣는다 — `'디자인 필터 빼기'`
+   * @default '제거'
+   */
+  closeLabel?: string;
+
+  /**
    * 숫자 뱃지(안 읽은 수·개수). 주면 `children` 대신 이 수를 그린다 — 한 자리면 원, 넘으면 알약,
    * `max`를 넘으면 '99+'. 색을 주지 않으면 Menu의 개수(`nw-menu__count`)와 같은 조용한 회색이고,
    * Menu의 현재 항목 안에서는 선택 색을 따라간다.
@@ -98,6 +104,7 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
       dot = false,
       closable = false,
       onClose,
+      closeLabel = '제거',
       count,
       max = 99,
       className,
@@ -145,7 +152,7 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
           <button
             type="button"
             className="nw-badge__close"
-            aria-label="제거"
+            aria-label={closeLabel}
             onClick={onClose}
           >
             <Icon name="x" size="1em" />
