@@ -119,6 +119,13 @@ export const layoutCatalog = [
     source: 'CodeEditorLayout.tsx',
   },
   {
+    id: 'code-start',
+    pageId: 'NW-L-CODE-START',
+    title: '코드 편집 시작',
+    group: '에디터',
+    source: 'CodeStartLayout.tsx',
+  },
+  {
     id: 'team-chat',
     pageId: 'NW-L-TEAM-CHAT',
     title: '팀 메신저',

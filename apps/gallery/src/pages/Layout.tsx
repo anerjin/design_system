@@ -19,6 +19,7 @@ import { VideoEditorLayout } from '../layouts/VideoEditorLayout';
 import { DocsEditorLayout } from '../layouts/DocsEditorLayout';
 import { TeamChatLayout } from '../layouts/TeamChatLayout';
 import { CourseLayout } from '../layouts/CourseLayout';
+import { CodeStartLayout } from '../layouts/CodeStartLayout';
 import { findLayout } from '../layouts/catalog';
 import '../layouts/layouts.css';
 import '../layouts/login-layouts.css';
@@ -44,6 +45,7 @@ const examples = {
   'video-editor': VideoEditorLayout,
   'docs-editor': DocsEditorLayout,
   'code-editor': CodeEditorLayout,
+  'code-start': CodeStartLayout,
   'team-chat': TeamChatLayout,
   'course': CourseLayout,
 };

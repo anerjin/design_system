@@ -22,6 +22,7 @@ container. Without a page ID the first layout (login type 1) is shown and marked
 | 에디터 | `NW-L-VIDEO-EDITOR` | 비디오 에디터 | `VideoEditorLayout.tsx`, `video-editor-*.ts(x)`, `video-editor.css` |
 | 에디터 | `NW-L-DOCS-EDITOR` | 문서 편집기 | `DocsEditorLayout.tsx`, `docs-editor-*.ts(x)`, `docs-editor.css` |
 | 에디터 | `NW-L-CODE-EDITOR` | 코드 편집기 | `CodeEditorLayout.tsx`, `code-editor-*.ts(x)`, `code-editor.css` |
+| 에디터 | `NW-L-CODE-START` | 코드 편집 시작 | `CodeStartLayout.tsx`, `code-start-*.ts(x)`, `code-start.css` |
 | 콘텐츠 | `NW-L-ARTICLE` | 아티클 | `ArticleLayout.tsx`, `article-*.ts(x)`, `article.css` |
 | 콘텐츠 | `NW-L-LANDING` | 랜딩 페이지 | `LandingLayout.tsx`, `landing-*.ts(x)`, `landing.css` |
 | 콘텐츠 | `NW-L-COURSE` | 온라인 강의 | `CourseLayout.tsx`, `course-*.ts(x)`, `course.css` |
@@ -59,6 +60,8 @@ container. Without a page ID the first layout (login type 1) is shown and marked
   and split-card compositions. Login type 3 turns its visual panel into a brand strip on
   narrow widths and its orbit visual reacts to the form status.
 - `LoginForm.tsx`: shared login/signup form, password visibility and recovery modal.
+  A successful login (email or social) only confirms and then goes straight to `redirect`
+  (default `NW-L-DASHBOARD-01`) — there is no welcome step with a "go" button.
   Controls use core Card, Fieldset, Label, Input, Button, Tabs, Divider, Modal and
   Alert components; local CSS in `login-layouts.css` controls composition and spacing.
   Validation marks fields `aria-invalid`, links the message with `aria-describedby` and
@@ -168,6 +171,17 @@ Every one keeps its data in memory for the mounted example and contacts no servi
   `code-editor-cm.ts`); syntax colours are `--_syn-*` mixes declared in `code-editor.css`.
   `code-editor-model.ts` holds the pure helpers (tree, fuzzy match, search, checks, diff).
   Below 900px the side view is a Drawer; below 560px a top bar replaces the activity bar.
+- **코드 편집 시작** (`CodeStartLayout`): the first screen of an AI coding assistant. Sidebar with a
+  홈/코드 switch, 새 세션 · 내 작업 · 자동화, a session list (search, status filter, running/needs-review/error
+  marks) and the user; the start view has a hero, a prompt card (project picker above core `Composer`;
+  tools: attach files, 대화형/자동 mode, model + reasoning level, simulated voice input) and three idea
+  cards whose line art draws on hover. Sending creates a session whose steps (요청 읽기 → 계획 세우기 →
+  파일 만들기 → 미리 보기 준비) advance on a timer; 대화형 pauses for plan approval, Esc/the stop button
+  stops, errors and stops can be retried, follow-ups append turns, and 편집기에서 열기 links to
+  `NW-L-CODE-EDITOR`. 홈 summarizes statuses and recent sessions, 내 작업 filters and deletes (confirm
+  Modal, focus moves to the next row), 자동화 is an empty state. Keys: Enter/Shift+Enter, `/` prompt,
+  `[` sidebar, `?` shortcuts. `code-start-model.ts` holds the pure session logic (tested by
+  `code-start-model.test.mjs`). Below 900px the sidebar is a Drawer; below 760px ideas stack.
 - **팀 메신저** (`TeamChatLayout`): workspace rail, channel and DM sidebar (unread, mentions,
   presence), grouped messages with markdown-style formatting, reactions, pins, search,
   a thread panel, a composer with formatting, @mention completion, attachments and
