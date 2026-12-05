@@ -5,7 +5,7 @@
  *     li.nw-legend__item
  *       .nw-legend__entry              span, or button.nw-legend__toggle (onToggle; aria-pressed = shown)
  *         .nw-legend__swatch           color chip (inline --_color)
- *           --dot | --rect | --line
+ *           --dot | --rect | --line | --dash   (dash: guide lines — previous period, target, SLO)
  *         .nw-legend__icon             icon instead of a chip (takes --_color)
  *         .nw-legend__label
  *         .nw-legend__value            muted, tabular numbers
@@ -66,6 +66,19 @@
     border-width: var(--nw-border-width-strong) 0 0;
     border-radius: var(--nw-radius-mark);
   }
+  /* Same box as --line, drawn as two dashes with a gap (5px · 4px · 5px over 14px) so the
+     pattern is the same in every browser, unlike border-style: dashed. */
+  .nw-legend__swatch--dash {
+    width: 0.875rem;
+    height: var(--nw-border-width-strong);
+    border: 0;
+    border-radius: 0;
+    background: repeating-linear-gradient(
+      to right,
+      var(--_color) 0 0.3125rem,
+      transparent 0.3125rem 0.5625rem
+    );
+  }
 
   .nw-legend__icon {
     display: inline-flex;
@@ -104,7 +117,7 @@
   .nw-legend__toggle[aria-pressed='false'] {
     opacity: 0.55;
   }
-  .nw-legend__toggle[aria-pressed='false'] > .nw-legend__swatch:not(.nw-legend__swatch--line) {
+  .nw-legend__toggle[aria-pressed='false'] > .nw-legend__swatch:not(.nw-legend__swatch--line, .nw-legend__swatch--dash) {
     background: transparent;
   }
   .nw-legend__toggle[aria-pressed='false'] > .nw-legend__label {

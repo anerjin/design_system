@@ -45,3 +45,11 @@ describe('Legend', () => {
     expect(screen.getByTestId('i').closest('.nw-legend__icon')?.getAttribute('aria-hidden')).toBe('true');
   });
 });
+
+describe('Legend dash', () => {
+  it('dash는 리터럴 클래스이고, 꺼진 토글에서도 비우지 않는다(선만 있는 모양)', () => {
+    const { container } = render(<Legend shape="dash" items={[{ label: '지난주', hidden: true }]} onToggle={() => {}} />);
+    const swatch = container.querySelector('.nw-legend__swatch')!;
+    expect(swatch.className).toBe('nw-legend__swatch nw-legend__swatch--dash');
+  });
+});

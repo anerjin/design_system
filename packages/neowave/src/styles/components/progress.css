@@ -287,8 +287,9 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  /* 5ch holds "100%" (4.5ch in Pretendard 500) so a full row's bar is as long as the others. */
   .nw-progress-field--inline > .nw-progress-field__value {
-    min-width: 4ch;
+    min-width: 5ch;
   }
   /* Count-up (useCountUp): both copies share one cell; the final text keeps the width and stays
    * readable by assistive tech at opacity 0. Reduced motion: the hook returns the final value at once. */

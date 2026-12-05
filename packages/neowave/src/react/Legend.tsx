@@ -1,13 +1,14 @@
 import React, { forwardRef } from 'react';
 import { cx, type Color } from './utils';
 
-export type LegendShape = 'dot' | 'rect' | 'line';
+export type LegendShape = 'dot' | 'rect' | 'line' | 'dash';
 export type LegendDirection = 'horizontal' | 'vertical';
 
 const SHAPE: Record<LegendShape, string> = {
   dot: 'nw-legend__swatch--dot',
   rect: 'nw-legend__swatch--rect',
   line: 'nw-legend__swatch--line',
+  dash: 'nw-legend__swatch--dash',
 };
 
 const DIRECTION: Record<LegendDirection, string> = {
@@ -61,7 +62,7 @@ export interface LegendItem {
 export interface LegendProps extends React.HTMLAttributes<HTMLUListElement> {
   items: readonly LegendItem[];
   /**
-   * 색 칸 모양. 막대·영역 = rect, 선 그래프 = line, 점·상태 = dot
+   * 색 칸 모양. 막대·영역 = rect, 선 그래프 = line, 기준선·이전 기간·목표(점선) = dash, 점·상태 = dot
    * @default 'dot'
    */
   shape?: LegendShape;

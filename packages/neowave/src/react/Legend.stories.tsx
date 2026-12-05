@@ -21,7 +21,7 @@ const meta: Meta<typeof Legend> = {
       cssClass: 'nw-legend',
       props: [
         { name: 'items', type: 'LegendItem[]', description: '{ key?, label, color?, tone?, shape?, icon?, value?, hidden? }' },
-        { name: 'shape', type: 'dot | rect | line', defaultValue: 'dot' },
+        { name: 'shape', type: 'dot | rect | line | dash', defaultValue: 'dot' },
         { name: 'direction', type: 'horizontal | vertical', defaultValue: 'horizontal' },
         { name: 'onToggle', type: '(item, index) => void', description: '주면 항목이 aria-pressed 버튼' },
       ],
@@ -78,6 +78,15 @@ export const Variants: Story = {
           { label: '일부 장애', tone: 'warning' },
           { label: '장애', tone: 'error' },
           { label: '점검', tone: 'info' },
+        ]}
+      />
+      <Legend
+        shape="line"
+        aria-label="응답 시간"
+        items={[
+          { label: '이번 주' },
+          { label: '지난주', shape: 'dash', color: 'var(--nw-ink-muted)' },
+          { label: 'SLO 300ms', shape: 'dash', tone: 'error' },
         ]}
       />
       <Legend
