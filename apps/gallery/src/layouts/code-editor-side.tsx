@@ -1,5 +1,5 @@
 import { useId, useState, type CSSProperties, type RefObject } from 'react';
-import { Badge, Button, Icon, Input, Select, Textarea, Toggle, Tooltip } from '@neowave/core';
+import { EmptyState, Badge, Button, Icon, Input, Select, Textarea, Toggle, Tooltip } from '@neowave/core';
 import {
   basename,
   dirname,
@@ -206,10 +206,11 @@ export function SearchView({
           </ul>
         )}
         {!state.query && (
-          <div className="code-editor-view-empty">
-            <Icon name="search" size={22} />
-            <p>프로젝트의 모든 파일에서 찾습니다. 편집기에서 단어를 고르고 Ctrl+Shift+F를 누르면 바로 검색합니다.</p>
-          </div>
+          <EmptyState
+            size="sm"
+            icon={<Icon name="search" />}
+            description="프로젝트의 모든 파일에서 찾습니다. 편집기에서 단어를 고르고 Ctrl+Shift+F를 누르면 바로 검색합니다."
+          />
         )}
       </div>
     </section>
@@ -360,10 +361,7 @@ export function ChangesView({
             })}
           </ul>
         ) : (
-          <div className="code-editor-view-empty">
-            <Icon name="circle-check" size={22} />
-            <p>마지막 커밋 이후 바뀐 파일이 없습니다.</p>
-          </div>
+          <EmptyState size="sm" icon={<Icon name="circle-check" />} description="마지막 커밋 이후 바뀐 파일이 없습니다." />
         )}
         <h3 className="code-editor-view-label">최근 커밋</h3>
         <ol className="code-editor-commits">

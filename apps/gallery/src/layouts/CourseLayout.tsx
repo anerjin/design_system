@@ -1,6 +1,7 @@
 import './course.css';
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 'react';
 import {
+  EmptyState,
   AutoHeight,
   Avatar,
   Button,
@@ -494,11 +495,12 @@ export function CourseLayout() {
           ))}
         </ol>
       ) : (
-        <div className="course-empty">
-          <Icon name="sticky-note" size={24} aria-hidden="true" />
-          <strong>아직 노트가 없습니다</strong>
-          <p>중요한 장면에서 노트를 남기면 시간과 함께 저장되어 언제든 그 장면으로 돌아갈 수 있어요.</p>
-        </div>
+        <EmptyState
+          variant="dashed"
+          icon={<Icon name="sticky-note" />}
+          title="아직 노트가 없습니다"
+          description="중요한 장면에서 노트를 남기면 시간과 함께 저장되어 언제든 그 장면으로 돌아갈 수 있어요."
+        />
       )}
     </div>
   );
@@ -646,7 +648,9 @@ export function CourseLayout() {
                       className="course-answers"
                       hidden={!open}
                     >
-                      {question.answers.length === 0 && <p className="course-answers-empty">아직 답변이 없습니다. 먼저 답해 보세요.</p>}
+                      {question.answers.length === 0 && (
+                        <EmptyState size="sm" align="start" className="course-answers-empty" description="아직 답변이 없습니다. 먼저 답해 보세요." />
+                      )}
                       {question.answers.map((item) => (
                         <div key={item.id} className="course-answer" data-instructor={item.instructor || undefined}>
                           <Avatar
@@ -692,11 +696,13 @@ export function CourseLayout() {
           })}
         </ul>
       ) : (
-        <div className="course-empty">
-          <Icon name="circle-help" size={24} aria-hidden="true" />
-          <strong>조건에 맞는 질문이 없습니다</strong>
-          <p>검색어나 정렬을 바꾸거나, 궁금한 점을 직접 질문해 보세요.</p>
-        </div>
+        <EmptyState
+          role="status"
+          variant="dashed"
+          icon={<Icon name="circle-help" />}
+          title="조건에 맞는 질문이 없습니다"
+          description="검색어나 정렬을 바꾸거나, 궁금한 점을 직접 질문해 보세요."
+        />
       )}
     </div>
   );
@@ -977,11 +983,12 @@ export function CourseLayout() {
             activeKey={tab}
             onChange={setTab}
             className="course-tabs"
+            panelSpacing="lg"
             items={[
               { key: 'overview', label: '개요', content: overview },
-              { key: 'notes', label: '노트', badge: lessonNotes || undefined, content: notesPanel },
-              { key: 'qa', label: 'Q&A', badge: lessonQuestions || undefined, content: qaPanel },
-              { key: 'resources', label: '자료', badge: courseResources.length, content: resourcesPanel },
+              { key: 'notes', label: '노트', count: lessonNotes, content: notesPanel },
+              { key: 'qa', label: 'Q&A', count: lessonQuestions, content: qaPanel },
+              { key: 'resources', label: '자료', count: courseResources.length, content: resourcesPanel },
             ]}
           />
         </section>

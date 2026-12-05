@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import {
+  EmptyState,
   Button,
   ContextMenuContent,
   ContextMenuItem,
@@ -333,12 +334,15 @@ export function Explorer(props: ExplorerProps) {
             onKeyDown={extraKeys}
           />
         ) : (
-          <div className="code-editor-view-empty">
-            <p>프로젝트가 비었습니다.</p>
-            <Button size="xs" variant="soft" leftIcon={<Icon name="plus" size={14} />} onClick={() => startCreate('', 'file')}>
-              새 파일
-            </Button>
-          </div>
+          <EmptyState
+            size="sm"
+            description="프로젝트가 비었습니다."
+            actions={
+              <Button size="xs" variant="soft" leftIcon={<Icon name="plus" size={14} />} onClick={() => startCreate('', 'file')}>
+                새 파일
+              </Button>
+            }
+          />
         )}
       </div>
       <p className="code-editor-view-hint">화살표로 이동 · F2 이름 바꾸기 · Shift+F10 메뉴</p>

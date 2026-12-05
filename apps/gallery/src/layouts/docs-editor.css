@@ -262,24 +262,6 @@
 }
 
 /* Empty states (search, comments) */
-.docs-editor-empty {
-  display: grid;
-  justify-items: center;
-  gap: 8px;
-  padding: 24px 12px;
-  color: var(--nw-ink-muted);
-  text-align: center;
-  animation: nw-fade-in var(--nw-duration-base) var(--nw-ease-out);
-}
-.docs-editor-empty > svg {
-  color: var(--nw-ink-subtle);
-}
-.docs-editor-empty p {
-  margin: 0;
-  font-size: var(--nw-text-xs);
-  line-height: 1.6;
-}
-
 /* ---- Top bar ----------------------------------------------------------------------- */
 .docs-editor-topbar {
   display: flex;
@@ -1010,7 +992,6 @@
 .docs-editor-comment-tabs > .nw-tabs__panels {
   flex: 1;
   min-height: 0;
-  padding-block: 0;
   overflow-y: auto;
   scrollbar-width: thin;
 }

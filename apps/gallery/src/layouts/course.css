@@ -932,9 +932,6 @@
   overflow-x: auto;
   scrollbar-width: none;
 }
-.course-tabs > .nw-tabs__panels {
-  padding-block: 20px 0;
-}
 .course-h3 {
   margin: 0 0 10px;
   font-size: var(--nw-text-sm);
@@ -1348,9 +1345,7 @@
   display: none;
 }
 .course-answers-empty {
-  margin: 0;
-  color: var(--nw-ink-muted);
-  font-size: var(--nw-text-xs);
+  padding: 0;
 }
 .course-answer {
   display: grid;
@@ -1467,28 +1462,6 @@
 }
 
 /* Empty states */
-.course-empty {
-  display: grid;
-  justify-items: center;
-  gap: 6px;
-  padding: 32px 16px;
-  border: var(--nw-border-width) dashed var(--nw-line-strong);
-  border-radius: var(--nw-radius-lg);
-  color: var(--nw-ink-muted);
-  text-align: center;
-  animation: nw-fade-in var(--nw-duration-base) var(--nw-ease-out);
-}
-.course-empty strong {
-  color: var(--nw-ink);
-}
-.course-empty p {
-  max-width: 40ch;
-  margin: 0;
-  font-size: var(--nw-text-xs);
-  line-height: 1.6;
-  word-break: keep-all;
-}
-
 /* ---- Curriculum ---------------------------------------------------------------------- */
 .course-curriculum-head {
   display: grid;

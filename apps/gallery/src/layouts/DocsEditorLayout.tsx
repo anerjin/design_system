@@ -11,6 +11,7 @@ import {
   type KeyboardEvent,
 } from 'react';
 import {
+  EmptyState,
   Avatar,
   AvatarGroup,
   Badge,
@@ -1020,13 +1021,17 @@ export function DocsEditorLayout() {
                 ))}
               </ul>
             ) : (
-              <div className="docs-editor-empty">
-                <Icon name="search" size={22} />
-                <p>‘{query.trim()}’와 일치하는 페이지가 없습니다.</p>
-                <Button size="xs" variant="soft" leftIcon={<Icon name="plus" size={14} />} onClick={() => addPage(null, query.trim())}>
-                  이 제목으로 새 페이지
-                </Button>
-              </div>
+              <EmptyState
+                role="status"
+                size="sm"
+                icon={<Icon name="search" />}
+                description={`‘${query.trim()}’와 일치하는 페이지가 없습니다.`}
+                actions={
+                  <Button size="xs" variant="soft" leftIcon={<Icon name="plus" size={14} />} onClick={() => addPage(null, query.trim())}>
+                    이 제목으로 새 페이지
+                  </Button>
+                }
+              />
             )}
           </section>
         ) : (
@@ -1270,29 +1275,26 @@ export function DocsEditorLayout() {
         activeKey={commentTab}
         onChange={setCommentTab}
         className="docs-editor-comment-tabs"
+        panelSpacing="none"
         items={[
           {
             key: 'open',
-            label: `열림 ${openThreads.length}`,
+            label: '열림',
+            count: openThreads.length,
             content: openThreads.length ? (
               <ul className="docs-editor-threads">{openThreads.map(threadCard)}</ul>
             ) : (
-              <div className="docs-editor-empty">
-                <Icon name="message-circle" size={22} />
-                <p>열린 댓글이 없습니다. 블록 메뉴의 ‘댓글 달기’로 의견을 남겨 보세요.</p>
-              </div>
+              <EmptyState size="sm" icon={<Icon name="message-circle" />} description="열린 댓글이 없습니다. 블록 메뉴의 ‘댓글 달기’로 의견을 남겨 보세요." />
             ),
           },
           {
             key: 'resolved',
-            label: `해결됨 ${resolvedThreads.length}`,
+            label: '해결됨',
+            count: resolvedThreads.length,
             content: resolvedThreads.length ? (
               <ul className="docs-editor-threads">{resolvedThreads.map(threadCard)}</ul>
             ) : (
-              <div className="docs-editor-empty">
-                <Icon name="circle-check" size={22} />
-                <p>해결한 댓글이 여기에 모입니다.</p>
-              </div>
+              <EmptyState size="sm" icon={<Icon name="circle-check" />} description="해결한 댓글이 여기에 모입니다." />
             ),
           },
         ]}

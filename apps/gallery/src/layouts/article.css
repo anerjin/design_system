@@ -1299,8 +1299,6 @@
 }
 .article-comments-empty {
   margin-top: 20px;
-  color: var(--nw-ink-muted);
-  font-size: var(--nw-text-sm);
 }
 
 /* ---- Site footer -------------------------------------------------------------- */

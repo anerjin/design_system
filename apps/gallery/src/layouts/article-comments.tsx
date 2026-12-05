@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type Dispatch, type FormEvent, type RefObject, type SetStateAction } from 'react';
-import { Avatar, Badge, Button, Icon, KbdGroup, Label, SlidingNumber, Textarea, cx } from '@neowave/core';
+import { EmptyState, Avatar, Badge, Button, Icon, KbdGroup, Label, SlidingNumber, Textarea, cx } from '@neowave/core';
 import { COMMENT_MAX, ME, type ArticleComment } from './article-data';
 
 /** 지워지는 댓글: instant로 사라지고 높이가 --nw-transition-height(.3s)로 접힌 뒤 목록에서 뺀다 */
@@ -173,7 +173,14 @@ export function ArticleComments({ comments, setComments, announce, reveal, secti
       </form>
 
       {comments.length === 0 ? (
-        <p className="article-comments-empty">아직 댓글이 없어요. 첫 댓글을 남겨 주세요.</p>
+        <EmptyState
+          variant="dashed"
+          size="sm"
+          className="article-comments-empty"
+          icon={<Icon name="message-circle" />}
+          title="아직 댓글이 없어요"
+          description="첫 댓글을 남겨 주세요."
+        />
       ) : (
         <ul className="article-comment-list">
           {comments.map((comment) => (

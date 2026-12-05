@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react';
-import { Badge, Button, Icon, Input, Tabs, Tooltip, type IconName } from '@neowave/core';
+import { EmptyState, Badge, Button, Icon, Input, Tabs, Tooltip, type IconName } from '@neowave/core';
 import { basename, dirname, severityOrder, type Problem, type ProblemSeverity } from './code-editor-model';
 import { FileIcon } from './code-editor-parts';
 import type { Terminal } from './code-editor-terminal';
@@ -120,10 +120,14 @@ function ProblemsList({ problems, onReveal }: { problems: Problem[]; onReveal: (
 
   if (!problems.length) {
     return (
-      <div className="code-editor-panel-empty">
-        <Icon name="circle-check" size={18} />
-        <span>작업 영역에서 문제가 발견되지 않았습니다.</span>
-      </div>
+      <EmptyState
+        size="sm"
+        align="start"
+        color="success"
+        className="code-editor-panel-empty"
+        icon={<Icon name="circle-check" />}
+        description="작업 영역에서 문제가 발견되지 않았습니다."
+      />
     );
   }
   return (
@@ -189,7 +193,7 @@ function OutputList({ lines }: { lines: OutputLine[] }) {
           </p>
         ))
       ) : (
-        <p className="code-editor-panel-empty">출력이 없습니다.</p>
+        <EmptyState size="sm" align="start" className="code-editor-panel-empty" description="출력이 없습니다." />
       )}
     </div>
   );
