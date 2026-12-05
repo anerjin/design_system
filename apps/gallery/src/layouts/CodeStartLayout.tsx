@@ -7,7 +7,7 @@
  * 세션 화면 오른쪽에는 패널(미리 보기 · 코드 · 터미널)이 열린다 — 끌어서 폭을 바꾸고, 본문이 좁으면 대화 위에 덮여 뜬다.
  * 모든 데이터는 메모리에만 있다. 폭 900 이하에서 사이드바는 서랍이 된다.
  */
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import {
   Badge,
   Button,
@@ -55,6 +55,7 @@ import { CodeStartSidebar, type CodeStartView } from './code-start-sidebar';
 import { CodeStartAutomations, CodeStartHome, CodeStartStart, CodeStartWork } from './code-start-views';
 import { isTypingTarget } from '../shared/keyboard';
 import './code-start.css';
+import { useElementWidth } from '../shared/size';
 
 /** 단계 하나가 끝나는 간격(데모) */
 const STEP_MS = 1100;
@@ -98,13 +99,15 @@ export function CodeStartLayout() {
   const [model, setModel] = useState('wave');
   const [effort, setEffort] = useState<CodeEffort>('medium');
   const [sideHidden, setSideHidden] = useState(false);
-  const [narrow, setNarrow] = useState(false);
+  // 폭 재기 — 창이 아니라 이 프레임의 폭
+  const width = useElementWidth(root);
+  const narrow = width > 0 && width <= NARROW;
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [panelOpen, setPanelOpen] = useState(false);
   const [panelTab, setPanelTab] = useState<CodeStartPanelTab>('preview');
   const [panelFile, setPanelFile] = useState<string | null>(null);
-  const [mainWidth, setMainWidth] = useState(0);
+  const mainWidth = useElementWidth(main, 0);
   const [message, announce] = useAnnouncer();
   const now = useNow(30_000);
   const focusNext = useRef<FocusTarget | null>(null);
@@ -116,22 +119,6 @@ export function CodeStartLayout() {
   const projects = projectsOf(sessions);
   const overlay = mainWidth > 0 && mainWidth < PANEL_OVERLAY;
   const showPanel = !!active && panelOpen;
-
-  // 폭 재기 — 창이 아니라 이 프레임의 폭
-  useLayoutEffect(() => {
-    const node = root.current;
-    if (!node) return undefined;
-    const measure = () => {
-      const width = node.getBoundingClientRect().width;
-      setNarrow(width > 0 && width <= NARROW);
-      setMainWidth(main.current?.getBoundingClientRect().width ?? 0);
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(node);
-    if (main.current) observer.observe(main.current);
-    return () => observer.disconnect();
-  }, []);
 
   useEffect(() => {
     if (!narrow) setDrawerOpen(false);
