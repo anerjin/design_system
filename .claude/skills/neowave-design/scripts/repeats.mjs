@@ -108,6 +108,17 @@ const KNOWN = [
     answer: 'core Status (color · size xs–xl · pulse, 나타날 때 팝)',
   },
   {
+    name: '분류 · 계열(종류 · 채널 · 트랙 · 태그)을 장식 회색 --nw-tone-*로 칠함',
+    // 데이터 지도에 tone 색을 적거나, 종류별 data 속성 규칙이 tone을 고른다 — 뜻이 있는 구분은 분류색
+    test: (f) =>
+      (/\.tsx?$/.test(f.name) && /(color|fill|tone)\s*:\s*'var\(--nw-tone-[1-4]|\[\s*'--nw-tone-[1-4]'/.test(f.src)) ||
+      (/\.css$/.test(f.name) &&
+        (f.src.match(/\[data-(kind|type|category|cat|channel|track|tag|label|series)=[^\]]+\][^{]*\{[^}]*var\(--nw-tone-[1-4]/g) ?? [])
+          .length >= 2),
+    answer:
+      '분류색 --nw-cat-1…6 — 번호를 데이터에 고정, 태그는 Badge category, 점 · 막대는 var(--nw-cat-N), 바탕은 -soft + 글자 -strong. 상태면 상태색, 뜻 없는 장식만 tone',
+  },
+  {
     name: '새로 더한 · 바뀐 줄 반짝임 keyframes를 직접 짬',
     // 바탕색(또는 테두리 · 외곽선)이 물들었다가 돌아오는 화면별 keyframes
     test: (f) => /\.css$/.test(f.name) && /@keyframes [a-z0-9-]+-(flash|fresh)(-[a-z])?\s*\{/.test(f.src),
