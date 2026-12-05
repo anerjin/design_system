@@ -1,18 +1,5 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type RefObject } from 'react';
-import {
-  Alert,
-  AutoHeight,
-  Avatar,
-  Button,
-  Divider,
-  Fieldset,
-  Icon,
-  Input,
-  Label,
-  Modal,
-  Tabs,
-} from '@neowave/core';
-import { modulesHref } from '../router';
+import { Alert, AutoHeight, Button, Divider, Fieldset, Icon, Input, Label, Modal, Tabs } from '@neowave/core';
 import { LiveRegion } from '../shared/announce';
 import { PASSWORD_STRENGTH, isEmail, passwordScore } from '../shared/validate';
 
@@ -25,13 +12,18 @@ type Errors = Partial<Record<FieldKey, string>>;
 type Enter = 'stagger' | 'next' | 'prev' | 'rise' | null;
 /** What the form is doing. LoginType3's visual panel follows it. */
 export type AuthStatus = 'idle' | 'pending' | 'success' | 'error';
-type AuthResult =
-  | { kind: 'signed-in'; name: string; via: string }
-  | { kind: 'signed-up'; email: string };
+/** Where a successful sign-in goes. The label is read out just before the move. */
+export interface LoginRedirect {
+  href: string;
+  label: string;
+}
 
 /** UI demo only: nothing is sent. A real product asks its auth service. */
 const DEMO = { email: 'demo@neowave.example', password: 'neowave1234', name: '김서준' };
 const PENDING_MS = 900;
+/** Signed in: the button and LiveRegion confirm it this long, then the page moves on. No "continue" step. */
+const REDIRECT_MS = 700;
+const DEFAULT_REDIRECT: LoginRedirect = { href: '#/layout?layout=NW-L-DASHBOARD-01', label: '대시보드' };
 const FIELD_ORDER: Record<AuthMode, FieldKey[]> = {
   login: ['email', 'password'],
   signup: ['name', 'email', 'password'],
@@ -53,25 +45,28 @@ function displayName(email: string) {
   return address === DEMO.email ? DEMO.name : address.split('@')[0] || '사용자';
 }
 
-function initials(name: string) {
-  return /[가-힣]/.test(name) ? name.slice(-2) : name.slice(0, 2).toUpperCase();
-}
-
+/**
+ * Shared by LoginType1/2/3. Sign-in: submit → checking (spinner) → signed in → straight to `redirect`
+ * (error: Alert, the form stays). Sign-up ends on the "check your mail" view instead — no account exists yet.
+ */
 export function LoginForm({
   tabs = false,
   social = 'google',
   centered = false,
+  redirect = DEFAULT_REDIRECT,
   onStatusChange,
 }: {
   tabs?: boolean;
   social?: SocialStyle;
   centered?: boolean;
+  redirect?: LoginRedirect;
   onStatusChange?: (status: AuthStatus) => void;
 }) {
   const id = useId();
   const [mode, setMode] = useState<AuthMode>('login');
   const [enter, setEnter] = useState<Enter>('stagger');
-  const [result, setResult] = useState<AuthResult | null>(null);
+  /** The address a sign-up mail went to; shows the "check your mail" view. */
+  const [sentTo, setSentTo] = useState<string | null>(null);
   /** Carried into the next form (sign-up → sign-in keeps the address). */
   const [carryEmail, setCarryEmail] = useState('');
   /** Focus the first empty field when a form appears because of a button, not on first paint or a tab click. */
@@ -94,7 +89,7 @@ export function LoginForm({
 
   const showForm = (next: AuthMode, email = '') => {
     setEnter('rise');
-    setResult(null);
+    setSentTo(null);
     setMode(next);
     setCarryEmail(email);
     setFocusOnMount(true);
@@ -111,22 +106,25 @@ export function LoginForm({
       showSwitch={!tabs}
       initialEmail={carryEmail}
       focusOnMount={focusOnMount}
+      redirectLabel={redirect.label}
       onSwitchMode={() => switchMode(mode === 'login' ? 'signup' : 'login', true)}
       onStatus={(status) => onStatusChange?.(status)}
-      onDone={(next) => {
+      onSignedIn={() => {
+        window.location.hash = redirect.href;
+      }}
+      onSignedUp={(email) => {
         setEnter('rise');
-        setResult(next);
+        setSentTo(email);
       }}
     />
   );
 
   let body = form;
-  if (result) {
+  if (sentTo) {
     body = (
-      <AuthResultView
-        result={result}
-        onSignOut={() => showForm('login')}
-        onContinue={(email) => showForm('login', email)}
+      <SignupSentView
+        email={sentTo}
+        onContinue={() => showForm('login', sentTo)}
         onRestart={() => showForm('signup')}
       />
     );
@@ -148,7 +146,7 @@ export function LoginForm({
   }
 
   // Tabs stays mounted across tab switches (its panel slide needs that); the plain card re-keys per mode.
-  const view = result ? 'result' : tabs ? 'form' : mode;
+  const view = sentTo ? 'result' : tabs ? 'form' : mode;
   return (
     <AutoHeight className="login-auto">
       <div key={view} className="login-view" data-enter={enter ?? undefined}>
@@ -172,9 +170,11 @@ function CredentialsForm({
   showSwitch,
   initialEmail,
   focusOnMount,
+  redirectLabel,
   onSwitchMode,
   onStatus,
-  onDone,
+  onSignedIn,
+  onSignedUp,
 }: {
   mode: AuthMode;
   social: SocialStyle;
@@ -183,9 +183,11 @@ function CredentialsForm({
   showSwitch: boolean;
   initialEmail: string;
   focusOnMount: boolean;
+  redirectLabel: string;
   onSwitchMode: () => void;
   onStatus: (status: AuthStatus) => void;
-  onDone: (result: AuthResult) => void;
+  onSignedIn: () => void;
+  onSignedUp: (email: string) => void;
 }) {
   const id = useId();
   const signup = mode === 'signup';
@@ -193,8 +195,10 @@ function CredentialsForm({
   const [errors, setErrors] = useState<Errors>({});
   /** Fields that validate while typing: after a blur with a value, or after a submit. */
   const [live, setLive] = useState<Partial<Record<FieldKey, boolean>>>({});
-  /** 'form' while the credentials are checked, or the provider name for social sign-in. */
+  /** 'form' while the credentials are checked, or the provider name for social sign-in. Kept through the redirect. */
   const [pending, setPending] = useState<string | null>(null);
+  /** Signed in as this name; the page moves on after REDIRECT_MS. */
+  const [signedIn, setSignedIn] = useState<string | null>(null);
   /** Failed sign-ins. The count re-keys the alert so it is announced again on each failure. */
   const [failure, setFailure] = useState({ count: 0, visible: false });
   const [shake, setShake] = useState(0);
@@ -267,9 +271,9 @@ function CredentialsForm({
     setPending('form');
     onStatus('pending');
     timer.current = window.setTimeout(() => {
-      setPending(null);
       const email = values.email.trim();
       if (!signup && values.password !== DEMO.password) {
+        setPending(null);
         setFailure((prev) => ({ count: prev.count + 1, visible: true }));
         setValues((prev) => ({ ...prev, password: '' }));
         setLive((prev) => ({ ...prev, password: false }));
@@ -278,25 +282,34 @@ function CredentialsForm({
         return;
       }
       if (signup && email.toLowerCase() === DEMO.email) {
+        setPending(null);
         setErrors({ email: '이미 가입된 이메일입니다. 로그인하거나 다른 이메일을 쓰세요.' });
         onStatus('error');
         fail(emailRef);
         return;
       }
-      onStatus('success');
-      onDone(signup ? { kind: 'signed-up', email } : { kind: 'signed-in', name: displayName(email), via: '이메일' });
+      if (signup) {
+        setPending(null);
+        onStatus('success');
+        onSignedUp(email);
+        return;
+      }
+      redirect(displayName(email));
     }, PENDING_MS);
+  };
+
+  /** Signed in: confirm for a moment (button label + LiveRegion), then leave. The form stays busy. */
+  const redirect = (name: string) => {
+    setSignedIn(name);
+    onStatus('success');
+    timer.current = window.setTimeout(onSignedIn, REDIRECT_MS);
   };
 
   const continueWith = (provider: string) => {
     if (busy) return;
     setPending(provider);
     onStatus('pending');
-    timer.current = window.setTimeout(() => {
-      setPending(null);
-      onStatus('success');
-      onDone({ kind: 'signed-in', name: DEMO.name, via: provider });
-    }, PENDING_MS);
+    timer.current = window.setTimeout(() => redirect(DEMO.name), PENDING_MS);
   };
 
   const watchCaps = (event: KeyboardEvent<HTMLInputElement>) => setCaps(event.getModifierState('CapsLock'));
@@ -451,7 +464,15 @@ function CredentialsForm({
           </div>
         </Fieldset>
         <Button color="primary" type="submit" block loading={pending === 'form'} disabled={busy && pending !== 'form'}>
-          {pending === 'form' ? (signup ? '계정 만드는 중…' : '로그인 중…') : signup ? '계정 만들기' : '로그인'}
+          {pending === 'form'
+            ? signup
+              ? '계정 만드는 중…'
+              : signedIn
+                ? '로그인했습니다. 이동하는 중…'
+                : '로그인 중…'
+            : signup
+              ? '계정 만들기'
+              : '로그인'}
         </Button>
         {!signup && (
           <>
@@ -487,13 +508,15 @@ function CredentialsForm({
       </form>
       <LiveRegion
         message={
-          pending === 'form'
-            ? signup
-              ? '계정을 만드는 중입니다.'
-              : '로그인 정보를 확인하는 중입니다.'
-            : pending
-              ? `${pending} 계정으로 연결하는 중입니다.`
-              : ''
+          signedIn
+            ? `${signedIn}님, 로그인했습니다. ${redirectLabel} 화면으로 이동합니다.`
+            : pending === 'form'
+              ? signup
+                ? '계정을 만드는 중입니다.'
+                : '로그인 정보를 확인하는 중입니다.'
+              : pending
+                ? `${pending} 계정으로 연결하는 중입니다.`
+                : ''
         }
       />
       <Modal
@@ -540,15 +563,14 @@ function FieldMessage({
   );
 }
 
-function AuthResultView({
-  result,
-  onSignOut,
+/** After sign-up: no account to enter yet, so the form asks the user to confirm the mail. */
+function SignupSentView({
+  email,
   onContinue,
   onRestart,
 }: {
-  result: AuthResult;
-  onSignOut: () => void;
-  onContinue: (email: string) => void;
+  email: string;
+  onContinue: () => void;
   onRestart: () => void;
 }) {
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -557,30 +579,6 @@ function AuthResultView({
     headingRef.current?.focus();
   }, []);
 
-  if (result.kind === 'signed-in') {
-    return (
-      <div className="login-result">
-        <span className="login-result-mark" aria-hidden="true">
-          <Avatar size="lg" color="primary" initials={initials(result.name)} />
-          <span className="login-result-badge">
-            <Icon name="check" size={12} strokeWidth={3} />
-          </span>
-        </span>
-        <h2 ref={headingRef} tabIndex={-1}>
-          환영합니다, {result.name}님
-        </h2>
-        <p>{result.via}로 로그인했습니다. 마지막으로 작업하던 곳에서 이어서 시작하세요.</p>
-        <div className="login-result-actions">
-          <Button as="a" href={modulesHref} color="primary" block>
-            워크스페이스 열기
-          </Button>
-          <Button variant="ghost" block leftIcon={<Icon name="log-out" size={16} />} onClick={onSignOut}>
-            로그아웃
-          </Button>
-        </div>
-      </div>
-    );
-  }
   return (
     <div className="login-result">
       <span className="login-result-icon" aria-hidden="true">
@@ -590,10 +588,10 @@ function AuthResultView({
         인증 메일을 보냈어요
       </h2>
       <p>
-        <strong>{result.email}</strong> 주소로 보낸 링크를 누르면 가입이 끝납니다. 링크는 24시간 동안 유효합니다.
+        <strong>{email}</strong> 주소로 보낸 링크를 누르면 가입이 끝납니다. 링크는 24시간 동안 유효합니다.
       </p>
       <div className="login-result-actions">
-        <Button color="primary" block onClick={() => onContinue(result.email)}>
+        <Button color="primary" block onClick={onContinue}>
           로그인하기
         </Button>
         <Button variant="ghost" block onClick={onRestart}>

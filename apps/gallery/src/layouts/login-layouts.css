@@ -8,8 +8,9 @@
  *    (shift-md x --nw-motion); LOGIN-2 uses the Tabs panel slide. AutoHeight moves the card height.
  *  - Fields: the label darkens on focus; an error row opens (grid rows, --nw-transition-height)
  *    and its text rises in; a failed submit shakes the fields once (x --nw-motion).
- *  - Submit: Button spinner; a sign-in error drops the Alert in; success swaps in the result view
- *    whose avatar / mail mark pops and check badge springs. LOGIN-3's orbit arc spins while
+ *  - Submit: Button spinner; a sign-in error drops the Alert in. A sign-in success keeps the spinner,
+ *    says so on the button (and LiveRegion) and moves to the next page — no result view. A sign-up
+ *    swaps in the "check your mail" view whose mail mark pops. LOGIN-3's orbit arc spins while
  *    pending, turns green and swaps its logo for a check on success, and shakes on an error.
  *  - Reduced motion: distances and start scales are x --nw-motion (0), so only fades remain;
  *    the pending arc pulses (nw-pulse) instead of spinning.
@@ -406,27 +407,6 @@
   width: 100%;
   margin-top: 16px;
 }
-.login-result-mark {
-  position: relative;
-  display: inline-grid;
-  animation: nw-pop var(--nw-spring-bounce) 60ms backwards;
-}
-.login-result-badge {
-  position: absolute;
-  right: -2px;
-  bottom: -2px;
-  display: grid;
-  place-items: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: var(--nw-success);
-  color: var(--nw-success-content);
-  box-shadow: var(--nw-ring-cutout);
-  animation:
-    login-badge-scale var(--nw-spring-bounce) 0.24s backwards,
-    nw-fade-in var(--nw-duration-fast) var(--nw-ease-out) 0.24s backwards;
-}
 .login-result-icon {
   display: grid;
   place-items: center;
@@ -786,11 +766,6 @@
   40%,
   80% {
     translate: calc(var(--nw-motion) * 4px) 0;
-  }
-}
-@keyframes login-badge-scale {
-  from {
-    scale: calc(1 - var(--nw-motion));
   }
 }
 @keyframes login-orbit-in {
