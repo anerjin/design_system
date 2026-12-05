@@ -1,6 +1,5 @@
 import './file-manager.css';
 import {
-  useEffect,
   useId,
   useMemo,
   useRef,
@@ -44,6 +43,7 @@ import { LiveRegion } from '../shared/announce';
 import { fileSize } from '../shared/format';
 import { newId } from '../shared/ids';
 import { useElementWidth } from '../shared/size';
+import { useUploads, type Upload } from '../shared/upload';
 import { clock, dayLabel, longDate, shortDate } from '../shared/time';
 
 /* ---- Data ------------------------------------------------------------ */
@@ -51,14 +51,8 @@ import { clock, dayLabel, longDate, shortDate } from '../shared/time';
 type Kind = 'folder' | 'image' | 'pdf' | 'doc' | 'sheet' | 'archive' | 'design' | 'video' | 'text';
 type Entry = { id: string; name: string; kind: Kind; parent: string; size: number; modified: number };
 type SortKey = 'name' | 'size' | 'modified';
-type Upload = {
-  id: string;
-  name: string;
-  size: number;
-  folder: string;
-  progress: number;
-  status: 'uploading' | 'done' | 'error';
-};
+type UploadStatus = 'uploading' | 'done' | 'error';
+const statusOf = (upload: Upload): UploadStatus => (upload.error ? 'error' : upload.progress >= 100 ? 'done' : 'uploading');
 
 const ROOT = 'root';
 const ROOT_NAME = '내 드라이브';
@@ -170,7 +164,6 @@ export function FileManagerModule() {
   const fileInput = useRef<HTMLInputElement>(null);
   const nameInput = useRef<HTMLInputElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
-  const timers = useRef(new Map<string, number>());
 
   const [entries, setEntries] = useState(seed);
   const [folder, setFolder] = useState(ROOT);
@@ -183,17 +176,11 @@ export function FileManagerModule() {
   const [selected, setSelected] = useState<string[]>([]);
   const [target, setTarget] = useState<Entry | null>(null);
   const [fresh, setFresh] = useState<string[]>([]);
-  const [uploads, setUploads] = useState<Upload[]>([]);
   const [notice, setNotice] = useState<{ text: string; undo?: Entry[] } | null>(null);
   const [dialog, setDialog] = useState<{ mode: 'rename' | 'create'; entry?: Entry } | null>(null);
   const [name, setName] = useState('');
   const [nameError, setNameError] = useState('');
   const [dragging, setDragging] = useState(false);
-
-  useEffect(() => {
-    const map = timers.current;
-    return () => map.forEach((timer) => window.clearInterval(timer));
-  }, []);
 
   const byId = useMemo(() => new Map(entries.map((entry) => [entry.id, entry])), [entries]);
   const path = useMemo(() => {
@@ -339,64 +326,32 @@ export function FileManagerModule() {
     setDialog(null);
   };
 
+  /* 가짜 올리기(shared useUploads) — 크기에 맞춰 ~6 MB/s(작아도 1.2초), 50MB 초과는 오류 줄.
+   * 다 오른 파일은 올리기를 시작한 폴더에 들어간다(이름이 겹치면 "이름 (2)") */
+  const uploadFolders = useRef(new Map<string, string>());
+  const uploads = useUploads({ max: Infinity, maxBytes: MAX_UPLOAD, bytesPerSecond: 6 * MB, onDone: (upload) => finishUpload(upload) });
   const startUpload = (files: File[]) => {
-    const created = files.map((file) => ({
-      id: newId('upload'),
-      name: file.name,
-      size: file.size,
-      folder,
-      progress: 0,
-      status: 'uploading' as const,
-    }));
-    setUploads((current) => [...current.filter((item) => item.status === 'uploading'), ...created]);
-    for (const upload of created) {
-      // ~6 MB/s, at least 1.2s so small files still show progress
-      const step = Math.min(34, Math.max(6, (200 / Math.max(1200, (upload.size / (6 * MB)) * 1000)) * 100));
-      let progress = 0;
-      const timer = window.setInterval(() => {
-        progress = Math.min(100, progress + step * (0.6 + Math.random() * 0.8));
-        let status: Upload['status'] = 'uploading';
-        if (upload.size > MAX_UPLOAD && progress > 38) {
-          progress = 38;
-          status = 'error';
-        } else if (progress >= 100) status = 'done';
-        setUploads((current) =>
-          current.map((item) => (item.id === upload.id ? { ...item, progress, status } : item)),
-        );
-        if (status === 'uploading') return;
-        window.clearInterval(timer);
-        timers.current.delete(upload.id);
-        if (status === 'error') return;
-        const id = newId('file');
-        setEntries((current) => {
-          const taken = new Set(current.filter((e) => e.parent === upload.folder).map((e) => e.name));
-          const dot = upload.name.lastIndexOf('.');
-          let fileName = upload.name;
-          for (let n = 2; taken.has(fileName); n += 1)
-            fileName =
-              dot > 0
-                ? `${upload.name.slice(0, dot)} (${n})${upload.name.slice(dot)}`
-                : `${upload.name} (${n})`;
-          return [
-            ...current,
-            {
-              id,
-              name: fileName,
-              kind: kindOf(fileName),
-              parent: upload.folder,
-              size: upload.size,
-              modified: Date.now(),
-            },
-          ];
-        });
-        flash([id]);
-      }, 200);
-      timers.current.set(upload.id, timer);
-    }
+    // 새로 올리면 끝난 줄은 치운다
+    uploads.clearFinished();
+    for (const upload of uploads.add(files)) uploadFolders.current.set(upload.id, folder);
+  };
+  const finishUpload = (upload: Upload) => {
+    const parent = uploadFolders.current.get(upload.id) ?? folder;
+    uploadFolders.current.delete(upload.id);
+    const id = newId('file');
+    setEntries((current) => {
+      const taken = new Set(current.filter((e) => e.parent === parent).map((e) => e.name));
+      const dot = upload.name.lastIndexOf('.');
+      let fileName = upload.name;
+      for (let n = 2; taken.has(fileName); n += 1)
+        fileName = dot > 0 ? `${upload.name.slice(0, dot)} (${n})${upload.name.slice(dot)}` : `${upload.name} (${n})`;
+      return [...current, { id, name: fileName, kind: kindOf(fileName), parent, size: upload.size, modified: Date.now() }];
+    });
+    flash([id]);
   };
   const cancelUpload = (id: string) => {
-    window.clearInterval(timers.current.get(id));
-    setUploads((current) => current.filter((item) => item.id !== id));
+    uploadFolders.current.delete(id);
+    uploads.remove(id);
   };
 
   const columns: TableColumn<Entry>[] = [
@@ -471,8 +426,8 @@ export function FileManagerModule() {
     },
   ];
 
-  const finished = uploads.filter((item) => item.status !== 'uploading').length;
-  const failed = uploads.filter((item) => item.status === 'error').length;
+  const finished = uploads.files.filter((item) => statusOf(item) !== 'uploading').length;
+  const failed = uploads.files.filter((item) => item.error).length;
   const menuMoves = target ? moveTargets([target.id]) : [];
   const bulkMoves = moveTargets(selected);
 
@@ -838,67 +793,70 @@ export function FileManagerModule() {
         </ContextMenuContent>
       </ContextMenu>
 
-      {uploads.length > 0 && (
+      {uploads.files.length > 0 && (
         <section className="file-manager-uploads" aria-label="업로드">
           <div className="file-manager-uploads-head">
             <strong>
-              업로드 {uploads.length}개 중 {finished}개 완료{failed ? ` · 실패 ${failed}개` : ''}
+              업로드 {uploads.files.length}개 중 {finished}개 완료{failed ? ` · 실패 ${failed}개` : ''}
             </strong>
             <Button
               size="xs"
               variant="ghost"
               disabled={finished === 0}
-              onClick={() => setUploads((current) => current.filter((item) => item.status === 'uploading'))}
+              onClick={uploads.clearFinished}
             >
               완료 항목 지우기
             </Button>
           </div>
           <ul className="file-manager-upload-list">
-            {uploads.map((upload) => (
-              <li key={upload.id} className="file-manager-upload" data-status={upload.status}>
-                <span className="file-manager-icon" data-kind={kindOf(upload.name)} aria-hidden="true">
-                  <Icon name={ICONS[kindOf(upload.name)]} size={14} />
-                </span>
-                <div className="file-manager-upload-body">
-                  <div className="file-manager-upload-line">
-                    <span className="file-manager-upload-name">{upload.name}</span>
-                    <span className="module-small">
-                      {upload.status === 'error'
-                        ? '50MB를 넘는 파일은 올릴 수 없습니다'
-                        : upload.status === 'done'
-                          ? `${fileSize(upload.size)} · 완료`
-                          : `${Math.round(upload.progress)}%`}
-                    </span>
+            {uploads.files.map((upload) => {
+              const status = statusOf(upload);
+              return (
+                <li key={upload.id} className="file-manager-upload" data-status={status}>
+                  <span className="file-manager-icon" data-kind={kindOf(upload.name)} aria-hidden="true">
+                    <Icon name={ICONS[kindOf(upload.name)]} size={14} />
+                  </span>
+                  <div className="file-manager-upload-body">
+                    <div className="file-manager-upload-line">
+                      <span className="file-manager-upload-name">{upload.name}</span>
+                      <span className="module-small">
+                        {status === 'error'
+                          ? upload.error
+                          : status === 'done'
+                            ? `${fileSize(upload.size)} · 완료`
+                            : `${Math.round(upload.progress)}%`}
+                      </span>
+                    </div>
+                    <Progress
+                      size="xs"
+                      value={Math.round(upload.progress)}
+                      color={
+                        status === 'error' ? 'error' : status === 'done' ? 'success' : 'primary'
+                      }
+                      aria-label={`${upload.name} 업로드 진행률`}
+                    />
                   </div>
-                  <Progress
-                    size="xs"
-                    value={Math.round(upload.progress)}
-                    color={
-                      upload.status === 'error' ? 'error' : upload.status === 'done' ? 'success' : 'primary'
-                    }
-                    aria-label={`${upload.name} 업로드 진행률`}
-                  />
-                </div>
-                {upload.status === 'uploading' ? (
-                  <Button
-                    size="xs"
-                    shape="circle"
-                    variant="ghost"
-                    aria-label={`${upload.name} 업로드 취소`}
-                    onClick={() => cancelUpload(upload.id)}
-                  >
-                    <Icon name="x" size={12} />
-                  </Button>
-                ) : (
-                  <Icon
-                    name={upload.status === 'done' ? 'circle-check' : 'circle-x'}
-                    size={16}
-                    className="file-manager-upload-state"
-                    aria-label={upload.status === 'done' ? '완료' : '실패'}
-                  />
-                )}
-              </li>
-            ))}
+                  {status === 'uploading' ? (
+                    <Button
+                      size="xs"
+                      shape="circle"
+                      variant="ghost"
+                      aria-label={`${upload.name} 업로드 취소`}
+                      onClick={() => cancelUpload(upload.id)}
+                    >
+                      <Icon name="x" size={12} />
+                    </Button>
+                  ) : (
+                    <Icon
+                      name={status === 'done' ? 'circle-check' : 'circle-x'}
+                      size={16}
+                      className="file-manager-upload-state"
+                      aria-label={status === 'done' ? '완료' : '실패'}
+                    />
+                  )}
+                </li>
+              );
+            })}
           </ul>
         </section>
       )}
