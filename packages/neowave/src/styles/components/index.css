@@ -1,5 +1,6 @@
 /* One file per component. Keep alphabetical. Owners are noted in each file header. */
 @import './accordion.css';
+@import './action-bar.css';
 @import './alert.css';
 @import './auto-height.css';
 @import './avatar.css';

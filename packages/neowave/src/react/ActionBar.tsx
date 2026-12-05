@@ -1,0 +1,161 @@
+import React, { forwardRef, useId, useRef } from 'react';
+import { Button } from './Button';
+import { Icon } from './Icon';
+import { SlidingNumber } from './SlidingNumber';
+import { cx } from './utils';
+
+export type ActionBarPosition = 'sticky-bottom' | 'inline';
+
+const POSITION: Record<ActionBarPosition, string> = {
+  'sticky-bottom': 'nw-action-bar--sticky-bottom',
+  inline: 'nw-action-bar--inline',
+};
+
+/** 막대 안에서 화살표로 오갈 수 있는 것 */
+const FOCUSABLE =
+  'button:not(:disabled), a[href], [role="button"]:not([aria-disabled="true"]), select:not(:disabled), input:not(:disabled)';
+
+/** 화살표가 제 할 일(글자 커서·값 고르기)을 하는 곳 — 막대가 가로채지 않는다 */
+const OWNS_ARROWS = 'input, select, textarea, [role="menu"], [role="listbox"], [role="slider"]';
+
+export interface ActionBarProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'children'> {
+  /** 보이기. 닫으면 바로 사라지고 포커스·보조기기에서도 빠진다 */
+  open: boolean;
+
+  /** 고른 개수 — 숫자 알약으로 굴러가며 바뀐다. 닫히는 동안에는 마지막 개수를 보인다 */
+  count?: number;
+
+  /** 개수 뒤의 글(“명 선택됨”), 개수가 없으면 막대의 요약 글 */
+  label?: React.ReactNode;
+
+  /** 오른쪽 버튼들 */
+  actions?: React.ReactNode;
+
+  /** 주면 끝에 ✕ 버튼이 생기고 Escape로도 부른다 */
+  onClear?: () => void;
+
+  /**
+   * ✕ 버튼 이름
+   * @default '선택 해제'
+   */
+  clearLabel?: string;
+
+  /**
+   * 놓는 방식. sticky-bottom = 스크롤 영역 아래에 붙어 떠오르는 막대(그림자),
+   * inline = 제자리에서 높이를 열며 내려오는 납작한 막대
+   * @default 'sticky-bottom'
+   */
+  position?: ActionBarPosition;
+}
+
+/**
+ * NEOWAVE ActionBar — `nw-action-bar`
+ *
+ * 고른 항목에 대한 일괄 작업(“3명 선택됨 · 역할 변경 · 삭제 · ✕”)이나 저장하지 않은 변경(“변경 2개 · 되돌리기 · 저장”)을
+ * 담는 막대. `role="toolbar"`이고 이름은 요약 글(개수 + label)이 된다(aria-label로 바꿀 수 있다).
+ * ←→·Home·End로 버튼 사이를 오가고, `onClear`가 있으면 Escape가 선택을 지운다.
+ * 열 때는 떠오르고 닫을 때는 바로 사라진다. 닫힌 막대에 포커스가 있었다면 옮기는 것은 화면 몫이다.
+ *
+ * @example
+ * ```tsx
+ * <ActionBar
+ *   open={selected.length > 0}
+ *   count={selected.length}
+ *   label="명 선택됨"
+ *   onClear={() => setSelected([])}
+ *   actions={<Button size="sm" variant="soft" color="error">삭제</Button>}
+ * />
+ * <ActionBar open={dirty > 0} label={`저장하지 않은 변경 ${dirty}개`} actions={<Button size="sm" color="primary">저장</Button>} />
+ * ```
+ */
+export const ActionBar = forwardRef<HTMLDivElement, ActionBarProps>(({
+  open,
+  count,
+  label,
+  actions,
+  onClear,
+  clearLabel = '선택 해제',
+  position = 'sticky-bottom',
+  className,
+  style,
+  onKeyDown,
+  ...props
+}, ref) => {
+  const summaryId = useId();
+  // 닫히는 순간 개수가 0이 되어도 알약은 마지막 개수를 보인다
+  const lastCount = useRef(count);
+  if (open && count !== undefined) lastCount.current = count;
+  const shownCount = open ? count : lastCount.current;
+  const hasSummary = shownCount !== undefined || label !== undefined;
+
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    onKeyDown?.(event);
+    if (event.defaultPrevented || event.nativeEvent.isComposing || event.keyCode === 229) return;
+    const target = event.target as HTMLElement;
+    if (event.key === 'Escape' && onClear) {
+      event.preventDefault();
+      onClear();
+      return;
+    }
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key) || target.closest(OWNS_ARROWS)) return;
+    const items = Array.from(event.currentTarget.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
+      (item) => !item.closest(OWNS_ARROWS),
+    );
+    const index = items.indexOf(target);
+    if (index < 0 || items.length < 2) return;
+    const rtl = getComputedStyle(event.currentTarget).direction === 'rtl';
+    const step = (event.key === 'ArrowRight') !== rtl ? 1 : -1;
+    const next =
+      event.key === 'Home'
+        ? 0
+        : event.key === 'End'
+          ? items.length - 1
+          : (index + step + items.length) % items.length;
+    event.preventDefault();
+    items[next].focus();
+  };
+
+  return (
+    <div className={cx('nw-action-bar', POSITION[position], open && 'is-open', className)} style={style}>
+      <div className="nw-action-bar__clip">
+        <div
+          ref={ref}
+          role="toolbar"
+          aria-labelledby={props['aria-label'] || !hasSummary ? undefined : summaryId}
+          className="nw-action-bar__bar"
+          onKeyDown={handleKeyDown}
+          {...props}
+        >
+          {hasSummary && (
+            <span id={summaryId} className="nw-action-bar__summary">
+              {shownCount !== undefined && (
+                <span className="nw-action-bar__count">
+                  <SlidingNumber value={shownCount} />
+                </span>
+              )}
+              {label}
+            </span>
+          )}
+          {actions && <div className="nw-action-bar__actions">{actions}</div>}
+          {onClear && (
+            <Button
+              size="sm"
+              variant="ghost"
+              shape="square"
+              className="nw-action-bar__clear"
+              aria-label={clearLabel}
+              title={`${clearLabel} (Esc)`}
+              onClick={onClear}
+            >
+              <Icon name="x" size={16} />
+            </Button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+});
+
+ActionBar.displayName = 'ActionBar';
+
+export default ActionBar;

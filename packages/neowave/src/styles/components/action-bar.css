@@ -1,0 +1,135 @@
+/* NEOWAVE ActionBar — bulk actions for a selection, or the save bar for unsaved changes
+ *
+ *   .nw-action-bar                      root (className, style); .is-open while shown
+ *     --sticky-bottom                   sticks to the bottom of the scroller, floats with a shadow (default)
+ *     --inline                          opens its height in place, flat
+ *     .nw-action-bar__clip              height clip for --inline
+ *       .nw-action-bar__bar             role="toolbar" (ref, aria-*)
+ *         .nw-action-bar__summary       count + label — the toolbar's name
+ *           .nw-action-bar__count       number pill (SlidingNumber)
+ *         .nw-action-bar__actions       buttons, pushed to the end
+ *         .nw-action-bar__clear         ✕ (onClear; Escape does the same)
+ *
+ * Motion: opening rises in (sticky: from below with --nw-spring-pop; inline: the height opens with
+ * --nw-transition-height while the bar drops in from above). Closing is instant. Distances × --nw-motion.
+ */
+@layer components {
+  .nw-action-bar {
+    min-width: 0;
+  }
+
+  .nw-action-bar__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding: 0.375rem 0.375rem 0.375rem 0.75rem;
+    border: var(--nw-border-width) solid var(--nw-line);
+    color: var(--nw-ink);
+  }
+
+  /* ---- sticky-bottom ---------------------------------------------------- */
+  .nw-action-bar--sticky-bottom {
+    position: sticky;
+    bottom: 0.75rem;
+    z-index: var(--nw-z-sticky);
+  }
+  /* Closed: gone at once — out of layout, focus order and the accessibility tree. */
+  .nw-action-bar--sticky-bottom:not(.is-open) {
+    display: none;
+  }
+  .nw-action-bar--sticky-bottom .nw-action-bar__bar {
+    border-color: var(--nw-line-strong);
+    border-radius: var(--nw-radius-box);
+    background: var(--nw-card);
+    box-shadow: var(--nw-depth-popup);
+    transition:
+      opacity var(--nw-transition-fast),
+      translate var(--nw-spring-pop);
+  }
+  @starting-style {
+    .nw-action-bar--sticky-bottom.is-open .nw-action-bar__bar {
+      opacity: 0;
+      translate: 0 calc(var(--nw-motion) * var(--nw-shift-lg));
+    }
+  }
+
+  /* ---- inline ----------------------------------------------------------- */
+  .nw-action-bar--inline {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows var(--nw-transition-instant);
+  }
+  .nw-action-bar--inline.is-open {
+    grid-template-rows: 1fr;
+    transition: grid-template-rows var(--nw-transition-height);
+  }
+  .nw-action-bar--inline > .nw-action-bar__clip {
+    min-height: 0;
+    overflow: hidden;
+    /* hidden from focus and assistive tech once the instant exit is over */
+    visibility: hidden;
+    transition: visibility 0s linear var(--nw-duration-instant);
+  }
+  .nw-action-bar--inline.is-open > .nw-action-bar__clip {
+    visibility: visible;
+    transition-delay: 0s;
+  }
+  .nw-action-bar--inline .nw-action-bar__bar {
+    border-radius: var(--nw-radius-tile);
+    background: var(--nw-elevated);
+    opacity: 0;
+    translate: 0 calc(var(--nw-motion) * -1 * var(--nw-shift-md));
+    transition:
+      opacity var(--nw-transition-instant),
+      translate var(--nw-transition-instant);
+  }
+  .nw-action-bar--inline.is-open .nw-action-bar__bar {
+    opacity: 1;
+    translate: 0 0;
+    transition:
+      opacity var(--nw-transition-base),
+      translate var(--nw-spring-pop);
+  }
+
+  /* ---- Parts ------------------------------------------------------------ */
+  .nw-action-bar__summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-width: 0;
+    font-size: var(--nw-control-fs-sm);
+    font-weight: var(--nw-weight-ui);
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+
+  .nw-action-bar__count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.75rem;
+    height: 1.5rem;
+    padding-inline: 0.375rem;
+    border-radius: var(--nw-radius-badge);
+    background: var(--nw-selected);
+    color: var(--nw-selected-content);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .nw-action-bar__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem;
+    margin-inline-start: auto;
+  }
+
+  .nw-action-bar__clear {
+    flex: none;
+  }
+  /* with no actions the ✕ still sits at the end */
+  .nw-action-bar__summary + .nw-action-bar__clear {
+    margin-inline-start: auto;
+  }
+}

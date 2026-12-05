@@ -12,6 +12,9 @@ export type { Color, Size, StatusColor } from './utils';
 /* ------------------------------------------------------------------ */
 /* Actions                                                             */
 /* ------------------------------------------------------------------ */
+export { ActionBar } from './ActionBar';
+export type { ActionBarProps, ActionBarPosition } from './ActionBar';
+
 export { Button } from './Button';
 export type { ButtonProps, ButtonColor, ButtonVariant, ButtonSize, ButtonShape } from './Button';
 
