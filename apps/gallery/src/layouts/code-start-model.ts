@@ -67,15 +67,40 @@ export function isActive(status: TurnStatus): boolean {
   return status === 'running' || status === 'waiting';
 }
 
+/** 결과물 종류 — 미리 보기와 예시 코드가 이것으로 정해진다 */
+export type PreviewKind = 'timer' | 'site' | 'zones' | 'list' | 'counter';
+
+/** 요청 문장으로 결과물 종류를 고른다 (데모용 규칙) */
+export function previewKind(prompt: string): PreviewKind {
+  const text = prompt.toLowerCase();
+  if (/타이머|뽀모도로|timer/.test(text)) return 'timer';
+  if (/사이트|랜딩|웹사이트|포트폴리오|site/.test(text)) return 'site';
+  if (/시간대|회의|time ?zone/.test(text)) return 'zones';
+  if (/독서|책|book|할 일|목록|todo/.test(text)) return 'list';
+  return 'counter';
+}
+
+const FILES: Record<PreviewKind, string[]> = {
+  timer: ['src/Timer.tsx', 'src/useTimer.ts', 'src/timer.css', 'README.md'],
+  site: ['index.html', 'src/sections/Hero.tsx', 'src/sections/Features.tsx', 'src/site.css', 'README.md'],
+  zones: ['src/App.tsx', 'src/zones.ts', 'src/ZoneRow.tsx', 'src/app.css', 'README.md'],
+  list: ['src/App.tsx', 'src/ItemList.tsx', 'src/AddItemForm.tsx', 'src/items.ts', 'README.md'],
+  counter: ['src/App.tsx', 'src/App.css', 'src/main.tsx', 'README.md'],
+};
+
 /** 요청 문장에서 만들 파일 이름을 고른다 (데모용 규칙) */
 export function filesFor(prompt: string): string[] {
-  const text = prompt.toLowerCase();
-  if (/타이머|뽀모도로|timer/.test(text)) return ['src/Timer.tsx', 'src/useTimer.ts', 'src/timer.css', 'README.md'];
-  if (/사이트|랜딩|웹사이트|포트폴리오|site/.test(text))
-    return ['index.html', 'src/sections/Hero.tsx', 'src/sections/Features.tsx', 'src/site.css', 'README.md'];
-  if (/시간대|회의|time ?zone/.test(text)) return ['src/App.tsx', 'src/zones.ts', 'src/ZoneRow.tsx', 'src/app.css', 'README.md'];
-  if (/독서|책|book/.test(text)) return ['src/App.tsx', 'src/BookList.tsx', 'src/AddBookDialog.tsx', 'src/books.ts', 'README.md'];
-  return ['src/App.tsx', 'src/App.css', 'src/main.tsx', 'README.md'];
+  return FILES[previewKind(prompt)];
+}
+
+/** 세션의 결과물: 종류는 첫 요청, 파일은 모든 요청에서 만든 것(처음 나온 순서) */
+export function sessionOutput(session: CodeSession): { kind: PreviewKind; files: string[]; ready: boolean } {
+  const first = session.turns[0];
+  return {
+    kind: previewKind(first?.prompt ?? ''),
+    files: [...new Set(session.turns.flatMap((turn) => turn.files))],
+    ready: session.turns.some((turn) => turn.status === 'done'),
+  };
 }
 
 /** 대화형이 승인을 받기 전에 보여 주는 계획 (데모용) */

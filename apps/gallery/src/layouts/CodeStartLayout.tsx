@@ -4,10 +4,24 @@
  * 왼쪽: 홈/코드 전환 · 새 세션·내 작업·자동화 · 세션 목록(찾기·상태 거르기) · 사용자.
  * 가운데: 큰 제목 · 프롬프트 카드(프로젝트 · core Composer · 첨부 · 진행 방식 · 모델/추론 수준 · 음성) · 먼저 해 볼 것 3장.
  * 보내면 세션이 생기고 단계(요청 읽기 → 계획 → 파일 → 미리 보기)가 진행된다. 대화형은 계획 뒤에 확인을 받는다.
+ * 세션 화면 오른쪽에는 패널(미리 보기 · 코드 · 터미널)이 열린다 — 끌어서 폭을 바꾸고, 본문이 좁으면 대화 위에 덮여 뜬다.
  * 모든 데이터는 메모리에만 있다. 폭 900 이하에서 사이드바는 서랍이 된다.
  */
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Badge, Button, Drawer, Icon, Kbd, Modal, Tooltip, TooltipShortcut } from '@neowave/core';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import {
+  Badge,
+  Button,
+  Drawer,
+  Icon,
+  Kbd,
+  Modal,
+  ResizableHandle,
+  ResizablePanel,
+  ResizablePanelGroup,
+  Tooltip,
+  TooltipShortcut,
+  type PanelImperativeHandle,
+} from '@neowave/core';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { newId } from '../shared/ids';
 import { useNow } from '../shared/time';
@@ -19,6 +33,7 @@ import {
   isActive,
   projectsOf,
   retryTurn,
+  sessionOutput,
   sessionStatus,
   stopTurn,
   titleFromPrompt,
@@ -30,6 +45,7 @@ import {
   type CodeTurn,
   type TurnStatus,
 } from './code-start-model';
+import { CodeStartPanel, type CodeStartPanelTab } from './code-start-panel';
 import { CodeStartPrompt } from './code-start-prompt';
 import { CodeStartSession } from './code-start-session';
 import { CodeStartSidebar, type CodeStartView } from './code-start-sidebar';
@@ -40,6 +56,8 @@ import './code-start.css';
 const STEP_MS = 1100;
 /** 프레임 폭이 이 값 이하면 사이드바 대신 서랍 */
 const NARROW = 900;
+/** 본문 폭이 이 값보다 좁으면 오른쪽 패널은 대화 위에 덮여 뜬다 */
+const PANEL_OVERLAY = 760;
 const NEW_KEY = 'new';
 
 const SHORTCUTS: { keys: string[]; label: string }[] = [
@@ -48,6 +66,7 @@ const SHORTCUTS: { keys: string[]; label: string }[] = [
   { keys: ['Esc'], label: '진행 중인 요청 중지(입력칸에서)' },
   { keys: ['/'], label: '입력칸으로 이동' },
   { keys: ['['], label: '사이드바 접기·펼치기' },
+  { keys: [']'], label: '미리 보기·코드 패널 열기·닫기(세션에서)' },
   { keys: ['?'], label: '단축키 보기' },
 ];
 
@@ -64,6 +83,13 @@ export function CodeStartLayout() {
   const root = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const sideSlot = useRef<HTMLDivElement>(null);
+  const main = useRef<HTMLDivElement>(null);
+  const chat = useRef<HTMLDivElement>(null);
+  const panelOpener = useRef<HTMLElement | null>(null);
+  const tools = useRef<PanelImperativeHandle | null>(null);
+  /** 마지막으로 연 패널 폭 — 세션을 바꿔도(분할이 다시 그려져도) 그 폭으로 연다 */
+  const toolsSize = useRef('48%');
+  const panelId = `${useId()}-panel`;
   const composer = useRef<HTMLTextAreaElement>(null);
   const [sessions, setSessions] = useState<CodeSession[]>(() => initialSessions(Date.now()));
   const [view, setView] = useState<CodeStartView>('start');
@@ -78,6 +104,10 @@ export function CodeStartLayout() {
   const [narrow, setNarrow] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [panelOpen, setPanelOpen] = useState(false);
+  const [panelTab, setPanelTab] = useState<CodeStartPanelTab>('preview');
+  const [panelFile, setPanelFile] = useState<string | null>(null);
+  const [mainWidth, setMainWidth] = useState(0);
   const [message, announce] = useAnnouncer();
   const now = useNow(30_000);
   const focusNext = useRef<FocusTarget | null>(null);
@@ -87,6 +117,8 @@ export function CodeStartLayout() {
   const draft = drafts[draftKey] ?? '';
   const attachments = files[draftKey] ?? [];
   const projects = projectsOf(sessions);
+  const overlay = mainWidth > 0 && mainWidth < PANEL_OVERLAY;
+  const showPanel = !!active && panelOpen;
 
   // 폭 재기 — 창이 아니라 이 프레임의 폭
   useLayoutEffect(() => {
@@ -95,10 +127,12 @@ export function CodeStartLayout() {
     const measure = () => {
       const width = node.getBoundingClientRect().width;
       setNarrow(width > 0 && width <= NARROW);
+      setMainWidth(main.current?.getBoundingClientRect().width ?? 0);
     };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(node);
+    if (main.current) observer.observe(main.current);
     return () => observer.disconnect();
   }, []);
 
@@ -110,6 +144,19 @@ export function CodeStartLayout() {
   useEffect(() => {
     sideSlot.current?.toggleAttribute('inert', sideHidden);
   }, [sideHidden, narrow]);
+
+  // 패널 열고 닫기 → 분할 패널. 처음 그릴 때 접힌 채로 시작해(defaultSize 0) 빈 패널이 번쩍이지 않는다
+  useEffect(() => {
+    const panel = tools.current;
+    if (!panel) return;
+    if (showPanel && panel.isCollapsed()) panel.resize(toolsSize.current);
+    else if (!showPanel && !panel.isCollapsed()) panel.collapse();
+  }, [showPanel, overlay, activeId]);
+
+  // 덮여 뜬 패널 아래의 대화는 포커스·낭독에서 빠진다
+  useEffect(() => {
+    chat.current?.toggleAttribute('inert', showPanel && overlay);
+  }, [showPanel, overlay, activeId]);
 
   // 진행 중인 세션이 있으면 일정 간격으로 한 단계씩
   const running = sessions.some((session) => sessionStatus(session) === 'running');
@@ -132,10 +179,16 @@ export function CodeStartLayout() {
       if (status === 'done' && before === 'running') {
         const text = `‘${session.title}’ 세션을 마쳤습니다. 파일 ${last?.files.length ?? 0}개를 만들었습니다.`;
         announce(text);
-        if (!(view === 'session' && activeId === session.id)) notify.success(text);
+        const viewing = view === 'session' && activeId === session.id;
+        if (!viewing) notify.success(text);
+        // 보고 있는 세션이 끝나면 미리 보기를 옆에 연다(덮여 뜨는 좁은 화면에서는 열지 않는다)
+        else if (!overlay) {
+          setPanelTab('preview');
+          setPanelOpen(true);
+        }
       }
     }
-  }, [sessions, view, activeId, announce]);
+  }, [sessions, view, activeId, announce, overlay]);
 
   // 화면이 바뀐 뒤 포커스: 제목(목록에서 열 때) 또는 입력칸(새로 보냈을 때·새 세션)
   useEffect(() => {
@@ -153,6 +206,8 @@ export function CodeStartLayout() {
 
   const openSession = (id: string) => {
     focusNext.current = 'heading';
+    if (id !== activeId) setPanelFile(null);
+    if (overlay) setPanelOpen(false);
     setActiveId(id);
     setView('session');
     setDrawerOpen(false);
@@ -224,6 +279,24 @@ export function CodeStartLayout() {
     if (target) announce(`‘${target.title}’ 세션을 삭제했습니다.`);
   };
 
+  /** 패널 열기 — 덮여 뜨면 패널로 포커스를 옮기고, 닫을 때 연 버튼으로 돌려준다 */
+  const openPanel = (tab: CodeStartPanelTab, file?: string) => {
+    if (!panelOpen) panelOpener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setPanelTab(tab);
+    if (file) setPanelFile(file);
+    setPanelOpen(true);
+    if (overlay) requestAnimationFrame(() => document.getElementById(panelId)?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.focus());
+    announce(file ? `${file} 코드를 엽니다.` : tab === 'preview' ? '미리 보기를 엽니다.' : '패널을 엽니다.');
+  };
+  const closePanel = () => {
+    setPanelOpen(false);
+    const opener = panelOpener.current;
+    panelOpener.current = null;
+    if (opener?.isConnected) requestAnimationFrame(() => opener.focus());
+    announce('패널을 닫았습니다.');
+  };
+  const togglePanel = () => (panelOpen ? closePanel() : openPanel(panelTab));
+
   const unavailable = (label: string) => notify.info(`‘${label}’은 이 예제에 포함되어 있지 않습니다.`);
 
   const toggleSide = () => {
@@ -234,19 +307,21 @@ export function CodeStartLayout() {
     }
   };
 
-  // 단축키: / 입력칸, ? 도움말, [ 사이드바. 입력 중·수정키·대화상자·inert에서는 무시
-  const latest = useRef({ toggleSide, view, go });
-  latest.current = { toggleSide, view, go };
+  // 단축키: / 입력칸, ? 도움말, [ 사이드바, ] 패널(세션에서). 입력 중·수정키·대화상자·inert에서는 무시
+  const latest = useRef({ toggleSide, togglePanel, view, go, active });
+  latest.current = { toggleSide, togglePanel, view, go, active };
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
-      if (!['/', '?', '['].includes(event.key)) return;
+      if (!['/', '?', '[', ']'].includes(event.key)) return;
       const frame = root.current;
       if (!frame || isTyping(event.target) || frame.closest('[inert]') || document.querySelector('dialog[open]')) return;
+      const { toggleSide: toggle, togglePanel: togglePanelNow, view: current, go: goTo, active: inSession } = latest.current;
+      if (event.key === ']' && !inSession) return;
       event.preventDefault();
-      const { toggleSide: toggle, view: current, go: goTo } = latest.current;
       if (event.key === '?') setHelpOpen(true);
       else if (event.key === '[') toggle();
+      else if (event.key === ']') togglePanelNow();
       else if (current === 'start' || current === 'session') composer.current?.focus();
       else goTo('start', 'composer');
     };
@@ -310,16 +385,69 @@ export function CodeStartLayout() {
 
   let content: React.ReactNode;
   if (view === 'session' && active) {
-    content = (
-      <CodeStartSession
-        ref={heading}
+    const conversation = (
+      <div ref={chat} className="code-start-chat">
+        <CodeStartSession
+          ref={heading}
+          session={active}
+          now={now}
+          onApprove={() => changeActive(approveTurn, '계획대로 진행합니다.')}
+          onStop={() => changeActive(stopTurn, '요청을 중지했습니다.')}
+          onRetry={() => changeActive(retryTurn, '다시 진행합니다.')}
+          composer={prompt(true)}
+          panelId={panelId}
+          panelOpen={panelOpen}
+          onTogglePanel={togglePanel}
+          onOpenFile={(file) => openPanel('code', file)}
+          onOpenPreview={() => openPanel('preview')}
+        />
+      </div>
+    );
+    const panel = showPanel ? (
+      <CodeStartPanel
+        id={panelId}
         session={active}
-        now={now}
-        onApprove={() => changeActive(approveTurn, '계획대로 진행합니다.')}
-        onStop={() => changeActive(stopTurn, '요청을 중지했습니다.')}
-        onRetry={() => changeActive(retryTurn, '다시 진행합니다.')}
-        composer={prompt(true)}
+        tab={panelTab}
+        onTab={setPanelTab}
+        file={panelFile ?? sessionOutput(active).files[0] ?? null}
+        onFile={setPanelFile}
+        onClose={closePanel}
+        overlay={overlay}
+        announce={announce}
       />
+    ) : null;
+    content = overlay ? (
+      <div className="code-start-split" data-overlay="">
+        {conversation}
+        {panel}
+      </div>
+    ) : (
+      <ResizablePanelGroup orientation="horizontal" className="code-start-split">
+        <ResizablePanel id={`${panelId}-chat`} minSize={340} className="code-start-split-chat">
+          {conversation}
+        </ResizablePanel>
+        <ResizableHandle
+          className="code-start-split-handle"
+          aria-label="미리 보기 패널 폭 조절"
+          data-collapsed={!showPanel || undefined}
+        />
+        <ResizablePanel
+          id={`${panelId}-tools`}
+          panelRef={tools}
+          defaultSize={showPanel ? toolsSize.current : 0}
+          minSize={320}
+          maxSize="70%"
+          collapsible
+          collapsedSize={0}
+          onResize={(size) => {
+            if (size.asPercentage > 0) toolsSize.current = `${size.asPercentage}%`;
+          }}
+          onCollapsedChange={(collapsed) => setPanelOpen(!collapsed)}
+          className="code-start-split-tools"
+        >
+          {panel}
+        </ResizablePanel>
+      </ResizablePanelGroup>
     );
   } else if (view === 'home') {
     content = <CodeStartHome ref={heading} sessions={sessions} now={now} onOpen={openSession} onNew={() => go('start', 'composer')} />;
@@ -388,7 +516,7 @@ export function CodeStartLayout() {
               {sidebar(false)}
             </div>
           )}
-          <div className="code-start-main">
+          <div ref={main} className="code-start-main">
             <div className="code-start-bar">
               {showOpener && (
                 <Tooltip content={<TooltipShortcut label={openerLabel} keys={['[']} />} placement="bottom">
@@ -408,7 +536,7 @@ export function CodeStartLayout() {
               )}
               <span className="code-start-bar-spacer" />
               <Badge size="sm" variant="outline" color="neutral">
-                미리 보기
+                베타
               </Badge>
               <Tooltip content={<TooltipShortcut label="단축키" keys={['?']} />} placement="bottom">
                 <Button

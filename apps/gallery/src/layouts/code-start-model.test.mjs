@@ -7,7 +7,9 @@ import {
   advanceTurn,
   approveTurn,
   filterSessions,
+  previewKind,
   retryTurn,
+  sessionOutput,
   stopTurn,
   titleFromPrompt,
 } from './code-start-model.ts';
@@ -88,6 +90,31 @@ test('advanceSessions only touches running sessions and keeps identity when noth
   assert.equal(next[0], mixed[0]);
   assert.equal(next[1].updatedAt, 10);
   assert.equal(next[1].turns[0].done, 1);
+});
+
+test('previewKind picks the result type from the first request, sessionOutput merges files', () => {
+  assert.equal(previewKind('뽀모도로 타이머를 만들어 주세요'), 'timer');
+  assert.equal(previewKind('포트폴리오 사이트'), 'site');
+  assert.equal(previewKind('시간대 비교 도구'), 'zones');
+  assert.equal(previewKind('할 일 목록 앱'), 'list');
+  assert.equal(previewKind('버튼 하나 있는 앱'), 'counter');
+  const portfolio = {
+    id: 'p',
+    title: '포트폴리오',
+    project: '포트폴리오',
+    updatedAt: 0,
+    turns: [
+      turn({ prompt: '포트폴리오 사이트를 만들어 주세요.', status: 'done', done: 4, files: ['index.html', 'src/site.css'] }),
+      turn({ prompt: '연락처 구역을 추가해 주세요.', status: 'running', done: 3, files: ['src/Contact.tsx', 'src/site.css'] }),
+    ],
+  };
+  assert.deepEqual(sessionOutput(portfolio), {
+    kind: 'site',
+    files: ['index.html', 'src/site.css', 'src/Contact.tsx'],
+    ready: true,
+  });
+  const fresh = { ...portfolio, turns: [turn({ prompt: '날씨 앱', status: 'error', done: 2 })] };
+  assert.equal(sessionOutput(fresh).ready, false);
 });
 
 test('filterSessions matches title or project, groups waiting with running and sorts newest first', () => {
