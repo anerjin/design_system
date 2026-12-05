@@ -4,7 +4,10 @@ import {
   AutoHeight,
   Avatar,
   Button,
+  Card,
   Checkbox,
+  EmptyState,
+  FieldsetHint,
   Icon,
   Input,
   Label,
@@ -12,6 +15,7 @@ import {
   Select,
   Steps,
 } from '@neowave/core';
+import { LiveRegion } from '../shared/announce';
 import { PASSWORD_RULES, PASSWORD_STRENGTH, isEmail, passwordScore } from '../shared/validate';
 
 const TAKEN = ['seojun@neowave.example', 'admin@neowave.example'];
@@ -23,6 +27,14 @@ const TERMS = [
 const ROLES = ['디자이너', '개발자', '기획자', 'PM', '그 밖의 직무'];
 
 type EmailState = 'idle' | 'checking' | 'available' | 'taken' | 'invalid';
+
+const EMAIL_HINT: Record<EmailState, { text: string; color?: 'success' | 'error' }> = {
+  idle: { text: `예: ${TAKEN[0]}은 이미 가입되어 있습니다` },
+  checking: { text: '확인하는 중…' },
+  available: { text: '사용할 수 있는 이메일입니다', color: 'success' },
+  taken: { text: '이미 가입된 이메일입니다. 로그인하거나 다른 이메일을 써 주세요.', color: 'error' },
+  invalid: { text: '이메일 형식을 확인해 주세요.', color: 'error' },
+};
 
 /** 완료 화면의 조각들 — 가운데에서 바깥으로 흩어진다 */
 const CONFETTI = Array.from({ length: 10 }, (_, i) => {
@@ -91,29 +103,35 @@ export function SignUpModule() {
 
   if (done) {
     return (
-      <div className="sign-up-done" role="status">
-        <span className="sign-up-burst" aria-hidden="true">
-          {CONFETTI.map((piece, i) => (
-            <span
-              key={i}
-              className="sign-up-confetti"
-              style={{ '--_x': `${piece.x}px`, '--_y': `${piece.y}px`, '--_r': `${piece.r}deg`, '--_i': i } as CSSProperties}
-            />
-          ))}
-          <span className="sign-up-done-icon">
-            <Icon name="sparkles" size={28} />
+      <EmptyState
+        role="status"
+        size="lg"
+        color="success"
+        icon={
+          <span className="sign-up-burst">
+            {CONFETTI.map((piece, i) => (
+              <span
+                key={i}
+                className="sign-up-confetti"
+                style={{ '--_x': `${piece.x}px`, '--_y': `${piece.y}px`, '--_r': `${piece.r}deg`, '--_i': i } as CSSProperties}
+              />
+            ))}
+            <Icon name="sparkles" size={24} />
           </span>
-        </span>
-        <strong>가입을 축하합니다, {name || '새 멤버'}님!</strong>
-        <span className="module-small sign-up-break">{email} 계정이 만들어졌습니다. 확인 메일을 보냈어요.</span>
-        <Button size="sm" variant="surface" onClick={reset}>
-          처음부터 다시 해 보기
-        </Button>
-      </div>
+        }
+        title={`가입을 축하합니다, ${name || '새 멤버'}님!`}
+        description={<span className="sign-up-break">{email} 계정이 만들어졌습니다. 확인 메일을 보냈어요.</span>}
+        actions={
+          <Button size="sm" variant="surface" onClick={reset}>
+            처음부터 다시 해 보기
+          </Button>
+        }
+      />
     );
   }
 
   const strength = PASSWORD_STRENGTH[score];
+  const emailHint = EMAIL_HINT[emailState];
 
   return (
     <div className="sign-up">
@@ -155,17 +173,11 @@ export function SignUpModule() {
                     중복 확인
                   </Button>
                 </div>
-                <span id={`${id}-email-state`} className="sign-up-email-state" data-state={emailState} role="status">
-                  {emailState === 'checking' && '확인하는 중…'}
-                  {emailState === 'available' && (
-                    <>
-                      <Icon name="circle-check" size={14} /> 사용할 수 있는 이메일입니다
-                    </>
-                  )}
-                  {emailState === 'taken' && '이미 가입된 이메일입니다. 로그인하거나 다른 이메일을 써 주세요.'}
-                  {emailState === 'invalid' && '이메일 형식을 확인해 주세요.'}
-                  {emailState === 'idle' && <span className="module-small">예: {TAKEN[0]}은 이미 가입되어 있습니다</span>}
-                </span>
+                <div id={`${id}-email-state`} role="status">
+                  <FieldsetHint key={emailState} color={emailHint.color} icon={!!emailHint.color}>
+                    {emailHint.text}
+                  </FieldsetHint>
+                </div>
               </div>
               <div className="module-field">
                 <Label htmlFor={`${id}-password`} required>
@@ -180,12 +192,19 @@ export function SignUpModule() {
                   aria-describedby={`${id}-rules`}
                   onChange={(event) => setPassword(event.target.value)}
                 />
-                <div className="sign-up-meter">
-                  <Progress value={score * 25} color={strength.color} size="sm" aria-label="비밀번호 강도" />
-                  <span className="sign-up-meter-label" data-score={score} aria-live="polite">
-                    {strength.label}
-                  </span>
-                </div>
+                <Progress
+                  value={score}
+                  max={4}
+                  segments={4}
+                  layout="inline"
+                  showValue
+                  formatValue={(shown) => PASSWORD_STRENGTH[shown]?.label ?? strength.label}
+                  color={strength.color}
+                  size="sm"
+                  aria-label="비밀번호 강도"
+                  aria-valuetext={strength.label}
+                />
+                <LiveRegion message={score > 0 ? `비밀번호 강도 ${strength.label}` : ''} />
                 <ul id={`${id}-rules`} className="sign-up-rules" aria-label="비밀번호 규칙">
                   {PASSWORD_RULES.map((rule) => {
                     const ok = rule.test(password);
@@ -263,14 +282,16 @@ export function SignUpModule() {
               <h3 ref={headingRef} tabIndex={-1} className="sign-up-title">
                 약관 동의
               </h3>
-              <div className="sign-up-terms">
-                <Checkbox
-                  label={<strong>전체 동의</strong>}
-                  checked={allAgreed}
-                  indeterminate={agreed.length > 0 && !allAgreed}
-                  onChange={(event) => setAgreed(event.target.checked ? TERMS.map((term) => term.id) : [])}
-                />
-                <div className="sign-up-term-list">
+              <Card variant="border" size="xs">
+                <Card.Header>
+                  <Checkbox
+                    label={<strong>전체 동의</strong>}
+                    checked={allAgreed}
+                    indeterminate={agreed.length > 0 && !allAgreed}
+                    onChange={(event) => setAgreed(event.target.checked ? TERMS.map((term) => term.id) : [])}
+                  />
+                </Card.Header>
+                <Card.Body>
                   {TERMS.map((term) => (
                     <Checkbox
                       key={term.id}
@@ -285,8 +306,8 @@ export function SignUpModule() {
                       }
                     />
                   ))}
-                </div>
-              </div>
+                </Card.Body>
+              </Card>
               <div className="sign-up-actions">
                 <Button type="button" variant="ghost" leftIcon={<Icon name="arrow-left" size={16} />} onClick={() => go(1)}>
                   프로필

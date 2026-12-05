@@ -49,52 +49,7 @@
   flex: 1;
   min-width: 0;
 }
-.sign-up-email-state {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 1.25rem;
-  color: var(--nw-ink-muted);
-  font-size: var(--nw-text-xs);
-}
-.sign-up-email-state[data-state='available'] {
-  color: var(--nw-success-strong);
-  animation: nw-rise-in var(--nw-spring-pop);
-}
-.sign-up-email-state:is([data-state='taken'], [data-state='invalid']) {
-  color: var(--nw-error-strong);
-  animation: nw-rise-in var(--nw-spring-pop);
-}
-
-/* ---- Password strength ------------------------------------------------- */
-.sign-up-meter {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.sign-up-meter > :first-child {
-  flex: 1;
-}
-.sign-up-meter-label {
-  min-width: 3.5rem;
-  color: var(--nw-ink-muted);
-  font-size: var(--nw-text-xs);
-  font-weight: 600;
-  text-align: end;
-}
-.sign-up-meter-label[data-score='1'] {
-  color: var(--nw-error-strong);
-}
-.sign-up-meter-label[data-score='2'] {
-  color: var(--nw-warning-strong);
-}
-.sign-up-meter-label[data-score='3'] {
-  color: var(--nw-info-strong);
-}
-.sign-up-meter-label[data-score='4'] {
-  color: var(--nw-success-strong);
-}
-
+/* ---- Password rules ---------------------------------------------------- */
 .sign-up-rules {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -153,36 +108,7 @@
   animation: nw-pop var(--nw-spring-bounce);
 }
 
-/* ---- Terms ------------------------------------------------------------- */
-.sign-up-terms {
-  display: grid;
-  border: var(--nw-border-width) solid var(--nw-line);
-  border-radius: var(--nw-radius-md);
-}
-.sign-up-terms > :first-child {
-  padding: 12px 14px;
-  border-bottom: var(--nw-divider-width) solid var(--nw-divider-color);
-  background: var(--nw-elevated);
-  border-radius: var(--nw-radius-md) var(--nw-radius-md) 0 0;
-}
-.sign-up-term-list {
-  display: grid;
-  gap: 10px;
-  padding: 12px 14px;
-}
-
-/* ---- Done -------------------------------------------------------------- */
-.sign-up-done {
-  display: grid;
-  justify-items: center;
-  gap: 8px;
-  padding: 28px 12px;
-  text-align: center;
-  animation: nw-fade-in var(--nw-transition-base);
-}
-.sign-up-done strong {
-  font-size: var(--nw-text-lg);
-}
+/* ---- Done (EmptyState color="success"): confetti bursts out of the icon tile ---- */
 .sign-up-break {
   overflow-wrap: anywhere;
 }
@@ -190,17 +116,6 @@
   position: relative;
   display: grid;
   place-items: center;
-  margin-bottom: 4px;
-}
-.sign-up-done-icon {
-  display: grid;
-  place-items: center;
-  width: 3.5rem;
-  height: 3.5rem;
-  border-radius: 50%;
-  background: var(--nw-primary);
-  color: var(--nw-primary-content);
-  animation: nw-pop var(--nw-spring-bounce);
 }
 .sign-up-confetti {
   position: absolute;
