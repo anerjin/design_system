@@ -70,7 +70,7 @@
     margin: 0;
     color: var(--nw-ink);
     font-size: var(--_title);
-    font-weight: 800;
+    font-weight: var(--nw-display-weight);
     line-height: 1.22;
     letter-spacing: var(--nw-tracking-display);
     text-wrap: balance;

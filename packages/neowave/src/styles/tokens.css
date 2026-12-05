@@ -235,6 +235,7 @@
     --nw-weight-ui: 600; /* labels of buttons, tabs, badges, table heads */
     --nw-weight-medium: 500;
     --nw-weight-numeral: 700; /* countdown, step numbers */
+    --nw-display-weight: 800; /* display titles and big figures: SectionHeading title, Stat value (with --nw-tracking-display) */
     --nw-label-transform: initial; /* section labels in menus, dropdowns, lists, table heads */
     --nw-label-tracking: 0.02em;
     --nw-overline-transform: uppercase;

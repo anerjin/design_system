@@ -80,7 +80,7 @@ WCAG 휘도로 계산해서 **글자 대비 AA가 항상 보장된다**: 채움 
 - **모양**: 크기 단계 `--nw-radius-xs…xl` `-pill`과 역할 `--nw-radius-button` `-field` `-box` `-popup` `-item` `-selector` …
 - **선**: `--nw-border-width` `-strong` `--nw-divider-width` `--nw-indicator-width` `--nw-stroke` `--nw-icon-stroke` `--nw-focus-width`
 - **깊이**: 그림자 단계 `--nw-shadow-sm…hover`, 역할 `--nw-depth-*`, `--nw-press-shift`, `--nw-depth-pressed`(누를 때 그림자), `--nw-lift-hover`
-- **글꼴**: `--nw-font-sans` `--nw-font-heading` `--nw-heading-weight/-tracking/-transform` `--nw-weight-ui` `--nw-label-transform/-tracking`
+- **글꼴**: `--nw-font-sans` `--nw-font-heading` `--nw-heading-weight/-tracking/-transform` `--nw-display-weight`(큰 제목 · 큰 숫자, 자간은 `--nw-tracking-display`) `--nw-weight-ui` `--nw-label-transform/-tracking`
 - **표면**: `--nw-sheen-*` `--nw-popup-fill` `--nw-backdrop-*` `--nw-glass` `--nw-canvas-image`
 - **모션 곡선**: `--nw-spring-*` `--nw-ease-*` `--nw-duration-*`
 
