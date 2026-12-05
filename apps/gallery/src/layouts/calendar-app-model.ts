@@ -1,5 +1,5 @@
 /* 캘린더(NW-L-CALENDAR) — 날짜 · 일정 · 반복 · 옮기기. React 없이(calendar-app-model.test.mjs). owner: 54 */
-import { minuteSpan } from '../shared/time.ts';
+import { addDays as shiftDay, fromISO, minuteSpan, toISO } from '../shared/time.ts';
 
 export type CalendarSourceId = 'mine' | 'work' | 'family' | 'holiday';
 export type CalendarTone = 'neutral' | 'info' | 'success' | 'warning' | 'error';
@@ -63,17 +63,11 @@ export const SNAP = 15;
 
 /* ---- 날짜 ------------------------------------------------------------------------- */
 
-const pad = (n: number) => String(n).padStart(2, '0');
-export const dateKey = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-export function parseKey(key: string): Date {
-  const [y, m, d] = key.split('-').map(Number);
-  return new Date(y, m - 1, d);
-}
-export const addDays = (key: string, n: number) => {
-  const d = parseKey(key);
-  d.setDate(d.getDate() + n);
-  return dateKey(d);
-};
+// 날짜 키는 로컬 "YYYY-MM-DD" — shared/time의 toISO · fromISO · addDays 위에 키로 쓰는 얇은 층
+export const dateKey = toISO;
+/** 키 → 그 날 로컬 자정. 키는 dateKey로만 만드니 늘 올바르다(아니면 Invalid Date) */
+export const parseKey = (key: string): Date => fromISO(key) ?? new Date(Number.NaN);
+export const addDays = (key: string, n: number) => toISO(shiftDay(parseKey(key), n));
 /** b − a (날 수) */
 export const dayDiff = (a: string, b: string) => Math.round((parseKey(b).getTime() - parseKey(a).getTime()) / 86_400_000);
 export const weekday = (key: string) => parseKey(key).getDay();
@@ -149,6 +143,7 @@ export const clampMinutes = (minutes: number) => Math.max(0, Math.min(MINUTES, m
 
 /** 오전 9:30 · 시간 눈금 오전 9시 — shared/time */
 export { minuteLabel as timeLabel, hourLabel } from '../shared/time.ts';
+const pad = (n: number) => String(n).padStart(2, '0');
 /** <input type="time"> 값 */
 export const toTimeValue = (minutes: number) => `${pad(Math.floor(minutes / 60) % 24)}:${pad(minutes % 60)}`;
 export function fromTimeValue(value: string): number | null {

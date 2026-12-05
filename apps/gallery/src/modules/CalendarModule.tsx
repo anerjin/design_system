@@ -34,7 +34,7 @@ import {
   type Color,
 } from '@neowave/core';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
-import { minuteLabel } from '../shared/time';
+import { addDays, dayText, fromISO, minuteLabel, startOfDay, toISO } from '../shared/time';
 import { newId } from '../shared/ids';
 import { layoutLanes } from '../shared/lanes';
 import { scrollBehavior } from '../shared/motion';
@@ -64,28 +64,15 @@ type CalendarEvent = {
 
 const ROW = 44; // px per hour — keep in sync with --calendar-row
 const WEEKDAYS = ['월', '화', '수', '목', '금', '토', '일'];
-const pad = (value: number) => String(value).padStart(2, '0');
-const startOfDay = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate());
-const addDays = (date: Date, days: number) => {
-  const next = new Date(date);
-  next.setDate(next.getDate() + days);
-  return next;
-};
 const mondayOf = (date: Date) => addDays(startOfDay(date), -((date.getDay() + 6) % 7));
-const parse = (value: string) => {
-  const [y, m, d] = value.split('-').map(Number);
-  return new Date(y, m - 1, d);
-};
-const iso = (date: Date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 const weekdayOf = (date: Date) => WEEKDAYS[(date.getDay() + 6) % 7];
-const dateLabel = (date: Date) => `${date.getMonth() + 1}월 ${date.getDate()}일 (${weekdayOf(date)})`;
 const time = minuteLabel;
 const span = (event: Pick<CalendarEvent, 'start' | 'end'>) => `${time(event.start)} – ${time(event.end)}`;
 const hm = (h: number, m = 0) => h * 60 + m;
 
 function sampleEvents(today: Date): CalendarEvent[] {
   const monday = mondayOf(today);
-  const at = (week: number, day: number) => iso(addDays(monday, week * 7 + day));
+  const at = (week: number, day: number) => toISO(addDays(monday, week * 7 + day));
   const rows: Omit<CalendarEvent, 'id'>[] = [
     // last week
     {
@@ -232,14 +219,14 @@ function CalendarGrid({
   onDelete,
   regionRef,
 }: GridProps) {
-  const rangeKey = iso(days[0]) + days.length;
-  const todayKey = iso(today);
+  const rangeKey = toISO(days[0]) + days.length;
+  const todayKey = toISO(today);
   const byDay = useMemo(() => {
     const map = new Map<string, CalendarEvent[]>();
     for (const event of events) map.set(event.date, [...(map.get(event.date) ?? []), event]);
     return map;
   }, [events]);
-  const visibleCount = days.reduce((sum, day) => sum + (byDay.get(iso(day))?.length ?? 0), 0);
+  const visibleCount = days.reduce((sum, day) => sum + (byDay.get(toISO(day))?.length ?? 0), 0);
 
   // First paint: show working hours (or the current time). Later requests scroll smoothly.
   const first = useRef(true);
@@ -273,7 +260,7 @@ function CalendarGrid({
             </span>
             <div key={rangeKey} className="calendar-days calendar-slide" data-direction={direction}>
               {days.map((day) => {
-                const isToday = iso(day) === todayKey;
+                const isToday = toISO(day) === todayKey;
                 const weekend = day.getDay() === 0 || day.getDay() === 6;
                 const label = (
                   <>
@@ -283,7 +270,7 @@ function CalendarGrid({
                 );
                 return days.length === 1 ? (
                   <div
-                    key={iso(day)}
+                    key={toISO(day)}
                     className="calendar-day-head"
                     data-weekend={weekend || undefined}
                     aria-current={isToday ? 'date' : undefined}
@@ -292,12 +279,12 @@ function CalendarGrid({
                   </div>
                 ) : (
                   <button
-                    key={iso(day)}
+                    key={toISO(day)}
                     type="button"
                     className="calendar-day-head"
                     data-weekend={weekend || undefined}
                     aria-current={isToday ? 'date' : undefined}
-                    aria-label={`${dateLabel(day)}${isToday ? ', 오늘' : ''} — 일간 보기`}
+                    aria-label={`${dayText(day)}${isToday ? ', 오늘' : ''} — 일간 보기`}
                     onClick={() => onOpenDay(day)}
                   >
                     {label}
@@ -320,7 +307,7 @@ function CalendarGrid({
             </div>
             <div key={rangeKey} className="calendar-days calendar-slide" data-direction={direction}>
               {days.map((day) => {
-                const key = iso(day);
+                const key = toISO(day);
                 const dayEvents = byDay.get(key) ?? [];
                 const lanes = layoutLanes(dayEvents);
                 const weekend = day.getDay() === 0 || day.getDay() === 6;
@@ -359,7 +346,7 @@ function CalendarGrid({
                               className="calendar-event"
                               data-category={event.category}
                               data-compact={height < ROW || undefined}
-                              aria-label={`${event.title}, ${dateLabel(day)} ${span(event)}, ${category.label}`}
+                              aria-label={`${event.title}, ${dayText(day)} ${span(event)}, ${category.label}`}
                               style={
                                 {
                                   '--i': index,
@@ -387,7 +374,7 @@ function CalendarGrid({
                             >
                               <PopoverDescription>
                                 <Icon name="clock" size={14} />
-                                {dateLabel(day)} · {span(event)}
+                                {dayText(day)} · {span(event)}
                               </PopoverDescription>
                               {event.place && (
                                 <p className="calendar-popover-meta">
@@ -474,7 +461,7 @@ export function CalendarModule() {
   const [formOpen, setFormOpen] = useState(false);
   const [draft, setDraft] = useState<Draft>({
     title: '',
-    date: iso(today),
+    date: toISO(today),
     start: '600',
     duration: '60',
     category: 'meeting',
@@ -499,7 +486,7 @@ export function CalendarModule() {
   const week = Array.from({ length: 7 }, (_, index) => addDays(monday, index));
   const days = view === 'week' ? week : [anchor];
   const sunday = week[6];
-  const weekKeys = new Set(week.map(iso));
+  const weekKeys = new Set(week.map(toISO));
   const weekCount = events.filter((event) => weekKeys.has(event.date)).length;
 
   const move = (step: number) => {
@@ -516,7 +503,7 @@ export function CalendarModule() {
       ...current,
       title: '',
       place: '',
-      date: iso(date),
+      date: toISO(date),
       start: String(Math.min(minutes, 1410)),
     }));
     setError('');
@@ -548,7 +535,7 @@ export function CalendarModule() {
     setEvents((current) => [...current, created]);
     setFormOpen(false);
     setScrollTo((current) => ({ minutes: start, token: current.token + 1 }));
-    announce(`${dateLabel(parse(draft.date))} ${span(created)}에 ‘${title}’ 일정을 추가했습니다.`);
+    announce(`${dayText(fromISO(draft.date)!)} ${span(created)}에 ‘${title}’ 일정을 추가했습니다.`);
   };
 
   const title =
@@ -560,7 +547,7 @@ export function CalendarModule() {
   const subtitle =
     view === 'week'
       ? `${monday.getMonth() + 1}.${monday.getDate()} – ${sunday.getMonth() + 1}.${sunday.getDate()} · 일정 ${weekCount}개`
-      : `${weekdayOf(anchor)}요일${iso(anchor) === iso(today) ? ' · 오늘' : ''}`;
+      : `${weekdayOf(anchor)}요일${toISO(anchor) === toISO(today) ? ' · 오늘' : ''}`;
   const unit = view === 'week' ? '주' : '날';
 
   const grid = (
@@ -707,9 +694,9 @@ export function CalendarModule() {
                   id={`${formId}-date`}
                   value={draft.date}
                   onChange={(event) => setDraft((current) => ({ ...current, date: event.target.value }))}
-                  options={(weekKeys.has(draft.date) ? week : [...week, parse(draft.date)]).map((day) => ({
-                    value: iso(day),
-                    label: dateLabel(day),
+                  options={(weekKeys.has(draft.date) ? week : [...week, fromISO(draft.date)!]).map((day) => ({
+                    value: toISO(day),
+                    label: dayText(day),
                   }))}
                 />
               </div>

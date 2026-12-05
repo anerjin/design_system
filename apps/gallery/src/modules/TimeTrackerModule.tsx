@@ -17,7 +17,7 @@ import {
 } from '@neowave/core';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { newId } from '../shared/ids';
-import { clock, durationText, useNow } from '../shared/time';
+import { clock, durationText, startOfDay, useNow } from '../shared/time';
 
 export interface TimeProject {
   id: string;
@@ -52,10 +52,8 @@ const PROJECTS: TimeProject[] = [
 ];
 
 const MINUTE = 60_000;
-const startOfDay = (at: number) => {
-  const d = new Date(at);
-  return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-};
+/** 그 날 로컬 자정(ms) — 기록은 시각을 숫자로 다룬다 */
+const dayStart = (at: number) => startOfDay(at).getTime();
 
 /** 지금 직전부터 거꾸로 쌓은 오늘 기록 — 새벽이면 있는 만큼만 */
 function demoEntries(now: number): TimeEntry[] {
@@ -66,7 +64,7 @@ function demoEntries(now: number): TimeEntry[] {
     ['hiring', '포트폴리오 검토', 40],
     ['design', '버튼 상태 문서화', 55],
   ];
-  const floor = startOfDay(now) + 8 * 60 * MINUTE;
+  const floor = dayStart(now) + 8 * 60 * MINUTE;
   const entries: TimeEntry[] = [];
   let cursor = now - 20 * MINUTE;
   for (const [projectId, note, minutes] of plan.reverse()) {
@@ -159,7 +157,7 @@ export function TimeTrackerModule({ projects = PROJECTS, initialEntries, goalHou
 
   const saveManual = (event: FormEvent) => {
     event.preventDefault();
-    const day = startOfDay(Date.now());
+    const day = dayStart(Date.now());
     const at = (value: string) => {
       const match = /^(\d{1,2}):(\d{2})$/.exec(value);
       return match ? day + (Number(match[1]) * 60 + Number(match[2])) * MINUTE : NaN;
@@ -187,7 +185,7 @@ export function TimeTrackerModule({ projects = PROJECTS, initialEntries, goalHou
   };
 
   // 하루 띠 — 8시부터 20시(늦게까지 기록하면 늘어난다)
-  const day = startOfDay(Date.now());
+  const day = dayStart(Date.now());
   const firstHour = Math.min(8, ...entries.map((e) => new Date(e.start).getHours()));
   const lastHour = Math.max(20, ...entries.map((e) => new Date(e.end ?? now).getHours() + 1));
   const span = (lastHour - firstHour) * 60 * MINUTE;
