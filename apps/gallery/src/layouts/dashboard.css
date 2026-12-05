@@ -493,12 +493,8 @@
 }
 /* A created or completed project: its row flashes once (color only, also under reduced motion) */
 .dashboard-table-body .dashboard-row-flash > td {
-  animation: dashboard-row-flash 1.4s var(--nw-ease-out);
-}
-@keyframes dashboard-row-flash {
-  from {
-    background-color: color-mix(in srgb, var(--nw-accent) 16%, var(--nw-card));
-  }
+  --nw-flash: color-mix(in srgb, var(--nw-accent) 16%, var(--nw-card));
+  animation: nw-flash 1.4s var(--nw-ease-out);
 }
 .dashboard-project-name {
   display: grid;

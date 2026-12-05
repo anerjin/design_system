@@ -65,13 +65,8 @@
   }
 }
 .prompt-library-card[data-fresh] {
-  animation: prompt-library-flash 1.8s var(--nw-ease-out);
-}
-@keyframes prompt-library-flash {
-  from {
-    background-color: var(--nw-elevated);
-    box-shadow: 0 0 0 2px var(--nw-line-strong);
-  }
+  --nw-flash: var(--nw-elevated);
+  animation: nw-flash 1.8s var(--nw-ease-out);
 }
 .prompt-library-card-head {
   display: flex;

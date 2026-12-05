@@ -1091,15 +1091,10 @@
   background: var(--nw-card);
 }
 .course-note[data-fresh] {
+  --nw-flash: color-mix(in srgb, var(--nw-info) 10%, var(--nw-card));
   animation:
     nw-rise-in var(--nw-duration-base) var(--nw-ease-out),
-    course-flash 1.4s var(--nw-ease-out);
-}
-@keyframes course-flash {
-  0%,
-  30% {
-    background-color: color-mix(in srgb, var(--nw-info) 10%, var(--nw-card));
-  }
+    nw-flash 1.4s var(--nw-ease-out);
 }
 .course-stamp-button {
   display: inline-flex;

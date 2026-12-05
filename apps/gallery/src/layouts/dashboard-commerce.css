@@ -316,12 +316,8 @@
 }
 /* A shipped order: its row flashes once (color only, also under reduced motion) */
 .commerce-table-body .commerce-row-flash > td {
-  animation: commerce-row-flash 1.4s var(--nw-ease-out);
-}
-@keyframes commerce-row-flash {
-  from {
-    background-color: color-mix(in srgb, var(--nw-success) 16%, var(--nw-card));
-  }
+  --nw-flash: color-mix(in srgb, var(--nw-success) 16%, var(--nw-card));
+  animation: nw-flash 1.4s var(--nw-ease-out);
 }
 .commerce-order-name {
   display: grid;

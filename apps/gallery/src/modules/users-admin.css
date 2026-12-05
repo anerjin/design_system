@@ -47,16 +47,15 @@
 }
 
 /* ---- Row motion --------------------------------------------------------- */
-/* Two identical keyframes: alternating the name restarts the flash on a row that flashed before */
-.users-admin-table > tbody > tr.users-admin-flash-a {
-  animation: users-admin-flash-a 1.4s var(--nw-ease-out);
-}
-.users-admin-table > tbody > tr.users-admin-flash-b {
-  animation: users-admin-flash-b 1.4s var(--nw-ease-out);
+/* core nw-flash. 다시 바뀐 줄은 UsersAdminModule이 애니메이션 시계를 0으로 되돌려 처음부터 물든다 */
+.users-admin-table > tbody > tr.users-admin-flash {
+  --nw-flash: color-mix(in srgb, var(--nw-accent) 22%, var(--nw-card));
+  animation: nw-flash 1.4s var(--nw-ease-out);
 }
 .users-admin-table > tbody > tr.users-admin-row-new {
+  --nw-flash: color-mix(in srgb, var(--nw-accent) 22%, var(--nw-card));
   animation:
-    users-admin-flash-a 1.6s var(--nw-ease-out),
+    nw-flash 1.6s var(--nw-ease-out),
     nw-rise-in var(--nw-transition-slow);
 }
 .users-admin-table > tbody > tr.users-admin-row-leaving {
@@ -66,19 +65,6 @@
     opacity var(--nw-transition-instant),
     translate var(--nw-transition-instant);
 }
-@keyframes users-admin-flash-a {
-  from,
-  25% {
-    background-color: color-mix(in srgb, var(--nw-accent) 22%, var(--nw-card));
-  }
-}
-@keyframes users-admin-flash-b {
-  from,
-  25% {
-    background-color: color-mix(in srgb, var(--nw-accent) 22%, var(--nw-card));
-  }
-}
-
 /* ---- Summary / result line (the bulk bar covers it while rows are selected) */
 .users-admin-foot {
   display: flex;

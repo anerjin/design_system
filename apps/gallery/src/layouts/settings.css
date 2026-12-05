@@ -275,17 +275,9 @@
 
 /* ---- Search hit ------------------------------------------------------------ */
 .settings-layout [data-settings-flash] {
-  outline: 2px solid transparent;
-  outline-offset: 4px;
-  animation: settings-flash 1.6s var(--nw-ease-out);
+  --nw-flash: var(--nw-selected-soft);
+  animation: nw-flash 1.6s var(--nw-ease-out);
 }
-@keyframes settings-flash {
-  0%,
-  35% {
-    outline-color: var(--nw-selected);
-  }
-}
-
 /* ---- Save bar --------------------------------------------------------------- */
 /* core ActionBar (sticky-bottom, saved); only its place under the content column */
 .settings-savebar {

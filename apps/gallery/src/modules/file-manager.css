@@ -155,14 +155,9 @@
   }
 }
 .file-manager-fresh > td {
-  animation: file-manager-flash 1.6s var(--nw-ease-out);
+  --nw-flash: var(--nw-accent-glow);
+  animation: nw-flash 1.6s var(--nw-ease-out);
 }
-@keyframes file-manager-flash {
-  from {
-    background-color: var(--nw-accent-glow);
-  }
-}
-
 /* ---- Grid view --------------------------------------------------------- */
 .file-manager-grid {
   display: grid;
@@ -191,9 +186,10 @@
   background: var(--nw-accent-soft);
 }
 .file-manager-tile[data-fresh] {
+  --nw-flash: var(--nw-accent-glow);
   animation:
     nw-rise-in var(--nw-duration-slow) var(--nw-ease-out) backwards,
-    file-manager-flash 1.6s var(--nw-ease-out);
+    nw-flash 1.6s var(--nw-ease-out);
 }
 .file-manager-tile-open {
   display: grid;

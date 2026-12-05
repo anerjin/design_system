@@ -146,16 +146,11 @@
   white-space: nowrap;
 }
 .feature-flags-log-item[data-fresh] {
+  --nw-flash: var(--nw-elevated);
   animation:
     nw-rise-in var(--nw-duration-slow) var(--nw-ease-out),
-    feature-flags-flash 1.6s var(--nw-ease-out);
+    nw-flash 1.6s var(--nw-ease-out);
 }
-@keyframes feature-flags-flash {
-  from {
-    background-color: var(--nw-elevated);
-  }
-}
-
 /* ---- Confirm modal ----------------------------------------------------- */
 .feature-flags-confirm {
   display: grid;

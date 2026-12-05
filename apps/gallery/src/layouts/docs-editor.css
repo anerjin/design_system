@@ -497,13 +497,8 @@
   line-height: var(--_line);
 }
 .docs-editor-block[data-flash] {
-  animation: docs-editor-flash 1.4s var(--nw-ease-out);
-}
-@keyframes docs-editor-flash {
-  0%,
-  35% {
-    background-color: color-mix(in srgb, var(--nw-info) 14%, transparent);
-  }
+  --nw-flash: color-mix(in srgb, var(--nw-info) 14%, transparent);
+  animation: nw-flash 1.4s var(--nw-ease-out);
 }
 .docs-editor-block-body {
   min-width: 0;

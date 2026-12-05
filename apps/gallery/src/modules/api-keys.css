@@ -1,7 +1,7 @@
 /* API 키 관리 (ApiKeysModule) — owner: b5. Scope every rule under .api-keys-… classes; tokens only.
  *
  * Motion: a newly issued key's row rises in and its background fades from a soft
- * highlight (api-keys-flash); a revoked row fades and slides toward the end before it
+ * highlight (core nw-flash); a revoked row fades and slides toward the end before it
  * is removed (instant exit). The copy button swaps its copy ↔ check icons (rotate,
  * scale, blur-sm on spring-pop, like Swap) and a Toast confirms. Distances, angles and
  * scale differences are multiplied by --nw-motion — reduced motion fades only.
@@ -39,7 +39,8 @@
 
 /* Row motion */
 .api-keys-row-fresh > td {
-  animation: api-keys-flash 1.6s var(--nw-ease-out);
+  --nw-flash: color-mix(in srgb, var(--nw-success) 16%, transparent);
+  animation: nw-flash 1.6s var(--nw-ease-out);
 }
 .api-keys-row-fresh {
   animation: nw-rise-in var(--nw-spring-pop);
@@ -51,12 +52,6 @@
     opacity var(--nw-transition-instant),
     translate var(--nw-transition-instant);
 }
-@keyframes api-keys-flash {
-  from {
-    background-color: color-mix(in srgb, var(--nw-success) 16%, transparent);
-  }
-}
-
 /* ---- One-time reveal --------------------------------------------------- */
 .api-keys-reveal {
   display: grid;

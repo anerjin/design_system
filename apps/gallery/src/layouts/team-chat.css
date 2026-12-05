@@ -629,13 +629,8 @@
   }
 }
 .team-chat-msg[data-flash] {
-  animation: team-chat-flash 1.6s var(--nw-ease-out);
-}
-@keyframes team-chat-flash {
-  0%,
-  35% {
-    background-color: color-mix(in srgb, var(--nw-info) 14%, transparent);
-  }
+  --nw-flash: color-mix(in srgb, var(--nw-info) 14%, transparent);
+  animation: nw-flash 1.6s var(--nw-ease-out);
 }
 @media (hover: hover) and (pointer: fine) {
   .team-chat-msg:hover {

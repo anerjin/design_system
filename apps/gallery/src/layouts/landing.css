@@ -727,16 +727,10 @@
   transition: scale var(--nw-spring-pop) calc(560ms + var(--i, 0) * 160ms);
 }
 .landing-product[data-done] .landing-product-task-slot[data-fresh] .landing-product-task {
+  --nw-flash: var(--nw-accent-glow);
   scale: 1;
-  animation: landing-task-flash 1.8s var(--nw-ease-out) calc(700ms + var(--i, 0) * 160ms) both;
+  animation: nw-flash 1.8s var(--nw-ease-out) calc(700ms + var(--i, 0) * 160ms) both;
 }
-@keyframes landing-task-flash {
-  from {
-    box-shadow: 0 0 0 3px var(--nw-accent-glow);
-    border-color: var(--nw-line-strong);
-  }
-}
-
 .landing-product-ai {
   display: flex;
   flex-direction: column;

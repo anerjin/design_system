@@ -1,5 +1,5 @@
 import './users-admin.css';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import {
   ActionBar,
   Alert,
@@ -221,6 +221,16 @@ export function UsersAdminModule({ details = false, onUsersChange }: UsersAdminM
     setMessage((current) => ({ n: (current?.n ?? 0) + 1, text, undo }));
     speak(text);
   };
+
+  // 이미 물들어 있는 줄이 또 바뀌면 같은 애니메이션이 이어질 뿐이라, 시계를 0으로 되돌려 처음부터 다시 물들인다
+  useLayoutEffect(() => {
+    if (!flash.ids.length) return;
+    root.current?.querySelectorAll<HTMLElement>('tr.users-admin-flash').forEach((row) =>
+      row.getAnimations?.().forEach((animation) => {
+        if ((animation as CSSAnimation).animationName === 'nw-flash') animation.currentTime = 0;
+      }),
+    );
+  }, [flash]);
 
   const flashRows = (ids: string[], fresh = false) => {
     const n = flash.n + 1;
@@ -528,7 +538,7 @@ export function UsersAdminModule({ details = false, onUsersChange }: UsersAdminM
       rowClassName={(user) =>
         cx(
           user.status === 'inactive' && 'users-admin-row-inactive',
-          flash.ids.includes(user.id) && (flash.n % 2 ? 'users-admin-flash-a' : 'users-admin-flash-b'),
+          flash.ids.includes(user.id) && 'users-admin-flash',
           flash.fresh && flash.ids.includes(user.id) && 'users-admin-row-new',
           leaving.includes(user.id) && 'users-admin-row-leaving',
         )
