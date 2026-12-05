@@ -42,6 +42,9 @@
 | 설정 한 줄(이름·설명 | 컨트롤) | `SettingRow label description icon` + 자식에 Toggle·Select 등(이름이 컨트롤 라벨, 설명은 aria-describedby) |
 | 태그·주제 알약 고르기(여럿) · 알약 필터(하나) | `Checkbox variant="chip"` · `Radio variant="chip"` — aria-pressed 알약 버튼을 직접 짜지 않는다. 기간 같은 짧은 묶음은 `Join segmented` |
 | 카드 | `Card`(`Card.Header/Body/Footer/Title`) · 겹친 카드 `Stack` · 구분선 `Divider` |
+| 인증 코드(OTP) 칸 | `CodeInput` (자리 수 `length`, 붙여넣기·자동 완성, 틀리면 흔들림) — 칸을 직접 늘어놓지 않는다 |
+| 단계 폼 본문(다음·이전으로 미끄러짐, 높이 따라감) | `StepPanel` (`step` 키, 방향 추론, 바뀐 단계의 제목으로 포커스) — 모듈마다 방향 상태를 만들지 않는다 |
+| 대기 후 다시 보내기(코드·링크 재전송) | `ResendButton` (`seconds`, `onResend`, 대기 문장 `waitText`) — 숫자는 매초 읽지 않는다 |
 | 이름–값 목록(상세 정보, 요약·합계) | `DescriptionList items layout`(side 이름 열 맞춤 · row 값 끝 · stack 위아래), `divided`, 좁은 곳 `size="sm"`, 합계 줄 `items[].emphasis` — `<dl>`를 손으로 쓰지 않는다 |
 | 목록·표 위 검색·거르기 줄 | `FilterBar search actions` + 자식에 Select·Join·Toggle — 검색이 남는 폭, Select 10rem부터, 좁으면 줄바꿈. 화면 CSS로 `-toolbar`·`-search` 폭을 만들지 않는다 |
 | 키 표시 | `Kbd`, `KbdGroup` · 단축키 안내 목록(? 대화상자) `ShortcutList` (`items`/`groups`, 대안·조합·`between`) |
@@ -72,7 +75,7 @@
 | `motion.ts` | `prefersReducedMotion()`, `scrollBehavior()` | 로컬 `matchMedia` |
 | `keyboard.ts` | `isTypingTarget(target, { except })` — 전역 단축키가 입력칸을 비켜설 때 | 화면마다 다른 `isTyping` 복사 |
 
-여러 레이아웃이 함께 쓰는 부품: `layouts/WorkspaceSidebar.tsx`, `layouts/dashboardShared.tsx`(카드 순차 진입 `stagger(i)`, `useSectionNav`/`SectionMenu`, `useTokenColors`), `layouts/MetricCards.tsx`(지표 카드 줄 — Card + Stat sm, N → 2 → 1, `figurePosition`·`variant`), `layouts/AdminConsole.tsx`(관리 콘솔 틀 — 사이드바 + 페이지 제목, 사용자·주문·로그 화면).
+여러 레이아웃이 함께 쓰는 부품: `layouts/WorkspaceSidebar.tsx`, `layouts/dashboardShared.tsx`(카드 순차 진입 `stagger(i)`, `useSectionNav`/`SectionMenu`, `useTokenColors`), `layouts/MetricCards.tsx`(지표 카드 줄 — Card + Stat sm, N → 2 → 1, `figurePosition`·`variant`), `layouts/AdminConsole.tsx`(관리 콘솔 틀 — 사이드바 + 페이지 제목, 사용자·주문·로그 화면), `layouts/EntryFrame.tsx`(로그인·가입·재설정 틀 — center · split · showcase), `layouts/landing-site.tsx`(랜딩 공용 틀 — Navbar 머리·섹션 띠·드러남·Footer, `LandingStats` 숫자 줄, `LandingSiteDetails` 이름–값). 모듈 쪽 공용: `modules/VerifyCode.tsx`(코드 확인 블록).
 모듈 틀: `modules/ModuleFrame.tsx`. 모듈 공용 배치 클래스: `modules/modules.css`의 `module-row`·`module-stack`·`module-form`·`module-field`·`module-fill`·`module-muted`·`module-small`·`module-note`(module.md §3). 빈 상태는 `module-empty`가 아니라 core `EmptyState`. 예제 배치 클래스: `packages/neowave/src/styles/examples.css`(`ex-*`).
 
 ## PAGE ID로 위치 찾기

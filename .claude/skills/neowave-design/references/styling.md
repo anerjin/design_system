@@ -151,3 +151,8 @@ JS로 색을 읽어야 하면(차트 등) `getPropertyValue` 대신 `resolveColo
   갤러리 미리보기·모듈 카드·레이아웃 예제가 모두 좁은 컨테이너 안에 그려지기 때문이다.
 - 갤러리에서 쓰는 관례적 경계: 약 1024px(사이드 필터 → Drawer), 900px(두 칸 → 한 칸, 사이드 패널 → Drawer), 760px, 560px(모바일 바), 320px까지 깨지지 않게.
 - 터치 대상은 최소 32px(`--nw-control-sm`), 주요 동작은 36px 이상.
+- **화면 내용을 감싸는 core 컴포넌트에 `container-type`을 주지 않는다.** 화면의 이름 없는 `@container (max-width…)`가
+  화면 대신 그 컴포넌트를 재게 된다(FilterBar를 컨테이너로 만들었더니 1440px에서 칸반이 좁은 배치로 바뀌었다).
+  감싸는 컴포넌트는 줄바꿈(`flex-wrap` + `flex-basis`)으로 좁아진다. 화면 쪽 `@container`에는 이름을 붙인다.
+- 갤러리 CSS는 `@layer` 밖이라 core(`@layer components`)를 늘 이긴다. core 배치 컴포넌트로 옮길 때는 화면이
+  그 자식에 걸어 둔 규칙(`flex: 1` 같은 것)부터 지운다.
