@@ -331,6 +331,16 @@ export const moduleCatalog: ModuleDefinition[] = [
     source: 'QuizModule.tsx',
   },
   {
+    id: 'device-check',
+    pageId: 'NW-M-DEVICE-CHECK',
+    title: '기기 확인',
+    description: '화상 회의에 들어가기 전에 카메라 · 마이크 · 스피커를 확인하고 이름을 정합니다.',
+    category: '커뮤니케이션',
+    icon: 'video',
+    components: ['Avatar', 'AvatarGroup', 'Select', 'Progress', 'Skeleton', 'Alert', 'Toggle', 'Badge', 'Status', 'Input', 'Label', 'FieldsetHint', 'Button', 'Icon'],
+    source: 'DeviceCheckModule.tsx',
+  },
+  {
     id: 'calendar',
     pageId: 'NW-M-CALENDAR',
     title: '주간 일정',

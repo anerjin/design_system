@@ -32,6 +32,7 @@ import { RoadmapModule } from '../modules/RoadmapModule';
 import { BlogModule } from '../modules/BlogModule';
 import { FaqModule } from '../modules/FaqModule';
 import { QuizModule } from '../modules/QuizModule';
+import { DeviceCheckModule } from '../modules/DeviceCheckModule';
 import { CalendarModule } from '../modules/CalendarModule';
 import { FileManagerModule } from '../modules/FileManagerModule';
 import { ChatModule } from '../modules/ChatModule';
@@ -107,6 +108,7 @@ const components: Record<string, ComponentType> = {
   'blog': BlogModule,
   'faq': FaqModule,
   'quiz': QuizModule,
+  'device-check': DeviceCheckModule,
   'calendar': CalendarModule,
   'file-manager': FileManagerModule,
   'todo': TodoModule,

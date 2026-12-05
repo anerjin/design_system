@@ -1,0 +1,195 @@
+/*
+ * 화상 회의 타일 — 기기 확인 모듈(NW-M-DEVICE-CHECK)과 회의 레이아웃(NW-L-MEETING)이 같이 쓴다(video-tile.tsx).
+ *
+ *   .video-tile                [data-camera on|off] [data-speaking] [data-blur] [data-tone 0–4]
+ *   .video-tile-feed           가짜 화면(카메라 켜짐: 색 바탕 + 빛 번짐 + 천천히 흔들리는 머리글자)
+ *   .video-tile-name           왼쪽 아래 이름표(마이크 상태 · 이름 · 보조 글)
+ *   .video-tile-hand           왼쪽 위 손 듦
+ *   .video-tile-actions        오른쪽 위 버튼(키보드 포커스 · 마우스를 올리면 보인다)
+ *
+ * Motion: 말하기 테두리는 색만 바뀐다(duration-base). 카메라가 켜진 화면은 머리글자가 숨 쉬듯 떠다닌다(× --nw-motion, 줄인 모션에서 멈춤).
+ */
+.video-tile {
+  --_tone: var(--nw-ink-subtle);
+  container: video-tile / size;
+  position: relative;
+  min-width: 0;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--nw-radius-box);
+  background: var(--nw-surface);
+  color: var(--nw-ink);
+  isolation: isolate;
+}
+.video-tile[data-tone='1'] {
+  --_tone: var(--nw-tone-1);
+}
+.video-tile[data-tone='2'] {
+  --_tone: var(--nw-tone-2);
+}
+.video-tile[data-tone='3'] {
+  --_tone: var(--nw-tone-3);
+}
+.video-tile[data-tone='4'] {
+  --_tone: var(--nw-tone-4);
+}
+
+/* 말하는 중: 안쪽 테두리 */
+.video-tile::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 2px transparent;
+  pointer-events: none;
+  transition: box-shadow calc(var(--nw-duration-base) * var(--nw-motion)) var(--nw-ease-out);
+}
+.video-tile[data-speaking]::after {
+  box-shadow: inset 0 0 0 3px var(--nw-success);
+}
+
+.video-tile-feed {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  transition: background-color var(--nw-transition-fast);
+}
+.video-tile[data-camera='on'] .video-tile-feed {
+  background:
+    radial-gradient(70% 90% at 50% 105%, color-mix(in oklab, var(--_tone) 34%, transparent), transparent 70%),
+    radial-gradient(60% 60% at 18% 12%, color-mix(in oklab, var(--nw-card) 55%, transparent), transparent 70%),
+    color-mix(in oklab, var(--_tone) 16%, var(--nw-surface));
+}
+.video-tile[data-camera='on'][data-blur] .video-tile-feed {
+  background:
+    radial-gradient(80% 100% at 50% 100%, color-mix(in oklab, var(--_tone) 22%, transparent), transparent 75%),
+    color-mix(in oklab, var(--_tone) 10%, var(--nw-surface));
+}
+
+.video-tile-avatar {
+  transition: scale var(--nw-spring-pop);
+}
+.video-tile[data-camera='on'] .video-tile-avatar {
+  scale: 1.35;
+  animation: video-tile-live 6s var(--nw-ease-in-out) infinite alternate;
+}
+@keyframes video-tile-live {
+  from {
+    translate: calc(-4px * var(--nw-motion)) calc(2px * var(--nw-motion));
+  }
+  to {
+    translate: calc(5px * var(--nw-motion)) calc(-3px * var(--nw-motion));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .video-tile[data-camera='on'] .video-tile-avatar {
+    animation: none;
+  }
+}
+/* 작은 타일에서는 머리글자를 줄인다(좁은 화면 · 여러 명 격자 · 발표자 보기의 줄) */
+@container video-tile (max-height: 200px) {
+  .video-tile-avatar {
+    scale: 0.7;
+  }
+  .video-tile[data-camera='on'] .video-tile-avatar {
+    scale: 0.8;
+  }
+}
+@container video-tile (max-height: 110px) {
+  .video-tile-avatar {
+    scale: 0.6;
+  }
+  .video-tile[data-camera='on'] .video-tile-avatar {
+    scale: 0.8;
+  }
+}
+
+.video-tile-notice {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  max-width: 80%;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-sm);
+  line-height: var(--nw-text-sm-leading);
+  text-align: center;
+}
+
+.video-tile-name,
+.video-tile-hand {
+  position: absolute;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: var(--nw-radius-pill);
+  background: color-mix(in oklab, var(--nw-card) 84%, transparent);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: var(--nw-ink);
+  font-size: var(--nw-text-xs);
+  line-height: var(--nw-text-xs-leading);
+}
+.video-tile-name {
+  inset-inline-start: 8px;
+  inset-block-end: 8px;
+  max-width: calc(100% - 16px);
+}
+.video-tile[data-label='top'] .video-tile-name {
+  inset-block-end: auto;
+  inset-block-start: 8px;
+}
+.video-tile-label {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: var(--nw-weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.video-tile-tag {
+  flex: none;
+  color: var(--nw-ink-muted);
+}
+.video-tile-mic {
+  flex: none;
+}
+.video-tile-mic[data-off] {
+  color: var(--nw-error-strong);
+}
+
+.video-tile-hand {
+  inset-inline-start: 8px;
+  inset-block-start: 8px;
+  padding: 4px;
+  background: var(--nw-warning);
+  color: var(--nw-warning-content);
+  animation: nw-pop var(--nw-spring-bounce) backwards;
+}
+
+.video-tile-actions {
+  position: absolute;
+  z-index: 2;
+  inset-inline-end: 6px;
+  inset-block-start: 6px;
+  display: flex;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity var(--nw-transition-fast);
+}
+.video-tile:focus-within .video-tile-actions,
+.video-tile-actions:has([aria-expanded='true'], [aria-pressed='true']) {
+  opacity: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .video-tile:hover .video-tile-actions {
+    opacity: 1;
+  }
+}
+@media (hover: none) {
+  .video-tile-actions {
+    opacity: 1;
+  }
+}

@@ -1,0 +1,131 @@
+/*
+ * NW-M-DEVICE-CHECK — 화상 회의 들어가기 전 기기 확인
+ *
+ *   .device-check            미리보기 | 설정(넓을 때 두 칸, 좁으면 위아래)
+ *   .device-check-preview    VideoTile(video-tile.css) + 아래 가운데 마이크 · 카메라 버튼
+ *   .device-check-side       회의 이름 · 참여 중인 사람 · 이름 · 기기 고르기 · 아래 줄(연결 상태 · 참여하기)
+ *
+ * Motion: 마이크 막대는 core Progress(값이 바뀌면 미끄러진다), 알림 · 확인 표시는 core가 나타나게 한다.
+ */
+.device-check {
+  container: device-check / inline-size;
+}
+.device-check-body {
+  display: grid;
+  gap: 20px;
+}
+@container device-check (min-width: 600px) {
+  .device-check-body {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.device-check-preview {
+  position: relative;
+}
+.device-check-toggles {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 12px;
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  pointer-events: none;
+}
+.device-check-toggles > * {
+  pointer-events: auto;
+}
+/* 좁으면 버튼을 화면 아래로 — 머리글자를 가리지 않게 */
+@container device-check (max-width: 420px) {
+  .device-check-toggles {
+    position: static;
+    margin-block-start: 10px;
+  }
+}
+.device-check-skeleton {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--nw-radius-round);
+}
+
+.device-check-side {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.device-check-head {
+  display: grid;
+  gap: 4px;
+}
+.device-check-kicker {
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-weight: var(--nw-weight-medium);
+}
+.device-check-title {
+  margin: 0;
+  font-size: var(--nw-text-lg);
+  line-height: var(--nw-text-lg-leading);
+  font-weight: var(--nw-weight-strong);
+}
+.device-check-attendees {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-block-start: 4px;
+}
+
+.device-check-devices {
+  display: grid;
+  gap: 14px;
+}
+.device-check-select-skeleton {
+  height: 32px;
+  border-radius: var(--nw-radius-field);
+}
+.device-check-meter-text {
+  margin: 0;
+}
+.device-check-speaker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+.device-check-ask {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.device-check-ok {
+  justify-self: start;
+}
+.device-check-alert {
+  margin-block-start: 2px;
+}
+
+.device-check-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block-start: 14px;
+  border-block-start: var(--nw-divider-width) solid var(--nw-divider-color);
+}
+.device-check-network {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.device-check-actions {
+  display: flex;
+  gap: 8px;
+  margin-inline-start: auto;
+}
