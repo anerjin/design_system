@@ -5,6 +5,7 @@ import {
   Button,
   Checkbox,
   Drawer,
+  EmptyState,
   Icon,
   Input,
   Modal,
@@ -152,7 +153,7 @@ export function StorefrontLayout() {
   /** 필터 칩을 뺀 뒤 — 같은 자리의 칩, 없으면 결과 개수로 포커스를 옮긴다(누른 칩이 사라지므로) */
   const refocusChips = (index: number) =>
     requestAnimationFrame(() => {
-      const chipsLeft = chipsRef.current?.querySelectorAll<HTMLElement>('.storefront-chip:not(.storefront-chip--clear)');
+      const chipsLeft = chipsRef.current?.querySelectorAll<HTMLElement>('.nw-badge__close');
       if (chipsLeft?.length) chipsLeft[Math.min(index, chipsLeft.length - 1)].focus();
       else countRef.current?.focus();
     });
@@ -281,13 +282,15 @@ export function StorefrontLayout() {
           </Button>
         </>
       ) : (
-        <div className="storefront-empty">
-          <Icon name="shopping-bag" size={28} />
-          <strong>장바구니가 비었습니다</strong>
-          <Button size="sm" variant="surface" onClick={() => setCartOpen(false)}>
-            쇼핑 계속하기
-          </Button>
-        </div>
+        <EmptyState
+          icon={<Icon name="shopping-bag" />}
+          title="장바구니가 비었습니다"
+          actions={
+            <Button size="sm" variant="surface" onClick={() => setCartOpen(false)}>
+              쇼핑 계속하기
+            </Button>
+          }
+        />
       )}
     </section>
   );
@@ -321,6 +324,7 @@ export function StorefrontLayout() {
               leftIcon={<Icon name="search" size={14} />}
               placeholder="상품 검색"
               aria-label="상품 검색"
+              clearable
               value={query}
               onChange={(event) => {
                 setQuery(event.target.value);
@@ -329,11 +333,7 @@ export function StorefrontLayout() {
             />
             <Button variant="ghost" className="storefront-cart-button" aria-label={`장바구니, ${count}개`} onClick={() => setCartOpen(true)}>
               <Icon name="shopping-bag" size={18} />
-              {count > 0 && (
-                <span key={count} className="storefront-cart-count" aria-hidden="true">
-                  {count}
-                </span>
-              )}
+              {count > 0 && <Badge count={count} size="xs" color="primary" className="storefront-cart-count" aria-hidden="true" />}
             </Button>
           </header>
 
@@ -364,24 +364,23 @@ export function StorefrontLayout() {
                 <ul ref={chipsRef} className="storefront-chips" aria-label="적용한 필터">
                   {chips.map((chip, index) => (
                     <li key={chip.key}>
-                      <button
-                        type="button"
-                        className="storefront-chip"
-                        onClick={() => {
+                      <Badge
+                        variant="outline"
+                        closable
+                        closeLabel={`${chip.label} 필터 빼기`}
+                        onClose={() => {
                           chip.clear();
                           refocusChips(index);
                         }}
-                        aria-label={`${chip.label} 필터 빼기`}
                       >
                         {chip.label}
-                        <Icon name="x" size={12} />
-                      </button>
+                      </Badge>
                     </li>
                   ))}
                   <li>
-                    <button type="button" className="storefront-chip storefront-chip--clear" onClick={clearFilters}>
+                    <Button variant="link" inline onClick={clearFilters}>
                       모두 지우기
-                    </button>
+                    </Button>
                   </li>
                 </ul>
               )}
@@ -409,15 +408,18 @@ export function StorefrontLayout() {
                                 </Badge>
                               )}
                             </div>
-                            <button
-                              type="button"
+                            <Button
+                              size="sm"
+                              variant="surface"
+                              shape="circle"
+                              color="error"
                               className="storefront-wish"
-                              aria-pressed={wished}
-                              aria-label={wished ? `${product.name} 찜 해제` : `${product.name} 찜하기`}
+                              pressed={wished}
+                              aria-label={`${product.name} 찜하기`}
                               onClick={() => toggleWish(product.id)}
                             >
-                              <Icon name="heart" size={16} fill={wished ? 'currentColor' : 'none'} />
-                            </button>
+                              <Icon name="heart" size={16} />
+                            </Button>
                             <Button size="xs" variant="surface" className="storefront-quick" onClick={() => openQuick(product)}>
                               빠르게 보기
                             </Button>
@@ -460,21 +462,25 @@ export function StorefrontLayout() {
                   </div>
                 </>
               ) : (
-                <div className="storefront-empty">
-                  <Icon name="search" size={28} />
-                  <strong>조건에 맞는 상품이 없습니다</strong>
-                  <span className="storefront-muted">필터를 줄이거나 다른 검색어를 써 보세요.</span>
-                  <Button
-                    size="sm"
-                    variant="surface"
-                    onClick={() => {
-                      setQuery('');
-                      clearFilters();
-                    }}
-                  >
-                    필터와 검색 지우기
-                  </Button>
-                </div>
+                <EmptyState
+                  size="lg"
+                  role="status"
+                  icon={<Icon name="search" />}
+                  title="조건에 맞는 상품이 없습니다"
+                  description="필터를 줄이거나 다른 검색어를 써 보세요."
+                  actions={
+                    <Button
+                      size="sm"
+                      variant="surface"
+                      onClick={() => {
+                        setQuery('');
+                        clearFilters();
+                      }}
+                    >
+                      필터와 검색 지우기
+                    </Button>
+                  }
+                />
               )}
             </main>
           </div>
@@ -519,15 +525,16 @@ export function StorefrontLayout() {
                   >
                     {quick.inStock ? `${won(quick.price * quickQty)} 담기` : '품절'}
                   </Button>
-                  <button
-                    type="button"
-                    className="storefront-wish storefront-wish--inline"
-                    aria-pressed={wish.includes(quick.id)}
-                    aria-label={wish.includes(quick.id) ? '찜 해제' : '찜하기'}
+                  <Button
+                    variant="outline"
+                    shape="circle"
+                    color="error"
+                    pressed={wish.includes(quick.id)}
+                    aria-label="찜하기"
                     onClick={() => toggleWish(quick.id)}
                   >
-                    <Icon name="heart" size={18} fill={wish.includes(quick.id) ? 'currentColor' : 'none'} />
-                  </button>
+                    <Icon name="heart" size={18} />
+                  </Button>
                 </div>
                 {quick.freeShipping && <span className="storefront-muted">무료배송 · 오늘 오후 2시 전 주문하면 내일 도착</span>}
               </div>

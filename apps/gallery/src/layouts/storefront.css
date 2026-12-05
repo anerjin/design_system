@@ -60,21 +60,11 @@
 .storefront-cart-button {
   position: relative;
 }
+/* Badge count, pinned to the bag icon's corner */
 .storefront-cart-count {
   position: absolute;
   top: -2px;
   inset-inline-end: -2px;
-  display: grid;
-  place-items: center;
-  min-width: 1.15rem;
-  height: 1.15rem;
-  padding: 0 4px;
-  border-radius: var(--nw-radius-pill);
-  background: var(--nw-primary);
-  color: var(--nw-primary-content);
-  font-size: 0.6875rem;
-  font-weight: 700;
-  animation: nw-pop var(--nw-spring-bounce);
 }
 
 /* ---- Body -------------------------------------------------------------- */
@@ -176,44 +166,16 @@
 .storefront-sort {
   width: auto;
 }
+/* Applied filters: Badge closable chips + a link button */
 .storefront-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  align-items: center;
+  gap: 6px 8px;
+  font-size: var(--nw-text-xs);
   margin: 0;
   padding: 0;
   list-style: none;
-}
-.storefront-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 1.75rem;
-  padding: 0 10px;
-  border: var(--nw-border-width) solid var(--nw-line-strong);
-  border-radius: var(--nw-radius-pill);
-  background: var(--nw-card);
-  color: var(--nw-ink);
-  font: inherit;
-  font-size: var(--nw-text-xs);
-  cursor: pointer;
-  animation: nw-pop var(--nw-spring-pop);
-  transition: background-color var(--nw-transition-fast);
-}
-.storefront-chip:focus-visible {
-  outline: none;
-  box-shadow: var(--nw-focus-ring);
-}
-@media (hover: hover) and (pointer: fine) {
-  .storefront-chip:hover {
-    background: var(--nw-elevated);
-  }
-}
-.storefront-chip--clear {
-  border-color: transparent;
-  background: transparent;
-  color: var(--nw-ink-muted);
-  text-decoration: underline;
 }
 
 /* ---- Grid & cards ------------------------------------------------------ */
@@ -280,35 +242,11 @@
   display: flex;
   gap: 4px;
 }
+/* Button pressed (찜), pinned to the art's corner */
 .storefront-wish {
   position: absolute;
   top: 6px;
   inset-inline-end: 6px;
-  display: grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--nw-card) 85%, transparent);
-  color: var(--nw-ink);
-  cursor: pointer;
-  transition: scale var(--nw-spring-press);
-}
-.storefront-wish--inline {
-  position: static;
-  border: var(--nw-border-width) solid var(--nw-line-strong);
-}
-.storefront-wish:active {
-  scale: calc(1 - var(--nw-motion) * 0.15);
-}
-.storefront-wish[aria-pressed='true'] > svg {
-  animation: nw-pop var(--nw-spring-bounce);
-}
-.storefront-wish:focus-visible {
-  outline: none;
-  box-shadow: var(--nw-focus-ring);
 }
 .storefront-quick {
   position: absolute;
@@ -399,18 +337,6 @@
   justify-items: center;
   gap: 10px;
   padding-top: 8px;
-}
-.storefront-empty {
-  display: grid;
-  justify-items: center;
-  gap: 10px;
-  padding: 56px 16px;
-  color: var(--nw-ink-muted);
-  text-align: center;
-  animation: nw-fade-in var(--nw-transition-base);
-}
-.storefront-empty strong {
-  color: var(--nw-ink);
 }
 
 /* ---- Drawers ----------------------------------------------------------- */
