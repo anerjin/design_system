@@ -17,6 +17,10 @@ export interface RadialProgressProps extends React.HTMLAttributes<HTMLDivElement
   value?: number;
   /** 진행 링 색상. 주지 않으면 테마의 선택 색(--nw-selected). @default undefined */
   color?: Color;
+  /**
+   * 역할 이름이 아닌 CSS 색(`var(--nw-cat-2)`, 종류마다 정한 색 …). `color`보다 앞선다. 배경 링은 그대로 회색
+   */
+  fill?: string;
   /** 지름 (CSS 길이). @default '5rem' */
   size?: string;
   /** 링 두께 (CSS 길이). 기본값은 지름의 1/14. */
@@ -33,12 +37,18 @@ export interface RadialProgressProps extends React.HTMLAttributes<HTMLDivElement
  * 둥근 SVG 선 하나가 양 끝 둥근 캡까지 그린다. 배경 링은 가라앉은 표면색이다.
  * 지름·두께·값은 인라인 변수(`--size`, `--thickness`, `--value`)로 CSS에 넘긴다.
  * 링은 마운트 때 0부터, 값이 바뀌면 이전 값부터 채워지고 가운데 숫자(CSS 카운터)가 함께 센다.
+ *
+ * ```tsx
+ * <RadialProgress value={70} color="success" />           // 상태
+ * <RadialProgress value={40} fill="var(--nw-cat-3)" />    // 종류(분류색)
+ * ```
  */
 export const RadialProgress = forwardRef<HTMLDivElement, RadialProgressProps>(
   (
     {
       value = 0,
       color,
+      fill,
       size = '5rem',
       thickness,
       showValue = true,
@@ -60,6 +70,7 @@ export const RadialProgress = forwardRef<HTMLDivElement, RadialProgressProps>(
             '--value': clamped,
             '--size': size,
             '--thickness': thickness ?? 'calc(var(--size) / 14)',
+            ...(fill ? { '--_tone': fill } : null),
             ...style,
           } as React.CSSProperties
         }

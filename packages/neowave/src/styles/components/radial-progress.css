@@ -6,6 +6,8 @@
  *
  *   .nw-radial-progress           square box, value centered
  *     --neutral … --error         ring color (default primary)
+ *     style="--_tone: …"          the fill prop (any CSS color, e.g. a category color) wins over the
+ *                                 color classes; the track stays gray
  *   .nw-radial-progress__ring     rotated so progress starts at 12 o'clock
  *   .nw-radial-progress__track    sunken background ring
  *   .nw-radial-progress__fill     progress arc; closes into a full ring at 100

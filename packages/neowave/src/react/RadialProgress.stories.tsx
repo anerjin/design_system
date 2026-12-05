@@ -19,6 +19,7 @@ const meta: Meta<typeof RadialProgress> = {
       props: [
         { name: 'value', type: 'number', defaultValue: '0', description: '0~100' },
         { name: 'color', type: 'neutral | primary | … | error', description: '링 색. 없으면 테마의 선택 색(selected)' },
+        { name: 'fill', type: 'string', description: "역할 이름이 아닌 CSS 색(종류마다 분류색 'var(--nw-cat-2)' …). color보다 앞선다. 배경 링은 회색 그대로" },
         { name: 'size', type: 'string', defaultValue: "'5rem'", description: '지름 (CSS 길이)' },
         { name: 'thickness', type: 'string', description: '링 두께 (CSS 길이), 기본값은 지름의 1/14' },
         { name: 'showValue', type: 'boolean', defaultValue: 'true', description: '중앙 퍼센트 표시' },
@@ -125,6 +126,27 @@ export const Colors: Story = {
       ).map(([color, label]) => (
         <div key={color} className="ex-stack ex-items-center">
           <RadialProgress value={70} color={color} aria-label={`${label} 진행률`} />
+          <span className="ex-caption">{label}</span>
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+/** 상태가 아니라 종류를 나눌 때(타이머 단계, 프로젝트 …)는 분류색을 fill로. 같은 종류는 늘 같은 번호 */
+export const Fill: Story = {
+  name: '분류색 (fill)',
+  render: () => (
+    <div className="ex-row ex-items-end ex-gap-7">
+      {(
+        [
+          ['var(--nw-cat-1)', '집중', 64],
+          ['var(--nw-cat-3)', '짧은 휴식', 40],
+          ['var(--nw-cat-2)', '긴 휴식', 82],
+        ] as const
+      ).map(([fill, label, value]) => (
+        <div key={label} className="ex-stack ex-items-center">
+          <RadialProgress value={value} fill={fill} aria-label={`${label} 진행률`} />
           <span className="ex-caption">{label}</span>
         </div>
       ))}
