@@ -286,6 +286,14 @@ export const layoutCatalog = [
     source: 'MailLayout.tsx',
   },
   {
+    id: 'meeting',
+    pageId: 'NW-L-MEETING',
+    title: '화상 회의',
+    tab: 'tool',
+    group: '커뮤니케이션',
+    source: 'MeetingLayout.tsx',
+  },
+  {
     id: 'course',
     pageId: 'NW-L-COURSE',
     title: '온라인 강의',

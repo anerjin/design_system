@@ -1,0 +1,531 @@
+/*
+ * NW-L-MEETING 화상 회의
+ *
+ *   .meeting                 [data-phase lobby|call|ended] — 높이를 채우는 앱 화면
+ *   .meeting-lobby           들어가기 전: 가운데 카드에 기기 확인 모듈(NW-M-DEVICE-CHECK)
+ *   .meeting-bar             위: 회의 이름 · 진행 시간 · 녹화 중 · 보기 방식
+ *   .meeting-body            무대 | 패널(좁으면 패널이 무대 위에 겹친다)
+ *   .meeting-stage           [data-view grid|speaker] 격자(.meeting-grid) 또는 크게 하나(.meeting-main) + 줄(.meeting-strip)
+ *   .meeting-share           공유 중인 화면(가짜 발표 자료)
+ *   .meeting-reactions       떠오르는 반응 · .meeting-caption 자막
+ *   .meeting-panel           참여자 · 채팅
+ *   .meeting-controls        아래 도구 줄
+ *   .meeting-ended           끝난 뒤: 요약 + 통화 품질 별점
+ * 타일 모양은 modules/video-tile.css.
+ *
+ * Motion
+ * - 타일은 차례로 튀어나온다(nw-pop × --i), 보기를 바꾸면 무대가 살짝 커지며 들어온다.
+ * - 반응은 아래에서 떠올라 사라진다(이동 × --nw-motion — 줄인 모션에서는 제자리에서 흐려짐).
+ * - 자막 줄은 바뀔 때마다 흐려졌다 나타난다. 패널은 옆에서 들어온다(× --nw-motion).
+ * - 발표 자료의 막대는 왼쪽부터 자란다(scale × --nw-motion).
+ */
+.meeting {
+  container: meeting / inline-size;
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: max(620px, calc(100dvh - var(--shell-header, 56px) - 72px));
+  min-width: 0;
+  overflow: hidden;
+  background: var(--nw-canvas);
+  color: var(--nw-ink);
+  font-size: var(--nw-text-sm);
+}
+.meeting[data-phase='lobby'],
+.meeting[data-phase='ended'] {
+  grid-template-rows: minmax(0, 1fr);
+}
+
+/* ---- 들어가기 전 ---------------------------------------------------------------- */
+.meeting-lobby {
+  overflow: auto;
+  padding: 32px 16px;
+}
+.meeting-lobby-card {
+  box-sizing: border-box;
+  width: min(100%, 960px);
+  margin-inline: auto;
+  padding: 24px;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-box);
+  background: var(--nw-card);
+  animation: nw-rise-in var(--nw-duration-slow) var(--nw-ease-out) backwards;
+}
+
+/* ---- 위 줄 ----------------------------------------------------------------------- */
+.meeting-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  padding: 10px 16px;
+  border-block-end: var(--nw-divider-width) solid var(--nw-divider-color);
+  background: var(--nw-card);
+}
+.meeting-bar-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.meeting-title {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--nw-text-base);
+  line-height: var(--nw-text-base-leading);
+  font-weight: var(--nw-weight-strong);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.meeting-bar-time {
+  flex: none;
+  color: var(--nw-ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+.meeting-recording {
+  flex: none;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- 몸통: 무대 | 패널 ------------------------------------------------------------ */
+.meeting-body {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-height: 0;
+}
+
+.meeting-stage {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  padding: 12px;
+  overflow: auto;
+  animation: meeting-stage-in var(--nw-duration-base) var(--nw-ease-out);
+}
+@keyframes meeting-stage-in {
+  from {
+    opacity: 0;
+    scale: calc(1 - 0.02 * var(--nw-motion));
+  }
+}
+.meeting-stage[data-view='speaker'] {
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 10px;
+  overflow: hidden;
+}
+
+.meeting-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--meeting-cols, 2), minmax(0, 1fr));
+  align-content: center;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.meeting-grid > li,
+.meeting-strip > li {
+  min-width: 0;
+  animation: nw-pop var(--nw-spring-pop) backwards;
+}
+.meeting-grid > li:nth-child(2),
+.meeting-strip > li:nth-child(2) {
+  animation-delay: 40ms;
+}
+.meeting-grid > li:nth-child(3),
+.meeting-strip > li:nth-child(3) {
+  animation-delay: 80ms;
+}
+.meeting-grid > li:nth-child(n + 4),
+.meeting-strip > li:nth-child(n + 4) {
+  animation-delay: 120ms;
+}
+
+/* 발표자 보기: 남은 높이를 채우는 16:9 하나 */
+.meeting-main {
+  container: meeting-main / size;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+}
+.meeting-main > .meeting-tile,
+.meeting-main > .meeting-share {
+  width: min(100cqw, calc(100cqh * 16 / 9));
+}
+.meeting-strip {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 0 0 2px;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: thin;
+}
+.meeting-strip > li {
+  flex: 0 0 168px;
+}
+
+/* ---- 공유 화면 ------------------------------------------------------------------- */
+.meeting-share {
+  position: relative;
+  box-sizing: border-box;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-box);
+  background: var(--nw-card);
+}
+.meeting-share-slide {
+  display: grid;
+  align-content: center;
+  gap: 4%;
+  height: 100%;
+  padding: 6% 8%;
+  box-sizing: border-box;
+}
+.meeting-share-bars {
+  display: grid;
+  gap: 10px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.meeting-share-bars > li {
+  width: var(--meeting-bar);
+  height: 12px;
+  border-radius: var(--nw-radius-pill);
+  background: color-mix(in oklab, var(--nw-ink) 18%, var(--nw-card));
+  transform-origin: left center;
+  animation: meeting-bar-grow var(--nw-duration-slow) var(--nw-ease-out) calc(var(--i, 0) * 80ms) backwards;
+}
+.meeting-share-bars > li:first-child {
+  background: var(--nw-selected);
+}
+@keyframes meeting-bar-grow {
+  from {
+    scale: calc(1 - var(--nw-motion)) 1;
+  }
+}
+.meeting-share-bar {
+  position: absolute;
+  inset-block-start: 10px;
+  inset-inline: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: calc(100% - 20px);
+  margin-inline: auto;
+  padding: 4px 4px 4px 12px;
+  border-radius: var(--nw-radius-pill);
+  background: color-mix(in oklab, var(--nw-card) 90%, transparent);
+  box-shadow: var(--nw-shadow-sm);
+  font-size: var(--nw-text-xs);
+}
+.meeting-share-bar > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ---- 반응 · 자막 ------------------------------------------------------------------ */
+.meeting-reactions {
+  position: absolute;
+  inset: auto 0 64px;
+  height: 0;
+  pointer-events: none;
+}
+.meeting-reaction {
+  position: absolute;
+  inset-inline-start: calc(var(--meeting-x) * 100%);
+  inset-block-end: 0;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  animation: meeting-float 2.6s var(--nw-ease-out) forwards;
+}
+.meeting-reaction-emoji {
+  font-size: 2rem;
+  line-height: 1;
+}
+.meeting-reaction-by {
+  padding: 1px 6px;
+  border-radius: var(--nw-radius-pill);
+  background: color-mix(in oklab, var(--nw-card) 88%, transparent);
+  color: var(--nw-ink);
+  font-size: var(--nw-text-xs);
+}
+@keyframes meeting-float {
+  from {
+    opacity: 0;
+    translate: 0 0;
+    scale: calc(1 - 0.4 * var(--nw-motion));
+  }
+  15% {
+    opacity: 1;
+    scale: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    translate: calc(12px * var(--nw-motion)) calc(-200px * var(--nw-motion));
+  }
+}
+
+.meeting-caption {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 16px;
+  width: max-content;
+  max-width: min(70%, 640px);
+  margin: 0 auto;
+  padding: 8px 14px;
+  border-radius: var(--nw-radius-md);
+  background: color-mix(in oklab, var(--nw-ink) 82%, transparent);
+  color: var(--nw-canvas);
+  font-size: var(--nw-text-base);
+  line-height: var(--nw-text-base-leading);
+  text-align: center;
+  animation: nw-fade-in var(--nw-duration-base) var(--nw-ease-out);
+}
+.meeting-stage[data-view='speaker'] .meeting-caption {
+  inset-block-end: 132px;
+}
+
+/* ---- 패널 ------------------------------------------------------------------------ */
+.meeting-panel {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  width: 340px;
+  min-height: 0;
+  border-inline-start: var(--nw-divider-width) solid var(--nw-divider-color);
+  background: var(--nw-card);
+  animation: meeting-panel-in var(--nw-duration-base) var(--nw-ease-out);
+}
+@keyframes meeting-panel-in {
+  from {
+    opacity: 0;
+    translate: calc(16px * var(--nw-motion)) 0;
+  }
+}
+.meeting-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 8px 0 12px;
+}
+
+.meeting-people {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 0;
+}
+.meeting-people-tools {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+}
+.meeting-people-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.meeting-people-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+.meeting-people-list {
+  margin: 0;
+  padding: 0 6px 12px;
+  overflow: auto;
+  list-style: none;
+}
+.meeting-person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 4px 6px;
+  border-radius: var(--nw-radius-item);
+  animation: nw-rise-in var(--nw-duration-base) var(--nw-ease-out) backwards;
+}
+.meeting-person[data-hand] {
+  background: color-mix(in oklab, var(--nw-warning) 10%, transparent);
+}
+.meeting-person-name {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.meeting-person-label {
+  overflow: hidden;
+  font-weight: var(--nw-weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.meeting-person-tag {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.meeting-person-state {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  color: var(--nw-ink-muted);
+}
+.meeting-person-icon[data-off] {
+  color: var(--nw-error-strong);
+}
+
+.meeting-chat {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 0;
+}
+.meeting-chat-list {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  margin: 0;
+  padding: 12px;
+  overflow: auto;
+  list-style: none;
+}
+.meeting-chat-list:focus-visible {
+  outline: none;
+  box-shadow: var(--nw-focus-ring-inset);
+}
+.meeting-chat-list > li {
+  animation: nw-rise-in var(--nw-duration-base) var(--nw-ease-out) backwards;
+}
+.meeting-chat-system {
+  justify-self: center;
+  max-width: 90%;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  text-align: center;
+}
+.meeting-chat-time {
+  margin-inline-start: 4px;
+  color: var(--nw-ink-subtle);
+  font-size: var(--nw-text-xs);
+}
+.meeting-chat-composer {
+  margin: 0 12px 12px;
+}
+
+/* ---- 아래 도구 줄 ----------------------------------------------------------------- */
+.meeting-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border-block-start: var(--nw-divider-width) solid var(--nw-divider-color);
+  background: var(--nw-card);
+}
+.meeting-controls-main,
+.meeting-controls-side {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.meeting-controls-side > span {
+  overflow: hidden;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.meeting-controls-end {
+  justify-content: flex-end;
+}
+.meeting-reaction-picker {
+  display: flex;
+  gap: 2px;
+}
+.meeting-reaction-picker > button {
+  font-size: 1.25rem;
+}
+
+/* ---- 끝난 뒤 --------------------------------------------------------------------- */
+.meeting-ended {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 28px;
+  padding: 32px 16px;
+  overflow: auto;
+}
+.meeting-rate {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 16px 24px;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-box);
+  background: var(--nw-card);
+  animation: nw-rise-in var(--nw-duration-slow) var(--nw-ease-out) 120ms backwards;
+}
+.meeting-rate-label {
+  margin: 0;
+  font-weight: var(--nw-weight-medium);
+}
+
+/* ---- 좁은 화면 ------------------------------------------------------------------- */
+@container meeting (max-width: 760px) {
+  .meeting-panel {
+    position: absolute;
+    z-index: 5;
+    inset-block: 0;
+    inset-inline-end: 0;
+    width: min(360px, 100%);
+    box-shadow: var(--nw-shadow-lg);
+  }
+  .meeting-controls {
+    grid-template-columns: auto minmax(0, 1fr);
+    padding-inline: 10px;
+  }
+  .meeting-controls > .meeting-controls-side:first-child {
+    display: none;
+  }
+  .meeting-controls-main {
+    gap: 6px;
+  }
+  .meeting-strip > li {
+    flex-basis: 132px;
+  }
+  .meeting-stage[data-view='speaker'] .meeting-caption {
+    inset-block-end: 100px;
+  }
+}
+@container meeting (max-width: 560px) {
+  .meeting-view-label,
+  .meeting-leave-label {
+    display: none;
+  }
+  .meeting-controls {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 8px;
+  }
+  .meeting-lobby-card {
+    padding: 16px;
+  }
+  .meeting-caption {
+    max-width: calc(100% - 24px);
+    font-size: var(--nw-text-sm);
+  }
+}

@@ -4,6 +4,13 @@ import { Avatar, Icon, type AvatarSize } from '@neowave/core';
 
 export type VideoTone = 0 | 1 | 2 | 3 | 4;
 
+/** 타일 · 아바타에 쓰는 머리글자 — 이름의 두 번째 글자(성 다음), 한 글자 이름이면 그 글자, 비었으면 '나' */
+export const initialsOf = (name: string) => {
+  const trimmed = name.trim();
+  if (!trimmed) return '나';
+  return trimmed.length > 1 ? trimmed.slice(1, 2) : trimmed;
+};
+
 export interface VideoTileProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
   /** 이름표 */
   name: string;

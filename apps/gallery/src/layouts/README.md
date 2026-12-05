@@ -50,6 +50,7 @@ gallery toolbar and preview container. Without a page ID the first layout (the l
 | 도구 · 일정 | `NW-L-CALENDAR` | 캘린더 | `CalendarLayout.tsx`, `calendar-app-model.ts`, `calendar-app-views.tsx`, `calendar-app-dialogs.tsx`, `calendar-app.css` |
 | 도구 · 커뮤니케이션 | `NW-L-TEAM-CHAT` | 팀 메신저 | `TeamChatLayout.tsx`, `team-chat-*.ts(x)`, `team-chat.css` |
 | 도구 · 커뮤니케이션 | `NW-L-MAIL` | 메일 | `MailLayout.tsx`, `MailData.ts`, `mail.css` |
+| 도구 · 커뮤니케이션 | `NW-L-MEETING` | 화상 회의 | `MeetingLayout.tsx`, `meeting-model.ts`, `meeting-stage.tsx`, `meeting-panel.tsx`, `meeting.css` |
 | 도구 · 학습 | `NW-L-COURSE` | 온라인 강의 | `CourseLayout.tsx`, `course-data.ts`, `course-player.tsx`, `course.css` |
 | 기타 · 인증 | `NW-L-LOGIN-1` · `-2` · `-3` | 로그인 타입 1~3 | `LoginType1~3.tsx`, `LoginForm.tsx`, `login-layouts.css` (+ 공용 틀 `EntryFrame.tsx`·`entry-frame.css`) |
 | 기타 · 인증 | `NW-L-SIGN-UP` | 회원가입 | `SignUpLayout.tsx` (+ EntryFrame, `SignUpModule`) |
@@ -156,6 +157,16 @@ controls continue to come from the design system.
 
 Every one keeps its data in memory for the mounted example and contacts no service.
 
+- **화상 회의** (`MeetingLayout`, `meeting-model.ts` · `-stage.tsx` · `-panel.tsx`): starts with the
+  device-check module (NW-M-DEVICE-CHECK) as the lobby, then a call screen: grid or speaker view
+  (share → pinned → speaking person gets the big tile), a speaking ring, pin, a fake shared slide,
+  floating reactions, raised hands in order, captions, recording, and a people/chat panel where
+  the host (me) mutes, mutes all, lowers hands and removes people. Tiles come from
+  `modules/video-tile.tsx`, shared with the device-check module. Keys `m` mic, `v` camera,
+  `h` hand, `g` view, `p` people, `c` chat, `?` help; ignored while typing. Others joining,
+  speaking, captions and chat replies are simulated on timers. Below 760px the panel overlays
+  the stage; below 480px share and captions move into the more menu. Leaving ends on a summary
+  with a call-quality rating.
 - **메일** (`MailLayout`): folder rail with unread counts and labels, message list (search,
   page-wide selection, bulk archive/read/delete, 20 per page), thread reader with inline
   reply/forward, and a docked compose window that minimizes. Keys `j`/`k` move, `e`

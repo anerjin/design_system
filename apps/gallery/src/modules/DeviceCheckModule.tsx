@@ -11,6 +11,7 @@ import {
   Input,
   Label,
   Progress,
+  SectionHeading,
   Select,
   Skeleton,
   Status,
@@ -18,7 +19,7 @@ import {
 } from '@neowave/core';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { notify } from '../shared/toast';
-import { VideoTile, type VideoTone } from './video-tile';
+import { VideoTile, initialsOf, type VideoTone } from './video-tile';
 
 export interface DeviceOption {
   value: string;
@@ -79,13 +80,6 @@ export interface DeviceCheckModuleProps {
 }
 
 type SpeakerTest = 'idle' | 'playing' | 'ask' | 'heard' | 'silent';
-
-/** 이름의 두 번째 글자(성 다음) — 한 글자 이름이면 그 글자 */
-export const initialsOf = (name: string) => {
-  const trimmed = name.trim();
-  if (!trimmed) return '나';
-  return trimmed.length > 1 ? trimmed.slice(1, 2) : trimmed;
-};
 
 /**
  * NW-M-DEVICE-CHECK — 화상 회의에 들어가기 전 카메라 · 마이크 · 스피커 확인.
@@ -277,10 +271,13 @@ export function DeviceCheckModule({
 
       <div className="device-check-side">
         <div className="device-check-head">
-          <p className="device-check-kicker">{mode === 'join' ? '참여 전 확인' : '기기 설정'}</p>
-          <h3 id={`${uid}-title`} className="device-check-title">
-            {meetingTitle}
-          </h3>
+          <SectionHeading
+            size="sm"
+            eyebrow={mode === 'join' ? '참여 전 확인' : '기기 설정'}
+            title={meetingTitle}
+            titleAs="h3"
+            titleProps={{ id: `${uid}-title` }}
+          />
           {mode === 'join' && attendees.length > 0 && (
             <div className="device-check-attendees">
               <AvatarGroup size="xs" max={3}>

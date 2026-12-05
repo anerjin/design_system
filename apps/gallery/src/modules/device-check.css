@@ -59,18 +59,6 @@
   display: grid;
   gap: 4px;
 }
-.device-check-kicker {
-  margin: 0;
-  color: var(--nw-ink-muted);
-  font-size: var(--nw-text-xs);
-  font-weight: var(--nw-weight-medium);
-}
-.device-check-title {
-  margin: 0;
-  font-size: var(--nw-text-lg);
-  line-height: var(--nw-text-lg-leading);
-  font-weight: var(--nw-weight-strong);
-}
 .device-check-attendees {
   display: flex;
   align-items: center;

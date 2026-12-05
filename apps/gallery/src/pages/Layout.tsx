@@ -24,6 +24,7 @@ import { HelpdeskLayout } from '../layouts/HelpdeskLayout';
 import { CrmLayout } from '../layouts/CrmLayout';
 import { InvoicesLayout } from '../layouts/InvoicesLayout';
 import { WhiteboardLayout } from '../layouts/WhiteboardLayout';
+import { MeetingLayout } from '../layouts/MeetingLayout';
 import { NotesLayout } from '../layouts/NotesLayout';
 import { CalendarLayout } from '../layouts/CalendarLayout';
 import { ArticleLayout } from '../layouts/ArticleLayout';
@@ -64,6 +65,7 @@ const examples = {
   onboarding: OnboardingLayout,
   'three-column': ThreeColumnLayout,
   'whiteboard': WhiteboardLayout,
+  'meeting': MeetingLayout,
   notes: NotesLayout,
   'calendar-app': CalendarLayout,
   'dashboard-01': DashboardType01,
