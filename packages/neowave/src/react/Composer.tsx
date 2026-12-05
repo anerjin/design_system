@@ -52,7 +52,7 @@ export interface ComposerProps
    */
   showSubmitLabel?: boolean;
   /**
-   * 보내는 키. 'mod-enter'면 Ctrl(⌘)+Enter로 보내고 Enter는 줄을 바꾼다
+   * 보내는 키. 'mod-enter'면 Ctrl(⌘)+Enter로 보내고 Enter는 줄을 바꾼다. 보내기 버튼 툴팁에도 '(Ctrl+Enter)'가 붙는다
    * @default 'enter'
    */
   submitKey?: ComposerSubmitKey;
@@ -142,6 +142,8 @@ export const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(
         : (hint ?? `${HINT[submitKey]}${onStop ? ' 작성 중에는 Esc로 중지합니다.' : ''}`);
     const inline = layout === 'inline';
     const buttonLabel = stoppable ? stopLabel : submitLabel;
+    // 마우스로 보는 키 안내: Ctrl+Enter로 보내는 입력은 버튼 툴팁에 키를 붙인다
+    const buttonTitle = !stoppable && submitKey === 'mod-enter' ? `${submitLabel} (Ctrl+Enter)` : buttonLabel;
 
     // 내용에 맞춰 자란다. 최대 높이는 CSS(maxRows 줄)가 막고, 넘으면 안에서 스크롤한다
     const fit = useCallback(() => {
@@ -229,7 +231,7 @@ export const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(
             className="nw-composer__submit"
             data-stop={stoppable || undefined}
             aria-label={showSubmitLabel ? undefined : buttonLabel}
-            title={showSubmitLabel ? undefined : buttonLabel}
+            title={showSubmitLabel && buttonTitle === buttonLabel ? undefined : buttonTitle}
             disabled={stoppable ? false : busy || !ready}
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => {

@@ -26,7 +26,7 @@ const meta: Meta<typeof Composer> = {
         { name: 'submitLabel', type: 'string', defaultValue: "'보내기'" },
         { name: 'stopLabel', type: 'string', defaultValue: "'중지'" },
         { name: 'showSubmitLabel', type: 'boolean', defaultValue: 'false', description: '버튼에 아이콘 대신 이름' },
-        { name: 'submitKey', type: "'enter' | 'mod-enter'", defaultValue: "'enter'", description: 'mod-enter: Ctrl/⌘+Enter 보내기' },
+        { name: 'submitKey', type: "'enter' | 'mod-enter'", defaultValue: "'enter'", description: 'mod-enter: Ctrl/⌘+Enter 보내기, 버튼 툴팁에 키 표시' },
         { name: 'layout', type: "'stacked' | 'inline'", defaultValue: "'stacked'", description: 'inline: 한 줄 댓글' },
         { name: 'hint', type: 'string | false', description: '화면 낭독기용 키 안내' },
       ],

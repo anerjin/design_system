@@ -132,6 +132,14 @@ describe('Composer', () => {
     expect(onSubmit).toHaveBeenLastCalledWith('두 번째');
     const hint = document.getElementById(field().getAttribute('aria-describedby') ?? '');
     expect(hint?.textContent).toContain('Ctrl+Enter');
+    expect(sendButton().title).toBe('보내기 (Ctrl+Enter)');
+  });
+
+  it("submitKey='mod-enter' + showSubmitLabel: 글자 버튼에도 키 툴팁, 이름은 그대로", () => {
+    render(<Composer aria-label="댓글" submitKey="mod-enter" showSubmitLabel submitLabel="게시" />);
+    const button = screen.getByRole<HTMLButtonElement>('button', { name: '게시' });
+    expect(button.title).toBe('게시 (Ctrl+Enter)');
+    expect(button.textContent).toBe('게시');
   });
 
   it('기본 submitKey에서는 Ctrl+Enter로 보내지 않는다', () => {
