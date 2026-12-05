@@ -17,6 +17,7 @@ import {
   Badge,
   Button,
   Fieldset,
+  EmptyState,
   Icon,
   Input,
   Join,
@@ -466,11 +467,16 @@ function CalendarGrid({
         </div>
       </div>
       {visibleCount === 0 && (
-        <div key={rangeKey} className="calendar-empty" role="note">
-          <Icon name="calendar" size={20} />
-          <strong>{days.length > 1 ? '이번 주에는 일정이 없습니다' : '이 날에는 일정이 없습니다'}</strong>
-          <span className="module-small">빈 시간을 누르거나 ‘일정 추가’로 만들어 보세요.</span>
-        </div>
+        <EmptyState
+          key={rangeKey}
+          size="sm"
+          variant="soft"
+          className="calendar-empty"
+          role="note"
+          icon={<Icon name="calendar" size={18} />}
+          title={days.length > 1 ? '이번 주에는 일정이 없습니다' : '이 날에는 일정이 없습니다'}
+          description="빈 시간을 누르거나 ‘일정 추가’로 만들어 보세요."
+        />
       )}
     </div>
   );

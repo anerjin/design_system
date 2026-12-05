@@ -5,6 +5,7 @@ import {
   Badge,
   Button,
   Highlight,
+  EmptyState,
   Icon,
   Input,
   Join,
@@ -447,7 +448,7 @@ export function AiGenerateModule() {
                 </figure>
               ))}
               {pickedJobs.length === 1 && (
-                <div className="ai-generate-compare-empty" aria-hidden="true">
+                <div className="ai-generate-compare-slot" aria-hidden="true">
                   <Icon name="image" size={20} />
                   <span>B</span>
                 </div>
@@ -458,23 +459,24 @@ export function AiGenerateModule() {
       </AutoHeight>
 
       {jobs.length === 0 ? (
-        <div className="ai-generate-empty">
-          <span className="ai-generate-empty-icon" aria-hidden="true">
-            <Icon name="image-plus" size={22} />
-          </span>
-          <strong>아직 만든 이미지가 없습니다</strong>
-          <span className="module-small">프롬프트를 적고 스타일을 고른 뒤 생성을 눌러 보세요.</span>
-          <Button
-            size="sm"
-            variant="surface"
-            onClick={() => {
-              setPrompt('바람에 흔들리는 억새밭, 해 질 녘');
-              promptRef.current?.focus();
-            }}
-          >
-            예시 프롬프트 넣기
-          </Button>
-        </div>
+        <EmptyState
+          variant="dashed"
+          icon={<Icon name="image-plus" size={22} />}
+          title="아직 만든 이미지가 없습니다"
+          description="프롬프트를 적고 스타일을 고른 뒤 생성을 눌러 보세요."
+          actions={
+            <Button
+              size="sm"
+              variant="surface"
+              onClick={() => {
+                setPrompt('바람에 흔들리는 억새밭, 해 질 녘');
+                promptRef.current?.focus();
+              }}
+            >
+              예시 프롬프트 넣기
+            </Button>
+          }
+        />
       ) : (
         <ul className="ai-generate-queue" aria-label="생성 대기열" tabIndex={0}>
           {jobs.map((job) => {

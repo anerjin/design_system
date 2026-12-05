@@ -7,6 +7,7 @@ import {
   Button,
   Card,
   Highlight,
+  EmptyState,
   Icon,
   type IconName,
   Input,
@@ -278,20 +279,17 @@ export function BlogModule() {
             })}
           </ul>
         ) : (
-          <div className="blog-empty">
-            <span className="blog-empty-icon">
-              <Icon name="book-open" size={24} />
-            </span>
-            <strong>조건에 맞는 글이 없습니다</strong>
-            <p className="module-muted">
-              {term
-                ? '검색어를 줄이거나 다른 주제를 골라 보세요.'
-                : '이 주제에는 아직 글이 없습니다.'}
-            </p>
-            <Button size="sm" variant="surface" onClick={reset}>
-              필터 초기화
-            </Button>
-          </div>
+          <EmptyState
+            variant="dashed"
+            icon={<Icon name="book-open" size={22} />}
+            title="조건에 맞는 글이 없습니다"
+            description={term ? '검색어를 줄이거나 다른 주제를 골라 보세요.' : '이 주제에는 아직 글이 없습니다.'}
+            actions={
+              <Button size="sm" variant="surface" onClick={reset}>
+                필터 초기화
+              </Button>
+            }
+          />
         )}
       </AutoHeight>
       {totalPages > 1 && (

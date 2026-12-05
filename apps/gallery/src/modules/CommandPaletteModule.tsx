@@ -1,6 +1,6 @@
 import './command-palette.css';
 import { useId, useMemo, useRef, useState } from 'react';
-import { Button, CommandDialog, Icon, KbdGroup, type CommandGroup, type CommandItem, type IconName } from '@neowave/core';
+import { Button, CommandDialog, EmptyState, Icon, KbdGroup, type CommandGroup, type CommandItem, type IconName } from '@neowave/core';
 import { relativeTime } from '../shared/time';
 
 type GroupId = 'recent' | 'page' | 'action';
@@ -139,21 +139,25 @@ export function CommandPaletteModule() {
         groups={groups}
         onSelect={run}
         empty={(text) => (
-          <div className="command-palette-empty">
-            <Icon name="search" size={24} />
-            <strong>‘{text}’에 맞는 결과가 없습니다</strong>
-            <span className="module-small">다른 검색어를 쓰거나 도움말 센터에서 찾아보세요.</span>
-            <Button
-              size="xs"
-              variant="surface"
-              onClick={() => {
-                setQuery('');
-                inputRef.current?.focus();
-              }}
-            >
-              검색어 지우기
-            </Button>
-          </div>
+          <EmptyState
+            size="sm"
+            className="command-palette-empty"
+            icon={<Icon name="search" size={18} />}
+            title={`‘${text}’에 맞는 결과가 없습니다`}
+            description="다른 검색어를 쓰거나 도움말 센터에서 찾아보세요."
+            actions={
+              <Button
+                size="xs"
+                variant="surface"
+                onClick={() => {
+                  setQuery('');
+                  inputRef.current?.focus();
+                }}
+              >
+                검색어 지우기
+              </Button>
+            }
+          />
         )}
       />
     </div>

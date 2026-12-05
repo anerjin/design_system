@@ -84,15 +84,7 @@
   display: none;
 }
 
-/* ---- Empty-state slot (inside core .nw-command__empty) ---------------- */
+/* ---- Empty-state slot: core EmptyState inside core .nw-command__empty (which already pads) */
 .command-palette-empty {
-  display: grid;
-  justify-items: center;
-  gap: 8px;
-  padding-block: 4px;
-}
-.command-palette-empty strong {
-  color: var(--nw-ink);
-  font-size: var(--nw-text-sm);
-  overflow-wrap: anywhere;
+  padding-block: 0;
 }

@@ -311,30 +311,7 @@
   }
 }
 
-/* ---- Empty folder ------------------------------------------------------ */
-.file-manager-empty {
-  display: grid;
-  justify-items: center;
-  gap: 6px;
-  padding: 40px 16px;
-  border: var(--nw-border-width) dashed var(--nw-line-strong);
-  border-radius: var(--nw-radius-lg);
-  text-align: center;
-}
-.file-manager-empty > .nw-button {
-  margin-top: 8px;
-}
-.file-manager-empty-icon {
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  margin-bottom: 4px;
-  border-radius: 50%;
-  background: var(--nw-elevated);
-  color: var(--nw-ink-muted);
-  animation: nw-pop var(--nw-spring-bounce) backwards;
-}
+/* ---- Empty folder: core EmptyState ------------------------------------ */
 
 /* ---- Uploads ----------------------------------------------------------- */
 .file-manager-uploads {

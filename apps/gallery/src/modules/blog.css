@@ -360,30 +360,7 @@
   );
 }
 
-/* ---- No result -------------------------------------------------------- */
-.blog-empty {
-  display: grid;
-  justify-items: center;
-  gap: 8px;
-  padding: 40px 16px;
-  border: var(--nw-border-width-strong) dashed var(--nw-line-strong);
-  border-radius: var(--nw-radius-lg);
-  text-align: center;
-  animation: nw-rise-in var(--nw-transition-slow) both;
-}
-.blog-empty-icon {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  margin-bottom: 4px;
-  border-radius: var(--nw-radius-pill);
-  background: var(--nw-elevated);
-  color: var(--nw-ink-muted);
-}
-.blog-empty .nw-button {
-  margin-top: 8px;
-}
+/* ---- No result: core EmptyState ---------------------------------------- */
 
 /* ---- Preview (Modal) -------------------------------------------------- */
 .blog-preview {

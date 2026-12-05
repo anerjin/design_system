@@ -26,6 +26,7 @@ import {
   ContextMenuSubTrigger,
   ContextMenuTrigger,
   FileInput,
+  EmptyState,
   Icon,
   Input,
   Join,
@@ -699,21 +700,22 @@ export function FileManagerModule() {
         >
           <div key={`${folder}-${view}`} className="file-manager-slide" data-direction={direction}>
             {items.length === 0 ? (
-              <div className="file-manager-empty">
-                <span className="file-manager-empty-icon" aria-hidden="true">
-                  <Icon name="folder-open" size={28} />
-                </span>
-                <strong>이 폴더는 비어 있습니다</strong>
-                <span className="module-small">파일을 여기로 끌어다 놓거나 업로드하세요.</span>
-                <Button
-                  size="sm"
-                  variant="surface"
-                  leftIcon={<Icon name="upload" size={14} />}
-                  onClick={() => fileInput.current?.click()}
-                >
-                  파일 업로드
-                </Button>
-              </div>
+              <EmptyState
+                variant="dashed"
+                icon={<Icon name="folder-open" size={24} />}
+                title="이 폴더는 비어 있습니다"
+                description="파일을 여기로 끌어다 놓거나 업로드하세요."
+                actions={
+                  <Button
+                    size="sm"
+                    variant="surface"
+                    leftIcon={<Icon name="upload" size={14} />}
+                    onClick={() => fileInput.current?.click()}
+                  >
+                    파일 업로드
+                  </Button>
+                }
+              />
             ) : view === 'list' ? (
               <Table<Entry>
                 size="sm"

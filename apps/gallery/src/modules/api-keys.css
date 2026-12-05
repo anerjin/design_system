@@ -32,11 +32,9 @@
 .api-keys-expiry {
   white-space: nowrap;
 }
+/* core EmptyState in the table's empty cell, which already pads */
 .api-keys-empty {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--nw-ink-muted);
+  padding-block: 0;
 }
 
 /* Row motion */

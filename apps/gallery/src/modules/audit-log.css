@@ -235,7 +235,7 @@
   background: color-mix(in srgb, var(--nw-success) 12%, transparent);
   color: var(--nw-success-strong);
 }
-.audit-log-empty-value {
+.audit-log-none {
   color: var(--nw-ink-subtle);
 }
 
@@ -255,24 +255,7 @@
   }
 }
 
-/* ---- Empty / footer ---------------------------------------------------- */
-.audit-log-empty {
-  display: grid;
-  justify-items: center;
-  gap: 12px;
-  padding: 40px 16px;
-  border: var(--nw-border-width) dashed var(--nw-line-strong);
-  border-radius: var(--nw-radius-lg);
-  color: var(--nw-ink-muted);
-  text-align: center;
-  animation: nw-fade-in var(--nw-transition-base);
-}
-.audit-log-empty p {
-  display: grid;
-  gap: 4px;
-  margin: 0;
-  color: var(--nw-ink);
-}
+/* ---- Empty (core EmptyState) / footer --------------------------------- */
 .audit-log-more {
   justify-self: center;
 }

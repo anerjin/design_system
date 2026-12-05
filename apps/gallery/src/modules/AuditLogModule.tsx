@@ -5,6 +5,7 @@ import {
   Avatar,
   Badge,
   Button,
+  EmptyState,
   Icon,
   Input,
   Join,
@@ -86,7 +87,7 @@ const changeColumns: TableColumn<AuditChange>[] = [
     label: '변경 전',
     render: (value) =>
       value == null ? (
-        <span className="audit-log-empty-value">없음</span>
+        <span className="audit-log-none">없음</span>
       ) : (
         <del className="audit-log-before">{String(value)}</del>
       ),
@@ -96,7 +97,7 @@ const changeColumns: TableColumn<AuditChange>[] = [
     label: '변경 후',
     render: (value) =>
       value == null ? (
-        <span className="audit-log-empty-value">없음</span>
+        <span className="audit-log-none">없음</span>
       ) : (
         <ins className="audit-log-after">{String(value)}</ins>
       ),
@@ -302,16 +303,17 @@ export function AuditLogModule() {
           ))}
         </div>
       ) : (
-        <div className="audit-log-empty">
-          <Icon name="search" size={28} />
-          <p>
-            <strong>조건에 맞는 기록이 없습니다.</strong>
-            <span className="module-small">검색어를 바꾸거나 기간을 늘려 보세요.</span>
-          </p>
-          <Button size="sm" variant="surface" onClick={clearFilters}>
-            필터 초기화
-          </Button>
-        </div>
+        <EmptyState
+          variant="dashed"
+          icon={<Icon name="search" size={22} />}
+          title="조건에 맞는 기록이 없습니다."
+          description="검색어를 바꾸거나 기간을 늘려 보세요."
+          actions={
+            <Button size="sm" variant="surface" onClick={clearFilters}>
+              필터 초기화
+            </Button>
+          }
+        />
       )}
 
       {remaining > 0 ? (

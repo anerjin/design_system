@@ -7,6 +7,7 @@ import {
   Checkbox,
   CheckboxGroup,
   Fieldset,
+  EmptyState,
   Icon,
   Input,
   Label,
@@ -228,10 +229,12 @@ export function ApiKeysModule() {
         rowKey={(key) => key.id}
         rowClassName={(key) => (key.id === leaving ? 'api-keys-row-leaving' : key.id === fresh ? 'api-keys-row-fresh' : '')}
         emptyText={
-          <span className="api-keys-empty">
-            <Icon name="lock" size={20} />
-            발급한 키가 없습니다. 연동을 시작하려면 새 키를 발급하세요.
-          </span>
+          <EmptyState
+            size="sm"
+            className="api-keys-empty"
+            icon={<Icon name="lock" size={18} />}
+            description="발급한 키가 없습니다. 연동을 시작하려면 새 키를 발급하세요."
+          />
         }
       />
 
