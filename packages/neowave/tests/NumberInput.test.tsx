@@ -165,3 +165,24 @@ describe('NumberInput', () => {
     expect(plus().disabled).toBe(true);
   });
 });
+
+describe('NumberInput — grouping(천 단위 쉼표)', () => {
+  it('쉼표를 넣어 보여 주고, 쉼표를 친 값도 숫자로 확정한다', () => {
+    const onChange = vi.fn();
+    render(<NumberInput aria-label="단가" grouping step={10000} defaultValue={1800000} onChange={onChange} />);
+    const field = screen.getByRole<HTMLInputElement>('spinbutton', { name: '단가' });
+    expect(field.value).toBe('1,800,000');
+    expect(field.getAttribute('aria-valuenow')).toBe('1800000');
+    fireEvent.change(field, { target: { value: '2,500,000' } });
+    fireEvent.blur(field);
+    expect(onChange).toHaveBeenLastCalledWith(2500000);
+    expect(field.value).toBe('2,500,000');
+    fireEvent.keyDown(field, { key: 'ArrowUp' });
+    expect(onChange).toHaveBeenLastCalledWith(2510000);
+  });
+
+  it('grouping이 없으면 그대로(쉼표 없이) 보인다', () => {
+    render(<NumberInput aria-label="수량" defaultValue={12000} />);
+    expect(screen.getByRole<HTMLInputElement>('spinbutton', { name: '수량' }).value).toBe('12000');
+  });
+});

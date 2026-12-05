@@ -70,6 +70,19 @@ export const DecimalStep: Story = {
   },
 };
 
+/** 금액 — `grouping`이면 천 단위 쉼표(1,800,000). 쉼표를 쳐도 빼도 같은 값으로 확정한다 */
+export const Grouping: Story = {
+  render: () => {
+    const [price, setPrice] = useState(1800000);
+    return (
+      <div className="ex-stack">
+        <NumberInput aria-label="단가(원)" grouping value={price} onChange={setPrice} min={0} step={10000} />
+        <span className="ex-caption">₩{price.toLocaleString('ko-KR')}</span>
+      </div>
+    );
+  },
+};
+
 /** 비활성 · 읽기 전용 */
 export const Disabled: Story = {
   render: () => (

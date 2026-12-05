@@ -53,6 +53,11 @@ export interface NumberInputProps
   decrementLabel?: string;
   /** + 버튼 이름 @default '값 늘리기' */
   incrementLabel?: string;
+  /**
+   * 천 단위 쉼표(1,800,000) — 금액처럼 큰 수. 입력할 때 쉼표를 쳐도 되고 빼도 된다
+   * @default false
+   */
+  grouping?: boolean;
 }
 
 const decimals = (n: number) => (Number.isFinite(n) ? (String(n).split('.')[1] ?? '').length : 0);
@@ -91,6 +96,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
       id,
       decrementLabel = '값 줄이기',
       incrementLabel = '값 늘리기',
+      grouping = false,
       onKeyDown,
       onBlur,
       ...props
@@ -101,6 +107,10 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
     const inputId = id ?? autoId;
     const precision = Math.max(decimals(step), decimals(min));
     const clamp = (n: number) => Math.min(max, Math.max(min, Number(n.toFixed(precision))));
+    /** 보이는 글자 — grouping이면 쉼표를 넣는다 */
+    const show = (n: number) =>
+      grouping ? n.toLocaleString('en-US', { maximumFractionDigits: precision, useGrouping: true }) : String(n);
+    const plain = (text: string) => (grouping ? text.replace(/,/g, '') : text);
 
     const [inner, setInner] = useState(() => clamp(defaultValue ?? (Number.isFinite(min) ? min : 0)));
     const current = value ?? inner; // 제어/비제어 둘 다
@@ -120,11 +130,11 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
 
     /** 입력 중이면 그 글자를, 아니면 지금 값을 기준으로 */
     const base = () => {
-      const typed = draft === null ? NaN : Number.parseFloat(draft);
+      const typed = draft === null ? NaN : Number.parseFloat(plain(draft));
       return Number.isFinite(typed) ? clamp(typed) : current;
     };
     const nudge = (amount: number) => commit(base() + amount);
-    const press = (amount: number) => setSpoken(String(nudge(amount)));
+    const press = (amount: number) => setSpoken(show(nudge(amount)));
     // 버튼을 눌러도 포커스는 필드에 남는다(↑↓가 이어지고, 끝에서 버튼이 꺼져도 포커스가 떨어지지 않는다)
     const keepFocus = (event: React.MouseEvent) => event.preventDefault();
 
@@ -185,9 +195,10 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
           disabled={disabled}
           readOnly={readOnly}
           {...props}
-          value={draft ?? String(current)}
+          aria-valuetext={grouping ? show(current) : undefined}
+          value={draft ?? show(current)}
           onChange={(event) => {
-            if (PARTIAL.test(event.target.value)) setDraft(event.target.value);
+            if (PARTIAL.test(plain(event.target.value))) setDraft(event.target.value);
           }}
           onKeyDown={handleKeyDown}
           onBlur={handleBlur}
