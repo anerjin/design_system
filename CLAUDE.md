@@ -5,7 +5,8 @@ Claude Code가 이 저장소에서 작업할 때 참고하는 안내입니다.
 ## 무엇인가
 
 **NEOWAVE** React 디자인 시스템(`@neowave/core` v3.3.0)과 그 카탈로그 사이트(`apps/gallery`)를 담은
-npm workspaces 모노레포입니다. 색은 **흰색~검은색 사이 순수 회색만** 쓰고, 유채색은 상태 4색(info·success·warning·error)뿐입니다.
+npm workspaces 모노레포입니다. UI(버튼·메뉴·제목·바탕)는 **흰색~검은색 사이 순수 회색만** 쓰고, 유채색은 상태 4색(info·success·warning·error)과
+**콘텐츠에만 쓰는 분류색 6개**(`--nw-cat-1…6` — 차트 계열·분류 태그·종류 구분)뿐입니다.
 **daisyUI도 Tailwind도 쓰지 않습니다.** 순수 CSS(`--nw-*` 토큰 + `nw-*` BEM 클래스)로 만듭니다.
 유틸리티 클래스는 없습니다. Tailwind 클래스(`flex gap-2`, `bg-card` …)를 새로 쓰지 마세요 — 아무 효과가 없습니다.
 
@@ -75,7 +76,7 @@ Button.displayName = 'Button';
   - 모드 `data-nw-mode="light|dark|system"`(예전 `data-theme="neowave-light|dark"`는 별칭)
   - 스타일 `data-nw-theme="neowave|swiss|brutalism|aero|luxury"`(`src/styles/themes/<id>.css`, `@layer themes`, 토큰만 덮어씀)
   - 브랜드 `data-nw-brand="<프리셋>|custom"` + `--nw-brand` → 주요 버튼·선택 상태만(`brand.css`)
-  - 콘텐츠 범위 `data-nw-palette="neutral"`(색만 neowave 회색으로)
+  - 콘텐츠 범위 `data-nw-palette="neutral"`(색만 neowave 기본으로, 분류색도 회색)
   - JS: `applyAppearance`·`useAppearance`·`themeScript`(첫 페인트 전)·`ThemeController axis`. 색을 JS로 읽으면 `resolveColor`·`observeTheme`.
 - 스토리·갤러리 예제의 배치는 `examples.css`의 `ex-*` 클래스(`ex-row`, `ex-stack`, `ex-grid`, `ex-caption` …)나
   인라인 style로 씁니다. 패키지 API가 아닙니다.

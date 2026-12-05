@@ -17,8 +17,10 @@ core 컴포넌트, 모듈, 레이아웃 CSS 모두에 적용된다. 원문은 `p
 - **순수 CSS.** Tailwind·daisyUI·유틸리티 클래스가 없다. `className="flex gap-2"`는 아무 일도 하지 않는다.
 - **값은 `--nw-*` 토큰만.** hex/rgb를 직접 쓰지 않는다. 투명도는 `color-mix(in srgb, var(--nw-error) 14%, transparent)`.
   이유: 스타일 테마 5종 × 라이트/다크 × 브랜드 색에서 모두 맞아야 한다. 하드코딩한 값은 어느 하나에서 반드시 깨진다.
-- **팔레트**: neowave 테마는 흰색~검은색 사이 순수 회색뿐이고, 유채색은 상태 4색(info·success·warning·error)뿐이다.
-  상태색은 상태를 나타낼 때만 쓴다(장식·강조로 쓰지 않는다). 강조·선택에는 ink가 아니라 primary·selected 토큰.
+- **팔레트**: UI(버튼·메뉴·제목·바탕)는 흰색~검은색 사이 순수 회색뿐이다. 유채색은 상태 4색(info·success·warning·error)과
+  콘텐츠에만 쓰는 분류색 `--nw-cat-1…6`뿐이다. 상태색은 상태를 나타낼 때만 쓴다(장식·강조로 쓰지 않는다).
+  **콘텐츠가 뜻을 가지면 색으로 말한다**: 완료·진행·마감·증가 같은 상태 → 상태색(Badge `color` soft, Status), 종류·트랙·분야·제품·차트 계열 → 분류색
+  (Badge `category={n}` soft, `var(--nw-cat-n)`, `-soft` 바탕 + `-strong` 글자). 같은 종류는 화면 어디서나 같은 번호. 장식 회색 `--nw-tone-*`로 분류를 칠하지 않는다. 강조·선택에는 ink가 아니라 primary·selected 토큰.
 - **테마 분기 금지**: 컴포넌트·모듈·레이아웃 CSS에 `[data-theme]`·`[data-nw-mode]`·`[data-nw-theme]`·`[data-nw-brand]` 셀렉터를 쓰지 않는다.
   테마마다 달라야 하면 `tokens.css`에 역할 토큰을 추가(기본값 = 지금 값)하고 테마 파일이 그 값을 정한다.
 - **core CSS는 `@layer components` 안.** 소비자가 레이어 없이 쓴 CSS가 항상 이긴다. 갤러리 모듈·레이아웃 CSS는 레이어 없이 쓴다.
@@ -42,7 +44,8 @@ core 컴포넌트, 모듈, 레이아웃 CSS 모두에 적용된다. 원문은 `p
 | 짙은 회색 강조 | `--nw-accent` (`-content`, `-hover`, `-soft`, `-strong`) |
 | 보조·무채 | `--nw-secondary`, `--nw-neutral` (각각 `-content`, `-hover`, `-strong`) |
 | 상태 | `--nw-info`·`--nw-success`·`--nw-warning`·`--nw-error` (+ `-content`, `-hover`, `-strong` = 밝은 바탕 위 글자 AA) |
-| 차트·아바타·태그 장식 | `--nw-tone-1…4`(+`-soft`), 범주색 `--nw-cat-1…6` |
+| 분류(차트 계열·분류 태그·종류 구분) | `--nw-cat-1…6` (+ `-soft` 바탕, `-strong` 글자, `--nw-cat-content` 꽉 찬 바탕 위 글자). 태그는 Badge `category` |
+| 아바타·그림 장식 회색 | `--nw-tone-1…4`(+`-soft`) — 뜻이 없는 장식만 |
 | 반전 | `--nw-inverse`, `--nw-inverse-content` |
 | 오버레이 | `--nw-overlay`, `--nw-backdrop-overlay` |
 | 진행선·연결선 | `--nw-track`, 탭 바닥선 `--nw-tab-rail` |
