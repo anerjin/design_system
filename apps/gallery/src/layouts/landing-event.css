@@ -329,7 +329,8 @@
 }
 .landing-event-session[data-break] {
   padding-block: 10px;
-  background: var(--nw-surface);
+  /* A step off the card, not the band's surface — the row stays inside the list box */
+  background: color-mix(in srgb, var(--nw-ink) 4%, var(--nw-card));
   color: var(--nw-ink-muted);
 }
 .landing-event-session[data-highlight] {

@@ -88,7 +88,7 @@ function EventHero() {
           </Button>
           <Badge variant="soft" color="warning" className="landing-event-hero-badge">
             <Icon name="flame" size={14} />
-            얼리버드 38석 남음
+            얼리버드 마감 임박
           </Badge>
         </div>
       </div>

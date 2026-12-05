@@ -37,6 +37,9 @@ export function EventSchedule({ focus }: EventScheduleProps) {
   const [tab, setTab] = useState<Tab>('day1');
   const [track, setTrack] = useState<'all' | TrackKey>('all');
   const [saved, setSaved] = useState<string[]>(['d1-key']);
+  // 연달아 누른 클릭이 같은 렌더의 목록을 덮어쓰지 않도록 가장 최근 목록을 따로 쥔다
+  const savedRef = useRef(saved);
+  savedRef.current = saved;
   const [highlight, setHighlight] = useState<string | null>(null);
   const [message, announce] = useAnnouncer();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -65,7 +68,9 @@ export function EventSchedule({ focus }: EventScheduleProps) {
   }, [focus?.nonce]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const toggle = (session: Session) => {
-    const next = saved.includes(session.id) ? saved.filter((id) => id !== session.id) : [...saved, session.id];
+    const current = savedRef.current;
+    const next = current.includes(session.id) ? current.filter((id) => id !== session.id) : [...current, session.id];
+    savedRef.current = next;
     setSaved(next);
     const nowClash = conflicts(next).has(session.id);
     announce(
