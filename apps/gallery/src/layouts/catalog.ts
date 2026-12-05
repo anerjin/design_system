@@ -54,6 +54,14 @@ export const layoutCatalog = [
     source: 'LandingEventLayout.tsx',
   },
   {
+    id: 'event-seats',
+    pageId: 'NW-L-EVENT-SEATS',
+    title: '공연 예매',
+    tab: 'landing',
+    group: '행사',
+    source: 'EventSeatsLayout.tsx',
+  },
+  {
     id: 'course-catalog',
     pageId: 'NW-L-COURSE-CATALOG',
     title: '강의 목록',

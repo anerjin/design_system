@@ -31,6 +31,7 @@ gallery toolbar and preview container. Without a page ID the first layout (the l
 | 랜딩 · 배달 | `NW-L-FOOD-ORDER` | 메뉴 주문 | `FoodOrderLayout.tsx`, `food-order-cart.tsx`, `food-order-data.ts`, `food-order.css` (+ site-frame, thumb-art, `section-nav.*`, MenuOptionsModule, CartModule, CheckoutModule) |
 | 랜딩 · 채용 | `NW-L-JOBS` | 채용 | `JobsLayout.tsx`, `jobs-data.ts`, `jobs-list.tsx`, `jobs-detail.tsx`, `jobs-applied.tsx`, `jobs.css` (+ site-frame, catalog-browse, listing-card, thumb-art, `detail-page.*`, `section-nav.*`, JobApplyModule) |
 | 랜딩 · 행사 | `NW-L-LANDING-EVENT` | 행사·컨퍼런스 | `LandingEventLayout.tsx`, `landing-event-*.ts(x)`, `landing-event.css`, 공용 틀 `landing-site.*`(QR은 `landing-site-qr.tsx`) |
+| 랜딩 · 행사 | `NW-L-EVENT-SEATS` | 공연 예매 | `EventSeatsLayout.tsx`, `event-seats-data.ts`, `event-seats-ticket.tsx`, `event-seats.css` (+ site-frame, thumb-art, landing-site-qr, SeatPickerModule, CheckoutModule) |
 | 시스템 · 대시보드 | `NW-L-DASHBOARD-01` | 대시보드 타입 01 | `DashboardType01.tsx`, `Dashboard*.tsx`, `dashboardData.ts`, `dashboardShared.tsx`, `dashboard.css` |
 | 시스템 · 대시보드 | `NW-L-DASHBOARD-02` | 대시보드 타입 02 | `DashboardType02.tsx`, `dashboardCommerceData.ts`, `dashboardShared.tsx`, `dashboard-commerce.css` |
 | 시스템 · 대시보드 | `NW-L-DASHBOARD-03` | 대시보드 타입 03 | `DashboardType03.tsx`, `dashboard-03-*.ts(x)`, `dashboardShared.tsx`, `dashboard-03.css` |
@@ -383,6 +384,14 @@ Every one keeps its data in memory for the mounted example and contacts no servi
   saved sessions, overlap warnings and an EmptyState) filtered by room; venue map drawing with copyable
   address and code; ticket tiers (one sold out with a waitlist), quantity and totals, and a checkout
   dialog (buyer validation, paying, a QR ticket; seats go down). FaqModule closes the page.
+- **공연 예매** (`EventSeatsLayout`): one invented musical over an 8-week run that starts today (closed Mondays,
+  sales close an hour before curtain). Steps run date and time → seats → payment → tickets. A core Calendar disables
+  days with nothing to book and marks nearly sold-out ones; performance cards (time, alternating cast, seats left,
+  sold-out or closed badges) are radios. `SeatPickerModule` gets each performance's sold seats; submitting holds the
+  seats for 7 minutes (CountdownTimer in the summary and above checkout), locks the map, and opens `CheckoutModule`
+  (`shipping={false}`) in a Modal. The hold can be resumed or released; when it runs out (or the demo button ends it)
+  the seats are released with a warning. After paying, each seat gets a ticket stub with a fake QR, and the booked
+  seats count as sold for that performance.
 - **비디오 에디터** (`VideoEditorLayout`): top bar (rename, autosave, undo/redo history,
   aspect ratio, export Modal with progress), media bin (drag to a track or add at the
   playhead, simulated import, effect presets), preview (clip under the playhead with text,
