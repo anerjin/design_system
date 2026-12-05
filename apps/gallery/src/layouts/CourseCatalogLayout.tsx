@@ -5,6 +5,7 @@ import { formatNumber } from '../shared/format';
 import { useHashParam } from '../shared/hash';
 import { CatalogBrowse, CatalogFilterChecks, CatalogFilterGroup, CatalogFilters, type CatalogChip } from './catalog-browse';
 import { CourseCard, CourseSite, useCourseStore } from './course-site';
+import { SiteHero } from './site-frame';
 import { COURSE_FIELDS, COURSE_LEVELS, COURSES, fieldLabel, isFree, levelLabel, type CatalogCourse, type CourseField, type CourseLevel } from './course-catalog-data';
 
 /*
@@ -158,13 +159,11 @@ export function CourseCatalogLayout() {
         },
       }}>
       <div className="course-catalog">
-        <section className="course-catalog-hero" aria-labelledby={`${id}-title`}>
-          <p className="course-catalog-eyebrow">NEOWAVE CLASS</p>
-          <h1 id={`${id}-title`}>오늘 배우고, 내일 쓰는 강의</h1>
-          <p className="course-catalog-lead">
-            강의 {COURSES.length}개 · 수강생 {formatNumber(students)}명 · 평균 평점 {average.toFixed(1)}
-          </p>
-        </section>
+        <SiteHero
+          eyebrow="NEOWAVE CLASS"
+          title="오늘 배우고, 내일 쓰는 강의"
+          lead={`강의 ${COURSES.length}개 · 수강생 ${formatNumber(students)}명 · 평균 평점 ${average.toFixed(1)}`}
+        />
 
         <Tabs
           className="course-catalog-fields"

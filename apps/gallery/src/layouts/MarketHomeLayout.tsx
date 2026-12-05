@@ -21,10 +21,11 @@ import {
   type SellerLevel,
 } from './market-data';
 import { MarketCard, MarketSite } from './market-shared';
+import { SiteHero } from './site-frame';
 
 /*
  * 서비스 마켓 홈 (NW-L-MARKET-HOME) — 프리랜서 서비스를 찾는 첫 화면. 상세는 NW-L-MARKET-SERVICE.
- *   머리줄(site-frame) · 소개 띠(인기 검색어) · 분류 타일 · 추천 줄 둘(Carousel, 필터 없는 처음 화면에서만)
+ *   머리줄(site-frame) · 소개 띠(SiteHero + 인기 검색어) · 분류 타일 · 추천 줄 둘(Carousel, 필터 없는 처음 화면에서만)
  *   · 목록 틀(catalog-browse: 필터 · 정렬 · 칩 · 카드 · 더 보기)
  *   필터: 세부 분류(분류를 골랐을 때) · 가격(이하) · 작업일 · 판매자 등급 · 평점. 도구줄에 '찜한 서비스만'.
  *   주소: &category=design · &q=검색어 · &view=wish — 상세 페이지 머리줄의 검색·찜, 위치 줄의 분류가 여기로 온다.
@@ -268,12 +269,11 @@ export function MarketHomeLayout() {
       }}
     >
       <div className="market-home">
-        <section className="market-home-hero" aria-labelledby={`${id}-title`}>
-          <p className="market-home-eyebrow">NEOWAVE 마켓</p>
-          <h1 id={`${id}-title`}>일을 맡길 전문가, 여기서 찾으세요</h1>
-          <p className="market-home-lead">
-            서비스 {SERVICES.length}개 · 판매자 {SELLERS.length}명 · 평균 만족도 {satisfaction}% · 작업이 끝나야 정산되는 안전 결제
-          </p>
+        <SiteHero
+          eyebrow="NEOWAVE 마켓"
+          title="일을 맡길 전문가, 여기서 찾으세요"
+          lead={`서비스 ${SERVICES.length}개 · 판매자 ${SELLERS.length}명 · 평균 만족도 ${satisfaction}% · 작업이 끝나야 정산되는 안전 결제`}
+        >
           <div className="market-home-popular" role="group" aria-label="인기 검색어">
             <span className="market-muted">인기 검색어</span>
             {POPULAR.map((word) => (
@@ -291,7 +291,7 @@ export function MarketHomeLayout() {
               </Button>
             ))}
           </div>
-        </section>
+        </SiteHero>
 
         <div className="market-home-categories" role="group" aria-label="분류">
           {[{ id: 'all' as const, label: '전체', icon: 'layout-grid' as const }, ...CATEGORIES].map((item) => {

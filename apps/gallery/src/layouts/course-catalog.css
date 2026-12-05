@@ -1,44 +1,13 @@
 /* 강의 목록 (CourseCatalogLayout) — Scope: .course-catalog…. tokens only.
- * 소개 띠 · 분야 탭(core Tabs border) · 목록 틀(catalog-browse). 머리줄·카드는 course-site.css.
+ * 소개 띠(site-frame의 SiteHero) · 분야 탭(core Tabs border) · 목록 틀(catalog-browse). 머리줄·카드는 course-site.css.
  *
- * Motion: 소개 띠가 한 번 올라오며 나타난다(nw-rise-in). 탭 표시는 Tabs가 옮기고,
+ * Motion: 소개 띠는 SiteHero가 띄운다. 탭 표시는 Tabs가 옮기고,
  * 카드는 목록 틀이 차례로 띄운다. reduced: 페이드만.
  */
 .course-catalog {
   display: grid;
   gap: 20px;
   padding: 28px clamp(16px, 3cqi, 32px) 48px;
-}
-.course-catalog-hero {
-  display: grid;
-  gap: 8px;
-  padding: clamp(20px, 4cqi, 36px);
-  border: var(--nw-border-width) solid var(--nw-line);
-  border-radius: var(--nw-radius-xl);
-  background:
-    radial-gradient(ellipse 50% 90% at 100% 0%, var(--nw-tone-4-soft), transparent 70%),
-    var(--nw-card);
-  animation: nw-rise-in var(--nw-spring-pop) both;
-}
-.course-catalog-hero > * {
-  margin: 0;
-}
-.course-catalog-eyebrow {
-  color: var(--nw-ink-muted);
-  font-family: var(--nw-font-display, inherit);
-  font-size: var(--nw-text-xs);
-  font-weight: 700;
-  letter-spacing: 0.12em; /* art */
-}
-.course-catalog-hero h1 {
-  font-family: var(--nw-font-heading);
-  font-size: clamp(var(--nw-text-2xl), 4cqi, var(--nw-text-4xl));
-  letter-spacing: var(--nw-tracking-display);
-  line-height: 1.2;
-}
-.course-catalog-lead {
-  color: var(--nw-ink-muted);
-  font-variant-numeric: tabular-nums;
 }
 /* 분야가 많으면 가로로 밀린다 */
 .course-catalog-fields {

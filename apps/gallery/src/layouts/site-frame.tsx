@@ -1,5 +1,5 @@
 import './site-frame.css';
-import type { FormEvent, ReactNode, Ref } from 'react';
+import { useId, type FormEvent, type ReactNode, type Ref } from 'react';
 import { Icon, Input, type IconName } from '@neowave/core';
 
 /*
@@ -7,6 +7,8 @@ import { Icon, Input, type IconName } from '@neowave/core';
  * 높이는 갤러리 화면에 맞춰 고정이고 본문만 스크롤한다 — 서랍이 늘 화면 위에서 열리고, 옆 칸·목차가
  * 그 스크롤 상자 안에서 붙는다. 본문 여백은 화면이 준다.
  * 좁을 때(컨테이너 900px 이하) 검색이 둘째 줄로, 599px 이하에서 브랜드 글자를 숨긴다(아이콘만).
+ *
+ * SiteHero — 목록 첫 화면의 소개 띠(작은 머리글 · h1 · 한 줄 소개 · 그 아래 화면이 넣는 것).
  */
 
 export interface SiteFrameLink {
@@ -84,5 +86,30 @@ export function SiteFrame({ brand, nav, navLabel = '사이트 메뉴', search, a
         {children}
       </div>
     </div>
+  );
+}
+
+/* ---- 소개 띠 -------------------------------------------------------------- */
+
+export interface SiteHeroProps {
+  /** h1 위 작은 머리글 */
+  eyebrow?: ReactNode;
+  title: ReactNode;
+  /** 한 줄 소개(숫자 정렬) */
+  lead?: ReactNode;
+  /** 그 아래 줄(인기 검색어 등) */
+  children?: ReactNode;
+  className?: string;
+}
+
+export function SiteHero({ eyebrow, title, lead, children, className }: SiteHeroProps) {
+  const id = useId();
+  return (
+    <section className={['site-frame-hero', className].filter(Boolean).join(' ')} aria-labelledby={`${id}-title`}>
+      {eyebrow && <p className="site-frame-hero-eyebrow">{eyebrow}</p>}
+      <h1 id={`${id}-title`}>{title}</h1>
+      {lead && <p className="site-frame-hero-lead">{lead}</p>}
+      {children}
+    </section>
   );
 }
