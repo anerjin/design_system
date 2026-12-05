@@ -740,17 +740,6 @@
   line-height: 1.7;
   white-space: pre-wrap;
 }
-.team-chat-mention {
-  padding: 0 3px;
-  border-radius: var(--nw-radius-xs);
-  background: color-mix(in srgb, var(--nw-info) 12%, transparent);
-  color: var(--nw-info-strong);
-  font-weight: 600;
-}
-.team-chat-mention[data-me] {
-  background: color-mix(in srgb, var(--nw-warning) 24%, transparent);
-  color: var(--nw-warning-strong);
-}
 .team-chat-link {
   color: var(--nw-info-strong);
   text-decoration: underline;

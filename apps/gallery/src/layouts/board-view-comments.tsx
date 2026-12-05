@@ -1,5 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { Avatar, Badge, Button, Checkbox, Comment, Composer, EmptyState, Icon, Modal, SlidingNumber } from '@neowave/core';
+import { Avatar, Badge, Button, Checkbox, Comment, Composer, EmptyState, Icon, MentionText, Modal, SlidingNumber } from '@neowave/core';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { scrollBehavior } from '../shared/motion';
 import { relativeTime, useNow } from '../shared/time';
@@ -28,17 +28,6 @@ const ORDERS: { key: Order; label: string }[] = [
   { key: 'asc', label: '등록순' },
   { key: 'desc', label: '최신순' },
 ];
-
-/** "@이름 "으로 시작하는 답글은 언급을 구분해 보여 준다 */
-function CommentText({ text }: { text: string }) {
-  const match = /^@(\S+)\s/.exec(text);
-  if (!match) return <>{text}</>;
-  return (
-    <>
-      <span className="board-view-mention">@{match[1]}</span> {text.slice(match[0].length)}
-    </>
-  );
-}
 
 /** 이 화면 안에서 쓰는 Esc — 한글 조합을 끝내는 Esc는 건드리지 않는다 */
 const isEscape = (event: React.KeyboardEvent) =>
@@ -340,7 +329,7 @@ export function BoardViewComments({ post, comments }: BoardViewCommentsProps) {
               }
             />
           ) : (
-            <CommentText text={comment.text} />
+            <MentionText text={comment.text} />
           )}
         </Comment>
       </li>

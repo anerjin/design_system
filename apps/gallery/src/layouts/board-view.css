@@ -169,10 +169,6 @@
   padding-block: 18px;
   border-bottom: var(--nw-divider-width) solid var(--nw-divider-color);
 }
-.board-view-mention {
-  color: var(--nw-selected-strong);
-  font-weight: var(--nw-weight-medium);
-}
 .board-view-comment-locked {
   display: inline-flex;
   align-items: center;

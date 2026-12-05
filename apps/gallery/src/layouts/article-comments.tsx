@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type Dispatch, type FormEvent, type RefObject, type SetStateAction } from 'react';
-import { EmptyState, Avatar, Badge, Button, Comment, Icon, KbdGroup, Label, SlidingNumber, Textarea, cx } from '@neowave/core';
+import { EmptyState, Avatar, Badge, Button, Comment, Icon, KbdGroup, Label, MentionText, SlidingNumber, Textarea, cx } from '@neowave/core';
 import { COMMENT_MAX, ME, type ArticleComment } from './article-data';
 
 /** 지워지는 댓글: instant로 사라지고 높이가 --nw-transition-height(.3s)로 접힌 뒤 목록에서 뺀다 */
@@ -13,17 +13,6 @@ interface ArticleCommentsProps {
   reveal: (element: HTMLElement, align?: 'start' | 'center') => void;
   sectionRef: RefObject<HTMLElement>;
   headingRef: RefObject<HTMLHeadingElement>;
-}
-
-/** "@이름 " 으로 시작하는 답글은 언급 부분을 구분해 보여 준다 */
-function CommentText({ text }: { text: string }) {
-  const match = /^@(\S+)\s/.exec(text);
-  if (!match) return <>{text}</>;
-  return (
-    <>
-      <span className="article-mention">@{match[1]}</span> {text.slice(match[0].length)}
-    </>
-  );
 }
 
 export function ArticleComments({ comments, setComments, announce, reveal, sectionRef, headingRef }: ArticleCommentsProps) {
@@ -229,7 +218,7 @@ export function ArticleComments({ comments, setComments, announce, reveal, secti
                   </>
                 }
               >
-                <CommentText text={comment.text} />
+                <MentionText text={comment.text} />
               </Comment>
             </li>
           ))}

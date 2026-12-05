@@ -7,16 +7,14 @@ import {
   Dropdown,
   Icon,
   Suggestions,
-  suggestionId,
-  suggestionsKeyDown,
   type IconName,
-  type SuggestionItem,
 } from '@neowave/core';
 import { TC_MAX_UPLOAD, TC_ME, tcRecentFiles, tcUser, type TcFile } from './team-chat-data';
 import { TcAvatar, fileIcon, fileTone, statusLabel } from './team-chat-message';
 import { fileSize } from '../shared/format';
 import { applyTextFormat, type TextFormat } from '../shared/textFormat';
 import { useUploads } from '../shared/upload';
+import { useMentions, type MentionCandidate } from '../shared/mention';
 
 export interface TcAttachment extends TcFile {
   id: string;
@@ -75,78 +73,36 @@ export const TcComposer = forwardRef<TcComposerHandle, TcComposerProps>(
           error: upload.error,
         }
       : null;
-    const [mention, setMention] = useState<{ start: number; query: string; index: number } | null>(null);
     const [alsoToChannel, setAlsoToChannel] = useState(false);
 
     useImperativeHandle(ref, () => ({ focus: () => area.current?.focus() }), []);
 
-    const candidates = mention
-      ? [
-          ...members
-            .filter((id) => id !== TC_ME)
-            .map((id) => tcUser(id))
-            .filter((user) => `${user.name}${user.handle}`.toLowerCase().includes(mention.query.toLowerCase())),
-          ...('here'.startsWith(mention.query.toLowerCase()) ? [null] : []),
-        ].slice(0, 6)
-      : [];
-    const mentionItems: SuggestionItem[] = candidates.map((user) =>
-      user
-        ? {
-            key: user.id,
-            label: user.name,
-            description: `${user.title} · ${statusLabel(user.status)}`,
-            icon: <TcAvatar userId={user.id} size="2xs" />,
-          }
-        : {
-            key: 'here',
-            label: 'here',
-            description: '지금 접속한 모든 멤버에게 알림',
-            icon: (
-              <span className="team-chat-mention-here">
-                <Icon name="at-sign" size={14} />
-              </span>
-            ),
-          },
-    );
-    const pickMention = (index: number) => {
-      const user = candidates[index];
-      insertMention(user ? user.name : 'here');
-    };
+    const listId = `${baseId}-mentions`;
+    const mentionCandidates: MentionCandidate[] = [
+      ...members
+        .filter((id) => id !== TC_ME)
+        .map((id) => tcUser(id))
+        .map((user) => ({
+          key: user.id,
+          name: user.name,
+          keywords: user.handle,
+          description: `${user.title} · ${statusLabel(user.status)}`,
+          icon: <TcAvatar userId={user.id} size="2xs" />,
+        })),
+      {
+        key: 'here',
+        name: 'here',
+        description: '지금 접속한 모든 멤버에게 알림',
+        icon: (
+          <span className="team-chat-mention-here">
+            <Icon name="at-sign" size={14} />
+          </span>
+        ),
+      },
+    ];
+    const mentions = useMentions({ candidates: mentionCandidates, value: draft, onChange: onDraft, fieldRef: area, listId });
     const uploading = Boolean(attachment && !attachment.error && attachment.progress < 100);
     const canSend = Boolean((draft.trim() || (attachment && attachment.progress >= 100 && !attachment.error)) && !uploading);
-
-    // open: 입력으로 새로 열 수 있다. 캐럿 이동(onSelect)은 열린 목록을 따라가거나 닫기만 한다 —
-    // React의 onSelect는 Escape keydown과 같은 이벤트에서도 불려, 막 닫은 목록을 다시 열 수 있다
-    function detectMention(value: string, caret: number, open = true) {
-      const match = /(^|\s)@([^\s@]{0,20})$/.exec(value.slice(0, caret));
-      if (match) {
-        const start = caret - match[2].length - 1;
-        setMention((current) =>
-          current || open
-            ? {
-                start,
-                query: match[2],
-                // 검색어가 바뀌면 후보가 바뀌므로 첫 항목으로 (같을 때만 — 캐럿 이동 — 자리를 지킨다)
-                index: current && current.start === start && current.query === match[2] ? current.index : 0,
-              }
-            : null,
-        );
-      } else setMention(null);
-    }
-
-    function insertMention(name: string) {
-      if (!mention) return;
-      const element = area.current;
-      const caret = element?.selectionStart ?? draft.length;
-      const next = `${draft.slice(0, mention.start)}@${name} ${draft.slice(caret)}`;
-      const position = mention.start + name.length + 2;
-      onDraft(next);
-      setMention(null);
-      requestAnimationFrame(() => {
-        element?.focus();
-        element?.setSelectionRange(position, position);
-      });
-    }
 
     function format(kind: Format) {
       const element = area.current;
@@ -178,22 +134,12 @@ export const TcComposer = forwardRef<TcComposerHandle, TcComposerProps>(
       const file = attachment && !attachment.error ? { name: attachment.name, size: attachment.size, kind: attachment.kind } : undefined;
       onSend(draft.trim(), file, alsoToChannel);
       uploads.clear();
-      setMention(null);
+      mentions.close();
     }
 
     function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
       if (event.nativeEvent.isComposing) return;
-      if (
-        mention &&
-        suggestionsKeyDown(event, {
-          items: mentionItems,
-          activeIndex: mention.index,
-          onActiveIndexChange: (index) => setMention({ ...mention, index }),
-          onSelect: (_, index) => pickMention(index),
-          onClose: () => setMention(null),
-        })
-      )
-        return;
+      if (mentions.onKeyDown(event)) return;
       const mod = event.ctrlKey || event.metaKey;
       if (mod && event.key.toLowerCase() === 'b') {
         event.preventDefault();
@@ -208,8 +154,6 @@ export const TcComposer = forwardRef<TcComposerHandle, TcComposerProps>(
       // Enter 보내기는 Composer가 한다(멘션 목록이 Enter를 쓰면 preventDefault로 건너뛴다)
     }
 
-    const listId = `${baseId}-mentions`;
-    const activeMention = mention ? mentionItems[mention.index] : undefined;
     const tools: { kind: Format; label: string; icon: IconName; keys?: string }[] = [
       { kind: 'bold', label: '굵게', icon: 'bold', keys: 'Ctrl+B' },
       { kind: 'italic', label: '기울임', icon: 'italic', keys: 'Ctrl+I' },
@@ -221,18 +165,14 @@ export const TcComposer = forwardRef<TcComposerHandle, TcComposerProps>(
 
     return (
       <div className="team-chat-composer" data-thread={thread || undefined}>
-        {mention && (
+        {mentions.suggestions && (
           <Suggestions
-            id={listId}
+            {...mentions.suggestions}
             className="team-chat-mentions"
             placement="top"
             label="멘션할 사람"
-            heading={mention.query ? `‘${mention.query}’ 찾기` : '이 채널의 멤버'}
+            heading={mentions.suggestions.heading ?? '이 채널의 멤버'}
             empty="일치하는 멤버가 없습니다"
-            items={mentionItems}
-            activeIndex={mention.index}
-            onActiveIndexChange={(index) => setMention({ ...mention, index })}
-            onSelect={(_, index) => pickMention(index)}
           />
         )}
         <Composer
@@ -242,18 +182,11 @@ export const TcComposer = forwardRef<TcComposerHandle, TcComposerProps>(
           value={draft}
           aria-label={label}
           placeholder={placeholder}
-          aria-autocomplete="list"
-          aria-controls={mention ? listId : undefined}
-          aria-activedescendant={activeMention ? suggestionId(listId, activeMention.key) : undefined}
+          {...mentions.fieldProps}
           onChange={(event) => {
             onDraft(event.target.value);
-            detectMention(event.target.value, event.target.selectionStart);
+            mentions.detect(event.target.value, event.target.selectionStart);
           }}
-          onSelect={(event) => {
-            const target = event.currentTarget;
-            if (mention) detectMention(target.value, target.selectionStart, false);
-          }}
-          onBlur={() => window.setTimeout(() => setMention(null), 120)}
           onKeyDown={onKeyDown}
           canSubmit={canSend}
           onSubmit={send}
@@ -308,11 +241,12 @@ export const TcComposer = forwardRef<TcComposerHandle, TcComposerProps>(
                     const caret = element?.selectionStart ?? draft.length;
                     const spacer = caret > 0 && !/\s/.test(draft[caret - 1]) ? ' ' : '';
                     const next = `${draft.slice(0, caret)}${spacer}@${draft.slice(caret)}`;
+                    const position = caret + spacer.length + 1;
                     onDraft(next);
-                    setMention({ start: caret + spacer.length, query: '', index: 0 });
+                    mentions.detect(next, position);
                     requestAnimationFrame(() => {
                       element?.focus();
-                      element?.setSelectionRange(caret + spacer.length + 1, caret + spacer.length + 1);
+                      element?.setSelectionRange(position, position);
                     });
                   }}
                 >

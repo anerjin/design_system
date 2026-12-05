@@ -1163,13 +1163,6 @@
     height var(--nw-transition-height),
     padding-block var(--nw-transition-height);
 }
-.article-mention {
-  padding: 0.05em 0.35em;
-  border-radius: var(--nw-radius-xs);
-  background: var(--nw-elevated);
-  color: var(--nw-ink);
-  font-weight: 700;
-}
 .article-comments-empty {
   margin-top: 20px;
 }

@@ -18,6 +18,8 @@ export interface MentionCandidate {
   key: string;
   /** 넣을 이름(공백 없이) */
   name: string;
+  /** 이름 말고도 찾을 글(아이디·영문 이름) */
+  keywords?: string;
   /** 이름 아래 한 줄(직함·팀) */
   description?: ReactNode;
   /** 앞쪽 아바타 */
@@ -51,7 +53,7 @@ export interface UseMentionsOptions {
 export function useMentions({ candidates, value, onChange, fieldRef, listId, limit = 6 }: UseMentionsOptions) {
   const [state, setState] = useState<MentionState | null>(null);
   const query = state?.query.toLowerCase() ?? '';
-  const matches = state ? candidates.filter((candidate) => candidate.name.toLowerCase().includes(query)).slice(0, limit) : [];
+  const matches = state ? candidates.filter((candidate) => `${candidate.name} ${candidate.keywords ?? ''}`.toLowerCase().includes(query)).slice(0, limit) : [];
   const items: SuggestionItem[] = matches.map(({ key, name, description, icon }) => ({ key, label: name, description, icon }));
 
   /**

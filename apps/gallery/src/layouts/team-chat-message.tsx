@@ -7,6 +7,7 @@ import {
   Dropdown,
   HighlightText,
   Icon,
+  Mention,
   Tooltip,
   type AttachmentTone,
   type IconName,
@@ -51,9 +52,9 @@ function inline(text: string, query: string, key: string): ReactNode[] {
       const broadcast = name === 'here' || name === 'channel';
       if (user || broadcast)
         nodes.push(
-          <span key={k} className="team-chat-mention" data-me={user?.id === TC_ME || broadcast || undefined}>
-            @{user ? user.name : name}
-          </span>,
+          <Mention key={k} self={user?.id === TC_ME || broadcast}>
+            {user ? user.name : name}
+          </Mention>,
         );
       else nodes.push(<Fragment key={k}>{token}</Fragment>);
     } else if (match[6])
