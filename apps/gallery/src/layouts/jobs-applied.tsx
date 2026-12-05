@@ -141,7 +141,7 @@ export function JobsApplied({ applications, flash, onWithdraw }: JobsAppliedProp
                           <span className="jobs-app-next-text">
                             <strong>{dayText(application.next.inDays)}</strong> · {application.next.label}
                           </span>
-                          <Badge size="sm" variant="soft">
+                          <Badge size="sm" color="info" variant="soft">
                             D-{application.next.inDays}
                           </Badge>
                         </p>

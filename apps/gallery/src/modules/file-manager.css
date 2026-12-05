@@ -125,10 +125,11 @@
   background: var(--nw-elevated);
   color: var(--nw-ink-muted);
 }
+/* 폴더는 분류색 2 — 파일과 종류를 가른다(파일은 회색 그대로) */
 .file-manager-icon[data-kind='folder'],
 .file-manager-thumb[data-kind='folder'] {
-  background: var(--nw-tone-4-soft);
-  color: var(--nw-ink);
+  background: var(--nw-cat-2-soft);
+  color: var(--nw-cat-2-strong);
 }
 .file-manager-open {
   justify-self: start;

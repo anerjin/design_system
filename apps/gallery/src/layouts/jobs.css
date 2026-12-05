@@ -249,8 +249,12 @@
   margin: 0;
   padding: 10px 12px;
   border-radius: var(--nw-radius-field);
-  background: var(--nw-tone-1-soft);
+  /* 다가오는 일정(면접 · 과제 마감) — 정보 상태색 */
+  background: color-mix(in srgb, var(--nw-info) 14%, transparent);
   font-size: var(--nw-text-sm);
+}
+.jobs-app-next > svg {
+  color: var(--nw-info-strong);
 }
 .jobs-app-next-text {
   flex: 1;
