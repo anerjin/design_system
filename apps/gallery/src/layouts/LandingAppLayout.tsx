@@ -50,7 +50,7 @@ function AppHero({ onDownload }: { onDownload: (store: StoreId) => void }) {
     <section className="landing-app-hero" aria-labelledby={`${uid}-title`}>
       <div className="landing-site-container landing-app-hero-grid">
         <div className="landing-app-hero-copy">
-          <Badge variant="soft" size="sm" className="landing-app-hero-badge">
+          <Badge variant="soft" size="md" className="landing-app-hero-badge">
             <Icon name="sparkles" size={14} />
             3.0 업데이트 · 친구와 함께하기
           </Badge>

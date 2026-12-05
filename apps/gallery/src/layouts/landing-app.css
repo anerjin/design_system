@@ -11,6 +11,9 @@
  *    plays: picks pop, the reminder drops from the top, the week's bars grow from the floor.
  *  - Reviews: score bars fill once the summary is revealed; filtering remounts the cards with a staggered rise.
  * Reduced motion: every distance and starting scale is × --nw-motion (0) — things only fade.
+ *
+ * Type: only the landing-type roles (landing-type.css) — --landing-weight-*, --landing-text-*, --nw-ink / --nw-ink-muted.
+ * The phone screens are a demo app: they keep its small UI sizes (lines marked "art") but their weights use the roles too.
  */
 
 /* ---- Hero ---------------------------------------------------------------- */
@@ -47,8 +50,8 @@
 .landing-app-hero-title {
   margin: 0;
   font-family: var(--nw-font-heading);
-  font-size: clamp(2.25rem, 5cqi, 4.25rem);
-  font-weight: 800;
+  font-size: var(--landing-text-hero);
+  font-weight: var(--landing-weight-display);
   line-height: 1.12;
   letter-spacing: var(--nw-tracking-display);
   text-wrap: balance;
@@ -63,7 +66,7 @@
   max-width: 34rem;
   margin: 0;
   color: var(--nw-ink-muted);
-  font-size: var(--nw-text-lg);
+  font-size: var(--landing-text-lead);
   line-height: 1.6;
 }
 .landing-app-proof {
@@ -71,7 +74,7 @@
   flex-wrap: wrap;
   gap: 12px 28px;
   color: var(--nw-ink-muted);
-  font-size: var(--nw-text-sm);
+  font-size: var(--landing-text-small);
 }
 .landing-app-proof-item {
   display: inline-flex;
@@ -81,6 +84,7 @@
 .landing-app-proof strong {
   margin-inline-end: 4px;
   color: var(--nw-ink);
+  font-weight: var(--landing-weight-title);
 }
 
 /* ---- Store buttons ------------------------------------------------------- */
@@ -101,13 +105,12 @@
   line-height: 1.2;
 }
 .landing-app-store-caption {
-  font-size: var(--nw-text-xs);
-  font-weight: var(--nw-weight-body);
-  opacity: 0.8;
+  font-size: var(--landing-text-caption);
+  font-weight: var(--landing-weight-body);
 }
 .landing-app-store-label {
-  font-size: var(--nw-text-lg);
-  font-weight: var(--nw-weight-strong);
+  font-size: var(--landing-text-title);
+  font-weight: var(--landing-weight-title);
 }
 @media (hover: hover) and (pointer: fine) {
   .landing-app-store:hover:not(:active) {
@@ -142,8 +145,8 @@
   border-radius: var(--nw-radius-pill);
   background: var(--nw-elevated);
   box-shadow: var(--nw-shadow-lg);
-  font-size: var(--nw-text-sm);
-  font-weight: var(--nw-weight-medium);
+  font-size: var(--landing-text-small);
+  font-weight: var(--landing-weight-title);
   white-space: nowrap;
 }
 .landing-app-float > svg {
@@ -181,7 +184,7 @@
   gap: 14px;
   height: 100%;
   padding: 18% 7% 8%;
-  font-size: var(--nw-text-xs);
+  font-size: var(--landing-text-caption);
   line-height: 1.4;
 }
 .landing-app-screen p {
@@ -191,8 +194,8 @@
   color: var(--nw-ink-muted);
 }
 .landing-app-screen-title {
-  font-size: var(--nw-text-base);
-  font-weight: var(--nw-weight-strong);
+  font-size: var(--landing-text-body);
+  font-weight: var(--landing-weight-title);
   letter-spacing: var(--nw-tracking-tight);
 }
 .landing-app-screen-button {
@@ -203,7 +206,7 @@
   border-radius: var(--nw-radius-pill);
   background: var(--nw-primary);
   color: var(--nw-primary-content);
-  font-weight: var(--nw-weight-strong);
+  font-weight: var(--landing-weight-title);
 }
 
 /* Today: progress + habit list */
@@ -221,7 +224,7 @@
   border-radius: var(--nw-radius-pill);
   background: color-mix(in srgb, var(--nw-warning) 16%, transparent);
   color: var(--nw-warning-strong);
-  font-weight: var(--nw-weight-strong);
+  font-weight: var(--landing-weight-title);
 }
 .landing-app-today-progress {
   display: flex;
@@ -238,11 +241,12 @@
 }
 .landing-app-today-progress strong {
   color: var(--nw-ink);
-  font-size: var(--nw-text-sm);
+  font-size: var(--landing-text-small);
+  font-weight: var(--landing-weight-title);
 }
 .landing-app-today-percent {
-  font-size: var(--nw-text-xs);
-  font-weight: var(--nw-weight-strong);
+  font-size: var(--landing-text-caption);
+  font-weight: var(--landing-weight-title);
   font-variant-numeric: tabular-nums;
 }
 .landing-app-habits {
@@ -301,7 +305,7 @@
 }
 .landing-app-habit-label {
   overflow: hidden;
-  font-weight: var(--nw-weight-medium);
+  font-weight: var(--landing-weight-title);
   text-decoration: line-through;
   text-decoration-color: transparent;
   text-overflow: ellipsis;
@@ -350,7 +354,7 @@
   border-radius: var(--nw-radius-pill);
   background: color-mix(in srgb, var(--nw-success) 16%, transparent);
   color: var(--nw-success-strong);
-  font-weight: var(--nw-weight-strong);
+  font-weight: var(--landing-weight-title);
   animation: nw-pop var(--nw-spring-bounce);
 }
 
@@ -368,7 +372,7 @@
   border: var(--nw-border-width) solid var(--nw-line);
   border-radius: var(--nw-radius-item);
   background: var(--nw-card);
-  font-weight: var(--nw-weight-medium);
+  font-weight: var(--landing-weight-title);
   animation: nw-pop var(--nw-spring-pop) both;
   animation-delay: calc(240ms + var(--i, 0) * var(--nw-stagger) * 3);
 }
@@ -408,10 +412,10 @@
 }
 .landing-app-remind-time {
   font-family: var(--nw-font-heading);
-  font-size: var(--nw-text-3xl);
-  font-weight: 800;
+  font-size: var(--nw-text-3xl); /* art — the demo app's alarm clock */
+  font-weight: var(--landing-weight-display);
   font-variant-numeric: tabular-nums;
-  letter-spacing: var(--nw-tracking-tight);
+  letter-spacing: var(--nw-tracking-display);
 }
 .landing-app-remind-days {
   display: grid;
@@ -518,7 +522,7 @@
   height: 22px;
   border-radius: var(--nw-radius-round);
   background: var(--nw-surface);
-  font-size: var(--nw-text-xs);
+  font-size: var(--landing-text-caption);
   font-variant-numeric: tabular-nums;
 }
 [aria-selected='true'] .landing-app-how-num {
@@ -540,19 +544,18 @@
 }
 .landing-app-how-copy h3 {
   margin: 0;
-  font-size: var(--nw-text-3xl);
+  font-size: var(--landing-text-title);
+  font-weight: var(--landing-weight-title);
   letter-spacing: var(--nw-tracking-tight);
 }
 .landing-app-how-copy p {
   margin: 0;
   color: var(--nw-ink-muted);
-  font-size: var(--nw-text-base);
+  font-size: var(--landing-text-body);
   line-height: 1.7;
 }
 .landing-app-how-copy .landing-app-how-step {
-  color: var(--nw-ink-subtle);
-  font-size: var(--nw-text-sm);
-  font-weight: var(--nw-weight-medium);
+  font-size: var(--landing-text-small);
   font-variant-numeric: tabular-nums;
 }
 .landing-app-how-nav {
@@ -622,15 +625,18 @@
   display: grid;
   flex: 1;
   min-width: 0;
-  font-size: var(--nw-text-sm);
+  font-size: var(--landing-text-small);
+}
+.landing-app-review-who > strong {
+  font-weight: var(--landing-weight-title);
 }
 .landing-app-review-who > span {
   color: var(--nw-ink-muted);
-  font-size: var(--nw-text-xs);
+  font-size: var(--landing-text-caption);
 }
 .landing-app-review-text {
   margin: 0;
-  font-size: var(--nw-text-sm);
+  font-size: var(--landing-text-small);
   line-height: 1.7;
 }
 .landing-app-review-helpful {
@@ -662,7 +668,7 @@
   border-radius: var(--nw-radius-box);
   background: var(--nw-surface);
   color: var(--nw-ink-muted);
-  font-size: var(--nw-text-xs);
+  font-size: var(--landing-text-caption);
   text-align: center;
 }
 .landing-app-download-or {
@@ -671,7 +677,7 @@
   gap: 12px;
   margin: 0;
   color: var(--nw-ink-muted);
-  font-size: var(--nw-text-xs);
+  font-size: var(--landing-text-caption);
 }
 .landing-app-download-or::before,
 .landing-app-download-or::after {
@@ -706,7 +712,7 @@
 }
 .landing-app-download-sent p {
   margin: 0;
-  font-size: var(--nw-text-sm);
+  font-size: var(--landing-text-small);
 }
 
 /* ---- Narrow ---------------------------------------------------------------- */

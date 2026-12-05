@@ -427,7 +427,7 @@ export function LandingSiteSection({
             data-reveal
             eyebrow={
               typeof eyebrow === 'string' ? (
-                <Badge variant="outline" size="sm">
+                <Badge variant="outline" size="md">
                   {eyebrowIcon && <Icon name={eyebrowIcon} size={14} />}
                   {eyebrow}
                 </Badge>
