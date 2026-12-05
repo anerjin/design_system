@@ -1,0 +1,130 @@
+#!/usr/bin/env node
+/**
+ * NEOWAVE 반복 패턴 찾기 — 갤러리 모듈·레이아웃에서 같은 모양·동작을 여러 번 짠 곳을 찾는다.
+ * 같은 패턴이 두 화면 이상에 있으면 core 컴포넌트(또는 기존 컴포넌트의 prop)·공용 헬퍼로 올릴 신호다.
+ *
+ *   node .claude/skills/neowave-design/scripts/repeats.mjs            전체 보고
+ *   node .claude/skills/neowave-design/scripts/repeats.mjs <id>       그 화면(code-start, faq …)이 걸린 것만
+ *   node .claude/skills/neowave-design/scripts/repeats.mjs --min 4    클래스 역할은 4개 파일 이상만
+ *
+ * 1) 알려진 반복 — 이미 공용 답이 있거나(→ 그것을 쓴다) 후보로 정한 패턴. 화면 코드에서 찾는다.
+ * 2) 클래스 역할 — `<화면>-empty`, `-toolbar`처럼 끝 이름이 같은 CSS 블록이 몇 개 파일에 있나.
+ *    이름이 같다고 모양이 같은 것은 아니다. 많이 겹치는 이름부터 열어 보고 판단한다.
+ * 종료 코드는 늘 0이다(판단은 사람이 한다).
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
+const GALLERY = path.join(ROOT, 'apps/gallery/src');
+const DIRS = ['modules', 'layouts'];
+
+const args = process.argv.slice(2);
+const minAt = args.indexOf('--min');
+const MIN = minAt >= 0 ? Number(args[minAt + 1]) || 3 : 3;
+const focus = args.find((arg, index) => !arg.startsWith('--') && (minAt < 0 || index !== minAt + 1)) ?? null;
+
+const files = DIRS.flatMap((dir) =>
+  fs
+    .readdirSync(path.join(GALLERY, dir))
+    .filter((name) => /\.(tsx|ts|css)$/.test(name) && !/\.test\./.test(name))
+    .map((name) => ({ dir, name, full: path.join(GALLERY, dir, name) })),
+).map((file) => ({ ...file, src: fs.readFileSync(file.full, 'utf8') }));
+
+/** 파일 이름 → 화면 id 비슷한 것(code-start-panel.tsx → code-start) — 필터용 */
+const screenOf = (name) =>
+  name
+    .replace(/\.(tsx|ts|css)$/, '')
+    .replace(/(Module|Layout)$/, '')
+    .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
+    .toLowerCase();
+const touches = (list) => !focus || list.some((name) => screenOf(name).startsWith(focus));
+
+// 1) 알려진 반복 ---------------------------------------------------------------------------
+// answer: 지금 쓸 것. 공용 답이 아직 없으면 '후보 — …'로 적는다(만들고 나면 이 줄을 고친다).
+const KNOWN = [
+  {
+    name: '빈 상태(아이콘·제목·설명·버튼, 가운데 정렬 상자)',
+    test: (f) => f.dir && /\.css$/.test(f.name) && /\.[a-z0-9-]+-empty\s*[{,]/.test(f.src),
+    answer: 'core EmptyState (결과 화면은 color)',
+  },
+  {
+    name: '키보드 단축키 목록(<dl> + Kbd)',
+    test: (f) => /\.tsx$/.test(f.name) && /<dl[^>]*>/.test(f.src) && /<Kbd(Group)?\b/.test(f.src) && /SHORTCUTS/.test(f.src),
+    answer: 'core ShortcutList',
+  },
+  {
+    name: '입력 중인지 판별(단축키가 입력칸을 건너뛰게)',
+    test: (f) => /\.tsx?$/.test(f.name) && /function isTyping|function isTypingTarget|function isEditable/.test(f.src),
+    answer: 'shared/keyboard의 isTypingTarget',
+  },
+  {
+    name: '요소 폭을 재서 좁은 배치로 바꾸기(ResizeObserver)',
+    test: (f) => /\.tsx$/.test(f.name) && /new ResizeObserver/.test(f.src) && /set(Narrow|Compact|Vertical|Width)\(/.test(f.src),
+    answer: '후보 — shared의 폭 훅(CSS @container로 되면 그쪽이 먼저)',
+  },
+  {
+    name: '첨부 파일 칩(이름·크기·첨부 취소)',
+    test: (f) => /\.tsx$/.test(f.name) && /첨부 취소/.test(f.src),
+    answer: '후보 — core 첨부 칩',
+  },
+  {
+    name: '직접 짠 접기 머리(aria-expanded 버튼 + 셰브런)',
+    test: (f) =>
+      /\.tsx$/.test(f.name) && /className="[a-z0-9-]+-(section|group|folder)-(toggle|head)"/.test(f.src) && /aria-expanded=/.test(f.src),
+    answer: 'Collapse · Accordion · Menu children으로 되는지 먼저 본다',
+  },
+  {
+    name: '겹친 아바타 묶음을 직접 짬',
+    test: (f) => /\.css$/.test(f.name) && /\.[a-z0-9-]+-(avatars|faces)\s*[{,]/.test(f.src),
+    answer: 'AvatarGroup',
+  },
+  {
+    name: 'core 컴포넌트 모양을 화면 CSS로 덮어씀',
+    test: (f) =>
+      /\.css$/.test(f.name) &&
+      /\.nw-[a-z-]+(__[a-z-]+)?(--[a-z-]+)?\s*[^{]*\{[^}]*(border-radius|background|border(-color)?|box-shadow|font-size|height|padding)\s*:/.test(f.src),
+    answer: '배치(간격·폭·grid 자리)만 허용 — 모양이면 core에 옵션',
+  },
+];
+
+console.log(`\n[repeats] ${focus ? `'${focus}'가 걸린 것` : '갤러리 모듈·레이아웃 전체'}\n`);
+console.log('1) 알려진 반복');
+let shown = 0;
+for (const rule of KNOWN) {
+  const hits = files.filter(rule.test).map((f) => f.name);
+  if (hits.length < 2 || !touches(hits)) continue;
+  shown += 1;
+  console.log(`  △ ${rule.name} — ${hits.length}곳 → ${rule.answer}`);
+  console.log(`     ${hits.slice(0, 14).join(' ')}${hits.length > 14 ? ' …' : ''}`);
+}
+if (!shown) console.log('  ✓ 없음');
+
+// 2) 클래스 역할 ---------------------------------------------------------------------------
+const roles = new Map();
+for (const file of files.filter((f) => f.name.endsWith('.css'))) {
+  const seen = new Set();
+  for (const m of file.src.matchAll(/^\.([a-z0-9]+(?:-[a-z0-9]+)+)\s*[{,:]/gm)) {
+    const role = m[1].split('-').pop();
+    if (seen.has(role)) continue;
+    seen.add(role);
+    if (!roles.has(role)) roles.set(role, []);
+    roles.get(role).push(`${file.name}:.${m[1]}`);
+  }
+}
+// 구조 이름(머리·몸통·제목 …)은 어디에나 있는 게 정상이라 뺀다
+const STRUCTURAL = new Set([
+  'head', 'body', 'title', 'text', 'label', 'icon', 'name', 'main', 'inner', 'content', 'list', 'item', 'row', 'grid',
+  'meta', 'value', 'actions', 'foot', 'section', 'heading', 'line', 'top', 'bar', 'panel', 'card', 'shell', 'frame',
+  'slot', 'art', 'brand', 'link', 'form', 'scroll', 'unit', 'time', 'total', 'hint', 'caption', 'note', 'track',
+]);
+const ranked = [...roles]
+  .filter(([role, hits]) => hits.length >= MIN && !STRUCTURAL.has(role) && touches(hits.map((h) => h.split(':')[0])))
+  .sort((a, b) => b[1].length - a[1].length);
+console.log(`\n2) 같은 역할 이름의 CSS 블록 (${MIN}개 파일 이상, 구조 이름 제외)`);
+if (!ranked.length) console.log('  ✓ 없음');
+for (const [role, hits] of ranked.slice(0, 25)) {
+  console.log(`  -${role}  ${hits.length}곳: ${hits.slice(0, 6).map((h) => h.split(':')[1]).join(' ')}${hits.length > 6 ? ' …' : ''}`);
+}
+console.log('\n열어 보고 모양·동작이 같으면 core(또는 shared)로 올린다 — references/inventory.md "만들기 전에".');

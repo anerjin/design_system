@@ -19,8 +19,14 @@ NEOWAVE는 React 디자인 시스템(`packages/neowave`, `@neowave/core`)과 그
 | 모듈 | 카드 한 장 크기의 동작하는 기능(FAQ, API 키, 로그인 폼 …) | `apps/gallery/src/modules/<Name>Module.tsx` + `<id>.css` | `NW-M-<ID>` · `#/modules?module=NW-M-<ID>` |
 | 레이아웃 | 화면 하나 전체(메일, 팀 메신저, 코드 편집기 …) | `apps/gallery/src/layouts/<Name>Layout.tsx` + `<id>.css` + `<id>-*.tsx` | `NW-L-<ID>` · `#/layout?layout=NW-L-<ID>` |
 
+**형태·위치는 화면마다, 모양·동작은 한 번만.** 화면의 배치(어디에 몇 칸, 폭, 간격, 순서)는 그 모듈·레이아웃의 고유 CSS로 쓰는 게 맞다.
+그러나 **같은 모양·패턴을 두 번 쓰는 것은 잘못이다.** 빈 상태, 단축키 목록, 별표 토글, 숫자 뱃지, 검색 지우기 버튼처럼
+다른 화면에 이미 있는 모양을 또 짜려는 순간 멈추고, core에 있으면 그것을 쓰고 없으면 **그 자리에서 core 컴포넌트(또는 기존 컴포넌트의 prop)로 등록한 뒤**
+두 화면 모두 그것을 쓰게 옮긴다. 모듈·레이아웃을 만들다 공통이라고 판단되는 것도 같다 — 화면에 남겨 두고 "나중에"로 미루지 않는다.
+
 어디에 둘지 정하는 질문:
-1. 두 곳 이상에서 쓰일 모양·동작인가? → **core 컴포넌트**(또는 기존 컴포넌트의 새 prop). 화면 CSS로 흉내 내지 않는다.
+1. 두 곳 이상에서 쓰일(또는 이미 다른 화면에 있는) 모양·동작인가? → **core 컴포넌트**(또는 기존 컴포넌트의 새 prop). 화면 CSS로 흉내 내지 않는다.
+   행동·포맷만 같으면(입력 중 판별, 날짜 문구) 갤러리 `shared/`.
 2. 한 기능이 카드 하나로 완결되는가? → **모듈**. 페이지가 조립할 수 있게 props를 받는다(기본값 = 데모).
 3. 여러 구역을 묶은 한 화면인가? → **레이아웃**. 구역마다 기존 모듈이 있는지 먼저 본다.
 
@@ -42,7 +48,7 @@ NEOWAVE는 React 디자인 시스템(`packages/neowave`, `@neowave/core`)과 그
 
 1. **찾기** — `references/inventory.md`의 "필요 → 쓸 것" 표와 갤러리 공용 헬퍼에서 이미 있는 것을 찾는다.
    비슷한 것을 이미 만든 파일을 하나 열어 모양을 맞춘다(컴포넌트: `Suggestions`·`Tree`·`Tabs`, 모듈: `FaqModule`, 레이아웃: `TeamChatLayout`·`CodeEditorLayout`).
-   같은 패턴이 다른 화면에 있는지 `grep -rn`으로 본다 — 있으면 공용으로 만들 신호다.
+   같은 패턴이 다른 화면에 있는지 `node .claude/skills/neowave-design/scripts/repeats.mjs <화면id>`와 `grep -rn`으로 본다 — 있으면 core로 올린다(1절).
 2. **정하기** — 위 1절의 질문으로 층을 정한다. core에 넣을 것과 화면에 남길 것을 나눈다.
 3. **만들기** — 해당 레퍼런스를 읽고 그 틀을 따른다:
    - core 컴포넌트 → `references/component.md` (TSX·CSS·스토리·테스트 틀, 아이콘, 키보드·ARIA 패턴)
@@ -54,6 +60,7 @@ NEOWAVE는 React 디자인 시스템(`packages/neowave`, `@neowave/core`)과 그
    - 모듈: `modules/catalog.ts` 항목 + `pages/Modules.tsx`의 import와 `components` 맵
    - 레이아웃: `layouts/catalog.ts` 항목 + `pages/Layout.tsx`의 `examples` 맵 + `layouts/README.md` 표·설명
 5. **검사** — `node .claude/skills/neowave-design/scripts/check.mjs <component|module|layout> <이름>`. ✗는 고치고 △는 읽어 본다.
+   모듈·레이아웃은 `scripts/repeats.mjs <id>`도 — 그 화면이 걸린 반복 패턴이 남아 있으면 core로 옮긴다.
 6. **확인** — 타입 검사·테스트 후 화면 2~3장(`scripts/shot.mjs`). 범위별 절차는 `references/verification.md`.
 7. **커밋** — 자기 경로만(`git commit -- <paths>`). core와 갤러리 변경은 커밋을 나눈다.
 
@@ -75,6 +82,10 @@ NEOWAVE는 React 디자인 시스템(`packages/neowave`, `@neowave/core`)과 그
 - React `onSelect`가 Escape keydown 안에서 다시 불려 방금 닫은 목록을 연다 → "열려 있을 때만 갱신" 조건.
 - 스토리에서 존재하지 않는 파일·prop을 쓴다(`./Textarea` → 실제는 `./Input`의 `Textarea`, Avatar는 `initials`). import 전에 `index.ts`를 본다.
 - 확인을 너무 많이 한다. 같은 스크린샷 비교를 몇 번씩 돌리지 않는다 — 커밋 먼저, 확인은 한 번, 고칠 것은 다음 커밋.
+- 빈 상태·결과 화면(아이콘 원 + 제목 + 설명 + 버튼)을 화면 CSS로 짠다 → core `EmptyState`(`variant`·`size`·`align`, 결과 화면은 `color`).
+- 단축키 목록을 `<dl>` + `Kbd`로 짠다 → core `ShortcutList`(`groups`, 대안 키는 배열 항목, 조합은 배열 안 배열, 차례·다른 동작은 `between`).
+- 전역 단축키의 "입력 중이면 건너뛰기"를 복사한다 → `shared/keyboard`의 `isTypingTarget(target, { except })`.
+- core 컴포넌트 모양을 화면 CSS로 덮는다(Button 높이를 0으로, Tabs 패널 여백, ChatBubble 글자 크기 …) → 같은 덮어쓰기가 다른 화면에도 있으면 core 옵션으로.
 
 ## 5. 레퍼런스
 
@@ -87,6 +98,7 @@ NEOWAVE는 React 디자인 시스템(`packages/neowave`, `@neowave/core`)과 그
 | `references/styling.md` | CSS를 쓸 때 — 토큰·모션·테마·반응형 |
 | `references/verification.md` | 검사 명령, 화면 확인, 커밋 규칙 |
 | `scripts/check.mjs` | 만든 뒤 등록·규칙 검사 |
+| `scripts/repeats.mjs` | 같은 모양·동작을 여러 화면에서 다시 짠 곳 찾기(전체 또는 화면 하나) |
 | `scripts/shot.mjs` | 화면 한 장 찍기(+ 페이지 오류, 가로 넘침) |
 
 원문 규칙: `CLAUDE.md`, `packages/neowave/src/styles/README.md`(모션 규칙 1~11), `packages/neowave/src/styles/themes/README.md`,

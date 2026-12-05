@@ -28,7 +28,8 @@
 | 사람 | `Avatar`(`initials`, 그룹) · 알림 수 `Indicator` |
 | 숫자가 세어 올라감 / 자리 굴림 / 카운트다운 | `CountingNumber` / `SlidingNumber` / `Countdown` |
 | 높이가 부드럽게 바뀌는 상자, 접기 | `AutoHeight` · 하나 접기 `Collapse` · 여럿 `Accordion` |
-| 불러오는 중 | `Loading` · 자리 표시 `Skeleton` · "생각하는 중…" `ShimmeringText` |
+| 불러오는 중 | `Loading` · 자리 표시 `Skeleton` · "생각하는 중…" `ShimmeringText` · 입력 중 점 3개 `Loading variant="dots"` |
+| 비었음·결과 없음·완료/실패 결과 화면 | `EmptyState` (`icon`·`title`·`description`·`actions`, `variant` plain·dashed·soft, `size`, `align`, 결과 화면 `color`) |
 | 글자 효과 | `TypingText`, `RotatingText`, `Shine`, `Tilt`, 스크롤 진행 막대 `ScrollProgress` |
 | 폼 필드(라벨·설명·오류) | `Fieldset`(+ `nw-fieldset__field`), `Label`/`FloatingLabel`, `Validator` |
 | 수량·숫자 올리기/내리기 | `NumberInput` (`min`·`max`·`step`, −/+ 버튼, ↑↓·PageUp/Down·Home/End, 제어/비제어) |
@@ -36,7 +37,7 @@
 | 버튼 | `Button`(`color`, `variant`, `size`, `leftIcon`, square/circle), 떠 있는 버튼 `Fab`, 두 상태 바꾸기 `Swap` |
 | 테마 바꾸기 | `ThemeController axis="mode|theme|brand"`, `applyAppearance`, `useAppearance` |
 | 카드 | `Card`(`Card.Header/Body/Footer/Title`) · 겹친 카드 `Stack` · 구분선 `Divider` |
-| 키 표시 | `Kbd`, `KbdGroup` |
+| 키 표시 | `Kbd`, `KbdGroup` · 단축키 안내 목록(? 대화상자) `ShortcutList` (`items`/`groups`, 대안·조합·`between`) |
 | 링크·경로 | `Link`(`as`로 라우터 Link), `Breadcrumb`, `Pagination` |
 | 모바일 하단 탭 | `Dock` |
 | 말풍선 | `ChatBubble` |
@@ -60,9 +61,10 @@
 | `format.ts` | `formatNumber`, `won`, `compactNumber`, `signedNumber`, `signedPercent`, `fileSize` | `₩`/`원` 섞기, 1000/1024 섞기 |
 | `announce.tsx` | `useAnnouncer()` + `<LiveRegion message />` | 화면마다 `aria-live` 문단 |
 | `motion.ts` | `prefersReducedMotion()`, `scrollBehavior()` | 로컬 `matchMedia` |
+| `keyboard.ts` | `isTypingTarget(target, { except })` — 전역 단축키가 입력칸을 비켜설 때 | 화면마다 다른 `isTyping` 복사 |
 
 여러 레이아웃이 함께 쓰는 부품: `layouts/WorkspaceSidebar.tsx`, `layouts/dashboardShared.tsx`(카드 순차 진입 `stagger(i)`, `useSectionNav`/`SectionMenu`, `useTokenColors`).
-모듈 틀: `modules/ModuleFrame.tsx`. 모듈 공용 배치 클래스: `modules/modules.css`의 `module-row`·`module-stack`·`module-form`·`module-field`·`module-fill`·`module-muted`·`module-small`·`module-note`·`module-empty`(module.md §3). 예제 배치 클래스: `packages/neowave/src/styles/examples.css`(`ex-*`).
+모듈 틀: `modules/ModuleFrame.tsx`. 모듈 공용 배치 클래스: `modules/modules.css`의 `module-row`·`module-stack`·`module-form`·`module-field`·`module-fill`·`module-muted`·`module-small`·`module-note`(module.md §3). 빈 상태는 `module-empty`가 아니라 core `EmptyState`. 예제 배치 클래스: `packages/neowave/src/styles/examples.css`(`ex-*`).
 
 ## PAGE ID로 위치 찾기
 

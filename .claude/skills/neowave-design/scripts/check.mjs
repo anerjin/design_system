@@ -190,12 +190,17 @@ function lintTsx(file, { gallery }) {
     if (/matchMedia\(['"]\(prefers-reduced-motion/.test(src)) warn(`${label}: matchMedia로 reduced motion — shared/motion의 prefersReducedMotion()/scrollBehavior()`);
     if (/aria-live=/.test(src) && !/LiveRegion|useAnnouncer/.test(src)) warn(`${label}: aria-live 직접 — shared/announce의 useAnnouncer + <LiveRegion>`);
     if (/style=\{\{[^}]*#[0-9a-fA-F]{3,8}/.test(src)) bad(`${label}: 인라인 style에 hex 색`);
+    // 이미 core·shared로 올린 모양·동작을 다시 짠다 (전체는 scripts/repeats.mjs)
+    if (/function isTyping\w*\(/.test(src)) warn(`${label}: 입력 중 판별을 직접 — shared/keyboard의 isTypingTarget`);
+    if (/<dl\b/.test(src) && /<Kbd(Group)?\b/.test(src) && !/ShortcutList/.test(src)) warn(`${label}: <dl> + Kbd 단축키 목록 — core ShortcutList`);
   }
   return src;
 }
 
-/** 갤러리 CSS: 자기 접두사 밖의 클래스와 core 클래스 재스타일을 알린다 */
+/** 갤러리 CSS: 자기 접두사 밖의 클래스와 core 클래스 재스타일, 다시 짠 빈 상태를 알린다 */
 function prefixCheck(css, file, prefix) {
+  const empty = css.match(/^\.([a-z0-9-]+-empty)\s*[{,]/m);
+  if (empty) warn(`${rel(file)}: .${empty[1]} — 빈 상태·결과 화면을 CSS로 다시 짬. core EmptyState로(배치만 남긴다)`);
   const classes = [...new Set([...css.matchAll(/\.(-?[a-zA-Z_][\w-]*)/g)].map((m) => m[1]))];
   const core = classes.filter((c) => c.startsWith('nw-'));
   const foreign = classes.filter((c) => !c.startsWith('nw-') && c !== prefix && !c.startsWith(`${prefix}-`) && !c.startsWith('is-'));

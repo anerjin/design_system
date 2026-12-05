@@ -55,7 +55,7 @@
 ```tsx
 import './example.css';
 import { useState } from 'react';
-import { Badge, Button, List } from '@neowave/core';
+import { Badge, Button, EmptyState, List } from '@neowave/core';
 import { newId } from '../shared/ids';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 
@@ -99,7 +99,7 @@ export function ExampleModule({ initialItems = DEMO, onCreate }: ExampleModulePr
       {items.length ? (
         <List>{/* 항목들 */}</List>
       ) : (
-        <p className="module-empty">아직 항목이 없습니다.</p>
+        <EmptyState size="sm" variant="dashed" title="아직 항목이 없습니다" description="‘만들기’로 첫 항목을 추가해 보세요." />
       )}
       <Badge size="sm">{items.length}</Badge>
       <LiveRegion message={announcement} />
@@ -137,7 +137,7 @@ export function ExampleModule({ initialItems = DEMO, onCreate }: ExampleModulePr
 - 자기 클래스는 전부 `<id>` 또는 `<id>-…`. 갤러리 셸(`src/styles.css`)·다른 모듈과 이름이 겹치면 엉뚱한 화면이 깨진다.
 - **공용 `module-*` 클래스**(`modules/modules.css`)는 TSX에서 그대로 쓴다 — 모듈들이 함께 쓰는 배치다:
   `module-row`(가로 줄), `module-stack`(세로 쌓기), `module-form`, `module-field`, `module-inline-fields`, `module-fill`(남는 폭),
-  `module-muted`(보조 글자), `module-small`(작은 글자), `module-note`, `module-empty`(빈 상태), `module-placeholder`.
+  `module-muted`(보조 글자), `module-small`(작은 글자), `module-note`, `module-placeholder`. 빈 상태·완료 화면은 core `EmptyState`.
   그 밖의 `module-*`(inbox·kanban·emoji…)는 특정 모듈 것이니 가져다 쓰지 않는다. 자기 CSS에서 `module-*`를 다시 정의하지 않는다.
 - core 클래스(`.nw-*`)를 건드리는 것은 **배치(자리·간격·폭)만**. 색·라운드·모양을 바꾸고 싶으면 core에 옵션을 추가한다.
   core 컴포넌트의 자식 모드가 BEM 클래스를 직접 쓰라고 하면(예: `List`의 children 모드 `nw-list__row`·`nw-list__grow`) TSX에서 그 클래스를 쓴다 — 컴포넌트 JSDoc이 정한다.
@@ -148,7 +148,7 @@ export function ExampleModule({ initialItems = DEMO, onCreate }: ExampleModulePr
 
 모듈은 스크린샷용 목업이 아니라 **조작해서 끝까지 되는 데모**다.
 - 상태가 실제로 바뀐다: 추가·삭제·필터·정렬·검색·저장. 데이터는 메모리에만, 서버로 아무것도 보내지 않는다(실제 계정·결제·메일 없음).
-- **진행 중**: 400~800ms 가짜 지연 + `Button loading`. **빈 상태**: 데모 안에서 조작으로 도달할 수 있어야 한다(지우기 등). 그럴 수 없으면 `initial…=[]`로 볼 수 있게.
+- **진행 중**: 400~800ms 가짜 지연 + `Button loading`. **빈 상태**(`EmptyState`): 데모 안에서 조작으로 도달할 수 있어야 한다(지우기 등). 그럴 수 없으면 `initial…=[]`로 볼 수 있게.
   **오류·검증**: `aria-invalid` + `aria-describedby`, 첫 오류 필드에 포커스.
 - 버튼 색: 확인·저장·만들기 `color="primary"`, **삭제·폐기·해지 같은 파괴적 확인은 `color="error"`**, 취소·닫기 `variant="surface"`.
   되돌릴 수 없는 일은 Modal로 확인한다(`notify` 토스트에는 되돌리기 버튼이 없다). core `Button`은 기본 `type="button"`이라 폼 안에서도 제출하지 않는다(제출 버튼만 `type="submit"`).
