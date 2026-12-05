@@ -42,6 +42,7 @@ gallery toolbar and preview container. Without a page ID the first layout (the l
 | 시스템 · 관리 | `NW-L-INVOICES` | 청구 | `InvoicesLayout.tsx`, `invoices-*.ts(x)`, `invoices.css`, 모듈 `InvoiceModule`(작성·`InvoicePaper`) (+ AdminConsole, MetricCards) |
 | 시스템 · 관리 | `NW-L-ADMIN-LOGS` | 로그 탐색 | `AdminLogsLayout.tsx`, `admin-logs-*.ts(x)`, `admin-logs.css` (+ AdminConsole) |
 | 시스템 · 고객 지원 | `NW-L-HELPDESK` | 고객 지원 | `HelpdeskLayout.tsx`, `helpdesk-data.ts`, `helpdesk-queue.tsx`, `helpdesk-thread.tsx`, `helpdesk-customer.tsx`, `helpdesk.css` |
+| 시스템 · 고객 지원 | `NW-L-HELP-CENTER` | 도움말 센터 | `HelpCenterLayout.tsx`, `help-center-data.ts`, `help-center-search.tsx`, `help-center-article.tsx`, `help-center-views.tsx`, `help-center.css` (+ `site-frame` · `section-nav` · `detail-page`, 모듈 `FaqModule` · `FeedbackModule` · `ContactFormModule` · `helpful-vote`) |
 | 시스템 · 영업 | `NW-L-CRM` | 고객 관리 | `CrmLayout.tsx`, `crm-data.ts`, `crm-board.tsx`, `crm-detail.tsx`, `crm-dialogs.tsx`, `crm.css` (+ `shared/board-drag` · `shared/flip`, 모듈 `CommentsModule`) |
 | 시스템 · 금융 | `NW-L-FINANCE` | 가계부 | `FinanceLayout.tsx`, `finance-chart.tsx`, `finance-add.tsx`, `finance.css` (+ 모듈 `TransactionsModule` · `BudgetModule`, `modules/financeData.ts`, `MetricCards`) |
 | 도구 · 편집기 | `NW-L-VIDEO-EDITOR` | 비디오 에디터 | `VideoEditorLayout.tsx`, `video-editor-*.ts(x)`, `video-editor.css` |
@@ -340,6 +341,17 @@ Every one keeps its data in memory for the mounted example and contacts no servi
   inserts canned replies, and sets the status after sending; the first reply fails once (다시 보내기). 새 티켓
   확인 brings one ticket in. J/K next/previous, R reply, N note, A take, / search, ? shortcuts. Below 1180px the
   customer panel opens in a Drawer; below 760px queue and conversation swap (Escape goes back).
+- **도움말 센터** (`HelpCenterLayout`, `help-center-data.ts` · `-search` · `-article` · `-views`): the customer-facing
+  knowledge base (the agent side is 고객 지원 above). Every screen is an address (`&article=`, `&category=`, `&q=`,
+  `&contact=1&from=`), so back, new tabs and copied links work; moving scrolls to the top and focuses the title.
+  Home: a hero search whose live suggestions (core Suggestions, focus stays in the field) show matching articles
+  with the terms highlighted and a last "see all results" row, popular searches, category cards, the most-read
+  articles and `FaqModule` with its own questions. Articles: breadcrumb, updated · reading time · helpful count ·
+  copy link, sections (`DetailSection`) with steps and notes in the `DetailPage` frame, a table of contents (vertical
+  `SectionNav` in the side column, the sticky horizontal one above the text once the frame folds to one column), "이 글이 도움이 됐나요?" (`modules/helpful-vote`, shared with FAQ) — 아니요
+  opens `FeedbackModule` without stars to say what was missing — related articles and a contact link that
+  prefills `ContactFormModule` (type from the category, subject from the article). Category pages sort by views or
+  recency; results filter by category and fall back to an EmptyState with popular searches. / search, ? shortcuts.
 - **고객 관리** (`CrmLayout`, `crm-data.ts` · `-board` · `-detail` · `-dialogs`): a deal pipeline in six stage columns
   (리드 → 요구 확인 → 제안 → 협상 → 성사 · 무산) with count, total and chance per stage (totals roll with CountingNumber),
   plus a summary strip (open deals, pipeline, weighted forecast, won). Cards drag between stages with `shared/board-drag`

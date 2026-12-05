@@ -21,6 +21,7 @@ import { AdminUsersLayout } from '../layouts/AdminUsersLayout';
 import { AdminOrdersLayout } from '../layouts/AdminOrdersLayout';
 import { AdminLogsLayout } from '../layouts/AdminLogsLayout';
 import { HelpdeskLayout } from '../layouts/HelpdeskLayout';
+import { HelpCenterLayout } from '../layouts/HelpCenterLayout';
 import { CrmLayout } from '../layouts/CrmLayout';
 import { FinanceLayout } from '../layouts/FinanceLayout';
 import { InvoicesLayout } from '../layouts/InvoicesLayout';
@@ -87,6 +88,7 @@ const examples = {
   'admin-orders': AdminOrdersLayout,
   'admin-logs': AdminLogsLayout,
   helpdesk: HelpdeskLayout,
+  'help-center': HelpCenterLayout,
   crm: CrmLayout,
   finance: FinanceLayout,
   'invoices': InvoicesLayout,

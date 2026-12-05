@@ -222,6 +222,14 @@ export const layoutCatalog = [
     source: 'HelpdeskLayout.tsx',
   },
   {
+    id: 'help-center',
+    pageId: 'NW-L-HELP-CENTER',
+    title: '도움말 센터',
+    tab: 'system',
+    group: '고객 지원',
+    source: 'HelpCenterLayout.tsx',
+  },
+  {
     id: 'crm',
     pageId: 'NW-L-CRM',
     title: '고객 관리',
