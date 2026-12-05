@@ -1194,12 +1194,13 @@ export function DocsEditorLayout() {
             <Composer
               className="docs-editor-reply-form"
               layout="inline"
+              submitKey="mod-enter"
               showSubmitLabel
               maxRows={4}
               autoFocus
               value={replyDraft}
               aria-label="답글"
-              placeholder="답글 쓰기"
+              placeholder="답글 쓰기 · Ctrl+Enter로 보내기"
               onChange={(event) => setReplyDraft(event.target.value)}
               onKeyDown={(event) => {
                 if (event.key === 'Escape') {

@@ -377,11 +377,12 @@ export function SocialPostModule() {
           <Composer
             ref={inputRef}
             layout="inline"
+            submitKey="mod-enter"
             showSubmitLabel
             submitLabel="게시"
             maxRows={4}
             className="social-post-input"
-            placeholder={`${AUTHOR.name}님에게 댓글 달기…`}
+            placeholder="댓글 달기 · Ctrl+Enter로 게시"
             aria-label="댓글 입력"
             value={draft}
             maxLength={MAX_COMMENT}
