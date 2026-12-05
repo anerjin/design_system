@@ -1,6 +1,6 @@
 import './stats-band.css';
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
-import { Badge, CountingNumber, Divider, Highlight, Icon, SlidingNumber, type IconName } from '@neowave/core';
+import { Badge, Button, CountingNumber, Divider, Icon, Join, SlidingNumber, type IconName } from '@neowave/core';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { formatNumber } from '../shared/format';
 import { prefersReducedMotion } from '../shared/motion';
@@ -86,32 +86,30 @@ export function StatsBandModule() {
     <section className="stats-band" aria-labelledby={`${uid}-title`}>
       <header className="stats-band-head">
         <div className="stats-band-intro">
-          <p className="stats-band-eyebrow">
+          <Badge variant="outline" size="sm">
             <Icon name="chart-line" size={14} />
             숫자로 보는 성과
-          </p>
+          </Badge>
           <h3 id={`${uid}-title`} className="stats-band-title">
             팀이 커질수록, 숫자가 증명해요
           </h3>
         </div>
-        <Highlight mode="active" className="stats-band-periods" role="radiogroup" aria-label="집계 기간">
+        <Join segmented aria-label="집계 기간" className="stats-band-periods">
           {periods.map((item) => (
-            <label key={item.id} className="stats-band-period" data-active={period === item.id || undefined}>
-              <input
-                type="radio"
-                name={`${uid}-period`}
-                value={item.id}
-                className="stats-band-radio"
-                checked={period === item.id}
-                onChange={() => {
-                  setPeriod(item.id);
-                  announce(`${item.long} 수치로 바꿨습니다.`);
-                }}
-              />
+            <Button
+              key={item.id}
+              size="sm"
+              aria-pressed={period === item.id}
+              onClick={() => {
+                if (period === item.id) return;
+                setPeriod(item.id);
+                announce(`${item.long} 수치로 바꿨습니다.`);
+              }}
+            >
               {item.label}
-            </label>
+            </Button>
           ))}
-        </Highlight>
+        </Join>
       </header>
 
       <Divider className="stats-band-divider" />

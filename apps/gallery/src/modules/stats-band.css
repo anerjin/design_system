@@ -5,7 +5,7 @@
  *    the cell's label, figure and caption rise in, staggered across the row.
  *  - the dividers between cells are drawn from their middle as the cells appear.
  *  - the trend badge pops in after the figure; on a period change it pops again with the new value.
- *  - 2026년 ↔ 3분기: the active segment glides (Highlight), every figure rolls digit by digit to the
+ *  - 2026년 ↔ 3분기: the active segment glides (Join segmented), every figure rolls digit by digit to the
  *    new value (SlidingNumber, after the first count-up), captions cross-fade.
  * Reduced motion: figures show their final values and swap without rolling, cells and dividers fade
  * in place, the segment jumps, no pop.
@@ -31,19 +31,6 @@
   gap: 12px;
   min-width: 0;
 }
-.stats-band-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0;
-  padding: 4px 12px;
-  border: var(--nw-border-width) solid var(--nw-line);
-  border-radius: var(--nw-radius-pill);
-  background: var(--nw-elevated);
-  color: var(--nw-ink-muted);
-  font-size: 12px;
-  font-weight: 600;
-}
 .stats-band-title {
   margin: 0;
   font-size: clamp(1.5rem, 1rem + 2.4cqi, 2.125rem);
@@ -53,48 +40,9 @@
   word-break: keep-all;
 }
 
-/* Segmented period switch: native radios, one card-colored pill glides between them */
+/* the period switch keeps its width when the title wraps */
 .stats-band-periods {
-  --_bg: var(--nw-card);
-  --_radius: var(--nw-radius-pill);
-  display: inline-flex;
   flex: none;
-  padding: 3px;
-  border: var(--nw-border-width) solid var(--nw-line);
-  border-radius: var(--nw-radius-pill);
-  background: var(--nw-elevated);
-}
-.stats-band-periods::before {
-  box-shadow: var(--nw-shadow-sm);
-}
-.stats-band-period {
-  position: relative;
-  padding: 6px 16px;
-  border-radius: var(--nw-radius-pill);
-  color: var(--nw-ink-muted);
-  font-size: var(--nw-text-sm);
-  font-weight: 600;
-  line-height: 1.4;
-  cursor: pointer;
-  transition: color var(--nw-transition-fast);
-}
-.stats-band-period[data-active] {
-  color: var(--nw-ink);
-}
-.stats-band-period:has(:focus-visible) {
-  box-shadow: var(--nw-focus-ring);
-}
-@media (hover: hover) and (pointer: fine) {
-  .stats-band-period:hover {
-    color: var(--nw-ink);
-  }
-}
-.stats-band-radio {
-  position: absolute;
-  inset: 0;
-  margin: 0;
-  opacity: 0;
-  pointer-events: none;
 }
 
 .stats-band-divider {
@@ -161,7 +109,6 @@
   margin: 0;
 }
 .stats-band-trend {
-  gap: 4px;
   font-variant-numeric: tabular-nums;
 }
 .stats-band-caption {
