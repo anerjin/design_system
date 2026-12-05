@@ -1,4 +1,5 @@
-import { Button, Card, Icon, SectionHeading, type IconName } from '@neowave/core';
+import { SectionHeading, type IconName } from '@neowave/core';
+import { EntryBackLink, EntryFeatures, EntryFrame } from './EntryFrame';
 import { LoginForm } from './LoginForm';
 import { modulesHref } from '../router';
 
@@ -23,15 +24,11 @@ const features: { icon: IconName; title: string; description: string }[] = [
 /** login_02 + login_03: full-height split layout, brand story and tabbed auth. */
 export function LoginType2() {
   return (
-    <section className="login-layout login-layout-split" aria-label="브랜드 소개형 로그인">
-      <aside className="login-story" aria-label="NEOWAVE 소개">
-        <div className="login-brand">
-          <span className="login-brand-mark">
-            <Icon name="blocks" size={18} />
-          </span>
-          NEOWAVE
-        </div>
-        <div className="login-story-content">
+    <EntryFrame
+      variant="split"
+      label="브랜드 소개형 로그인"
+      story={
+        <>
           <SectionHeading
             size="lg"
             eyebrow="A SPACE FOR YOUR NEXT IDEA"
@@ -48,33 +45,12 @@ export function LoginType2() {
               </>
             }
           />
-          <ul className="login-features">
-            {features.map((feature) => (
-              <li key={feature.icon}>
-                <span className="login-feature-icon">
-                  <Icon name={feature.icon} size={18} />
-                </span>
-                <div>
-                  <strong>{feature.title}</strong>
-                  <p>{feature.description}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <small>© {new Date().getFullYear()} NEOWAVE</small>
-      </aside>
-      <div className="login-split-main">
-        <Card variant="border" className="login-card login-card-tabbed">
-          <Card.Body>
-            <LoginForm tabs social="github" />
-          </Card.Body>
-        </Card>
-        <Button as="a" href={modulesHref} variant="link" size="sm" className="login-home">
-          <Icon name="arrow-left" size={14} />
-          홈으로
-        </Button>
-      </div>
-    </section>
+          <EntryFeatures items={features} />
+        </>
+      }
+      footer={<EntryBackLink href={modulesHref}>홈으로</EntryBackLink>}
+    >
+      <LoginForm tabs social="github" />
+    </EntryFrame>
   );
 }

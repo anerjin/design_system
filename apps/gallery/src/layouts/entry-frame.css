@@ -1,0 +1,338 @@
+/* Entry frames — EntryFrame.tsx: the shells of the pages people pass through outside the product
+ * (기타 tab: login 1·2·3, sign-up, password reset, onboarding, maintenance). Tokens only.
+ * The frame owns the background, brand, card, visual column and how they rearrange when narrow;
+ * the card's content is a module.
+ *
+ * Motion (packages/neowave/src/styles/README.md "모션"):
+ *  - Enter: the card rises in (nw-rise-in, slow ease-out); center's brand fades in above it;
+ *    split's feature rows rise in one after another after the story head (SectionHeading staggers
+ *    its own lines).
+ *  - Back link: on hover (fine pointer) its arrow nudges left (x --nw-motion).
+ *  - Reduced motion: distances are x --nw-motion (0), so only fades remain.
+ */
+
+/* ---- Shared shell ------------------------------------------------------ */
+.entry-frame {
+  position: relative;
+  min-width: 0;
+  /* Fill the viewport below the site header and the 72px page toolbar. */
+  min-height: calc(100dvh - var(--shell-header, 56px) - 72px);
+  background: var(--nw-card);
+  color: var(--nw-ink);
+  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
+  font-size: var(--nw-text-sm);
+  line-height: 1.6;
+}
+.entry-frame-card {
+  width: 100%;
+  min-width: 0;
+  animation: nw-rise-in var(--nw-duration-slow) var(--nw-ease-out) backwards;
+}
+.entry-frame-card > .nw-card__body {
+  display: block;
+  min-width: 0;
+  padding: 28px;
+}
+.entry-frame-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--nw-text-base);
+  font-weight: var(--nw-weight-strong);
+  letter-spacing: var(--nw-tracking-tight);
+}
+.entry-frame-brand--compact {
+  font-size: var(--nw-control-fs-sm);
+}
+.entry-frame-brand-mark {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--nw-radius-sm);
+  background: var(--nw-primary);
+  color: var(--nw-primary-content);
+}
+.entry-frame-footer {
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  line-height: 1.9;
+  text-align: center;
+}
+.entry-frame-back.nw-button {
+  gap: 6px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  text-decoration: none;
+}
+.entry-frame-back.nw-button > .nw-icon {
+  transition: translate var(--nw-transition-fast);
+}
+@media (hover: hover) and (pointer: fine) {
+  .entry-frame-back.nw-button:hover {
+    color: var(--nw-ink);
+  }
+  .entry-frame-back.nw-button:hover > .nw-icon {
+    translate: calc(var(--nw-motion) * -3px) 0;
+  }
+}
+
+/* ---- center: a card over a quiet dot grid ------------------------------ */
+.entry-frame--center {
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  padding: 48px 24px;
+  background: var(--nw-canvas);
+}
+/* The dot grid fades toward the edges, so the card separates from the page. */
+.entry-frame--center::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(color-mix(in srgb, var(--nw-ink) 16%, transparent) 1px, transparent 1.5px);
+  background-position: center;
+  background-size: 22px 22px;
+  mask-image: radial-gradient(ellipse 62% 72% at 50% 46%, var(--nw-ink), transparent);
+  pointer-events: none;
+}
+.entry-frame-stack {
+  display: grid;
+  justify-items: center;
+  gap: 24px;
+  width: 100%;
+  max-width: 400px;
+}
+.entry-frame-stack[data-width='md'] {
+  max-width: 560px;
+}
+.entry-frame-stack > .entry-frame-brand {
+  animation: nw-fade-in var(--nw-duration-slow) var(--nw-ease-out) backwards;
+}
+.entry-frame--center .entry-frame-card {
+  box-shadow: var(--nw-shadow-lg);
+}
+
+/* ---- split: brand story + card ----------------------------------------- */
+.entry-frame--split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.entry-frame-story {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 48px;
+  min-width: 0;
+  padding: 36px clamp(28px, 3.5cqi, 64px);
+  background: var(--nw-elevated);
+  border-right: var(--nw-divider-width) solid var(--nw-divider-color);
+}
+.entry-frame-story > small {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.entry-frame-main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  min-width: 0;
+  padding: 48px 32px;
+}
+.entry-frame--split .entry-frame-card {
+  max-width: 400px;
+}
+.entry-features {
+  display: grid;
+  gap: 24px;
+  margin: 40px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.entry-features > li {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  animation: nw-rise-in var(--nw-duration-slow) var(--nw-ease-out) backwards;
+  animation-delay: calc(var(--_entry-i, 0) * var(--nw-stagger) * 2);
+}
+/* After the story head's three lines */
+.entry-features > li:nth-child(1) {
+  --_entry-i: 4;
+}
+.entry-features > li:nth-child(2) {
+  --_entry-i: 5;
+}
+.entry-features > li:nth-child(n + 3) {
+  --_entry-i: 6;
+}
+.entry-features-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-md);
+  background: var(--nw-card);
+  color: var(--nw-ink);
+  box-shadow: var(--nw-shadow-sm);
+}
+.entry-features strong {
+  font-size: var(--nw-control-fs-sm);
+  font-weight: 600;
+}
+.entry-features p {
+  margin: 4px 0 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  line-height: 1.7;
+}
+
+/* ---- showcase: form and visual side by side in one wide card ----------- */
+.entry-frame--showcase {
+  display: grid;
+  place-items: center;
+  padding: 48px;
+  background: var(--nw-canvas);
+}
+.entry-frame-wide {
+  display: grid;
+  gap: 24px;
+  width: 100%;
+  max-width: 920px;
+}
+.entry-frame-card--wide {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  overflow: hidden;
+  box-shadow: var(--nw-shadow-lg);
+}
+.entry-frame-card--wide > .nw-card__body {
+  padding: 36px 32px;
+}
+.entry-frame-card .entry-frame-visual {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 24px;
+  min-width: 0;
+  margin: 0;
+  padding: 32px;
+  /* Beside the form, not under it: no rounded inner corner (the card clips the outer ones). */
+  border-radius: 0;
+  background: var(--nw-elevated);
+  border-left: var(--nw-divider-width) solid var(--nw-divider-color);
+}
+.entry-frame-art {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+}
+.entry-frame-visual figcaption strong {
+  font-size: var(--nw-text-2xl);
+  font-weight: var(--nw-weight-strong);
+  letter-spacing: var(--nw-tracking-tight);
+  line-height: 1.5;
+}
+.entry-frame-visual figcaption p {
+  margin: 12px 0 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  line-height: 1.7;
+}
+
+/* ---- Responsive (the .layout-example container) ------------------------ */
+@container (max-width: 820px) {
+  .entry-frame--showcase {
+    padding: 32px 24px;
+  }
+  .entry-frame-card--wide {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 440px;
+    margin-inline: auto;
+  }
+  /* The visual becomes a compact band above the form: small art, brand, one caption line. */
+  .entry-frame-card .entry-frame-visual {
+    order: -1;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      'art brand'
+      'art caption';
+    align-items: center;
+    gap: 2px 14px;
+    padding: 16px 24px;
+    border-left: 0;
+    border-bottom: var(--nw-divider-width) solid var(--nw-divider-color);
+  }
+  .entry-frame-visual > .entry-frame-brand {
+    grid-area: brand;
+  }
+  .entry-frame-art {
+    grid-area: art;
+  }
+  .entry-frame-visual figcaption {
+    grid-area: caption;
+  }
+  .entry-frame-visual figcaption strong {
+    font-size: var(--nw-control-fs-sm);
+    font-weight: 500;
+    color: var(--nw-ink-muted);
+  }
+  .entry-frame-visual figcaption strong br,
+  .entry-frame-visual figcaption p {
+    display: none;
+  }
+}
+@container (max-width: 760px) {
+  .entry-frame--split {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+  .entry-frame-story {
+    gap: 16px;
+    padding: 24px;
+    border-right: 0;
+    border-bottom: var(--nw-divider-width) solid var(--nw-divider-color);
+  }
+  /* Narrow: the story is a one-line banner — the title alone */
+  .entry-frame-story-content .nw-section-heading__title br {
+    display: none;
+  }
+  .entry-frame-story-content .nw-section-heading__eyebrow,
+  .entry-frame-story-content .nw-section-heading__description,
+  .entry-features,
+  .entry-frame-story > small {
+    display: none;
+  }
+  .entry-frame-main {
+    justify-content: flex-start;
+    padding: 32px 24px;
+  }
+}
+@container (max-width: 440px) {
+  .entry-frame--center,
+  .entry-frame--showcase {
+    padding: 32px 16px;
+  }
+  .entry-frame-main {
+    padding: 24px 16px;
+  }
+  .entry-frame-story {
+    padding: 20px 16px;
+  }
+  .entry-frame-card > .nw-card__body,
+  .entry-frame-card--wide > .nw-card__body {
+    padding: 24px 20px;
+  }
+  .entry-frame-card .entry-frame-visual {
+    padding: 14px 20px;
+  }
+}
