@@ -31,6 +31,7 @@ import {
 } from '@neowave/core';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { newId } from '../shared/ids';
+import { layoutLanes } from '../shared/lanes';
 import { scrollBehavior } from '../shared/motion';
 
 /* ---- Data ------------------------------------------------------------ */
@@ -192,33 +193,6 @@ function sampleEvents(today: Date): CalendarEvent[] {
   return rows.map((row, index) => ({ ...row, id: `seed-${index}` }));
 }
 
-/** Side-by-side lanes for overlapping events in one day */
-function layoutDay(events: CalendarEvent[]) {
-  const sorted = [...events].sort((a, b) => a.start - b.start || b.end - a.end);
-  const placed = new Map<string, { lane: number; lanes: number }>();
-  let cluster: CalendarEvent[] = [];
-  let laneEnds: number[] = [];
-  let clusterEnd = -1;
-  const flush = () => {
-    cluster.forEach((event) => (placed.get(event.id)!.lanes = laneEnds.length));
-    cluster = [];
-    laneEnds = [];
-  };
-  for (const event of sorted) {
-    if (event.start >= clusterEnd) flush();
-    let lane = laneEnds.findIndex((end) => end <= event.start);
-    if (lane === -1) {
-      lane = laneEnds.length;
-      laneEnds.push(event.end);
-    } else laneEnds[lane] = event.end;
-    placed.set(event.id, { lane, lanes: 1 });
-    cluster.push(event);
-    clusterEnd = Math.max(clusterEnd, event.end);
-  }
-  flush();
-  return placed;
-}
-
 const timeOptions = Array.from({ length: 48 }, (_, index) => ({
   value: String(index * 30),
   label: time(index * 30),
@@ -348,7 +322,7 @@ function CalendarGrid({
               {days.map((day) => {
                 const key = iso(day);
                 const dayEvents = byDay.get(key) ?? [];
-                const lanes = layoutDay(dayEvents);
+                const lanes = layoutLanes(dayEvents);
                 const weekend = day.getDay() === 0 || day.getDay() === 6;
                 return (
                   <div

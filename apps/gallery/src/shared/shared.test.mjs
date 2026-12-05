@@ -8,6 +8,7 @@ import { won, fileSize, signedPercent, signedNumber, formatNumber } from './form
 import { newId } from './ids.ts';
 import { applyTextFormat, insertTextBlock, toggleTask, continueList } from './textFormat.ts';
 import { moveWithin } from './reorder.ts';
+import { layoutLanes } from './lanes.ts';
 
 test('csvCell: 수식 주입 차단, 따옴표·쉼표·줄바꿈, 숫자는 그대로', () => {
   assert.equal(csvCell('=SUM(A1)'), "'=SUM(A1)");
@@ -145,4 +146,17 @@ test('continueList: Enter로 목록을 잇고, 빈 항목에서 끝낸다', () =
   assert.equal(continueList('보통 문장', 5, 5), null);
   assert.equal(continueList('- 하나', 0, 0), null);
   assert.equal(continueList('- 하나', 2, 4), null);
+});
+
+test('layoutLanes: 겹치는 일정은 나란히, 맞닿은 일정은 같은 줄', () => {
+  const at = (id, start, end) => ({ id, start, end });
+  const lanes = layoutLanes([at('a', 540, 600), at('b', 570, 630), at('c', 600, 660), at('d', 720, 780)]);
+  const pick = (id) => `${lanes.get(id).lane}/${lanes.get(id).lanes}`;
+  // a와 b가 겹치고, c는 a가 끝난 자리(0번 줄)로 — 이 묶음은 2줄
+  assert.equal(pick('a'), '0/2');
+  assert.equal(pick('b'), '1/2');
+  assert.equal(pick('c'), '0/2');
+  // 따로 떨어진 일정은 혼자 한 줄
+  assert.equal(pick('d'), '0/1');
+  assert.equal(layoutLanes([]).size, 0);
 });
