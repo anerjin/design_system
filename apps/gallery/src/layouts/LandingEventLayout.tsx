@@ -81,7 +81,7 @@ function EventHero() {
             as="a"
             href={sectionHref('schedule')}
             size="lg"
-            variant="outline"
+            variant="soft"
             onClick={(event: MouseEvent) => onSectionLink(event, 'schedule')}
           >
             일정 보기

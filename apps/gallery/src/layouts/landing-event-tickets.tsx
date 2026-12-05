@@ -119,12 +119,12 @@ export function EventTickets() {
                 />
                 <span className="landing-event-tier-name">{item.name}</span>
                 {item.note && (
-                  <Badge size="sm" color="warning" variant="soft">
+                  <Badge color="warning" variant="soft">
                     {item.note}
                   </Badge>
                 )}
                 {soldOut && (
-                  <Badge size="sm" variant="solid">
+                  <Badge variant="solid">
                     매진
                   </Badge>
                 )}

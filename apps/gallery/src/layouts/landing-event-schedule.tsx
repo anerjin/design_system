@@ -102,16 +102,16 @@ export function EventSchedule({ focus }: EventScheduleProps) {
         <div className="landing-event-session-body">
           {!session.break && (
             <span className="landing-event-session-tags">
-              <Badge size="sm" variant={session.track === 'lab' ? 'solid' : 'outline'}>
+              <Badge variant={session.track === 'lab' ? 'solid' : 'outline'}>
                 {trackOf(session.track)}
               </Badge>
               {session.level && (
-                <Badge size="sm" variant="ghost">
+                <Badge variant="ghost">
                   {session.level}
                 </Badge>
               )}
               {clash.has(session.id) && isSaved && (
-                <Badge size="sm" color="warning" variant="soft">
+                <Badge color="warning" variant="soft">
                   <Icon name="triangle-alert" size={12} />
                   시간 겹침
                 </Badge>

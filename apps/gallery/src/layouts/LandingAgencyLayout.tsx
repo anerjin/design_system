@@ -73,7 +73,7 @@ function AgencyHero() {
               as="a"
               href={sectionHref('work')}
               size="lg"
-              variant="outline"
+              variant="soft"
               onClick={(event: React.MouseEvent) => onSectionLink(event, 'work')}
             >
               작업 보기
@@ -277,7 +277,7 @@ export function LandingAgencyLayout() {
         columns: AGENCY_FOOTER,
         legal: '© 2026 결 스튜디오. 갤러리 데모 페이지이며 실제 회사가 아닙니다.',
         extra: (
-          <Badge variant="outline" size="sm">
+          <Badge variant="outline">
             <Icon name="award" size={14} />
             2025 공공디자인 대상
           </Badge>

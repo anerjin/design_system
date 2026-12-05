@@ -58,7 +58,7 @@ export function EventSpeakers({ onShowSession }: { onShowSession: (sessionId: st
               {talks.map((talk) => (
                 <li key={talk.id}>
                   <span className="landing-event-bio-when">
-                    <Badge size="sm" variant="outline">
+                    <Badge variant="outline">
                       {dayLabel(talk.day)}
                     </Badge>
                     {talk.start}–{talk.end}

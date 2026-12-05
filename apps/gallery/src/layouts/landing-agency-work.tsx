@@ -84,7 +84,7 @@ export function AgencyWork({ onInquire }: { onInquire: (service: ServiceId) => v
                 label={
                   <>
                     {label}
-                    <Badge count={count} size="xs" aria-hidden="true" />
+                    <Badge count={count} aria-hidden="true" />
                   </>
                 }
               />
@@ -123,10 +123,10 @@ export function AgencyWork({ onInquire }: { onInquire: (service: ServiceId) => v
                   </h3>
                   <p className="landing-agency-card-summary">{project.summary}</p>
                   <span className="landing-agency-card-tags">
-                    <Badge variant="outline" size="sm">
+                    <Badge variant="outline">
                       {serviceOf(project.service).label}
                     </Badge>
-                    <Badge variant="ghost" size="sm">
+                    <Badge variant="ghost">
                       {industryOf(project.industry)}
                     </Badge>
                   </span>

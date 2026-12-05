@@ -25,16 +25,15 @@
   padding: 6px 14px 6px 12px;
   border: var(--nw-border-width) solid var(--nw-line);
   border-radius: var(--nw-radius-pill);
-  font-size: var(--nw-text-sm);
-  font-weight: var(--nw-weight-medium);
+  font-size: var(--landing-text-small);
   animation: nw-fade-in var(--nw-duration-slow) var(--nw-ease-out) both;
 }
 .landing-agency-hero-title {
   display: grid;
   margin: 0;
   font-family: var(--nw-font-heading);
-  font-size: clamp(2.75rem, 7.6cqi, 7.25rem);
-  font-weight: 800;
+  font-size: clamp(2.75rem, 7.6cqi, 7.25rem); /* art */
+  font-weight: var(--landing-weight-display);
   line-height: 1.04;
   letter-spacing: var(--nw-tracking-display);
 }
@@ -73,7 +72,7 @@
   max-width: 36rem;
   margin: 0;
   color: var(--nw-ink-muted);
-  font-size: var(--nw-text-lg);
+  font-size: var(--landing-text-lead);
   line-height: 1.65;
 }
 .landing-agency-hero-actions {
@@ -94,9 +93,8 @@
 }
 .landing-agency-clients p {
   margin: 0;
-  color: var(--nw-ink-subtle);
-  font-size: var(--nw-text-xs);
-  font-weight: var(--nw-weight-medium);
+  color: var(--nw-ink-muted);
+  font-size: var(--landing-text-caption);
 }
 .landing-agency-clients ul {
   display: flex;
@@ -109,8 +107,8 @@
 .landing-agency-clients li {
   color: var(--nw-ink-muted);
   font-family: var(--nw-font-heading);
-  font-size: var(--nw-text-lg);
-  font-weight: 700;
+  font-size: var(--landing-text-title);
+  font-weight: var(--landing-weight-display);
   letter-spacing: var(--nw-tracking-tight);
 }
 
@@ -176,12 +174,13 @@
 .landing-agency-card-summary {
   margin: 0;
   color: var(--nw-ink-muted);
-  font-size: var(--nw-text-sm);
+  font-size: var(--landing-text-small);
 }
 .landing-agency-card-title {
   margin: 0;
-  font-size: var(--nw-text-xl);
+  font-size: var(--landing-text-title);
   letter-spacing: var(--nw-tracking-tight);
+  font-weight: var(--landing-weight-title);
 }
 .landing-agency-card-button {
   padding: 0;
@@ -265,8 +264,8 @@
   background: var(--nw-ink);
   color: var(--nw-canvas);
   font-family: var(--nw-font-heading);
-  font-size: var(--nw-text-2xl);
-  font-weight: 800;
+  font-size: var(--nw-text-2xl); /* art */
+  font-weight: var(--landing-weight-display);
   box-shadow: var(--nw-shadow-md);
 }
 .landing-agency-cover--rings {
@@ -312,12 +311,13 @@
 }
 .landing-agency-case-story h3 {
   margin: 0 0 6px;
-  font-size: var(--nw-text-base);
+  font-size: var(--landing-text-body);
+  font-weight: var(--landing-weight-title);
 }
 .landing-agency-case-story p {
   margin: 0;
   color: var(--nw-ink-muted);
-  font-size: var(--nw-text-sm);
+  font-size: var(--landing-text-small);
   line-height: 1.7;
 }
 .landing-agency-case-results {
@@ -337,13 +337,14 @@
 }
 .landing-agency-case-results strong {
   font-family: var(--nw-font-heading);
-  font-size: var(--nw-text-3xl);
+  font-size: var(--landing-text-figure);
   font-variant-numeric: tabular-nums;
-  letter-spacing: var(--nw-tracking-tight);
+  letter-spacing: var(--nw-tracking-display);
+  font-weight: var(--landing-weight-display);
 }
 .landing-agency-case-results span {
   color: var(--nw-ink-muted);
-  font-size: var(--nw-text-sm);
+  font-size: var(--landing-text-small);
 }
 .landing-agency-case-footer {
   display: flex;
@@ -361,7 +362,7 @@
 .landing-agency-case-count {
   min-width: 3.5em;
   color: var(--nw-ink-muted);
-  font-size: var(--nw-text-sm);
+  font-size: var(--landing-text-small);
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
@@ -371,14 +372,15 @@
   display: inline-flex;
   align-items: baseline;
   gap: 20px;
-  font-size: clamp(var(--nw-text-xl), 2.6cqi, var(--nw-text-3xl));
+  font-size: var(--landing-text-title);
   letter-spacing: var(--nw-tracking-tight);
+  font-weight: var(--landing-weight-title);
 }
 .landing-agency-service-num {
-  color: var(--nw-ink-subtle);
+  color: var(--nw-ink-muted);
   font-family: var(--nw-font-mono);
-  font-size: var(--nw-text-sm);
-  font-weight: var(--nw-weight-body);
+  font-size: var(--landing-text-small);
+  font-weight: var(--landing-weight-body);
 }
 .landing-agency-service {
   display: grid;
@@ -389,7 +391,7 @@
 .landing-agency-service-text {
   margin: 0;
   color: var(--nw-ink-muted);
-  font-size: var(--nw-text-base);
+  font-size: var(--landing-text-body);
   line-height: 1.7;
 }
 .landing-agency-service-list {
@@ -400,7 +402,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: var(--nw-text-sm);
+  font-size: var(--landing-text-small);
 }
 .landing-agency-service-list li {
   display: flex;
@@ -418,7 +420,7 @@
   align-items: center;
   gap: 8px 20px;
   color: var(--nw-ink-muted);
-  font-size: var(--nw-text-sm);
+  font-size: var(--landing-text-small);
 }
 .landing-agency-service-foot > span {
   display: inline-flex;
@@ -456,16 +458,17 @@
   margin-bottom: 12px;
 }
 .landing-agency-member-name {
-  font-weight: var(--nw-weight-strong);
+  font-weight: var(--landing-weight-title);
+  font-size: var(--landing-text-title);
 }
 .landing-agency-member-role {
   color: var(--nw-ink-muted);
-  font-size: var(--nw-text-sm);
+  font-size: var(--landing-text-small);
 }
 .landing-agency-member-line {
   margin-top: 8px;
-  color: var(--nw-ink-subtle);
-  font-size: var(--nw-text-sm);
+  color: var(--nw-ink-muted);
+  font-size: var(--landing-text-small);
 }
 .landing-agency-hiring {
   border-style: dashed;
@@ -497,7 +500,7 @@
 }
 .landing-agency-contact-lead {
   margin: 0 0 8px;
-  font-size: var(--nw-text-lg);
+  font-size: var(--landing-text-lead);
   line-height: 1.6;
 }
 .landing-agency-contact-reply {
@@ -505,7 +508,7 @@
   align-items: center;
   gap: 10px;
   color: var(--nw-ink-muted);
-  font-size: var(--nw-text-sm);
+  font-size: var(--landing-text-small);
 }
 /* Contact details: LandingSiteDetails (core DescriptionList); a rule above it separates it from the lead */
 .landing-agency-contact-list {
@@ -547,7 +550,7 @@
 }
 .landing-agency-form-note {
   color: var(--nw-ink-muted);
-  font-size: var(--nw-text-xs);
+  font-size: var(--landing-text-caption);
 }
 .landing-agency-sent {
   display: grid;
@@ -559,7 +562,8 @@
 }
 .landing-agency-sent h3 {
   margin: 0;
-  font-size: var(--nw-text-2xl);
+  font-size: var(--landing-text-title);
+  font-weight: var(--landing-weight-title);
 }
 .landing-agency-sent h3:focus {
   outline: none;
