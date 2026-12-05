@@ -5,7 +5,8 @@
  *     --xs … --xl              diameter 4 / 6 / 8 / 10 / 12px
  *     --pulse                  expanding ring for "live" states
  *
- * Motion: the pulse ring grows (scale, × --nw-motion) and fades, 1.8s ease-out-quart, infinite.
+ * Motion: a dot that appears (unsaved, new, went live) pops in on --nw-spring-bounce (scale × --nw-motion).
+ * The pulse ring grows (scale, × --nw-motion) and fades, 1.8s ease-out-quart, infinite.
  * Reduced motion: no ring; the dot itself pulses its opacity.
  */
 @layer components {
@@ -22,6 +23,7 @@
     background: var(--_tone);
     box-shadow: 0 0 6px color-mix(in srgb, var(--_tone) 40%, transparent);
     vertical-align: middle;
+    animation: nw-pop var(--nw-spring-bounce);
   }
 
   /* ---- Colors --------------------------------------------------------- */
