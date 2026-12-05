@@ -102,3 +102,28 @@ describe('Countdown variant', () => {
     expect(container.firstElementChild?.className).toBe('nw-countdown nw-countdown--inline x');
   });
 });
+
+describe('Countdown live (매초 읽지 않기)', () => {
+  const live = (root: Element | null) => root?.querySelector('[role="timer"]')?.getAttribute('aria-live');
+
+  it('기본은 읽고, inline은 끄고, live로 바꿀 수 있다', () => {
+    const { container, rerender } = render(<Countdown value={5} />);
+    expect(live(container)).toBe('polite');
+    rerender(<Countdown value={5} variant="inline" />);
+    expect(live(container)).toBe('off');
+    rerender(<Countdown value={5} variant="inline" live />);
+    expect(live(container)).toBe('polite');
+    rerender(<Countdown value={5} live={false} />);
+    expect(live(container)).toBe('off');
+  });
+
+  it('CountdownTimer는 기본으로 읽지 않고 묶음이 timer다', () => {
+    const target = new Date(Date.now() + 90_000);
+    const { container, rerender } = render(<CountdownTimer target={target} showDays={false} />);
+    const timer = container.firstElementChild;
+    expect(timer?.getAttribute('role')).toBe('timer');
+    expect(container.querySelectorAll('[aria-live="polite"]').length).toBe(0);
+    rerender(<CountdownTimer target={target} showDays={false} live />);
+    expect(container.querySelectorAll('[aria-live="polite"]').length).toBe(3);
+  });
+});

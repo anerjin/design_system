@@ -14,6 +14,7 @@ const meta: Meta<typeof Countdown> = {
         { name: 'value', type: 'number', description: '0~99만 표현할 수 있다' },
         { name: 'label', type: 'string', description: '스크린리더용 설명' },
         { name: 'variant', type: 'default | inline', defaultValue: 'default', description: 'inline = 문장 속 숫자(재전송 대기 등)' },
+        { name: 'live', type: 'boolean', defaultValue: 'inline이면 false · 아니면 true (CountdownTimer는 false)', description: '바뀔 때마다 화면 낭독기가 읽는다. 매초 읽으면 다른 안내를 덮는다' },
         { name: 'target', type: 'Date', description: 'CountdownTimer가 세는 목표 시각' },
         { name: 'showDays', type: 'boolean', defaultValue: 'true', description: 'CountdownTimer 전용' },
       ],

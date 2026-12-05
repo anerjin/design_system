@@ -22,6 +22,13 @@ export interface CountdownProps extends React.HTMLAttributes<HTMLSpanElement> {
    * @default 'default'
    */
   variant?: CountdownVariant;
+  /**
+   * 숫자가 바뀔 때마다 화면 낭독기가 읽게 한다(aria-live="polite"). 매초 바뀌는 대기 시간을 읽으면
+   * 다른 안내를 덮으므로 inline은 끈다 — 그때는 숫자 대신 고정된 문장으로 알린다.
+   * 꺼져 있어도 role="timer"와 label은 남아 포커스·탐색으로는 읽힌다.
+   * @default variant가 inline이면 false, 아니면 true
+   */
+  live?: boolean;
 }
 
 /**
@@ -40,6 +47,7 @@ export const Countdown = forwardRef<HTMLSpanElement, CountdownProps>(({
   value,
   label,
   variant = 'default',
+  live = variant !== 'inline',
   className,
   style,
   ...props
@@ -50,7 +58,8 @@ export const Countdown = forwardRef<HTMLSpanElement, CountdownProps>(({
     <span ref={ref} className={cx('nw-countdown', VARIANT[variant], className)} {...props}>
       <span
         style={{ '--value': clamped, ...style } as React.CSSProperties}
-        aria-live="polite"
+        role="timer"
+        aria-live={live ? 'polite' : 'off'}
         aria-label={label ?? String(clamped)}
       >
         {clamped}
@@ -76,6 +85,13 @@ export interface CountdownTimerProps extends React.HTMLAttributes<HTMLDivElement
 
   /** 다 셌을 때 목표 시각마다 한 번 호출된다. 인라인 함수여도 된다 */
   onComplete?: () => void;
+
+  /**
+   * 바뀔 때마다 화면 낭독기가 읽게 한다. 초가 매초 바뀌어 다른 안내를 덮으므로 기본은 끈다 —
+   * 묶음 전체가 role="timer"라 탐색하면 읽히고, 끝나는 순간은 onComplete에서 따로 알린다.
+   * @default false
+   */
+  live?: boolean;
 }
 
 const UNIT_LABEL: Record<'days' | 'hours' | 'minutes' | 'seconds', string> = {
@@ -110,6 +126,7 @@ export const CountdownTimer = forwardRef<HTMLDivElement, CountdownTimerProps>(({
   target,
   showDays = true,
   onComplete,
+  live = false,
   className,
   ...props
 }, ref) => {
@@ -143,13 +160,13 @@ export const CountdownTimer = forwardRef<HTMLDivElement, CountdownTimerProps>(({
     : (['hours', 'minutes', 'seconds'] as const));
 
   return (
-    <div ref={ref} className={cx('nw-countdown-timer', className)} {...props}>
+    <div ref={ref} role="timer" className={cx('nw-countdown-timer', className)} {...props}>
       {units.map((unit) => (
         <div key={unit} className="nw-countdown-timer__unit">
           <span className="nw-countdown nw-countdown-timer__value">
             <span
               style={{ '--value': left[unit] } as React.CSSProperties}
-              aria-live="polite"
+              aria-live={live ? 'polite' : 'off'}
             >
               {left[unit]}
             </span>
