@@ -8,7 +8,7 @@ import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { copyWithToast } from '../shared/clipboard';
 import { won } from '../shared/format';
 import { layoutPage } from '../shared/hash';
-import { clock, useNow } from '../shared/time';
+import { addDays, clock, dayText, useNow } from '../shared/time';
 import {
   EVENT_SEATS_ID,
   HOLD_MINUTES,
@@ -18,8 +18,6 @@ import {
   SHOW,
   STATE_LABEL,
   TOTAL_SEATS,
-  addDays,
-  dayText,
   performanceById,
   performanceState,
   performancesOn,

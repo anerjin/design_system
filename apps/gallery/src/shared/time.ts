@@ -121,3 +121,40 @@ export function useNow(intervalMs: number = MINUTE, enabled = true): number {
   }, [intervalMs, enabled]);
   return now;
 }
+
+/* ---- Calendar days (local midnight) ------------------------------------------- */
+
+/** That day's local midnight. */
+export function startOfDay(at: Date | number): Date {
+  const day = new Date(at);
+  day.setHours(0, 0, 0, 0);
+  return day;
+}
+
+/** `n` calendar days later (earlier when negative). Counts dates, so a DST change does not move the hour. */
+export function addDays(day: Date, n: number): Date {
+  const next = new Date(day);
+  next.setDate(next.getDate() + n);
+  return next;
+}
+
+const pad2 = (n: number) => String(n).padStart(2, '0');
+
+/** "2026-12-19" — the LOCAL date, for hash params and ids (`toISOString()` gives the UTC date). */
+export function toISO(day: Date): string {
+  return `${day.getFullYear()}-${pad2(day.getMonth() + 1)}-${pad2(day.getDate())}`;
+}
+
+/** "2026-12-19" → that day's local midnight; null when missing, malformed or not a real date ("2026-02-30"). */
+export function fromISO(value: string | null): Date | null {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const [y, m, d] = value.split('-').map(Number);
+  const date = new Date(y, m - 1, d);
+  return date.getMonth() === m - 1 ? date : null;
+}
+
+/** "12월 19일 (토)" — a date with its weekday (booking fields, tickets). */
+export function dayText(at: Date | number): string {
+  const day = new Date(at);
+  return `${day.getMonth() + 1}월 ${day.getDate()}일 (${'일월화수목금토'[day.getDay()]})`;
+}

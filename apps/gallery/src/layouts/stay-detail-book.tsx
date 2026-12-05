@@ -2,7 +2,8 @@ import { type Ref } from 'react';
 import { Alert, Button, CountingNumber, FieldsetHint, Icon, type CalendarRange } from '@neowave/core';
 import { won } from '../shared/format';
 import { ListingPrice, ListingRating } from './listing-card';
-import { POLICIES, addDays, dayText, startOfDay, type Stay, type StayQuote, type StayRoom } from './stay-data';
+import { addDays, dayText, startOfDay } from '../shared/time';
+import { POLICIES, type Stay, type StayQuote, type StayRoom } from './stay-data';
 import { StayDatesPicker, StayFieldButton, StayGuestsPicker, StayPanel, datesText, guestsText, type StayGuests } from './stay-fields';
 
 /*

@@ -6,6 +6,7 @@ import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { copyWithToast } from '../shared/clipboard';
 import { formatNumber, won } from '../shared/format';
 import { layoutPage, useHashParam } from '../shared/hash';
+import { addDays, dayText, toISO } from '../shared/time';
 import { notify } from '../shared/toast';
 import { DetailPage, DetailSection } from './detail-page';
 import { ListingPrice, ListingRating } from './listing-card';
@@ -14,8 +15,6 @@ import { StayBookCard, type StayBookPanel } from './stay-detail-book';
 import { StayAmenities, StayLocation, StayPhotoViewer, StayPhotos, StayPolicy, StayReviews, StayRooms } from './stay-detail-sections';
 import {
   STAYS,
-  addDays,
-  dayText,
   describe,
   isAvailable,
   isBooked,
@@ -25,7 +24,6 @@ import {
   regionLabel,
   roomsOf,
   stayById,
-  toISO,
   typeOf,
   type Stay,
 } from './stay-data';

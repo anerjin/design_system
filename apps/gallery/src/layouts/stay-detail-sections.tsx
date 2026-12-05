@@ -2,19 +2,17 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Avatar, Badge, Button, Carousel, EmptyState, Icon, Modal, Progress, Radio, RadioGroup, Rating, RatingSummary } from '@neowave/core';
 import { formatNumber, won } from '../shared/format';
 import { scrollBehavior } from '../shared/motion';
+import { addDays, dayText, startOfDay } from '../shared/time';
 import { ListingPrice } from './listing-card';
 import {
   AMENITIES,
   PHOTO_SET,
   POLICIES,
-  addDays,
-  dayText,
   distributionOf,
   nearbyOf,
   regionLabel,
   reviewsOf,
   scoresOf,
-  startOfDay,
   type Stay,
   type StayRoom,
 } from './stay-data';

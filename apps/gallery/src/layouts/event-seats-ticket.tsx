@@ -1,8 +1,8 @@
 import { type CSSProperties } from 'react';
 import { Badge, DescriptionList } from '@neowave/core';
 import { DEMO_HALL, gradeOf, seatIndex, seatName, type Seat } from '../modules/seat-hall';
-import { clock } from '../shared/time';
-import { SHOW, dayText, type Booking } from './event-seats-data';
+import { clock, dayText } from '../shared/time';
+import { SHOW, type Booking } from './event-seats-data';
 import { LandingSiteQr } from './landing-site-qr';
 
 /*

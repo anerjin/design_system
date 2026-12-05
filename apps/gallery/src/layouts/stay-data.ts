@@ -1,4 +1,5 @@
 import type { IconName } from '@neowave/core';
+import { addDays, startOfDay } from '../shared/time';
 import type { ThumbTone } from './thumb-art';
 
 /*
@@ -144,27 +145,8 @@ export const isRegion = (value: string | null): value is StayRegion => REGIONS.s
 /* ---- 날짜 ---------------------------------------------------------------- */
 
 export const DAY = 86_400_000;
-const pad = (n: number) => String(n).padStart(2, '0');
-export const startOfDay = (d: Date | number) => {
-  const x = new Date(d);
-  x.setHours(0, 0, 0, 0);
-  return x;
-};
-export const addDays = (d: Date, n: number) => {
-  const x = new Date(d);
-  x.setDate(x.getDate() + n);
-  return x;
-};
-export const toISO = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-export const fromISO = (value: string | null): Date | null => {
-  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
-  const [y, m, d] = value.split('-').map(Number);
-  const date = new Date(y, m - 1, d);
-  return date.getMonth() === m - 1 ? date : null;
-};
+// 날 계산 · 날짜 글(startOfDay · addDays · toISO · fromISO · dayText)은 shared/time
 export const nightsBetween = (a: Date, b: Date) => Math.round((startOfDay(b).getTime() - startOfDay(a).getTime()) / DAY);
-/** 12월 19일 (토) */
-export const dayText = (d: Date) => `${d.getMonth() + 1}월 ${d.getDate()}일 (${'일월화수목금토'[d.getDay()]})`;
 /** 12. 19. */
 export const dayShort = (d: Date) => `${d.getMonth() + 1}. ${d.getDate()}.`;
 

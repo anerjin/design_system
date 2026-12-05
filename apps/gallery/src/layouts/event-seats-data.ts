@@ -1,4 +1,5 @@
 import { DEMO_HALL, allSeats, soldSeats } from '../modules/seat-hall';
+import { addDays, startOfDay, toISO } from '../shared/time';
 
 /*
  * 공연 예매(NW-L-EVENT-SEATS) 데모 데이터 — 지어낸 뮤지컬 ‘등대지기의 밤’, 지어낸 배우.
@@ -44,22 +45,6 @@ export interface Performance {
 /* ---- 날짜 ------------------------------------------------------------------------ */
 
 const pad = (n: number) => String(n).padStart(2, '0');
-export const startOfDay = (at: Date | number) => {
-  const day = new Date(at);
-  day.setHours(0, 0, 0, 0);
-  return day;
-};
-export const addDays = (day: Date, n: number) => {
-  const next = new Date(day);
-  next.setDate(next.getDate() + n);
-  return next;
-};
-export const isoDay = (day: Date) => `${day.getFullYear()}-${pad(day.getMonth() + 1)}-${pad(day.getDate())}`;
-/** "12월 12일 (토)" */
-export const dayText = (day: Date | number) => {
-  const d = new Date(day);
-  return `${d.getMonth() + 1}월 ${d.getDate()}일 (${'일월화수목금토'[d.getDay()]})`;
-};
 /** "2026.12.06" */
 const dotDay = (day: Date) => `${day.getFullYear()}.${pad(day.getMonth() + 1)}.${pad(day.getDate())}`;
 
@@ -94,7 +79,7 @@ const SOLD_OUT_DAY = (() => {
     day = addDays(day, 1);
     if (day.getDay() === 6) saturdays += 1;
   }
-  return isoDay(day);
+  return toISO(day);
 })();
 
 export function performancesOn(day: Date): Performance[] {
@@ -104,14 +89,14 @@ export function performancesOn(day: Date): Performance[] {
   return TIMES[weekday].map(([hour, minute]) => {
     const at = new Date(start);
     at.setHours(hour, minute);
-    const id = `${isoDay(start)}-${pad(hour)}${pad(minute)}`;
+    const id = `${toISO(start)}-${pad(hour)}${pad(minute)}`;
     const weekend = weekday === 0 || weekday === 6;
     return {
       id,
       at: at.getTime(),
       cast: castOf(id),
       fill: weekday === 6 && hour > 15 ? 0.55 : weekend ? (hour > 15 ? 0.3 : 0.2) : weekday === 5 ? 0.1 : 0,
-      soldOut: isoDay(start) === SOLD_OUT_DAY && hour > 15,
+      soldOut: toISO(start) === SOLD_OUT_DAY && hour > 15,
     };
   });
 }

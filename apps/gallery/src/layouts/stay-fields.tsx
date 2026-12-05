@@ -1,7 +1,8 @@
 import './stay-fields.css';
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { Button, Calendar, Icon, NumberInput, type CalendarRange, type IconName } from '@neowave/core';
-import { addDays, dayShort, dayText, nightsBetween, startOfDay } from './stay-data';
+import { addDays, dayText, startOfDay } from '../shared/time';
+import { dayShort, nightsBetween } from './stay-data';
 
 /*
  * 숙소 입력 조각 — 숙소 찾기의 검색 줄과 숙소 상세의 예약 칸이 같이 쓴다.

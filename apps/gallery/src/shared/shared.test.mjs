@@ -3,12 +3,27 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { csvCell, toCsv } from './download.ts';
 import { isEmail, emailError, passwordScore, PASSWORD_STRENGTH } from './validate.ts';
-import { relativeTime, dayLabel, duration, durationText, longDate, dateTime, clock, minuteLabel, hourLabel, minuteSpan } from './time.ts';
+import { relativeTime, dayLabel, duration, durationText, longDate, dateTime, clock, minuteLabel, hourLabel, minuteSpan, startOfDay, addDays, toISO, fromISO, dayText } from './time.ts';
 import { won, fileSize, signedPercent, signedNumber, formatNumber } from './format.ts';
 import { newId } from './ids.ts';
 import { applyTextFormat, insertTextBlock, toggleTask, continueList } from './textFormat.ts';
 import { moveWithin } from './reorder.ts';
 import { layoutLanes } from './lanes.ts';
+
+test('달력 날: startOfDay · addDays(달 · 해 넘김) · toISO/fromISO(현지 날짜, 없는 날은 null) · dayText', () => {
+  const day = startOfDay(new Date(2026, 11, 31, 18, 45));
+  assert.equal(day.getHours(), 0);
+  assert.equal(day.getMinutes(), 0);
+  assert.equal(toISO(day), '2026-12-31');
+  assert.equal(toISO(addDays(day, 1)), '2027-01-01');
+  assert.equal(toISO(addDays(day, -31)), '2026-11-30');
+  assert.equal(fromISO('2026-12-19')?.getTime(), new Date(2026, 11, 19).getTime());
+  assert.equal(fromISO('2026-02-30'), null);
+  assert.equal(fromISO('12/19'), null);
+  assert.equal(fromISO(null), null);
+  assert.equal(dayText(new Date(2026, 11, 19)), '12월 19일 (토)');
+  assert.equal(dayText(new Date(2026, 11, 19, 20).getTime()), '12월 19일 (토)');
+});
 
 test('csvCell: 수식 주입 차단, 따옴표·쉼표·줄바꿈, 숫자는 그대로', () => {
   assert.equal(csvCell('=SUM(A1)'), "'=SUM(A1)");
