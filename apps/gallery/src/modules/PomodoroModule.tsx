@@ -1,6 +1,7 @@
 import './pomodoro.css';
 import { useEffect, useId, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import {
+  Badge,
   Button,
   EmptyState,
   FieldsetHint,
@@ -14,7 +15,7 @@ import {
   SettingRow,
   SlidingNumber,
   Toggle,
-  type Color,
+  type BadgeCategory,
 } from '@neowave/core';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { newId } from '../shared/ids';
@@ -55,10 +56,14 @@ export interface PomodoroModuleProps {
 
 const DEFAULTS: PomodoroSettings = { focus: 25, short: 5, long: 15, longEvery: 4, autoStart: false };
 
-const PHASES: { key: PomodoroPhase; label: string; color: Color; icon: 'target' | 'coffee' | 'armchair' }[] = [
-  { key: 'focus', label: '집중', color: 'primary', icon: 'target' },
-  { key: 'short', label: '짧은 휴식', color: 'success', icon: 'coffee' },
-  { key: 'long', label: '긴 휴식', color: 'info', icon: 'armchair' },
+/**
+ * 단계는 상태가 아니라 종류라 분류색. 번호는 여기 고정 — 집중 1(남색) · 짧은 휴식 3(청록) · 긴 휴식 2(황토):
+ * 이웃한 단계끼리 색이 멀다. 링(fill) · 바깥 숨쉬는 고리(--pomodoro-tone) · 단계 뱃지(category)가 같은 번호를 쓴다.
+ */
+const PHASES: { key: PomodoroPhase; label: string; category: BadgeCategory; tone: string; icon: 'target' | 'coffee' | 'armchair' }[] = [
+  { key: 'focus', label: '집중', category: 1, tone: 'var(--nw-cat-1)', icon: 'target' },
+  { key: 'short', label: '짧은 휴식', category: 3, tone: 'var(--nw-cat-3)', icon: 'coffee' },
+  { key: 'long', label: '긴 휴식', category: 2, tone: 'var(--nw-cat-2)', icon: 'armchair' },
 ];
 const phaseOf = (key: PomodoroPhase) => PHASES.find((item) => item.key === key)!;
 
@@ -186,7 +191,7 @@ export function PomodoroModule({ initialSettings, initialSessions, onSessionComp
   const running = status === 'running';
 
   return (
-    <div className="pomodoro" data-phase={phase} data-status={status}>
+    <div className="pomodoro" data-phase={phase} data-status={status} style={{ '--pomodoro-tone': meta.tone } as CSSProperties}>
       <div className="pomodoro-bar">
         <Join segmented aria-label="단계">
           {PHASES.map((item) => (
@@ -204,17 +209,17 @@ export function PomodoroModule({ initialSettings, initialSessions, onSessionComp
         <RadialProgress
           className="pomodoro-ring"
           value={elapsed}
-          color={meta.color}
+          fill={meta.tone}
           size="11rem"
           thickness="0.5rem"
           aria-label={`${meta.label} 진행`}
           aria-valuetext={`${durationText(secondsLeft, { precise: true })} 남음`}
         >
           <span className="pomodoro-face">
-            <span className="pomodoro-phase">
-              <Icon name={meta.icon} size={14} />
+            <Badge key={phase} variant="soft" category={meta.category} className="pomodoro-phase">
+              <Icon name={meta.icon} size={12} />
               {meta.label}
-            </span>
+            </Badge>
             <span className="pomodoro-time" aria-hidden="true">
               <SlidingNumber {...two(Math.floor(secondsLeft / 60))} />
               <span className="pomodoro-colon">:</span>

@@ -1,5 +1,6 @@
 /* 집중 타이머 (PomodoroModule) — 모든 규칙은 .pomodoro… 클래스 아래, 토큰만.
- * 단계 색은 core RadialProgress color(primary · success · info)가 정하고, 바깥 숨쉬는 테두리도 같은 색을 --_tone으로 받는다.
+ * 단계 색은 분류색 — PHASES(PomodoroModule)에 고정한 번호(집중 1 · 짧은 휴식 3 · 긴 휴식 2). 링은 RadialProgress fill,
+ * 단계 글자는 Badge category, 바깥 숨쉬는 테두리는 루트 인라인 --pomodoro-tone으로 같은 색을 받는다.
  *
  * Motion
  * - 링이 지난 비율만큼 차고(core RadialProgress), 분 · 초 숫자가 굴러간다(core SlidingNumber).
@@ -8,19 +9,11 @@
  * Reduced motion: 숨쉬기 대신 정지, 거리 × --nw-motion(0) — 페이드와 색만.
  */
 .pomodoro {
-  --_tone: var(--nw-primary);
-
   container: pomodoro / inline-size;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 14px;
   min-width: 0;
-}
-.pomodoro[data-phase='short'] {
-  --_tone: var(--nw-success);
-}
-.pomodoro[data-phase='long'] {
-  --_tone: var(--nw-info);
 }
 
 .pomodoro-bar {
@@ -45,7 +38,7 @@
   content: '';
   position: absolute;
   inset: -6px;
-  border: 2px solid color-mix(in srgb, var(--_tone) 30%, transparent);
+  border: 2px solid color-mix(in srgb, var(--pomodoro-tone, var(--nw-cat-1)) 30%, transparent);
   border-radius: 50%;
   opacity: 0;
   transition: opacity var(--nw-transition-base);
@@ -66,14 +59,8 @@
   justify-items: center;
   gap: 4px;
 }
+/* 단계 뱃지(Badge category) — 단계가 바뀌면 key로 다시 그려 떠오른다 */
 .pomodoro-phase {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--nw-ink-muted);
-  font-size: var(--nw-text-xs);
-  font-weight: var(--nw-weight-medium);
-  letter-spacing: 0;
   animation: nw-rise-in var(--nw-transition-base) both;
 }
 .pomodoro-time {
