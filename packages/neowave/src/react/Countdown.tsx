@@ -70,6 +70,13 @@ export const Countdown = forwardRef<HTMLSpanElement, CountdownProps>(({
 
 Countdown.displayName = 'Countdown';
 
+export type CountdownTimerSize = 'sm' | 'md';
+
+const TIMER_SIZE: Record<CountdownTimerSize, string | undefined> = {
+  sm: 'nw-countdown-timer--sm',
+  md: undefined,
+};
+
 export interface CountdownTimerProps extends React.HTMLAttributes<HTMLDivElement> {
   /**
    * 목표 시각. 이 시점까지 남은 시간을 센다.
@@ -92,6 +99,14 @@ export interface CountdownTimerProps extends React.HTMLAttributes<HTMLDivElement
    * @default false
    */
   live?: boolean;
+
+  /**
+   * 크기. md는 단위마다 큰 숫자와 그 아래 이름(행사 개막처럼 화면의 주인공).
+   * sm은 글과 나란한 한 줄 `2일 03:12:09` — 작은 본문 글자, 시·분·초는 두 자리에 쌍점,
+   * 시·분·초 이름은 화면 낭독기에만. 블록(div)이라 `<p>` 속이 아니라 글과 나란한 줄(flex) 안에 둔다.
+   * @default 'md'
+   */
+  size?: CountdownTimerSize;
 }
 
 const UNIT_LABEL: Record<'days' | 'hours' | 'minutes' | 'seconds', string> = {
@@ -120,6 +135,7 @@ function remaining(targetTime: number) {
  * @example
  * ```tsx
  * <CountdownTimer target={new Date(Date.now() + 3 * 3600_000)} />
+ * <div className="row"><span>할인 마감까지</span><CountdownTimer size="sm" target={saleEnds} /></div>
  * ```
  */
 export const CountdownTimer = forwardRef<HTMLDivElement, CountdownTimerProps>(({
@@ -127,6 +143,7 @@ export const CountdownTimer = forwardRef<HTMLDivElement, CountdownTimerProps>(({
   showDays = true,
   onComplete,
   live = false,
+  size = 'md',
   className,
   ...props
 }, ref) => {
@@ -160,7 +177,7 @@ export const CountdownTimer = forwardRef<HTMLDivElement, CountdownTimerProps>(({
     : (['hours', 'minutes', 'seconds'] as const));
 
   return (
-    <div ref={ref} role="timer" className={cx('nw-countdown-timer', className)} {...props}>
+    <div ref={ref} role="timer" className={cx('nw-countdown-timer', TIMER_SIZE[size], className)} {...props}>
       {units.map((unit) => (
         <div key={unit} className="nw-countdown-timer__unit">
           <span className="nw-countdown nw-countdown-timer__value">
@@ -171,7 +188,9 @@ export const CountdownTimer = forwardRef<HTMLDivElement, CountdownTimerProps>(({
               {left[unit]}
             </span>
           </span>
-          <span className="nw-countdown-timer__label">{UNIT_LABEL[unit]}</span>
+          <span className={cx('nw-countdown-timer__label', size === 'sm' && unit !== 'days' && 'nw-sr-only')}>
+            {UNIT_LABEL[unit]}
+          </span>
         </div>
       ))}
     </div>

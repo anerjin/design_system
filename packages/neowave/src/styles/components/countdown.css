@@ -9,6 +9,10 @@
  *
  * .nw-countdown--inline: a number inside a sentence ("30초 뒤에 …") — body size, ink, mono, numeral weight.
  *
+ * CountdownTimer (.nw-countdown-timer): one column per unit, number over its name.
+ * .nw-countdown-timer--sm: one line beside text, "2일 03:12:09" — text-sm; hours, minutes and seconds
+ * are two digits joined by colons and their names are .nw-sr-only (set by the component).
+ *
  * Motion: the columns roll with `translate` (compositor only) on --nw-ease-in-out.
  * The roll time is multiplied by --nw-motion, so under reduced motion the digits
  * change in place.
@@ -101,5 +105,45 @@
     font-size: 0.75rem;
     font-weight: var(--nw-weight-ui);
     opacity: 0.65;
+  }
+
+  /* ---- sm: one line ---------------------------------------------------- */
+  .nw-countdown-timer--sm {
+    position: relative; /* contains the sr-only unit names */
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0;
+    font-size: var(--nw-text-sm);
+    white-space: nowrap;
+  }
+
+  .nw-countdown-timer--sm > .nw-countdown-timer__unit {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 0.125em;
+  }
+
+  /* Days, when shown, are the 4th unit from the end: a space before the clock part */
+  .nw-countdown-timer--sm > .nw-countdown-timer__unit:nth-last-child(4) {
+    margin-inline-end: 0.375em;
+  }
+
+  /* Hours · minutes · seconds are always the last three: two digits each */
+  .nw-countdown-timer--sm > .nw-countdown-timer__unit:nth-last-child(-n + 3) {
+    --digits: 2;
+  }
+
+  .nw-countdown-timer--sm > .nw-countdown-timer__unit:nth-last-child(-n + 2)::before {
+    content: ':' / '';
+    opacity: 0.65;
+  }
+
+  .nw-countdown-timer--sm .nw-countdown-timer__value {
+    font-size: inherit;
+  }
+
+  .nw-countdown-timer--sm .nw-countdown-timer__label {
+    font-size: inherit;
+    opacity: 1;
   }
 }

@@ -103,6 +103,24 @@ describe('Countdown variant', () => {
   });
 });
 
+describe('CountdownTimer size', () => {
+  it('md는 아무것도 더하지 않고, sm은 리터럴 클래스를 붙인다', () => {
+    const target = new Date(Date.now() + 90_000);
+    const { container, rerender } = render(<CountdownTimer target={target} />);
+    expect(container.firstElementChild?.className).toBe('nw-countdown-timer');
+    rerender(<CountdownTimer target={target} size="sm" className="x" />);
+    expect(container.firstElementChild?.className).toBe('nw-countdown-timer nw-countdown-timer--sm x');
+  });
+
+  it('sm은 일만 보이고 시·분·초 이름은 화면 낭독기에만 남긴다', () => {
+    const target = new Date(Date.now() + 2 * 86400_000 + 3 * 3600_000);
+    const { container } = render(<CountdownTimer target={target} size="sm" />);
+    const labels = [...container.querySelectorAll('.nw-countdown-timer__label')];
+    expect(labels.map((label) => label.textContent)).toEqual(['일', '시간', '분', '초']);
+    expect(labels.map((label) => label.classList.contains('nw-sr-only'))).toEqual([false, true, true, true]);
+  });
+});
+
 describe('Countdown live (매초 읽지 않기)', () => {
   const live = (root: Element | null) => root?.querySelector('[role="timer"]')?.getAttribute('aria-live');
 

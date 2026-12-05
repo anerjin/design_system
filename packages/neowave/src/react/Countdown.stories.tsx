@@ -17,6 +17,7 @@ const meta: Meta<typeof Countdown> = {
         { name: 'live', type: 'boolean', defaultValue: 'inline이면 false · 아니면 true (CountdownTimer는 false)', description: '바뀔 때마다 화면 낭독기가 읽는다. 매초 읽으면 다른 안내를 덮는다' },
         { name: 'target', type: 'Date', description: 'CountdownTimer가 세는 목표 시각' },
         { name: 'showDays', type: 'boolean', defaultValue: 'true', description: 'CountdownTimer 전용' },
+        { name: 'size', type: 'sm | md', defaultValue: 'md', description: 'CountdownTimer 전용. sm = 글과 나란한 한 줄(2일 03:12:09)' },
       ],
     },
   },
@@ -74,6 +75,27 @@ export const Timer: StoryObj<typeof CountdownTimer> = {
   render: function TimerStory() {
     const [target] = useState(() => new Date(Date.now() + 2 * 86400_000 + 3 * 3600_000 + 725_000));
     return <CountdownTimer target={target} />;
+  },
+};
+
+/** sm — 글과 나란한 한 줄. 시·분·초는 두 자리에 쌍점, 단위 이름은 화면 낭독기만 읽는다 */
+export const TimerSmall: StoryObj<typeof CountdownTimer> = {
+  parameters: { layout: 'padded' },
+  render: function TimerSmallStory() {
+    const [sale] = useState(() => new Date(Date.now() + 2 * 86400_000 + 3 * 3600_000 + 725_000));
+    const [due] = useState(() => new Date(Date.now() + 5 * 3600_000 + 130_000));
+    return (
+      <div className="ex-stack ex-text-sm">
+        <div className="ex-row" style={{ alignItems: 'baseline', gap: '6px' }}>
+          <span>할인 마감까지</span>
+          <CountdownTimer size="sm" target={sale} />
+        </div>
+        <div className="ex-row" style={{ alignItems: 'baseline', gap: '6px' }}>
+          <span>답변 마감까지 남은 시간</span>
+          <CountdownTimer size="sm" target={due} showDays={false} />
+        </div>
+      </div>
+    );
   },
 };
 
