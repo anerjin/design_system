@@ -1,6 +1,6 @@
 import './kpi-overview.css';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Badge, Chart, CountingNumber, Icon, SlidingNumber, Tabs } from '@neowave/core';
+import { Badge, Chart, CountingNumber, Icon, SlidingNumber, Tabs, describeStatDelta } from '@neowave/core';
 import type { ChartDataset, ChartProps } from '@neowave/core';
 import { LiveRegion } from '../shared/announce';
 import { formatNumber, won } from '../shared/format';
@@ -89,25 +89,23 @@ function seriesFor(metric: Metric, period: PeriodKey) {
   };
 }
 
-/** 금액·인원은 증감률(%), 비율은 차이(%p) */
-function changeOf(metric: Metric, current: number, previous: number) {
+/**
+ * 금액·인원은 증감률(%), 비율은 차이(%p). 부호·좋고 나쁨·읽을 문장은 core describeStatDelta(Stat delta와 같은 규칙).
+ * 카드는 숫자가 굴러가고 스파크라인이 옆에 붙어 Stat 대신 직접 짜되, 추세 알약의 계산만 맞춘다.
+ */
+function changeOf(metric: Metric, current: number, previous: number, compare: string) {
   const rate = metric.kind === 'rate';
-  const delta = rate ? round1(current - previous) : round1(((current - previous) / previous) * 100);
-  const size = Math.abs(delta).toFixed(1);
-  if (delta === 0)
-    return {
-      text: `${size}${rate ? '%p' : '%'}`,
-      icon: undefined,
-      color: undefined,
-      spoken: '변동 없음',
-    };
-  const good = (metric.better === 'up') === delta > 0;
+  const { direction, tone, text, spoken } = describeStatDelta({
+    value: rate ? current - previous : ((current - previous) / previous) * 100,
+    format: rate ? 'point' : 'percent',
+    goodWhen: metric.better,
+    label: compare,
+  });
   return {
-    // the trend icon carries the direction; the hidden sentence below speaks it
-    text: `${size}${rate ? '%p' : '%'}`,
-    icon: delta > 0 ? ('trending-up' as const) : ('trending-down' as const),
-    color: good ? ('success' as const) : ('error' as const),
-    spoken: `${size}${rate ? '퍼센트포인트' : '퍼센트'} ${delta > 0 ? '증가' : '감소'}, ${good ? '개선' : '악화'}`,
+    text,
+    icon: direction === 'up' ? ('trending-up' as const) : direction === 'down' ? ('trending-down' as const) : undefined,
+    color: tone === 'good' ? ('success' as const) : tone === 'bad' ? ('error' as const) : undefined,
+    spoken,
   };
 }
 
@@ -199,7 +197,7 @@ export function KpiOverviewModule() {
           labels,
           current,
           previous,
-          change: changeOf(metric, current, previous),
+          change: changeOf(metric, current, previous, PERIODS[shown].compare),
           ...sparkline(PERIODS[shown].label, values),
         };
       }),
@@ -255,9 +253,7 @@ export function KpiOverviewModule() {
               )}
               {SUFFIX[metric.kind] && <span className="kpi-overview-unit">{SUFFIX[metric.kind]}</span>}
             </span>
-            <span className="nw-sr-only">
-              {period.compare} {change.spoken}
-            </span>
+            <span className="nw-sr-only">{change.spoken}</span>
             <p
               key={shown}
               className={rolling ? 'kpi-overview-caption kpi-overview-caption--swap' : 'kpi-overview-caption'}

@@ -1,5 +1,5 @@
 ﻿import { useState } from 'react';
-import { Badge, Chart, Select, Stat } from '@neowave/core';
+import { Chart, Select, Stat } from '@neowave/core';
 import { won } from '../shared/format';
 const series = {
   week: [42, 58, 51, 72, 68, 94, 86],
@@ -12,9 +12,6 @@ export function AnalyticsModule() {
   return (
     <>
       <div className="module-row">
-        <Badge color="secondary" variant="soft">
-          {period === 'week' ? '+12.8%' : '+18.6%'} 성장
-        </Badge>
         <Select
           size="sm"
           aria-label="매출 기간"
@@ -34,6 +31,7 @@ export function AnalyticsModule() {
             title: '총 매출',
             value: won(total * 10000),
             description: '선택한 기간의 합계',
+            delta: { value: period === 'week' ? 12.8 : 18.6, label: '이전 기간 대비' },
           },
           {
             id: 'orders',
