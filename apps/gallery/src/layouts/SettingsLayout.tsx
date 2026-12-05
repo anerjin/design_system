@@ -4,6 +4,7 @@ import { ActionBar, Avatar, Button, EmptyState, Icon, Input, Menu, SectionHeadin
 import { LiveRegion } from '../shared/announce';
 import { hashParam, layoutPage } from '../shared/hash';
 import { prefersReducedMotion, scrollBehavior } from '../shared/motion';
+import { useElementWidth } from '../shared/size';
 import { notify } from '../shared/toast';
 import { isEmail } from '../shared/validate';
 import {
@@ -31,7 +32,8 @@ import { SETTINGS_SECTION_BODY } from './settings-sections';
  * 검색은 결과를 누르면 그 섹션을 열고 그 칸으로 가서 잠깐 표시한다. 좁으면(760px 이하) 메뉴 → 섹션으로 들어가는 두 단계.
  */
 
-type Job = { target?: string; focus?: 'heading' | 'nav' };
+/** 섹션을 그린 뒤 할 일 — 제목에 포커스, 메뉴의 그 섹션(from)에 포커스, 또는 검색한 칸(target)으로 */
+type Job = { target?: string; focus?: 'heading' | 'nav'; from?: SettingsSectionId };
 
 const PAGE_ID = 'NW-L-SETTINGS';
 
@@ -47,10 +49,12 @@ const FOCUSABLE = 'input:not([type="hidden"]), select, textarea, button, [tabind
 
 export function SettingsLayout() {
   const base = useId();
+  const rootRef = useRef<HTMLDivElement>(null);
+  /** 좁으면(760px 이하) 주소에 섹션이 없을 때 메뉴가 첫 화면 — 배치는 CSS(@container)가, 메뉴의 "지금" 표시만 이 값이 */
+  const narrow = useElementWidth(rootRef) <= 760;
   const [section, setSection] = useState<SettingsSectionId | null>(sectionFromHash);
-  /** 좁은 화면에서 목록으로 돌아와도 마지막 섹션은 기억한다(메뉴에 표시, 넓어지면 그 섹션) */
-  const [last, setLast] = useState<SettingsSectionId>(section ?? DEFAULT_SECTION);
-  const shown = section ?? last;
+  const shown = section ?? DEFAULT_SECTION;
+  const listView = narrow && section === null;
   const [visited, setVisited] = useState<SettingsSectionId[]>([shown]);
   const [saved, setSaved] = useState<SettingsValues>(SETTINGS_INITIAL);
   const [values, setValues] = useState<SettingsValues>(SETTINGS_INITIAL);
@@ -71,19 +75,23 @@ export function SettingsLayout() {
   }, []);
 
   useEffect(() => {
-    if (section) setLast(section);
     if (!visited.includes(shown)) setVisited((list) => [...list, shown]);
-  }, [section, shown, visited]);
+  }, [shown, visited]);
+
+  /** 섹션을 바로 그리고, 그린 뒤 할 일(포커스·찾아가기)을 건다. 주소는 링크나 go가 바꾼다 */
+  const open = (next: SettingsSectionId | null, then: Job) => {
+    setSection(next);
+    setJob((current) => ({ tick: current.tick + 1, job: then }));
+  };
 
   /**
-   * 섹션을 연다(null이면 좁은 화면의 섹션 목록). 주소는 replaceState로만 바꾼다 — hashchange를 내면 갤러리 라우터가
-   * 페이지 전체를 교차 페이드하고 맨 위로 올린다. 바깥에서 바뀐 주소는 위의 hashchange가 따라간다
+   * 섹션을 연다(null이면 좁은 화면의 섹션 목록). 주소도 바꿔 기록에 남긴다 — 뒤로 가기는 위의 hashchange가 따라간다.
+   * 같은 레이아웃 안의 주소 변경이라 갤러리 라우터는 페이지 전환 없이 지나간다
    */
   const go = (next: SettingsSectionId | null, then: Job) => {
     const hash = layoutPage(PAGE_ID, { section: next });
-    if (hash !== window.location.hash) window.history.replaceState(window.history.state, '', hash);
-    setSection(next);
-    setJob((current) => ({ tick: current.tick + 1, job: then }));
+    if (hash !== window.location.hash) window.location.hash = hash;
+    open(next, then);
   };
 
   /** 섹션이 그려진 뒤: 맨 위로, 그리고 제목·메뉴·검색한 칸으로 포커스 */
@@ -93,7 +101,8 @@ export function SettingsLayout() {
     const main = mainRef.current;
     if (!main) return undefined;
     if (todo.focus === 'nav') {
-      navRef.current?.querySelector<HTMLElement>('[aria-current]')?.focus();
+      const link = todo.from && navRef.current?.querySelector<HTMLElement>(`.settings-nav-menu a[href$="section=${todo.from}"]`);
+      (link || navRef.current?.querySelector<HTMLElement>('.settings-nav-menu a'))?.focus();
       return undefined;
     }
     main.scrollTop = 0;
@@ -193,9 +202,12 @@ export function SettingsLayout() {
         icon: <Icon name={item.icon} size={16} className={danger ? 'settings-nav-danger' : undefined} />,
         label: danger ? <span className="settings-nav-danger">{item.label}</span> : item.label,
         trailing: dirtySections.has(item.id) ? <Status color="warning" size="xs" label="저장하지 않은 변경" /> : undefined,
-        active: shown === item.id,
+        // the narrow menu screen has no "current" section yet
+        active: !listView && shown === item.id,
         current: 'page',
-        onClick: () => go(item.id, { focus: 'heading' }),
+        // a real link (new tab, copy address); the click itself only draws the section — the link moves the address
+        href: layoutPage(PAGE_ID, { section: item.id }),
+        onClick: () => open(item.id, { focus: 'heading' }),
       };
     }),
   ]);
@@ -203,7 +215,7 @@ export function SettingsLayout() {
   const shownErrors = attempted ? errors : {};
 
   return (
-    <div className="settings-layout" data-view={section ? 'page' : 'list'}>
+    <div ref={rootRef} className="settings-layout" data-view={section ? 'page' : 'list'}>
       <div className="settings-shell">
         <aside ref={navRef} className="settings-nav" aria-label="설정 메뉴">
           <div className="settings-nav-head">
@@ -272,7 +284,7 @@ export function SettingsLayout() {
                   variant="ghost"
                   className="settings-back"
                   leftIcon={<Icon name="chevron-left" size={16} />}
-                  onClick={() => go(null, { focus: 'nav' })}
+                  onClick={() => go(null, { focus: 'nav', from: meta.id })}
                 >
                   설정
                 </Button>
