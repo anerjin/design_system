@@ -1,6 +1,18 @@
 import './roadmap.css';
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
-import { AutoHeight, Avatar, Badge, Icon, Progress, Steps, Tabs, cx, type Color } from '@neowave/core';
+import {
+  AutoHeight,
+  Avatar,
+  AvatarLabel,
+  Badge,
+  EmptyState,
+  Icon,
+  Progress,
+  Steps,
+  Tabs,
+  cx,
+  type Color,
+} from '@neowave/core';
 import { LiveRegion } from '../shared/announce';
 
 /* ---- Data ------------------------------------------------------------------------------------ */
@@ -330,7 +342,7 @@ export function RoadmapModule() {
   };
 
   const board = (
-    <div className="roadmap-board" data-filtered={filtered ? '' : undefined}>
+    <div className="roadmap-board">
       {QUARTERS.map((quarter) => {
         const all = ITEMS.filter((item) => item.quarter === quarter.id);
         const items = all.filter((item) => matches(item, filter));
@@ -355,10 +367,14 @@ export function RoadmapModule() {
               )}
             </header>
             <div className="roadmap-column-progress">
-              <Progress size="xs" value={average} aria-label={`${quarter.name} 평균 진행률`} />
-              <span className="module-small">
-                완료 {done}/{all.length}
-              </span>
+              <Progress
+                size="xs"
+                layout="inline"
+                value={average}
+                showValue
+                formatValue={() => `완료 ${done}/${all.length}`}
+                aria-label={`${quarter.name} 평균 진행률`}
+              />
             </div>
             {items.length ? (
               <ul className="roadmap-items">
@@ -398,15 +414,15 @@ export function RoadmapModule() {
                         <div className="roadmap-item-progress">
                           <Progress
                             size="sm"
+                            layout="inline"
                             value={item.progress}
+                            showValue
                             color={item.stage === 'done' ? 'success' : undefined}
                             aria-label={`${item.title} 진행률`}
                           />
-                          <span className="roadmap-item-percent">{item.progress}%</span>
                         </div>
                         <div className="roadmap-item-meta">
-                          <Avatar size="xs" initials={item.owner.slice(1)} aria-hidden="true" />
-                          <span>{item.owner}</span>
+                          <AvatarLabel avatar={<Avatar size="2xs" name={item.owner} />} title={item.owner} />
                           <span className="roadmap-item-target">
                             <Icon name="calendar" size={12} />
                             {item.target}
@@ -466,7 +482,7 @@ export function RoadmapModule() {
                 })}
               </ul>
             ) : (
-              <p className="roadmap-empty">{label.empty}</p>
+              <EmptyState size="sm" variant="dashed" description={label.empty} />
             )}
           </section>
         );
@@ -495,9 +511,7 @@ export function RoadmapModule() {
           items={FILTERS.map((entry) => ({
             key: entry.key,
             label: entry.label,
-            badge: (
-              <span className="roadmap-count">{ITEMS.filter((item) => matches(item, entry.key)).length}</span>
-            ),
+            count: ITEMS.filter((item) => matches(item, entry.key)).length,
             content: entry.key === filter ? board : null,
           }))}
         />

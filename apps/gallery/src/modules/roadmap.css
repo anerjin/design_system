@@ -7,8 +7,8 @@
  *    The panel's own side-slide is turned off here so it does not fight the FLIP.
  *  - Details: AutoHeight eases the card height (--nw-transition-height); the opened details fade
  *    and rise in; the chevron turns on --nw-spring-pop.
- *  - Progress bars fill once on first paint; after a filter change they appear at their value
- *    (the remounted panel would otherwise refill every bar).
+ *  - Progress bars fill and their numbers count up when a panel mounts (core Progress), so a filter
+ *    change refills them together with the cards sliding into place.
  * Reduced motion: no translate / scale (× --nw-motion = 0, springs become short ease-outs);
  * fades remain and heights jump.
  */
@@ -45,11 +45,6 @@
 .roadmap-tabs > .nw-tabs__panels > .nw-tabs__panel {
   transition: none;
 }
-.roadmap-count {
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  opacity: 0.7;
-}
 
 /* ---- Board ---------------------------------------------------------------------------------- */
 .roadmap-board {
@@ -67,9 +62,6 @@
   .roadmap-board {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-}
-.roadmap-board[data-filtered] .nw-progress {
-  transition: none;
 }
 
 .roadmap-column {
@@ -102,24 +94,11 @@
   line-height: var(--nw-text-sm-leading);
   font-weight: 600;
 }
+/* Progress layout="inline" takes its text size from here (caption line) */
 .roadmap-column-progress {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  white-space: nowrap;
-}
-.roadmap-column-progress > .nw-progress {
-  flex: 1;
-}
-.roadmap-empty {
-  margin: 0;
-  padding: 20px 12px;
-  border: var(--nw-border-width) dashed var(--nw-line-strong);
-  border-radius: var(--nw-radius-sm);
   color: var(--nw-ink-muted);
-  font-size: 12px;
-  text-align: center;
-  animation: nw-fade-in var(--nw-transition-base);
+  font-size: var(--nw-text-xs);
+  white-space: nowrap;
 }
 
 /* ---- Items ---------------------------------------------------------------------------------- */
@@ -218,19 +197,7 @@
   rotate: 180deg;
 }
 .roadmap-item-progress {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.roadmap-item-progress > .nw-progress {
-  flex: 1;
-}
-.roadmap-item-percent {
-  min-width: 2.5em;
-  font-size: 12px;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  text-align: end;
+  font-size: var(--nw-text-xs);
 }
 .roadmap-item-meta {
   display: flex;
