@@ -48,10 +48,9 @@
     width: 10rem;
   }
 
+  /* Like Input: the border alone shows focus, no outer ring */
   .nw-number-input:focus-within {
     --_border: var(--nw-field-focus);
-    outline: var(--nw-focus-width) solid var(--nw-focus-color);
-    outline-offset: var(--nw-focus-offset);
   }
 
   .nw-number-input__control {

@@ -176,11 +176,11 @@
     border-color: var(--_border-hover);
   }
 
+  /* Text fields show focus with the border alone (--_border-focus), no outer ring */
   .nw-input:focus-within,
   .nw-textarea:focus {
     border-color: var(--_border-focus);
-    outline: var(--nw-focus-width) solid var(--nw-focus-color);
-    outline-offset: var(--nw-focus-offset);
+    outline: none;
   }
 
   /* ---- Color roles ---------------------------------------------------- */

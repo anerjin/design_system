@@ -38,10 +38,9 @@
   .nw-date-picker__field:hover {
     border-color: color-mix(in srgb, var(--nw-field-focus) 45%, var(--nw-line-strong));
   }
+  /* Like Input: the border alone shows focus, no outer ring */
   .nw-date-picker__field:focus-within {
     border-color: var(--nw-field-focus);
-    outline: var(--nw-focus-width) solid var(--nw-focus-color);
-    outline-offset: var(--nw-focus-offset);
   }
   .nw-date-picker__field:has([aria-invalid='true']) {
     border-color: var(--nw-error);

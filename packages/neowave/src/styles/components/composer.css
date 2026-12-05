@@ -37,10 +37,9 @@
     --_border: color-mix(in srgb, var(--nw-field-focus) 45%, var(--nw-line-strong));
   }
 
+  /* Like Input: the border alone shows focus, no outer ring */
   .nw-composer:has(> .nw-composer__field:focus) {
     --_border: var(--nw-field-focus);
-    outline: var(--nw-focus-width) solid var(--nw-focus-color);
-    outline-offset: var(--nw-focus-offset);
   }
 
   .nw-composer:has(> .nw-composer__field[aria-invalid='true']) {
