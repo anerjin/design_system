@@ -1459,71 +1459,27 @@
   scrollbar-width: thin;
   scrollbar-color: var(--nw-line-strong) transparent;
 }
-.course-section {
-  border-bottom: var(--nw-divider-width) solid var(--nw-divider-color);
-}
-.course-section h3 {
-  margin: 0;
-  font: inherit;
-}
-.course-section-toggle {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  width: 100%;
-  padding: 12px 18px;
-  border: 0;
-  background: var(--nw-elevated);
-  color: var(--nw-ink);
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-  transition: background-color var(--nw-transition-fast);
-}
-.course-section-toggle:hover {
-  background: color-mix(in srgb, var(--nw-ink) 6%, var(--nw-elevated));
-}
-.course-section-toggle:focus-visible {
-  outline: none;
-  box-shadow: inset var(--nw-focus-ring);
-}
-.course-section-toggle > span {
+/* chapter title: name over "done/total · time" (the Accordion trigger holds it) */
+.course-section-title {
   display: grid;
   gap: 2px;
   min-width: 0;
 }
-.course-section-toggle small {
+.course-section-title small {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   color: var(--nw-ink-muted);
+  font-family: var(--nw-font-sans);
   font-size: 11px;
+  font-weight: var(--nw-weight-body);
 }
-.course-section-toggle small > svg {
+.course-section-title small > svg {
   color: var(--nw-success-strong);
 }
-.course-section-chevron {
-  flex-shrink: 0;
-  color: var(--nw-ink-muted);
-  transition: rotate var(--nw-spring-pop);
-}
-.course-section[data-open] .course-section-chevron {
-  rotate: 180deg;
-}
-.course-section-body {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows var(--nw-transition-height);
-}
-.course-section[data-open] .course-section-body {
-  grid-template-rows: 1fr;
-}
-.course-section-body > ol {
-  min-height: 0;
+.course-section-lessons {
   margin: 0;
   padding: 0;
-  overflow: hidden;
   list-style: none;
 }
 .course-lesson {
