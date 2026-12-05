@@ -177,3 +177,12 @@ describe('Drawer — 오버레이가 아니면(붙은 사이드바) 모달로 �
     expect(toggle.getAttribute('aria-hidden')).toBe('true');
   });
 });
+
+describe('Drawer fill', () => {
+  it('fill이면 nw-drawer--fill로 부모 높이를 채운다(없으면 붙지 않는다)', () => {
+    const { container, rerender } = render(<Drawer sidebar={<nav>메뉴</nav>}>본문</Drawer>);
+    expect(container.firstElementChild?.classList.contains('nw-drawer--fill')).toBe(false);
+    rerender(<Drawer fill sidebar={<nav>메뉴</nav>}>본문</Drawer>);
+    expect(container.firstElementChild?.classList.contains('nw-drawer--fill')).toBe(true);
+  });
+});

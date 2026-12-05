@@ -31,6 +31,13 @@ export interface DrawerProps extends React.HTMLAttributes<HTMLDivElement> {
    */
   alwaysOpenOnDesktop?: boolean;
 
+  /**
+   * 부모 높이를 꽉 채운다. 사이드바·여러 칸이 각자 스크롤하는 앱 화면(편집기·메신저)을 감쌀 때 —
+   * 본문 행이 부모 높이로 고정되고, 서랍 패널도 그 높이를 채워 안쪽 목록이 스크롤한다.
+   * @default false
+   */
+  fill?: boolean;
+
   /** 서랍 안에 들어갈 내용 (보통 `Menu`) */
   sidebar: React.ReactNode;
 
@@ -117,6 +124,7 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(({
   toggleId: toggleIdProp,
   side = 'start',
   alwaysOpenOnDesktop = false,
+  fill = false,
   sidebar,
   sidebarClassName,
   sidebarProps,
@@ -273,6 +281,7 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(({
         'nw-drawer',
         side === 'end' && 'nw-drawer--end',
         alwaysOpenOnDesktop && 'nw-drawer--open-lg',
+        fill && 'nw-drawer--fill',
         className,
       )}
       {...props}

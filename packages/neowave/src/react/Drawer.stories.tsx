@@ -37,6 +37,12 @@ const meta: Meta<typeof Drawer> = {
           defaultValue: 'false',
           description: 'lg 이상에서 펼쳐 둔다',
         },
+        {
+          name: 'fill',
+          type: 'boolean',
+          defaultValue: 'false',
+          description: '부모 높이를 채운다 — 칸마다 스크롤하는 앱 화면(편집기·메신저)을 감쌀 때',
+        },
       ],
     },
   },

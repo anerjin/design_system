@@ -2,7 +2,8 @@
  *
  * A hidden checkbox (.nw-drawer__toggle) holds the open state; the side panel and
  * overlay follow it with sibling selectors. .nw-drawer--open-lg docks the panel as
- * a sticky sidebar from the `lg` breakpoint (64rem) up.
+ * a sticky sidebar from the `lg` breakpoint (64rem) up. .nw-drawer--fill makes it fill its parent
+ * (one row of minmax(0, 1fr)) and the panel fill the side, so app panes inside scroll on their own.
  *
  * Motion: the panel slides in on --nw-ease-drawer (a hint of overshoot) and slides
  * out faster on ease-out. Under reduced motion the slide distance is 0 and the
@@ -29,6 +30,14 @@
     display: grid;
     width: 100%;
     grid-auto-columns: max-content auto;
+  }
+
+  .nw-drawer--fill {
+    height: 100%;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .nw-drawer--fill > .nw-drawer__side > .nw-drawer__panel {
+    height: 100%;
   }
 
   .nw-drawer__toggle {
