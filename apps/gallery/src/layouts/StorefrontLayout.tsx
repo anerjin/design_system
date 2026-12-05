@@ -1,9 +1,11 @@
 import './storefront.css';
 import { useId, useMemo, useState } from 'react';
-import { Badge, Button, Drawer, EmptyState, Icon, Input, Modal, NumberInput, Rating, Select } from '@neowave/core';
+import { Badge, Button, Drawer, EmptyState, Icon, Modal, NumberInput, Rating, Select } from '@neowave/core';
 import { notify } from '../shared/toast';
 import { CartModule } from '../modules/CartModule';
 import { CATEGORIES, FREE_SHIPPING, PRODUCTS, SHIPPING_FEE, type Category, type Product } from './StorefrontData';
+import { SiteFrame } from './site-frame';
+import { ThumbArt } from './thumb-art';
 import { CatalogBrowse, CatalogFilterChecks, CatalogFilterRange, CatalogFilters, type CatalogChip } from './catalog-browse';
 
 import { won } from '../shared/format';
@@ -36,12 +38,12 @@ interface Filters {
 }
 const NO_FILTERS: Filters = { categories: [], maxPrice: MAX_PRICE, freeShipping: false, inStock: false, onSale: false };
 
-/** 회색조 CSS 그림 — 상품 사진 대신 */
-function ProductArt({ product, large = false }: { product: Product; large?: boolean }) {
-  return (
-    <span className="storefront-art" data-tone={product.tone} data-large={large || undefined} aria-hidden="true">
-      <Icon name={product.icon} size={large ? 56 : 36} />
-    </span>
+/** 회색조 CSS 그림 — 상품 사진 대신(공용 thumb-art) */
+function ProductArt({ product, large = false, small = false }: { product: Product; large?: boolean; small?: boolean }) {
+  return large ? (
+    <ThumbArt tone={product.tone} icon={product.icon} ratio="square" rounded iconSize={56} className="storefront-quick-art" />
+  ) : (
+    <ThumbArt tone={product.tone} icon={product.icon} iconSize={small ? 22 : 36} />
   );
 }
 
@@ -249,7 +251,7 @@ export function StorefrontLayout() {
           option: color,
           price: product.price,
           quantity: qty,
-          art: <ProductArt product={product} />,
+          art: <ProductArt product={product} small />,
         }))}
         freeShipping={FREE_SHIPPING}
         shippingFee={SHIPPING_FEE}
@@ -268,32 +270,24 @@ export function StorefrontLayout() {
 
   return (
     <Drawer className="storefront-cart-drawer" side="end" open={cartOpen} onOpenChange={setCartOpen} sidebar={cartPanel} sidebarClassName="storefront-drawer-panel" sidebarProps={{ 'aria-labelledby': `${id}-cart-title` }}>
-        <div className="storefront">
-          <header className="storefront-header">
-            <a href="#/layout?layout=NW-L-STOREFRONT" className="storefront-brand" aria-label="NEOWAVE 스토어 홈">
-              <Icon name="shopping-bag" size={20} />
-              <span>NEOWAVE STORE</span>
-            </a>
-            <Input
-              type="search"
-              size="sm"
-              className="storefront-search"
-              leftIcon={<Icon name="search" size={14} />}
-              placeholder="상품 검색"
-              aria-label="상품 검색"
-              clearable
-              value={query}
-              onChange={(event) => {
-                setQuery(event.target.value);
-                setShown(PAGE);
-              }}
-            />
+        <SiteFrame
+          brand={{ icon: 'shopping-bag', label: 'NEOWAVE STORE', href: '#/layout?layout=NW-L-STOREFRONT' }}
+          search={{
+            label: '상품 검색',
+            placeholder: '상품 검색',
+            value: query,
+            onChange: (value) => {
+              setQuery(value);
+              setShown(PAGE);
+            },
+          }}
+          actions={
             <Button variant="ghost" className="storefront-cart-button" aria-label={`장바구니, ${count}개`} onClick={() => setCartOpen(true)}>
               <Icon name="shopping-bag" size={18} />
               {count > 0 && <Badge count={count} size="xs" color="primary" className="storefront-cart-count" aria-hidden="true" />}
             </Button>
-          </header>
-
+          }
+        >
           <div className="storefront-body">
             <CatalogBrowse
               label="상품 목록"
@@ -336,7 +330,7 @@ export function StorefrontLayout() {
               )}
             />
           </div>
-        </div>
+        </SiteFrame>
 
         <Modal open={quickOpen} onClose={() => setQuickOpen(false)} size="lg" title={quick?.name}>
           {quick && (

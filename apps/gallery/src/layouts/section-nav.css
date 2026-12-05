@@ -1,0 +1,47 @@
+/* 구역 목차 (section-nav.tsx) — 강의 상세·서비스 상세 공용. Scope: .section-nav…. tokens only.
+ * 스크롤 상자 맨 위에 붙는다(sticky). 지금 구역은 밑줄(선택색) + 글자색.
+ * 구역 제목은 scroll-margin-top으로 이 줄 아래에 멈추게 한다(화면 CSS).
+ *
+ * Motion: 밑줄·글자색이 빠르게 바뀐다(색만). reduced: 같음.
+ */
+.section-nav {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  border-bottom: var(--nw-border-width) solid var(--nw-line);
+  background: var(--nw-canvas);
+  scrollbar-width: none;
+}
+.section-nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 14px 12px 12px;
+  border-bottom: 2px solid transparent;
+  color: var(--nw-ink-muted);
+  font-weight: var(--nw-weight-medium);
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    color var(--nw-transition-fast),
+    border-color var(--nw-transition-fast);
+}
+.section-nav a:hover {
+  color: var(--nw-ink);
+}
+.section-nav a[aria-current='location'] {
+  border-bottom-color: var(--nw-selected);
+  color: var(--nw-selected-strong);
+}
+.section-nav a:focus-visible {
+  outline: none;
+  box-shadow: inset var(--nw-focus-ring);
+}
+.section-nav-extra {
+  color: var(--nw-ink-muted);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}

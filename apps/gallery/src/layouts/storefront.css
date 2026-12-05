@@ -1,60 +1,20 @@
 /* 쇼핑몰 (StorefrontLayout) — owner: b5. Scope every rule under .storefront-… classes; tokens only.
  *
- * Header (brand, search, cart) / the shared list frame (catalog-browse: filters, sort,
- * chips, grid, more). The cart is an end-side Drawer. The store has a fixed height and
- * scrolls inside (like the other app layouts), so the frame's sidebar sticks and an open
- * drawer always starts at the top of the screen.
+ * The shared site frame (site-frame: brand, search, cart; the body scrolls inside) around the
+ * shared list frame (catalog-browse: filters, sort, chips, grid, more). Product pictures are
+ * the shared thumb-art. The cart is an end-side Drawer.
  *
  * Motion: the frame staggers cards in and lifts them on hover; here the card border and
  * shadow follow the lift and "빠르게 보기" appears; the wish heart pops; the cart count
  * pops on every change (keyed); the cart total rolls (SlidingNumber) and the free-shipping
  * bar fills (Progress); drawers slide (Drawer). Reduced motion: fades only.
  */
-.storefront {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  height: max(600px, calc(100dvh - var(--shell-header, 56px) - 72px));
-  min-width: 0;
-  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
-  background: var(--nw-canvas);
-  color: var(--nw-ink);
-  font-size: var(--nw-text-sm);
-}
 .storefront-muted {
   color: var(--nw-ink-muted);
   font-weight: 400;
 }
 
-/* ---- Header ------------------------------------------------------------ */
-.storefront-header {
-  display: grid;
-  grid-template-columns: auto minmax(0, 28rem) auto;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 12px clamp(16px, 3cqi, 32px);
-  border-bottom: var(--nw-border-width) solid var(--nw-line);
-  background: var(--nw-card);
-}
-.storefront-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--nw-ink);
-  font-family: var(--nw-font-display, inherit);
-  font-weight: 800;
-  letter-spacing: 0.04em; /* art */
-  text-decoration: none;
-  white-space: nowrap;
-}
-.storefront-brand:focus-visible {
-  outline: none;
-  border-radius: var(--nw-radius-xs);
-  box-shadow: var(--nw-focus-ring);
-}
-.storefront-search {
-  width: 100%;
-}
+/* ---- Header: the cart button (site frame actions) ------------------------ */
 .storefront-cart-button {
   position: relative;
 }
@@ -67,10 +27,7 @@
 
 /* ---- Body -------------------------------------------------------------- */
 .storefront-body {
-  min-height: 0;
   padding: 24px clamp(16px, 3cqi, 32px) 48px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
 }
 .storefront-cart-head {
   display: flex;
@@ -108,30 +65,6 @@
 }
 .storefront-card-media {
   position: relative;
-}
-.storefront-art {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  background:
-    radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--nw-card) 55%, transparent), transparent 60%),
-    linear-gradient(150deg, color-mix(in srgb, var(--_tone) 38%, var(--nw-elevated)), color-mix(in srgb, var(--_tone) 18%, var(--nw-elevated)));
-  color: color-mix(in srgb, var(--nw-ink) 55%, transparent);
-  --_tone: var(--nw-tone-1);
-}
-.storefront-art[data-tone='2'] {
-  --_tone: var(--nw-tone-2);
-}
-.storefront-art[data-tone='3'] {
-  --_tone: var(--nw-tone-3);
-}
-.storefront-art[data-tone='4'] {
-  --_tone: var(--nw-tone-4);
-}
-.storefront-art[data-large] {
-  border-radius: var(--nw-radius-lg);
-  aspect-ratio: 1;
 }
 .storefront-card-badges {
   position: absolute;
@@ -242,13 +175,9 @@
   padding: 18px;
 }
 /* The cart body is CartModule; only the product art fills its thumbnail */
-.storefront-cart .cart-art > .storefront-art {
+.storefront-cart .cart-art > .thumb-art {
   height: 100%;
   aspect-ratio: auto;
-}
-.storefront-cart .cart-art > .storefront-art svg {
-  width: 22px;
-  height: 22px;
 }
 
 /* ---- Quick view -------------------------------------------------------- */
@@ -276,20 +205,13 @@
   .storefront-quickview {
     grid-template-columns: minmax(0, 1fr);
   }
-  .storefront-art[data-large] {
+  .storefront-quick-art {
     aspect-ratio: 16 / 9;
   }
 }
 
 /* ---- Responsive -------------------------------------------------------- */
 @container (max-width: 599px) {
-  .storefront-header {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    gap: 8px;
-  }
-  .storefront-brand > span {
-    display: none;
-  }
   .storefront-card-body {
     padding: 10px;
   }

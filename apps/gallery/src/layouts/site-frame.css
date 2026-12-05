@@ -1,0 +1,126 @@
+/* 사이트 틀 (site-frame.tsx) — 쇼핑몰·강의 사이트·서비스 마켓 공용. Scope: .site-frame…. tokens only.
+ *
+ *   머리줄: 브랜드 | 메뉴 | 검색(가운데, 남는 폭) | 동작   ·   본문: 안에서 스크롤
+ *   컨테이너 900px 이하: 검색이 둘째 줄 전체로. 599px 이하: 브랜드 글자를 숨긴다.
+ *
+ * Motion: 메뉴는 색만 바뀐다(hover·지금 페이지). 나머지 움직임은 본문이 갖는다.
+ */
+.site-frame {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: max(600px, calc(100dvh - var(--shell-header, 56px) - 72px));
+  min-width: 0;
+  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
+  background: var(--nw-canvas);
+  color: var(--nw-ink);
+  font-size: var(--nw-text-sm);
+}
+
+.site-frame-header {
+  display: flex;
+  align-items: center;
+  gap: 12px 20px;
+  padding: 12px clamp(16px, 3cqi, 32px);
+  border-bottom: var(--nw-border-width) solid var(--nw-line);
+  background: var(--nw-card);
+}
+.site-frame-brand {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  color: var(--nw-ink);
+  font-family: var(--nw-font-display, inherit);
+  font-weight: 800;
+  letter-spacing: 0.04em; /* art */
+  text-decoration: none;
+  white-space: nowrap;
+}
+.site-frame-nav {
+  display: flex;
+  flex: none;
+  gap: 4px;
+}
+.site-frame-nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: var(--nw-radius-item);
+  color: var(--nw-ink-muted);
+  font-weight: var(--nw-weight-medium);
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    color var(--nw-transition-fast),
+    background-color var(--nw-transition-fast);
+}
+.site-frame-nav a:hover {
+  background: var(--nw-surface);
+  color: var(--nw-ink);
+}
+.site-frame-nav a[aria-current='page'] {
+  color: var(--nw-selected-strong);
+}
+.site-frame-count {
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: var(--nw-radius-track);
+  background: var(--nw-surface);
+  color: var(--nw-ink);
+  font-size: var(--nw-text-xs);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.site-frame-brand:focus-visible,
+.site-frame-nav a:focus-visible {
+  outline: none;
+  border-radius: var(--nw-radius-xs);
+  box-shadow: var(--nw-focus-ring);
+}
+/* 검색이 남는 폭을 갖되 너무 길어지지 않게, 가운데로 */
+.site-frame-search {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 28rem;
+  margin: 0 auto;
+}
+.site-frame-search > * {
+  width: 100%;
+}
+.site-frame-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: auto;
+}
+
+/* 스크롤 상자 */
+.site-frame-body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+@container (max-width: 900px) {
+  .site-frame-header {
+    flex-wrap: wrap;
+  }
+  .site-frame-search {
+    flex-basis: 100%;
+    max-width: none;
+    order: 1;
+  }
+}
+@container (max-width: 599px) {
+  .site-frame-header {
+    gap: 10px 12px;
+  }
+  .site-frame-brand > span {
+    display: none;
+  }
+  .site-frame-nav a {
+    padding-inline: 8px;
+  }
+}
