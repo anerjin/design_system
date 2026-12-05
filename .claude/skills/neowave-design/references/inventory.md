@@ -31,9 +31,9 @@
 | 불러오는 중 | `Loading` · 자리 표시 `Skeleton` · "생각하는 중…" `ShimmeringText` · 입력 중 점 3개 `Loading variant="dots"` |
 | 비었음·결과 없음·완료/실패 결과 화면 | `EmptyState` (`icon`·`title`·`description`·`actions`, `variant` plain·dashed·soft, `size`, `align`, 결과 화면 `color`) |
 | 글자 효과 | `TypingText`, `RotatingText`, `Shine`, `Tilt`, 스크롤 진행 막대 `ScrollProgress` · 검색어 표시 `HighlightText`(`<mark>` 쪼개기 대신) |
-| 폼 필드(라벨·설명·오류) | `Fieldset`(+ `nw-fieldset__field`), `Label`/`FloatingLabel`, `Validator` |
+| 폼 필드(라벨·설명·오류) | `Fieldset`(+ `nw-fieldset__field`), `Label`/`FloatingLabel`, `Validator` · 상태색 도움말 `FieldsetHint color icon`(key로 다시 떠오름) |
 | 수량·숫자 올리기/내리기 | `NumberInput` (`min`·`max`·`step`, −/+ 버튼, ↑↓·PageUp/Down·Home/End, 제어/비제어) |
-| 입력 | `Input`, `Textarea`(`./Input`), `NumberInput`, `Select`, `Checkbox`, `Radio`, `Toggle`, `Range`, `Rating`, `FileInput`, `DatePicker`, 색 `Swatch`/`SwatchGroup`, 고르면 접히는 선택 `Filter` |
+| 입력 | `Input`(지우기 ✕ `clearable`, 비밀번호 보기 `revealable`), 글자 수 `Textarea showCount`, `Textarea`(`./Input`), `NumberInput`, `Select`, `Checkbox`, `Radio`, `Toggle`, `Range`, `Rating`, `FileInput`, `DatePicker`, 색 `Swatch`/`SwatchGroup`, 고르면 접히는 선택 `Filter` |
 | 버튼 | `Button`(`color`, `variant`, `size`, `leftIcon`, square/circle), 켜짐/꺼짐(좋아요·북마크·반응) `pressed`, 글 사이 링크 버튼 `variant="link" inline`, 떠 있는 버튼 `Fab`, 두 상태 바꾸기 `Swap` |
 | 테마 바꾸기 | `ThemeController axis="mode|theme|brand"`, `applyAppearance`, `useAppearance` |
 | 카드 | `Card`(`Card.Header/Body/Footer/Title`) · 겹친 카드 `Stack` · 구분선 `Divider` |

@@ -88,7 +88,7 @@ const KNOWN = [
   {
     name: '검색어를 <mark>로 쪼개 감쌈',
     test: (f) => /\.tsx$/.test(f.name) && /<mark\b/.test(f.src) && !/HighlightText/.test(f.src),
-    answer: 'core HighlightText',
+    answer: 'core HighlightText (검색어 일치만 — 퍼지 색인·정규식 결과처럼 한 화면에만 있는 강조는 그 화면 클래스 하나로)',
   },
   {
     name: '입력 중 점 세 개 애니메이션을 직접 짬',
