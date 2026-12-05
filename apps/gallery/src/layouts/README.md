@@ -20,6 +20,7 @@ gallery toolbar and preview container. Without a page ID the first layout (the l
 | 랜딩 · 커머스 | `NW-L-STOREFRONT` | 쇼핑몰 | `StorefrontLayout.tsx`, `StorefrontData.ts`, `storefront.css` |
 | 랜딩 · 제품 | `NW-L-LANDING-APP` | 앱 소개 | `LandingAppLayout.tsx`, `landing-app-*.ts(x)`, `landing-app.css`, 공용 틀 `landing-site.tsx`·`landing-site.css` |
 | 랜딩 · 포트폴리오 | `NW-L-LANDING-AGENCY` | 에이전시 | `LandingAgencyLayout.tsx`, `landing-agency-*.ts(x)`, `landing-agency.css`, 공용 틀 `landing-site.*` |
+| 랜딩 · 행사 | `NW-L-LANDING-EVENT` | 행사·컨퍼런스 | `LandingEventLayout.tsx`, `landing-event-*.ts(x)`, `landing-event.css`, 공용 틀 `landing-site.*`(QR은 `landing-site-qr.tsx`) |
 | 시스템 · 대시보드 | `NW-L-DASHBOARD-01` | 대시보드 타입 01 | `DashboardType01.tsx`, `Dashboard*.tsx`, `dashboardData.ts`, `dashboardShared.tsx`, `dashboard.css` |
 | 시스템 · 대시보드 | `NW-L-DASHBOARD-02` | 대시보드 타입 02 | `DashboardType02.tsx`, `dashboardCommerceData.ts`, `dashboardShared.tsx`, `dashboard-commerce.css` |
 | 시스템 · 대시보드 | `NW-L-DASHBOARD-03` | 대시보드 타입 03 | `DashboardType03.tsx`, `dashboard-03-*.ts(x)`, `dashboardShared.tsx`, `dashboard-03.css` |
@@ -206,6 +207,12 @@ Every one keeps its data in memory for the mounted example and contacts no servi
   case dialog (previous/next, “ask about a similar project”); services on an Accordion in a dark band;
   team cards with a hiring card; contact details with copy and an inquiry form (validation that focuses
   the first error, sending, sent summary). Asking from a case or a service preselects it in the form.
+- **행사·컨퍼런스** (`LandingEventLayout`): conference ‘FORM 27’ — a dark hero with the opening
+  CountdownTimer (live reading left off, its default); speaker cards opening a bio dialog whose “see in
+  schedule” switches to that day and flashes the session; schedule tabs (Day 1, Day 2, My schedule with
+  saved sessions, overlap warnings and an EmptyState) filtered by room; venue map drawing with copyable
+  address and code; ticket tiers (one sold out with a waitlist), quantity and totals, and a checkout
+  dialog (buyer validation, paying, a QR ticket; seats go down). FaqModule closes the page.
 - **비디오 에디터** (`VideoEditorLayout`): top bar (rename, autosave, undo/redo history,
   aspect ratio, export Modal with progress), media bin (drag to a track or add at the
   playhead, simulated import, effect presets), preview (clip under the playhead with text,

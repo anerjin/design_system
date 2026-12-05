@@ -129,6 +129,18 @@
   gap: 16px;
 }
 
+/* ---- Demo QR (landing-site-qr.tsx) --------------------------------------- */
+.landing-site-qr {
+  width: 152px;
+  height: 152px;
+  padding: 8px;
+  border-radius: var(--nw-radius-md);
+  background: var(--nw-card);
+  color: var(--nw-ink);
+  fill: currentColor;
+  animation: nw-fade-in var(--nw-duration-base) var(--nw-ease-out);
+}
+
 /* ---- Reveal -------------------------------------------------------------- */
 .landing-site[data-reveal-ready] [data-reveal] {
   transition:

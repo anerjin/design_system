@@ -1,6 +1,7 @@
-import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { Button, FieldsetHint, Icon, Input, Label, Modal, Radio, RadioGroup } from '@neowave/core';
 import { STORES, type StoreId } from './landing-app-data';
+import { LandingSiteQr } from './landing-site-qr';
 
 /* 앱 받기: 스토어 버튼(첫 화면·마지막 띠) + 받기 창(QR, 문자로 링크 받기). 서버로 보내지 않는다. */
 
@@ -25,49 +26,6 @@ export function AppStoreButtons({ onPick, size = 'lg' }: { onPick: (store: Store
         </Button>
       ))}
     </div>
-  );
-}
-
-/** 스토어마다 다른 그림이 나오게 id로 씨앗을 정한 가짜 QR(데모용, 읽히지 않는다) */
-function FakeQr({ seed }: { seed: string }) {
-  const SIZE = 25;
-  const cells = useMemo(() => {
-    let state = [...seed].reduce((sum, char) => sum * 31 + char.charCodeAt(0), 7) >>> 0;
-    const random = () => {
-      state = (state * 1664525 + 1013904223) >>> 0;
-      return state / 2 ** 32;
-    };
-    const finder = (x: number, y: number) =>
-      [
-        [0, 0],
-        [SIZE - 7, 0],
-        [0, SIZE - 7],
-      ].some(([fx, fy]) => x >= fx - 1 && x <= fx + 7 && y >= fy - 1 && y <= fy + 7);
-    const out: [number, number][] = [];
-    for (let y = 0; y < SIZE; y += 1) {
-      for (let x = 0; x < SIZE; x += 1) {
-        if (!finder(x, y) && random() > 0.52) out.push([x, y]);
-      }
-    }
-    return out;
-  }, [seed]);
-
-  return (
-    <svg className="landing-app-qr" viewBox={`-2 -2 ${SIZE + 4} ${SIZE + 4}`} aria-hidden="true">
-      {cells.map(([x, y]) => (
-        <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" />
-      ))}
-      {[
-        [0, 0],
-        [SIZE - 7, 0],
-        [0, SIZE - 7],
-      ].map(([x, y]) => (
-        <g key={`${x}-${y}`}>
-          <rect x={x + 0.5} y={y + 0.5} width="6" height="6" fill="none" strokeWidth="1" stroke="currentColor" />
-          <rect x={x + 2} y={y + 2} width="3" height="3" />
-        </g>
-      ))}
-    </svg>
   );
 }
 
@@ -143,7 +101,7 @@ export function AppDownloadModal({
         </RadioGroup>
 
         <figure className="landing-app-qr-frame">
-          <FakeQr seed={current.id} />
+          <LandingSiteQr seed={current.id} />
           <figcaption>휴대폰 카메라로 비추면 {current.label}의 루티 페이지가 열려요.</figcaption>
         </figure>
 

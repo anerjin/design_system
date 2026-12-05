@@ -24,6 +24,7 @@ import { ArticleLayout } from '../layouts/ArticleLayout';
 import { LandingLayout } from '../layouts/LandingLayout';
 import { LandingAppLayout } from '../layouts/LandingAppLayout';
 import { LandingAgencyLayout } from '../layouts/LandingAgencyLayout';
+import { LandingEventLayout } from '../layouts/LandingEventLayout';
 import { VideoEditorLayout } from '../layouts/VideoEditorLayout';
 import { DocsEditorLayout } from '../layouts/DocsEditorLayout';
 import { TeamChatLayout } from '../layouts/TeamChatLayout';
@@ -61,6 +62,7 @@ const examples = {
   'landing': LandingLayout,
   'landing-app': LandingAppLayout,
   'landing-agency': LandingAgencyLayout,
+  'landing-event': LandingEventLayout,
   'video-editor': VideoEditorLayout,
   'docs-editor': DocsEditorLayout,
   'code-editor': CodeEditorLayout,

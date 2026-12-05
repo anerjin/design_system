@@ -46,6 +46,14 @@ export const layoutCatalog = [
     source: 'LandingAgencyLayout.tsx',
   },
   {
+    id: 'landing-event',
+    pageId: 'NW-L-LANDING-EVENT',
+    title: '행사·컨퍼런스',
+    tab: 'landing',
+    group: '행사',
+    source: 'LandingEventLayout.tsx',
+  },
+  {
     id: 'dashboard-01',
     pageId: 'NW-L-DASHBOARD-01',
     title: '대시보드 타입 01',
