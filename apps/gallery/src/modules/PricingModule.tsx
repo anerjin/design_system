@@ -3,17 +3,18 @@ import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import { LiveRegion } from '../shared/announce';
 import { won } from '../shared/format';
 import {
+  Alert,
   Badge,
   Button,
   Card,
   Collapse,
   Icon,
+  Join,
   Range,
   Shine,
   SlidingNumber,
   Table,
   Tilt,
-  Toggle,
 } from '@neowave/core';
 
 /* ---- Data ------------------------------------------------------------ */
@@ -124,19 +125,14 @@ export function PricingModule() {
     <div className="pricing">
       <div className="pricing-billing">
         <div className="pricing-switch">
-          <label htmlFor={`${uid}-yearly`} className="pricing-period" data-active={!yearly || undefined}>
-            월간
-          </label>
-          <Toggle
-            id={`${uid}-yearly`}
-            color="primary"
-            checked={yearly}
-            aria-label="연간 결제"
-            onChange={(event) => setYearly(event.target.checked)}
-          />
-          <label htmlFor={`${uid}-yearly`} className="pricing-period" data-active={yearly || undefined}>
-            연간
-          </label>
+          <Join segmented aria-label="결제 주기">
+            <Button size="sm" aria-pressed={!yearly} onClick={() => setYearly(false)}>
+              월간
+            </Button>
+            <Button size="sm" aria-pressed={yearly} onClick={() => setYearly(true)}>
+              연간
+            </Button>
+          </Join>
           <Badge
             color="success"
             variant="soft"
@@ -281,10 +277,7 @@ export function PricingModule() {
       </div>
 
       {message && (
-        <p key={message} className="pricing-message" role="status">
-          <Icon name="circle-check" size={16} />
-          {message}
-        </p>
+        <Alert key={message} color="success" variant="soft" role="status" description={message} />
       )}
 
       <Collapse

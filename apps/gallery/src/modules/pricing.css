@@ -1,11 +1,12 @@
 /* 요금제 (PricingModule) — owner: agent. Scope every rule under .pricing-… classes; tokens only.
  *
  * Motion
- *  - monthly ↔ yearly: every price rolls digit by digit (SlidingNumber); the "2개월 무료" badge
- *    springs in from the toggle (bounce) and leaves instantly; the billing note cross-fades.
+ *  - monthly ↔ yearly (Join segmented): every price rolls digit by digit (SlidingNumber); the
+ *    "2개월 무료" badge springs in beside the picker (bounce) and leaves instantly; the billing note
+ *    cross-fades.
  *  - seat Range: the Team price and seat count roll as you drag.
  *  - recommended plan: Tilt follows the pointer, Shine sweeps its CTA every few seconds.
- *  - plan change: the "현재 플랜" badge pops, the confirmation rises in; comparison opens with Collapse.
+ *  - plan change: the "현재 플랜" badge pops, the confirmation (Alert) enters; comparison opens with Collapse.
  * Reduced motion: numbers swap without rolling, no tilt / shine / pop movement; fades stay.
  */
 .pricing {
@@ -29,19 +30,7 @@
   align-items: center;
   gap: 10px;
 }
-.pricing-period {
-  color: var(--nw-ink-muted);
-  font-size: var(--nw-text-sm);
-  font-weight: 500;
-  cursor: pointer;
-  transition: color var(--nw-transition-fast);
-}
-.pricing-period[data-active] {
-  color: var(--nw-ink);
-  font-weight: 700;
-}
 .pricing-save {
-  gap: 4px;
   opacity: 0;
   scale: calc(1 - var(--nw-motion) * 0.4);
   translate: calc(var(--nw-motion) * -8px) 0;
@@ -107,7 +96,6 @@
   letter-spacing: 0;
 }
 .pricing-current {
-  gap: 4px;
   animation: nw-pop var(--nw-spring-bounce);
 }
 .pricing-summary {
@@ -208,23 +196,7 @@
   display: grid;
 }
 
-/* ---- Messages & comparison -------------------------------------------- */
-.pricing-message {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  padding: 10px 14px;
-  border-radius: var(--nw-radius-md);
-  background: color-mix(in srgb, var(--nw-success) 12%, transparent);
-  color: var(--nw-ink);
-  font-size: var(--nw-text-sm);
-  animation: nw-rise-in var(--nw-duration-slow) var(--nw-ease-out);
-}
-.pricing-message > svg {
-  flex: none;
-  color: var(--nw-success-strong);
-}
+/* ---- Comparison -------------------------------------------------------- */
 .pricing-compare-title {
   display: inline-flex;
   align-items: center;
