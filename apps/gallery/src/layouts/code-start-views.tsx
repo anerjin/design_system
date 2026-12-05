@@ -12,6 +12,7 @@ import {
   type TurnStatus,
 } from './code-start-model';
 import { SessionStatusBadge } from './code-start-session';
+import { MetricCards } from './MetricCards';
 
 /** 제안 카드의 선 그림 — 장식. 선은 옅은 잉크, 점 하나만 강조색 */
 function IdeaArt({ art }: { art: CodeSuggestion['art'] }) {
@@ -118,14 +119,14 @@ export const CodeStartHome = forwardRef<HTMLHeadingElement, CodeStartHomeProps>(
         </Button>
       </div>
 
-      <dl className="code-start-summary">
-        {SUMMARY.map((item) => (
-          <div key={item.status} data-status={item.status}>
-            <dt>{item.status === 'error' ? '오류·중지' : STATUS_LABEL[item.status]}</dt>
-            <dd>{sessions.filter((session) => matchesFilter(sessionStatus(session), item.filter)).length}</dd>
-          </div>
-        ))}
-      </dl>
+      <MetricCards
+        label="상태별 세션 수"
+        items={SUMMARY.map((item) => ({
+          id: item.status,
+          title: item.status === 'error' ? '오류·중지' : STATUS_LABEL[item.status],
+          value: sessions.filter((session) => matchesFilter(sessionStatus(session), item.filter)).length,
+        }))}
+      />
 
       <section aria-labelledby={recentId} className="code-start-recent">
         <h2 id={recentId}>최근 세션</h2>

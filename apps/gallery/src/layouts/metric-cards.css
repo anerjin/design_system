@@ -1,6 +1,6 @@
 /* 지표 카드 줄 (MetricCards.tsx) — Scope every rule under .metric-cards-… classes; tokens only.
  * Placement and entrance only. The row holds every card (N columns), then two, then one — it never leaves
- * an orphan like 3 + 1. Each card rises one --nw-stagger step after the one before it (distance × --nw-motion).
+ * an orphan like 3 + 1 (three cards skip the two-column step: --metric-cards-mid, set inline). Each card rises one --nw-stagger step after the one before it (distance × --nw-motion).
  * The value size and the wrapping description come from core Stat size="sm".
  */
 .metric-cards {
@@ -27,7 +27,7 @@
 
 @container metric-cards (max-width: 47rem) {
   .metric-cards-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--metric-cards-mid, 2), minmax(0, 1fr));
   }
 }
 @container metric-cards (max-width: 22rem) {
