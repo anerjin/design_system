@@ -1,0 +1,28 @@
+/* NEOWAVE Mention — an @name inside text
+ *
+ *   .nw-mention            span "@이름": soft selected background, strong selected text (follows the brand)
+ *     --self               the reader was mentioned: warning tone
+ *
+ * Motion: none of its own — it is a run of text. Colors change with the theme like the text around it.
+ */
+@layer components {
+  .nw-mention {
+    padding: 0 0.25em;
+    border-radius: var(--nw-radius-xs);
+    background: var(--nw-selected-soft);
+    color: var(--nw-selected-strong);
+    font-weight: var(--nw-weight-medium);
+    white-space: nowrap;
+  }
+
+  .nw-mention--self {
+    background: color-mix(in srgb, var(--nw-warning) 24%, transparent);
+    color: var(--nw-warning-strong);
+  }
+
+  @media (forced-colors: active) {
+    .nw-mention {
+      outline: 1px solid CanvasText;
+    }
+  }
+}

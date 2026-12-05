@@ -111,6 +111,7 @@ const REQUIRED = [
   '.nw-badge',
   '.nw-tabs',
   '.nw-menu',
+  '.nw-mention--self',
   '.nw-table',
   '.nw-swatch__chip',
   '.nw-color-picker__area',
