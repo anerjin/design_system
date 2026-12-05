@@ -41,45 +41,9 @@
 .mail-compose-button {
   width: 100%;
 }
+/* Folders and labels are core Menu (variant="plain"); counts are Badge count. */
 .mail-folders {
-  display: grid;
-  gap: 2px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.mail-folder {
-  display: flex;
-  align-items: center;
-  gap: 10px;
   width: 100%;
-  min-height: 2.25rem;
-  padding: 0 10px;
-  border: 0;
-  border-radius: var(--nw-radius-sm);
-  background: transparent;
-  color: var(--nw-ink-muted);
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-  transition:
-    background-color var(--nw-transition-fast),
-    color var(--nw-transition-fast);
-}
-.mail-folder:focus-visible {
-  outline: none;
-  box-shadow: var(--nw-focus-ring);
-}
-@media (hover: hover) and (pointer: fine) {
-  .mail-folder:hover {
-    background: var(--nw-elevated);
-    color: var(--nw-ink);
-  }
-}
-.mail-folder[aria-current='page'] {
-  background: var(--nw-elevated);
-  color: var(--nw-ink);
-  font-weight: 600;
 }
 .mail-rail-text {
   flex: 1;
@@ -87,23 +51,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.mail-folder-count {
-  min-width: 1.5rem;
-  padding: 1px 6px;
-  border-radius: var(--nw-radius-pill);
-  background: var(--nw-primary);
-  color: var(--nw-primary-content);
-  font-size: var(--nw-text-xs);
-  font-weight: 600;
-  text-align: center;
-}
-.mail-rail-heading {
-  display: block;
-  padding: 0 10px 6px;
-  color: var(--nw-ink-muted);
-  font-size: var(--nw-text-xs);
-  font-weight: 600;
 }
 .mail-label-dot {
   width: 10px;
@@ -216,34 +163,6 @@
   translate: calc(var(--nw-motion) * var(--nw-shift-lg)) 0;
   pointer-events: none;
 }
-.mail-star {
-  display: grid;
-  place-items: center;
-  width: 1.5rem;
-  height: 1.5rem;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--nw-ink-subtle);
-  cursor: pointer;
-  transition:
-    color var(--nw-transition-fast),
-    scale var(--nw-spring-press);
-}
-.mail-star:active {
-  scale: calc(1 - var(--nw-motion) * 0.15);
-}
-.mail-star[aria-pressed='true'] {
-  color: var(--nw-warning);
-}
-.mail-star[aria-pressed='true'][data-pop] > svg {
-  animation: nw-pop var(--nw-spring-bounce);
-}
-.mail-star:focus-visible {
-  outline: none;
-  box-shadow: var(--nw-focus-ring);
-}
 .mail-row-open {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -271,13 +190,6 @@
   color: var(--nw-ink);
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.mail-row-count {
-  padding: 0 5px;
-  border-radius: var(--nw-radius-pill);
-  background: var(--nw-surface);
-  color: var(--nw-ink-muted);
-  font-size: var(--nw-text-xs);
 }
 .mail-row-meta {
   grid-column: 2;
@@ -315,17 +227,7 @@
 }
 
 .mail-empty {
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 10px;
-  padding: 40px 16px;
-  color: var(--nw-ink-muted);
-  text-align: center;
-  animation: nw-fade-in var(--nw-transition-base);
-}
-.mail-empty strong {
-  color: var(--nw-ink);
+  align-content: center;
 }
 .mail-keys {
   display: flex;
@@ -519,15 +421,8 @@
   margin-inline-end: auto;
 }
 .mail-reader-empty {
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 10px;
   height: 100%;
-  color: var(--nw-ink-muted);
-}
-.mail-reader-empty strong {
-  color: var(--nw-ink);
+  align-content: center;
 }
 
 /* ---- Compose (docked) -------------------------------------------------- */
@@ -605,14 +500,23 @@
     align-items: center;
     padding-inline: 8px;
   }
+  /* Icons only: the names stay for screen readers, counts and the label heading go */
   .mail-rail-text,
-  .mail-folder-count,
-  .mail-labels .mail-rail-heading {
+  .mail-folders .nw-menu__trailing,
+  .mail-folders .nw-menu__title {
     display: none;
   }
-  .mail-folder {
+  .mail-folders .nw-menu__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .mail-folders .nw-menu__item {
     justify-content: center;
-    padding: 0;
+    padding-inline: 0;
   }
   .mail-compose-button {
     width: 2.5rem;

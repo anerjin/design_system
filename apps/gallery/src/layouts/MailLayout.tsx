@@ -5,10 +5,12 @@ import {
   Badge,
   Button,
   Checkbox,
+  EmptyState,
   Highlight,
   Icon,
   Input,
   Kbd,
+  Menu,
   Select,
   Textarea,
   Tooltip,
@@ -88,7 +90,6 @@ export function MailLayout() {
   const [compose, setCompose] = useState<Compose>(EMPTY_COMPOSE);
   const [status, announce] = useAnnouncer();
   // 별표 pop은 사용자가 누른 그 별에서만 (행이 다시 그려질 때마다 재생되지 않게)
-  const [poppedStar, setPoppedStar] = useState<string | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const replyRef = useRef<HTMLTextAreaElement>(null);
   const composeToRef = useRef<HTMLInputElement>(null);
@@ -207,7 +208,6 @@ export function MailLayout() {
       : move(ids, 'trash', ids.length > 1 ? `${ids.length}통을 휴지통으로 옮겼습니다.` : '휴지통으로 옮겼습니다.');
 
   const toggleStar = (mailId: string) => {
-    setPoppedStar(mailId);
     setMails((list) => list.map((mail) => (mail.id === mailId ? { ...mail, starred: !mail.starred } : mail)));
   };
 
@@ -308,54 +308,46 @@ export function MailLayout() {
         <Button color="primary" className="mail-compose-button" leftIcon={<Icon name="pen-tool" size={16} />} onClick={openCompose}>
           <span className="mail-rail-text">새 메일</span>
         </Button>
-        <ul className="mail-folders">
-          {FOLDERS.map((item) => (
-            <li key={item.id}>
-              <button
-                type="button"
-                className="mail-folder"
-                aria-current={folder === item.id && !label ? 'page' : undefined}
-                onClick={() => {
-                  setFolder(item.id);
-                  setLabel(null);
-                  setView('list');
-                }}
-              >
-                <Icon name={item.icon} size={16} />
-                <span className="mail-rail-text">{item.label}</span>
+        <Menu
+          variant="plain"
+          size="sm"
+          className="mail-folders"
+          items={FOLDERS.map((item) => ({
+            id: item.id,
+            icon: <Icon name={item.icon} size={16} />,
+            label: (
+              <>
+                {item.label}
                 {!!counts[item.id] && (
-                  <>
-                    <span className="mail-folder-count" aria-hidden="true">
-                      {counts[item.id]}
-                    </span>
-                    <span className="nw-sr-only">, {item.id === 'drafts' ? '' : '읽지 않은 메일 '}{counts[item.id]}통</span>
-                  </>
+                  <span className="nw-sr-only">, {item.id === 'drafts' ? '' : '읽지 않은 메일 '}{counts[item.id]}통</span>
                 )}
-              </button>
-            </li>
-          ))}
-        </ul>
-        <div className="mail-labels">
-          <span className="mail-rail-heading mail-rail-text">라벨</span>
-          <ul className="mail-folders">
-            {LABELS.map((item) => (
-              <li key={item.id}>
-                <button
-                  type="button"
-                  className="mail-folder"
-                  aria-current={label === item.id ? 'page' : undefined}
-                  onClick={() => {
-                    setLabel(label === item.id ? null : item.id);
-                    setView('list');
-                  }}
-                >
-                  <span className="mail-label-dot" data-label={item.id} aria-hidden="true" />
-                  <span className="mail-rail-text">{item.label}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
+              </>
+            ),
+            trailing: counts[item.id] ? <Badge count={counts[item.id]} size="sm" color="primary" aria-hidden="true" /> : undefined,
+            active: folder === item.id && !label,
+            onClick: () => {
+              setFolder(item.id);
+              setLabel(null);
+              setView('list');
+            },
+          }))}
+        />
+        <Menu
+          variant="plain"
+          size="sm"
+          className="mail-folders"
+          title="라벨"
+          items={LABELS.map((item) => ({
+            id: item.id,
+            icon: <span className="mail-label-dot" data-label={item.id} />,
+            label: item.label,
+            active: label === item.id,
+            onClick: () => {
+              setLabel(label === item.id ? null : item.id);
+              setView('list');
+            },
+          }))}
+        />
       </nav>
 
       {/* ---- 목록 ---- */}
@@ -388,6 +380,7 @@ export function MailLayout() {
             leftIcon={<Icon name="search" size={14} />}
             placeholder="메일 검색 ( / )"
             aria-label="메일 검색"
+            clearable
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
@@ -457,16 +450,18 @@ export function MailLayout() {
                         setChecked((list) => (event.target.checked ? [...list, mail.id] : list.filter((x) => x !== mail.id)))
                       }
                     />
-                    <button
-                      type="button"
+                    <Button
+                      size="xs"
+                      variant="ghost"
+                      shape="circle"
+                      color="warning"
                       className="mail-star"
-                      aria-pressed={mail.starred}
+                      pressed={mail.starred}
                       aria-label={`${mail.subject} 별표`}
-                      data-pop={poppedStar === mail.id || undefined}
                       onClick={() => toggleStar(mail.id)}
                     >
-                      <Icon name="star" size={15} fill={mail.starred ? 'currentColor' : 'none'} />
-                    </button>
+                      <Icon name="star" size={15} />
+                    </Button>
                     <button
                       type="button"
                       id={`${id}-row-${mail.id}`}
@@ -476,7 +471,7 @@ export function MailLayout() {
                     >
                       <span className="mail-row-from">
                         {folder === 'sent' || folder === 'drafts' ? `받는 사람: ${first.to}` : first.from}
-                        {mail.thread.length > 1 && <span className="mail-row-count">{mail.thread.length}</span>}
+                        {mail.thread.length > 1 && <Badge count={mail.thread.length} size="xs" />}
                       </span>
                       <span className="mail-row-text">
                         <span className="mail-row-subject">{mail.subject}</span>
@@ -499,15 +494,20 @@ export function MailLayout() {
             </ul>
           </Highlight>
         ) : (
-          <div className="mail-empty">
-            <Icon name={query ? 'search' : 'mail'} size={28} />
-            <strong>{query ? `‘${query}’에 맞는 메일이 없습니다` : '메일이 없습니다'}</strong>
-            {query && (
-              <Button size="xs" variant="surface" onClick={() => setQuery('')}>
-                검색어 지우기
-              </Button>
-            )}
-          </div>
+          <EmptyState
+            className="mail-empty"
+            size="sm"
+            role="status"
+            icon={<Icon name={query ? 'search' : 'mail'} />}
+            title={query ? `‘${query}’에 맞는 메일이 없습니다` : '메일이 없습니다'}
+            actions={
+              query && (
+                <Button size="xs" variant="surface" onClick={() => setQuery('')}>
+                  검색어 지우기
+                </Button>
+              )
+            }
+          />
         )}
         <footer className="mail-keys" aria-label="단축키">
           <span>
@@ -557,9 +557,9 @@ export function MailLayout() {
                 <Button size="sm" variant="ghost" aria-label="읽지 않음으로 표시" leftIcon={<Icon name="mail" size={15} />} onClick={() => markRead([selected.id], true)}>
                   <span className="mail-action-text">읽지 않음</span>
                 </Button>
-                <button type="button" className="mail-star" aria-pressed={selected.starred} aria-label="별표" data-pop={poppedStar === selected.id || undefined} onClick={() => toggleStar(selected.id)}>
-                  <Icon name="star" size={16} fill={selected.starred ? 'currentColor' : 'none'} />
-                </button>
+                <Button size="sm" variant="ghost" shape="circle" color="warning" pressed={selected.starred} aria-label="별표" onClick={() => toggleStar(selected.id)}>
+                  <Icon name="star" size={16} />
+                </Button>
               </div>
             </div>
             <div className="mail-reader-scroll">
@@ -676,13 +676,16 @@ export function MailLayout() {
             </div>
           </div>
         ) : (
-          <div className="mail-reader-empty">
-            <Icon name="mail" size={32} />
-            <strong>메일을 고르세요</strong>
-            <span className="module-small">
-              <Kbd size="xs">j</Kbd> <Kbd size="xs">k</Kbd>로 목록을 오갈 수 있습니다.
-            </span>
-          </div>
+          <EmptyState
+            className="mail-reader-empty"
+            icon={<Icon name="mail" />}
+            title="메일을 고르세요"
+            description={
+              <>
+                <Kbd size="xs">j</Kbd> <Kbd size="xs">k</Kbd>로 목록을 오갈 수 있습니다.
+              </>
+            }
+          />
         )}
       </article>
 
