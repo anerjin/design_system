@@ -267,6 +267,8 @@
 
     display: inline-flex;
     gap: 0.25em;
+    /* As wide as its words even as a grid cell or a column-flex child (no stretch) */
+    width: fit-content;
     min-height: 0;
     font-size: inherit;
     line-height: inherit;
