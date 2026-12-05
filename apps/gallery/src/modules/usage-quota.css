@@ -208,11 +208,6 @@
   justify-content: space-between;
   gap: 12px;
 }
-.usage-quota-label {
-  font-size: var(--nw-text-sm);
-  line-height: var(--nw-text-sm-leading);
-  font-weight: 600;
-}
 .usage-quota-threshold-value {
   display: inline-flex;
   font-size: var(--nw-text-sm);
@@ -233,9 +228,6 @@
 .usage-quota-confirm:focus-visible {
   outline: none;
   box-shadow: var(--nw-focus-ring);
-}
-.usage-quota-notice {
-  border-radius: var(--nw-radius-md);
 }
 .usage-quota-calm {
   display: flex;

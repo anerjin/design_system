@@ -8,6 +8,7 @@ import {
   CountingNumber,
   Highlight,
   Icon,
+  Label,
   Progress,
   RadialProgress,
   Range,
@@ -222,25 +223,26 @@ export function UsageQuotaModule() {
     );
   } else if (stage === 'done' && period.current) {
     notice = (
-      <div ref={doneRef} tabIndex={-1} className="usage-quota-notice">
-        <Alert
-          color="success"
-          title="Pro 요금제로 바꿨습니다"
-          description="이번 달부터 API 호출 500만 건, 저장 공간 1TB, 좌석 100석이 적용됩니다."
-          actions={
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() => {
-                setPlan('team');
-                setStage('idle');
-              }}
-            >
-              변경 취소
-            </Button>
-          }
-        />
-      </div>
+      <Alert
+        ref={doneRef}
+        tabIndex={-1}
+        className="usage-quota-notice"
+        color="success"
+        title="Pro 요금제로 바꿨습니다"
+        description="이번 달부터 API 호출 500만 건, 저장 공간 1TB, 좌석 100석이 적용됩니다."
+        actions={
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => {
+              setPlan('team');
+              setStage('idle');
+            }}
+          >
+            변경 취소
+          </Button>
+        }
+      />
     );
   } else if (blocked.length) {
     notice = (
@@ -385,9 +387,7 @@ export function UsageQuotaModule() {
 
       <div className="usage-quota-threshold">
         <div className="usage-quota-threshold-head">
-          <label htmlFor={`${id}-threshold`} className="usage-quota-label">
-            사용량 알림 기준
-          </label>
+          <Label htmlFor={`${id}-threshold`}>사용량 알림 기준</Label>
           <span className="usage-quota-threshold-value" aria-hidden="true">
             <SlidingNumber value={threshold} />%
           </span>
