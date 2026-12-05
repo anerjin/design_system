@@ -140,7 +140,7 @@ export { RatingSummary } from './RatingSummary';
 export type { RatingSummaryProps, RatingSummaryLayout, RatingSummarySize } from './RatingSummary';
 
 export { Status } from './Status';
-export type { StatusProps } from './Status';
+export type { StatusProps, StatusVariant } from './Status';
 
 export { Table } from './Table';
 export type { TableProps, TableColumn, TableAlign, SortConfig, SortDirection } from './Table';

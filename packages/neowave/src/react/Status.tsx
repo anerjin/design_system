@@ -12,6 +12,13 @@ const COLOR: Record<Color, string> = {
   error: 'nw-status--error',
 };
 
+export type StatusVariant = 'solid' | 'outline';
+
+const VARIANT: Record<StatusVariant, string | undefined> = {
+  solid: undefined,
+  outline: 'nw-status--outline',
+};
+
 const SIZE: Record<Size, string> = {
   xs: 'nw-status--xs',
   sm: 'nw-status--sm',
@@ -23,6 +30,17 @@ const SIZE: Record<Size, string> = {
 export interface StatusProps extends React.HTMLAttributes<HTMLSpanElement> {
   /** 색상 */
   color?: Color;
+
+  /**
+   * 역할 이름이 아닌 CSS 색(`var(--nw-cat-3)`, 분류마다 정한 색 …). `color`보다 앞선다
+   */
+  fill?: string;
+
+  /**
+   * `outline`은 속이 빈 고리 — 멈춤 · 꺼짐처럼 "있지만 쉬는" 상태. 바뀌면 색 · 모양이 짧게 옮겨 간다
+   * @default 'solid'
+   */
+  variant?: StatusVariant;
 
   /**
    * 크기
@@ -49,14 +67,19 @@ export interface StatusProps extends React.HTMLAttributes<HTMLSpanElement> {
  * ```tsx
  * <Status color="success" label="온라인" />
  * <Status color="warning" pulse label="배포 중" />
+ * <Status fill="var(--nw-cat-3)" aria-hidden="true" />   // 분류 색
+ * <Status variant="outline" aria-hidden="true" />        // 일시 중지
  * ```
  */
 export const Status = forwardRef<HTMLSpanElement, StatusProps>(({
   color,
+  fill,
+  variant = 'solid',
   size = 'md',
   pulse = false,
   label,
   className,
+  style,
   ...props
 }, ref) => (
   <span
@@ -66,10 +89,12 @@ export const Status = forwardRef<HTMLSpanElement, StatusProps>(({
     className={cx(
       'nw-status',
       color && COLOR[color],
+      VARIANT[variant],
       SIZE[size],
       pulse && 'nw-status--pulse',
       className,
     )}
+    style={fill ? ({ '--_tone': fill, ...style } as React.CSSProperties) : style}
     {...props}
   />
 ));
