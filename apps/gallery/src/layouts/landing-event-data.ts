@@ -68,11 +68,13 @@ export const DAYS = [
 ] as const;
 export type DayKey = (typeof DAYS)[number]['key'];
 
+/** 장소(트랙) — 분류색 번호(category)는 일정 줄 · 고르기 칩의 점 · 연사 세션 목록이 같이 쓴다 */
 export const TRACKS = [
-  { key: 'main', label: '메인홀' },
-  { key: 'lab', label: '워크숍' },
+  { key: 'main', label: '메인홀', category: 1, tint: 'var(--nw-cat-1)' },
+  { key: 'lab', label: '워크숍', category: 3, tint: 'var(--nw-cat-3)' },
 ] as const;
 export type TrackKey = (typeof TRACKS)[number]['key'];
+export const trackOf = (key: TrackKey) => TRACKS.find((track) => track.key === key)!;
 
 export type Session = {
   id: string;

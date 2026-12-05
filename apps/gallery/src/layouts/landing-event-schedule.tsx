@@ -1,8 +1,8 @@
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
-import { Avatar, Badge, Button, EmptyState, Icon, Radio, RadioGroup, Tabs } from '@neowave/core';
+import { Avatar, Badge, Button, EmptyState, Icon, Radio, RadioGroup, Status, Tabs } from '@neowave/core';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { scrollBehavior } from '../shared/motion';
-import { DAYS, SESSIONS, SPEAKERS, TRACKS, type DayKey, type Session, type TrackKey } from './landing-event-data';
+import { DAYS, SESSIONS, SPEAKERS, TRACKS, trackOf, type DayKey, type Session, type TrackKey } from './landing-event-data';
 
 /* 행사 랜딩의 일정: Day 1 · Day 2 · 내 일정 탭, 장소로 거르기, 세션 담기(같은 시간 겹침 표시). */
 
@@ -10,7 +10,6 @@ type Tab = DayKey | 'mine';
 
 const speakerOf = (id?: string) => SPEAKERS.find((speaker) => speaker.id === id);
 const dayOf = (key: DayKey) => DAYS.find((day) => day.key === key)!;
-const trackOf = (key: TrackKey) => TRACKS.find((track) => track.key === key)!.label;
 const minutes = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
 
 /** 담은 세션 중 같은 날 시간이 겹치는 것들 */
@@ -102,8 +101,8 @@ export function EventSchedule({ focus }: EventScheduleProps) {
         <div className="landing-event-session-body">
           {!session.break && (
             <span className="landing-event-session-tags">
-              <Badge variant={session.track === 'lab' ? 'solid' : 'outline'}>
-                {trackOf(session.track)}
+              <Badge category={trackOf(session.track).category} variant="soft">
+                {trackOf(session.track).label}
               </Badge>
               {session.level && (
                 <Badge variant="ghost">
@@ -156,7 +155,17 @@ export function EventSchedule({ focus }: EventScheduleProps) {
         >
           <Radio variant="chip" value="all" label="전체" />
           {TRACKS.map((item) => (
-            <Radio key={item.key} variant="chip" value={item.key} label={item.label} />
+            <Radio
+              key={item.key}
+              variant="chip"
+              value={item.key}
+              label={
+                <>
+                  <Status size="sm" fill={item.tint} aria-hidden="true" />
+                  {item.label}
+                </>
+              }
+            />
           ))}
         </RadioGroup>
         <ol className="landing-event-sessions" key={`${day}-${track}`} aria-label={`${dayOf(day).label} 세션`}>

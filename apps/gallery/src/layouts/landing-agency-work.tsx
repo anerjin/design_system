@@ -32,6 +32,7 @@ export function AgencyCover({ project, large = false }: { project: Project; larg
     <div
       className={`landing-agency-cover ${COVER[project.cover]}`}
       data-large={large || undefined}
+      style={{ '--agency-cat': serviceOf(project.service).tint } as CSSProperties}
       aria-hidden="true"
     >
       <span className="landing-agency-cover-mark">{project.client.slice(0, 1)}</span>
@@ -74,6 +75,7 @@ export function AgencyWork({ onInquire }: { onInquire: (service: ServiceId) => v
         >
           {(['all', ...SERVICES.map((item) => item.id)] as const).map((key) => {
             const label = key === 'all' ? '전체' : serviceOf(key).label;
+            const category = key === 'all' ? undefined : serviceOf(key).category;
             const count = countOf(key);
             return (
               <Radio
@@ -84,7 +86,7 @@ export function AgencyWork({ onInquire }: { onInquire: (service: ServiceId) => v
                 label={
                   <>
                     {label}
-                    <Badge count={count} aria-hidden="true" />
+                    <Badge count={count} category={category} variant={category ? 'soft' : undefined} aria-hidden="true" />
                   </>
                 }
               />
@@ -123,7 +125,7 @@ export function AgencyWork({ onInquire }: { onInquire: (service: ServiceId) => v
                   </h3>
                   <p className="landing-agency-card-summary">{project.summary}</p>
                   <span className="landing-agency-card-tags">
-                    <Badge variant="outline">
+                    <Badge category={serviceOf(project.service).category} variant="soft">
                       {serviceOf(project.service).label}
                     </Badge>
                     <Badge variant="ghost">
@@ -221,7 +223,14 @@ export function AgencyWork({ onInquire }: { onInquire: (service: ServiceId) => v
               items={[
                 { label: '고객', value: open.client },
                 { label: '연도', value: open.year },
-                { label: '서비스', value: serviceOf(open.service).title },
+                {
+                  label: '서비스',
+                  value: (
+                    <Badge category={serviceOf(open.service).category} variant="soft">
+                      {serviceOf(open.service).title}
+                    </Badge>
+                  ),
+                },
                 { label: '업종', value: industryOf(open.industry) },
               ]}
             />

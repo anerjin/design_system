@@ -1,6 +1,6 @@
 import { useState, type CSSProperties } from 'react';
 import { Avatar, Badge, Button, Icon, Modal } from '@neowave/core';
-import { DAYS, SESSIONS, SPEAKERS } from './landing-event-data';
+import { DAYS, SESSIONS, SPEAKERS, trackOf } from './landing-event-data';
 
 /* 행사 랜딩의 연사: 카드(누르면 소개 창) → 창에서 세션마다 ‘일정에서 보기’. */
 
@@ -62,6 +62,9 @@ export function EventSpeakers({ onShowSession }: { onShowSession: (sessionId: st
                       {dayLabel(talk.day)}
                     </Badge>
                     {talk.start}–{talk.end}
+                    <Badge category={trackOf(talk.track).category} variant="soft">
+                      {trackOf(talk.track).label}
+                    </Badge>
                   </span>
                   <span className="landing-event-bio-talk">{talk.title}</span>
                   <Button

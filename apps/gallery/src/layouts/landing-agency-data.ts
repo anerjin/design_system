@@ -1,4 +1,4 @@
-import type { IconName } from '@neowave/core';
+import type { BadgeCategory, IconName } from '@neowave/core';
 import type { TestimonialsModuleProps } from '../modules/TestimonialsModule';
 import type { LandingSiteFooterColumn, LandingSiteLink } from './landing-site';
 
@@ -14,10 +14,13 @@ export const AGENCY_SECTIONS: LandingSiteLink[] = [
   { id: 'contact', label: '문의' },
 ];
 
+/** 작업 분류 = 서비스. 분류색 번호(category)는 칩 · 카드 태그 · 사례 창 · 표지 틴트가 같이 쓴다 — 같은 서비스는 늘 같은 색 */
 export const SERVICES = [
   {
     id: 'brand',
     label: '브랜딩',
+    category: 1,
+    tint: 'var(--nw-cat-1)',
     title: '브랜드 아이덴티티',
     icon: 'pen-tool',
     text: '이름과 이야기부터 로고, 서체, 색, 사진 원칙까지 — 브랜드가 어디서 보여도 같은 사람처럼 말하게 만듭니다.',
@@ -28,6 +31,8 @@ export const SERVICES = [
   {
     id: 'product',
     label: '웹·앱',
+    category: 3,
+    tint: 'var(--nw-cat-3)',
     title: '웹·앱 제품 디자인',
     icon: 'layout-grid',
     text: '사용자 인터뷰로 문제를 정하고, 프로토타입으로 검증한 뒤 개발팀이 바로 쓸 수 있는 디자인 시스템까지 넘겨 드립니다.',
@@ -38,6 +43,8 @@ export const SERVICES = [
   {
     id: 'motion',
     label: '모션',
+    category: 4,
+    tint: 'var(--nw-cat-4)',
     title: '모션·영상',
     icon: 'presentation',
     text: '로고 애니메이션부터 제품 소개 영상, 인터페이스 모션 가이드까지 브랜드에 움직임의 규칙을 더합니다.',
@@ -48,6 +55,8 @@ export const SERVICES = [
   {
     id: 'space',
     label: '공간',
+    category: 2,
+    tint: 'var(--nw-cat-2)',
     title: '공간·사인 시스템',
     icon: 'map-pin',
     text: '매장과 전시, 사무실의 안내 체계를 설계합니다. 처음 온 사람도 헤매지 않는 공간을 만듭니다.',
@@ -58,6 +67,9 @@ export const SERVICES = [
 ] as const satisfies readonly {
   id: string;
   label: string;
+  category: BadgeCategory;
+  /** 같은 번호의 분류색 — Badge 밖(표지 틴트)에서 */
+  tint: string;
   title: string;
   icon: IconName;
   text: string;

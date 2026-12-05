@@ -245,6 +245,22 @@
   padding: 18px 20px;
   background-color: var(--nw-elevated);
   transition: scale calc(var(--nw-duration-slow) * 1.5) var(--nw-ease-out);
+  isolation: isolate;
+}
+/* 표지는 그 작업 분류(서비스)의 색으로 물든다 — --agency-cat은 데이터의 서비스 tint(--nw-cat-N).
+ * 회색 무늬의 밝기는 그대로 두고 색상만 얹어(color 혼합) 라이트 · 다크에서 같은 무늬로 읽힌다. 글자 칩(cover-mark)은 위에 남는다 */
+.landing-agency-cover::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  /* 어두운 바탕에서는 같은 색이 더 짙어 보여서 덜 얹는다 */
+  background: light-dark(
+    color-mix(in srgb, var(--agency-cat, transparent) 55%, transparent),
+    color-mix(in srgb, var(--agency-cat, transparent) 35%, transparent)
+  );
+  mix-blend-mode: color;
+  pointer-events: none;
 }
 /* Twice as wide, same height as its neighbours' covers (plus the gap) */
 .landing-agency-grid > li[data-wide] .landing-agency-cover {
