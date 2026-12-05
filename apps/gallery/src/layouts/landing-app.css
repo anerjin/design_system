@@ -580,109 +580,12 @@
   align-items: start;
   gap: clamp(24px, 4cqi, 48px);
 }
+/* The score card: core RatingSummary inside this frame */
 .landing-app-score {
-  display: grid;
-  justify-items: start;
-  gap: 8px;
   padding: 24px;
   border: var(--nw-border-width) solid var(--nw-line);
   border-radius: var(--nw-radius-lg);
   background: var(--nw-card);
-}
-.landing-app-score p {
-  margin: 0;
-}
-.landing-app-score-value {
-  font-family: var(--nw-font-heading);
-  font-size: var(--nw-text-5xl);
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: var(--nw-tracking-display);
-}
-.landing-app-score-total {
-  color: var(--nw-ink-muted);
-  font-size: var(--nw-text-sm);
-}
-.landing-app-score-bars {
-  display: grid;
-  gap: 2px;
-  width: 100%;
-  margin-top: 12px;
-}
-.landing-app-score-all,
-.landing-app-score-row {
-  width: 100%;
-  padding: 6px 8px;
-  border: 0;
-  border-radius: var(--nw-radius-item);
-  background: none;
-  color: inherit;
-  font: inherit;
-  font-size: var(--nw-text-sm);
-  text-align: start;
-  cursor: pointer;
-  transition: background-color var(--nw-transition-fast);
-}
-.landing-app-score-all {
-  margin-bottom: 4px;
-  font-weight: var(--nw-weight-medium);
-}
-.landing-app-score-row {
-  display: grid;
-  grid-template-columns: 36px minmax(0, 1fr) 56px;
-  align-items: center;
-  gap: 10px;
-}
-.landing-app-score-all:focus-visible,
-.landing-app-score-row:focus-visible {
-  outline: none;
-  box-shadow: var(--nw-focus-ring);
-}
-@media (hover: hover) and (pointer: fine) {
-  .landing-app-score-all:hover,
-  .landing-app-score-row:hover {
-    background: var(--nw-surface);
-  }
-}
-.landing-app-score-all[aria-pressed='true'],
-.landing-app-score-row[aria-pressed='true'] {
-  background: var(--nw-selected-soft);
-  color: var(--nw-selected-strong);
-}
-.landing-app-score-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  font-variant-numeric: tabular-nums;
-}
-.landing-app-score-label > svg {
-  color: var(--nw-warning);
-}
-.landing-app-score-track {
-  height: 8px;
-  overflow: hidden;
-  border-radius: var(--nw-radius-pill);
-  background: var(--nw-track);
-}
-.landing-app-score-track > span {
-  display: block;
-  width: var(--landing-app-share);
-  height: 100%;
-  border-radius: inherit;
-  background: var(--nw-ink);
-  transform-origin: left;
-  transition: scale calc(var(--nw-duration-slow) * 2) var(--nw-ease-out);
-}
-[aria-pressed='true'] > .landing-app-score-track > span {
-  background: var(--nw-selected);
-}
-.landing-app[data-reveal-ready] .landing-app-score:not([data-revealed]) .landing-app-score-track > span {
-  scale: calc(1 - var(--nw-motion)) 1;
-}
-.landing-app-score-count {
-  color: var(--nw-ink-muted);
-  font-variant-numeric: tabular-nums;
-  text-align: end;
 }
 .landing-app-review-list {
   display: grid;
@@ -810,17 +713,6 @@
 @container landing-site (max-width: 980px) {
   .landing-app-reviews {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .landing-app-score {
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: center;
-    column-gap: 20px;
-  }
-  .landing-app-score-value {
-    grid-row: span 2;
-  }
-  .landing-app-score-bars {
-    grid-column: 1 / -1;
   }
 }
 @container landing-site (max-width: 900px) {

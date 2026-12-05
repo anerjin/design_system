@@ -1,5 +1,5 @@
 import { useRef, useState, type CSSProperties } from 'react';
-import { Avatar, Button, Card, EmptyState, Icon, Rating } from '@neowave/core';
+import { Avatar, Button, Card, EmptyState, Icon, Rating, RatingSummary } from '@neowave/core';
 import { formatNumber } from '../shared/format';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { RATING_COUNTS, REVIEWS, type Review } from './landing-app-data';
@@ -7,8 +7,7 @@ import { RATING_COUNTS, REVIEWS, type Review } from './landing-app-data';
 /* 앱 소개 랜딩의 후기: 왼쪽 평점 분포(누르면 그 점수 후기만), 오른쪽 후기 카드. */
 
 const SCORES = [5, 4, 3, 2, 1] as const;
-const TOTAL = SCORES.reduce((sum, score) => sum + RATING_COUNTS[score], 0);
-const AVERAGE = SCORES.reduce((sum, score) => sum + score * RATING_COUNTS[score], 0) / TOTAL;
+const COUNTS = SCORES.map((score) => RATING_COUNTS[score]);
 const FIRST = 4;
 
 export function AppReviews() {
@@ -16,7 +15,7 @@ export function AppReviews() {
   const [expanded, setExpanded] = useState(false);
   const [helpful, setHelpful] = useState<string[]>([]);
   const [message, announce] = useAnnouncer();
-  const allRef = useRef<HTMLButtonElement>(null);
+  const summaryRef = useRef<HTMLDivElement>(null);
 
   const list = score ? REVIEWS.filter((review) => review.rating === score) : REVIEWS;
   const shown = expanded ? list : list.slice(0, FIRST);
@@ -31,43 +30,15 @@ export function AppReviews() {
   return (
     <div className="landing-app-reviews">
       <aside className="landing-app-score" aria-label="평점 요약" data-reveal>
-        <p className="landing-app-score-value">{AVERAGE.toFixed(1)}</p>
-        <Rating value={Math.floor(AVERAGE * 2) / 2} half readOnly size="sm" aria-label={`5점 만점에 ${AVERAGE.toFixed(1)}점`} />
-        <p className="landing-app-score-total">리뷰 {formatNumber(TOTAL)}개 · App Store·Google Play</p>
-        <div className="landing-app-score-bars" role="group" aria-label="점수별 후기 보기">
-          <button
-            ref={allRef}
-            type="button"
-            className="landing-app-score-all"
-            aria-pressed={score === null}
-            onClick={() => choose(null)}
-          >
-            전체 후기
-          </button>
-          {SCORES.map((item) => {
-            const share = RATING_COUNTS[item] / TOTAL;
-            return (
-              <button
-                key={item}
-                type="button"
-                className="landing-app-score-row"
-                aria-pressed={score === item}
-                aria-label={`${item}점 후기 보기, 전체의 ${Math.round(share * 100)}%`}
-                onClick={() => choose(score === item ? null : item)}
-                style={{ '--landing-app-share': `${share * 100}%` } as CSSProperties}
-              >
-                <span className="landing-app-score-label">
-                  {item}
-                  <Icon name="star" size={12} />
-                </span>
-                <span className="landing-app-score-track" aria-hidden="true">
-                  <span />
-                </span>
-                <span className="landing-app-score-count">{formatNumber(RATING_COUNTS[item])}</span>
-              </button>
-            );
-          })}
-        </div>
+        <RatingSummary
+          ref={summaryRef}
+          counts={COUNTS}
+          caption="App Store·Google Play"
+          allLabel="전체 후기"
+          barsLabel="점수별 후기 보기"
+          selected={score}
+          onSelect={(next) => choose(next as Review['rating'] | null)}
+        />
       </aside>
 
       <div className="landing-app-review-list">
@@ -121,7 +92,9 @@ export function AppReviews() {
                 onClick={() => {
                   choose(null);
                   // 누른 버튼이 사라지므로 포커스를 ‘전체 후기’로 옮긴다
-                  requestAnimationFrame(() => allRef.current?.focus());
+                  requestAnimationFrame(() =>
+                    summaryRef.current?.querySelector<HTMLButtonElement>('[aria-pressed]')?.focus(),
+                  );
                 }}
               >
                 전체 후기 보기
