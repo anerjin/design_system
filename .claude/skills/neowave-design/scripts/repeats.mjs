@@ -86,6 +86,11 @@ const KNOWN = [
     answer: 'AvatarGroup',
   },
   {
+    name: '복사 버튼의 복사됨 상태를 직접 짬',
+    test: (f) => /.tsx$/.test(f.name) && /setCopied|'복사됨'/.test(f.src) && !/CopyButton/.test(f.src),
+    answer: 'core CopyButton (복사만 하고 토스트로 알리면 shared copyWithToast)',
+  },
+  {
     name: '검색어를 <mark>로 쪼개 감쌈',
     test: (f) => /\.tsx$/.test(f.name) && /<mark\b/.test(f.src) && !/HighlightText/.test(f.src),
     answer: 'core HighlightText (검색어 일치만 — 퍼지 색인·정규식 결과처럼 한 화면에만 있는 강조는 그 화면 클래스 하나로)',
