@@ -6,6 +6,7 @@ import { isEmail, emailError, passwordScore, PASSWORD_STRENGTH } from './validat
 import { relativeTime, dayLabel, duration, durationText, longDate, dateTime, clock } from './time.ts';
 import { won, fileSize, signedPercent, signedNumber, formatNumber } from './format.ts';
 import { newId } from './ids.ts';
+import { applyTextFormat, insertTextBlock } from './textFormat.ts';
 
 test('csvCell: 수식 주입 차단, 따옴표·쉼표·줄바꿈, 숫자는 그대로', () => {
   assert.equal(csvCell('=SUM(A1)'), "'=SUM(A1)");
@@ -83,4 +84,25 @@ test('newId는 겹치지 않고 randomUUID를 쓰지 않는다', () => {
   const ids = new Set(Array.from({ length: 1000 }, () => newId('card')));
   assert.equal(ids.size, 1000);
   assert.match([...ids][0], /^card-/);
+});
+
+test('applyTextFormat: 감싸기 · 링크 · 줄 앞 서식(켜고 끄기)', () => {
+  assert.deepEqual(applyTextFormat('안녕 세상', 3, 5, 'bold'), { text: '안녕 **세상**', from: 5, to: 7 });
+  assert.deepEqual(applyTextFormat('', 0, 0, 'code'), { text: '`코드`', from: 1, to: 3 });
+  assert.deepEqual(applyTextFormat('보기', 0, 2, 'link'), { text: '[보기](https://)', from: 5, to: 13 });
+  // 고른 줄 모두에 붙이고, 다시 누르면 뗀다
+  const listed = applyTextFormat('하나\n둘', 0, 4, 'list');
+  assert.deepEqual(listed, { text: '- 하나\n- 둘', from: 0, to: 8 });
+  assert.equal(applyTextFormat(listed.text, 0, 8, 'list').text, '하나\n둘');
+  // 선택 없이: 그 줄 전체, 커서는 줄 끝 · 소제목은 이미 있는 #을 바꾼다
+  assert.deepEqual(applyTextFormat('첫 줄\n둘째', 6, 6, 'quote'), { text: '첫 줄\n> 둘째', from: 8, to: 8 });
+  assert.equal(applyTextFormat('### 작은 제목', 0, 0, 'heading').text, '## 작은 제목');
+  // 줄바꿈 바로 뒤에서 끝나는 선택은 다음 줄을 끌어들이지 않는다
+  assert.equal(applyTextFormat('가\n나', 0, 2, 'quote').text, '> 가\n나');
+});
+
+test('insertTextBlock: 앞뒤를 빈 줄로 떼어 한 문단으로', () => {
+  assert.deepEqual(insertTextBlock('', 0, '![그림](a)'), { text: '![그림](a)\n', caret: 9 });
+  assert.equal(insertTextBlock('앞\n뒤', 1, 'X').text, '앞\n\nX\n\n뒤');
+  assert.equal(insertTextBlock('앞\n\n', 3, 'X').text, '앞\n\nX\n');
 });

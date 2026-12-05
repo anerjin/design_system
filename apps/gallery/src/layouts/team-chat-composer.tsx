@@ -16,6 +16,7 @@ import { TC_MAX_UPLOAD, TC_ME, tcRecentFiles, tcUser, type TcFile } from './team
 import { TcAvatar, fileIcon, fileTone, statusLabel } from './team-chat-message';
 import { fileSize } from '../shared/format';
 import { newId } from '../shared/ids';
+import { applyTextFormat, type TextFormat } from '../shared/textFormat';
 
 export interface TcAttachment extends TcFile {
   id: string;
@@ -38,8 +39,7 @@ interface TcComposerProps {
   onAnnounce: (text: string) => void;
 }
 
-type Format = 'bold' | 'italic' | 'strike' | 'code' | 'link' | 'list';
-const WRAP: Record<Exclude<Format, 'link' | 'list'>, string> = { bold: '**', italic: '_', strike: '~', code: '`' };
+type Format = Extract<TextFormat, 'bold' | 'italic' | 'strike' | 'code' | 'link' | 'list'>;
 
 const kindOf = (name: string): TcFile['kind'] => {
   const ext = name.split('.').pop()?.toLowerCase() ?? '';
@@ -149,34 +149,8 @@ export const TcComposer = forwardRef<TcComposerHandle, TcComposerProps>(
     function format(kind: Format) {
       const element = area.current;
       if (!element) return;
-      const { selectionStart: start, selectionEnd: end } = element;
-      const selected = draft.slice(start, end);
-      let next: string;
-      let from: number;
-      let to: number;
-      if (kind === 'link') {
-        const text = selected || '링크 텍스트';
-        const insert = `[${text}](https://)`;
-        next = draft.slice(0, start) + insert + draft.slice(end);
-        from = start + text.length + 3;
-        to = from + 8;
-      } else if (kind === 'list') {
-        const lineStart = draft.lastIndexOf('\n', start - 1) + 1;
-        const block = draft.slice(lineStart, end) || '';
-        const listed = block
-          .split('\n')
-          .map((line) => (line.startsWith('- ') ? line : `- ${line}`))
-          .join('\n');
-        next = draft.slice(0, lineStart) + listed + draft.slice(end);
-        from = to = lineStart + listed.length;
-      } else {
-        const mark = WRAP[kind];
-        const text = selected || (kind === 'code' ? '코드' : '텍스트');
-        next = `${draft.slice(0, start)}${mark}${text}${mark}${draft.slice(end)}`;
-        from = start + mark.length;
-        to = from + text.length;
-      }
-      onDraft(next);
+      const { text, from, to } = applyTextFormat(draft, element.selectionStart, element.selectionEnd, kind);
+      onDraft(text);
       requestAnimationFrame(() => {
         element.focus();
         element.setSelectionRange(from, to);

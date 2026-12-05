@@ -9,48 +9,9 @@ import { forwardRef, useImperativeHandle, useLayoutEffect, useRef, useState, typ
 import { EmptyState, Icon, Tabs, Textarea, Tooltip, type IconName } from '@neowave/core';
 import { BoardBody } from './board-shared';
 import type { BoardAttachment } from './board-data';
+import { applyTextFormat, insertTextBlock, type TextFormat } from '../shared/textFormat';
 
-export type BoardFormat = 'bold' | 'heading' | 'list' | 'quote' | 'link';
-
-/** 글자에 서식을 입히고 새 글자와 고를 범위를 돌려준다(순수 함수) */
-export function applyFormat(text: string, start: number, end: number, kind: BoardFormat): { text: string; from: number; to: number } {
-  const selected = text.slice(start, end);
-  if (kind === 'bold') {
-    const inner = selected || '굵은 글씨';
-    return { text: `${text.slice(0, start)}**${inner}**${text.slice(end)}`, from: start + 2, to: start + 2 + inner.length };
-  }
-  if (kind === 'link') {
-    const label = selected || '링크 글자';
-    const url = 'https://';
-    const from = start + label.length + 3;
-    return { text: `${text.slice(0, start)}[${label}](${url})${text.slice(end)}`, from, to: from + url.length };
-  }
-  // 줄 앞에 붙이는 서식 — 고른 줄 모두에 있으면 뗀다
-  const prefix = kind === 'heading' ? '## ' : kind === 'list' ? '- ' : '> ';
-  const lineStart = text.lastIndexOf('\n', start - 1) + 1;
-  const tail = end > start && text[end - 1] === '\n' ? end - 1 : end;
-  const found = text.indexOf('\n', tail);
-  const lineEnd = found < 0 ? text.length : found;
-  const lines = text.slice(lineStart, lineEnd).split('\n');
-  const strip = (line: string) => (kind === 'heading' ? line.replace(/^#{1,6} /, '') : line.slice(prefix.length));
-  const on = lines.every((line) => line.startsWith(prefix));
-  const block = lines.map((line) => (on ? strip(line) : `${prefix}${kind === 'heading' ? line.replace(/^#{1,6} /, '') : line}`)).join('\n');
-  const next = text.slice(0, lineStart) + block + text.slice(lineEnd);
-  // 빈 줄 하나면 접두사 뒤에 커서, 아니면 바꾼 줄 전체를 고른다
-  return lines.length === 1 && !lines[0].trim()
-    ? { text: next, from: lineStart + block.length, to: lineStart + block.length }
-    : { text: next, from: lineStart, to: lineStart + block.length };
-}
-
-/** 커서 자리에 한 줄 덩어리(그림)를 앞뒤 빈 줄과 함께 넣는다 */
-export function insertBlockAt(text: string, at: number, snippet: string): { text: string; caret: number } {
-  const before = text.slice(0, at);
-  const after = text.slice(at);
-  const lead = !before ? '' : before.endsWith('\n\n') ? '' : before.endsWith('\n') ? '\n' : '\n\n';
-  const trail = !after ? '\n' : after.startsWith('\n\n') ? '' : after.startsWith('\n') ? '\n' : '\n\n';
-  const inserted = `${lead}${snippet}${trail}`;
-  return { text: before + inserted + after, caret: before.length + inserted.length };
-}
+export type BoardFormat = Extract<TextFormat, 'bold' | 'heading' | 'list' | 'quote' | 'link'>;
 
 const TOOLS: { kind: BoardFormat | 'image'; label: string; icon: IconName; keys?: string }[] = [
   { kind: 'bold', label: '굵게', icon: 'bold', keys: 'Ctrl+B' },
@@ -100,7 +61,7 @@ export const BoardEditor = forwardRef<BoardEditorHandle, BoardEditorProps>(
     const format = (kind: BoardFormat) => {
       const element = area.current;
       if (!element) return;
-      const result = applyFormat(value, element.selectionStart, element.selectionEnd, kind);
+      const result = applyTextFormat(value, element.selectionStart, element.selectionEnd, kind);
       pending.current = [result.from, result.to];
       onChange(result.text);
     };
@@ -108,7 +69,7 @@ export const BoardEditor = forwardRef<BoardEditorHandle, BoardEditorProps>(
     useImperativeHandle(ref, () => ({
       insertBlock: (snippet) => {
         const at = area.current?.selectionEnd ?? value.length;
-        const result = insertBlockAt(value, at, snippet);
+        const result = insertTextBlock(value, at, snippet);
         setTab('write');
         pending.current = [result.caret, result.caret];
         onChange(result.text);
