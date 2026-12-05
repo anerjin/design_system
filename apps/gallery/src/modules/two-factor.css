@@ -1,8 +1,8 @@
 /* 2단계 인증 (TwoFactorModule) — owner: b5. Scope every rule under .two-factor-… classes; tokens only.
  *
  * Motion: a filled box pops (nw-pop, spring-bounce); a wrong code shakes the row once
- * (nw-shake, distance x --nw-motion); the success state replaces the form inside
- * AutoHeight and its check mark pops in. Reduced motion: no pop / shake distance,
+ * (nw-shake, distance x --nw-motion); the success state (EmptyState) replaces the form inside
+ * AutoHeight. Reduced motion: no pop / shake distance,
  * fades stay.
  */
 .two-factor {
@@ -65,12 +65,10 @@
   opacity: 0.6;
 }
 
+/* keeps one line for the FieldsetHint, so the form does not jump when a message appears */
 .two-factor-error {
   min-height: 1.25rem;
-  margin: -4px 0 0;
-  color: var(--nw-error-strong);
-  font-size: var(--nw-text-xs);
-  line-height: 1.5;
+  margin-top: -4px;
 }
 
 .two-factor-actions {
@@ -84,35 +82,8 @@
   align-items: center;
   gap: 4px;
 }
-.two-factor-wait .nw-countdown {
-  color: var(--nw-ink);
-  font-family: var(--nw-font-mono);
-  font-weight: 600;
-}
 .two-factor-notice:empty {
   display: none;
-}
-
-.two-factor-success {
-  display: grid;
-  justify-items: center;
-  gap: 8px;
-  padding: 24px 12px;
-  text-align: center;
-  animation: nw-fade-in var(--nw-transition-base);
-}
-.two-factor-success strong {
-  font-size: var(--nw-text-lg);
-}
-.two-factor-success-icon {
-  display: grid;
-  place-items: center;
-  width: 3.5rem;
-  height: 3.5rem;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--nw-success) 14%, transparent);
-  color: var(--nw-success-strong);
-  animation: nw-pop var(--nw-spring-bounce);
 }
 
 @media (max-width: 400px) {

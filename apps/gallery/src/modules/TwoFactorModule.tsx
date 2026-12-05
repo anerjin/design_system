@@ -1,6 +1,6 @@
 import './two-factor.css';
 import { useEffect, useId, useRef, useState, type ClipboardEvent, type KeyboardEvent } from 'react';
-import { AutoHeight, Badge, Button, Checkbox, Countdown, Icon } from '@neowave/core';
+import { AutoHeight, Badge, Button, Checkbox, Countdown, EmptyState, FieldsetHint, Icon } from '@neowave/core';
 
 const LENGTH = 6;
 /** 데모용 정답. 실제로는 서버가 확인한다 */
@@ -113,18 +113,18 @@ export function TwoFactorModule() {
   return (
     <AutoHeight>
       {phase === 'success' ? (
-        <div className="two-factor-success" role="status">
-          <span className="two-factor-success-icon">
-            <Icon name="circle-check-big" size={32} />
-          </span>
-          <strong>인증되었습니다</strong>
-          <span className="module-small">
-            {remember ? '이 기기는 30일 동안 코드를 묻지 않습니다.' : '다음 로그인에서도 코드를 확인합니다.'}
-          </span>
-          <Button size="sm" variant="surface" onClick={reset}>
-            처음부터 다시 해 보기
-          </Button>
-        </div>
+        <EmptyState
+          role="status"
+          color="success"
+          icon={<Icon name="circle-check-big" />}
+          title="인증되었습니다"
+          description={remember ? '이 기기는 30일 동안 코드를 묻지 않습니다.' : '다음 로그인에서도 코드를 확인합니다.'}
+          actions={
+            <Button size="sm" variant="surface" onClick={reset}>
+              처음부터 다시 해 보기
+            </Button>
+          }
+        />
       ) : (
         <form
           className="two-factor"
@@ -184,9 +184,14 @@ export function TwoFactorModule() {
               />
             ))}
           </div>
-          <p id={`${id}-error`} className="two-factor-error" role="alert">
-            {error}
-          </p>
+          {/* The alert region stays mounted (and keeps its line) so each new message is read */}
+          <div className="two-factor-error" role="alert">
+            {error && (
+              <FieldsetHint key={error} id={`${id}-error`} color="error" icon>
+                {error}
+              </FieldsetHint>
+            )}
+          </div>
           <Checkbox
             label="이 기기에서 30일 동안 묻지 않기"
             checked={remember}
@@ -203,7 +208,7 @@ export function TwoFactorModule() {
             </Button>
             {wait > 0 ? (
               <span className="two-factor-wait module-small" aria-live="off">
-                <Countdown value={wait} label={`${wait}초`} /> 초 뒤에 코드를 다시 받을 수 있습니다
+                <Countdown variant="inline" value={wait} label={`${wait}초`} /> 초 뒤에 코드를 다시 받을 수 있습니다
               </span>
             ) : (
               <Button type="button" variant="ghost" size="sm" leftIcon={<Icon name="refresh-cw" size={14} />} onClick={resend}>
