@@ -1,0 +1,33 @@
+/* NEOWAVE HighlightText — search matches marked inside text
+ *
+ *   .nw-highlight-text            span around the text (inline, inherits everything)
+ *     .nw-highlight-text__mark    <mark> on each match
+ *
+ * The tint follows the selection color (brand) and reaches 1px past the glyphs without moving
+ * the text; a match broken over two lines keeps its rounded ends on both pieces.
+ * Motion: the tint fades in when a match appears (typing a query), nothing moves.
+ */
+@layer components {
+  .nw-highlight-text__mark {
+    margin-inline: -1px;
+    padding-inline: 1px;
+    border-radius: var(--nw-radius-mark);
+    background: color-mix(in srgb, var(--nw-selected) 22%, transparent);
+    color: inherit;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    transition: background-color var(--nw-transition-fast);
+  }
+  @starting-style {
+    .nw-highlight-text__mark {
+      background-color: transparent;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .nw-highlight-text__mark {
+      background: Mark;
+      color: MarkText;
+    }
+  }
+}

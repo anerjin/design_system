@@ -92,6 +92,7 @@ const REQUIRED = [
   '.nw-loading--spinner',
   '.nw-empty-state__icon',
   '.nw-shortcut-list__row',
+  '.nw-highlight-text__mark',
   '.nw-card',
   '.nw-modal',
   '.nw-input',
