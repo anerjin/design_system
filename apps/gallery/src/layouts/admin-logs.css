@@ -90,9 +90,10 @@
     scale: 1 calc(var(--admin-logs-h, 0) * (1 - var(--nw-motion)));
   }
 }
+/* 레벨 = 상태색. 디버그는 뜻 없는 레벨이라 neutral(배지도 색 없음) */
 .admin-logs-bar-part {
   min-height: 1px;
-  background: var(--nw-tone-3);
+  background: var(--nw-neutral);
 }
 .admin-logs-bar-part[data-level='error'] {
   background: var(--nw-error);
