@@ -8,6 +8,7 @@ import {
   Button,
   CountingNumber,
   Hero,
+  FieldsetHint,
   Icon,
   Input,
   Rating,
@@ -172,10 +173,16 @@ export function LandingHeroModule() {
                   </Shine>
                 </div>
                 {error ? (
-                  <p id={`${uid}-error`} className="landing-hero-error" role="alert">
-                    <Icon name="triangle-alert" size={14} />
+                  <FieldsetHint
+                    key={error}
+                    id={`${uid}-error`}
+                    color="error"
+                    icon={<Icon name="triangle-alert" size="1.15em" />}
+                    className="landing-hero-error"
+                    role="alert"
+                  >
                     {error}
-                  </p>
+                  </FieldsetHint>
                 ) : (
                   <p id={`${uid}-hint`} className="landing-hero-hint">
                     카드 등록 없이 14일 동안 Pro 기능을 모두 써 볼 수 있어요.{' '}
@@ -183,6 +190,7 @@ export function LandingHeroModule() {
                       type="button"
                       size="xs"
                       variant="link"
+                      inline
                       onClick={() => {
                         setStep('cta');
                         setError('');

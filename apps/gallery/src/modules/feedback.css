@@ -46,10 +46,6 @@
 .feedback-email {
   padding: 2px; /* keep the focus ring inside AutoHeight's clip while it moves */
 }
-.feedback-error {
-  color: var(--nw-error-strong);
-  font-size: var(--nw-text-xs);
-}
 
 .feedback-thanks {
   display: grid;

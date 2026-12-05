@@ -370,6 +370,7 @@ export function AiSummaryModule() {
         variant="box"
         size="sm"
         justified
+        panelSpacing="sm"
         className="ai-summary-tabs"
         aria-label="요약 길이"
         activeKey={length}

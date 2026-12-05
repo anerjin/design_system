@@ -7,6 +7,7 @@ import {
   Button,
   Checkbox,
   Fieldset,
+  FieldsetHint,
   Icon,
   Input,
   Label,
@@ -422,9 +423,9 @@ export function CheckoutModule() {
               </Button>
             )}
           </form>
-          <p className="checkout-coupon-error" role="alert">
+          <FieldsetHint key={couponError} color="error" className="checkout-coupon-error" role="alert">
             {couponError}
-          </p>
+          </FieldsetHint>
           <dl className="checkout-totals">
             <div>
               <dt>상품 금액</dt>

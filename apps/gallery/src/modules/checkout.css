@@ -138,10 +138,9 @@
   flex: 1;
   min-width: 0;
 }
+/* FieldsetHint error: pulled up under the coupon field; empty until a code fails */
 .checkout-coupon-error {
-  margin: -6px 0 0;
-  color: var(--nw-error-strong);
-  font-size: var(--nw-text-xs);
+  margin-top: -6px;
 }
 .checkout-coupon-error:empty {
   display: none;

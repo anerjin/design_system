@@ -6,6 +6,7 @@ import {
   Button,
   Checkbox,
   Filter,
+  FieldsetHint,
   Icon,
   Input,
   Label,
@@ -142,9 +143,9 @@ export function FeedbackModule() {
                   onKeyDown={(event) => event.key === 'Enter' && submit()}
                 />
                 {emailError && (
-                  <span id={`${id}-email-error`} className="feedback-error" role="alert">
+                  <FieldsetHint key={emailError} id={`${id}-email-error`} color="error" role="alert">
                     {emailError}
-                  </span>
+                  </FieldsetHint>
                 )}
               </div>
             )}

@@ -169,8 +169,7 @@
 .landing-hero-fields > .nw-shine {
   flex: none;
 }
-.landing-hero-hint,
-.landing-hero-error {
+.landing-hero-hint {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -180,13 +179,9 @@
   color: var(--nw-ink-muted);
   font-size: 12px;
 }
+/* FieldsetHint error, centred under the form like the hint it replaces */
 .landing-hero-error {
-  color: var(--nw-error-strong);
-  animation: nw-shake var(--nw-duration-slow) var(--nw-ease-out);
-}
-.landing-hero-hint .nw-button {
-  height: auto;
-  padding: 0 2px;
+  justify-content: center;
 }
 .landing-hero-sent {
   display: flex;

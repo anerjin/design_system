@@ -53,19 +53,6 @@
     scale: calc(1 + var(--nw-motion) * 0.12);
   }
 }
-.ai-generate-error {
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
-  margin: 0;
-  color: var(--nw-error-strong);
-  font-size: 13px;
-  animation: nw-rise-in var(--nw-duration-base) var(--nw-ease-out);
-}
-.ai-generate-error > svg {
-  flex: none;
-  margin-top: 2px;
-}
 .ai-generate-options {
   display: flex;
   flex-wrap: wrap;

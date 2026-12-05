@@ -92,9 +92,6 @@
 }
 
 /* ---- Length tabs + result panels -------------------------------------- */
-.ai-summary-tabs > .nw-tabs__panels {
-  padding-block: 12px 0;
-}
 .ai-summary-tabs .nw-tabs__badge {
   color: var(--nw-success-strong);
   animation: nw-pop var(--nw-spring-bounce);

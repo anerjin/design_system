@@ -178,17 +178,13 @@ export function FeatureFlagsModule() {
         activeKey={tab}
         onChange={(key) => setTab(key as Env)}
         className="feature-flags-tabs"
+        countLabel={(count) => `${count}개 켜짐`}
         items={ENVS.map((env) => {
           const on = FLAGS.filter((flag) => flags[env.key][flag.key].enabled).length;
           return {
             key: env.key,
             label: env.label,
-            badge: (
-              <span className="feature-flags-tab-count">
-                {on}
-                <span className="nw-sr-only">개 켜짐</span>
-              </span>
-            ),
+            count: on,
             content: (
               <div className="feature-flags-panel">
                 <div className="feature-flags-summary">

@@ -13,20 +13,7 @@
 .feature-flags-tabs {
   min-width: 0;
 }
-/* Count pill that reads on both the resting and the selected (filled) tab */
-.feature-flags-tab-count {
-  display: inline-grid;
-  place-items: center;
-  min-width: 1.25rem;
-  height: 1.25rem;
-  margin-inline-start: 2px;
-  padding-inline: 5px;
-  border-radius: var(--nw-radius-pill);
-  background: color-mix(in srgb, currentColor 14%, transparent);
-  font-size: var(--nw-text-xs);
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-}
+/* Tab counts (flags on) are Tabs items[].count */
 .feature-flags-panel {
   display: grid;
   gap: 10px;

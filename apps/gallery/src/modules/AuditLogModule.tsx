@@ -412,6 +412,7 @@ function AuditEntry({
           {open && (
             <Table
               size="xs"
+              bordered
               className="audit-log-changes"
               aria-label={`${event.target.name} 변경 전후`}
               columns={changeColumns}

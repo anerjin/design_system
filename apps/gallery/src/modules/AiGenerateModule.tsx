@@ -4,8 +4,9 @@ import {
   AutoHeight,
   Badge,
   Button,
-  Highlight,
   EmptyState,
+  FieldsetHint,
+  Highlight,
   Icon,
   Input,
   Join,
@@ -361,10 +362,15 @@ export function AiGenerateModule() {
           </Button>
         </div>
         {error && (
-          <p id={`${uid}-error`} className="ai-generate-error" role="alert">
-            <Icon name="triangle-alert" size={14} />
+          <FieldsetHint
+            key={error}
+            id={`${uid}-error`}
+            color="error"
+            icon={<Icon name="triangle-alert" size="1.15em" />}
+            role="alert"
+          >
             {error}
-          </p>
+          </FieldsetHint>
         )}
         <div className="ai-generate-options">
           <Highlight

@@ -90,9 +90,6 @@
   align-items: stretch;
   margin-block: 6px;
 }
-.audit-log-timeline .nw-timeline__box {
-  padding: 10px 12px;
-}
 .audit-log-timeline > .nw-timeline__item:has(.audit-log-entry[data-failed]) > .nw-timeline__middle {
   color: var(--nw-error-strong);
 }
@@ -199,9 +196,9 @@
 }
 
 /* ---- Before / after ---------------------------------------------------- */
+/* Table bordered; here only the gap above and the fade as it opens */
 .audit-log-detail .nw-table {
   margin-top: 4px;
-  border: var(--nw-border-width) solid var(--nw-line);
   animation: nw-fade-in var(--nw-transition-base);
 }
 .audit-log-changes {
