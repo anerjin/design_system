@@ -1,0 +1,38 @@
+/* NEOWAVE StepPanel — owner: session-54
+ *
+ * The body of a multi-step form. The panel is keyed by its step: the old one leaves at once and the
+ * new one slides in from the side it comes from; the outer AutoHeight eases the height.
+ *
+ * Motion: enter translate shift-lg x --nw-motion with spring-pop (transform only) and a fade; no
+ * motion on the first paint. Reduced motion: --nw-motion is 0, so only the fade remains.
+ * Focus: the step heading takes focus after a change; it shows a ring only for the keyboard.
+ */
+@layer components {
+  .nw-step-panel__body {
+    display: grid;
+    min-width: 0;
+    padding: 2px; /* focus rings inside AutoHeight's clip */
+  }
+  .nw-step-panel__body--next {
+    --_from: 1;
+    animation: nw-step-panel-in var(--nw-spring-pop);
+  }
+  .nw-step-panel__body--back {
+    --_from: -1;
+    animation: nw-step-panel-in var(--nw-spring-pop);
+  }
+  .nw-step-panel__body :is(h1, h2, h3, h4, h5, h6, [data-step-focus])[tabindex='-1']:focus {
+    outline: none;
+  }
+  .nw-step-panel__body :is(h1, h2, h3, h4, h5, h6, [data-step-focus])[tabindex='-1']:focus-visible {
+    border-radius: var(--nw-radius-xs);
+    box-shadow: var(--nw-focus-ring);
+  }
+
+  @keyframes nw-step-panel-in {
+    from {
+      opacity: 0;
+      translate: calc(var(--_from) * var(--nw-motion) * var(--nw-shift-lg)) 0;
+    }
+  }
+}

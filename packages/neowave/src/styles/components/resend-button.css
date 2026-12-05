@@ -1,0 +1,44 @@
+/* NEOWAVE ResendButton — owner: session-54
+ *
+ * "Send again" after a wait: a muted line "<n>초 뒤에 다시 보낼 수 있습니다" that turns back into a
+ * Button (.nw-resend-button is a plain Button). The line keeps the button's height so the row does
+ * not jump when they swap.
+ *
+ * Motion: the number rolls (Countdown inline). The line takes focus when the pressed button turns
+ * into it; it shows a ring only for the keyboard.
+ */
+@layer components {
+  .nw-resend-button__wait {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    min-height: var(--_h, var(--nw-control-sm));
+    color: var(--nw-ink-muted);
+    font-size: var(--nw-text-xs);
+  }
+  .nw-resend-button__wait--xs {
+    --_h: var(--nw-control-xs);
+  }
+  .nw-resend-button__wait--sm {
+    --_h: var(--nw-control-sm);
+  }
+  .nw-resend-button__wait--md {
+    --_h: var(--nw-control-md);
+    font-size: var(--nw-text-sm);
+  }
+  .nw-resend-button__wait--lg {
+    --_h: var(--nw-control-lg);
+    font-size: var(--nw-text-sm);
+  }
+  .nw-resend-button__wait--xl {
+    --_h: var(--nw-control-xl);
+    font-size: var(--nw-text-base);
+  }
+  .nw-resend-button__wait:focus {
+    outline: none;
+  }
+  .nw-resend-button__wait:focus-visible {
+    border-radius: var(--nw-radius-xs);
+    box-shadow: var(--nw-focus-ring);
+  }
+}

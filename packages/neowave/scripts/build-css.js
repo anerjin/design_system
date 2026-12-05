@@ -102,6 +102,8 @@ const REQUIRED = [
   '.nw-setting-row__label',
   '.nw-description-list__label',
   '.nw-code-input__digit',
+  '.nw-step-panel__body',
+  '.nw-resend-button__wait',
   '.nw-card',
   '.nw-modal',
   '.nw-input',

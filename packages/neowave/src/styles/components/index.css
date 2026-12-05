@@ -61,6 +61,7 @@
 @import './swatch.css';
 @import './range.css';
 @import './rating.css';
+@import './resend-button.css';
 @import './resizable.css';
 @import './rotating-text.css';
 @import './scroll-progress.css';
@@ -75,6 +76,7 @@
 @import './stack.css';
 @import './stat.css';
 @import './status.css';
+@import './step-panel.css';
 @import './steps.css';
 @import './suggestions.css';
 @import './swap.css';
