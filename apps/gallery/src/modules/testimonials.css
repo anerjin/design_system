@@ -40,18 +40,6 @@
 /* ---- Header ------------------------------------------------------------- */
 .testimonials-head {
   grid-area: head;
-  display: grid;
-  justify-items: start;
-  gap: 12px;
-  min-width: 0;
-}
-.testimonials-title {
-  margin: 0;
-  font-size: clamp(1.5rem, 1rem + 2.4cqi, 2.125rem);
-  font-weight: 800;
-  line-height: 1.22;
-  letter-spacing: var(--nw-tracking-display);
-  word-break: keep-all;
 }
 
 /* ---- Aggregate rating --------------------------------------------------- */

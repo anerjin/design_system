@@ -15,8 +15,8 @@ import {
   EmptyState,
   Icon,
   Input,
-  Typography,
   Validator,
+  SectionHeading,
 } from '@neowave/core';
 
 /* ---- Data ------------------------------------------------------------ */
@@ -103,15 +103,14 @@ export function NewsletterModule() {
         <span className="newsletter-mark" data-state={step} aria-hidden="true">
           <Icon name={step === 'done' ? 'mail-check' : step === 'sending' ? 'send' : 'mail'} size={22} />
         </span>
-        <Typography as="p" variant="overline" color="muted">
-          NEOWAVE 위클리 · 매주 화요일
-        </Typography>
-        <h3 id={`${uid}-title`} className="newsletter-title">
-          5분이면 읽는 디자인 시스템 소식
-        </h3>
-        <p className="newsletter-lead">
-          새 컴포넌트와 모션 팁, 실제 팀의 적용 사례를 한 통에 정리해 보내 드려요.
-        </p>
+        <SectionHeading
+          as="div"
+          eyebrow="NEOWAVE 위클리 · 매주 화요일"
+          title="5분이면 읽는 디자인 시스템 소식"
+          titleAs="h3"
+          titleProps={{ id: `${uid}-title` }}
+          description="새 컴포넌트와 모션 팁, 실제 팀의 적용 사례를 한 통에 정리해 보내 드려요."
+        />
         <div className="newsletter-readers">
           <AvatarGroup max={4} size="xs" aria-hidden="true">
             {readers.map((name, index) => (

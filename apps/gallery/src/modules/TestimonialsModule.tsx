@@ -11,6 +11,7 @@ import {
   Progress,
   Rating,
   SlidingNumber,
+  SectionHeading,
 } from '@neowave/core';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { formatNumber } from '../shared/format';
@@ -139,15 +140,18 @@ export function TestimonialsModule() {
   return (
     <section ref={rootRef} className="testimonials" aria-labelledby={`${uid}-title`}>
       <div className="testimonials-main">
-        <header className="testimonials-head">
-          <Badge variant="outline" size="sm">
-            <Icon name="heart" size={14} />
-            고객 후기
-          </Badge>
-          <h3 id={`${uid}-title`} className="testimonials-title">
-            3,200개 팀이 매일 NEOWAVE로 만들어요
-          </h3>
-        </header>
+        <SectionHeading
+          className="testimonials-head"
+          eyebrow={
+            <Badge variant="outline" size="sm">
+              <Icon name="heart" size={14} />
+              고객 후기
+            </Badge>
+          }
+          title="3,200개 팀이 매일 NEOWAVE로 만들어요"
+          titleAs="h3"
+          titleProps={{ id: `${uid}-title` }}
+        />
 
         {/* ---- Aggregate rating ---- */}
         <div className="testimonials-summary" role="group" aria-labelledby={`${uid}-summary`}>

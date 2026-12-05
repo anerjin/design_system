@@ -1,6 +1,6 @@
 import './stats-band.css';
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
-import { Badge, Button, CountingNumber, Divider, Icon, Join, SlidingNumber, type IconName } from '@neowave/core';
+import { Badge, Button, CountingNumber, Divider, Icon, Join, SectionHeading, SlidingNumber, type IconName } from '@neowave/core';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { formatNumber } from '../shared/format';
 import { prefersReducedMotion } from '../shared/motion';
@@ -84,16 +84,17 @@ export function StatsBandModule() {
 
   return (
     <section className="stats-band" aria-labelledby={`${uid}-title`}>
-      <header className="stats-band-head">
-        <div className="stats-band-intro">
+      <SectionHeading
+        eyebrow={
           <Badge variant="outline" size="sm">
             <Icon name="chart-line" size={14} />
             숫자로 보는 성과
           </Badge>
-          <h3 id={`${uid}-title`} className="stats-band-title">
-            팀이 커질수록, 숫자가 증명해요
-          </h3>
-        </div>
+        }
+        title="팀이 커질수록, 숫자가 증명해요"
+        titleAs="h3"
+        titleProps={{ id: `${uid}-title` }}
+        actions={
         <Join segmented aria-label="집계 기간" className="stats-band-periods">
           {periods.map((item) => (
             <Button
@@ -110,7 +111,8 @@ export function StatsBandModule() {
             </Button>
           ))}
         </Join>
-      </header>
+        }
+      />
 
       <Divider className="stats-band-divider" />
 

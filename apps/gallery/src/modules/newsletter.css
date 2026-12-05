@@ -74,21 +74,6 @@
     animation: nw-pulse 1.4s var(--nw-ease-in-out) infinite;
   }
 }
-.newsletter-title {
-  margin: 0;
-  font-size: clamp(1.25rem, 0.9rem + 2.2cqi, 1.625rem);
-  font-weight: 800;
-  line-height: 1.3;
-  letter-spacing: var(--nw-tracking-tight);
-  word-break: keep-all;
-}
-.newsletter-lead {
-  margin: 0;
-  color: var(--nw-ink-muted);
-  font-size: var(--nw-text-sm);
-  line-height: var(--nw-text-sm-leading);
-  word-break: keep-all;
-}
 .newsletter-readers {
   display: flex;
   flex-wrap: wrap;
@@ -140,10 +125,7 @@
   }
 }
 
-/* Topics are core chips (Checkbox variant="chip"); only the legend size and the error's entrance stay here */
-.newsletter-topics .nw-checkbox-group__legend {
-  font-size: var(--nw-text-sm);
-}
+/* Topics are core chips (Checkbox variant="chip"); only the error's entrance stays here */
 .newsletter-topics .nw-checkbox-group__error {
   animation: nw-rise-in var(--nw-duration-base) var(--nw-ease-out);
 }
