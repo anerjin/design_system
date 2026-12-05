@@ -62,7 +62,7 @@
 }
 .testimonials-average {
   font-size: var(--nw-text-5xl);
-  font-weight: 800;
+  font-weight: var(--nw-display-weight);
   line-height: 1;
   letter-spacing: var(--nw-tracking-tight);
 }

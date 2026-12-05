@@ -23,9 +23,10 @@
  */
 .landing-type {
   /* core 역할 토큰 — SectionHeading 제목 · Stat 값이 이 범위에서 한 단계 가볍고 덜 좁아진다,
-   * core 컴포넌트 · 모듈의 제목은 title 굵기로 */
+   * core 컴포넌트 · 모듈의 제목은 title 굵기로, core 본문(입력 · 설명 · AvatarLabel 설명 …)은 body 굵기로 */
   --nw-display-weight: 700;
   --nw-heading-weight: var(--landing-weight-title);
+  --nw-weight-body: var(--landing-weight-body);
   --nw-tracking-display: -0.025em;
 
   --landing-weight-body: 400;
