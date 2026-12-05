@@ -2,6 +2,7 @@
  * 청구서 — 모듈(NW-M-INVOICE)과 청구 화면(NW-L-INVOICES)이 함께 쓰는 모양과 계산.
  * React 없이 쓰는 순수 함수만 둔다. 금액은 원 단위 정수, 날짜는 ms.
  */
+import { startOfDay as dayStart } from '../shared/time';
 
 export interface InvoiceLine {
   id: string;
@@ -71,8 +72,8 @@ export const INVOICE_CLIENTS: InvoiceClient[] = [
 
 export const DAY = 86_400_000;
 
-/** 그날 0시 */
-export const startOfDay = (at: number) => new Date(at).setHours(0, 0, 0, 0);
+/** 그날 0시(ms) — 청구서 날짜는 ms라서 shared/time의 startOfDay(Date)를 ms로 감싼다 */
+export const startOfDay = (at: number) => dayStart(at).getTime();
 
 export function invoiceTotals(draft: Pick<InvoiceDraft, 'lines' | 'discountRate' | 'vat'>): InvoiceTotals {
   const supply = draft.lines.reduce((sum, line) => sum + Math.max(0, line.quantity) * Math.max(0, line.price), 0);

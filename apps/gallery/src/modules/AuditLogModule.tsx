@@ -19,7 +19,7 @@ import {
 } from '@neowave/core';
 import { notify } from '../shared/toast';
 import { downloadCsv } from '../shared/download';
-import { clock, dateTime, dayLabel } from '../shared/time';
+import { clock, dateTime, dayLabel, startOfDay } from '../shared/time';
 import { ACTIONS, createAuditEvents, type AuditAction, type AuditChange, type AuditEvent } from './audit-logData';
 
 type Period = 'today' | '7d' | '30d';
@@ -46,7 +46,6 @@ const ACTION_ICON: Record<AuditAction, IconName> = {
 
 const dayFormat = new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' });
 
-const startOfDay = (time: number) => new Date(time).setHours(0, 0, 0, 0);
 const pad = (value: number) => String(value).padStart(2, '0');
 
 /** '오늘 · 12월 4일 목요일', '어제 · …', 그 밖에는 날짜만 */
@@ -122,7 +121,7 @@ export function AuditLogModule() {
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
 
   const index = useMemo(() => new Map(events.map((event) => [event.id, searchText(event)])), [events]);
-  const since = period === 'today' ? startOfDay(now) : now - (period === '7d' ? 7 : 30) * DAY;
+  const since = period === 'today' ? startOfDay(now).getTime() : now - (period === '7d' ? 7 : 30) * DAY;
   const needle = query.trim().toLowerCase();
   const filtered = events.filter(
     (event) =>
@@ -136,7 +135,7 @@ export function AuditLogModule() {
 
   const groups: { key: string; label: string; events: AuditEvent[] }[] = [];
   for (const event of visible) {
-    const key = String(startOfDay(event.at));
+    const key = String(startOfDay(event.at).getTime());
     const last = groups[groups.length - 1];
     if (last?.key === key) last.events.push(event);
     else groups.push({ key, label: dayHeading(event.at, now), events: [event] });

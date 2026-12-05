@@ -6,6 +6,7 @@
  * 같은 필터면 언제나 같은 숫자가 나온다(새로 고침해도 차트가 바뀌지 않는다).
  */
 import type { IconName } from '@neowave/core';
+import { addDays } from '../shared/time';
 
 export type Period = '7d' | '30d' | '90d' | '12m';
 export type Platform = 'ios' | 'android' | 'web';
@@ -69,7 +70,6 @@ function jitter(key: string, amount: number) {
 
 const DAY = 86_400_000;
 const EPOCH = new Date(2025, 0, 1).getTime();
-const addDays = (date: Date, days: number) => new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
 const dayIndex = (date: Date) => Math.round((date.getTime() - EPOCH) / DAY);
 const ymd = (date: Date) => `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
 const md = (date: Date) => `${date.getMonth() + 1}/${date.getDate()}`;
