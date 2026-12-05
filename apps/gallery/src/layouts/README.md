@@ -17,9 +17,11 @@ gallery toolbar and preview container. Without a page ID the first layout (the l
 | Tab · Group | Page ID | Title | Files |
 |---|---|---|---|
 | 랜딩 · 제품 | `NW-L-LANDING` | 랜딩 페이지 | `LandingLayout.tsx`, `landing-data.ts`, `landing-product.tsx`, `landing.css` |
-| 랜딩 · 커머스 | `NW-L-STOREFRONT` | 쇼핑몰 | `StorefrontLayout.tsx`, `StorefrontData.ts`, `storefront.css` |
+| 랜딩 · 커머스 | `NW-L-STOREFRONT` | 쇼핑몰 | `StorefrontLayout.tsx`, `StorefrontData.ts`, `storefront.css`, 공용 틀 `site-frame.*`·`catalog-browse.*`·`thumb-art.*` |
 | 랜딩 · 제품 | `NW-L-LANDING-APP` | 앱 소개 | `LandingAppLayout.tsx`, `landing-app-*.ts(x)`, `landing-app.css`, 공용 틀 `landing-site.tsx`·`landing-site.css` |
 | 랜딩 · 포트폴리오 | `NW-L-LANDING-AGENCY` | 에이전시 | `LandingAgencyLayout.tsx`, `landing-agency-*.ts(x)`, `landing-agency.css`, 공용 틀 `landing-site.*` |
+| 랜딩 · 온라인 강의 | `NW-L-COURSE-CATALOG` | 강의 목록 | `CourseCatalogLayout.tsx`, `course-catalog.css`, 강의 사이트 공용 `course-site.*`·`course-catalog-data.ts` (+ site-frame, catalog-browse, thumb-art) |
+| 랜딩 · 온라인 강의 | `NW-L-COURSE-DETAIL` | 강의 상세 | `CourseDetailLayout.tsx`, `course-detail-sections.tsx`, `course-detail.css` (+ course-site, `section-nav.*`, CheckoutModule·FaqModule) |
 | 랜딩 · 행사 | `NW-L-LANDING-EVENT` | 행사·컨퍼런스 | `LandingEventLayout.tsx`, `landing-event-*.ts(x)`, `landing-event.css`, 공용 틀 `landing-site.*`(QR은 `landing-site-qr.tsx`) |
 | 시스템 · 대시보드 | `NW-L-DASHBOARD-01` | 대시보드 타입 01 | `DashboardType01.tsx`, `Dashboard*.tsx`, `dashboardData.ts`, `dashboardShared.tsx`, `dashboard.css` |
 | 시스템 · 대시보드 | `NW-L-DASHBOARD-02` | 대시보드 타입 02 | `DashboardType02.tsx`, `dashboardCommerceData.ts`, `dashboardShared.tsx`, `dashboard-commerce.css` |
@@ -36,7 +38,7 @@ gallery toolbar and preview container. Without a page ID the first layout (the l
 | 도구 · 작업 공간 | `NW-L-THREE-COLUMN` | 3단 레이아웃 | `ThreeColumnLayout.tsx`, `LayoutOptions.tsx`, `LayoutChat.tsx`, `ChatModelPicker.tsx`, `use*.ts`, `three-column.css`, `layout-chat.css`, `chat-model-picker.css` |
 | 도구 · 커뮤니케이션 | `NW-L-TEAM-CHAT` | 팀 메신저 | `TeamChatLayout.tsx`, `team-chat-*.ts(x)`, `team-chat.css` |
 | 도구 · 커뮤니케이션 | `NW-L-MAIL` | 메일 | `MailLayout.tsx`, `MailData.ts`, `mail.css` |
-| 도구 · 학습 | `NW-L-COURSE` | 온라인 강의 | `CourseLayout.tsx`, `course-*.ts(x)`, `course.css` |
+| 도구 · 학습 | `NW-L-COURSE` | 온라인 강의 | `CourseLayout.tsx`, `course-data.ts`, `course-player.tsx`, `course.css` |
 | 기타 · 인증 | `NW-L-LOGIN-1` · `-2` · `-3` | 로그인 타입 1~3 | `LoginType1~3.tsx`, `LoginForm.tsx`, `login-layouts.css` (+ 공용 틀 `EntryFrame.tsx`·`entry-frame.css`) |
 | 기타 · 인증 | `NW-L-SIGN-UP` | 회원가입 | `SignUpLayout.tsx` (+ EntryFrame, `SignUpModule`) |
 | 기타 · 인증 | `NW-L-PASSWORD-RESET` | 비밀번호 재설정 | `PasswordResetLayout.tsx` (+ EntryFrame, `PasswordResetModule`) |
@@ -161,7 +163,20 @@ Every one keeps its data in memory for the mounted example and contacts no servi
 - **쇼핑몰** (`StorefrontLayout`): filter sidebar (categories, price Range, removable chips),
   sort, product grid with wishlist and quick-view Modal, load-more, no-result state, and
   a cart Drawer with free-shipping Progress and a rolling total. Below 1024px the filters
-  move into a Drawer.
+  move into a Drawer. Header and scroll box are the shared `site-frame`, the list is the shared
+  `catalog-browse`, product pictures are `thumb-art`.
+- **강의 목록** (`CourseCatalogLayout`): online course site front — hero, field Tabs with counts,
+  `catalog-browse` with level/price/length checks and a rating Radio, sort, a "찜한 강의" toggle,
+  course cards (title links to the detail, wish, "수강 중"), empty states for no result and no wish.
+  `&field=` · `&q=` · `&view=wish` come from the detail page's header search and wish link.
+- **강의 상세** (`CourseDetailLayout`): `&course=<id>`. Hero (Breadcrumb, badges, rating, instructor)
+  and a sticky buy card spanning hero and body (preview Modal, price with sale CountdownTimer, enroll,
+  wish, share, what's included). `section-nav` follows the scroll and jumps to 소개 · 커리큘럼
+  (Accordion, expand all, preview lectures) · 강사 · 수강평 (core RatingSummary filters by score, sort,
+  helpful toggle, more) · FaqModule, then related cards. Paid enroll opens `CheckoutModule shipping={false}`
+  in a Modal; free enroll is immediate; both turn the CTA into "학습 이어가기" → NW-L-COURSE. Below
+  1024px the buy card moves under the hero and a sticky price + CTA bar appears at the bottom.
+  Wish and enrollment are shared with the catalog through `useCourseStore` (course-site.tsx).
 - **오류 페이지** (`ErrorPagesLayout`): 404, 500, maintenance (countdown, progress),
   offline (auto-reconnect countdown) and forbidden (access request), switched with Tabs,
   each with a grayscale CSS illustration whose motion stops under reduced motion.

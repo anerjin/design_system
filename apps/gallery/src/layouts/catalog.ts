@@ -54,6 +54,22 @@ export const layoutCatalog = [
     source: 'LandingEventLayout.tsx',
   },
   {
+    id: 'course-catalog',
+    pageId: 'NW-L-COURSE-CATALOG',
+    title: '강의 목록',
+    tab: 'landing',
+    group: '온라인 강의',
+    source: 'CourseCatalogLayout.tsx',
+  },
+  {
+    id: 'course-detail',
+    pageId: 'NW-L-COURSE-DETAIL',
+    title: '강의 상세',
+    tab: 'landing',
+    group: '온라인 강의',
+    source: 'CourseDetailLayout.tsx',
+  },
+  {
     id: 'dashboard-01',
     pageId: 'NW-L-DASHBOARD-01',
     title: '대시보드 타입 01',

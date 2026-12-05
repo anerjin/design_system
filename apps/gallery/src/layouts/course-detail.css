@@ -1,0 +1,546 @@
+/* 강의 상세 (CourseDetailLayout) — Scope: .course-detail…. tokens only.
+ *
+ * 머리 띠 | 본문(목차 + 구역들) · 옆 칸 신청 카드(sticky). 스크롤 상자는 course-site-body —
+ * 목차와 신청 카드가 그 안에서 붙는다. 컨테이너 1023px 이하: 한 열, 신청 카드는 머리 띠 아래,
+ * 아래쪽에 가격 + 신청 줄(sticky bottom).
+ *
+ * Motion: 머리 띠 글이 올라오며 나타나고(nw-rise-in), 목차(section-nav)는 색만 바뀌며,
+ * 미리보기 재생 단추는 고운 포인터 hover에서 커진다(스프링, × --nw-motion). 아래 신청 줄은
+ * 올라오며 나타난다(@starting-style). 아코디언·창은 core가 움직인다. reduced: 페이드·색만.
+ */
+.course-detail {
+  --_gutter: clamp(16px, 3cqi, 32px);
+  --_buy: 340px;
+
+  position: relative;
+  min-height: 100%;
+}
+
+/* ---- 격자: 머리 띠 · 신청 카드 · 본문 --------------------------------------
+ * 신청 카드가 두 줄(머리 띠 + 본문)에 걸쳐 붙어 있고, 머리 띠 바탕(::before)만 좌우 끝까지 */
+.course-detail-body {
+  --_pad: max(var(--_gutter), (100cqi - 1200px) / 2);
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--_buy);
+  grid-template-rows: auto 1fr;
+  column-gap: 32px;
+  padding: 0 var(--_pad) 56px;
+}
+.course-detail-body::before {
+  content: '';
+  grid-row: 1;
+  grid-column: 1 / -1;
+  margin-inline: calc(var(--_pad) * -1);
+  border-bottom: var(--nw-border-width) solid var(--nw-line);
+  background:
+    radial-gradient(ellipse 45% 120% at 0% 0%, var(--nw-tone-4-soft), transparent 70%),
+    var(--nw-card);
+}
+.course-detail-hero {
+  grid-row: 1;
+  grid-column: 1;
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  padding: 28px 0 32px;
+  animation: nw-rise-in var(--nw-spring-pop) both;
+}
+.course-detail-hero h1 {
+  margin: 0;
+  font-family: var(--nw-font-heading);
+  font-size: clamp(var(--nw-text-2xl), 3.4cqi, var(--nw-text-4xl));
+  letter-spacing: var(--nw-tracking-display);
+  line-height: 1.25;
+}
+.course-detail-subtitle {
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-base);
+  line-height: 1.6;
+}
+.course-detail-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.course-detail-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+}
+.course-detail-facts .course-rating {
+  font-size: var(--nw-text-sm);
+}
+
+/* ---- 본문 + 신청 카드 ----------------------------------------------------- */
+.course-detail-main {
+  grid-row: 2;
+  grid-column: 1;
+  display: grid;
+  align-content: start;
+  gap: 40px;
+  min-width: 0;
+}
+.course-detail-buy {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  align-self: start;
+  position: sticky;
+  z-index: 1;
+  top: 16px;
+  margin-top: 24px;
+}
+.course-detail-buy-card {
+  overflow: hidden;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-xl);
+  background: var(--nw-card);
+  box-shadow: var(--nw-shadow-lg);
+}
+.course-detail-buy-art {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.course-detail-buy-art:focus-visible {
+  outline: var(--nw-focus-width) solid var(--nw-focus-color);
+  outline-offset: calc(var(--nw-focus-offset) * -1);
+}
+.course-detail-buy-art-label {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  translate: -50% 0;
+  padding: 2px 10px;
+  border-radius: var(--nw-radius-track);
+  background: color-mix(in srgb, var(--nw-canvas) 80%, transparent);
+  font-size: var(--nw-text-xs);
+  font-weight: 600;
+}
+.course-detail-play {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--nw-card);
+  color: var(--nw-ink);
+  box-shadow: var(--nw-shadow-md);
+  transition: scale var(--nw-spring-press);
+}
+.course-detail-play > svg {
+  translate: 2px 0;
+}
+.course-detail-play--lg {
+  width: 68px;
+  height: 68px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .course-detail-buy-art:hover .course-detail-play {
+    scale: calc(1 + 0.08 * var(--nw-motion));
+  }
+}
+.course-detail-buy-body {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+}
+.course-detail-sale {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: var(--nw-radius-md);
+  background: color-mix(in srgb, var(--nw-error) 10%, transparent);
+  color: var(--nw-error-strong);
+  font-size: var(--nw-text-xs);
+  font-weight: 600;
+}
+.course-detail-countdown {
+  font-size: var(--nw-text-sm);
+}
+.course-detail-cta {
+  width: 100%;
+}
+.course-detail-buy-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.course-detail-enrolled {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--nw-success-strong);
+  font-weight: 600;
+}
+.course-detail-includes-title {
+  margin: 6px 0 0;
+  font-weight: 600;
+}
+.course-detail-includes {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  color: var(--nw-ink-muted);
+  list-style: none;
+}
+.course-detail-includes li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.course-detail-refund {
+  margin: 0;
+  font-size: var(--nw-text-xs);
+  text-align: center;
+}
+
+/* ---- 구역 ---------------------------------------------------------------- */
+.course-detail-section {
+  display: grid;
+  gap: 16px;
+  scroll-margin-top: 56px;
+}
+.course-detail-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.course-detail-section h2 {
+  margin: 0;
+  font-size: var(--nw-text-xl);
+  /* 목차 아래로 숨지 않게 */
+  scroll-margin-top: 64px;
+}
+.course-detail-section h2:focus-visible {
+  outline: none;
+  border-radius: var(--nw-radius-xs);
+  box-shadow: var(--nw-focus-ring);
+}
+.course-detail-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-sm);
+  text-decoration: none;
+}
+.course-detail-link:hover {
+  color: var(--nw-ink);
+}
+.course-detail-link:focus-visible {
+  outline: none;
+  border-radius: var(--nw-radius-xs);
+  box-shadow: var(--nw-focus-ring);
+}
+
+/* 이런 걸 배워요 */
+.course-detail-outcomes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px 24px;
+  margin: 0;
+  padding: 18px 20px;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-lg);
+  background: var(--nw-card);
+  list-style: none;
+}
+.course-detail-outcomes li {
+  display: flex;
+  gap: 10px;
+  line-height: 1.55;
+}
+.course-detail-outcomes svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--nw-success);
+}
+.course-detail-fit h3 {
+  margin: 0 0 6px;
+  font-size: var(--nw-text-base);
+}
+.course-detail-fit p {
+  margin: 0;
+  color: var(--nw-ink-muted);
+  line-height: 1.7;
+}
+
+/* 커리큘럼 */
+.course-detail-curriculum {
+  display: grid;
+  gap: 10px;
+}
+.course-detail-curriculum-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.course-detail-curriculum-head p {
+  margin: 0;
+}
+.course-detail-unit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+  width: 100%;
+  font-weight: 600;
+}
+.course-detail-unit .course-muted {
+  font-size: var(--nw-text-xs);
+}
+.course-detail-lectures {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.course-detail-lectures li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  color: var(--nw-ink-muted);
+}
+.course-detail-lectures li + li {
+  border-top: var(--nw-border-width) solid var(--nw-line);
+}
+.course-detail-lecture-title {
+  color: var(--nw-ink);
+}
+.course-detail-lectures li > .nw-button {
+  grid-column: 3;
+}
+.course-detail-lecture-time {
+  grid-column: 4;
+  min-width: 3.5em;
+  font-size: var(--nw-text-xs);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+/* 강사 */
+.course-detail-instructor {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 16px;
+}
+.course-detail-instructor-body {
+  display: grid;
+  gap: 6px;
+}
+.course-detail-instructor-body p {
+  margin: 0;
+  line-height: 1.7;
+}
+.course-detail-instructor-name {
+  font-size: var(--nw-text-lg);
+  font-weight: 700;
+}
+.course-detail-instructor-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 6px 0;
+}
+.course-detail-instructor-stats div {
+  display: grid;
+}
+.course-detail-instructor-stats dt {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.course-detail-instructor-stats dd {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 수강평 */
+.course-detail-reviews {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  align-items: start;
+  gap: 32px;
+}
+.course-detail-score {
+  position: sticky;
+  top: 64px;
+}
+.course-detail-review-list {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.course-detail-review-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.course-detail-review-bar p {
+  margin: 0;
+  border-radius: var(--nw-radius-xs);
+}
+.course-detail-review-bar p:focus-visible {
+  outline: none;
+  box-shadow: var(--nw-focus-ring);
+}
+.course-detail-review-bar .nw-select {
+  width: auto;
+}
+.course-detail-review-items {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.course-detail-review-items > li {
+  padding: 14px 0;
+}
+.course-detail-review-items > li + li {
+  border-top: var(--nw-border-width) solid var(--nw-line);
+}
+.course-detail-more {
+  justify-self: center;
+}
+
+/* 함께 보는 강의 */
+.course-detail-related {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.course-detail-related > li {
+  display: grid;
+}
+
+/* ---- 미리보기 · 결제 창 --------------------------------------------------- */
+.course-detail-preview {
+  display: grid;
+  gap: 12px;
+}
+.course-detail-preview > p {
+  margin: 0;
+}
+.course-detail-preview-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* 결제 창(CheckoutModule) 완료 화면의 동작 */
+.course-detail-done {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* ---- 아래 신청 줄 (좁을 때만) ---------------------------------------------- */
+.course-detail-bar {
+  display: none;
+}
+
+@container (max-width: 1023px) {
+  .course-detail-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+  }
+  .course-detail-buy {
+    grid-row: 2;
+    grid-column: 1;
+    position: static;
+    margin-top: 20px;
+  }
+  .course-detail-main {
+    grid-row: 3;
+    margin-top: 24px;
+  }
+  .course-detail-buy-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    box-shadow: none;
+  }
+  .course-detail-bar {
+    position: sticky;
+    z-index: 3;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px var(--_gutter);
+    border-top: var(--nw-border-width) solid var(--nw-line);
+    background: var(--nw-card);
+    transition:
+      translate var(--nw-transition-base),
+      opacity var(--nw-transition-base);
+  }
+  .course-detail-bar .course-price {
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+  .course-detail-bar .course-detail-cta {
+    flex: 0 1 16rem;
+    width: auto;
+  }
+  @starting-style {
+    .course-detail-bar {
+      translate: 0 calc(16px * var(--nw-motion));
+      opacity: 0;
+    }
+  }
+  .course-detail-reviews {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .course-detail-score {
+    position: static;
+  }
+}
+@container (max-width: 639px) {
+  .course-detail-buy-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .course-detail-buy-art .thumb-art {
+    aspect-ratio: 21 / 9;
+  }
+  /* 아래 줄에는 할인가만 — 원가는 카드에 */
+  .course-detail-bar .course-price s {
+    display: none;
+  }
+  .course-detail-instructor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .course-detail-lectures li {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .course-detail-lectures li > .nw-button {
+    grid-column: 2;
+    justify-self: start;
+  }
+  .course-detail-lecture-time {
+    grid-column: 3;
+    grid-row: 1;
+  }
+}
