@@ -115,6 +115,7 @@ const REQUIRED = [
   '.nw-swatch__chip',
   '.nw-color-picker__area',
   '.nw-rating-summary__row',
+  '.nw-countdown-timer__unit',
   '.nw-command__item',
   '.nw-suggestions__item',
   '.nw-tree__item',
