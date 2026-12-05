@@ -3,7 +3,8 @@
  * 내보내기는 렌더링을 흉내 낸다(실제 파일을 만들지 않는다). 진행 중에 모달을 닫으면 상단 바에서 계속 보인다.
  */
 import { Fragment, useId, type ReactNode } from 'react';
-import { Button, Icon, Input, KbdGroup, Modal, Progress, Range, Select, SlidingNumber, Toggle } from '@neowave/core';
+import { Button, Icon, Input, Modal, Progress, Range, Select, SlidingNumber, Toggle } from '@neowave/core';
+import { ShortcutList, type ShortcutItem } from '@neowave/core';
 import { ASPECTS, formatDuration, type AspectRatio } from './video-editor-model';
 import { formatNumber } from '../shared/format';
 
@@ -272,16 +273,16 @@ export function ExportModal({ open, job, settings, aspect, duration, onSettings,
   );
 }
 
-const SHORTCUTS: { group: string; items: { keys: string[][]; label: string }[] }[] = [
+const SHORTCUTS: { group: string; items: ShortcutItem[] }[] = [
   {
     group: '재생',
     items: [
       { keys: [['Space']], label: '재생 / 일시정지' },
-      { keys: [['J'], ['K'], ['L']], label: '뒤로 · 정지 · 앞으로 (누를수록 빠르게)' },
+      { keys: [['J'], ['K'], ['L']], label: '뒤로 · 정지 · 앞으로 (누를수록 빠르게)', between: '·' },
       { keys: [['←'], ['→']], label: '1프레임 이동' },
       { keys: [['Shift', '←'], ['Shift', '→']], label: '1초 이동' },
-      { keys: [['↑'], ['↓']], label: '이전 · 다음 편집점' },
-      { keys: [['Home'], ['End']], label: '처음 · 끝으로' },
+      { keys: [['↑'], ['↓']], label: '이전 · 다음 편집점', between: '·' },
+      { keys: [['Home'], ['End']], label: '처음 · 끝으로', between: '·' },
     ],
   },
   {
@@ -306,14 +307,14 @@ const SHORTCUTS: { group: string; items: { keys: string[][]; label: string }[] }
       { keys: [['←'], ['→']], label: '1프레임 옮기기 (Ctrl: 1초)' },
       { keys: [['Shift', '←'], ['Shift', '→']], label: '끝 다듬기' },
       { keys: [['Alt', 'Shift', '←']], label: '시작 다듬기' },
-      { keys: [['↑'], ['↓']], label: '위 · 아래 트랙으로' },
+      { keys: [['↑'], ['↓']], label: '위 · 아래 트랙으로', between: '·' },
       { keys: [['Shift', 'F10']], label: '클립 메뉴' },
     ],
   },
   {
     group: '보기',
     items: [
-      { keys: [['+'], ['−']], label: '타임라인 확대 · 축소' },
+      { keys: [['+'], ['−']], label: '타임라인 확대 · 축소', between: '·' },
       { keys: [['Ctrl', '휠']], label: '포인터 위치 기준 확대' },
       { keys: [['\\']], label: '전체 보기' },
       { keys: [['?']], label: '이 도움말' },
@@ -335,25 +336,7 @@ export function ShortcutsModal({ open, onClose }: { open: boolean; onClose: () =
         </Button>
       }
     >
-      <div className="video-editor-shortcuts__grid">
-        {SHORTCUTS.map((g) => (
-          <section key={g.group} className="video-editor-shortcuts__group" aria-label={g.group}>
-            <h3>{g.group}</h3>
-            <dl>
-              {g.items.map((item) => (
-                <div key={item.label} className="video-editor-shortcuts__row">
-                  <dt>{item.label}</dt>
-                  <dd>
-                    {item.keys.map((combo, i) => (
-                      <KbdGroup key={i} keys={combo} size="sm" />
-                    ))}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-        ))}
-      </div>
+      <ShortcutList groups={SHORTCUTS.map((g) => ({ title: g.group, items: g.items }))} />
     </Modal>
   );
 }

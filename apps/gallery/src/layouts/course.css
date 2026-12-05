@@ -1043,28 +1043,6 @@
   align-items: center;
   gap: 4px;
 }
-.course-shortcuts {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 8px 16px;
-  margin: 0;
-}
-.course-shortcuts > div {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.course-shortcuts dt {
-  display: flex;
-  gap: 4px;
-  min-width: 4.5rem;
-}
-.course-shortcuts dd {
-  margin: 0;
-  color: var(--nw-ink-muted);
-  font-size: var(--nw-text-xs);
-}
-
 /* Notes */
 .course-notes {
   display: grid;

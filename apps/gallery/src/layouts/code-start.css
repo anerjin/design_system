@@ -1505,23 +1505,6 @@
   margin: 0;
   line-height: 1.6;
 }
-.code-start-shortcuts {
-  display: grid;
-  gap: 0.5rem;
-  margin: 0;
-}
-.code-start-shortcuts > div {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-}
-.code-start-shortcuts dd {
-  display: flex;
-  gap: 0.25rem;
-  margin: 0;
-}
-
 /* ---------- widths ---------- */
 @container code-start (max-width: 760px) {
   .code-start-ideas ul,

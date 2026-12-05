@@ -13,7 +13,7 @@ import {
   Button,
   Drawer,
   Icon,
-  Kbd,
+  ShortcutList,
   Modal,
   ResizableHandle,
   ResizablePanel,
@@ -22,6 +22,7 @@ import {
   TooltipShortcut,
   type PanelImperativeHandle,
 } from '@neowave/core';
+import type { ShortcutItem } from '@neowave/core';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { newId } from '../shared/ids';
 import { useNow } from '../shared/time';
@@ -63,9 +64,9 @@ const NARROW = 900;
 const PANEL_OVERLAY = 760;
 const NEW_KEY = 'new';
 
-const SHORTCUTS: { keys: string[]; label: string }[] = [
+const SHORTCUTS: ShortcutItem[] = [
   { keys: ['Enter'], label: '요청 보내기' },
-  { keys: ['Shift', 'Enter'], label: '줄 바꾸기' },
+  { keys: [['Shift', 'Enter']], label: '줄 바꾸기' },
   { keys: ['Esc'], label: '진행 중인 요청 중지(입력칸에서)' },
   { keys: ['/'], label: '입력칸으로 이동' },
   { keys: ['['], label: '사이드바 접기·펼치기' },
@@ -572,20 +573,7 @@ export function CodeStartLayout() {
           </Button>
         }
       >
-        <dl className="code-start-shortcuts">
-          {SHORTCUTS.map((item) => (
-            <div key={item.label}>
-              <dt>{item.label}</dt>
-              <dd>
-                {item.keys.map((key) => (
-                  <Kbd key={key} size="sm">
-                    {key}
-                  </Kbd>
-                ))}
-              </dd>
-            </div>
-          ))}
-        </dl>
+        <ShortcutList items={SHORTCUTS} />
       </Modal>
 
       <LiveRegion message={message} />

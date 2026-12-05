@@ -1,7 +1,7 @@
-import { Button, KbdGroup, Modal } from '@neowave/core';
+import { Button, Modal, ShortcutList, type ShortcutItem } from '@neowave/core';
 import { basename } from './code-editor-model';
 
-export const CODE_EDITOR_SHORTCUTS: { group: string; items: { label: string; keys: string[][] }[] }[] = [
+export const CODE_EDITOR_SHORTCUTS: { group: string; items: ShortcutItem[] }[] = [
   {
     group: '일반',
     items: [
@@ -11,7 +11,7 @@ export const CODE_EDITOR_SHORTCUTS: { group: string; items: { label: string; key
       { label: '사이드바 보이기/숨기기', keys: [['Ctrl', 'B']] },
       { label: '하단 패널 보이기/숨기기', keys: [['Ctrl', 'J']] },
       { label: '터미널', keys: [['Ctrl', '`']] },
-      { label: '탐색기 · 검색', keys: [['Ctrl', 'Shift', 'E'], ['Ctrl', 'Shift', 'F']] },
+      { label: '탐색기 · 검색', keys: [['Ctrl', 'Shift', 'E'], ['Ctrl', 'Shift', 'F']], between: '·' },
     ],
   },
   {
@@ -20,25 +20,25 @@ export const CODE_EDITOR_SHORTCUTS: { group: string; items: { label: string; key
       { label: '저장', keys: [['Ctrl', 'S']] },
       { label: '모두 저장', keys: [['Ctrl', 'Alt', 'S']] },
       { label: '탭 닫기 (Ctrl+W는 브라우저가 먼저 씀)', keys: [['Alt', 'W'], ['Ctrl', 'W']] },
-      { label: '탭 이동 · 닫기 (탭에 포커스)', keys: [['←/→'], ['Delete']] },
+      { label: '탭 이동 · 닫기 (탭에 포커스)', keys: [['←/→'], ['Delete']], between: '·' },
       { label: '탭 순서 바꾸기 (탭에 포커스)', keys: [['Alt', 'Shift', '←/→']] },
-      { label: '탐색기: 이름 바꾸기 · 삭제', keys: [['F2'], ['Delete']] },
+      { label: '탐색기: 이름 바꾸기 · 삭제', keys: [['F2'], ['Delete']], between: '·' },
     ],
   },
   {
     group: '편집 (CodeMirror)',
     items: [
-      { label: '찾기 · 바꾸기', keys: [['Ctrl', 'F'], ['Ctrl', 'H']] },
+      { label: '찾기 · 바꾸기', keys: [['Ctrl', 'F'], ['Ctrl', 'H']], between: '·' },
       { label: '줄로 이동', keys: [['Ctrl', 'Alt', 'G']] },
       { label: '다음 같은 단어 선택 (다중 커서)', keys: [['Ctrl', 'D']] },
       { label: '커서 추가', keys: [['Ctrl', '클릭'], ['Ctrl', 'Alt', '↑/↓']] },
       { label: '사각형 선택', keys: [['Alt', '드래그']] },
-      { label: '줄 이동 · 복사', keys: [['Alt', '↑/↓'], ['Shift', 'Alt', '↑/↓']] },
+      { label: '줄 이동 · 복사', keys: [['Alt', '↑/↓'], ['Shift', 'Alt', '↑/↓']], between: '·' },
       { label: '주석 토글', keys: [['Ctrl', '/']] },
-      { label: '접기 · 펼치기', keys: [['Ctrl', 'Shift', '['], ['Ctrl', 'Shift', ']']] },
+      { label: '접기 · 펼치기', keys: [['Ctrl', 'Shift', '['], ['Ctrl', 'Shift', ']']], between: '·' },
       { label: '자동 완성', keys: [['Ctrl', 'Space']] },
-      { label: '실행 취소 · 다시 실행', keys: [['Ctrl', 'Z'], ['Ctrl', 'Shift', 'Z']] },
-      { label: '편집기에서 나가기 (Esc 다음 Tab)', keys: [['Esc'], ['Tab']] },
+      { label: '실행 취소 · 다시 실행', keys: [['Ctrl', 'Z'], ['Ctrl', 'Shift', 'Z']], between: '·' },
+      { label: '편집기에서 나가기', keys: ['Esc', 'Tab'], between: '다음' },
     ],
   },
 ];
@@ -57,25 +57,7 @@ export function ShortcutsModal({ open, onClose }: { open: boolean; onClose: () =
         </Button>
       }
     >
-      <div className="code-editor-shortcuts-grid">
-        {CODE_EDITOR_SHORTCUTS.map((group) => (
-          <section key={group.group} className="code-editor-shortcuts-group" aria-label={group.group}>
-            <h3>{group.group}</h3>
-            <dl>
-              {group.items.map((item) => (
-                <div key={item.label} className="code-editor-shortcuts-row">
-                  <dt>{item.label}</dt>
-                  <dd>
-                    {item.keys.map((combo, index) => (
-                      <KbdGroup key={index} keys={combo} size="sm" />
-                    ))}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-        ))}
-      </div>
+      <ShortcutList groups={CODE_EDITOR_SHORTCUTS.map((group) => ({ title: group.group, items: group.items }))} />
     </Modal>
   );
 }

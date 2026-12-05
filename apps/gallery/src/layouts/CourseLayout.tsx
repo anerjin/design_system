@@ -6,7 +6,7 @@ import {
   Button,
   Icon,
   Input,
-  Kbd,
+  ShortcutList,
   Progress,
   RadialProgress,
   Select,
@@ -16,6 +16,7 @@ import {
   Toggle,
   Tooltip,
 } from '@neowave/core';
+import type { ShortcutItem } from '@neowave/core';
 import { notify } from '../shared/toast';
 import {
   courseInfo,
@@ -42,13 +43,13 @@ import { duration, durationText, relativeTime } from '../shared/time';
 
 type Download = { state: 'loading' | 'done' | 'error'; progress: number };
 
-const SHORTCUTS: [string[], string][] = [
-  [['Space'], '재생 · 일시정지 (K)'],
-  [['←', '→'], '5초 이동'],
-  [['J', 'L'], '10초 이동'],
-  [['C'], '자막 켜기 · 끄기'],
-  [['F'], '전체 화면'],
-  [['0', '9'], '0%–90% 위치로'],
+const SHORTCUTS: ShortcutItem[] = [
+  { label: '재생 · 일시정지', keys: ['Space', 'K'] },
+  { label: '5초 뒤로 · 앞으로', keys: ['←', '→'], between: '·' },
+  { label: '10초 뒤로 · 앞으로', keys: ['J', 'L'], between: '·' },
+  { label: '자막 켜기 · 끄기', keys: ['C'] },
+  { label: '전체 화면', keys: ['F'] },
+  { label: '0%–90% 위치로', keys: ['0', '9'], between: '–' },
 ];
 
 /* ---- layout ------------------------------------------------------------------------ */
@@ -364,20 +365,7 @@ export function CourseLayout() {
         <h3 id={`${baseId}-keys`} className="course-h3">
           플레이어 단축키
         </h3>
-        <dl className="course-shortcuts">
-          {SHORTCUTS.map(([keys, label]) => (
-            <div key={label}>
-              <dt>
-                {keys.map((key) => (
-                  <Kbd key={key} size="sm">
-                    {key}
-                  </Kbd>
-                ))}
-              </dt>
-              <dd>{label}</dd>
-            </div>
-          ))}
-        </dl>
+        <ShortcutList items={SHORTCUTS} size="sm" />
       </section>
     </div>
   );

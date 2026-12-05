@@ -1299,50 +1299,6 @@
 }
 
 /* ---- Dialogs ---------------------------------------------------------------------- */
-.code-editor-shortcuts-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
-  gap: 20px 28px;
-}
-.code-editor-shortcuts-group {
-  display: grid;
-  align-content: start;
-  gap: 8px;
-}
-.code-editor-shortcuts-group > h3 {
-  color: var(--nw-ink-muted);
-  font-size: var(--nw-text-xs);
-  font-weight: var(--nw-weight-strong);
-  letter-spacing: var(--nw-overline-tracking);
-  text-transform: var(--nw-overline-transform);
-}
-.code-editor-shortcuts-group > dl {
-  display: grid;
-}
-.code-editor-shortcuts-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px 12px;
-  padding: 6px 0;
-  border-bottom: var(--nw-divider-width) solid var(--nw-divider-color);
-  font-size: var(--nw-text-sm);
-}
-.code-editor-shortcuts-row:last-child {
-  border-bottom: 0;
-}
-.code-editor-shortcuts-row > dt {
-  flex: 1 1 9rem;
-  min-width: 0;
-}
-.code-editor-shortcuts-row > dd {
-  display: inline-flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 6px;
-  margin-inline-start: auto;
-}
 .code-editor-dialog-text {
   font-size: var(--nw-text-sm);
   line-height: var(--nw-text-sm-leading);
