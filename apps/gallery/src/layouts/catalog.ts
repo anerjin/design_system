@@ -30,6 +30,14 @@ export const layoutCatalog = [
     source: 'StorefrontLayout.tsx',
   },
   {
+    id: 'landing-app',
+    pageId: 'NW-L-LANDING-APP',
+    title: '앱 소개',
+    tab: 'landing',
+    group: '제품',
+    source: 'LandingAppLayout.tsx',
+  },
+  {
     id: 'dashboard-01',
     pageId: 'NW-L-DASHBOARD-01',
     title: '대시보드 타입 01',

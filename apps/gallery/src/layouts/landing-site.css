@@ -1,0 +1,160 @@
+/* 랜딩 공용 사이트 틀 (landing-site.tsx) — owner: 31. Scope every rule under .landing-site-… classes; tokens only.
+ *
+ * Used by the landing tab's app, agency and event pages. Shape comes from core (Navbar, Footer,
+ * SectionHeading); this file only places them: content width, section bands, the sticky header.
+ *
+ * Motion
+ *  - Header: core Navbar swaps ghost → default (glass + shadow) once the page scrolls; the swap fades
+ *    (--nw-transition-base).
+ *  - Reveal: [data-reveal] elements fade and rise (--nw-shift-lg × --nw-motion) as they enter the
+ *    viewport; --i staggers siblings. Under reduced motion they only fade.
+ */
+
+.landing-site {
+  --landing-site-max: 1360px;
+  /* Same as core Navbar's side padding, so the brand lines up with the content edge */
+  --landing-site-gutter: clamp(1rem, 3vw, 1.5rem);
+
+  container: landing-site / inline-size;
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  overflow-x: clip;
+  background: var(--nw-canvas);
+  color: var(--nw-ink);
+}
+
+.landing-site-container {
+  width: min(100% - var(--landing-site-gutter) * 2, var(--landing-site-max));
+  margin-inline: auto;
+}
+
+.landing-site-sentinel {
+  position: absolute;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+/* ---- Header (core Navbar) ---------------------------------------------- */
+.landing-site-header {
+  position: sticky;
+  top: var(--shell-header, 56px);
+  z-index: var(--nw-z-sticky);
+}
+.landing-site-header > .nw-navbar {
+  transition:
+    background-color var(--nw-transition-base),
+    box-shadow var(--nw-transition-base);
+}
+.landing-site-header > .nw-navbar > .nw-navbar__inner {
+  max-width: var(--landing-site-max);
+  margin-inline: auto;
+}
+.landing-site-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--nw-font-heading);
+  font-size: var(--nw-text-lg);
+  font-weight: 800;
+  letter-spacing: var(--nw-tracking-tight);
+  white-space: nowrap;
+}
+.landing-site-brand-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--nw-radius-tile);
+  background: var(--nw-primary);
+  color: var(--nw-primary-content);
+}
+
+/* ---- Sections ------------------------------------------------------------ */
+.landing-site-section {
+  padding-block: clamp(64px, 8cqi, 112px);
+  scroll-margin-top: calc(var(--shell-header, 56px) + 56px);
+  background: var(--nw-canvas);
+  color: var(--nw-ink);
+}
+.landing-site-section--muted {
+  background: var(--nw-surface);
+}
+/* data-nw-mode="dark" on the section: the tokens inside are the dark ones */
+.landing-site-section--inverse {
+  background: var(--nw-canvas);
+}
+.landing-site-heading {
+  margin-bottom: clamp(32px, 4cqi, 56px);
+}
+
+/* ---- Footer (core Footer) ------------------------------------------------ */
+.landing-site-footer {
+  padding-block: 56px 28px;
+  border-top: var(--nw-border-width) solid var(--nw-line);
+  background: var(--nw-canvas);
+  color: var(--nw-ink);
+}
+.landing-site-footer-columns {
+  grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr));
+}
+.landing-site-footer-brand {
+  gap: 12px;
+}
+.landing-site-footer-text {
+  max-width: 300px;
+  margin: 0;
+  color: var(--nw-ink-muted);
+}
+.landing-site-legal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin-top: 40px;
+  padding-top: 20px;
+  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.landing-site-legal p {
+  margin: 0;
+}
+.landing-site-legal nav {
+  display: flex;
+  gap: 16px;
+}
+
+/* ---- Reveal -------------------------------------------------------------- */
+.landing-site[data-reveal-ready] [data-reveal] {
+  transition:
+    opacity calc(var(--nw-duration-slow) * 1.5) var(--nw-ease-out),
+    translate calc(var(--nw-duration-slow) * 1.8) var(--nw-ease-out);
+  transition-delay: calc(var(--i, 0) * var(--nw-stagger) * 2);
+}
+.landing-site[data-reveal-ready] [data-reveal]:not([data-revealed]):not(:focus-within) {
+  opacity: 0;
+  translate: 0 calc(var(--nw-motion) * var(--nw-shift-lg));
+}
+
+/* ---- Narrow -------------------------------------------------------------- */
+@container landing-site (max-width: 760px) {
+  .landing-site-footer-columns {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .landing-site-footer-brand {
+    grid-column: 1 / -1;
+  }
+}
+@container landing-site (max-width: 480px) {
+  .landing-site-footer-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .landing-site-brand-name {
+    font-size: var(--nw-text-base);
+  }
+}

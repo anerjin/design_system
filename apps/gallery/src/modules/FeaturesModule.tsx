@@ -1,10 +1,30 @@
 import './features.css';
-import { useEffect, useId, useRef, type CSSProperties } from 'react';
-import { Badge, Card, Highlight, Icon, Link, SectionHeading, Tilt, type IconName } from '@neowave/core';
+import { useEffect, useId, useRef, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
+import {
+  Badge,
+  Card,
+  Highlight,
+  Icon,
+  Link,
+  SectionHeading,
+  Tilt,
+  type IconName,
+  type SectionHeadingAlign,
+  type SectionHeadingSize,
+  type SectionHeadingTitleTag,
+} from '@neowave/core';
 
 /* ---- Data ------------------------------------------------------------ */
 
-const features: { icon: IconName; title: string; text: string; href: string }[] = [
+export interface FeaturesItem {
+  icon: IconName;
+  title: string;
+  text: string;
+  href: string;
+  onClick?: (event: MouseEvent<HTMLAnchorElement>) => void;
+}
+
+const features: FeaturesItem[] = [
   {
     icon: 'blocks',
     title: '72개 컴포넌트',
@@ -39,7 +59,39 @@ const features: { icon: IconName; title: string; text: string; href: string }[] 
 
 /* ---- Module ---------------------------------------------------------- */
 
-export function FeaturesModule() {
+export interface FeaturesModuleProps {
+  /** 제목 위 알약 글자 */
+  eyebrow?: string;
+  eyebrowIcon?: IconName;
+  title?: string;
+  description?: string;
+  /** 머리 오른쪽 "전체 보기" 링크. null이면 없음 */
+  more?: { label: string; href: string; onClick?: (event: MouseEvent<HTMLAnchorElement>) => void } | null;
+  /** 첫 칸의 큰 카드. null이면 카드 없이 항목만 */
+  featured?: ReactNode | null;
+  items?: FeaturesItem[];
+  /** 페이지 안 섹션으로 쓸 때 h2·lg·가운데 */
+  titleAs?: SectionHeadingTitleTag;
+  headingSize?: SectionHeadingSize;
+  headingAlign?: SectionHeadingAlign;
+  /** 제목 요소에 더할 속성(페이지의 섹션 이동이 포커스를 옮길 표시 등) */
+  titleProps?: Record<`data-${string}`, string>;
+}
+
+/** 기본값은 NEOWAVE 기능 소개 데모. 랜딩 페이지는 문구·항목을 넘겨 자기 기능 섹션으로 쓴다. */
+export function FeaturesModule({
+  eyebrow = '기능',
+  eyebrowIcon = 'sparkles',
+  title = '제품을 만드는 데 필요한 모든 것',
+  description = '컴포넌트부터 모션·테마·접근성까지 기본으로 들어 있어요. 처음부터 다시 만들지 말고 조립해서 출시하세요.',
+  more = { label: '모든 기능 보기', href: '#/components' },
+  featured,
+  items = features,
+  titleAs = 'h3',
+  headingSize,
+  headingAlign,
+  titleProps,
+}: FeaturesModuleProps = {}) {
   const uid = useId();
   const rootRef = useRef<HTMLElement>(null);
 
@@ -77,25 +129,34 @@ export function FeaturesModule() {
     <section ref={rootRef} className="features" aria-labelledby={`${uid}-title`}>
       <SectionHeading
         data-features-reveal
+        size={headingSize}
+        align={headingAlign}
         eyebrow={
           <Badge variant="outline" size="sm">
-            <Icon name="sparkles" size={14} />
-            기능
+            <Icon name={eyebrowIcon} size={14} />
+            {eyebrow}
           </Badge>
         }
-        title="제품을 만드는 데 필요한 모든 것"
-        titleAs="h3"
-        titleProps={{ id: `${uid}-title` }}
-        description="컴포넌트부터 모션·테마·접근성까지 기본으로 들어 있어요. 처음부터 다시 만들지 말고 조립해서 출시하세요."
+        title={title}
+        titleAs={titleAs}
+        titleProps={{ ...titleProps, id: `${uid}-title`, tabIndex: -1 }}
+        description={description}
         actions={
-          <Link href="#/components" hoverOnly className="features-all">
-            모든 기능 보기
-            <Icon name="arrow-right" size={16} />
-          </Link>
+          more && (
+            <Link href={more.href} hoverOnly className="features-all" onClick={more.onClick}>
+              {more.label}
+              <Icon name="arrow-right" size={16} />
+            </Link>
+          )
         }
       />
 
-      <Highlight className="features-grid">
+      <Highlight className="features-grid" data-featured={featured === null ? undefined : ''}>
+        {featured === null ? null : featured !== undefined ? (
+          <div className="features-slot features-slot-featured" data-features-reveal>
+            {featured}
+          </div>
+        ) : (
         <div className="features-slot features-slot-featured" data-features-reveal>
           <Tilt max={4} className="features-tilt">
             <Card className="features-featured" aria-labelledby={`${uid}-featured`} role="group">
@@ -131,8 +192,9 @@ export function FeaturesModule() {
             </Card>
           </Tilt>
         </div>
+        )}
 
-        {features.map((feature, index) => (
+        {items.map((feature, index) => (
           <article
             key={feature.title}
             className="features-item"
@@ -144,7 +206,7 @@ export function FeaturesModule() {
               <Icon name={feature.icon} size={20} />
             </span>
             <h4 className="features-item-title">
-              <a className="features-link" href={feature.href}>
+              <a className="features-link" href={feature.href} onClick={feature.onClick}>
                 {feature.title}
               </a>
             </h4>

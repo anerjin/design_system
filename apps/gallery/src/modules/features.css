@@ -56,8 +56,10 @@
   .features-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  /* The featured card, and an odd item left alone on the last row, take the whole row */
   .features-slot-featured,
-  .features-item:last-child {
+  .features-grid[data-featured] > .features-item:last-child:nth-child(even),
+  .features-grid:not([data-featured]) > .features-item:last-child:nth-child(odd) {
     grid-column: 1 / -1;
   }
 }
@@ -69,7 +71,7 @@
     grid-column: span 2;
     grid-row: span 2;
   }
-  .features-item:last-child {
+  .features-grid > .features-item:last-child:is(:nth-child(odd), :nth-child(even)) {
     grid-column: auto;
   }
 }

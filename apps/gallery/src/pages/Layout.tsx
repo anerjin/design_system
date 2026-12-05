@@ -15,6 +15,7 @@ import { ErrorPagesLayout } from '../layouts/ErrorPagesLayout';
 import { KanbanBoardLayout } from '../layouts/KanbanBoardLayout';
 import { ArticleLayout } from '../layouts/ArticleLayout';
 import { LandingLayout } from '../layouts/LandingLayout';
+import { LandingAppLayout } from '../layouts/LandingAppLayout';
 import { VideoEditorLayout } from '../layouts/VideoEditorLayout';
 import { DocsEditorLayout } from '../layouts/DocsEditorLayout';
 import { TeamChatLayout } from '../layouts/TeamChatLayout';
@@ -43,6 +44,7 @@ const examples = {
   'kanban-board': KanbanBoardLayout,
   'article': ArticleLayout,
   'landing': LandingLayout,
+  'landing-app': LandingAppLayout,
   'video-editor': VideoEditorLayout,
   'docs-editor': DocsEditorLayout,
   'code-editor': CodeEditorLayout,

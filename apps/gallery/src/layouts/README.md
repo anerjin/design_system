@@ -16,8 +16,9 @@ gallery toolbar and preview container. Without a page ID the first layout (the l
 
 | Tab · Group | Page ID | Title | Files |
 |---|---|---|---|
-| 랜딩 · 제품 | `NW-L-LANDING` | 랜딩 페이지 | `LandingLayout.tsx`, `landing-*.ts(x)`, `landing.css` |
+| 랜딩 · 제품 | `NW-L-LANDING` | 랜딩 페이지 | `LandingLayout.tsx`, `landing-data.ts`, `landing-product.tsx`, `landing.css` |
 | 랜딩 · 커머스 | `NW-L-STOREFRONT` | 쇼핑몰 | `StorefrontLayout.tsx`, `StorefrontData.ts`, `storefront.css` |
+| 랜딩 · 제품 | `NW-L-LANDING-APP` | 앱 소개 | `LandingAppLayout.tsx`, `landing-app-*.ts(x)`, `landing-app.css`, 공용 틀 `landing-site.tsx`·`landing-site.css` |
 | 시스템 · 대시보드 | `NW-L-DASHBOARD-01` | 대시보드 타입 01 | `DashboardType01.tsx`, `Dashboard*.tsx`, `dashboardData.ts`, `dashboardShared.tsx`, `dashboard.css` |
 | 시스템 · 대시보드 | `NW-L-DASHBOARD-02` | 대시보드 타입 02 | `DashboardType02.tsx`, `dashboardCommerceData.ts`, `dashboardShared.tsx`, `dashboard-commerce.css` |
 | 시스템 · 대시보드 | `NW-L-DASHBOARD-03` | 대시보드 타입 03 | `DashboardType03.tsx`, `dashboard-03-*.ts(x)`, `dashboardShared.tsx`, `dashboard-03.css` |
@@ -150,6 +151,14 @@ Every one keeps its data in memory for the mounted example and contacts no servi
 - **랜딩 페이지** (`LandingLayout`): a full marketing page — shrinking navigation with the
   current section, hero with RotatingText, pausable logo strip, features, monthly/annual
   pricing, testimonials, FAQ, CTA form and footer. `&section=` deep-links a section.
+- **랜딩 공용 틀** (`landing-site.tsx`): the frame the newer landing pages share — core Navbar header
+  (ghost at the top, glass once scrolled, current section from scrolling, ☰ when narrow), section bands
+  on core SectionHeading, scroll reveal (`[data-reveal]`), `&section=` deep links and core Footer.
+  A landing page passes its brand, sections and footer columns; it never copies the header or footer.
+- **앱 소개** (`LandingAppLayout`): habit app ‘루티’ — hero with store buttons and a phone
+  (MockupPhone) whose habit list really checks off, FeaturesModule, three-step how-to on core Tabs
+  with a changing phone screen, reviews filtered by score bars (EmptyState when none), FaqModule,
+  CtaBannerModule, and a download dialog (store choice, QR, text-me-a-link form with validation).
 - **비디오 에디터** (`VideoEditorLayout`): top bar (rename, autosave, undo/redo history,
   aspect ratio, export Modal with progress), media bin (drag to a track or add at the
   playhead, simulated import, effect presets), preview (clip under the playhead with text,

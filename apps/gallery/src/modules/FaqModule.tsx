@@ -2,19 +2,22 @@ import './faq.css';
 import { useId, useRef, useState } from 'react';
 import { Accordion, Button, EmptyState, HighlightText, Icon, Input, Tabs } from '@neowave/core';
 
-type Category = 'account' | 'billing' | 'support';
-type Faq = { id: string; category: Category; question: string; answer: string };
+type Category = string;
+export type FaqItem = { id: string; category: Category; question: string; answer: string };
+type Faq = FaqItem;
 type Vote = 'yes' | 'no';
 
-const CATEGORIES: { key: 'all' | Category; label: string }[] = [
+export type FaqCategory = { key: Category; label: string };
+
+const DEFAULT_CATEGORIES: { key: 'all' | Category; label: string }[] = [
   { key: 'all', label: '전체' },
   { key: 'account', label: '계정' },
   { key: 'billing', label: '결제' },
   { key: 'support', label: '기술 지원' },
 ];
-const SUGGESTIONS = ['비밀번호', '환불', '영수증', '업로드'];
+const DEFAULT_SUGGESTIONS = ['비밀번호', '환불', '영수증', '업로드'];
 
-const faqs: Faq[] = [
+const DEFAULT_FAQS: Faq[] = [
   {
     id: 'password',
     category: 'account',
@@ -101,14 +104,33 @@ const faqs: Faq[] = [
   },
 ];
 
-export function FaqModule() {
+export interface FaqModuleProps {
+  /** 분류 탭(‘전체’는 자동으로 앞에 붙는다) */
+  categories?: FaqCategory[];
+  items?: FaqItem[];
+  /** 결과가 없을 때 권하는 검색어 */
+  suggestions?: string[];
+  /** 처음 열어 둘 질문 */
+  defaultOpen?: string[];
+  placeholder?: string;
+}
+
+/** 기본값은 고객센터 FAQ 데모. 랜딩 페이지는 자기 질문·분류를 넘긴다. */
+export function FaqModule({
+  categories,
+  items: faqs = DEFAULT_FAQS,
+  suggestions: SUGGESTIONS = DEFAULT_SUGGESTIONS,
+  defaultOpen = ['password'],
+  placeholder = '궁금한 내용을 검색하세요 (예: 환불)',
+}: FaqModuleProps = {}) {
+  const CATEGORIES = categories ? [{ key: 'all', label: '전체' }, ...categories] : DEFAULT_CATEGORIES;
   const uid = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<'all' | Category>('all');
   // 열린 항목은 검색과 따로 쥔다 — 입력하는 동안 결과에서 빠졌다 돌아와도 열린 채로 남는다
-  const [openIds, setOpenIds] = useState<string[]>(['password']);
+  const [openIds, setOpenIds] = useState<string[]>(defaultOpen);
   const [votes, setVotes] = useState<Record<string, Vote>>({});
 
   const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -237,7 +259,7 @@ export function FaqModule() {
         ref={searchRef}
         type="search"
         aria-label="질문 검색"
-        placeholder="궁금한 내용을 검색하세요 (예: 환불)"
+        placeholder={placeholder}
         leftIcon={<Icon name="search" size="1em" />}
         clearable
         className="module-fill"
