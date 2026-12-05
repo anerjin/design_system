@@ -45,19 +45,6 @@
   gap: 12px;
   min-width: 0;
 }
-.testimonials-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0;
-  padding: 4px 12px;
-  border: var(--nw-border-width) solid var(--nw-line);
-  border-radius: var(--nw-radius-pill);
-  background: var(--nw-elevated);
-  color: var(--nw-ink-muted);
-  font-size: 12px;
-  font-weight: 600;
-}
 .testimonials-title {
   margin: 0;
   font-size: clamp(1.5rem, 1rem + 2.4cqi, 2.125rem);
@@ -105,29 +92,15 @@
   margin: 0;
   padding: 0;
   list-style: none;
-}
-.testimonials-bar {
-  display: grid;
-  grid-template-columns: 2.25em minmax(0, 1fr) 3.25em;
-  align-items: center;
-  gap: 10px;
   font-size: 12px;
 }
+/* star + count in the Progress label slot */
 .testimonials-bar-label {
   display: inline-flex;
   align-items: center;
   gap: 3px;
   color: var(--nw-ink-muted);
-  font-weight: 600;
   font-variant-numeric: tabular-nums;
-}
-.testimonials-progress {
-  width: 100%;
-}
-.testimonials-bar-value {
-  color: var(--nw-ink-muted);
-  font-variant-numeric: tabular-nums;
-  text-align: end;
 }
 
 .testimonials-sources {
@@ -147,9 +120,6 @@
   margin: 0;
   padding: 0;
   list-style: none;
-}
-.testimonials-awards .nw-badge {
-  gap: 4px;
 }
 
 /* ---- Featured carousel -------------------------------------------------- */
@@ -194,9 +164,6 @@
   line-height: 0.9;
   pointer-events: none;
 }
-.testimonials-result {
-  gap: 4px;
-}
 .testimonials-quote[data-current] .testimonials-result {
   animation: nw-pop var(--nw-spring-bounce);
 }
@@ -217,18 +184,6 @@
   gap: 8px 12px;
   width: 100%;
   min-width: 0;
-}
-.testimonials-who {
-  display: grid;
-  min-width: 0;
-  line-height: 1.4;
-}
-.testimonials-who > strong {
-  font-size: var(--nw-text-sm);
-}
-.testimonials-who > span {
-  color: var(--nw-ink-muted);
-  font-size: 12px;
 }
 .testimonials-stars {
   margin-inline-start: auto;
@@ -305,13 +260,6 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-}
-.testimonials-pause-glyph {
-  display: inline-block;
-  width: 9px;
-  height: 10px;
-  border-inline: 3px solid currentColor;
-  box-sizing: border-box;
 }
 .testimonials-marquee-viewport {
   overflow: hidden;

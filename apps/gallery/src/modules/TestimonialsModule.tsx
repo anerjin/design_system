@@ -2,6 +2,7 @@ import './testimonials.css';
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import {
   Avatar,
+  AvatarLabel,
   Badge,
   Button,
   Carousel,
@@ -81,7 +82,6 @@ const total = histogram.reduce((sum, count) => sum + count, 0);
 const average = histogram.reduce((sum, count, index) => sum + count * (5 - index), 0) / total;
 const averageText = average.toFixed(1);
 
-const initial = (name: string) => name.slice(0, 1);
 const tone = (index: number) => (index % 3 === 0 ? 'neutral' : index % 3 === 1 ? 'secondary' : 'primary');
 
 /* ---- Module ---------------------------------------------------------- */
@@ -140,10 +140,10 @@ export function TestimonialsModule() {
     <section ref={rootRef} className="testimonials" aria-labelledby={`${uid}-title`}>
       <div className="testimonials-main">
         <header className="testimonials-head">
-          <p className="testimonials-eyebrow">
+          <Badge variant="outline" size="sm">
             <Icon name="heart" size={14} />
             고객 후기
-          </p>
+          </Badge>
           <h3 id={`${uid}-title`} className="testimonials-title">
             3,200개 팀이 매일 NEOWAVE로 만들어요
           </h3>
@@ -177,21 +177,21 @@ export function TestimonialsModule() {
               const stars = 5 - index;
               const percent = Math.round((count / total) * 100);
               return (
-                <li key={stars} className="testimonials-bar">
-                  <span className="testimonials-bar-label" aria-hidden="true">
-                    {stars}
-                    <Icon name="star" size={11} />
-                  </span>
+                <li key={stars}>
                   <Progress
+                    layout="inline"
                     size="xs"
+                    showValue
                     value={seen ? (count / total) * 100 : 0}
+                    label={
+                      <span className="testimonials-bar-label" aria-hidden="true">
+                        {stars}
+                        <Icon name="star" size={11} />
+                      </span>
+                    }
                     aria-label={`${stars}점 리뷰`}
                     aria-valuetext={`${formatNumber(count)}개, ${percent}%`}
-                    className="testimonials-progress"
                   />
-                  <span className="testimonials-bar-value" aria-hidden="true">
-                    {percent}%
-                  </span>
                 </li>
               );
             })}
@@ -238,13 +238,11 @@ export function TestimonialsModule() {
                     <p>{voice.quote}</p>
                   </blockquote>
                   <figcaption className="testimonials-person">
-                    <Avatar size="sm" initials={initial(voice.name)} color={tone(index)} aria-hidden="true" />
-                    <span className="testimonials-who">
-                      <strong>{voice.name}</strong>
-                      <span>
-                        {voice.role} · {voice.company}
-                      </span>
-                    </span>
+                    <AvatarLabel
+                      avatar={<Avatar size="sm" name={voice.name} color={tone(index)} aria-hidden="true" />}
+                      title={voice.name}
+                      description={`${voice.role} · ${voice.company}`}
+                    />
                     <Rating
                       readOnly
                       half
@@ -317,7 +315,7 @@ export function TestimonialsModule() {
               paused ? (
                 <Icon name="play" size={12} />
               ) : (
-                <span className="testimonials-pause-glyph" aria-hidden="true" />
+                <Icon name="pause" size={12} />
               )
             }
             onClick={() => setPaused((value) => !value)}
@@ -352,18 +350,11 @@ export function TestimonialsModule() {
                         <p>{voice.quote}</p>
                       </blockquote>
                       <figcaption className="testimonials-person testimonials-person-sm">
-                        <Avatar
-                          size="xs"
-                          initials={initial(voice.name)}
-                          color={tone(index + 1)}
-                          aria-hidden="true"
+                        <AvatarLabel
+                          avatar={<Avatar size="xs" name={voice.name} color={tone(index + 1)} aria-hidden="true" />}
+                          title={voice.name}
+                          description={`${voice.role} · ${voice.company}`}
                         />
-                        <span className="testimonials-who">
-                          <strong>{voice.name}</strong>
-                          <span>
-                            {voice.role} · {voice.company}
-                          </span>
-                        </span>
                       </figcaption>
                     </figure>
                   </li>
