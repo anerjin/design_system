@@ -1,11 +1,11 @@
 import './faq.css';
-import { useId, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Accordion, Button, EmptyState, HighlightText, Icon, Input, Tabs } from '@neowave/core';
+import { HelpfulVote, type HelpfulAnswer } from './helpful-vote';
 
 type Category = string;
 export type FaqItem = { id: string; category: Category; question: string; answer: string };
 type Faq = FaqItem;
-type Vote = 'yes' | 'no';
 
 export type FaqCategory = { key: Category; label: string };
 
@@ -124,14 +124,13 @@ export function FaqModule({
   placeholder = '궁금한 내용을 검색하세요 (예: 환불)',
 }: FaqModuleProps = {}) {
   const CATEGORIES = categories ? [{ key: 'all', label: '전체' }, ...categories] : DEFAULT_CATEGORIES;
-  const uid = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<'all' | Category>('all');
   // 열린 항목은 검색과 따로 쥔다 — 입력하는 동안 결과에서 빠졌다 돌아와도 열린 채로 남는다
   const [openIds, setOpenIds] = useState<string[]>(defaultOpen);
-  const [votes, setVotes] = useState<Record<string, Vote>>({});
+  const [votes, setVotes] = useState<Record<string, HelpfulAnswer>>({});
 
   const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const matches = terms.length
@@ -216,34 +215,7 @@ export function FaqModule({
               <p>
                 <HighlightText text={faq.answer} query={terms} />
               </p>
-              <div className="faq-feedback">
-                <span className="faq-feedback-label" id={`${uid}-feedback-${faq.id}`}>
-                  도움이 됐나요?
-                </span>
-                <div className="faq-votes" role="group" aria-labelledby={`${uid}-feedback-${faq.id}`}>
-                  {(['yes', 'no'] as const).map((value) => (
-                    <Button
-                      key={value}
-                      size="xs"
-                      variant="surface"
-                      pressed={vote === value}
-                      onClick={() => setVotes((current) => ({ ...current, [faq.id]: value }))}
-                    >
-                      {value === 'yes' ? '예' : '아니요'}
-                    </Button>
-                  ))}
-                </div>
-              </div>
-              <p className="faq-thanks" role="status">
-                {vote && (
-                  <span key={vote} className="faq-thanks-text">
-                    <Icon name="circle-check" size={14} />
-                    {vote === 'yes'
-                      ? '의견 감사합니다! 더 좋은 도움말을 만드는 데 참고할게요.'
-                      : '의견 감사합니다. 이 답변을 더 알기 쉽게 고쳐 둘게요.'}
-                  </span>
-                )}
-              </p>
+              <HelpfulVote className="faq-feedback" value={vote} onChange={(value) => setVotes((current) => ({ ...current, [faq.id]: value }))} />
             </div>
           ),
         };

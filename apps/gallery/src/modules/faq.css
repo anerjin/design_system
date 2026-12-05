@@ -56,46 +56,11 @@
 }
 
 /* ---- Feedback --------------------------------------------------------- */
+/* 예 / 아니요는 helpful-vote.tsx — 여기는 답 아래 구분선만 */
 .faq-feedback {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 12px;
   margin-top: 12px;
   padding-top: 12px;
   border-top: var(--nw-divider-width) solid var(--nw-divider-color);
-}
-.faq-feedback-label {
-  color: var(--nw-ink);
-  font-size: var(--nw-text-xs);
-  font-weight: 600;
-}
-.faq-votes {
-  display: flex;
-  gap: 6px;
-}
-.faq-votes .nw-button {
-  min-width: 3.25rem;
-}
-.faq-thanks {
-  margin: 0;
-}
-.faq-thanks:empty {
-  display: none;
-}
-.faq-thanks-text {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 8px;
-  color: var(--nw-ink-muted);
-  font-size: var(--nw-text-xs);
-  animation: nw-rise-in var(--nw-transition-base) both;
-}
-.faq-thanks-text > svg {
-  color: var(--nw-success-strong);
-  animation: nw-pop var(--nw-spring-bounce) both;
 }
 
 /* ---- No result (core EmptyState) -------------------------------------- */

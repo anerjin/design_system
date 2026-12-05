@@ -1,5 +1,6 @@
 import './section-nav.css';
 import { useCallback, useEffect, useState, type MouseEvent, type ReactNode, type RefObject } from 'react';
+import { Highlight } from '@neowave/core';
 import { scrollBehavior } from '../shared/motion';
 import { hashParam } from '../shared/hash';
 
@@ -11,6 +12,7 @@ import { hashParam } from '../shared/hash';
  *     (제목에 tabIndex가 없으면 -1). 바깥 갤러리 페이지는 움직이지 않는다. &section=id로 들어오면 그 구역에서 시작.
  *   <SectionNav label items active href onJump />
  *     링크는 &section= 딥 링크(새 탭으로 열어도 그 구역) — 보조 키 없는 왼쪽 클릭만 페이지 안에서 옮긴다.
+ *     orientation="vertical"이면 옆 칸 목차(도움말 글): 세로 줄 위로 지금 구역 표시가 미끄러진다(core Highlight).
  */
 
 export function useSectionSpy<T extends string>(rootRef: RefObject<HTMLElement | null>, ids: readonly T[], elementId: (id: T) => string) {
@@ -21,9 +23,18 @@ export function useSectionSpy<T extends string>(rootRef: RefObject<HTMLElement |
     const root = rootRef.current;
     if (!root || typeof IntersectionObserver === 'undefined') return;
     const seen = new Map<string, boolean>();
+    // 마지막 구역이 짧으면 띠까지 올라오지 못한다 — 맨 아래에 닿았으면 마지막 구역(스크롤이 없는 짧은 페이지는 제외)
+    const atBottom = () =>
+      root.scrollHeight > root.clientHeight + 2 && root.scrollTop > 0 && root.scrollTop + root.clientHeight >= root.scrollHeight - 2;
+    const last = () => [...ids].reverse().find((id) => document.getElementById(elementId(id)));
+    const toLast = () => {
+      const id = last();
+      if (id) setActive(id);
+    };
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => seen.set(entry.target.id, entry.isIntersecting));
+        if (atBottom()) return toLast();
         const inBand = ids.filter((id) => seen.get(elementId(id)));
         if (inBand.length) setActive(inBand[inBand.length - 1]);
       },
@@ -33,7 +44,15 @@ export function useSectionSpy<T extends string>(rootRef: RefObject<HTMLElement |
       const el = document.getElementById(elementId(id));
       if (el) observer.observe(el);
     });
-    return () => observer.disconnect();
+    // 맨 아래에서는 띠를 지나가는 제목이 없을 수 있어 스크롤로도 본다
+    const onScroll = () => {
+      if (atBottom()) toLast();
+    };
+    root.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      root.removeEventListener('scroll', onScroll);
+      observer.disconnect();
+    };
     // ids는 key로, elementId는 페이지마다 같은 규칙이라 다시 걸지 않는다
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rootRef, key]);
@@ -84,6 +103,7 @@ export function SectionNav<T extends string>({
   active,
   href,
   onJump,
+  orientation = 'horizontal',
   className,
 }: {
   label: string;
@@ -92,11 +112,11 @@ export function SectionNav<T extends string>({
   /** 구역 딥 링크 */
   href: (id: T) => string;
   onJump: (id: T) => void;
+  /** 가로 줄(스크롤 상자 맨 위에 붙음) · 세로 목록(옆 칸) @default 'horizontal' */
+  orientation?: 'horizontal' | 'vertical';
   className?: string;
 }) {
-  return (
-    <nav className={['section-nav', className].filter(Boolean).join(' ')} aria-label={label}>
-      {items.map((item) => (
+  const links = items.map((item) => (
         <a
           key={item.id}
           href={href(item.id)}
@@ -110,7 +130,19 @@ export function SectionNav<T extends string>({
           {item.label}
           {item.extra !== undefined && <span className="section-nav-extra">{item.extra}</span>}
         </a>
-      ))}
+  ));
+  if (orientation === 'vertical') {
+    return (
+      <nav className={['section-nav-vertical', className].filter(Boolean).join(' ')} aria-label={label}>
+        <Highlight mode="active" activeSelector='[aria-current="location"]' className="section-nav-rail">
+          {links}
+        </Highlight>
+      </nav>
+    );
+  }
+  return (
+    <nav className={['section-nav', className].filter(Boolean).join(' ')} aria-label={label}>
+      {links}
     </nav>
   );
 }

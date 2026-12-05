@@ -1,0 +1,46 @@
+/* 도움이 됐나요? (helpful-vote.tsx) — FaqModule · 도움말 센터 공용. Scope: .helpful-vote…, tokens only.
+ *
+ * Motion: 고마움 줄이 떠오르고(nw-rise-in) 체크 아이콘이 스프링으로 튄다(nw-pop). reduced: 거리 0 — 페이드만.
+ */
+.helpful-vote-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+.helpful-vote-label {
+  color: var(--nw-ink);
+  font-size: var(--nw-text-xs);
+  font-weight: var(--nw-weight-strong);
+}
+.helpful-vote[data-size='sm'] .helpful-vote-label {
+  font-size: var(--nw-text-sm);
+}
+.helpful-vote-buttons {
+  display: flex;
+  gap: 6px;
+}
+.helpful-vote-buttons .nw-button {
+  min-width: 3.25rem;
+}
+.helpful-vote-thanks {
+  margin: 0;
+}
+.helpful-vote-thanks:empty {
+  display: none;
+}
+.helpful-vote-thanks-text {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  animation: nw-rise-in var(--nw-transition-base) both;
+}
+.helpful-vote-thanks-text > svg {
+  flex-shrink: 0;
+  color: var(--nw-success-strong);
+  animation: nw-pop var(--nw-spring-bounce) both;
+}
