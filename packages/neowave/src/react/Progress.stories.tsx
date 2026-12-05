@@ -24,6 +24,8 @@ const meta: Meta<typeof Progress> = {
         { name: 'size', type: 'xs | sm | md | lg | xl', defaultValue: 'md', description: '막대 굵기' },
         { name: 'indeterminate', type: 'boolean', defaultValue: 'false' },
         { name: 'showValue', type: 'boolean', defaultValue: 'false', description: '퍼센트 표시' },
+        { name: 'layout', type: 'stacked | inline', defaultValue: 'stacked', description: 'inline = 라벨 | 막대 | 값 한 줄' },
+        { name: 'segments', type: 'number', description: '막대를 칸 N개로 나눈다(비밀번호 강도 등)' },
       ],
     },
   },
@@ -91,6 +93,68 @@ export const WithLabel: Story = {
       />
     </div>
   ),
+};
+
+/**
+ * `layout="inline"` — 라벨 | 막대 | 값이 한 줄. 라벨 없이 막대 끝에 값만 둘 수도 있다.
+ * span만 그려서 버튼 안(눌러서 거르는 별점 분포 등)에도 넣을 수 있다.
+ */
+export const Inline: Story = {
+  render: () => (
+    <div className="ex-stack ex-max-sm ex-gap-4">
+      <div className="ex-stack ex-gap-1">
+        {[
+          [5, 64],
+          [4, 22],
+          [3, 9],
+          [2, 3],
+          [1, 2],
+        ].map(([stars, share]) => (
+          <Progress key={stars} layout="inline" size="sm" color="neutral" label={`${stars}점`} value={share} showValue />
+        ))}
+      </div>
+      <Progress layout="inline" size="sm" value={68} showValue aria-label="스프린트 진행률" />
+    </div>
+  ),
+};
+
+/** `segments` — 막대를 칸으로 나눈다. 비밀번호 강도처럼 단계가 정해진 값 */
+export const Segments: Story = {
+  render: function SegmentsExample() {
+    const LEVELS = [
+      { label: '입력 전', color: undefined },
+      { label: '약함', color: 'error' },
+      { label: '보통', color: 'warning' },
+      { label: '강함', color: 'info' },
+      { label: '매우 강함', color: 'success' },
+    ] as const;
+    const [score, setScore] = useState(2);
+    const level = LEVELS[score];
+    return (
+      <div className="ex-stack ex-max-sm ex-gap-4">
+        <Progress
+          layout="inline"
+          size="sm"
+          segments={4}
+          value={score}
+          max={4}
+          color={level.color}
+          showValue
+          formatValue={() => level.label}
+          aria-label="비밀번호 강도"
+          aria-valuetext={level.label}
+        />
+        <div className="ex-row ex-gap-2">
+          <Button size="sm" variant="surface" onClick={() => setScore((v) => Math.max(0, v - 1))}>
+            약하게
+          </Button>
+          <Button size="sm" variant="surface" onClick={() => setScore((v) => Math.min(4, v + 1))}>
+            강하게
+          </Button>
+        </div>
+      </div>
+    );
+  },
 };
 
 export const Steps_: Story = {

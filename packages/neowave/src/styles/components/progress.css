@@ -8,9 +8,13 @@
  *     --neutral … --error            fill color (default accent: "on" state color)
  *     --xs … --xl                    thickness 4 / 6 / 8 / 12 / 16px
  *     --indeterminate                a segment sweeps across (set by the `indeterminate` prop)
+ *     --segmented                    the track is N equal cells (`segments`; inline --_segments)
+ *   .nw-progress__segment            one cell (inline --_i = its index); fills in turn
  *   .nw-progress__native             the <progress>, transparent over the track
  *   .nw-progress-field               label row + bar (rendered when label/showValue is set)
- *   .nw-progress-field__header
+ *     --stacked                      label and value above the bar (default)
+ *     --inline                       label | bar | value on one line (all spans: fits in a button)
+ *   .nw-progress-field__header       (stacked only)
  *   .nw-progress-field__label
  *   .nw-progress-field__value        value label; counts up with the bar (showValue)
  *     .is-counting                   while __live (aria-hidden counting copy) covers __final (real text)
@@ -18,7 +22,8 @@
  * Motion: --_progress-v follows --value (0–100, inline from Progress.tsx). It starts at 0
  * (@starting-style) and transitions over --nw-duration-count with --nw-ease-out; the fill is a
  * full-width pill translated in from the inline start, clipped by the track. The indeterminate
- * segment sweeps with translate. Reduced motion: the fill jumps to its value; the indeterminate
+ * segment sweeps with translate. Segmented: each cell fills its share of the same --_progress-v,
+ * so the cells fill one after another. Reduced motion: the fill jumps to its value; the indeterminate
  * segment rests in the middle and pulses. Without @property (Firefox < 128) value changes jump.
  */
 @property --_progress-v {
@@ -91,6 +96,37 @@
   .nw-progress::-moz-progress-bar {
     border-radius: var(--nw-radius-track);
     background: var(--_tone);
+  }
+
+  /* ---- Segmented (segments={n}) ---------------------------------------- */
+  /* The track turns into a row of cells; each cell clips its own pill fill. Cell i shows
+     clamp(0, v·n − i, 1) of itself, so the cells fill in order from one shared value. */
+  .nw-progress.nw-progress--segmented {
+    display: flex;
+    gap: 0.1875rem;
+    overflow: visible;
+    background: transparent;
+  }
+  .nw-progress.nw-progress--segmented::before {
+    content: none;
+  }
+  .nw-progress__segment {
+    position: relative;
+    flex: 1;
+    overflow: hidden;
+    border-radius: var(--nw-radius-track);
+    background: var(--nw-surface);
+  }
+  .nw-progress__segment::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--_tone);
+    translate: calc(
+        (clamp(0, var(--_progress-v) * var(--_segments, 1) - var(--_i, 0), 1) - 1) * var(--_dir) * 100%
+      )
+      0;
   }
 
   /* ---- Indeterminate -------------------------------------------------- */
@@ -230,6 +266,29 @@
     justify-items: end;
     color: var(--nw-ink-muted);
     font-variant-numeric: tabular-nums;
+  }
+
+  /* Inline: label | bar | value. Text takes the surrounding size (a card row, a caption line);
+     the value keeps room for "100%" so stacked rows line their bars up. */
+  .nw-progress-field.nw-progress-field--inline {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.625rem;
+    line-height: 1.5;
+  }
+  .nw-progress-field--inline > .nw-progress {
+    flex: 1;
+    min-width: 0;
+  }
+  .nw-progress-field--inline > .nw-progress-field__label {
+    flex-shrink: 0;
+    max-width: 50%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .nw-progress-field--inline > .nw-progress-field__value {
+    min-width: 4ch;
   }
   /* Count-up (useCountUp): both copies share one cell; the final text keeps the width and stays
    * readable by assistive tech at opacity 0. Reduced motion: the hook returns the final value at once. */
