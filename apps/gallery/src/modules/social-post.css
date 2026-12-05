@@ -9,10 +9,8 @@
  * Reduced motion: every scale / shift is × --nw-motion (springs are short ease-outs), so the hearts,
  * ring and comments only fade; AutoHeight snaps.
  */
+/* Card size="sm" + Card.Body give the 16px padding and the 12px gap between parts */
 .social-post {
-  display: grid;
-  gap: 12px;
-  padding: 16px;
   min-width: 0;
 }
 
@@ -24,19 +22,7 @@
   min-width: 0;
 }
 .social-post-author {
-  display: grid;
   flex: 1;
-  min-width: 0;
-}
-.social-post-name {
-  font-size: var(--nw-text-sm);
-  line-height: var(--nw-text-sm-leading);
-  font-weight: 600;
-}
-.social-post-meta {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .social-post-header > time {
   flex-shrink: 0;
@@ -159,14 +145,7 @@
   display: inline-grid;
   place-items: center;
 }
-.social-post-like[aria-pressed='true'] .social-post-heart {
-  color: var(--nw-error);
-}
-.social-post-like[aria-pressed='true'] .social-post-heart > svg {
-  fill: currentColor;
-  animation: social-post-heart-pop var(--nw-spring-bounce);
-}
-/* The ring that bursts out of the heart */
+/* Button pressed fills and pops the heart; the ring that bursts out of it is this screen's own */
 .social-post-heart::after {
   content: '';
   position: absolute;
@@ -179,11 +158,6 @@
 .social-post-like[aria-pressed='true'] .social-post-heart::after {
   animation: social-post-ring 0.55s var(--nw-ease-out);
 }
-@keyframes social-post-heart-pop {
-  from {
-    scale: calc(1 - var(--nw-motion) * 0.55);
-  }
-}
 @keyframes social-post-ring {
   from {
     opacity: 0.7;
@@ -193,10 +167,6 @@
     opacity: 0;
     scale: calc(1 + var(--nw-motion) * 0.5);
   }
-}
-.social-post-save[aria-pressed='true'] > svg {
-  fill: currentColor;
-  animation: nw-pop var(--nw-spring-bounce);
 }
 .social-post-share .nw-dropdown__content {
   width: 12rem;
@@ -208,10 +178,6 @@
   align-items: center;
   gap: 8px;
   min-width: 0;
-}
-.social-post-likers .nw-avatar {
-  --_size: 1.5rem;
-  --_fs: 0.5625rem;
 }
 .social-post-likers .nw-avatar:first-child {
   animation: nw-pop var(--nw-spring-pop);
@@ -225,9 +191,6 @@
 }
 .social-post-toggle {
   justify-self: start;
-  height: auto;
-  padding: 0;
-  color: var(--nw-ink-muted);
 }
 .social-post-comments {
   display: grid;
@@ -244,10 +207,6 @@
   margin-inline: -8px;
   padding: 6px 8px;
   border-radius: var(--nw-radius-sm);
-}
-.social-post-comment .nw-avatar {
-  --_size: 1.75rem;
-  --_fs: 0.625rem;
 }
 .social-post-comment[data-reveal] {
   animation: nw-rise-in var(--nw-duration-base) var(--nw-ease-out) both;
@@ -291,23 +250,8 @@
   font-size: var(--nw-text-xs);
   color: var(--nw-ink-muted);
 }
-.social-post-delete {
-  height: auto;
-  min-height: 0;
-  padding: 0;
-  font-size: inherit;
-  color: inherit;
-}
 .social-post-comment-like {
   margin-top: 2px;
-  color: var(--nw-ink-muted);
-}
-.social-post-comment-like[aria-pressed='true'] {
-  color: var(--nw-error);
-}
-.social-post-comment-like[aria-pressed='true'] > svg {
-  fill: currentColor;
-  animation: social-post-heart-pop var(--nw-spring-bounce);
 }
 .social-post-empty {
   padding-block: 4px;
@@ -320,10 +264,6 @@
   gap: 8px;
   padding-top: 12px;
   border-top: var(--nw-divider-width) solid var(--nw-divider-color);
-}
-.social-post-composer .nw-avatar {
-  --_size: 1.75rem;
-  --_fs: 0.625rem;
 }
 .social-post-input {
   flex: 1;
