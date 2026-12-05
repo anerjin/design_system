@@ -147,16 +147,6 @@
   gap: 12px;
 }
 
-.module-settings-row {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  justify-content: space-between;
-}
-.module-settings-row > div {
-  flex: 1;
-  min-width: 0;
-}
 .module-storage-summary {
   display: flex;
   align-items: center;
