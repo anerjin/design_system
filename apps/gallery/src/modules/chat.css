@@ -1,12 +1,12 @@
 /* 메신저 (ChatModule) — owner: agent. Scope every rule under .chat-… classes; tokens only.
  *
  * Motion
- *  - messages enter with ChatBubble's own rise from the tail corner; a sending message sits at
- *    reduced opacity until delivered; a failed one shakes once.
- *  - "입력 중" bubble: three dots bob in turn; the list row and header shimmer (ShimmeringText).
+ *  - messages enter with ChatBubble's own rise from the tail corner; sending (dimmed) and failed
+ *    (error tint, one shake) are ChatBubble status; runs of one sender are ChatBubble position.
+ *  - "입력 중" bubble: core Loading dots; the list row and header shimmer (ShimmeringText).
  *  - narrow (stacked) layout: the thread slides in from the right, the list from the left.
  *  - unread badge pops whenever its count changes; the log glides to the newest message.
- * Reduced motion: dots only pulse their opacity, panes cross-fade, no shake or glide.
+ * Reduced motion: panes cross-fade, no shake or glide (core handles the bubbles and dots).
  */
 .chat {
   display: grid;
@@ -122,15 +122,6 @@
   min-width: 20px;
   animation: nw-pop var(--nw-spring-bounce);
 }
-.chat-list-empty {
-  display: grid;
-  justify-items: center;
-  gap: 8px;
-  padding: 24px 8px;
-  color: var(--nw-ink-muted);
-  font-size: 12px;
-  text-align: center;
-}
 
 /* ---- Thread ------------------------------------------------------------ */
 .chat-thread {
@@ -209,50 +200,22 @@
   height: 1px;
   background: var(--nw-line);
 }
-.chat-bubble {
-  padding-block: 1px;
-}
+/* Bubbles: core ChatBubble size="sm" + position (tail and avatar on the last of a run) + status */
 .chat-bubble:not([data-first]) > .nw-chat-bubble__header {
   margin: 0;
 }
-/* Only the last bubble of a group keeps the tail */
-.chat-bubble:not(:last-child) > .nw-chat-bubble__message {
-  border-end-start-radius: var(--nw-radius-lg);
-  border-end-end-radius: var(--nw-radius-lg);
-}
 .chat-bubble .nw-chat-bubble__message {
   max-width: min(85%, 30rem);
-  font-size: var(--nw-text-sm);
-  transition: opacity var(--nw-transition-base);
-}
-.chat-avatar-spacer {
-  display: block;
-  width: 2rem;
 }
 .chat-time {
   color: var(--nw-ink-muted);
   font-weight: 400;
-}
-.chat-text {
-  white-space: pre-wrap;
-}
-.chat-bubble[data-status='sending'] > .nw-chat-bubble__message {
-  opacity: 0.6;
-}
-.chat-bubble[data-status='failed'] > .nw-chat-bubble__message {
-  background: color-mix(in srgb, var(--nw-error) 14%, var(--nw-card));
-  color: var(--nw-ink);
-  animation: nw-shake var(--nw-duration-slow) var(--nw-ease-out);
 }
 .chat-failed {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   color: var(--nw-error-strong);
-}
-.chat-failed .nw-button {
-  height: auto;
-  padding: 0 2px;
 }
 .chat-file {
   display: flex;
@@ -280,53 +243,14 @@
   color: var(--nw-ink-muted);
 }
 
-/* Typing indicator */
+/* Typing indicator: core Loading dots in a bubble */
 .chat-typing-bubble {
   margin-top: 8px;
 }
-.chat-typing {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 1.4em;
-}
-.chat-typing > span {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--nw-ink-muted);
-  animation: chat-typing 1.2s var(--nw-ease-in-out) infinite;
-}
-.chat-typing > span:nth-child(2) {
-  animation-delay: 0.15s;
-}
-.chat-typing > span:nth-child(3) {
-  animation-delay: 0.3s;
-}
-@keyframes chat-typing {
-  0%,
-  60%,
-  100% {
-    opacity: 0.35;
-    translate: 0 0;
-  }
-  30% {
-    opacity: 1;
-    translate: 0 calc(var(--nw-motion) * -4px);
-  }
-}
 
-/* Empty conversation */
+/* Empty conversation: core EmptyState, a little below the top of the log */
 .chat-empty {
-  display: grid;
-  justify-items: center;
-  gap: 6px;
-  margin-top: 48px;
-  text-align: center;
-  animation: nw-rise-in var(--nw-duration-slow) var(--nw-ease-out);
-}
-.chat-empty > .nw-button {
-  margin-top: 6px;
+  margin-top: 28px;
 }
 
 /* ---- Composer ---------------------------------------------------------- */

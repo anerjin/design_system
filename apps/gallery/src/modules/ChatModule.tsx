@@ -6,9 +6,11 @@ import {
   Button,
   ChatBubble,
   Composer,
+  EmptyState,
   FileInput,
   Icon,
   Input,
+  Loading,
   ShimmeringText,
   type Color,
 } from '@neowave/core';
@@ -322,7 +324,7 @@ export function ChatModule() {
   });
   const avatarFor = (from: string) =>
     active.members ? (
-      <Avatar size="xs" initials={from.slice(1)} color="neutral" aria-hidden="true" />
+      <Avatar size="xs" name={from} color="neutral" aria-hidden="true" />
     ) : (
       <Avatar size="xs" initials={active.initials} color={active.color} aria-hidden="true" />
     );
@@ -411,8 +413,12 @@ export function ChatModule() {
               );
             })}
             {visible.length === 0 && (
-              <li className="chat-list-empty">
-                <Icon name="search" size={18} />‘{query.trim()}’와(과) 일치하는 대화가 없습니다.
+              <li>
+                <EmptyState
+                  size="sm"
+                  icon={<Icon name="search" size={16} />}
+                  description={`‘${query.trim()}’와(과) 일치하는 대화가 없습니다.`}
+                />
               </li>
             )}
           </ul>
@@ -466,14 +472,18 @@ export function ChatModule() {
             tabIndex={0}
           >
             {active.messages.length === 0 && (
-              <div className="chat-empty">
-                <Avatar size="md" initials={active.initials} color={active.color} />
-                <strong>{active.name}님과의 첫 대화</strong>
-                <span className="module-small">인사를 건네 대화를 시작해 보세요.</span>
-                <Button size="xs" variant="surface" onClick={() => send({ text: '안녕하세요! 👋' })}>
-                  👋 인사 보내기
-                </Button>
-              </div>
+              <EmptyState
+                size="sm"
+                className="chat-empty"
+                icon={<Avatar size="md" initials={active.initials} color={active.color} />}
+                title={`${active.name}님과의 첫 대화`}
+                description="인사를 건네 대화를 시작해 보세요."
+                actions={
+                  <Button size="xs" variant="surface" onClick={() => send({ text: '안녕하세요! 👋' })}>
+                    👋 인사 보내기
+                  </Button>
+                }
+              />
             )}
             {groups.map((group) => {
               const mine = group.from === 'me';
@@ -493,16 +503,14 @@ export function ChatModule() {
                         key={message.id}
                         side={mine ? 'end' : 'start'}
                         color={mine ? 'primary' : undefined}
-                        className="chat-bubble"
-                        data-status={message.status}
-                        data-first={first || undefined}
-                        avatar={
-                          mine ? undefined : lastInGroup ? (
-                            avatarFor(group.from)
-                          ) : (
-                            <span className="chat-avatar-spacer" aria-hidden="true" />
-                          )
+                        size="sm"
+                        position={
+                          group.messages.length === 1 ? 'single' : first ? 'first' : lastInGroup ? 'last' : 'middle'
                         }
+                        status={message.status === 'sending' ? 'sending' : failed ? 'failed' : undefined}
+                        className="chat-bubble"
+                        data-first={first || undefined}
+                        avatar={mine ? undefined : avatarFor(group.from)}
                         header={
                           first ? (
                             <>
@@ -523,7 +531,7 @@ export function ChatModule() {
                               <span className="chat-failed">
                                 <Icon name="circle-x" size={12} />
                                 전송 실패
-                                <Button size="xs" variant="link" onClick={() => retry(message)}>
+                                <Button size="xs" variant="link" inline onClick={() => retry(message)}>
                                   다시 보내기
                                 </Button>
                               </span>
@@ -548,7 +556,7 @@ export function ChatModule() {
                             </span>
                           </span>
                         ) : (
-                          <span className="chat-text">{message.text}</span>
+                          message.text
                         )}
                       </ChatBubble>
                     );
@@ -559,15 +567,12 @@ export function ChatModule() {
             {typer && (
               <ChatBubble
                 side="start"
+                size="sm"
                 className="chat-bubble chat-typing-bubble"
                 avatar={avatarFor(typer)}
                 aria-hidden="true"
               >
-                <span className="chat-typing">
-                  <span />
-                  <span />
-                  <span />
-                </span>
+                <Loading variant="dots" size="xs" />
               </ChatBubble>
             )}
           </div>
