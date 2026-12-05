@@ -2,9 +2,9 @@
 /**
  * NEOWAVE 제작 규칙 검사 — 만든 것이 제자리에 등록됐는지, 규칙을 어기지 않았는지 본다.
  *
- *   node .claude/skills/neowave-ui/scripts/check.mjs component <PascalName>   (예: Suggestions)
- *   node .claude/skills/neowave-ui/scripts/check.mjs module <id>              (예: faq)
- *   node .claude/skills/neowave-ui/scripts/check.mjs layout <id>              (예: team-chat)
+ *   node .claude/skills/neowave-design/scripts/check.mjs component <PascalName>   (예: Suggestions)
+ *   node .claude/skills/neowave-design/scripts/check.mjs module <id>              (예: faq)
+ *   node .claude/skills/neowave-design/scripts/check.mjs layout <id>              (예: team-chat)
  *
  * ✗ = 고쳐야 한다(종료 코드 1), △ = 확인해 볼 것. 타입 검사·테스트·빌드를 대신하지 않는다.
  */

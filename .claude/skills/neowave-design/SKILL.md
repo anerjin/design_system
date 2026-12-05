@@ -1,9 +1,9 @@
 ---
-name: neowave-ui
-description: NEOWAVE 디자인 시스템(@neowave/core 패키지 + apps/gallery)에서 UI를 만들고 고치는 규칙과 절차 — core 컴포넌트, 갤러리 모듈(NW-M-*), 레이아웃·페이지(NW-L-*), 스토리, 컴포넌트 CSS, --nw-* 토큰, 모션, 테마. 이 저장소에서 "컴포넌트 만들어줘", "모듈 추가해", "레이아웃/화면/페이지 만들어", "core로 옮겨", "공용으로 정리해", "스타일/애니메이션 고쳐", "다크모드에서 이상해" 같은 요청을 받거나, NW-C-/NW-M-/NW-L- 페이지 ID가 나오거나, packages/neowave·apps/gallery 아래의 TSX·CSS를 편집하기 전에는 반드시 이 스킬을 먼저 읽는다. Use for any NEOWAVE component, module, layout, page, story, token, motion or theme work in this repo, even when the request does not name the skill.
+name: neowave-design
+description: 네오웨이브 디자인 스킬 — NEOWAVE 디자인 시스템(@neowave/core 패키지 + apps/gallery)에서 UI를 만들고 고치는 규칙과 절차 — core 컴포넌트, 갤러리 모듈(NW-M-*), 레이아웃·페이지(NW-L-*), 스토리, 컴포넌트 CSS, --nw-* 토큰, 모션, 테마. 이 저장소에서 "컴포넌트 만들어줘", "모듈 추가해", "레이아웃/화면/페이지 만들어", "core로 옮겨", "공용으로 정리해", "스타일/애니메이션 고쳐", "다크모드에서 이상해" 같은 요청을 받거나, NW-C-/NW-M-/NW-L- 페이지 ID가 나오거나, packages/neowave·apps/gallery 아래의 TSX·CSS를 편집하기 전에는 반드시 이 스킬을 먼저 읽는다. Use for any NEOWAVE component, module, layout, page, story, token, motion or theme work in this repo, even when the request does not name the skill.
 ---
 
-# NEOWAVE UI 제작
+# 네오웨이브 디자인 스킬
 
 NEOWAVE는 React 디자인 시스템(`packages/neowave`, `@neowave/core`)과 그 카탈로그 앱(`apps/gallery`)이다.
 이 문서와 `references/`만 보고 컴포넌트·모듈·레이아웃을 이 저장소의 방식대로 만들 수 있게 썼다.
@@ -53,7 +53,7 @@ NEOWAVE는 React 디자인 시스템(`packages/neowave`, `@neowave/core`)과 그
    - 컴포넌트: `src/react/index.ts` export(+ type), `components/index.css` @import, `build-css.js` REQUIRED, 스토리(`title: '분류/이름'`, `parameters.gallery`)
    - 모듈: `modules/catalog.ts` 항목 + `pages/Modules.tsx`의 import와 `components` 맵
    - 레이아웃: `layouts/catalog.ts` 항목 + `pages/Layout.tsx`의 `examples` 맵 + `layouts/README.md` 표·설명
-5. **검사** — `node .claude/skills/neowave-ui/scripts/check.mjs <component|module|layout> <이름>`. ✗는 고치고 △는 읽어 본다.
+5. **검사** — `node .claude/skills/neowave-design/scripts/check.mjs <component|module|layout> <이름>`. ✗는 고치고 △는 읽어 본다.
 6. **확인** — 타입 검사·테스트 후 화면 2~3장(`scripts/shot.mjs`). 범위별 절차는 `references/verification.md`.
 7. **커밋** — 자기 경로만(`git commit -- <paths>`). core와 갤러리 변경은 커밋을 나눈다.
 

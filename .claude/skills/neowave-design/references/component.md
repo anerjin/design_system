@@ -30,7 +30,7 @@
 | 공개 API | `src/react/index.ts`의 분류 구역(공통 · Actions · Data display · Navigation · Feedback · Data input · Layout · Mockup · Extras · Effects — 스토리 분류와 같은 구역)에 `export { <Name>, 헬퍼 } from './<Name>';` + `export type { <Name>Props, … } from './<Name>';` |
 | 테스트 | `tests/<Name>.test.tsx` — 키보드·상태·ARIA가 있으면 반드시 |
 
-끝나면 `node .claude/skills/neowave-ui/scripts/check.mjs component <Name>`.
+끝나면 `node .claude/skills/neowave-design/scripts/check.mjs component <Name>`.
 
 ## 2. TSX 틀
 

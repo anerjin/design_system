@@ -46,7 +46,7 @@
 `ModuleFrame`이 바깥 Card, 아이콘+제목, 설명, "사용한 컴포넌트" 링크, PAGE ID 복사 버튼을 그린다.
 **모듈은 내용만 그린다**(자기 Card로 한 번 더 감싸지 않는다).
 
-끝나면 `node .claude/skills/neowave-ui/scripts/check.mjs module <id>`.
+끝나면 `node .claude/skills/neowave-design/scripts/check.mjs module <id>`.
 
 ## 2. TSX 틀
 

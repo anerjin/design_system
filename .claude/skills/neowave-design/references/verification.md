@@ -15,7 +15,7 @@
 
 | 무엇 | 명령 |
 |---|---|
-| 규칙·등록 검사 | `node .claude/skills/neowave-ui/scripts/check.mjs component <Name> \| module <id> \| layout <id>` |
+| 규칙·등록 검사 | `node .claude/skills/neowave-design/scripts/check.mjs component <Name> \| module <id> \| layout <id>` |
 | 패키지 타입 | `npm run typecheck` |
 | 갤러리 타입 | `npm run typecheck --workspace=apps/gallery` |
 | 패키지 테스트 | `npm test --workspace=packages/neowave` (한 파일: `packages/neowave`에서 `npx vitest run tests/<Name>.test.tsx`) |
@@ -33,19 +33,21 @@
 
 이 컴퓨터의 Chrome 확장 브라우저는 localhost를 열지 못한다. 대신:
 ```sh
-node .claude/skills/neowave-ui/scripts/shot.mjs NW-L-TEAM-CHAT --width 1440 --out <scratch>/team-chat.png
-node .claude/skills/neowave-ui/scripts/shot.mjs NW-M-FAQ --mode dark --selector "#NW-M-FAQ"
-node .claude/skills/neowave-ui/scripts/shot.mjs NW-L-MAIL --width 390 --theme swiss --reduced
-node .claude/skills/neowave-ui/scripts/shot.mjs "http://localhost:6006/iframe.html?id=navigation-tree--default&viewMode=story&globals=theme:neowave-dark;style:aero"
+node .claude/skills/neowave-design/scripts/shot.mjs NW-L-TEAM-CHAT --width 1440 --out <scratch>/team-chat.png
+node .claude/skills/neowave-design/scripts/shot.mjs NW-M-FAQ --mode dark --selector "#NW-M-FAQ"
+node .claude/skills/neowave-design/scripts/shot.mjs NW-L-MAIL --width 390 --theme swiss --reduced
+node .claude/skills/neowave-design/scripts/shot.mjs "http://localhost:6006/iframe.html?id=navigation-tree--default&viewMode=story&globals=theme:neowave-dark;style:aero"
 # 상호작용: 찍기 전에 페이지에서 식을 실행한다
-node .claude/skills/neowave-ui/scripts/shot.mjs NW-L-TEAM-CHAT --eval "(() => { const t = document.querySelector('textarea'); t.focus(); t.value = '@'; t.dispatchEvent(new Event('input', { bubbles: true })); return 'typed'; })()"
+node .claude/skills/neowave-design/scripts/shot.mjs NW-L-TEAM-CHAT --eval "(() => { const t = document.querySelector('textarea'); t.focus(); t.value = '@'; t.dispatchEvent(new Event('input', { bubbles: true })); return 'typed'; })()"
 ```
 PNG를 Read 도구로 열어 본다. 출력에 페이지 오류(console.error·예외)와 문서 가로 넘침이 나온다.
 
 주의:
 - **한 번에 브라우저 하나.** 여러 개를 동시에 띄우면 메모리가 바닥나 다른 세션의 작업까지 죽는다.
 - React 입력은 `value`만 바꾸면 반응하지 않는다. 네이티브 setter(`Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(t, '@')`) 뒤 `input` 이벤트를 보낸다.
-- 차트·진입 애니메이션이 있는 화면은 `--wait 2500`. 빈 화면처럼 보이면 버그라고 하기 전에 한 번 더 찍는다(타이밍).
+- 스크립트는 화면이 다 뜰 때까지(예제 미리보기 iframe, 지연 로딩, 글꼴) 기다린 뒤 `--wait`(기본 800ms)만큼 더 기다리고 찍는다.
+  차트·긴 진입 애니메이션이 있는 화면은 `--wait 2500`. 처음 여는 화면은 Vite가 컴파일하느라 느리다 —
+  `△ …초 안에 화면이 다 뜨지 않았다`가 나오면 버그라고 하기 전에 `--timeout 40000`으로 다시 찍는다.
 - 안쪽에서 스크롤하는 레이아웃은 문서가 아니라 그 스크롤러의 `scrollWidth - clientWidth`로 넘침을 본다(`--eval`).
 - 확인할 폭: 1440 · 768 · 390(필요하면 320). 모드: 라이트·다크. 스타일 테마는 공용 CSS·토큰을 바꿨을 때만.
 

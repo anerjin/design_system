@@ -26,7 +26,7 @@
 
 그룹(`layoutGroups`): 인증 · 대시보드 · 업무 앱 · 에디터 · 콘텐츠 · 커머스 · 시스템.
 
-끝나면 `node .claude/skills/neowave-ui/scripts/check.mjs layout <id>`.
+끝나면 `node .claude/skills/neowave-design/scripts/check.mjs layout <id>`.
 
 ## 2. 루트 크기와 반응형
 
