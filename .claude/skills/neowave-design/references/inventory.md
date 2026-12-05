@@ -55,6 +55,8 @@
 | 페이지 첫 화면 / 하단 | `Hero` / `Footer` |
 | 기기·창 틀 | `MockupBrowser`, `MockupWindow`, `MockupPhone`, `MockupCode` |
 | 아이콘 | `Icon name="…"` (Lucide, 레지스트리에 있는 이름만) |
+| 평균 점수 + 별 + 점수별 분포 막대(누르면 그 점수만) | `RatingSummary counts={[5점…1점]} selected onSelect` (`layout` stack/side, `size` sm/md, `allLabel`, `countLabel`). 리뷰·수강평·후기 화면에서 막대를 손으로 그리지 않는다 |
+| 디지털 상품 결제(강의·서비스 — 배송 없음) | `CheckoutModule shipping={false}` (+ `subtotalLabel`·`doneTitle`·`doneActions`)를 Modal 안에. 결제 수단·쿠폰·확인·완료 화면을 다시 만들지 않는다 |
 | 색 고르기(hex 칸 + 채도·밝기 면 + 색상 막대 + 추천 색) | `ColorPicker` (`presets`, `size` sm/md/lg, 폼에는 `name`). 브라우저 `<input type="color">`를 쓰지 않는다 |
 | 섹션 머리(머리글 → 제목 → 설명 → 버튼), 앱 화면 페이지 머리 | `SectionHeading` (`size` sm 설정 구역·md 카드 섹션·lg 랜딩, 대시보드·관리 화면 머리는 `variant="page"`(고정 24px, strong), `align`, `eyebrow`(문자열=오버라인, 요소=그대로)·`eyebrowIcon`, `titleProps`로 id·tabIndex) |
 | 글자 스타일(제목·본문 크기), 머리글 한 줄 | `Typography`(머리글은 `variant="overline"`) 또는 `--nw-text-*` 토큰 |
@@ -74,8 +76,10 @@
 | `announce.tsx` | `useAnnouncer()` + `<LiveRegion message />` | 화면마다 `aria-live` 문단 |
 | `motion.ts` | `prefersReducedMotion()`, `scrollBehavior()` | 로컬 `matchMedia` |
 | `keyboard.ts` | `isTypingTarget(target, { except })` — 전역 단축키가 입력칸을 비켜설 때 | 화면마다 다른 `isTyping` 복사 |
+| `hash.ts` | `layoutPage(pageId, params)` 레이아웃 주소, `hashParam(name)`, `useHashParam(name)`(hashchange를 따라간다) | 화면마다 `location.hash.split('?')` |
 
-여러 레이아웃이 함께 쓰는 부품: `layouts/WorkspaceSidebar.tsx`, `layouts/dashboardShared.tsx`(카드 순차 진입 `stagger(i)`, `useSectionNav`/`SectionMenu`, `useTokenColors`), `layouts/MetricCards.tsx`(지표 카드 줄 — Card + Stat sm, N → 2 → 1, `figurePosition`·`variant`), `layouts/AdminConsole.tsx`(관리 콘솔 틀 — 사이드바 + 페이지 제목, 사용자·주문·로그 화면), `layouts/EntryFrame.tsx`(로그인·가입·재설정 틀 — center · split · showcase), `layouts/landing-site.tsx`(랜딩 공용 틀 — Navbar 머리·섹션 띠·드러남·Footer, `LandingStats` 숫자 줄, `LandingSiteDetails` 이름–값). 모듈 쪽 공용: `modules/VerifyCode.tsx`(코드 확인 블록).
+여러 레이아웃이 함께 쓰는 부품: `layouts/WorkspaceSidebar.tsx`, `layouts/dashboardShared.tsx`(카드 순차 진입 `stagger(i)`, `useSectionNav`/`SectionMenu`, `useTokenColors`), `layouts/MetricCards.tsx`(지표 카드 줄 — Card + Stat sm, N → 2 → 1, `figurePosition`·`variant`), `layouts/AdminConsole.tsx`(관리 콘솔 틀 — 사이드바 + 페이지 제목, 사용자·주문·로그 화면), `layouts/EntryFrame.tsx`(로그인·가입·재설정 틀 — center · split · showcase), `layouts/landing-site.tsx`(랜딩 공용 틀 — Navbar 머리·섹션 띠·드러남·Footer, `LandingStats` 숫자 줄, `LandingSiteDetails` 이름–값).
+사이트형 앱 화면(쇼핑몰·강의·마켓): `layouts/site-frame.tsx`(`SiteFrame` — 브랜드·메뉴·검색·동작 머리줄 + 안에서 스크롤하는 본문), `layouts/catalog-browse.tsx`(`CatalogBrowse` — 필터 옆 칸/서랍·개수·정렬·칩·카드 격자·더 보기, 조각 `CatalogFilterChecks`·`CatalogFilterRange`·`CatalogFilterGroup`), `layouts/thumb-art.tsx`(`ThumbArt` — 사진 대신 회색조 톤 그림), `layouts/section-nav.tsx`(`useSectionSpy` + `SectionNav` — 스크롤 상자 안 가로 구역 목차, &section= 딥 링크. 문서 스크롤 + 사이드 메뉴는 dashboardShared의 `useSectionNav`/`SectionMenu`), `layouts/course-site.tsx`(강의 사이트 머리줄·`CourseCard`·`CoursePrice`·찜/수강 상태). 모듈 쪽 공용: `modules/VerifyCode.tsx`(코드 확인 블록).
 모듈 틀: `modules/ModuleFrame.tsx`. 모듈 공용 배치 클래스: `modules/modules.css`의 `module-row`·`module-stack`·`module-form`·`module-field`·`module-fill`·`module-muted`·`module-small`·`module-note`(module.md §3). 빈 상태는 `module-empty`가 아니라 core `EmptyState`. 예제 배치 클래스: `packages/neowave/src/styles/examples.css`(`ex-*`).
 
 ## PAGE ID로 위치 찾기
