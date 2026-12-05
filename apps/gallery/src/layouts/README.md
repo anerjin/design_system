@@ -46,6 +46,7 @@ gallery toolbar and preview container. Without a page ID the first layout (the l
 | 도구 · 편집기 | `NW-L-DOCS-EDITOR` | 문서 편집기 | `DocsEditorLayout.tsx`, `docs-editor-*.ts(x)`, `docs-editor.css` |
 | 도구 · 편집기 | `NW-L-CODE-EDITOR` | 코드 편집기 | `CodeEditorLayout.tsx`, `code-editor-*.ts(x)`, `code-editor.css` |
 | 도구 · 편집기 | `NW-L-CODE-START` | 코드 편집 시작 | `CodeStartLayout.tsx`, `code-start-*.ts(x)`, `code-start.css` |
+| 도구 · 편집기 | `NW-L-SPREADSHEET` | 스프레드시트 | `SpreadsheetLayout.tsx`, `spreadsheet-model.ts`, `spreadsheet-grid.tsx`, `spreadsheet.css` |
 | 도구 · 작업 공간 | `NW-L-THREE-COLUMN` | 3단 레이아웃 | `ThreeColumnLayout.tsx`, `LayoutOptions.tsx`, `LayoutChat.tsx`, `ChatModelPicker.tsx`, `use*.ts`, `three-column.css`, `layout-chat.css`, `chat-model-picker.css` |
 | 도구 · 작업 공간 | `NW-L-WHITEBOARD` | 화이트보드 | `WhiteboardLayout.tsx`, `whiteboard-model.ts`, `whiteboard-canvas.tsx`, `whiteboard-panels.tsx`, `whiteboard.css` |
 | 도구 · 작업 공간 | `NW-L-NOTES` | 메모 | `NotesLayout.tsx`, `notes-data.ts`, `notes-editor.tsx`, `notes.css` |
@@ -447,6 +448,18 @@ Every one keeps its data in memory for the mounted example and contacts no servi
   `calendar-app-model.ts`, pure, `calendar-app-model.test.mjs`). Keyboard: month cells move with arrows, PageUp/Down,
   Home/End, Enter opens the day; events move 15 min (↑↓, Shift 1 h), a day (←→), resize (Alt+↑↓), delete; T, M/W/D, N,
   ?. A short first load, a holiday calendar that fails once (retry), and empty states for a quiet day or no calendars.
+- **스프레드시트** (`SpreadsheetLayout`, `spreadsheet-model.ts` · `spreadsheet-grid.tsx`): a 50 × 12 grid with a sticky header
+  row, row numbers and an optional frozen first row; a formula bar (name box jumps to B3 / A1:C5, fx shows the raw input) and a
+  status bar (sum · average · count of the range, the active cell's error explained). One input floats over the active cell
+  and takes every key, so typing (Korean IME too) starts an edit in place; Enter/F2/double click edit, Enter · Tab commit and
+  move, Esc cancels; while typing a formula, clicking or dragging cells inserts A1 / A1:B5. Formulas: + - * / ^ &, comparisons,
+  SUM AVERAGE MIN MAX COUNT COUNTA ROUND ABS IF; errors #DIV/0! #REF! #NAME? #VALUE! #CIRC! #ERROR! spread to dependents
+  (`spreadsheet-model.ts`, pure, `spreadsheet-model.test.mjs`). Drag or Shift+arrows select ranges, Ctrl+arrows jump to the
+  data edge, Ctrl+A picks the block then the sheet; headers select whole rows/columns. Column edges drag or Alt+←/→ (double click or the 행 · 열 menu fits
+  the content). Rows/columns insert and delete with references following (deleted ones → #REF!), sort by the active column
+  inside the block (formulas move with their rows), copy/cut/paste as TSV (internal copies shift relative references; a single
+  value fills a range; the sheet grows to fit), 100-step undo/redo, CSV download, a blank sheet with an empty state, and a
+  "저장 중… / 저장됨" indicator. Ctrl+/ lists the keys. Below 720px the tool labels hide; the grid scrolls both ways.
   Below 900px the left column is a Drawer; below 640px the week scrolls sideways and month chips become color bars.
 - **팀 메신저** (`TeamChatLayout`): workspace rail, channel and DM sidebar (unread, mentions,
   presence), grouped messages with markdown-style formatting, reactions, pins, search,

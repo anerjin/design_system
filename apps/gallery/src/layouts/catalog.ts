@@ -254,6 +254,14 @@ export const layoutCatalog = [
     source: 'CodeStartLayout.tsx',
   },
   {
+    id: 'spreadsheet',
+    pageId: 'NW-L-SPREADSHEET',
+    title: '스프레드시트',
+    tab: 'tool',
+    group: '편집기',
+    source: 'SpreadsheetLayout.tsx',
+  },
+  {
     id: 'three-column',
     pageId: 'NW-L-THREE-COLUMN',
     title: '3단 레이아웃',

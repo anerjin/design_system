@@ -50,6 +50,7 @@ import { StaySearchLayout } from '../layouts/StaySearchLayout';
 import { StayDetailLayout } from '../layouts/StayDetailLayout';
 import { FoodOrderLayout } from '../layouts/FoodOrderLayout';
 import { CodeStartLayout } from '../layouts/CodeStartLayout';
+import { SpreadsheetLayout } from '../layouts/SpreadsheetLayout';
 import { findLayout, layoutTabs, layoutsInTab } from '../layouts/catalog';
 import { layoutHref } from '../router';
 import '../layouts/layouts.css';
@@ -98,6 +99,7 @@ const examples = {
   'docs-editor': DocsEditorLayout,
   'code-editor': CodeEditorLayout,
   'code-start': CodeStartLayout,
+  'spreadsheet': SpreadsheetLayout,
   'team-chat': TeamChatLayout,
   'course': CourseLayout,
   'course-catalog': CourseCatalogLayout,
