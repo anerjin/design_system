@@ -49,21 +49,6 @@ export const isSettingsSection = (value: unknown): value is SettingsSectionId =>
 
 export const sectionOf = (id: SettingsSectionId) => SETTINGS_SECTIONS.find((section) => section.id === id)!;
 
-/** 주소의 `&section=` — 없거나 모르는 값이면 null(넓으면 기본 섹션, 좁으면 섹션 목록) */
-export function readSectionParam(hash: string): SettingsSectionId | null {
-  const value = new URLSearchParams(hash.split('?')[1] ?? '').get('section');
-  return isSettingsSection(value) ? value : null;
-}
-
-/** 지금 주소에서 `section`만 바꾼(null이면 뺀) 해시 */
-export function withSectionParam(hash: string, section: SettingsSectionId | null): string {
-  const [path, query = ''] = hash.split('?');
-  const params = new URLSearchParams(query);
-  if (section) params.set('section', section);
-  else params.delete('section');
-  const next = params.toString();
-  return next ? `${path}?${next}` : path;
-}
 
 /* ---- 저장 바가 다루는 값 ---------------------------------------------- */
 

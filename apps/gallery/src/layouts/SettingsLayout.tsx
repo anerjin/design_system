@@ -2,6 +2,7 @@ import './settings.css';
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { ActionBar, Avatar, Button, EmptyState, Icon, Input, Menu, SectionHeading, Status, type MenuItem } from '@neowave/core';
 import { LiveRegion } from '../shared/announce';
+import { hashParam, layoutPage } from '../shared/hash';
 import { prefersReducedMotion, scrollBehavior } from '../shared/motion';
 import { notify } from '../shared/toast';
 import { isEmail } from '../shared/validate';
@@ -12,11 +13,10 @@ import {
   SETTINGS_INITIAL,
   SETTINGS_SECTIONS,
   SLUG_PATTERN,
-  readSectionParam,
+  isSettingsSection,
   searchSettings,
   sectionOf,
   settingsChanges,
-  withSectionParam,
   type SettingsKey,
   type SettingsSearchItem,
   type SettingsSectionId,
@@ -33,13 +33,21 @@ import { SETTINGS_SECTION_BODY } from './settings-sections';
 
 type Job = { target?: string; focus?: 'heading' | 'nav' };
 
+const PAGE_ID = 'NW-L-SETTINGS';
+
+/** 주소의 `&section=` — 없거나 모르는 값이면 null(넓으면 마지막 섹션, 좁으면 섹션 목록) */
+function sectionFromHash(): SettingsSectionId | null {
+  const value = hashParam('section');
+  return isSettingsSection(value) ? value : null;
+}
+
 /** 검색으로 찾아간 칸을 표시할 줄 — 칸 하나, 설정 한 줄, 표 한 줄, 상태 줄, 카드 순으로 가까운 것 */
 const FLASH_ROW = '.module-field, .nw-setting-row, tr, .settings-status, .settings-inline-form, .settings-card, .settings-danger';
 const FOCUSABLE = 'input:not([type="hidden"]), select, textarea, button, [tabindex]:not([tabindex="-1"])';
 
 export function SettingsLayout() {
   const base = useId();
-  const [section, setSection] = useState<SettingsSectionId | null>(() => readSectionParam(window.location.hash));
+  const [section, setSection] = useState<SettingsSectionId | null>(sectionFromHash);
   /** 좁은 화면에서 목록으로 돌아와도 마지막 섹션은 기억한다(메뉴에 표시, 넓어지면 그 섹션) */
   const [last, setLast] = useState<SettingsSectionId>(section ?? DEFAULT_SECTION);
   const shown = section ?? last;
@@ -57,7 +65,7 @@ export function SettingsLayout() {
 
   // 주소가 바깥에서 바뀌면(붙여 넣기, 뒤로 가기) 따라간다
   useEffect(() => {
-    const follow = () => setSection(readSectionParam(window.location.hash));
+    const follow = () => setSection(sectionFromHash());
     window.addEventListener('hashchange', follow);
     return () => window.removeEventListener('hashchange', follow);
   }, []);
@@ -67,9 +75,12 @@ export function SettingsLayout() {
     if (!visited.includes(shown)) setVisited((list) => [...list, shown]);
   }, [section, shown, visited]);
 
-  /** 섹션을 연다(null이면 좁은 화면의 섹션 목록). 주소만 바꾸고 갤러리 라우터는 건드리지 않는다 */
+  /**
+   * 섹션을 연다(null이면 좁은 화면의 섹션 목록). 주소는 replaceState로만 바꾼다 — hashchange를 내면 갤러리 라우터가
+   * 페이지 전체를 교차 페이드하고 맨 위로 올린다. 바깥에서 바뀐 주소는 위의 hashchange가 따라간다
+   */
   const go = (next: SettingsSectionId | null, then: Job) => {
-    const hash = withSectionParam(window.location.hash, next);
+    const hash = layoutPage(PAGE_ID, { section: next });
     if (hash !== window.location.hash) window.history.replaceState(window.history.state, '', hash);
     setSection(next);
     setJob((current) => ({ tick: current.tick + 1, job: then }));
