@@ -91,6 +91,7 @@ const REQUIRED = [
   '.nw-button--primary',
   '.nw-loading--spinner',
   '.nw-empty-state__icon',
+  '.nw-shortcut-list__row',
   '.nw-card',
   '.nw-modal',
   '.nw-input',

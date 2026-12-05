@@ -1,0 +1,87 @@
+/* NEOWAVE ShortcutList — 키보드 단축키 안내 목록
+ *
+ *   .nw-shortcut-list                 루트. 묶음이 있으면 auto-fit 칸으로 흐른다
+ *     --sm | --md                     크기 (sm = 좁은 패널, 글자 xs·Kbd xs)
+ *     .nw-shortcut-list__group        묶음 (section, --i = 순서)
+ *       .nw-shortcut-list__title      묶음 이름 (overline)
+ *     .nw-shortcut-list__items        dl
+ *       .nw-shortcut-list__row        하는 일 | 키 — 좁으면 키가 다음 줄로
+ *         .nw-shortcut-list__label    dt
+ *         .nw-shortcut-list__keys     dd (KbdGroup들)
+ *           .nw-shortcut-list__or     대안 사이 '또는'
+ *
+ * Motion: 묶음이 순서대로 떠오른다(nw-rise-in + --nw-stagger). reduced motion에서는 거리가 0.
+ */
+@layer components {
+  .nw-shortcut-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: 1.25rem 1.75rem;
+    font-size: var(--nw-text-sm);
+    line-height: var(--nw-text-sm-leading);
+  }
+
+  .nw-shortcut-list--sm {
+    gap: 1rem 1.25rem;
+    font-size: var(--nw-text-xs);
+    line-height: var(--nw-text-xs-leading);
+  }
+
+  .nw-shortcut-list__group {
+    display: grid;
+    align-content: start;
+    gap: 0.375rem;
+    min-width: 0;
+    animation: nw-rise-in var(--nw-transition-base) both;
+    animation-delay: calc(var(--i, 0) * var(--nw-stagger));
+  }
+
+  .nw-shortcut-list .nw-shortcut-list__title {
+    margin: 0;
+    color: var(--nw-ink-muted);
+    font-size: var(--nw-text-xs);
+    font-weight: var(--nw-weight-strong);
+    letter-spacing: var(--nw-overline-tracking);
+    text-transform: var(--nw-overline-transform);
+  }
+
+  .nw-shortcut-list__items {
+    display: grid;
+    min-width: 0;
+    margin: 0;
+  }
+
+  .nw-shortcut-list__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem 0.75rem;
+    padding-block: 0.375rem;
+    border-bottom: var(--nw-divider-width) solid var(--nw-divider-color);
+  }
+
+  .nw-shortcut-list__row:last-child {
+    border-bottom: 0;
+  }
+
+  .nw-shortcut-list__label {
+    flex: 1 1 9rem;
+    min-width: 0;
+    color: var(--nw-ink);
+  }
+
+  .nw-shortcut-list__keys {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.375rem;
+    margin: 0 0 0 auto;
+  }
+
+  .nw-shortcut-list__or {
+    color: var(--nw-ink-subtle);
+    font-size: var(--nw-text-xs);
+  }
+}
