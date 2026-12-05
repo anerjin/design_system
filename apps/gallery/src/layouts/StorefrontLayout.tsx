@@ -7,6 +7,7 @@ import { CATEGORIES, FREE_SHIPPING, PRODUCTS, SHIPPING_FEE, type Category, type 
 import { SiteFrame } from './site-frame';
 import { ThumbArt } from './thumb-art';
 import { CatalogBrowse, CatalogFilterChecks, CatalogFilterRange, CatalogFilters, type CatalogChip } from './catalog-browse';
+import { ListingCard, ListingPrice, ListingRating } from './listing-card';
 
 import { won } from '../shared/format';
 
@@ -172,64 +173,56 @@ export function StorefrontLayout() {
   );
 
   const renderCard = (product: Product) => {
-    const wished = wish.includes(product.id);
     const sale = product.listPrice ? Math.round((1 - product.price / product.listPrice) * 100) : 0;
+    const badges = [
+      product.isNew && (
+        <Badge key="new" size="sm">
+          NEW
+        </Badge>
+      ),
+      sale > 0 && (
+        <Badge key="sale" size="sm" color="error" variant="soft">
+          -{sale}%
+        </Badge>
+      ),
+      !product.inStock && (
+        <Badge key="out" size="sm" variant="soft">
+          품절
+        </Badge>
+      ),
+    ].filter(Boolean);
     return (
-      <article className="storefront-card">
-        <div className="storefront-card-media">
-          <ProductArt product={product} />
-          <div className="storefront-card-badges">
-            {product.isNew && <Badge size="sm">NEW</Badge>}
-            {sale > 0 && (
-              <Badge size="sm" color="error" variant="soft">
-                -{sale}%
-              </Badge>
-            )}
-            {!product.inStock && (
-              <Badge size="sm" variant="soft">
-                품절
-              </Badge>
-            )}
-          </div>
-          <Button
-            size="sm"
-            variant="surface"
-            shape="circle"
-            color="error"
-            className="storefront-wish"
-            pressed={wished}
-            aria-label={`${product.name} 찜하기`}
-            onClick={() => toggleWish(product.id)}
-          >
-            <Icon name="heart" size={16} />
-          </Button>
+      <ListingCard
+        className="storefront-card"
+        media={<ProductArt product={product} />}
+        badges={badges.length ? badges : undefined}
+        wish={{ pressed: wish.includes(product.id), label: `${product.name} 찜하기`, onToggle: () => toggleWish(product.id) }}
+        overlay={
           <Button size="xs" variant="surface" className="storefront-quick" onClick={() => openQuick(product)}>
             빠르게 보기
           </Button>
-        </div>
-        <div className="storefront-card-body">
-          <h3 className="storefront-card-name">
-            <button type="button" onClick={() => openQuick(product)}>
-              {product.name}
-            </button>
-          </h3>
-          <div className="storefront-rating">
-            <Icon name="star" size={12} fill="currentColor" />
-            {product.rating.toFixed(1)}
-            <span className="storefront-muted">({product.reviews})</span>
-          </div>
-          <div className="storefront-price">
-            <strong>{won(product.price)}</strong>
-            {product.listPrice && <s className="storefront-muted">{won(product.listPrice)}</s>}
-          </div>
-          <div className="storefront-card-foot">
+        }
+        title={product.name}
+        onOpen={() => openQuick(product)}
+        foot={
+          <>
             {product.freeShipping && <span className="storefront-muted">무료배송</span>}
-            <Button size="xs" variant={product.inStock ? 'outline' : 'ghost'} disabled={!product.inStock} aria-label={product.inStock ? `${product.name} 담기` : `${product.name} 품절`} onClick={() => addToCart(product)}>
+            <Button
+              size="xs"
+              variant={product.inStock ? 'outline' : 'ghost'}
+              className="storefront-add"
+              disabled={!product.inStock}
+              aria-label={product.inStock ? `${product.name} 담기` : `${product.name} 품절`}
+              onClick={() => addToCart(product)}
+            >
               {product.inStock ? '담기' : '품절'}
             </Button>
-          </div>
-        </div>
-      </article>
+          </>
+        }
+      >
+        <ListingRating value={product.rating} count={product.reviews} />
+        <ListingPrice price={product.price} listPrice={product.listPrice} />
+      </ListingCard>
     );
   };
 
@@ -341,10 +334,7 @@ export function StorefrontLayout() {
                   <Rating value={Math.round(quick.rating)} readOnly size="sm" aria-label={`평점 ${quick.rating}점`} />
                   {quick.rating.toFixed(1)} <span className="storefront-muted">리뷰 {quick.reviews}개</span>
                 </div>
-                <div className="storefront-price storefront-price--lg">
-                  <strong>{won(quick.price)}</strong>
-                  {quick.listPrice && <s className="storefront-muted">{won(quick.listPrice)}</s>}
-                </div>
+                <ListingPrice price={quick.price} listPrice={quick.listPrice} size="lg" />
                 <p className="storefront-muted">{quick.description}</p>
                 <label className="storefront-group-title" htmlFor={`${id}-color`}>
                   색상

@@ -1,0 +1,171 @@
+import './listing-card.css';
+import type { ReactNode } from 'react';
+import { Button, Icon } from '@neowave/core';
+import { formatNumber, won } from '../shared/format';
+
+/*
+ * 목록 카드 — 쇼핑몰 상품 · 강의 · 마켓 서비스가 같이 쓰는 카드 틀(catalog-browse 칸, 추천 줄, 관련 목록).
+ *
+ *   <ListingCard media badges wish overlay before title href|onOpen headingLevel foot>{제목 아래 줄들}</ListingCard>
+ *     media    썸네일(ThumbArt 등). badges는 왼쪽 위, wish는 오른쪽 위 하트 버튼, overlay는 화면이 자리 잡는 것
+ *     title    href면 카드 전체를 덮는 링크(포커스 고리는 카드에), onOpen이면 제목만 누르는 버튼
+ *     before   제목 위 줄(판매자 등), children은 제목 아래 줄, foot은 맨 아래 양 끝 줄
+ *   <ListingRating value count extra />   ★ 4.8 (1,284) · extra
+ *   <ListingPrice price listPrice rate free from size />   20% ₩39,000 ₩49,000 / 무료 / ₩120,000~
+ *
+ * 테두리·hover 그림자, 제목 링크와 포커스 고리, 하트·배지 자리, 본문 여백, 제목 두 줄 자르기는 여기서 맡는다.
+ * 화면마다 다른 것(빠르게 보기·담기 버튼, 수강 중 배지, 판매자 등급)은 슬롯으로 넣는다.
+ */
+
+const cx = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(' ');
+
+export interface ListingCardWish {
+  pressed: boolean;
+  /** 버튼 이름 — ‘○○ 찜하기’ */
+  label: string;
+  onToggle: () => void;
+}
+
+export interface ListingCardProps {
+  media: ReactNode;
+  badges?: ReactNode;
+  wish?: ListingCardWish;
+  /** 그림 위에 화면이 직접 자리 잡는 것(빠르게 보기 버튼 등). href 카드라면 z-index: 1을 준다 */
+  overlay?: ReactNode;
+  /** 제목 위 줄 */
+  before?: ReactNode;
+  title: ReactNode;
+  /** 제목이 카드 전체를 덮는 링크가 된다 */
+  href?: string;
+  /** href가 없을 때 제목 버튼(빠르게 보기 등) */
+  onOpen?: () => void;
+  /** @default 'h3' */
+  headingLevel?: 'h2' | 'h3';
+  /** 맨 아래 줄 — 양 끝으로 벌어진다 */
+  foot?: ReactNode;
+  /** 제목 아래 줄들(평점 · 가격 · 메타) */
+  children?: ReactNode;
+  className?: string;
+}
+
+export function ListingCard({ media, badges, wish, overlay, before, title, href, onOpen, headingLevel = 'h3', foot, children, className }: ListingCardProps) {
+  const Heading = headingLevel;
+  return (
+    <article className={cx('listing-card', !!href && 'listing-card--link', className)}>
+      <div className="listing-card-media">
+        {media}
+        {badges && <div className="listing-card-badges">{badges}</div>}
+        {wish && (
+          <Button
+            size="sm"
+            variant="surface"
+            shape="circle"
+            color="error"
+            className="listing-card-wish"
+            pressed={wish.pressed}
+            aria-label={wish.label}
+            onClick={wish.onToggle}
+          >
+            <Icon name="heart" size={16} />
+          </Button>
+        )}
+        {overlay}
+      </div>
+      <div className="listing-card-body">
+        {before}
+        <Heading className="listing-card-title">
+          {href ? (
+            <a href={href} className="listing-card-link">
+              {title}
+            </a>
+          ) : (
+            <button type="button" className="listing-card-open" onClick={onOpen}>
+              {title}
+            </button>
+          )}
+        </Heading>
+        {children}
+        {foot && <div className="listing-card-foot">{foot}</div>}
+      </div>
+    </article>
+  );
+}
+
+/* ---- 평점 ---------------------------------------------------------------- */
+
+export interface ListingRatingProps {
+  value: number;
+  /** 후기 수 */
+  count: number;
+  /** 뒤에 흐리게 붙는 말 — ‘· 수강생 1,200명’ */
+  extra?: ReactNode;
+}
+
+export function ListingRating({ value, count, extra }: ListingRatingProps) {
+  return (
+    <span className="listing-rating">
+      <Icon name="star" size={12} fill="currentColor" aria-hidden="true" />
+      <span className="nw-sr-only">평점 </span>
+      <strong>{value.toFixed(1)}</strong>
+      <span className="listing-muted">
+        <span className="nw-sr-only">후기 </span>({formatNumber(count)})
+      </span>
+      {extra && <span className="listing-muted">{extra}</span>}
+    </span>
+  );
+}
+
+/* ---- 가격 ---------------------------------------------------------------- */
+
+export type ListingPriceSize = 'md' | 'lg' | 'xl';
+
+const PRICE_SIZE: Record<ListingPriceSize, string> = {
+  md: 'listing-price--md',
+  lg: 'listing-price--lg',
+  xl: 'listing-price--xl',
+};
+
+export interface ListingPriceProps {
+  price: number;
+  /** 원래 가격 — price보다 크면 줄 그어 뒤에 */
+  listPrice?: number;
+  /** 할인율(%)을 앞에 */
+  rate?: boolean;
+  /** ‘무료’ */
+  free?: boolean;
+  /** ‘~’ — 가장 싼 패키지부터 */
+  from?: boolean;
+  /** md 카드 · lg 창 · xl 상세 구매 카드 @default 'md' */
+  size?: ListingPriceSize;
+  className?: string;
+}
+
+export function ListingPrice({ price, listPrice, rate = false, free = false, from = false, size = 'md', className }: ListingPriceProps) {
+  const sale = !!listPrice && listPrice > price;
+  return (
+    <span className={cx('listing-price', PRICE_SIZE[size], className)}>
+      {free ? (
+        <strong>무료</strong>
+      ) : (
+        <>
+          {rate && sale && <span className="listing-price-rate">{Math.round((1 - price / listPrice!) * 100)}%</span>}
+          <strong>
+            {won(price)}
+            {from && (
+              <span className="listing-price-from">
+                <span aria-hidden="true">~</span>
+                <span className="nw-sr-only">부터</span>
+              </span>
+            )}
+          </strong>
+          {sale && (
+            <s>
+              <span className="nw-sr-only">원래 가격 </span>
+              {won(listPrice!)}
+            </s>
+          )}
+        </>
+      )}
+    </span>
+  );
+}

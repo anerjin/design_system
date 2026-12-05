@@ -1,65 +1,19 @@
-/* 서비스 마켓 공용 (market-shared.tsx) — 카드 · 등급 · 평점 · 가격. 틀(머리줄 + 본문)은 site-frame.css.
- * 카드는 강의 카드(course-card)와 같은 틀: 제목 링크가 카드 전체를 덮고, 찜 버튼만 그 위에 있다.
- * 움직임: 목록 틀(catalog-browse)이 카드를 차례로 띄우고 들어 올린다. 여기서는 테두리·그림자만.
+/* 서비스 마켓 공용 (market-shared.tsx) — 마켓에만 있는 것. 카드 틀 · 평점 · 가격은 listing-card.css,
+ * 머리줄 + 본문은 site-frame.css.
+ *   .market-card-headline   썸네일 위 큰 글씨(왼쪽 아래, 두 줄)
+ *   .market-card-seller     카드 제목 위 판매자 · 등급 줄
+ *   .market-level           판매자 등급 배지
+ * 움직임 없음 — 카드의 hover와 차례로 뜨는 것은 listing-card · catalog-browse가 맡는다.
  */
 .market-muted {
   color: var(--nw-ink-muted);
   font-weight: 400;
 }
-
-/* ---- 등급 · 평점 · 가격 ----------------------------------------------------- */
 .market-level {
   flex: none;
   gap: 3px;
 }
-.market-rating {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px;
-  font-size: var(--nw-text-xs);
-  font-variant-numeric: tabular-nums;
-}
-.market-rating > svg {
-  color: var(--nw-warning);
-}
-.market-price {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 2px;
-  font-variant-numeric: tabular-nums;
-}
-.market-price strong {
-  font-size: var(--nw-text-base);
-}
 
-/* ---- 카드 ---------------------------------------------------------------- */
-.market-card {
-  position: relative;
-  display: grid;
-  grid-template-rows: auto 1fr;
-  min-width: 0;
-  overflow: hidden;
-  border: var(--nw-border-width) solid var(--nw-line);
-  border-radius: var(--nw-radius-lg);
-  background: var(--nw-card);
-  transition:
-    box-shadow var(--nw-transition-fast),
-    border-color var(--nw-transition-fast);
-}
-@media (hover: hover) and (pointer: fine) {
-  .market-card:hover {
-    border-color: var(--nw-line-strong);
-    box-shadow: var(--nw-shadow-md);
-  }
-}
-.market-card:has(.market-card-link:focus-visible) {
-  box-shadow: var(--nw-focus-ring);
-}
-.market-card-media {
-  position: relative;
-}
-/* 썸네일 위 큰 글씨 — 왼쪽 아래, 두 줄 */
 .market-card-headline {
   place-self: end start;
   max-width: 85%;
@@ -70,18 +24,6 @@
   line-height: 1.25;
   letter-spacing: var(--nw-tracking-tight);
   white-space: pre-line;
-}
-.market-card-wish {
-  position: absolute;
-  z-index: 1;
-  top: 6px;
-  inset-inline-end: 6px;
-}
-.market-card-body {
-  display: grid;
-  align-content: start;
-  gap: 6px;
-  padding: 12px 14px 14px;
 }
 .market-card-seller {
   display: flex;
@@ -96,33 +38,8 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.market-card-title {
-  margin: 0;
-  font-size: var(--nw-text-sm);
-  font-weight: 600;
-  line-height: 1.45;
-}
-.market-card-link {
-  display: -webkit-box;
-  overflow: hidden;
-  color: inherit;
-  text-decoration: none;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-}
-.market-card-link::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-}
-.market-card-link:focus-visible {
-  outline: none;
-}
 
 @container (max-width: 599px) {
-  .market-card-body {
-    padding: 10px;
-  }
   .market-card-headline {
     font-size: var(--nw-text-sm);
   }

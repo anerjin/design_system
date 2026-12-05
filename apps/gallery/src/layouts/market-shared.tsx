@@ -1,7 +1,8 @@
 import './market-shared.css';
 import { useState, type ReactNode, type Ref } from 'react';
-import { Avatar, Badge, Button, Icon, type BadgeVariant } from '@neowave/core';
-import { formatNumber, won } from '../shared/format';
+import { Avatar, Badge, Icon, type BadgeVariant } from '@neowave/core';
+import { formatNumber } from '../shared/format';
+import { ListingCard, ListingPrice, ListingRating } from './listing-card';
 import { SiteFrame } from './site-frame';
 import { ThumbArt } from './thumb-art';
 import {
@@ -21,17 +22,16 @@ import {
 /*
  * 서비스 마켓 공용 — 마켓 홈(NW-L-MARKET-HOME)과 서비스 상세(NW-L-MARKET-SERVICE)가 같이 쓴다.
  *   MarketSite     머리줄(브랜드 · 메뉴 · 검색) + 안에서 스크롤하는 본문 — 틀은 site-frame(SiteFrame)
- *   MarketCard     서비스 카드(썸네일 · 찜 · 판매자·등급 · 제목 링크 · 평점 · 가격부터)
+ *   MarketCard     서비스 카드 — 목록 카드 틀(listing-card)에 썸네일 큰 글씨 · 판매자·등급 줄을 얹는다
  *   MarketLevel    판매자 등급 배지(Lv.1 새싹 → Lv.4 장인)
- *   MarketRating   ★ 4.9 (1,284)
- *   MarketPrice    ₩120,000~
- * 클래스 모양은 강의 카드(course-card)와 같은 틀이다 — 나중에 합치기 쉽게.
+ *   MarketRating   ★ 4.9 (1,284) [· 판매 n건] — ListingRating에 서비스 값을 넘긴다
  */
 
 /* ---- 머리줄 + 본문 --------------------------------------------------------- */
 
 export interface MarketSiteProps {
-  current: 'home' | 'service' | 'wish';
+  /** 'order'는 주문 진행(fa) — 메뉴의 '주문 관리'는 그 페이지가 등록되면 붙인다 */
+  current: 'home' | 'service' | 'wish' | 'order';
   /** 홈은 검색어를 직접 다룬다. 없으면 Enter로 홈에 검색어를 넘긴다 */
   search?: { value: string; onChange: (value: string) => void };
   bodyRef?: Ref<HTMLDivElement>;
@@ -82,26 +82,7 @@ export function MarketLevel({ level, size = 'xs' }: { level: SellerLevel; size?:
 }
 
 export function MarketRating({ service, sold = false }: { service: MarketService; sold?: boolean }) {
-  const { average } = serviceRating(service);
-  return (
-    <span className="market-rating">
-      <Icon name="star" size={12} fill="currentColor" aria-hidden="true" />
-      <strong>{average.toFixed(1)}</strong>
-      <span className="market-muted">
-        <span className="nw-sr-only">후기 </span>({formatNumber(service.reviews)})
-      </span>
-      {sold && <span className="market-muted">· 판매 {formatNumber(service.sold)}건</span>}
-    </span>
-  );
-}
-
-export function MarketPrice({ service }: { service: MarketService }) {
-  return (
-    <span className="market-price">
-      <strong>{won(priceFrom(service))}</strong>
-      <span className="market-muted">~</span>
-    </span>
-  );
+  return <ListingRating value={serviceRating(service).average} count={service.reviews} extra={sold ? `· 판매 ${formatNumber(service.sold)}건` : undefined} />;
 }
 
 /** 판매자 이름의 첫 글자 */
@@ -112,43 +93,29 @@ export const sellerInitial = (seller: Seller) => seller.name.slice(0, 1);
 export function MarketCard({ service, headingLevel = 'h3' }: { service: MarketService; headingLevel?: 'h2' | 'h3' }) {
   const wishes = useWishes();
   const seller = sellerOf(service);
-  const wished = wishes.includes(service.id);
-  const Heading = headingLevel;
   return (
-    <article className="market-card">
-      <div className="market-card-media">
+    <ListingCard
+      media={
         <ThumbArt tone={service.tone} icon={service.icon} iconSize={30}>
           <span className="market-card-headline" aria-hidden="true">
             {service.headline}
           </span>
         </ThumbArt>
-        <Button
-          size="sm"
-          variant="surface"
-          shape="circle"
-          color="error"
-          className="market-card-wish"
-          pressed={wished}
-          aria-label={`${service.title} 찜하기`}
-          onClick={() => toggleWish(service.id)}
-        >
-          <Icon name="heart" size={16} />
-        </Button>
-      </div>
-      <div className="market-card-body">
+      }
+      wish={{ pressed: wishes.includes(service.id), label: `${service.title} 찜하기`, onToggle: () => toggleWish(service.id) }}
+      before={
         <span className="market-card-seller">
           <Avatar size="xs" initials={sellerInitial(seller)} alt="" />
           <span className="market-card-seller-name">{seller.name}</span>
           <MarketLevel level={seller.level} />
         </span>
-        <Heading className="market-card-title">
-          <a href={marketHref.service(service.id)} className="market-card-link">
-            {service.title}
-          </a>
-        </Heading>
-        <MarketRating service={service} />
-        <MarketPrice service={service} />
-      </div>
-    </article>
+      }
+      title={service.title}
+      href={marketHref.service(service.id)}
+      headingLevel={headingLevel}
+    >
+      <MarketRating service={service} />
+      <ListingPrice price={priceFrom(service)} from />
+    </ListingCard>
   );
 }
