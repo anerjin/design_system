@@ -322,6 +322,16 @@ export const moduleCatalog: ModuleDefinition[] = [
     source: 'ChatModule.tsx',
   },
   {
+    id: 'comments',
+    pageId: 'NW-M-COMMENTS',
+    title: '댓글 스레드',
+    description: '답글과 @언급으로 의견을 나누고 원하는 순서로 정렬해 보세요.',
+    category: '커뮤니케이션',
+    icon: 'message-circle',
+    components: ['Comment', 'Composer', 'Suggestions', 'Mention', 'Avatar', 'Badge', 'Join', 'SlidingNumber', 'Modal', 'Alert', 'EmptyState', 'Button'],
+    source: 'CommentsModule.tsx',
+  },
+  {
     id: 'product',
     pageId: 'NW-M-PRODUCT',
     title: '상품 상세',

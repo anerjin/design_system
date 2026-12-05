@@ -32,6 +32,7 @@ import { FaqModule } from '../modules/FaqModule';
 import { CalendarModule } from '../modules/CalendarModule';
 import { FileManagerModule } from '../modules/FileManagerModule';
 import { ChatModule } from '../modules/ChatModule';
+import { CommentsModule } from '../modules/CommentsModule';
 import { ProductModule } from '../modules/ProductModule';
 import { PricingModule } from '../modules/PricingModule';
 import { InvoiceModule } from '../modules/InvoiceModule';
@@ -94,6 +95,7 @@ const components: Record<string, ComponentType> = {
   'calendar': CalendarModule,
   'file-manager': FileManagerModule,
   'chat': ChatModule,
+  'comments': CommentsModule,
   'product': ProductModule,
   'pricing': PricingModule,
   'invoice': InvoiceModule,

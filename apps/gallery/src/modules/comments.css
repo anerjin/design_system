@@ -1,0 +1,121 @@
+/* 댓글 스레드 (CommentsModule) — 모든 규칙은 .comments… 아래, 토큰만.
+ * 모양(아바타·머리·본문·동작·답글 선)은 core Comment, 글 칸은 core Composer, 언급 목록은 core Suggestions.
+ * 여기는 자리와 간격, 들어오고 나가는 움직임만.
+ *
+ * Motion
+ * - 목록(정렬을 바꿀 때 다시 그려진다)·불러온 이전 댓글·펼친 답글이 떠오르며 들어온다(nw-rise-in).
+ * - 지운 댓글은 바로 사라지고(instant) 자리가 --nw-transition-height로 접힌다(grid-template-rows).
+ * - core에서 오는 것: 새 댓글 pop + 바탕 빛, 공감 수 SlidingNumber, Join 선택, Suggestions 진입, Modal.
+ * Reduced motion: 이동 거리 × --nw-motion(0) — 페이드와 높이 접힘만 남는다.
+ */
+.comments {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  min-width: 0;
+}
+.comments-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+.comments-title {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  border-radius: var(--nw-radius-xs);
+  font-weight: var(--nw-weight-strong);
+}
+.comments-title:focus-visible {
+  outline: var(--nw-focus-width) solid var(--nw-focus-color);
+  outline-offset: var(--nw-focus-offset);
+}
+.comments-count {
+  color: var(--nw-ink-muted);
+  font-weight: var(--nw-weight-medium);
+}
+
+/* 글 칸: 아바타 | 상자(언급 목록이 상자 아래에 붙는다) */
+.comments-compose {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+}
+.comments-compose-box {
+  position: relative;
+  min-width: 0;
+}
+.comments-mentions {
+  top: calc(100% + 4px);
+  inset-inline-start: 0;
+}
+
+.comments-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* backwards: 끝난 뒤 translate가 남지 않게 — 남으면 줄마다 쌓임 맥락이 생겨 다음 줄이 언급 목록을 덮는다 */
+.comments-list--top > .comments-item {
+  animation: nw-rise-in var(--nw-transition-base) backwards;
+}
+/* 간격은 줄 위 여백 — 지울 때 함께 접힌다 */
+.comments-item {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition:
+    grid-template-rows var(--nw-transition-height),
+    padding-top var(--nw-transition-height),
+    opacity var(--nw-transition-instant);
+}
+.comments-item + .comments-item {
+  padding-top: 18px;
+}
+.comments[data-size='sm'] .comments-item + .comments-item {
+  padding-top: 12px;
+}
+.comments-replies .comments-item + .comments-item {
+  padding-top: 10px;
+}
+.comments-item-inner {
+  min-width: 0;
+  min-height: 0;
+}
+.comments-item[data-arrived] {
+  animation: nw-rise-in var(--nw-transition-base) backwards;
+}
+/* 언급 목록이 열린 글 칸(과 그것을 품은 줄)은 뒤따르는 댓글 위로 */
+.comments-compose:has(.comments-mentions),
+.comments-item:has(> .comments-item-inner .comments-mentions) {
+  z-index: 2;
+}
+.comments-item[data-leaving] {
+  grid-template-rows: 0fr;
+  padding-top: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.comments-item[data-leaving] > .comments-item-inner {
+  overflow: hidden;
+}
+
+/* 답글 줄: (이전 답글 n개) · 답글들 · 답글 칸 */
+.comments-replies {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.comments-more-replies,
+.comments-older {
+  justify-self: start;
+}
+.comments-reply-compose {
+  animation: nw-rise-in var(--nw-transition-base) backwards;
+}
+.comments-confirm {
+  margin: 0;
+}
