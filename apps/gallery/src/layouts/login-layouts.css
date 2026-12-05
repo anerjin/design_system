@@ -93,9 +93,6 @@
 .login-tabbed-heading {
   margin-bottom: 24px;
 }
-.login-tab-content.nw-tabs__panels {
-  padding: 20px 0 0;
-}
 .login-fields > .nw-fieldset__content {
   gap: 16px;
 }
@@ -139,23 +136,9 @@
   min-height: 0;
   overflow: hidden;
 }
-.login-field-text {
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
-  margin: 0;
+/* The hint (FieldsetHint) keeps its own gap so the closed row stays 0 high */
+.login-field-message .nw-fieldset__hint {
   padding-top: 6px;
-  color: var(--nw-error-strong);
-  font-size: var(--nw-text-xs);
-  line-height: var(--nw-text-xs-leading);
-  animation: nw-rise-in var(--nw-duration-base) var(--nw-ease-out);
-}
-.login-field-text[data-tone='warning'] {
-  color: var(--nw-warning-strong);
-}
-.login-field-text > .nw-icon {
-  flex: none;
-  margin-top: 2px;
 }
 
 /* A failed submit shakes the fields once. Two names so a second failure restarts it. */
@@ -166,94 +149,23 @@
   animation: login-shake-even var(--nw-duration-slow) var(--nw-ease-out);
 }
 
-.login-password {
-  position: relative;
-  min-width: 0;
-}
-.login-password > .nw-input {
-  padding-right: 44px;
-}
-/* Pressed = password visible. The slash (eye-off) retracts when pressed. */
-.login-eye.nw-button {
-  position: absolute;
-  top: 50%;
-  right: 6px;
-  translate: 0 -50%;
-  color: var(--nw-ink-muted);
-}
-.login-eye.nw-button[aria-pressed='true'] {
-  color: var(--nw-ink);
-}
-.login-eye.nw-button::after {
-  content: '';
-  position: absolute;
-  top: calc(50% - 0.75px);
-  left: calc(50% - 10px);
-  width: 20px;
-  height: 1.5px;
-  border-radius: var(--nw-radius-pill);
-  background: currentColor;
-  rotate: 45deg;
-  transition:
-    scale var(--nw-transition-base),
-    opacity var(--nw-transition-fast);
-}
-.login-eye.nw-button[aria-pressed='true']::after {
-  opacity: 0;
-  scale: calc(1 - var(--nw-motion)) 1;
-}
-
+/* Strength: Progress with 4 segments (its color follows the level) + the level text */
 .login-strength {
   display: grid;
   gap: 6px;
-  --_strength: var(--nw-ink);
   --_strength-text: var(--nw-ink-muted);
 }
 .login-strength[data-level='1'] {
-  --_strength: var(--nw-error);
   --_strength-text: var(--nw-error-strong);
 }
 .login-strength[data-level='2'] {
-  --_strength: var(--nw-warning);
   --_strength-text: var(--nw-warning-strong);
 }
 .login-strength[data-level='3'] {
-  --_strength: var(--nw-ink);
   --_strength-text: var(--nw-ink);
 }
 .login-strength[data-level='4'] {
-  --_strength: var(--nw-success);
   --_strength-text: var(--nw-success-strong);
-}
-.login-strength-bars {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 4px;
-}
-.login-strength-bars > span {
-  position: relative;
-  height: 4px;
-  overflow: hidden;
-  border-radius: var(--nw-radius-pill);
-  background: var(--nw-surface);
-}
-.login-strength-bars > span::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: var(--_strength);
-  transform-origin: left center;
-  opacity: 0;
-  scale: calc(1 - var(--nw-motion)) 1;
-  transition:
-    scale var(--nw-transition-base),
-    opacity var(--nw-transition-fast),
-    background-color var(--nw-transition-base);
-}
-.login-strength-bars > span[data-on]::after {
-  opacity: 1;
-  scale: 1 1;
 }
 .login-strength-text {
   color: var(--_strength-text);
@@ -262,24 +174,10 @@
   transition: color var(--nw-transition-fast);
 }
 
-/* Link-style actions inside text: underlined at rest so they read as links in grayscale. */
+/* Link-style actions in text: Button link inline (faint underline at rest); ink and weight here */
 .login-text-action.nw-button {
-  display: inline-flex;
-  height: auto;
-  min-height: 0;
-  padding: 0;
   color: var(--nw-ink);
-  font-size: inherit;
   font-weight: 600;
-  line-height: inherit;
-  vertical-align: baseline;
-  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
-  transition: text-decoration-color var(--nw-transition-fast);
-}
-@media (hover: hover) and (pointer: fine) {
-  .login-text-action.nw-button:hover {
-    text-decoration-color: currentColor;
-  }
 }
 .login-field-label > .login-text-action.nw-button {
   min-height: 24px;

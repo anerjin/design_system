@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type RefObject } from 'react';
-import { Alert, AutoHeight, Button, Divider, Fieldset, Icon, Input, Label, Modal, Tabs } from '@neowave/core';
+import { Alert, AutoHeight, Button, Divider, Fieldset, FieldsetHint, Icon, Input, Label, Modal, Progress, Tabs } from '@neowave/core';
 import { LiveRegion } from '../shared/announce';
 import { PASSWORD_STRENGTH, isEmail, passwordScore } from '../shared/validate';
 
@@ -136,7 +136,7 @@ export function LoginForm({
         justified
         activeKey={`${id}-${mode}`}
         onChange={(key) => switchMode(key === `${id}-signup` ? 'signup' : 'login', false)}
-        contentClassName="login-tab-content"
+        panelSpacing="lg"
         items={[
           { key: `${id}-login`, label: '로그인', content: mode === 'login' ? form : null },
           { key: `${id}-signup`, label: '회원가입', content: mode === 'signup' ? form : null },
@@ -202,7 +202,6 @@ function CredentialsForm({
   /** Failed sign-ins. The count re-keys the alert so it is announced again on each failure. */
   const [failure, setFailure] = useState({ count: 0, visible: false });
   const [shake, setShake] = useState(0);
-  const [showPassword, setShowPassword] = useState(false);
   const [caps, setCaps] = useState(false);
   const [recoverOpen, setRecoverOpen] = useState(false);
   const [recoverSession, setRecoverSession] = useState(0);
@@ -395,7 +394,7 @@ function CredentialsForm({
               {!signup && (
                 <Button
                   variant="link"
-                  size="xs"
+                  inline
                   className="login-text-action"
                   onClick={() => {
                     setRecoverSession((count) => count + 1);
@@ -406,43 +405,30 @@ function CredentialsForm({
                 </Button>
               )}
             </div>
-            <div className="login-password">
-              <Input
-                ref={passwordRef}
-                id={`${id}-password`}
-                name="password"
-                type={showPassword ? 'text' : 'password'}
-                autoComplete={signup ? 'new-password' : 'current-password'}
-                placeholder={signup ? '8자 이상 입력하세요' : '비밀번호를 입력하세요'}
-                required
-                readOnly={busy}
-                value={values.password}
-                aria-invalid={errors.password ? true : undefined}
-                aria-describedby={describedBy(
-                  (errors.password || capsWarning) && messageId('password'),
-                  signup && `${id}-strength`,
-                )}
-                onChange={(event) => update('password', event.target.value)}
-                onBlur={() => {
-                  setCaps(false);
-                  check('password');
-                }}
-                onKeyDown={watchCaps}
-                onKeyUp={watchCaps}
-              />
-              <Button
-                variant="ghost"
-                size="xs"
-                shape="circle"
-                className="login-eye"
-                aria-label="비밀번호 표시"
-                aria-controls={`${id}-password`}
-                aria-pressed={showPassword}
-                onClick={() => setShowPassword((value) => !value)}
-              >
-                <Icon name="eye" size={16} />
-              </Button>
-            </div>
+            <Input
+              ref={passwordRef}
+              id={`${id}-password`}
+              name="password"
+              type="password"
+              revealable
+              autoComplete={signup ? 'new-password' : 'current-password'}
+              placeholder={signup ? '8자 이상 입력하세요' : '비밀번호를 입력하세요'}
+              required
+              readOnly={busy}
+              value={values.password}
+              aria-invalid={errors.password ? true : undefined}
+              aria-describedby={describedBy(
+                (errors.password || capsWarning) && messageId('password'),
+                signup && `${id}-strength`,
+              )}
+              onChange={(event) => update('password', event.target.value)}
+              onBlur={() => {
+                setCaps(false);
+                check('password');
+              }}
+              onKeyDown={watchCaps}
+              onKeyUp={watchCaps}
+            />
             <FieldMessage
               id={messageId('password')}
               message={errors.password ?? capsWarning}
@@ -451,11 +437,7 @@ function CredentialsForm({
             />
             {signup && (
               <div className="login-strength" id={`${id}-strength`} data-level={level}>
-                <span className="login-strength-bars" aria-hidden="true">
-                  {[1, 2, 3, 4].map((step) => (
-                    <span key={step} data-on={step <= level ? '' : undefined} />
-                  ))}
-                </span>
+                <Progress size="xs" segments={4} value={level} max={4} color={STRENGTH_COLOR[level]} aria-hidden="true" />
                 <span className="login-strength-text">
                   {level ? `보안 수준: ${PASSWORD_STRENGTH[level].label}` : '문자·숫자·기호를 섞으면 더 안전해요.'}
                 </span>
@@ -500,7 +482,7 @@ function CredentialsForm({
         {showSwitch && (
           <p className="login-switch">
             {signup ? '이미 계정이 있으신가요?' : '아직 계정이 없으신가요?'}{' '}
-            <Button variant="link" size="xs" className="login-text-action" disabled={busy} onClick={onSwitchMode}>
+            <Button variant="link" inline className="login-text-action" disabled={busy} onClick={onSwitchMode}>
               {signup ? '로그인' : '회원가입'}
             </Button>
           </p>
@@ -537,7 +519,10 @@ function CredentialsForm({
   );
 }
 
-/** Error / warning under a field. The row opens with the height transition; the text rises in. */
+/** Strength meter tone per level (0 = empty, 3 = the default selected ink) */
+const STRENGTH_COLOR = [undefined, 'error', 'warning', undefined, 'success'] as const;
+
+/** Error / warning under a field: FieldsetHint (role color + icon, rises in) in a row that opens with the height transition. */
 function FieldMessage({
   id,
   message,
@@ -553,10 +538,9 @@ function FieldMessage({
     <div className="login-field-message" data-open={message ? '' : undefined} aria-live={live ? 'polite' : undefined}>
       <div>
         {message && (
-          <p key={message} id={id} className="login-field-text" data-tone={tone}>
-            <Icon name={tone === 'error' ? 'circle-x' : 'triangle-alert'} size={14} />
+          <FieldsetHint key={message} id={id} color={tone} icon>
             {message}
-          </p>
+          </FieldsetHint>
         )}
       </div>
     </div>
