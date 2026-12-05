@@ -576,17 +576,18 @@
   font-weight: var(--landing-weight-title);
   letter-spacing: var(--nw-overline-tracking);
 }
+/* 프로젝트 정체색 — 분류색 번호는 landing-product.tsx의 projects */
 .landing-product-swatch {
   width: 8px;
   height: 8px;
   border-radius: 3px; /* art */
-  background: var(--nw-tone-1);
+  background: var(--nw-cat-1);
 }
-.landing-product-swatch[data-tone='2'] {
-  background: var(--nw-tone-2);
+.landing-product-swatch[data-category='2'] {
+  background: var(--nw-cat-2);
 }
-.landing-product-swatch[data-tone='3'] {
-  background: var(--nw-tone-3);
+.landing-product-swatch[data-category='3'] {
+  background: var(--nw-cat-3);
 }
 
 .landing-product-main {
@@ -655,7 +656,12 @@
   font-size: 11px; /* art */
   font-weight: var(--landing-weight-title);
 }
-.landing-product-column-title span {
+.landing-product-column-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.landing-product-column-count {
   min-width: 20px;
   padding: 0 6px;
   border-radius: var(--nw-radius-pill);
@@ -696,21 +702,6 @@
   margin: 0;
   border: 0;
   font-size: 10px; /* art */
-}
-.landing-product-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  padding: 1px 7px;
-  border-radius: var(--nw-radius-pill);
-  background: var(--nw-accent-soft);
-  color: var(--nw-ink-muted);
-  font-size: 10px; /* art */
-  font-weight: var(--landing-weight-title);
-}
-.landing-product-tag[data-ai] {
-  background: var(--nw-primary);
-  color: var(--nw-primary-content);
 }
 /* The two AI-made tasks drop into the board once the summary is done */
 .landing-product-task-slot[data-fresh] {
@@ -894,10 +885,10 @@
   flex: 1;
   height: calc(var(--v) * 30px);
   border-radius: 3px; /* art */
-  background: var(--nw-tone-3);
+  background: var(--nw-cat-1-soft);
 }
 .landing-product-mini-bars i:last-child {
-  background: var(--nw-primary);
+  background: var(--nw-cat-1);
 }
 .landing-product-float-toast {
   bottom: 30%;
@@ -1328,11 +1319,11 @@
   max-width: 30px;
   height: calc(var(--v) * 110px);
   border-radius: 6px 6px 3px 3px; /* art */
-  background: var(--nw-tone-3);
+  background: var(--nw-cat-1-soft);
   transform-origin: 50% 100%;
 }
 .landing-report-bars span:last-child i {
-  background: var(--nw-primary);
+  background: var(--nw-cat-1);
 }
 .landing-report-bars small {
   color: var(--nw-ink-muted);

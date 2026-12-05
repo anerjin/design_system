@@ -1,10 +1,14 @@
 import { useEffect, useState, type CSSProperties } from 'react';
-import { Icon, Progress, ShimmeringText, type IconName } from '@neowave/core';
+import { Badge, Icon, Progress, ShimmeringText, Status, type BadgeCategory, type IconName } from '@neowave/core';
 
 /* Hero product visual for the 랜딩 페이지 layout: an app window drawn with tokens only.
  * It plays one short story — the AI panel "thinks", then lists the decisions and two new
  * tasks drop into the board — and stays on the finished state. Decorative: the figure has a
- * text label and everything inside is aria-hidden. */
+ * text label and everything inside is aria-hidden.
+ *
+ * Colour: the app chrome stays gray; content carries meaning — task tags and projects get a
+ * category colour (one fixed number per tag or project), column heads and the in-progress bars
+ * a status colour, the weekly chart one series (cat-1). */
 
 const sideItems: { icon: IconName; label: string; active?: boolean }[] = [
   { icon: 'house', label: '홈' },
@@ -14,14 +18,30 @@ const sideItems: { icon: IconName; label: string; active?: boolean }[] = [
   { icon: 'messages-square', label: '회의' },
 ];
 
-const projects = ['12월 캠페인', '브랜드 리뉴얼', '가입 퍼널 개선'];
+const projects: { name: string; category: BadgeCategory }[] = [
+  { name: '12월 캠페인', category: 1 },
+  { name: '브랜드 리뉴얼', category: 2 },
+  { name: '가입 퍼널 개선', category: 3 },
+];
 
-type Task = { title: string; tag: string; who: string; progress?: number; fresh?: boolean };
+type Tag = 'AI' | '영업' | '데이터' | '디자인' | '보고';
 
-const columns: { id: string; title: string; tasks: Task[] }[] = [
+/** 태그마다 분류색 하나 — 같은 태그는 어디서나 같은 번호 */
+const TAG_CATEGORY: Record<Tag, BadgeCategory> = {
+  보고: 1,
+  영업: 2,
+  데이터: 3,
+  디자인: 4,
+  AI: 5,
+};
+
+type Task = { title: string; tag: Tag; who: string; progress?: number; fresh?: boolean };
+
+const columns: { id: string; title: string; status: 'neutral' | 'info' | 'success'; tasks: Task[] }[] = [
   {
     id: 'todo',
     title: '할 일',
+    status: 'neutral',
     tasks: [
       { title: '랜딩 카피 A/B 시안 두 개', tag: 'AI', who: '하', fresh: true },
       { title: '뉴스레터 발송일 확정', tag: 'AI', who: '준', fresh: true },
@@ -31,6 +51,7 @@ const columns: { id: string; title: string; tasks: Task[] }[] = [
   {
     id: 'doing',
     title: '진행 중',
+    status: 'info',
     tasks: [
       { title: '신규 가입 퍼널 분석', tag: '데이터', who: '윤', progress: 64 },
       { title: 'SNS 캠페인 소재 제작', tag: '디자인', who: '하', progress: 30 },
@@ -39,6 +60,7 @@ const columns: { id: string; title: string; tasks: Task[] }[] = [
   {
     id: 'done',
     title: '완료',
+    status: 'success',
     tasks: [
       { title: '11월 성과 보고서', tag: '보고', who: '준' },
       { title: '브랜드 가이드 v2 배포', tag: '디자인', who: '서' },
@@ -96,10 +118,10 @@ export function LandingProduct() {
             </ul>
             <p className="landing-product-side-label">프로젝트</p>
             <ul>
-              {projects.map((project, index) => (
-                <li key={project}>
-                  <span className="landing-product-swatch" data-tone={index + 1} />
-                  {project}
+              {projects.map((project) => (
+                <li key={project.name}>
+                  <span className="landing-product-swatch" data-category={project.category} />
+                  {project.name}
                 </li>
               ))}
             </ul>
@@ -121,8 +143,11 @@ export function LandingProduct() {
               {columns.map((column) => (
                 <div key={column.id} className="landing-product-column" data-column={column.id}>
                   <p className="landing-product-column-title">
-                    {column.title}
-                    <span>{column.tasks.filter((task) => done || !task.fresh).length}</span>
+                    <span className="landing-product-column-name">
+                      <Status size="sm" color={column.status} />
+                      {column.title}
+                    </span>
+                    <span className="landing-product-column-count">{column.tasks.filter((task) => done || !task.fresh).length}</span>
                   </p>
                   {column.tasks.map((task, index) => (
                     <div
@@ -135,13 +160,13 @@ export function LandingProduct() {
                         <div className="landing-product-task">
                           <p>{task.title}</p>
                           {task.progress !== undefined && (
-                            <Progress size="xs" color="accent" value={task.progress} />
+                            <Progress size="xs" color="info" value={task.progress} />
                           )}
                           <span className="landing-product-task-meta">
-                            <span className="landing-product-tag" data-ai={task.tag === 'AI' || undefined}>
+                            <Badge size="xs" variant="soft" category={TAG_CATEGORY[task.tag]}>
                               {task.tag === 'AI' && <Icon name="sparkles" size={10} />}
                               {task.tag}
-                            </span>
+                            </Badge>
                             <i>{task.who}</i>
                           </span>
                         </div>
