@@ -63,12 +63,6 @@
   margin: -4px;
   padding: 4px;
 }
-.login-form {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  min-width: 0;
-}
 .login-form-heading {
   margin-bottom: 8px;
 }
@@ -93,131 +87,11 @@
 .login-tabbed-heading {
   margin-bottom: 24px;
 }
-.login-fields > .nw-fieldset__content {
-  gap: 16px;
-}
-
-.login-field {
-  display: grid;
-  row-gap: 8px;
-  min-width: 0;
-}
-.login-field .nw-label {
-  color: var(--nw-ink-muted);
-  font-size: var(--nw-control-fs-sm);
-  font-weight: 600;
-  transition: color var(--nw-transition-fast);
-}
-.login-field:focus-within .nw-label {
-  color: var(--nw-ink);
-}
-.login-field[data-invalid] .nw-label {
-  color: var(--nw-error-strong);
-}
-.login-field-label {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px 12px;
-}
-
-/* Error / warning row: opens with the height transition; the gap is cancelled while closed. */
-.login-field-message {
-  display: grid;
-  grid-template-rows: 0fr;
-  margin-top: -8px;
-  transition: grid-template-rows var(--nw-transition-height);
-}
-.login-field-message[data-open] {
-  grid-template-rows: 1fr;
-}
-.login-field-message > div {
-  min-height: 0;
-  overflow: hidden;
-}
-/* The hint (FieldsetHint) keeps its own gap so the closed row stays 0 high */
-.login-field-message .nw-fieldset__hint {
-  padding-top: 6px;
-}
-
-/* A failed submit shakes the fields once. Two names so a second failure restarts it. */
-.login-view .login-form > .login-fields[data-shake='odd'] {
-  animation: login-shake-odd var(--nw-duration-slow) var(--nw-ease-out);
-}
-.login-view .login-form > .login-fields[data-shake='even'] {
-  animation: login-shake-even var(--nw-duration-slow) var(--nw-ease-out);
-}
-
-/* Strength: Progress with 4 segments (its color follows the level) + the level text */
-.login-strength {
-  display: grid;
-  gap: 6px;
-  --_strength-text: var(--nw-ink-muted);
-}
-.login-strength[data-level='1'] {
-  --_strength-text: var(--nw-error-strong);
-}
-.login-strength[data-level='2'] {
-  --_strength-text: var(--nw-warning-strong);
-}
-.login-strength[data-level='3'] {
-  --_strength-text: var(--nw-ink);
-}
-.login-strength[data-level='4'] {
-  --_strength-text: var(--nw-success-strong);
-}
-.login-strength-text {
-  color: var(--_strength-text);
-  font-size: var(--nw-text-xs);
-  line-height: var(--nw-text-xs-leading);
-  transition: color var(--nw-transition-fast);
-}
-
-/* Link-style actions in text: Button link inline (faint underline at rest); ink and weight here */
+/* The form, sign-up, reset and their states are the modules (SignInModule, SignUpModule, PasswordResetModule);
+   this file adds only the card heading, the switch line and how a view enters. */
 .login-text-action.nw-button {
   color: var(--nw-ink);
   font-weight: 600;
-}
-.login-field-label > .login-text-action.nw-button {
-  min-height: 24px;
-  font-size: var(--nw-text-xs);
-}
-
-.login-divider.nw-divider {
-  margin: 0;
-  height: 20px;
-  color: var(--nw-ink-muted);
-  font-size: var(--nw-text-xs);
-}
-.login-social {
-  display: grid;
-  gap: 10px;
-}
-.login-social-multiple {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-.login-social-multiple > .nw-button {
-  min-width: 0;
-  padding-inline: 8px;
-  font-size: var(--nw-control-fs-sm);
-}
-.login-notice.nw-alert {
-  padding: 12px 14px;
-  font-size: var(--nw-text-xs);
-}
-.login-demo {
-  margin: 0;
-  color: var(--nw-ink-muted);
-  font-size: var(--nw-text-xs);
-  text-align: center;
-}
-.login-demo code {
-  padding: 1px 6px;
-  border-radius: var(--nw-radius-xs);
-  background: var(--nw-elevated);
-  color: var(--nw-ink);
-  font-family: var(--nw-font-mono);
 }
 .login-switch {
   margin: 0;
@@ -227,28 +101,22 @@
   text-align: center;
 }
 
-/* ---- Views: first paint, mode switch, result ---------------------------- */
-.login-view[data-enter='stagger'] .login-form > :not(.nw-alert) {
+/* ---- Views: first paint, mode switch ------------------------------------ */
+.login-view[data-enter='stagger'] :is(.sign-in, .sign-up) > * {
   animation: nw-rise-in var(--nw-duration-slow) var(--nw-ease-out) backwards;
   animation-delay: calc(80ms + var(--_login-i, 0) * var(--nw-stagger) * 2);
 }
-.login-form > :nth-child(2) {
+.login-view :is(.sign-in, .sign-up) > :nth-child(2) {
   --_login-i: 1;
 }
-.login-form > :nth-child(3) {
+.login-view :is(.sign-in, .sign-up) > :nth-child(3) {
   --_login-i: 2;
 }
-.login-form > :nth-child(4) {
+.login-view :is(.sign-in, .sign-up) > :nth-child(4) {
   --_login-i: 3;
 }
-.login-form > :nth-child(5) {
+.login-view :is(.sign-in, .sign-up) > :nth-child(n + 5) {
   --_login-i: 4;
-}
-.login-form > :nth-child(6) {
-  --_login-i: 5;
-}
-.login-form > :nth-child(n + 7) {
-  --_login-i: 6;
 }
 .login-view[data-enter='next'],
 .login-view[data-enter='prev'] {
@@ -256,78 +124,6 @@
 }
 .login-view[data-enter='prev'] {
   --_login-dir: -1;
-}
-.login-view[data-enter='rise'] {
-  animation: nw-rise-in var(--nw-duration-slow) var(--nw-ease-out);
-}
-
-.login-result,
-.login-recovery-sent {
-  display: grid;
-  justify-items: center;
-  gap: 8px;
-  text-align: center;
-}
-.login-result {
-  padding: 12px 0 4px;
-}
-.login-result h2,
-.login-recovery-sent h3 {
-  margin: 12px 0 0;
-  font-size: var(--nw-text-xl);
-  font-weight: var(--nw-weight-strong);
-  line-height: 1.4;
-}
-.login-recovery-sent h3 {
-  font-size: var(--nw-text-lg);
-}
-/* Focus is moved here so the outcome is read out; it is not a control. */
-.login-result h2:focus,
-.login-recovery-sent h3:focus {
-  outline: none;
-}
-.login-result p,
-.login-recovery-sent p {
-  max-width: 34ch;
-  margin: 0;
-  color: var(--nw-ink-muted);
-  font-size: var(--nw-control-fs-sm);
-  overflow-wrap: anywhere;
-}
-.login-result strong,
-.login-recovery-sent strong {
-  color: var(--nw-ink);
-  font-weight: 600;
-}
-.login-result-actions {
-  display: grid;
-  gap: 8px;
-  width: 100%;
-  margin-top: 16px;
-}
-.login-result-icon {
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-  border: var(--nw-border-width) solid var(--nw-line);
-  border-radius: 50%;
-  background: var(--nw-elevated);
-  color: var(--nw-ink);
-  animation: nw-pop var(--nw-spring-bounce) 60ms backwards;
-}
-
-.login-recovery {
-  display: grid;
-  gap: 16px;
-}
-.login-recovery > p {
-  margin: 0;
-  color: var(--nw-ink-muted);
-}
-.login-recovery-sent {
-  padding: 8px 0;
-  animation: nw-rise-in var(--nw-duration-base) var(--nw-ease-out);
 }
 
 /* ---- LOGIN-1: centered card -------------------------------------------- */
@@ -647,16 +443,6 @@
   }
 }
 @keyframes login-shake-odd {
-  20%,
-  60% {
-    translate: calc(var(--nw-motion) * -4px) 0;
-  }
-  40%,
-  80% {
-    translate: calc(var(--nw-motion) * 4px) 0;
-  }
-}
-@keyframes login-shake-even {
   20%,
   60% {
     translate: calc(var(--nw-motion) * -4px) 0;
