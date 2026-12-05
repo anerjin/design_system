@@ -26,7 +26,7 @@
 .landing {
   --landing-gutter: 40px;
   --landing-nav-h: 64px;
-  --landing-max: 1160px;
+  --landing-max: 1360px;
 
   position: relative;
   isolation: isolate;
