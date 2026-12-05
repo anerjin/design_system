@@ -20,6 +20,7 @@ const meta: Meta<typeof SectionHeading> = {
         { name: 'description', type: 'ReactNode' },
         { name: 'actions', type: 'ReactNode' },
         { name: 'size', type: 'sm | md | lg', defaultValue: 'md' },
+        { name: 'variant', type: 'display | page', defaultValue: 'display', description: 'page: 앱 화면 머리(고정 크기, strong 굵기)' },
         { name: 'align', type: 'start | center', defaultValue: 'start' },
         { name: 'titleAs', type: "'h1' | 'h2' | 'h3' | 'h4'", defaultValue: 'h2' },
         { name: 'titleProps', type: 'HTMLAttributes<HTMLHeadingElement>' },
@@ -90,6 +91,19 @@ export const BadgeEyebrow: Story = {
         </Badge>
       }
       title="팀이 커질수록, 숫자가 증명해요"
+    />
+  ),
+};
+
+/** 앱 화면 머리 — 대시보드·관리 화면. 크기가 폭 따라 커지지 않는다 */
+export const Page: Story = {
+  render: () => (
+    <SectionHeading
+      variant="page"
+      eyebrow="12월 둘째 주"
+      title="매출 대시보드"
+      description="지난주보다 주문이 12% 늘었습니다."
+      actions={<Button size="sm" variant="surface">내보내기</Button>}
     />
   ),
 };

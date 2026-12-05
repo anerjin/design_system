@@ -3,6 +3,7 @@ import { cx } from './utils';
 
 export type SectionHeadingSize = 'sm' | 'md' | 'lg';
 export type SectionHeadingAlign = 'start' | 'center';
+export type SectionHeadingVariant = 'display' | 'page';
 export type SectionHeadingTitleTag = 'h1' | 'h2' | 'h3' | 'h4';
 export type SectionHeadingTag = 'header' | 'div';
 
@@ -10,6 +11,11 @@ const SIZE: Record<SectionHeadingSize, string> = {
   sm: 'nw-section-heading--sm',
   md: 'nw-section-heading--md',
   lg: 'nw-section-heading--lg',
+};
+
+const VARIANT: Record<SectionHeadingVariant, string> = {
+  display: '',
+  page: 'nw-section-heading--page',
 };
 
 const ALIGN: Record<SectionHeadingAlign, string> = {
@@ -46,6 +52,13 @@ export interface SectionHeadingProps extends Omit<React.HTMLAttributes<HTMLEleme
    * @default 'md'
    */
   size?: SectionHeadingSize;
+
+  /**
+   * 글자 성격 — `display`는 랜딩·소개 섹션(굵고 폭 따라 커짐), `page`는 앱 화면 머리(대시보드·관리 화면:
+   * 크기 고정, strong 굵기, 좁은 자간. md 제목 24px · 설명 14px)
+   * @default 'display'
+   */
+  variant?: SectionHeadingVariant;
 
   /**
    * 정렬
@@ -99,6 +112,7 @@ export const SectionHeading = forwardRef<HTMLElement, SectionHeadingProps>(
       description,
       actions,
       size = 'md',
+      variant = 'display',
       align = 'start',
       titleAs: Title = 'h2',
       titleProps,
@@ -113,7 +127,7 @@ export const SectionHeading = forwardRef<HTMLElement, SectionHeadingProps>(
     return (
       <Root
         ref={ref as React.Ref<HTMLDivElement>}
-        className={cx('nw-section-heading', SIZE[size], ALIGN[align], className)}
+        className={cx('nw-section-heading', SIZE[size], VARIANT[variant], ALIGN[align], className)}
         {...props}
       >
         <div className="nw-section-heading__text">

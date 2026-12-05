@@ -2,6 +2,7 @@
  *
  *   .nw-section-heading                    root (header | div)
  *     --sm | --md | --lg                   title / description size (local --_title, --_lead, --_gap)
+ *     --page                               app-screen head: fixed sizes, strong weight, tight tracking
  *     --start | --center                   alignment; start puts actions at the inline end
  *     .nw-section-heading__text
  *       .nw-section-heading__eyebrow       overline text (--slot: a Badge or other element, unstyled)
@@ -114,6 +115,26 @@
   }
   .nw-section-heading--lg .nw-section-heading__title {
     line-height: 1.2;
+  }
+
+  /* ---- Page: app-screen head (dashboard, admin) — fixed, not fluid ------ */
+  .nw-section-heading--page.nw-section-heading--md {
+    --_title: var(--nw-text-2xl);
+    --_lead: var(--nw-text-sm);
+    --_gap: 0.375rem;
+  }
+  .nw-section-heading--page.nw-section-heading--lg {
+    --_title: var(--nw-text-3xl);
+    --_lead: var(--nw-text-base);
+    --_gap: 0.5rem;
+  }
+  .nw-section-heading--page .nw-section-heading__title {
+    font-weight: var(--nw-weight-strong);
+    line-height: var(--nw-text-2xl-leading);
+    letter-spacing: var(--nw-tracking-tight);
+  }
+  .nw-section-heading--page .nw-section-heading__description {
+    line-height: 1.6;
   }
 
   /* ---- Center --------------------------------------------------------- */

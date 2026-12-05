@@ -26,6 +26,7 @@ export type {
   SectionHeadingProps,
   SectionHeadingSize,
   SectionHeadingAlign,
+  SectionHeadingVariant,
   SectionHeadingTitleTag,
   SectionHeadingTag,
   SectionHeadingTitleProps,

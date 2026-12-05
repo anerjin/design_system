@@ -43,4 +43,10 @@ describe('SectionHeading', () => {
     expect(container.querySelector('.nw-section-heading__description')).toBeNull();
     expect(container.querySelector('.nw-section-heading__actions')).toBeNull();
   });
+  it('variant=page면 nw-section-heading--page(기본 display는 붙지 않는다)', () => {
+    const { container, rerender } = render(<SectionHeading title="매출" />);
+    expect(container.firstElementChild?.classList.contains('nw-section-heading--page')).toBe(false);
+    rerender(<SectionHeading variant="page" title="매출" />);
+    expect(container.firstElementChild?.classList.contains('nw-section-heading--page')).toBe(true);
+  });
 });
