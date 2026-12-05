@@ -1,6 +1,7 @@
 import './roles-matrix.css';
 import { useEffect, useId, useRef, useState } from 'react';
 import {
+  ActionBar,
   Badge,
   Button,
   Checkbox,
@@ -467,34 +468,36 @@ export function RolesMatrixModule() {
         ]}
       />
 
-      {showBar && (
-        <div ref={barRef} className="roles-matrix-savebar" data-status={status}>
-          {savedMessage ? (
-            <p className="roles-matrix-savebar-text roles-matrix-savebar-done">
+      <ActionBar
+        ref={barRef}
+        open={showBar}
+        count={savedMessage ? undefined : changes}
+        label={
+          savedMessage ? (
+            <span className="roles-matrix-savebar-done">
               <Icon name="circle-check" size={16} />
               변경 사항을 저장했습니다
-            </p>
+            </span>
           ) : (
             <>
-              <p className="roles-matrix-savebar-text">
-                변경 사항
-                <strong>
-                  <SlidingNumber value={changes} />개
-                </strong>
-                {saving && <span className="roles-matrix-savebar-pending">저장 중…</span>}
-              </p>
-              <div className="roles-matrix-savebar-actions">
-                <Button size="sm" variant="ghost" disabled={saving} onClick={revert}>
-                  되돌리기
-                </Button>
-                <Button size="sm" color="primary" loading={saving} onClick={save}>
-                  저장
-                </Button>
-              </div>
+              개 변경됨
+              {saving && <span className="roles-matrix-savebar-pending">저장 중…</span>}
             </>
-          )}
-        </div>
-      )}
+          )
+        }
+        actions={
+          savedMessage ? undefined : (
+            <>
+              <Button size="sm" variant="ghost" disabled={saving} onClick={revert}>
+                되돌리기
+              </Button>
+              <Button size="sm" color="primary" loading={saving} onClick={save}>
+                저장
+              </Button>
+            </>
+          )
+        }
+      />
 
       <p id={ownerWhyId} hidden>
         소유자는 항상 모든 권한을 가집니다. 바꾸려면 소유권을 이전하세요.
