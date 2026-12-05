@@ -452,6 +452,7 @@ export function FormBuilderLayout() {
             questions={survey}
             title={form.title.trim() || '제목 없는 폼'}
             description={form.description.trim() || undefined}
+            responses={null}
             onSubmit={(answers, others) => {
               setSubmitted({ answers, others });
               announce('미리보기 응답을 보냈어요. 실제로 저장하지는 않아요.');
@@ -489,12 +490,12 @@ export function FormBuilderLayout() {
       </Badge>
     ) : state === 'live' ? (
       <Badge size="sm" variant="soft" color="success">
-        <Status size="xs" color="success" />
+        <Status size="xs" color="success" aria-hidden="true" />
         게시됨 · {clock(published!.at)}
       </Badge>
     ) : (
       <Badge size="sm" variant="soft" color="warning">
-        <Status size="xs" color="warning" pulse />
+        <Status size="xs" color="warning" pulse aria-hidden="true" />
         게시 안 한 변경
       </Badge>
     );
@@ -554,7 +555,7 @@ export function FormBuilderLayout() {
         open={compact && panelOpen && mode === 'edit'}
         onOpenChange={setPanelOpen}
         sidebar={compact ? <aside className="form-builder-panel form-builder-panel--drawer">{panel}</aside> : null}
-        sidebarClassName="form-builder-drawer-panel"
+        size="lg"
         sidebarProps={{ 'aria-label': '문항 설정' }}
       >
         {mode === 'edit' ? (

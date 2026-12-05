@@ -389,9 +389,6 @@
   height: 100%;
   border-left: 0;
 }
-.form-builder-drawer-panel {
-  width: min(24rem, 92vw);
-}
 .form-builder-panel-empty {
   padding: 48px 16px;
 }

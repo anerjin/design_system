@@ -48,6 +48,8 @@ export interface SurveyModuleProps {
   onSubmit?: (answers: SurveyAnswers, others: SurveyOthers) => void;
   /** 보낸 뒤 결과 대신 보여 줄 것. 없으면 데모 집계(추천 지수 · 기능별) */
   result?: ReactNode;
+  /** 첫 화면의 "응답 n개 모임" — 수를 주면 그 수, null이면 그 줄을 뺀다(새 설문 · 미리보기). 기본: 데모 집계 합 */
+  responses?: number | null;
 }
 
 type Phase = 'intro' | 'question' | 'review' | 'done';
@@ -64,6 +66,7 @@ export function SurveyModule({
   description = '네오웨이브를 더 낫게 만들려고 해요. 답은 익명으로 모으고, 인터뷰를 원하실 때만 이메일을 받습니다.',
   onSubmit,
   result,
+  responses = DEMO_NPS_COUNTS.reduce((sum, count) => sum + count, 0),
 }: SurveyModuleProps) {
   const uid = useId();
   const [phase, setPhase] = useState<Phase>('intro');
@@ -199,9 +202,11 @@ export function SurveyModule({
               <li>
                 <Icon name="timer" size={15} /> 약 2분
               </li>
-              <li>
-                <Icon name="users" size={15} /> 응답 {DEMO_NPS_COUNTS.reduce((sum, count) => sum + count, 0)}개 모임
-              </li>
+              {responses !== null && (
+                <li>
+                  <Icon name="users" size={15} /> 응답 {responses.toLocaleString('ko-KR')}개 모임
+                </li>
+              )}
             </ul>
             <div className="step-panel-actions">
               <span />
