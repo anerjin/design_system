@@ -1,6 +1,19 @@
 import './password-reset.css';
 import { useEffect, useId, useRef, useState } from 'react';
-import { Alert, AutoHeight, Button, Countdown, Icon, Input, Label, Link, Progress, type IconName } from '@neowave/core';
+import {
+  Alert,
+  AutoHeight,
+  Button,
+  Countdown,
+  EmptyState,
+  FieldsetHint,
+  Icon,
+  Input,
+  Label,
+  Link,
+  Progress,
+  type IconName,
+} from '@neowave/core';
 import { PASSWORD_STRENGTH, passwordScore } from '../shared/validate';
 
 type Phase = 'request' | 'sent' | 'reset' | 'done';
@@ -23,11 +36,13 @@ export function PasswordResetModule() {
   const [touched, setTouched] = useState(false);
   const [saving, setSaving] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const doneRef = useRef<HTMLSpanElement>(null);
   const firstRender = useRef(true);
 
   const score = passwordScore(password);
   const level = PASSWORD_STRENGTH[score];
   const match = confirm.length > 0 && confirm === password;
+  const mismatch = !match && confirm.length > 0 && (touched || confirm.length >= password.length);
   const canSave = score >= 3 && match;
 
   useEffect(() => {
@@ -41,7 +56,7 @@ export function PasswordResetModule() {
       firstRender.current = false;
       return;
     }
-    headingRef.current?.focus();
+    (phase === 'done' ? doneRef : headingRef).current?.focus();
   }, [phase]);
 
   const go = (next: Phase) => {
@@ -113,7 +128,7 @@ export function PasswordResetModule() {
             <div className="password-reset-row">
               {wait > 0 ? (
                 <span className="module-small password-reset-wait">
-                  <Countdown value={wait} label={`${wait}초`} />초 뒤에 다시 보낼 수 있습니다
+                  <Countdown variant="inline" value={wait} label={`${wait}초`} />초 뒤에 다시 보낼 수 있습니다
                 </span>
               ) : (
                 <Button
@@ -132,12 +147,16 @@ export function PasswordResetModule() {
                 이메일 다시 입력
               </Button>
             </div>
-            <div className="password-reset-demo">
-              <span className="module-small">데모: 메일 속 링크를 눌렀다고 가정합니다</span>
-              <Button size="sm" variant="surface" rightIcon={<Icon name="external-link" size={14} />} onClick={() => go('reset')}>
-                메일의 링크 열기
-              </Button>
-            </div>
+            <Alert
+              variant="dash"
+              role="note"
+              description="데모: 메일 속 링크를 눌렀다고 가정합니다"
+              actions={
+                <Button size="sm" variant="surface" rightIcon={<Icon name="external-link" size={14} />} onClick={() => go('reset')}>
+                  메일의 링크 열기
+                </Button>
+              }
+            />
           </div>
         )}
 
@@ -169,11 +188,18 @@ export function PasswordResetModule() {
                 aria-describedby={`${id}-strength`}
                 onChange={(event) => setPassword(event.target.value)}
               />
-              <div className="password-reset-meter">
-                <Progress value={score * 25} color={level.color} size="sm" aria-label="비밀번호 강도" />
-                <span id={`${id}-strength`} className="password-reset-meter-label" data-score={score} aria-live="polite">
-                  {level.label}
-                </span>
+              <div id={`${id}-strength`} className="password-reset-meter" aria-live="polite">
+                <Progress
+                  value={score}
+                  max={4}
+                  segments={4}
+                  color={level.color}
+                  size="sm"
+                  layout="inline"
+                  showValue
+                  formatValue={(shown) => PASSWORD_STRENGTH[shown]?.label}
+                  aria-label="비밀번호 강도"
+                />
               </div>
               <span className="module-small">8자 이상, 영문·숫자·특수문자 중 세 가지 이상을 섞어 주세요.</span>
             </div>
@@ -187,24 +213,24 @@ export function PasswordResetModule() {
                 type="password"
                 autoComplete="new-password"
                 value={confirm}
-                aria-invalid={(touched || confirm.length >= password.length) && confirm.length > 0 && !match ? true : undefined}
+                aria-invalid={mismatch || undefined}
                 aria-describedby={`${id}-match`}
                 onChange={(event) => setConfirm(event.target.value)}
                 onBlur={() => setTouched(true)}
               />
-              <span
-                id={`${id}-match`}
-                className="password-reset-match"
-                data-state={match ? 'ok' : confirm && (touched || confirm.length >= password.length) ? 'bad' : 'idle'}
-                role="status"
-              >
+              {/* The live region stays mounted; the hint inside remounts so it rises in on each change */}
+              <div id={`${id}-match`} className="password-reset-match" role="status">
                 {match && (
-                  <>
-                    <Icon name="circle-check" size={14} /> 두 비밀번호가 같습니다
-                  </>
+                  <FieldsetHint key="ok" color="success" icon>
+                    두 비밀번호가 같습니다
+                  </FieldsetHint>
                 )}
-                {!match && confirm && (touched || confirm.length >= password.length) && '두 비밀번호가 다릅니다'}
-              </span>
+                {mismatch && (
+                  <FieldsetHint key="bad" color="error" icon>
+                    두 비밀번호가 다릅니다
+                  </FieldsetHint>
+                )}
+              </div>
             </div>
             <Button type="submit" color="primary" className="module-fill" loading={saving} disabled={touched && !canSave}>
               비밀번호 변경
@@ -213,25 +239,36 @@ export function PasswordResetModule() {
         )}
 
         {phase === 'done' && (
-          <div className="module-form password-reset-done" role="status">
-            {heading('비밀번호를 바꿨어요', '모든 기기에서 로그아웃했습니다. 새 비밀번호로 다시 로그인해 주세요.')}
-            <div className="password-reset-row">
-              <Link href="#/modules?module=NW-M-SIGN-IN">로그인하러 가기</Link>
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() => {
-                  setEmail('');
-                  setPassword('');
-                  setConfirm('');
-                  setTouched(false);
-                  go('request');
-                }}
-              >
-                처음부터 다시 해 보기
-              </Button>
-            </div>
-          </div>
+          <EmptyState
+            role="status"
+            color="success"
+            titleAs="h3"
+            icon={<Icon name={ICON.done} />}
+            title={
+              <span ref={doneRef} tabIndex={-1} className="password-reset-done-title">
+                비밀번호를 바꿨어요
+              </span>
+            }
+            description="모든 기기에서 로그아웃했습니다. 새 비밀번호로 다시 로그인해 주세요."
+            actions={
+              <>
+                <Link href="#/modules?module=NW-M-SIGN-IN">로그인하러 가기</Link>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => {
+                    setEmail('');
+                    setPassword('');
+                    setConfirm('');
+                    setTouched(false);
+                    go('request');
+                  }}
+                >
+                  처음부터 다시 해 보기
+                </Button>
+              </>
+            }
+          />
         )}
       </div>
     </AutoHeight>
