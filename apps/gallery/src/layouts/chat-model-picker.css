@@ -107,7 +107,6 @@
 .chat-model-filter-row > .nw-select,
 .chat-model-result-bar .nw-select {
   width: 150px;
-  font-size: var(--nw-text-xs);
 }
 .chat-model-result-bar {
   display: flex;

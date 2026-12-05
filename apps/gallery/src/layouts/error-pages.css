@@ -152,11 +152,6 @@
   color: var(--nw-ink-muted);
   font-size: var(--nw-text-sm);
 }
-.error-pages-offline .nw-countdown {
-  color: var(--nw-ink);
-  font-family: var(--nw-font-mono);
-  font-weight: 600;
-}
 .error-pages-offline[data-back] {
   background: color-mix(in srgb, var(--nw-success) 14%, transparent);
   color: var(--nw-success-strong);

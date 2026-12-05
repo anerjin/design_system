@@ -7,6 +7,7 @@ import {
   CountdownTimer,
   Icon,
   Input,
+  Loading,
   Progress,
   Tabs,
   Textarea,
@@ -271,11 +272,11 @@ export function ErrorPagesLayout() {
             </>
           ) : offline.trying ? (
             <>
-              <span className="nw-loading nw-loading--spinner nw-loading--xs" aria-hidden="true" /> {offline.attempt}번째 연결 시도 중…
+              <Loading size="xs" aria-hidden="true" /> {offline.attempt}번째 연결 시도 중…
             </>
           ) : (
             <>
-              <Countdown value={offline.wait} />초 뒤에 다시 연결해요 · 시도 {offline.attempt}회
+              <Countdown variant="inline" value={offline.wait} />초 뒤에 다시 연결해요 · 시도 {offline.attempt}회
             </>
           )}
         </div>
