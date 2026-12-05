@@ -1,5 +1,4 @@
-import type { CSSProperties } from 'react';
-import { Avatar, Badge, Icon } from '@neowave/core';
+import { Avatar, Badge, Icon, Progress } from '@neowave/core';
 import { describeDue, labelById, memberById, PRIORITIES, type KanbanTask } from './kanban-board-data';
 
 /** 보드 카드와 끌기 중 떠 있는 카드가 같이 쓰는 카드 앞면 (장식용 — 읽기 문구는 summary로 따로 준다) */
@@ -32,10 +31,13 @@ export function KanbanCardFace({ task }: { task: KanbanTask }) {
       </div>
       <p className="kanban-board-card-title">{task.title}</p>
       {total > 0 && (
-        <span
+        <Progress
+          size="xs"
           className="kanban-board-card-bar"
-          data-complete={doneCount === total || undefined}
-          style={{ '--kanban-board-pct': doneCount / total } as CSSProperties}
+          value={doneCount}
+          max={total}
+          color={doneCount === total ? 'success' : 'accent'}
+          aria-hidden="true"
         />
       )}
       <div className="kanban-board-card-meta">
@@ -63,7 +65,7 @@ export function KanbanCardFace({ task }: { task: KanbanTask }) {
         )}
         <span className="kanban-board-card-owner">
           {member ? (
-            <Avatar size="xs" initials={member.initials} color={member.color} title={member.name} />
+            <Avatar size="2xs" initials={member.initials} color={member.color} title={member.name} />
           ) : (
             <span className="kanban-board-card-unassigned" title="담당자 없음">
               <Icon name="user-round" size={12} />

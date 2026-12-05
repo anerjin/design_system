@@ -44,7 +44,6 @@
 }
 .kanban-board-drawer > .nw-drawer__content {
   height: 100%;
-  min-height: 0;
 }
 .kanban-board-drawer-panel.nw-drawer__panel {
   display: flex;
@@ -183,10 +182,6 @@
 }
 .kanban-board-member:first-child {
   margin-left: 0;
-}
-.kanban-board-member .nw-avatar {
-  --_size: 1.875rem;
-  --_fs: 0.6875rem;
 }
 .kanban-board-member[aria-pressed='true'] {
   z-index: 1;
@@ -475,26 +470,9 @@
 .kanban-board-card[data-done] .kanban-board-card-title {
   color: var(--nw-ink-muted);
 }
+/* Checklist progress is core Progress (xs); this only sets its width in the card */
 .kanban-board-card-bar {
-  position: relative;
-  display: block;
-  height: 4px;
-  overflow: hidden;
-  border-radius: var(--nw-radius-pill);
-  background: var(--nw-surface);
-}
-.kanban-board-card-bar::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: var(--nw-accent);
-  scale: var(--kanban-board-pct, 0) 1;
-  transform-origin: left center;
-  transition: scale var(--nw-transition-base);
-}
-.kanban-board-card-bar[data-complete]::before {
-  background: var(--nw-success);
+  width: 100%;
 }
 .kanban-board-card-meta {
   display: flex;
@@ -537,12 +515,6 @@
   display: inline-flex;
   margin-left: auto;
 }
-.kanban-board-card-owner .nw-avatar,
-.kanban-board-table-person .nw-avatar,
-.kanban-board-lane-toggle .nw-avatar {
-  --_size: 1.5rem;
-  --_fs: 0.5625rem;
-}
 .kanban-board-card-unassigned {
   display: grid;
   flex: none;
@@ -556,35 +528,8 @@
 
 /* Empty column / cell */
 .kanban-board-empty {
-  display: grid;
-  justify-items: center;
-  gap: 6px;
   margin: 2px 0;
-  padding: 28px 16px;
-  border: var(--nw-border-width) dashed var(--nw-line-strong);
-  border-radius: var(--nw-radius-md);
-  color: var(--nw-ink-muted);
-  font-size: 12px;
-  line-height: 1.5;
-  text-align: center;
-  animation: kanban-board-fade var(--nw-duration-base) var(--nw-ease-out);
-}
-.kanban-board-empty > svg {
-  color: var(--nw-ink-subtle);
-}
-.kanban-board-empty strong {
-  color: var(--nw-ink);
-  font-size: 12px;
-  font-weight: 600;
-}
-.kanban-board-empty[data-compact] {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0;
-  padding: 14px 10px;
-  border-color: var(--nw-line);
-  font-size: 11px;
+  list-style: none;
 }
 
 /* Column footer: add a card */
@@ -747,8 +692,6 @@
   min-width: 200px;
 }
 .kanban-board-table-title > .nw-button {
-  height: auto;
-  padding: 0;
   text-align: start;
   white-space: normal;
 }
@@ -1026,11 +969,6 @@
   font-size: 11px;
   color: var(--nw-ink-muted);
 }
-.kanban-board-detail-comments .nw-avatar,
-.kanban-board-detail-composer .nw-avatar {
-  --_size: 1.75rem;
-  --_fs: 0.625rem;
-}
 @starting-style {
   .kanban-board-detail-checklist > li,
   .kanban-board-detail-comments > li {
@@ -1103,11 +1041,6 @@
   from {
     opacity: 0;
     translate: calc(var(--nw-motion) * var(--nw-shift-md)) 0;
-  }
-}
-@keyframes kanban-board-fade {
-  from {
-    opacity: 0;
   }
 }
 /* Drop highlight: a fade, so it stays under reduced motion */

@@ -23,9 +23,6 @@
   height: 100%;
   grid-template-rows: minmax(0, 1fr);
 }
-.workspace-sidebar-drawer > .nw-drawer__content {
-  min-height: 0;
-}
 .workspace-sidebar-app {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -160,27 +157,11 @@
   font-size: var(--nw-text-xs);
   font-variant-numeric: tabular-nums;
 }
-.workspace-sidebar-badge {
-  min-width: 20px;
-  height: 18px;
-  padding: 0 6px;
-  border-radius: var(--nw-radius-pill);
-  background: var(--nw-primary);
-  color: var(--nw-primary-content);
-  font-size: var(--nw-text-xs);
-  font-weight: 650;
-  line-height: 18px;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-}
+/* Badge dot on the icon's corner — shown only while the rail is folded (the count hides then) */
 .workspace-sidebar-dot {
   position: absolute;
   top: 7px;
   right: 8px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--nw-primary);
   box-shadow: var(--nw-ring-cutout);
   opacity: 0;
   scale: calc(1 - var(--nw-motion) * 0.6);

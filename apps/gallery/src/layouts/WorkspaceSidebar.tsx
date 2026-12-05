@@ -1,5 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { Avatar, Button, Drawer, Icon, Tooltip, TooltipShortcut, type AvatarProps, type IconName } from '@neowave/core';
+import { Avatar, Badge, Button, Drawer, Icon, Tooltip, TooltipShortcut, type AvatarProps, type IconName } from '@neowave/core';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { isTypingTarget } from '../shared/keyboard';
 import './workspace-sidebar.css';
@@ -171,11 +171,11 @@ export function WorkspaceSidebar({
       <>
         <span className="workspace-sidebar-icon">
           <Icon name={item.icon} size={18} />
-          {item.badge ? <span className="workspace-sidebar-dot" /> : null}
+          {item.badge ? <Badge dot size="xs" color="primary" className="workspace-sidebar-dot" aria-hidden="true" /> : null}
         </span>
         <span className="workspace-sidebar-label">{item.label}</span>
         {item.count !== undefined && <span className="workspace-sidebar-count">{item.count}</span>}
-        {item.badge ? <span className="workspace-sidebar-badge">{item.badge}</span> : null}
+        {item.badge ? <Badge count={item.badge} size="sm" color="primary" className="workspace-sidebar-badge" /> : null}
       </>
     );
     const shared = {
@@ -325,7 +325,7 @@ export function WorkspaceSidebar({
                   >
                     <span className="workspace-sidebar-icon">
                       <Icon name="menu" size={18} />
-                      {moreBadge && <span className="workspace-sidebar-dot" />}
+                      {moreBadge && <Badge dot size="xs" color="primary" className="workspace-sidebar-dot" aria-hidden="true" />}
                     </span>
                     <span className="workspace-sidebar-label">메뉴</span>
                   </button>

@@ -18,6 +18,7 @@ import {
   Badge,
   Button,
   Drawer,
+  EmptyState,
   Icon,
   Input,
   Join,
@@ -799,15 +800,17 @@ export function KanbanBoardLayout() {
 
   function renderEmpty(status: KanbanStatus, compact = false) {
     return (
-      <li className="kanban-board-empty" data-compact={compact || undefined}>
-        <Icon name={filtered ? 'search' : 'sticky-note'} size={compact ? 14 : 18} />
+      <li className="kanban-board-empty">
         {compact ? (
-          <span>{filtered ? '조건에 맞는 카드 없음' : '카드 없음'}</span>
+          <EmptyState size="sm" variant="dashed" title={filtered ? '조건에 맞는 카드 없음' : '카드 없음'} />
         ) : (
-          <>
-            <strong>{filtered ? '조건에 맞는 카드가 없어요' : '카드가 없어요'}</strong>
-            <span>{filtered ? '필터를 바꾸거나 초기화해 보세요.' : columnById(status).empty}</span>
-          </>
+          <EmptyState
+            size="sm"
+            variant="dashed"
+            icon={<Icon name={filtered ? 'search' : 'sticky-note'} />}
+            title={filtered ? '조건에 맞는 카드가 없어요' : '카드가 없어요'}
+            description={filtered ? '필터를 바꾸거나 초기화해 보세요.' : columnById(status).empty}
+          />
         )}
       </li>
     );
@@ -976,7 +979,7 @@ export function KanbanBoardLayout() {
                 >
                   <Icon name="chevron-down" size={14} className="kanban-board-lane-chevron" />
                   {member ? (
-                    <Avatar size="xs" initials={member.initials} color={member.color} />
+                    <Avatar size="2xs" initials={member.initials} color={member.color} />
                   ) : (
                     <span className="kanban-board-card-unassigned">
                       <Icon name="user-round" size={12} />
@@ -1035,7 +1038,7 @@ export function KanbanBoardLayout() {
       sortFn: (a, b) => a.title.localeCompare(b.title, 'ko'),
       render: (_, task) => (
         <div className="kanban-board-table-title">
-          <Button variant="link" size="sm" onClick={() => openDetail(task.id)}>
+          <Button variant="link" inline onClick={() => openDetail(task.id)}>
             {task.title}
           </Button>
           <span>{task.key}</span>
@@ -1064,7 +1067,7 @@ export function KanbanBoardLayout() {
         return (
           <span className="kanban-board-table-person">
             {member ? (
-              <Avatar size="xs" initials={member.initials} color={member.color} />
+              <Avatar size="2xs" initials={member.initials} color={member.color} />
             ) : (
               <span className="kanban-board-card-unassigned">
                 <Icon name="user-round" size={12} />
@@ -1204,6 +1207,7 @@ export function KanbanBoardLayout() {
                   size="sm"
                   type="search"
                   aria-label="카드 검색"
+                  clearable
                   placeholder="제목·번호·설명 검색"
                   leftIcon={<Icon name="search" size={14} />}
                   value={query}
