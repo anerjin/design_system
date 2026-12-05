@@ -1,12 +1,12 @@
 /* AI 어시스턴트 (AiChatModule) — owner: ai. Scope every rule under .ai-chat-… classes; tokens only.
  *
  * Motion
- *  - empty state: the mark pops in, the suggestion cards rise in turn (stagger); hover lifts a card.
+ *  - empty state: core EmptyState (rises, icon pops); the suggestion cards rise in turn (stagger); hover lifts a card.
  *  - messages enter with ChatBubble's own rise. While an answer streams, every new block
  *    (paragraph, list item, code block) rises in as it first appears and a caret pulses at the end.
  *  - 생각 중: ShimmeringText, the answer's avatar breathes and the header mark turns while generating.
  *  - send ↔ stop and copy ↔ check swap their icons (rotate · scale · blur-sm on spring-pop).
- *  - a pressed vote fills and pops (spring-bounce); the reason chips rise in turn;
+ *  - votes are core Button pressed (fill + pop); the reason chips rise in turn;
  *    the "최신 답변으로" button pops in when the reader scrolled away from a growing answer.
  * Reduced motion: no movement (all distances, angles and scale × --nw-motion); the avatar and the
  * header mark pulse their opacity instead, blocks and chips only fade.
@@ -95,39 +95,17 @@
   box-shadow: var(--nw-focus-ring-inset);
 }
 
-/* Empty conversation: greeting + suggested prompts */
+/* Empty conversation: core EmptyState (greeting) + suggested prompts — centred in the log */
 .ai-chat-empty {
-  display: grid;
-  justify-items: center;
-  gap: 6px;
   margin-block: auto;
   padding-block: 12px;
-  text-align: center;
-}
-.ai-chat-empty-mark {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border: var(--nw-border-width) solid var(--nw-line);
-  border-radius: var(--nw-radius-lg);
-  background: var(--nw-elevated);
-  box-shadow: var(--nw-shadow-sm);
-  animation:
-    nw-fade-in var(--nw-duration-base) var(--nw-ease-out),
-    nw-pop var(--nw-spring-bounce);
-}
-.ai-chat-empty-title {
-  margin: 8px 0 0;
-  font-size: var(--nw-text-lg);
-  line-height: var(--nw-text-lg-leading);
 }
 .ai-chat-suggestions {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
   gap: 8px;
   width: min(100%, 640px);
-  margin: 14px 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
   text-align: start;
@@ -192,43 +170,12 @@
 }
 
 /* ---- Messages ---------------------------------------------------------- */
+/* Questions: core ChatBubble size="sm"; answers: variant="plain" (no bubble, avatar on top) */
 .ai-chat-user .nw-chat-bubble__message {
   max-width: min(80%, 34rem);
-  font-size: var(--nw-text-sm);
 }
 .ai-chat-user > .nw-chat-bubble__header {
   margin: 0;
-}
-.ai-chat-user-text {
-  white-space: pre-wrap;
-}
-
-/* The assistant answers in the open (no bubble), avatar at the top */
-.ai-chat-answer {
-  column-gap: 10px;
-}
-.ai-chat-answer > .nw-chat-bubble__avatar {
-  align-self: start;
-}
-.ai-chat-answer > .nw-chat-bubble__header {
-  align-items: center;
-  margin-bottom: 2px;
-  padding-inline: 0;
-}
-.ai-chat-answer > .nw-chat-bubble__message {
-  width: 100%;
-  max-width: 100%;
-  min-height: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-  font-size: var(--nw-text-sm);
-  line-height: 1.7;
-}
-.ai-chat-answer > .nw-chat-bubble__footer {
-  margin-top: 6px;
-  padding-inline: 0;
 }
 .ai-chat-avatar {
   width: 28px;
@@ -340,30 +287,6 @@
   animation: nw-pulse 0.9s var(--nw-ease-in-out) infinite;
 }
 
-/* Error (busy model): rises in, retry beside the message */
-.ai-chat-error {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 8px 10px;
-  padding: 10px 12px;
-  border: var(--nw-border-width) solid color-mix(in srgb, var(--nw-error) 40%, transparent);
-  border-radius: var(--nw-radius-md);
-  background: color-mix(in srgb, var(--nw-error) 8%, var(--nw-card));
-  line-height: 1.5;
-  animation: nw-rise-in var(--nw-duration-base) var(--nw-ease-out);
-}
-.ai-chat-error > svg {
-  flex: none;
-  margin-top: 2px;
-  color: var(--nw-error-strong);
-}
-.ai-chat-error > span {
-  display: grid;
-  flex: 1 1 200px;
-  gap: 2px;
-  min-width: 0;
-}
 
 /* ---- Answer toolbar ---------------------------------------------------- */
 .ai-chat-actions {
@@ -373,25 +296,18 @@
   gap: 2px;
   animation: nw-fade-in var(--nw-duration-base) var(--nw-ease-out);
 }
-.ai-chat-actions .nw-button {
+/* Muted icon row; a pressed vote keeps core Button pressed colour */
+.ai-chat-actions .nw-button:not([aria-pressed='true']) {
   color: var(--nw-ink-muted);
 }
 .ai-chat-stopped {
   margin-inline-end: 6px;
 }
-.ai-chat-vote[aria-pressed='true'] {
-  background: var(--nw-elevated);
-  color: var(--nw-ink);
-}
-.ai-chat-vote[aria-pressed='true'] svg {
-  fill: currentColor;
-  animation: nw-pop var(--nw-spring-bounce);
-}
 .ai-chat-regenerate svg {
   transition: rotate var(--nw-transition-slow);
 }
 @media (hover: hover) and (pointer: fine) {
-  .ai-chat-actions .nw-button:hover {
+  .ai-chat-actions .nw-button:not([aria-pressed='true']):hover {
     color: var(--nw-ink);
   }
   .ai-chat-regenerate:hover svg {

@@ -8,10 +8,12 @@ import {
   type ReactNode,
 } from 'react';
 import {
+  Alert,
   Badge,
   Button,
   ChatBubble,
   Composer,
+  EmptyState,
   Icon,
   Select,
   ShimmeringText,
@@ -548,12 +550,14 @@ export function AiChatModule() {
           onScroll={onScroll}
         >
           {messages.length === 0 ? (
-            <div className="ai-chat-empty">
-              <span className="ai-chat-empty-mark" aria-hidden="true">
-                <Icon name="sparkles" size={24} />
-              </span>
-              <h3 className="ai-chat-empty-title">무엇을 도와드릴까요?</h3>
-              <p className="module-muted">질문을 입력하거나 아래 예시로 시작해 보세요.</p>
+            <EmptyState
+              size="lg"
+              className="ai-chat-empty"
+              icon={<Icon name="sparkles" size={24} />}
+              title="무엇을 도와드릴까요?"
+              titleAs="h3"
+              description="질문을 입력하거나 아래 예시로 시작해 보세요."
+            >
               <ul className="ai-chat-suggestions" aria-label="예시 질문">
                 {SUGGESTIONS.map((item, index) => (
                   <li key={item.prompt} style={{ '--i': index } as CSSProperties}>
@@ -567,7 +571,7 @@ export function AiChatModule() {
                   </li>
                 ))}
               </ul>
-            </div>
+            </EmptyState>
           ) : (
             messages.map((message) =>
               message.role === 'user' ? (
@@ -575,10 +579,11 @@ export function AiChatModule() {
                   key={message.id}
                   side="end"
                   color="primary"
+                  size="sm"
                   className="ai-chat-user"
                   header={<span className="nw-sr-only">나</span>}
                 >
-                  <span className="ai-chat-user-text">{message.text}</span>
+                  {message.text}
                 </ChatBubble>
               ) : (
                 <AnswerBubble
@@ -661,6 +666,8 @@ function AnswerBubble({
   return (
     <ChatBubble
       side="start"
+      variant="plain"
+      size="sm"
       className="ai-chat-answer"
       data-state={state}
       aria-busy={state === 'thinking' || state === 'streaming' || undefined}
@@ -692,9 +699,8 @@ function AnswerBubble({
                       size="xs"
                       shape="circle"
                       variant="ghost"
-                      className="ai-chat-vote"
                       aria-label="좋은 답변"
-                      aria-pressed={message.feedback === 'up'}
+                      pressed={message.feedback === 'up'}
                       onClick={() => onFeedback('up')}
                     >
                       <Icon name="thumbs-up" size={14} />
@@ -705,9 +711,8 @@ function AnswerBubble({
                       size="xs"
                       shape="circle"
                       variant="ghost"
-                      className="ai-chat-vote"
                       aria-label="아쉬운 답변"
-                      aria-pressed={message.feedback === 'down'}
+                      pressed={message.feedback === 'down'}
                       onClick={() => onFeedback('down')}
                     >
                       <Icon name="thumbs-down" size={14} />
@@ -753,22 +758,25 @@ function AnswerBubble({
       {state === 'thinking' ? (
         <ShimmeringText className="ai-chat-thinking">생각 중…</ShimmeringText>
       ) : state === 'error' ? (
-        <div className="ai-chat-error" role="alert">
-          <Icon name="triangle-alert" size={16} />
-          <span>
-            <strong>요청이 많아 답변하지 못했습니다.</strong>
-            <span className="module-small">{spec.name} 모델이 혼잡합니다. 잠시 후 다시 시도해 주세요.</span>
-          </span>
-          <Button
-            size="xs"
-            variant="outline"
-            leftIcon={<Icon name="refresh-cw" size={12} />}
-            disabled={busy}
-            onClick={onRetry}
-          >
-            다시 시도
-          </Button>
-        </div>
+        <Alert
+          color="error"
+          variant="soft"
+          className="ai-chat-error"
+          icon={<Icon name="triangle-alert" size={16} />}
+          title="요청이 많아 답변하지 못했습니다."
+          description={`${spec.name} 모델이 혼잡합니다. 잠시 후 다시 시도해 주세요.`}
+          actions={
+            <Button
+              size="xs"
+              variant="outline"
+              leftIcon={<Icon name="refresh-cw" size={12} />}
+              disabled={busy}
+              onClick={onRetry}
+            >
+              다시 시도
+            </Button>
+          }
+        />
       ) : (
         <>
           <Markdown source={source} streaming={state === 'streaming'} />
