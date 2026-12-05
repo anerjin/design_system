@@ -1,6 +1,7 @@
 import './course.css';
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 'react';
 import {
+  Badge,
   EmptyState,
   AutoHeight,
   Avatar,
@@ -630,7 +631,7 @@ export function CourseLayout() {
                   </button>
                   {question.body && <p>{question.body}</p>}
                   <div className="course-question-meta">
-                    <Avatar size="xs" initials={question.initials} color="neutral" className="course-mini-avatar" aria-hidden="true" />
+                    <Avatar size="2xs" initials={question.initials} color="neutral" aria-hidden="true" />
                     <span>{question.author}</span>
                     <span aria-hidden="true">·</span>
                     <span>{relativeTime(question.at)}</span>
@@ -640,7 +641,11 @@ export function CourseLayout() {
                       <Icon name="message-circle" size={13} aria-hidden="true" />
                       답변 {question.answers.length}
                     </span>
-                    {instructorAnswered && <span className="course-badge">강사 답변</span>}
+                    {instructorAnswered && (
+                      <Badge size="xs" color="primary">
+                        강사 답변
+                      </Badge>
+                    )}
                   </div>
                   <AutoHeight>
                     <div
@@ -654,16 +659,19 @@ export function CourseLayout() {
                       {question.answers.map((item) => (
                         <div key={item.id} className="course-answer" data-instructor={item.instructor || undefined}>
                           <Avatar
-                            size="xs"
+                            size="2xs"
                             initials={item.initials}
                             color={item.instructor ? 'primary' : 'neutral'}
-                            className="course-mini-avatar"
                             aria-hidden="true"
                           />
                           <div>
                             <p className="course-answer-head">
                               <strong>{item.author}</strong>
-                              {item.instructor && <span className="course-badge">강사</span>}
+                              {item.instructor && (
+                                <Badge size="xs" color="primary">
+                                  강사
+                                </Badge>
+                              )}
                               <span>{relativeTime(item.at)}</span>
                             </p>
                             <p>{item.text}</p>
@@ -910,9 +918,10 @@ export function CourseLayout() {
                                 )}
                               </span>
                               {isCurrent && (
-                                <span
+                                <Progress
+                                  size="xs"
+                                  value={Math.min(100, (second / item.duration) * 100)}
                                   className="course-lesson-progress"
-                                  style={{ '--p': Math.min(1, second / item.duration) } as CSSProperties}
                                   aria-hidden="true"
                                 />
                               )}
@@ -938,7 +947,7 @@ export function CourseLayout() {
                 {lesson.title}
               </h2>
               <div className="course-lesson-byline">
-                <Avatar size="xs" initials={courseInfo.instructor.initials} color="primary" className="course-mini-avatar" aria-hidden="true" />
+                <Avatar size="2xs" initials={courseInfo.instructor.initials} color="primary" aria-hidden="true" />
                 {courseInfo.instructor.name} · {courseKindLabel[lesson.kind]} {duration(lesson.duration)} · {courseInfo.updated} 업데이트
               </div>
             </div>

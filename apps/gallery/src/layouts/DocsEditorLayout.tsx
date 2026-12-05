@@ -1414,7 +1414,7 @@ export function DocsEditorLayout() {
                 >
                   <Icon name="message-square-more" size={16} />
                   <span className="docs-editor-hide-sm">댓글</span>
-                  {openThreads.length > 0 && <span className="docs-editor-count">{openThreads.length}</span>}
+                  {openThreads.length > 0 && <Badge count={openThreads.length} size="sm" color="primary" />}
                 </Button>
                 <Dropdown
                   align="end"

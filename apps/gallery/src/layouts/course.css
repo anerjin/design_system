@@ -855,10 +855,6 @@
   color: var(--nw-ink-muted);
   font-size: var(--nw-text-xs);
 }
-.course-mini-avatar {
-  --_size: 22px;
-  --_fs: 9px;
-}
 .course-complete-wrap {
   display: flex;
   flex-wrap: wrap;
@@ -1326,14 +1322,6 @@
 .course-answer-count[data-empty] {
   color: var(--nw-warning-strong);
 }
-.course-badge {
-  padding: 1px 7px;
-  border-radius: var(--nw-radius-pill);
-  background: var(--nw-primary);
-  color: var(--nw-primary-content);
-  font-size: 10px;
-  font-weight: 700;
-}
 .course-answers {
   display: grid;
   gap: 12px;
@@ -1689,11 +1677,7 @@
   width: 2px;
 }
 .course-lesson-progress {
-  height: 3px;
   margin-top: 4px;
-  border-radius: var(--nw-radius-pill);
-  background: linear-gradient(var(--nw-selected), var(--nw-selected)) 0 0 / calc(var(--p) * 100%) 100% no-repeat,
-    var(--nw-line);
 }
 
 /* ---- Reduced motion: looping bars only breathe ---------------------------------------- */

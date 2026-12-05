@@ -317,19 +317,6 @@
 .docs-editor-presence .nw-avatar-group {
   gap: 0;
 }
-.docs-editor-count {
-  display: inline-grid;
-  place-items: center;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 5px;
-  border-radius: var(--nw-radius-pill);
-  background: var(--nw-primary);
-  color: var(--nw-primary-content);
-  font-size: 11px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
 .docs-editor-share-menu {
   min-width: 248px;
 }
