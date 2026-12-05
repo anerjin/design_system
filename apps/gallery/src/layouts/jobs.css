@@ -1,0 +1,273 @@
+/* 채용 (JobsLayout · jobs-list · jobs-detail · jobs-applied) — Scope: .jobs-…. tokens only.
+ *
+ *   머리줄 · 소개 띠는 site-frame, 카드 틀은 listing-card, 필터 · 정렬 · 격자는 catalog-browse,
+ *   상세의 머리 / 본문 | 옆 칸과 구역은 detail-page가 갖는다. 여기는 공고 줄 · 요약 카드 · 지원 현황 카드만.
+ *
+ * Motion
+ * - 카드 등장 · hover 들림은 catalog-browse · listing-card, 상세 머리 · 옆 칸 등장은 detail-page.
+ * - 지원 현황 카드가 차례로 떠오르고(nw-rise-in, --nw-stagger × --i), 방금 바뀐 지원은 한 번 반짝인다(core nw-flash).
+ * - core에서 오는 것: Tabs 표시, Steps, Modal, SectionNav 표시.
+ * Reduced motion: 거리 × --nw-motion(0) — 페이드만.
+ */
+
+/* ---- 목록 ---------------------------------------------------------------- */
+.jobs-list {
+  display: grid;
+  gap: 20px;
+  padding: 28px clamp(16px, 3cqi, 32px) 48px;
+}
+.jobs-card-company {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.jobs-card-meta {
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  line-height: var(--nw-text-xs-leading);
+}
+.jobs-card-salary {
+  color: var(--nw-ink);
+  font-weight: var(--nw-weight-medium);
+}
+.jobs-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---- 상세 ---------------------------------------------------------------- */
+.jobs-detail {
+  --detail-aside: 340px;
+}
+.jobs-detail-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+}
+.jobs-detail-logo {
+  flex: none;
+  width: 64px;
+}
+.jobs-detail-title {
+  display: grid;
+  flex: 1 1 280px;
+  gap: 4px;
+  min-width: 0;
+}
+.jobs-detail-title h1 {
+  margin: 0;
+  font-size: var(--nw-text-2xl);
+  line-height: var(--nw-text-2xl-leading);
+}
+.jobs-detail-title h1:focus {
+  outline: none;
+}
+.jobs-detail-company {
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-sm);
+}
+.jobs-detail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 4px 0 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-sm);
+}
+.jobs-detail-actions {
+  display: flex;
+  gap: 8px;
+}
+.jobs-detail-summary {
+  max-width: 64ch;
+  margin: 0;
+  font-size: var(--nw-text-base);
+  line-height: 1.7;
+}
+
+/* 붙는 요약 카드 */
+.jobs-detail-card {
+  display: grid;
+  gap: 16px;
+  padding: 20px;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-box);
+  background: var(--nw-card);
+  box-shadow: var(--nw-shadow-sm);
+}
+.jobs-detail-hurry {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: -6px 0 0;
+  color: var(--nw-warning-strong);
+  font-size: var(--nw-text-xs);
+  font-weight: var(--nw-weight-medium);
+}
+
+/* 구역 내용 */
+.jobs-detail-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-inline-start: 1.2em;
+  line-height: 1.7;
+}
+.jobs-detail-list li::marker {
+  color: var(--nw-ink-muted);
+}
+.jobs-detail-note,
+.jobs-detail-text {
+  margin: 0;
+  line-height: 1.7;
+}
+.jobs-detail-note {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.jobs-detail-benefits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 비슷한 공고 */
+.jobs-detail-similar {
+  display: grid;
+  gap: 16px;
+  padding-top: 28px;
+  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
+}
+.jobs-detail-similar h2 {
+  margin: 0;
+  font-size: var(--nw-text-xl);
+  line-height: var(--nw-text-xl-leading);
+}
+.jobs-detail-similar-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---- 지원 현황 ------------------------------------------------------------- */
+.jobs-applied {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  width: min(100%, 880px);
+  margin-inline: auto;
+  padding: 28px clamp(16px, 3cqi, 32px) 48px;
+}
+.jobs-applied-head h1:focus {
+  outline: none;
+}
+.jobs-applied-panel {
+  min-width: 0;
+}
+.jobs-applied-list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.jobs-app {
+  display: grid;
+  gap: 16px;
+  padding: 18px 20px;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-box);
+  background: var(--nw-card);
+  animation: nw-rise-in var(--nw-transition-base) backwards;
+  animation-delay: calc(var(--i, 0) * var(--nw-stagger));
+}
+.jobs-app[data-flash] {
+  --nw-flash: var(--nw-selected-soft);
+  animation: nw-flash 1.6s var(--nw-ease-out);
+}
+.jobs-app-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.jobs-app-logo {
+  flex: none;
+  width: 40px;
+}
+.jobs-app-title {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+.jobs-app-title h2 {
+  margin: 0;
+  font-size: var(--nw-text-base);
+  line-height: var(--nw-text-base-leading);
+}
+.jobs-app-title a {
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--nw-radius-xs);
+}
+.jobs-app-title a:focus-visible {
+  outline: none;
+  box-shadow: var(--nw-focus-ring);
+}
+@media (hover: hover) and (pointer: fine) {
+  .jobs-app-title a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+.jobs-app-company {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.jobs-app-steps {
+  min-width: 0;
+}
+.jobs-app-next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--nw-radius-field);
+  background: var(--nw-tone-1-soft);
+  font-size: var(--nw-text-sm);
+}
+.jobs-app-next-text {
+  flex: 1;
+  min-width: 0;
+}
+.jobs-app-result {
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-sm);
+}
+.jobs-app-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.jobs-applied-confirm {
+  margin: 0;
+  line-height: 1.7;
+}

@@ -1,0 +1,103 @@
+/* 상세 페이지 틀 (detail-page.tsx) — Scope: .detail-page… · .detail-section…. tokens only.
+ *
+ *   머리(두 칸 가득) / 본문 | 옆 칸(sticky) / after(전체 폭). 컨테이너 1023px 이하는 한 줄 — 옆 칸이 머리 아래로.
+ *
+ * Motion: 머리 · 옆 칸이 차례로 떠오른다(nw-rise-in, 이동 × --nw-motion). 목차 점프로 포커스한 제목은
+ * 포커스 고리만(키보드), 스크롤 위치는 scroll-margin이 맡는다. Reduced motion: 페이드만.
+ */
+.detail-page {
+  --_gutter: clamp(16px, 3cqi, 32px);
+
+  container: detail-page / inline-size;
+  min-height: 100%;
+}
+.detail-page-body,
+.detail-page-after {
+  --_pad: max(var(--_gutter), (100cqi - 1200px) / 2);
+
+  padding-inline: var(--_pad);
+}
+.detail-page-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--detail-aside, 360px);
+  grid-template-rows: auto 1fr;
+  column-gap: var(--detail-gap, 40px);
+  padding-block: 20px 40px;
+}
+.detail-page-head {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  padding-bottom: 24px;
+  animation: nw-rise-in var(--nw-transition-base) backwards;
+}
+.detail-page-aside {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: start;
+  position: sticky;
+  z-index: 1;
+  top: 16px;
+  min-width: 0;
+  animation: nw-rise-in var(--nw-transition-base) 60ms backwards;
+}
+.detail-page-main {
+  grid-column: 1;
+  grid-row: 2;
+  display: grid;
+  align-content: start;
+  min-width: 0;
+}
+.detail-page-after {
+  padding-block: 8px 56px;
+}
+
+@container detail-page (max-width: 1023px) {
+  .detail-page-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+  }
+  .detail-page-aside {
+    grid-column: 1;
+    grid-row: 2;
+    position: static;
+    padding-bottom: 8px;
+  }
+  .detail-page-main {
+    grid-row: 3;
+  }
+}
+
+/* ---- 구역 ---------------------------------------------------------------- */
+.detail-section {
+  display: grid;
+  gap: 16px;
+  padding: 28px 0;
+  border-bottom: var(--nw-divider-width) solid var(--nw-divider-color);
+  /* 붙은 목차 아래로 숨지 않게 */
+  scroll-margin-top: 56px;
+}
+.detail-section:last-child {
+  border-bottom: 0;
+}
+.detail-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.detail-section-head h2 {
+  margin: 0;
+  font-size: var(--nw-text-xl);
+  line-height: var(--nw-text-xl-leading);
+  scroll-margin-top: 64px;
+}
+.detail-section-head h2:focus {
+  outline: none;
+}
+.detail-section-head h2:focus-visible {
+  border-radius: var(--nw-radius-xs);
+  box-shadow: var(--nw-focus-ring);
+}

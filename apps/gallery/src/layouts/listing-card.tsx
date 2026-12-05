@@ -7,7 +7,7 @@ import { formatNumber, won } from '../shared/format';
  * 목록 카드 — 쇼핑몰 상품 · 강의 · 마켓 서비스가 같이 쓰는 카드 틀(catalog-browse 칸, 추천 줄, 관련 목록).
  *
  *   <ListingCard media badges wish overlay before title href|onOpen headingLevel foot>{제목 아래 줄들}</ListingCard>
- *     media    썸네일(ThumbArt 등). badges는 왼쪽 위, wish는 오른쪽 위 하트 버튼, overlay는 화면이 자리 잡는 것
+ *     media    썸네일(ThumbArt 등). badges는 왼쪽 위, wish는 오른쪽 위 하트(찜) · 책갈피(저장, kind) 버튼, overlay는 화면이 자리 잡는 것
  *     title    href면 카드 전체를 덮는 링크(포커스 고리는 카드에), onOpen이면 제목만 누르는 버튼
  *     before   제목 위 줄(판매자 등), children은 제목 아래 줄, foot은 맨 아래 양 끝 줄
  *   <ListingRating value count extra />   ★ 4.8 (1,284) · extra
@@ -19,7 +19,14 @@ import { formatNumber, won } from '../shared/format';
 
 const cx = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(' ');
 
+export type ListingCardWishKind = 'heart' | 'bookmark';
+
+const WISH_ICON: Record<ListingCardWishKind, 'heart' | 'bookmark'> = { heart: 'heart', bookmark: 'bookmark' };
+const WISH_COLOR: Record<ListingCardWishKind, 'error' | 'primary'> = { heart: 'error', bookmark: 'primary' };
+
 export interface ListingCardWish {
+  /** 하트(찜) · 책갈피(저장 — 채용 공고처럼 나중에 볼 것) @default 'heart' */
+  kind?: ListingCardWishKind;
   pressed: boolean;
   /** 버튼 이름 — ‘○○ 찜하기’ */
   label: string;
@@ -60,13 +67,13 @@ export function ListingCard({ media, badges, wish, overlay, before, title, href,
             size="sm"
             variant="surface"
             shape="circle"
-            color="error"
+            color={WISH_COLOR[wish.kind ?? 'heart']}
             className="listing-card-wish"
             pressed={wish.pressed}
             aria-label={wish.label}
             onClick={wish.onToggle}
           >
-            <Icon name="heart" size={16} />
+            <Icon name={WISH_ICON[wish.kind ?? 'heart']} size={16} />
           </Button>
         )}
         {overlay}

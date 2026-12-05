@@ -49,6 +49,7 @@ import { MarketOrderLayout } from '../layouts/MarketOrderLayout';
 import { StaySearchLayout } from '../layouts/StaySearchLayout';
 import { StayDetailLayout } from '../layouts/StayDetailLayout';
 import { FoodOrderLayout } from '../layouts/FoodOrderLayout';
+import { JobsLayout } from '../layouts/JobsLayout';
 import { CodeStartLayout } from '../layouts/CodeStartLayout';
 import { SpreadsheetLayout } from '../layouts/SpreadsheetLayout';
 import { findLayout, layoutTabs, layoutsInTab } from '../layouts/catalog';
@@ -111,6 +112,7 @@ const examples = {
   'stay-search': StaySearchLayout,
   'stay-detail': StayDetailLayout,
   'food-order': FoodOrderLayout,
+  'jobs': JobsLayout,
 };
 
 export function Layout({ layoutId }: { layoutId?: string }) {

@@ -126,6 +126,14 @@ export const layoutCatalog = [
     source: 'FoodOrderLayout.tsx',
   },
   {
+    id: 'jobs',
+    pageId: 'NW-L-JOBS',
+    title: '채용',
+    tab: 'landing',
+    group: '채용',
+    source: 'JobsLayout.tsx',
+  },
+  {
     id: 'dashboard-01',
     pageId: 'NW-L-DASHBOARD-01',
     title: '대시보드 타입 01',
