@@ -1,5 +1,5 @@
 import './section-nav.css';
-import { useCallback, useEffect, useState, type MouseEvent, type ReactNode, type RefObject } from 'react';
+import { useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode, type RefObject } from 'react';
 import { Highlight } from '@neowave/core';
 import { scrollBehavior } from '../shared/motion';
 import { hashParam } from '../shared/hash';
@@ -18,6 +18,10 @@ import { hashParam } from '../shared/hash';
 export function useSectionSpy<T extends string>(rootRef: RefObject<HTMLElement | null>, ids: readonly T[], elementId: (id: T) => string) {
   const [active, setActive] = useState<T>(ids[0]);
   const key = ids.join('|');
+  // 목차로 뛰는 동안은 고른 구역을 지킨다 — 짧은 구역이 이어지면 다음 구역도 띠에 들어와 그것이 켜진다
+  const locked = useRef(false);
+  const unlock = useRef<() => void>();
+  useEffect(() => () => unlock.current?.(), []);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -34,6 +38,7 @@ export function useSectionSpy<T extends string>(rootRef: RefObject<HTMLElement |
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => seen.set(entry.target.id, entry.isIntersecting));
+        if (locked.current) return;
         if (atBottom()) return toLast();
         const inBand = ids.filter((id) => seen.get(elementId(id)));
         if (inBand.length) setActive(inBand[inBand.length - 1]);
@@ -46,7 +51,7 @@ export function useSectionSpy<T extends string>(rootRef: RefObject<HTMLElement |
     });
     // 맨 아래에서는 띠를 지나가는 제목이 없을 수 있어 스크롤로도 본다
     const onScroll = () => {
-      if (atBottom()) toLast();
+      if (!locked.current && atBottom()) toLast();
     };
     root.addEventListener('scroll', onScroll, { passive: true });
     return () => {
@@ -64,6 +69,23 @@ export function useSectionSpy<T extends string>(rootRef: RefObject<HTMLElement |
       const heading = section.querySelector<HTMLElement>('h1, h2, h3') ?? section;
       if (!heading.hasAttribute('tabindex')) heading.tabIndex = -1;
       const root = rootRef.current;
+      // 스크롤이 멈추고 조금 뒤(관찰 콜백이 다 지나간 뒤)에 풀린다. scrollend가 없거나 움직이지 않으면 1초 뒤.
+      unlock.current?.();
+      locked.current = true;
+      let timer = 0;
+      const release = () => {
+        window.clearTimeout(timer);
+        root?.removeEventListener('scrollend', settle);
+        locked.current = false;
+        unlock.current = undefined;
+      };
+      function settle() {
+        window.clearTimeout(timer);
+        timer = window.setTimeout(release, 150);
+      }
+      root?.addEventListener('scrollend', settle);
+      timer = window.setTimeout(release, 1000);
+      unlock.current = release;
       if (root) {
         const margin = parseFloat(getComputedStyle(heading).scrollMarginTop) || 0;
         const top = heading.getBoundingClientRect().top - root.getBoundingClientRect().top + root.scrollTop - margin;
@@ -116,6 +138,17 @@ export function SectionNav<T extends string>({
   orientation?: 'horizontal' | 'vertical';
   className?: string;
 }) {
+  // 가로 줄: 지금 구역 링크가 줄 밖에 있으면 그 링크가 보이게 줄만 민다(바깥 스크롤은 그대로)
+  const navRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const nav = navRef.current;
+    const link = nav?.querySelector<HTMLElement>('[aria-current]');
+    if (orientation !== 'horizontal' || !nav || !link || nav.scrollWidth <= nav.clientWidth) return;
+    const start = link.offsetLeft;
+    const end = start + link.offsetWidth;
+    if (start < nav.scrollLeft) nav.scrollTo({ left: start - 16, behavior: scrollBehavior() });
+    else if (end > nav.scrollLeft + nav.clientWidth) nav.scrollTo({ left: end - nav.clientWidth + 16, behavior: scrollBehavior() });
+  }, [active, orientation]);
   const links = items.map((item) => (
         <a
           key={item.id}
@@ -141,7 +174,7 @@ export function SectionNav<T extends string>({
     );
   }
   return (
-    <nav className={['section-nav', className].filter(Boolean).join(' ')} aria-label={label}>
+    <nav ref={navRef} className={['section-nav', className].filter(Boolean).join(' ')} aria-label={label}>
       {links}
     </nav>
   );
