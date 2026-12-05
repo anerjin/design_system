@@ -96,15 +96,10 @@
   font-size: var(--nw-text-xs);
   line-height: 1.7;
 }
-/* Document list: the core Menu's sliding highlight, tuned for the elevated sidebar (its default
- * hover fill is --nw-elevated, which would vanish on this background). */
+/* Document list: Menu variant="plain" (see-through hover fill on the elevated sidebar). Only its
+ * place and the one-line names are set here. */
 .three-column-doc-menu.nw-menu {
-  --three-column-doc-active: color-mix(in srgb, var(--nw-ink) 10%, transparent);
-  --three-column-doc-hover: color-mix(in srgb, var(--nw-ink) 5%, transparent);
-
   margin-inline: -8px;
-  padding: 0;
-  background: transparent;
 }
 .three-column-doc-menu .nw-menu__item {
   padding-inline: 8px;
@@ -114,24 +109,6 @@
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-.three-column-doc-menu .nw-menu__item[aria-current='page'] {
-  background: var(--three-column-doc-active);
-}
-.three-column-doc-menu[data-indicator] .nw-menu__item {
-  background: transparent;
-}
-.three-column-doc-menu[data-indicator]::before {
-  background-color: var(--three-column-doc-active);
-}
-@media (hover: hover) and (pointer: fine) {
-  .three-column-doc-menu:not([data-indicator]) .nw-menu__item:not([aria-current='page']):hover {
-    background: var(--three-column-doc-hover);
-  }
-  .three-column-doc-menu[data-indicator]:hover:not(:has(.nw-menu__item[aria-current='page']:hover))::before,
-  .three-column-doc-menu[data-indicator]:has(.nw-menu__item:focus-visible:not([aria-current='page']))::before {
-    background-color: var(--three-column-doc-hover);
-  }
 }
 .three-column-menu-note {
   display: grid;

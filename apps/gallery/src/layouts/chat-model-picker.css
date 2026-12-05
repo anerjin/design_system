@@ -201,23 +201,9 @@
   flex-shrink: 0;
   margin-right: 8px;
 }
-.chat-model-favorite[data-pop] svg {
-  animation: nw-pop var(--nw-spring-bounce);
-}
+/* EmptyState (sm) inside the list item */
 .chat-model-empty {
-  display: grid;
-  justify-items: center;
-  gap: 12px;
-  padding: 36px 12px;
-  font-size: var(--nw-control-fs-sm);
-  text-align: center;
-}
-.chat-model-empty > svg {
-  color: var(--nw-ink-muted);
-}
-.chat-model-empty p {
-  margin: 0;
-  color: var(--nw-ink-muted);
+  list-style: none;
 }
 .chat-model-more {
   display: flex;

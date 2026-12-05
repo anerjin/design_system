@@ -234,59 +234,9 @@ html[data-layout-chat-interaction='icon'] * {
   scrollbar-width: thin;
   scrollbar-color: var(--nw-line-strong) transparent;
 }
-.layout-chat-log .nw-chat-bubble__message {
-  font-size: var(--nw-text-sm);
-  line-height: 1.6;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-.layout-chat-log :is(.nw-chat-bubble__header, .nw-chat-bubble__footer) {
-  font-size: var(--nw-text-xs);
-}
-.layout-chat-log .nw-chat-bubble__footer {
+/* Bubbles are ChatBubble size="sm"; the reply in progress shows Loading dots (xs) */
+.layout-chat-typing .nw-loading-field {
   color: var(--nw-ink-muted);
-}
-
-/* Typing dots: a small wave. Reduced motion has no movement anyway (× --nw-motion); it also
- * swaps to the slower shared opacity pulse so the loop stays calm. */
-.layout-chat-dots {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 1.6em;
-  color: var(--nw-ink-muted);
-}
-.layout-chat-dots > span {
-  width: 6px;
-  height: 6px;
-  border-radius: var(--nw-radius-pill);
-  background: currentColor;
-  opacity: 0.35;
-  animation: layout-chat-dot 1.2s var(--nw-ease-in-out) infinite;
-}
-.layout-chat-dots > span:nth-child(2) {
-  animation-delay: 0.15s;
-}
-.layout-chat-dots > span:nth-child(3) {
-  animation-delay: 0.3s;
-}
-@keyframes layout-chat-dot {
-  0%,
-  60%,
-  100% {
-    opacity: 0.35;
-    translate: 0 0;
-  }
-  30% {
-    opacity: 1;
-    translate: 0 calc(var(--nw-motion) * -3px);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .layout-chat-dots > span {
-    opacity: 1;
-    animation: nw-pulse 1.6s var(--nw-ease-in-out) infinite;
-  }
 }
 
 /* ---- Composer ---------------------------------------------------------- */

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
-import { Badge, Button, Icon, Input, Select } from '@neowave/core';
+import { Badge, Button, EmptyState, Icon, Input, Select } from '@neowave/core';
 import { readModelPreferences, saveModelPreferences, type ChatModel } from './chatModels';
 import './chat-model-picker.css';
 
@@ -28,7 +28,6 @@ export function ChatModelPicker({
   const [favorites, setFavorites] = useState(() => readModelPreferences(FAVORITES));
   const [recent, setRecent] = useState(() => readModelPreferences(RECENT));
   // The star that was just favorited pops once (chat-model-picker.css); reset on every open.
-  const [popped, setPopped] = useState<string | null>(null);
   const search = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLUListElement>(null);
   const selected = models.find((model) => model.id === value);
@@ -81,7 +80,6 @@ export function ChatModelPicker({
         if (next) {
           clearFilters();
           setLimit(PAGE_SIZE);
-          setPopped(null);
         }
       }}
     >
@@ -118,6 +116,7 @@ export function ChatModelPicker({
               aria-label="모델 검색"
               placeholder="모델명, 개발사 또는 모델 ID 검색"
               leftIcon={<Icon name="search" size={16} />}
+              clearable
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               onKeyDown={(event) => {
@@ -231,12 +230,10 @@ export function ChatModelPicker({
                   shape="circle"
                   variant="ghost"
                   className="chat-model-favorite"
+                  color="warning"
                   aria-label={`${model.name} 즐겨찾기`}
-                  aria-pressed={favorites.includes(model.id)}
-                  data-pop={popped === model.id || undefined}
+                  pressed={favorites.includes(model.id)}
                   onClick={() => {
-                    const adding = !favorites.includes(model.id);
-                    setPopped(adding ? model.id : null);
                     setFavorites((current) =>
                       current.includes(model.id)
                         ? current.filter((id) => id !== model.id)
@@ -244,24 +241,29 @@ export function ChatModelPicker({
                     );
                   }}
                 >
-                  <Icon name="star" size={16} fill={favorites.includes(model.id) ? 'currentColor' : 'none'} />
+                  <Icon name="star" size={16} />
                 </Button>
               </li>
             ))}
             {!filtered.length && (
               <li className="chat-model-empty">
-                <Icon name="search" size={24} />
-                <strong>
-                  {scope === 'favorites'
-                    ? '즐겨찾는 모델이 없습니다.'
-                    : scope === 'recent'
-                      ? '최근 선택한 모델이 없습니다.'
-                      : '검색 결과가 없습니다.'}
-                </strong>
-                <p>다른 검색어나 필터를 사용해 보세요.</p>
-                <Button size="sm" variant="surface" onClick={clearFilters}>
-                  전체 모델 보기
-                </Button>
+                <EmptyState
+                  size="sm"
+                  icon={<Icon name="search" />}
+                  title={
+                    scope === 'favorites'
+                      ? '즐겨찾는 모델이 없습니다.'
+                      : scope === 'recent'
+                        ? '최근 선택한 모델이 없습니다.'
+                        : '검색 결과가 없습니다.'
+                  }
+                  description="다른 검색어나 필터를 사용해 보세요."
+                  actions={
+                    <Button size="sm" variant="surface" onClick={clearFilters}>
+                      전체 모델 보기
+                    </Button>
+                  }
+                />
               </li>
             )}
             {filtered.length > limit && (

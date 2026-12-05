@@ -64,6 +64,7 @@ export function ThreeColumnLayout() {
           워크스페이스
         </p>
         <Menu
+          variant="plain"
           size="sm"
           className="three-column-doc-menu"
           aria-labelledby={docListId}

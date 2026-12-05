@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type RefObject } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
 import { createPortal } from 'react-dom';
-import { Avatar, Button, ChatBubble, Composer, Icon } from '@neowave/core';
+import { Avatar, Button, ChatBubble, Composer, Icon, Loading } from '@neowave/core';
 import { useChatWindow } from './useChatWindow';
 import './layout-chat.css';
 import { ChatModelPicker } from './ChatModelPicker';
@@ -222,6 +222,7 @@ export function LayoutChat({
                 <ChatBubble
                   key={message.id}
                   side="end"
+                  size="sm"
                   color="primary"
                   header="나"
                   footer={<span title={message.modelId}>선택 모델: {message.model}</span>}
@@ -232,6 +233,7 @@ export function LayoutChat({
                 <ChatBubble
                   key={message.id}
                   side="start"
+                  size="sm"
                   header="NEOWAVE"
                   avatar={assistantAvatar}
                   footer={<span title={message.modelId}>{message.model} · 데모 응답</span>}
@@ -241,12 +243,8 @@ export function LayoutChat({
               ),
             )}
             {pending > 0 && (
-              <ChatBubble side="start" header="NEOWAVE" avatar={assistantAvatar} className="layout-chat-typing">
-                <span className="layout-chat-dots" aria-hidden="true">
-                  <span />
-                  <span />
-                  <span />
-                </span>
+              <ChatBubble side="start" size="sm" header="NEOWAVE" avatar={assistantAvatar} className="layout-chat-typing">
+                <Loading variant="dots" size="xs" aria-hidden="true" />
                 <span className="nw-sr-only">답변을 작성하고 있습니다</span>
               </ChatBubble>
             )}
