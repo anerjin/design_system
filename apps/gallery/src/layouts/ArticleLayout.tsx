@@ -17,7 +17,7 @@ import {
   type DropdownPlacement,
 } from '@neowave/core';
 import { notify } from '../shared/toast';
-import { ARTICLE, ARTICLE_TOC, INITIAL_COMMENTS, RELATED_POSTS } from './article-data';
+import { ARTICLE, ARTICLE_SECTIONS, ARTICLE_TOC, INITIAL_COMMENTS, RELATED_POSTS } from './article-data';
 import { ArticleBody, ArticleHero } from './article-content';
 import { ArticleComments } from './article-comments';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
@@ -389,7 +389,7 @@ export function ArticleLayout() {
             <article className="article" aria-labelledby={`${uid}-title`}>
               <header className="article-head">
                 <div className="article-kicker">
-                  <Badge variant="soft" color="neutral" size="sm">
+                  <Badge variant="soft" category={ARTICLE_SECTIONS[ARTICLE.section]} size="sm">
                     {ARTICLE.section}
                   </Badge>
                   <span>에디터 픽</span>
@@ -501,7 +501,9 @@ export function ArticleLayout() {
                         <i />
                       </span>
                       <span className="article-related-text">
-                        <span className="article-related-section">{post.section}</span>
+                        <Badge category={ARTICLE_SECTIONS[post.section]} variant="soft" className="article-related-section">
+                          {post.section}
+                        </Badge>
                         <span className="article-related-title">{post.title}</span>
                         <span className="article-related-meta">
                           {post.minutes}분 읽기 · {post.date}

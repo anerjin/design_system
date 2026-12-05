@@ -15,6 +15,7 @@ import {
   Radio,
   StepPanel,
   type StepPanelDirection,
+  type BadgeCategory,
 } from '@neowave/core';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import {
@@ -55,6 +56,13 @@ export interface QuizModuleProps {
 
 type Phase = 'intro' | 'question' | 'result';
 
+/** 문항 종류마다 분류색 번호 하나 — 문항 머리의 종류 배지 */
+const KIND_CATEGORY: Record<QuizQuestion['type'], BadgeCategory> = {
+  single: 1,
+  multi: 4,
+  boolean: 2,
+  short: 3,
+};
 const KIND_LABEL: Record<QuizQuestion['type'], string> = {
   single: '하나 고르기',
   multi: '모두 고르기',
@@ -259,7 +267,7 @@ export function QuizModule({
         {phase === 'question' && question && (
           <form ref={formRef} className="quiz-form" noValidate onSubmit={submit} onKeyDown={onKeyDown}>
             <div className="quiz-question">
-              <Badge size="sm" variant="outline" className="quiz-kind">
+              <Badge size="sm" category={KIND_CATEGORY[question.type]} variant="soft" className="quiz-kind">
                 {KIND_LABEL[question.type]}
               </Badge>
               <h3 id={promptId} className="step-panel-title quiz-prompt">

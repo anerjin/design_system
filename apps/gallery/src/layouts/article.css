@@ -976,10 +976,9 @@
   gap: 4px;
   min-width: 0;
 }
+/* 글 분류 배지(Badge category) — 칸을 채우지 않게 */
 .article-related-section {
-  color: var(--nw-ink-subtle);
-  font-size: var(--nw-text-xs);
-  font-weight: 700;
+  justify-self: start;
 }
 .article-related-title {
   font-size: var(--nw-text-base);

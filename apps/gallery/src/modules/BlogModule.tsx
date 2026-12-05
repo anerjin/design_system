@@ -15,6 +15,7 @@ import {
   Pagination,
   Radio,
   RadioGroup,
+  type BadgeCategory,
   type IconName,
 } from '@neowave/core';
 import { scrollBehavior } from '../shared/motion';
@@ -32,6 +33,14 @@ type Post = {
 };
 
 const TOPICS: Topic[] = ['디자인', '개발', '제품', '문화', '인사이트'];
+/** 주제마다 분류색 번호 하나 — 고르기 칩의 수 · 글 카드 · 미리보기가 같이 쓴다(개발은 다른 화면과 같은 3) */
+const TOPIC_CATEGORY: Record<Topic, BadgeCategory> = {
+  디자인: 1,
+  문화: 2,
+  개발: 3,
+  제품: 4,
+  인사이트: 5,
+};
 const TOPIC_ICON: Record<Topic, IconName> = {
   디자인: 'pen-tool',
   개발: 'code-xml',
@@ -213,7 +222,13 @@ export function BlogModule() {
                 label={
                   <>
                     {item ?? '전체'}
-                    <Badge count={count} size="xs" aria-hidden="true" />
+                    <Badge
+                      count={count}
+                      size="xs"
+                      category={item ? TOPIC_CATEGORY[item] : undefined}
+                      variant={item ? 'soft' : undefined}
+                      aria-hidden="true"
+                    />
                   </>
                 }
               />
@@ -242,7 +257,7 @@ export function BlogModule() {
                     </Card.Figure>
                     <Card.Body className="blog-body">
                       <div className="blog-meta">
-                        <Badge size="sm" variant="outline">
+                        <Badge size="sm" category={TOPIC_CATEGORY[post.topic]} variant="soft">
                           {post.topic}
                         </Badge>
                         <span className="blog-minutes">
@@ -323,7 +338,7 @@ export function BlogModule() {
               <Cover post={opened} />
             </div>
             <div className="blog-meta">
-              <Badge size="sm" variant="outline">
+              <Badge size="sm" category={TOPIC_CATEGORY[opened.topic]} variant="soft">
                 {opened.topic}
               </Badge>
               <span className="blog-minutes">

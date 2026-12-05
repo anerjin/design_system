@@ -1,5 +1,11 @@
 /** 아티클 레이아웃(NW-L-ARTICLE) 샘플 데이터 — 글 정보, 목차, 관련 글, 댓글. 편집은 예제가 마운트된 동안만 유지된다. */
 
+import type { BadgeCategory } from '@neowave/core';
+
+/** 글 분류(섹션)마다 분류색 번호 하나 — 글 머리 배지와 관련 글 카드가 같이 쓴다 */
+export const ARTICLE_SECTIONS = { '디자인 시스템': 1, 접근성: 2, 엔지니어링: 3 } as const satisfies Record<string, BadgeCategory>;
+export type ArticleSection = keyof typeof ARTICLE_SECTIONS;
+
 export const ARTICLE = {
   section: '디자인 시스템',
   title: '움직임에도 문법이 있다',
@@ -77,7 +83,7 @@ export type RelatedArt = 'ring' | 'grid' | 'tones';
 
 export interface RelatedPost {
   id: string;
-  section: string;
+  section: ArticleSection;
   title: string;
   minutes: number;
   date: string;

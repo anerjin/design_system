@@ -18,6 +18,7 @@ import {
   RadioGroup,
   Select,
   Textarea,
+  type BadgeCategory,
 } from '@neowave/core';
 import { notify } from '../shared/toast';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
@@ -30,6 +31,14 @@ import { relativeTime } from '../shared/time';
 
 const TAGS = ['글쓰기', '개발', '마케팅', '요약', '번역'] as const;
 type Tag = (typeof TAGS)[number];
+/** 태그마다 분류색 번호 하나 — 고르기 칩의 수 · 카드 · 상세 창이 같이 쓴다(개발은 다른 화면과 같은 3) */
+const TAG_CATEGORY: Record<Tag, BadgeCategory> = {
+  글쓰기: 1,
+  요약: 2,
+  개발: 3,
+  마케팅: 4,
+  번역: 5,
+};
 type Prompt = {
   id: string;
   title: string;
@@ -303,7 +312,12 @@ export function PromptLibraryModule() {
             label={
               <>
                 {item ?? '전체'}
-                <Badge size="sm" count={item ? searched.filter((entry) => entry.tag === item).length : searched.length} />
+                <Badge
+                  size="sm"
+                  count={item ? searched.filter((entry) => entry.tag === item).length : searched.length}
+                  category={item ? TAG_CATEGORY[item] : undefined}
+                  variant={item ? 'soft' : undefined}
+                />
               </>
             }
           />
@@ -398,7 +412,7 @@ export function PromptLibraryModule() {
                       )}
                     </p>
                     <div className="prompt-library-meta">
-                      <Badge size="sm" variant="soft">
+                      <Badge size="sm" category={TAG_CATEGORY[item.tag]} variant="soft">
                         {item.tag}
                       </Badge>
                       <span>변수 {vars.length}개</span>
@@ -427,7 +441,7 @@ export function PromptLibraryModule() {
           open && (
             <span className="prompt-library-dialog-title">
               {open.title}
-              <Badge size="sm" variant="soft">
+              <Badge size="sm" category={TAG_CATEGORY[open.tag]} variant="soft">
                 {open.tag}
               </Badge>
             </span>
