@@ -8,6 +8,7 @@ import {
   Icon,
   Input,
   Modal,
+  NumberInput,
   Progress,
   Range,
   Rating,
@@ -241,17 +242,17 @@ export function StorefrontLayout() {
                   <span className="storefront-muted">
                     {color} · {won(product.price)}
                   </span>
-                  <div className="storefront-qty" role="group" aria-label={`${product.name} ${color} 수량`}>
-                    <Button size="xs" variant="surface" shape="circle" aria-label="하나 줄이기" onClick={() => setQty(lineKey({ id: product.id, color }), qty - 1)}>
-                      <Icon name="minus" size={12} />
-                    </Button>
-                    <span className="storefront-qty-value" aria-live="polite">
-                      {qty}
-                    </span>
-                    <Button size="xs" variant="surface" shape="circle" aria-label="하나 늘리기" disabled={qty >= MAX_QTY} onClick={() => setQty(lineKey({ id: product.id, color }), qty + 1)}>
-                      <Icon name="plus" size={12} />
-                    </Button>
-                  </div>
+                  {/* 1 밑으로는 내려가지 않는다 — 빼기는 옆의 휴지통 버튼(필드가 키 입력 중에 사라지지 않게) */}
+                  <NumberInput
+                    size="sm"
+                    min={1}
+                    max={MAX_QTY}
+                    value={qty}
+                    onChange={(next) => setQty(lineKey({ id: product.id, color }), next)}
+                    aria-label={`${product.name} ${color} 수량`}
+                    decrementLabel="하나 줄이기"
+                    incrementLabel="하나 늘리기"
+                  />
                 </div>
                 <Button size="xs" variant="ghost" shape="circle" aria-label={`${product.name} ${color} 빼기`} onClick={() => setQty(lineKey({ id: product.id, color }), 0)}>
                   <Icon name="trash-2" size={14} />
@@ -498,15 +499,16 @@ export function StorefrontLayout() {
                 </label>
                 <Select id={`${id}-color`} size="sm" value={quickColor} onChange={(e) => setQuickColor(e.target.value)} options={quick.colors.map((c) => ({ value: c, label: c }))} />
                 <div className="storefront-quick-actions">
-                  <div className="storefront-qty" role="group" aria-label="수량">
-                    <Button size="xs" variant="surface" shape="circle" aria-label="하나 줄이기" disabled={quickQty <= 1} onClick={() => setQuickQty((q) => q - 1)}>
-                      <Icon name="minus" size={12} />
-                    </Button>
-                    <span className="storefront-qty-value">{quickQty}</span>
-                    <Button size="xs" variant="surface" shape="circle" aria-label="하나 늘리기" disabled={quickQty >= 9} onClick={() => setQuickQty((q) => q + 1)}>
-                      <Icon name="plus" size={12} />
-                    </Button>
-                  </div>
+                  <NumberInput
+                    size="sm"
+                    min={1}
+                    max={MAX_QTY}
+                    value={quickQty}
+                    onChange={setQuickQty}
+                    aria-label="수량"
+                    decrementLabel="하나 줄이기"
+                    incrementLabel="하나 늘리기"
+                  />
                   <Button
                     color="primary"
                     disabled={!quick.inStock}

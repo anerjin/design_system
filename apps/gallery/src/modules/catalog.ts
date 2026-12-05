@@ -151,7 +151,7 @@ export const moduleCatalog: ModuleDefinition[] = [
     description: '상품 수량과 배송비를 확인하고 주문 내용을 검토하세요.',
     category: '커머스',
     icon: 'shopping-bag',
-    components: ['List', 'Button', 'Badge', 'Progress', 'Divider', 'Modal', 'Alert'],
+    components: ['List', 'NumberInput', 'Button', 'Badge', 'Progress', 'Divider', 'Modal', 'Alert'],
     source: 'CartModule.tsx',
   },
   {
@@ -318,7 +318,7 @@ export const moduleCatalog: ModuleDefinition[] = [
     description: '옵션을 고르고 리뷰를 확인한 뒤 장바구니에 담으세요.',
     category: '커머스',
     icon: 'package',
-    components: ['Carousel', 'Rating', 'Radio', 'Join', 'Button', 'Badge', 'Accordion', 'Progress', 'Select', 'Avatar', 'AutoHeight', 'Toast'],
+    components: ['Carousel', 'Rating', 'Radio', 'Join', 'NumberInput', 'Button', 'Badge', 'Accordion', 'Progress', 'Select', 'Avatar', 'AutoHeight', 'Toast'],
     source: 'ProductModule.tsx',
     wide: true,
   },

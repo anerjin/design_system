@@ -380,16 +380,6 @@
 .product-quantity > .product-option-label {
   margin: 0;
 }
-.product-quantity-value {
-  display: grid;
-  place-items: center;
-  min-width: 44px;
-  height: var(--nw-control-sm);
-  border-block: var(--nw-divider-width) solid var(--nw-line-strong);
-  font-size: var(--nw-text-sm);
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-}
 .product-total {
   margin-inline-start: auto;
   font-size: var(--nw-text-lg);

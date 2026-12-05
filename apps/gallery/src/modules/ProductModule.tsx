@@ -11,6 +11,7 @@ import {
   Carousel,
   Icon,
   Join,
+  NumberInput,
   Progress,
   Radio,
   Rating,
@@ -339,36 +340,16 @@ export function ProductModule() {
             <span className="product-option-label" id={`${uid}-qty`}>
               수량
             </span>
-            <Join aria-labelledby={`${uid}-qty`}>
-              <Button
-                size="sm"
-                variant="outline"
-                shape="square"
-                aria-label="수량 줄이기"
-                disabled={quantity <= 1}
-                onClick={() => setQuantity((value) => value - 1)}
-              >
-                <Icon name="minus" size={14} />
-              </Button>
-              <Join.Item
-                as="output"
-                className="product-quantity-value"
-                aria-live="polite"
-                aria-label={`수량 ${quantity}개`}
-              >
-                {quantity}
-              </Join.Item>
-              <Button
-                size="sm"
-                variant="outline"
-                shape="square"
-                aria-label="수량 늘리기"
-                disabled={quantity >= STOCK}
-                onClick={() => setQuantity((value) => value + 1)}
-              >
-                <Icon name="plus" size={14} />
-              </Button>
-            </Join>
+            <NumberInput
+              size="sm"
+              min={1}
+              max={STOCK}
+              value={quantity}
+              onChange={setQuantity}
+              aria-labelledby={`${uid}-qty`}
+              decrementLabel="수량 줄이기"
+              incrementLabel="수량 늘리기"
+            />
             <span className="module-small">
               {quantity >= STOCK ? `1인 최대 ${STOCK}개` : `남은 수량 ${STOCK * 3}개`}
             </span>

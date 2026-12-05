@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, Badge, Button, Divider, Icon, List, Modal, Progress } from '@neowave/core';
+import { Alert, Badge, Button, Divider, Icon, List, Modal, NumberInput, Progress } from '@neowave/core';
 import { won } from '../shared/format';
 const initial = [
   { id: 'notebook', name: '그리드 노트', detail: 'A5 · 차콜', price: 18000, quantity: 2 },
@@ -11,12 +11,9 @@ export function CartModule() {
   const [ordered, setOrdered] = useState(false);
   const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const shipping = subtotal > 0 && subtotal < 100000 ? 3000 : 0;
-  const change = (id: string, step: number) => {
-    setItems((current) =>
-      current.map((item) =>
-        item.id === id ? { ...item, quantity: Math.max(1, Math.min(9, item.quantity + step)) } : item,
-      ),
-    );
+  // NumberInput이 1~9 범위로 맞춘 값을 준다
+  const setQuantity = (id: string, quantity: number) => {
+    setItems((current) => current.map((item) => (item.id === id ? { ...item, quantity } : item)));
     setOrdered(false);
   };
   return (
@@ -68,29 +65,16 @@ export function CartModule() {
               ),
               wrapped: (
                 <div className="module-row">
-                  <div className="module-quantity">
-                    <Button
-                      variant="surface"
-                      size="xs"
-                      shape="circle"
-                      disabled={item.quantity === 1}
-                      aria-label={`${item.name} 수량 줄이기`}
-                      onClick={() => change(item.id, -1)}
-                    >
-                      −
-                    </Button>
-                    <output aria-label={`${item.name} 수량`}>{item.quantity}</output>
-                    <Button
-                      variant="surface"
-                      size="xs"
-                      shape="circle"
-                      disabled={item.quantity === 9}
-                      aria-label={`${item.name} 수량 늘리기`}
-                      onClick={() => change(item.id, 1)}
-                    >
-                      <Icon name="plus" size={12} />
-                    </Button>
-                  </div>
+                  <NumberInput
+                    size="sm"
+                    min={1}
+                    max={9}
+                    value={item.quantity}
+                    onChange={(quantity) => setQuantity(item.id, quantity)}
+                    aria-label={`${item.name} 수량`}
+                    decrementLabel={`${item.name} 수량 줄이기`}
+                    incrementLabel={`${item.name} 수량 늘리기`}
+                  />
                   <strong>{won(item.price * item.quantity)}</strong>
                 </div>
               ),

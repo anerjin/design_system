@@ -325,11 +325,6 @@
   border-radius: var(--nw-radius-sm);
   background: var(--nw-elevated);
 }
-.module-quantity {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-}
 
 .module-settings-row {
   display: flex;
