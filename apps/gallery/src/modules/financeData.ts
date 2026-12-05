@@ -15,6 +15,8 @@ export interface FinanceCategory {
   label: string;
   icon: IconName;
   kind: CategoryKind;
+  /** 달마다 한 번 나가는 고정비 — 지금 속도로 말일 지출을 어림하지 않는다 */
+  fixed?: boolean;
 }
 
 export interface FinanceAccount {
@@ -52,7 +54,7 @@ export const FINANCE_CATEGORIES: FinanceCategory[] = [
   { id: 'cafe', label: '카페·간식', icon: 'coffee', kind: 'out' },
   { id: 'transport', label: '교통', icon: 'car', kind: 'out' },
   { id: 'shopping', label: '쇼핑', icon: 'shopping-bag', kind: 'out' },
-  { id: 'living', label: '주거·통신', icon: 'house', kind: 'out' },
+  { id: 'living', label: '주거·통신', icon: 'house', kind: 'out', fixed: true },
   { id: 'culture', label: '문화·여가', icon: 'film', kind: 'out' },
   { id: 'health', label: '의료', icon: 'heart', kind: 'out' },
   { id: 'salary', label: '급여', icon: 'briefcase', kind: 'in' },

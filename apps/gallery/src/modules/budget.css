@@ -1,0 +1,173 @@
+/* 예산 (BudgetModule) — 이번 달 합계, 카테고리별 막대, 고치기 폼.
+ *
+ * Motion
+ * - 카테고리 줄이 순서대로 떠오르고(nw-rise-in, --i × --nw-stagger), 막대는 core Progress가 채운다.
+ * - 넘음 · 주의 뱃지는 core Badge가 튄다. 저장하면 합계 상자가 nw-flash.
+ * - 보기 ↔ 고치기는 core AutoHeight가 높이를 따라간다.
+ * Reduced motion: 거리는 × --nw-motion(0) — 페이드 · 색만 남는다.
+ */
+.budget {
+  container: budget / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+}
+.budget-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.budget-title {
+  margin: 0;
+  font-size: var(--nw-text-base);
+  font-weight: var(--nw-weight-strong);
+}
+.budget-title:focus-visible {
+  outline: none;
+  box-shadow: var(--nw-focus-ring);
+  border-radius: var(--nw-radius-xs);
+}
+.budget-edit {
+  margin-inline-start: auto;
+}
+
+.budget-summary {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: var(--nw-radius-md);
+  background: var(--nw-elevated);
+}
+.budget-summary[data-saved] {
+  --nw-flash: color-mix(in oklab, var(--nw-success) 18%, var(--nw-elevated));
+  animation: nw-flash 1.6s var(--nw-ease-out);
+}
+.budget-summary-note {
+  margin: 0;
+  color: var(--nw-ink-muted);
+}
+.budget-summary-note strong {
+  color: var(--nw-ink);
+  font-variant-numeric: tabular-nums;
+}
+.budget-summary-note[data-tone='over'] strong {
+  color: var(--nw-error-strong);
+}
+
+.budget-lines {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.budget-line {
+  display: grid;
+  gap: 6px;
+  animation: nw-rise-in var(--nw-transition-base) backwards;
+  animation-delay: calc(var(--i, 0) * var(--nw-stagger));
+}
+.budget-line-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+.budget-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: var(--nw-text-sm);
+  font-weight: var(--nw-weight-medium);
+}
+.budget-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--nw-radius-round);
+  background: var(--nw-elevated);
+  color: var(--nw-ink-muted);
+}
+.budget-figures {
+  font-size: var(--nw-text-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.budget-figures strong {
+  font-size: var(--nw-text-sm);
+}
+.budget-line[data-tone='over'] .budget-figures strong {
+  color: var(--nw-error-strong);
+}
+.budget-line-note {
+  color: var(--nw-ink-muted);
+}
+.budget-line-note[data-tone='over'] {
+  color: var(--nw-error-strong);
+}
+.budget-line-note[data-tone='pace'] {
+  color: var(--nw-warning-strong);
+}
+
+/* ---- 고치기 ---------------------------------------------------------------------------- */
+.budget-form {
+  display: grid;
+  gap: 12px;
+}
+.budget-edit-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'name input'
+    'hint input';
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 2px;
+}
+.budget-edit-row .budget-name {
+  grid-area: name;
+}
+.budget-amount-input {
+  grid-area: input;
+  width: 11rem;
+}
+.budget-spent-hint {
+  grid-area: hint;
+  padding-inline-start: 34px;
+}
+.budget-form-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
+}
+.budget-draft-total {
+  color: var(--nw-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+@container budget (max-width: 360px) {
+  .budget-edit-row {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'name'
+      'input'
+      'hint';
+    row-gap: 6px;
+  }
+  .budget-amount-input {
+    width: 100%;
+  }
+  .budget-spent-hint {
+    padding-inline-start: 0;
+  }
+}
