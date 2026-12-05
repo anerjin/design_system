@@ -23,6 +23,7 @@ import { ApiKeysModule } from '../modules/ApiKeysModule';
 import { CheckoutModule } from '../modules/CheckoutModule';
 import { FeedbackModule } from '../modules/FeedbackModule';
 import { ContactFormModule } from '../modules/ContactFormModule';
+import { JobApplyModule } from '../modules/JobApplyModule';
 import { SurveyModule } from '../modules/SurveyModule';
 import { ShortcutsEditorModule } from '../modules/ShortcutsEditorModule';
 import { KpiOverviewModule } from '../modules/KpiOverviewModule';
@@ -106,6 +107,7 @@ const components: Record<string, ComponentType> = {
   'checkout': CheckoutModule,
   'feedback': FeedbackModule,
   'contact-form': ContactFormModule,
+  'job-apply': JobApplyModule,
   'survey': SurveyModule,
   'shortcuts-editor': ShortcutsEditorModule,
   'kpi-overview': KpiOverviewModule,

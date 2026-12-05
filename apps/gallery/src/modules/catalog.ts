@@ -206,6 +206,16 @@ export const moduleCatalog: ModuleDefinition[] = [
     source: 'ContactFormModule.tsx',
   },
   {
+    id: 'job-apply',
+    pageId: 'NW-M-JOB-APPLY',
+    title: '채용 지원서',
+    description: '연락처, 이력서(저장한 것 또는 새 파일), 포트폴리오, 지원 동기를 적어 공고에 지원하세요.',
+    category: '폼 & 설정',
+    icon: 'briefcase',
+    components: ['SectionHeading', 'Fieldset', 'Input', 'RadioGroup', 'FileInput', 'Attachment', 'Textarea', 'Select', 'Checkbox', 'Collapse', 'FieldsetHint', 'EmptyState', 'Steps', 'Button'],
+    source: 'JobApplyModule.tsx',
+  },
+  {
     id: 'survey',
     pageId: 'NW-M-SURVEY',
     title: '설문',

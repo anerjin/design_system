@@ -1,0 +1,61 @@
+/* NW-M-JOB-APPLY — 채용 지원서 */
+.job-apply {
+  container: job-apply / inline-size;
+  gap: 24px;
+}
+.job-apply-terms {
+  margin-top: 4px;
+  font-size: var(--nw-text-xs);
+}
+.job-apply-terms-list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-inline-start: 1.1em;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  line-height: var(--nw-text-xs-leading);
+}
+.job-apply-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
+}
+.job-apply-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+@container job-apply (max-width: 380px) {
+  .job-apply-actions {
+    width: 100%;
+  }
+  .job-apply-actions > * {
+    flex: 1 1 auto;
+  }
+}
+
+/* 완료 */
+.job-apply-done {
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+  padding-block: 8px;
+  border-radius: var(--nw-radius-box);
+  animation: nw-rise-in var(--nw-transition-base) backwards;
+}
+.job-apply-done:focus-visible {
+  outline: var(--nw-focus-width) solid var(--nw-focus-color);
+  outline-offset: var(--nw-focus-offset);
+}
+.job-apply-steps {
+  width: 100%;
+}
+.job-apply-done .job-apply-actions {
+  margin-inline: auto;
+}

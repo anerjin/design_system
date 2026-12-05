@@ -120,6 +120,8 @@
 .module-inline-fields {
   display: flex;
   flex-wrap: wrap;
+  /* 한쪽에만 오류 줄이 붙어도 입력칸 높이가 어긋나지 않게 */
+  align-items: flex-start;
   gap: 12px;
 }
 .module-inline-fields > * {
