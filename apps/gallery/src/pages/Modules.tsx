@@ -25,6 +25,7 @@ import { FeedbackModule } from '../modules/FeedbackModule';
 import { KpiOverviewModule } from '../modules/KpiOverviewModule';
 import { TrafficSourcesModule } from '../modules/TrafficSourcesModule';
 import { StatusPageModule } from '../modules/StatusPageModule';
+import { MaintenanceModule } from '../modules/MaintenanceModule';
 import { RoadmapModule } from '../modules/RoadmapModule';
 import { BlogModule } from '../modules/BlogModule';
 import { FaqModule } from '../modules/FaqModule';
@@ -84,6 +85,7 @@ const components: Record<string, ComponentType> = {
   'kpi-overview': KpiOverviewModule,
   'traffic-sources': TrafficSourcesModule,
   'status-page': StatusPageModule,
+  maintenance: MaintenanceModule,
   'roadmap': RoadmapModule,
   'blog': BlogModule,
   'faq': FaqModule,

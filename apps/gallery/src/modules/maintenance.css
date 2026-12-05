@@ -1,0 +1,83 @@
+/* 점검 안내 (MaintenanceModule) — owner: 54. Scope every rule under .maintenance-… classes; tokens only.
+ *
+ * Motion: the countdown digits roll (CountdownTimer) and the progress bar eases forward each second;
+ * the running task shows a spinner (Loading) and a finished task's mark pops (spring-bounce); services
+ * that are down pulse their Status dot. The notify hint rises in (FieldsetHint).
+ * Reduced motion: no pop; Loading and the progress bar follow their own reduced rules.
+ */
+.maintenance {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+}
+.maintenance-head {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.maintenance-badge {
+  gap: 6px;
+}
+
+/* ---- Countdown box ------------------------------------------------------ */
+.maintenance-clock {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 16px;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-lg);
+  background: var(--nw-elevated);
+}
+.maintenance-clock > .nw-progress {
+  width: 100%;
+}
+
+/* ---- Tasks and services (core List) ------------------------------------ */
+.maintenance-section {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.maintenance-task-mark {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--nw-elevated);
+  color: var(--nw-ink-muted);
+}
+.maintenance-task-mark[data-state='done'] {
+  background: color-mix(in srgb, var(--nw-success) 16%, transparent);
+  color: var(--nw-success-strong);
+  animation: nw-pop var(--nw-spring-bounce);
+}
+.maintenance-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.maintenance-task-label[data-state='waiting'] {
+  color: var(--nw-ink-muted);
+}
+.maintenance-task-label[data-state='active'] {
+  font-weight: 600;
+}
+
+/* ---- Notify form ------------------------------------------------------- */
+.maintenance-notify {
+  display: grid;
+  gap: 8px;
+  padding-top: 20px;
+  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
+}
+.maintenance-notify-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}

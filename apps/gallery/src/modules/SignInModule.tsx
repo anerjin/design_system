@@ -7,7 +7,6 @@ import {
   Badge,
   Button,
   Checkbox,
-  Countdown,
   Divider,
   EmptyState,
   FieldsetHint,
@@ -19,6 +18,7 @@ import {
   type IconName,
 } from '@neowave/core';
 import { LiveRegion } from '../shared/announce';
+import { ResendButton } from './VerifyCode';
 import { isEmail } from '../shared/validate';
 
 export type SignInProvider = 'google' | 'apple' | 'github';
@@ -63,7 +63,6 @@ const PROVIDER: Record<SignInProvider, { label: string; icon: IconName }> = {
   apple: { label: 'Apple', icon: 'smartphone' },
   github: { label: 'GitHub', icon: 'code-xml' },
 };
-const RESEND_SECONDS = 30;
 const PENDING_MS = 800;
 
 type Field = 'email' | 'password';
@@ -100,7 +99,6 @@ export function SignInModule({
   const [user, setUser] = useState<SignInUser | null>(null);
   const [linkEmail, setLinkEmail] = useState('');
   const [linkSent, setLinkSent] = useState(false);
-  const [wait, setWait] = useState(0);
   const emailRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
   const refocus = useRef<Field | null>(null);
@@ -127,11 +125,6 @@ export function SignInModule({
     else if (wasWelcome.current) emailRef.current?.focus();
     wasWelcome.current = welcome;
   }, [welcome]);
-  useEffect(() => {
-    if (wait <= 0) return undefined;
-    const tick = window.setTimeout(() => setWait((value) => value - 1), 1000);
-    return () => window.clearTimeout(tick);
-  }, [wait]);
 
   const busy = pending !== null;
   const watchCaps = (event: KeyboardEvent<HTMLInputElement>) => setCaps(event.getModifierState('CapsLock'));
@@ -323,15 +316,7 @@ export function SignInModule({
       }
       actions={
         <>
-          {wait > 0 ? (
-            <span className="module-small sign-in-wait">
-              <Countdown variant="inline" value={wait} label={`${wait}초`} />초 뒤에 다시 보낼 수 있습니다
-            </span>
-          ) : (
-            <Button size="sm" variant="ghost" leftIcon={<Icon name="refresh-cw" size={14} />} onClick={() => setWait(RESEND_SECONDS)}>
-              다시 보내기
-            </Button>
-          )}
+          <ResendButton />
           <Button size="sm" variant="ghost" onClick={() => setLinkSent(false)}>
             다른 이메일 쓰기
           </Button>
@@ -347,7 +332,6 @@ export function SignInModule({
         window.setTimeout(() => {
           setPending(null);
           setLinkSent(true);
-          setWait(RESEND_SECONDS);
         }, 700);
       }}
     >

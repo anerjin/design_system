@@ -1,0 +1,47 @@
+/* Step panel (StepPanel.tsx) — owner: 54. Shared by the sign-up, password reset and onboarding modules;
+ * tokens only.
+ *
+ * Motion: each step slides in from the side it comes from (shift-lg x --nw-motion, spring-pop) while
+ * AutoHeight eases the height. Reduced motion: a fade, and the height snaps.
+ */
+.step-panel {
+  display: grid;
+  min-width: 0;
+  padding: 2px; /* focus rings inside AutoHeight's clip */
+}
+.step-panel[data-dir='next'] {
+  --_from: 1;
+  animation: step-panel-in var(--nw-spring-pop);
+}
+.step-panel[data-dir='back'] {
+  --_from: -1;
+  animation: step-panel-in var(--nw-spring-pop);
+}
+@keyframes step-panel-in {
+  from {
+    opacity: 0;
+    translate: calc(var(--_from) * var(--nw-motion) * var(--nw-shift-lg)) 0;
+  }
+}
+
+/* A step's heading — it takes focus when the step changes, so it shows a ring only for the keyboard */
+.step-panel-title {
+  margin: 0;
+  font-size: var(--nw-text-base);
+  font-weight: 600;
+}
+.step-panel-title:focus {
+  outline: none;
+}
+.step-panel-title:focus-visible {
+  border-radius: var(--nw-radius-xs);
+  box-shadow: var(--nw-focus-ring);
+}
+/* Back on the left, next on the right */
+.step-panel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}

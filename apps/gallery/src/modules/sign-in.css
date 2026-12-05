@@ -46,13 +46,6 @@
   }
 }
 
-/* ---- Magic link sent (EmptyState color="info") ------------------------- */
-.sign-in-wait {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-}
-
 /* Focus moves to the welcome title so the outcome is read out; it is not a control */
 .sign-in-welcome-title:focus {
   outline: none;

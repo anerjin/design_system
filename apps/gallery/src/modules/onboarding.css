@@ -1,0 +1,88 @@
+/* 워크스페이스 시작하기 (OnboardingModule) — owner: 54. Scope every rule under .onboarding-… classes; tokens only.
+ * Step heading, back/next row and the slide between steps are StepPanel's (step-panel.css).
+ *
+ * Motion: steps slide in from the side they come from (StepPanel); the workspace avatar pops when its
+ * letter changes (spring-bounce, scale only); each invite chip pops in (nw-pop) and the URL hint rises
+ * in (FieldsetHint); interest chips are core Checkbox/Radio variant="chip". Reduced motion: fades.
+ */
+.onboarding {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+.onboarding-head {
+  display: grid;
+  gap: 4px;
+}
+.onboarding-head > p {
+  margin: 0;
+}
+.onboarding-done-title:focus {
+  outline: none;
+}
+.onboarding-done-title:focus-visible {
+  border-radius: var(--nw-radius-xs);
+  box-shadow: var(--nw-focus-ring);
+}
+
+/* ---- Workspace: avatar + name, then the address ------------------------ */
+.onboarding-identity {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+.onboarding-avatar {
+  display: inline-grid;
+  margin-top: 1.5rem; /* level with the field, below its label */
+  animation: nw-pop var(--nw-spring-bounce);
+}
+.onboarding-grow {
+  flex: 1;
+  min-width: 0;
+}
+.onboarding-domain {
+  font-size: var(--nw-text-sm);
+}
+
+/* ---- Invite: email + role + add, then the chips ------------------------ */
+.onboarding-invite-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 6.5rem auto;
+  gap: 8px;
+}
+.onboarding-invites {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.onboarding-invites > li {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+  animation: nw-pop var(--nw-spring-bounce);
+}
+.onboarding-invite-role {
+  color: var(--nw-ink-muted);
+}
+.onboarding-invite-role::before {
+  content: '· ';
+}
+
+/* ---- Interests: wrapping chip rows ------------------------------------- */
+.onboarding-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@container (max-width: 420px) {
+  .onboarding-invite-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .onboarding-invite-row > :first-child {
+    grid-column: 1 / -1;
+  }
+}

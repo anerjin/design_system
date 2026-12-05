@@ -1,0 +1,41 @@
+/* Verification pieces (VerifyCode.tsx) — owner: 54. Shared by the sign-in, sign-up, password reset and
+ * two-factor modules; every rule under .verify-code-… classes; tokens only.
+ *
+ * Motion: the code boxes pop as they fill and the row shakes on a wrong code (core CodeInput);
+ * the result line rises in (FieldsetHint). The resend wait counts down with Countdown's roll.
+ */
+.verify-code {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.verify-code-sent {
+  margin: 0;
+}
+/* The result line keeps its height, so the resend row below does not jump */
+.verify-code-hint {
+  min-height: 1.5rem;
+}
+.verify-code-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+.verify-code-wait {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--nw-control-sm);
+}
+.verify-code-wait:focus {
+  outline: none;
+}
+.verify-code-wait:focus-visible {
+  border-radius: var(--nw-radius-xs);
+  box-shadow: var(--nw-focus-ring);
+}
+.verify-code-wait-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
