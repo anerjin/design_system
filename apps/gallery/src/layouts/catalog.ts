@@ -262,6 +262,14 @@ export const layoutCatalog = [
     source: 'NotesLayout.tsx',
   },
   {
+    id: 'calendar-app',
+    pageId: 'NW-L-CALENDAR',
+    title: '캘린더',
+    tab: 'tool',
+    group: '일정',
+    source: 'CalendarLayout.tsx',
+  },
+  {
     id: 'team-chat',
     pageId: 'NW-L-TEAM-CHAT',
     title: '팀 메신저',

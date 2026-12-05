@@ -47,6 +47,7 @@ gallery toolbar and preview container. Without a page ID the first layout (the l
 | 도구 · 작업 공간 | `NW-L-THREE-COLUMN` | 3단 레이아웃 | `ThreeColumnLayout.tsx`, `LayoutOptions.tsx`, `LayoutChat.tsx`, `ChatModelPicker.tsx`, `use*.ts`, `three-column.css`, `layout-chat.css`, `chat-model-picker.css` |
 | 도구 · 작업 공간 | `NW-L-WHITEBOARD` | 화이트보드 | `WhiteboardLayout.tsx`, `whiteboard-model.ts`, `whiteboard-canvas.tsx`, `whiteboard-panels.tsx`, `whiteboard.css` |
 | 도구 · 작업 공간 | `NW-L-NOTES` | 메모 | `NotesLayout.tsx`, `notes-data.ts`, `notes-editor.tsx`, `notes.css` |
+| 도구 · 일정 | `NW-L-CALENDAR` | 캘린더 | `CalendarLayout.tsx`, `calendar-app-model.ts`, `calendar-app-views.tsx`, `calendar-app-dialogs.tsx`, `calendar-app.css` |
 | 도구 · 커뮤니케이션 | `NW-L-TEAM-CHAT` | 팀 메신저 | `TeamChatLayout.tsx`, `team-chat-*.ts(x)`, `team-chat.css` |
 | 도구 · 커뮤니케이션 | `NW-L-MAIL` | 메일 | `MailLayout.tsx`, `MailData.ts`, `mail.css` |
 | 도구 · 학습 | `NW-L-COURSE` | 온라인 강의 | `CourseLayout.tsx`, `course-data.ts`, `course-player.tsx`, `course.css` |
@@ -407,6 +408,17 @@ Every one keeps its data in memory for the mounted example and contacts no servi
   checklist items tick in place. Autosave shows 저장 중 → 저장됨 · time. Trash keeps notes read-only with restore,
   delete forever and empty (Modal confirm); duplicate and .md download sit in the more menu. N new · / search ·
   ? shortcuts. Below 900px the folders open in a Drawer; below 700px list and editor swap.
+- **캘린더** (`CalendarLayout`, `calendar-app-model.ts` · `-views.tsx` · `-dialogs.tsx`; id `calendar-app` because the
+  week-schedule module owns `.calendar-*`): month, week and day views; a mini core `Calendar` (jumps to a day, paints
+  the visible week, dots busy days) and per-calendar toggles in gray and status tones. Click or drag an empty slot (a
+  time range, or several days in the month) → a quick-create popover → 자세히 opens the Modal (all day, dates, time,
+  repeat daily · weekdays · weekly · monthly with an end, calendar, place, note; validated). Drag events to move them
+  (across days too), drag the bottom edge to resize; 15-minute snap. Overlapping events sit side by side
+  (`shared/lanes`). Changing a repeating event asks 이 일정만 / 모든 반복 일정 (skip + detach in
+  `calendar-app-model.ts`, pure, `calendar-app-model.test.mjs`). Keyboard: month cells move with arrows, PageUp/Down,
+  Home/End, Enter opens the day; events move 15 min (↑↓, Shift 1 h), a day (←→), resize (Alt+↑↓), delete; T, M/W/D, N,
+  ?. A short first load, a holiday calendar that fails once (retry), and empty states for a quiet day or no calendars.
+  Below 900px the left column is a Drawer; below 640px the week scrolls sideways and month chips become color bars.
 - **팀 메신저** (`TeamChatLayout`): workspace rail, channel and DM sidebar (unread, mentions,
   presence), grouped messages with markdown-style formatting, reactions, pins, search,
   a thread panel, a composer with formatting, @mention completion, attachments and
