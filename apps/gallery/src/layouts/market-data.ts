@@ -5,7 +5,7 @@
  *   읽기   CATEGORIES · LEVELS · SELLERS · SERVICES · getService(id) · sellerOf(service) · reviewsOf(service)
  *   계산   priceFrom · fastestDays · serviceRating(service) → { counts, average } · won 표시는 shared/format
  *   찜     useWishes() · toggleWish(id) → 켜졌으면 true
- *   주소   marketHref.home(category?) · marketHref.service(id, pkg?)
+ *   주소   marketHref.home({ category, q, view }) · marketHref.service(id, pkg?) · marketHref.order({ service, pkg, options, qty })
  */
 import { useSyncExternalStore } from 'react';
 import type { IconName } from '@neowave/core';
@@ -14,6 +14,8 @@ import { layoutPage } from '../shared/hash';
 export const MARKET_NAME = 'NEOWAVE 마켓';
 export const MARKET_HOME_ID = 'NW-L-MARKET-HOME';
 export const MARKET_SERVICE_ID = 'NW-L-MARKET-SERVICE';
+/** 주문 진행(fa) */
+export const MARKET_ORDER_ID = 'NW-L-MARKET-ORDER';
 
 /* ---- 분류 ------------------------------------------------------------------------------ */
 
@@ -883,4 +885,12 @@ export function toggleWish(id: string): boolean {
 export const marketHref = {
   home: (params: { category?: CategoryId; q?: string; view?: 'wish' } = {}) => layoutPage(MARKET_HOME_ID, params),
   service: (id: string, pkg?: PackageKey) => layoutPage(MARKET_SERVICE_ID, { service: id, package: pkg }),
+  /** 결제를 마친 주문 — &service=id&package=deluxe&options=fast,source&qty=2 (옵션이 없으면 options를 뺀다) */
+  order: (order: { service: string; pkg: PackageKey; options?: readonly string[]; qty?: number }) =>
+    layoutPage(MARKET_ORDER_ID, {
+      service: order.service,
+      package: order.pkg,
+      options: order.options?.length ? order.options.join(',') : undefined,
+      qty: order.qty && order.qty > 1 ? order.qty : undefined,
+    }),
 };
