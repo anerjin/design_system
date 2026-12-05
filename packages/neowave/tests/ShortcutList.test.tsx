@@ -33,4 +33,11 @@ describe('ShortcutList', () => {
     expect(container.querySelector('kbd')?.className).toContain('nw-kbd--xs');
     expect(container.querySelector('dd')?.textContent).toBe('J/L');
   });
+
+  it('항목의 between이 orLabel보다 앞선다(차례로 누름 · 키마다 다른 동작)', () => {
+    const { container } = render(
+      <ShortcutList items={[{ label: '나가기', keys: ['Esc', 'Tab'], between: '다음' }, { label: '이동', keys: ['J', 'L'] }]} />,
+    );
+    expect([...container.querySelectorAll('dd')].map((node) => node.textContent)).toEqual(['Esc다음Tab', 'J또는L']);
+  });
 });

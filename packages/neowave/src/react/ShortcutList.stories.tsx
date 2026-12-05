@@ -17,6 +17,7 @@ const GROUPS: ShortcutGroup[] = [
     title: '재생',
     items: [
       { label: '재생 · 일시정지', keys: ['Space', 'K'] },
+      { label: '뒤로 · 정지 · 앞으로', keys: ['J', 'K', 'L'], between: '·' },
       { label: '5초 이동', keys: ['←', '→'] },
       { label: '1초 이동', keys: [['Shift', '←'], ['Shift', '→']] },
     ],
@@ -27,6 +28,7 @@ const GROUPS: ShortcutGroup[] = [
       { label: '되돌리기', keys: [['Ctrl', 'Z']] },
       { label: '다시 하기', keys: [['Ctrl', 'Shift', 'Z'], ['Ctrl', 'Y']] },
       { label: '자르기', keys: ['S'] },
+      { label: '편집기에서 나가기', keys: ['Esc', 'Tab'], between: '다음' },
     ],
   },
 ];
@@ -52,6 +54,7 @@ const meta: Meta<typeof ShortcutList> = {
         { name: 'groupTitleAs', type: "'h2' | 'h3' | 'h4' | 'p'", defaultValue: 'h3' },
         { name: 'size', type: 'sm | md', defaultValue: 'md' },
         { name: 'orLabel', type: 'ReactNode', defaultValue: '또는' },
+        { name: 'items[].between', type: 'ReactNode', defaultValue: 'orLabel' },
       ],
     },
   },

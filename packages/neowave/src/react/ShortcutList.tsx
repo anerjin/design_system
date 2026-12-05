@@ -18,6 +18,11 @@ export interface ShortcutItem {
   label: React.ReactNode;
   /** 누를 키. 항목 하나가 대안 하나다 — `['←', '→']`는 둘 중 하나, `[['Ctrl', 'K']]`는 함께 */
   keys: readonly ShortcutCombo[];
+  /**
+   * 이 항목의 키 사이 문구. 대안이 아닐 때 — 차례로 누름(`'다음'`), 키마다 다른 동작(`'·'`)
+   * @default orLabel
+   */
+  between?: React.ReactNode;
 }
 
 export interface ShortcutGroup {
@@ -68,7 +73,7 @@ function Rows({ items, size, orLabel }: { items: readonly ShortcutItem[]; size: 
         <div key={index} className="nw-shortcut-list__row">
           <dt className="nw-shortcut-list__label">{item.label}</dt>
           <dd className="nw-shortcut-list__keys">
-            <Keys keys={item.keys} size={size} orLabel={orLabel} />
+            <Keys keys={item.keys} size={size} orLabel={item.between ?? orLabel} />
           </dd>
         </div>
       ))}
