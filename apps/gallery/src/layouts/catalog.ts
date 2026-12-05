@@ -118,6 +118,14 @@ export const layoutCatalog = [
     source: 'StayDetailLayout.tsx',
   },
   {
+    id: 'food-order',
+    pageId: 'NW-L-FOOD-ORDER',
+    title: '메뉴 주문',
+    tab: 'landing',
+    group: '배달',
+    source: 'FoodOrderLayout.tsx',
+  },
+  {
     id: 'dashboard-01',
     pageId: 'NW-L-DASHBOARD-01',
     title: '대시보드 타입 01',

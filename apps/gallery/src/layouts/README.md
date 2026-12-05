@@ -28,6 +28,7 @@ gallery toolbar and preview container. Without a page ID the first layout (the l
 | 랜딩 · 마켓플레이스 | `NW-L-MARKET-ORDER` | 주문 진행 | `MarketOrderLayout.tsx`, `market-order-sections.tsx`, `market-order-data.ts`, `market-order.css` (+ market-shared, shared/upload) |
 | 랜딩 · 여행·숙소 | `NW-L-STAY-SEARCH` | 숙소 찾기 | `StaySearchLayout.tsx`, `stay-search-map.tsx`, `stay-search.css`, 숙소 공용 `stay-site.*`·`stay-fields.*`·`stay-data.ts` (+ site-frame, catalog-browse, thumb-art, listing-card) |
 | 랜딩 · 여행·숙소 | `NW-L-STAY-DETAIL` | 숙소 상세 | `StayDetailLayout.tsx`, `stay-detail-book.tsx`, `stay-detail-sections.tsx`, `stay-detail.css` (+ stay-site, stay-fields, stay-search-map의 StayMapArt, `section-nav.*`, CheckoutModule) |
+| 랜딩 · 배달 | `NW-L-FOOD-ORDER` | 메뉴 주문 | `FoodOrderLayout.tsx`, `food-order-cart.tsx`, `food-order-data.ts`, `food-order.css` (+ site-frame, thumb-art, `section-nav.*`, MenuOptionsModule, CartModule, CheckoutModule) |
 | 랜딩 · 행사 | `NW-L-LANDING-EVENT` | 행사·컨퍼런스 | `LandingEventLayout.tsx`, `landing-event-*.ts(x)`, `landing-event.css`, 공용 틀 `landing-site.*`(QR은 `landing-site-qr.tsx`) |
 | 시스템 · 대시보드 | `NW-L-DASHBOARD-01` | 대시보드 타입 01 | `DashboardType01.tsx`, `Dashboard*.tsx`, `dashboardData.ts`, `dashboardShared.tsx`, `dashboard.css` |
 | 시스템 · 대시보드 | `NW-L-DASHBOARD-02` | 대시보드 타입 02 | `DashboardType02.tsx`, `dashboardCommerceData.ts`, `dashboardShared.tsx`, `dashboard-commerce.css` |
@@ -266,6 +267,14 @@ Every one keeps its data in memory for the mounted example and contacts no servi
   the booked nights then block in the calendar (highlighted as yours) and a confirmation shows the
   order number. ≤1023px: the card moves under the photos and a sticky bottom bar (total + 예약하기)
   appears; its button jumps to the calendar when no dates are picked.
+- **메뉴 주문** (`FoodOrderLayout`): one noodle shop. The store header (cover art, rating, hours, 배달/포장 Join, terms as a
+  DescriptionList that changes with the mode, wish and share, the owner's notice) sits above a menu search and a `section-nav`
+  of categories (popular, noodles, rice, sides, drinks) that follows the scroll. Each menu row opens `MenuOptionsModule`
+  in a Modal; sold-out rows stay focusable and only announce. Rows show how many are in the cart. The cart
+  (`food-order-cart.tsx`) is `CartModule` with `minOrder` and a 배달팁 (`shippingLabel`) for delivery, no fee or
+  minimum for pickup; it orders through `CheckoutModule` (address and delivery notes for delivery, `shipping={false}`
+  for pickup), then shows the order status (Steps that advance every few seconds, ETA, order number). Below 960px the
+  cart moves into a Drawer (`useElementWidth`) and a sticky bottom bar shows the total or what is missing to the minimum.
 - **오류 페이지** (`ErrorPagesLayout`): 404, 500, maintenance (countdown, progress),
   offline (auto-reconnect countdown) and forbidden (access request), switched with Tabs,
   each with a grayscale CSS illustration whose motion stops under reduced motion.

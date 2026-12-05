@@ -1,0 +1,391 @@
+/* 메뉴 주문 (FoodOrderLayout · food-order-cart) — 모든 규칙은 .food-order… 아래, 토큰만.
+ *
+ *   가게 머리(표지 그림 위에 가게 카드가 겹친다 · 사장님 알림) | 옆 장바구니(붙어 있음)
+ *   메뉴 찾기 / 분류 목차(section-nav, 스크롤 상자 맨 위에 붙음) / 분류 구역 — 메뉴 줄 두 칸(글 | 정사각 그림)
+ *   컨테이너 960px 이하: 장바구니는 서랍(JS), 아래에 붙은 장바구니 줄. 560px 이하: 메뉴 줄 한 칸.
+ *
+ * Motion
+ * - 메뉴 줄이 차례로 떠오른다(nw-rise-in, --nw-stagger × --_i). 고운 포인터 hover에서 그림이 살짝 커진다(× --nw-motion), 누르면 눌린다.
+ * - 담은 개수 · 장바구니 개수 배지는 바뀔 때마다 튄다(key → nw-pop). 배달/포장을 바꾸면 조건 목록이 다시 나타난다(key).
+ * - 아래 장바구니 줄은 떠오르며 나온다(@starting-style). 주문 현황의 지금 단계 글자는 바뀔 때마다 튄다.
+ * - core에서 오는 것: Modal, 메뉴 옵션 · 결제 모듈, CartModule, Steps, Drawer, section-nav 밑줄.
+ * Reduced motion: 거리 · scale × --nw-motion(0) — 페이드만.
+ */
+.food-order {
+  --_gutter: clamp(16px, 3cqi, 32px);
+
+  container: food-order / inline-size;
+  position: relative;
+  min-height: 100%;
+}
+.food-order-drawer-panel {
+  width: min(24rem, calc(100vw - 2rem));
+}
+.food-order-muted {
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-weight: 400;
+}
+.food-order-body {
+  --_pad: max(var(--_gutter), (100cqi - 1180px) / 2);
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  grid-template-rows: auto 1fr;
+  column-gap: 32px;
+  padding: 20px var(--_pad) 56px;
+}
+
+/* ---- 가게 머리 ---------------------------------------------------------------- */
+.food-order-store {
+  grid-column: 1;
+  display: grid;
+  gap: 14px;
+  padding-bottom: 8px;
+}
+.food-order-cover {
+  aspect-ratio: 4 / 1;
+  border-radius: var(--nw-radius-xl);
+}
+.food-order-store-card {
+  display: grid;
+  gap: 12px;
+  margin: -56px 20px 0;
+  padding: 18px 20px;
+  position: relative;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-xl);
+  background: var(--nw-card);
+  box-shadow: var(--nw-shadow-md);
+  animation: nw-rise-in var(--nw-spring-pop) both;
+}
+.food-order-store-title {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.food-order-store-title h1 {
+  margin: 0;
+  font-size: var(--nw-text-2xl);
+  line-height: 1.25;
+}
+.food-order-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 4px 0 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-sm);
+}
+.food-order-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--nw-ink);
+}
+.food-order-rating > svg {
+  color: var(--nw-warning);
+  fill: currentColor;
+}
+.food-order-store-actions {
+  display: flex;
+  gap: 6px;
+}
+.food-order-open {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-sm);
+}
+.food-order-terms {
+  animation: nw-fade-in var(--nw-duration-base) var(--nw-ease-out);
+}
+.food-order-notice {
+  font-size: var(--nw-text-sm);
+}
+
+/* ---- 메뉴 ---------------------------------------------------------------------- */
+.food-order-menu {
+  grid-column: 1;
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+}
+.food-order-tools {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 12px;
+}
+.food-order-search {
+  width: min(100%, 18rem);
+}
+.food-order-sections {
+  display: grid;
+}
+.food-order-section {
+  display: grid;
+  gap: 12px;
+  padding: 24px 0 8px;
+  scroll-margin-top: 56px;
+}
+.food-order-section-head {
+  display: grid;
+  gap: 2px;
+}
+.food-order-section-title {
+  margin: 0;
+  font-size: var(--nw-text-xl);
+  /* 목차 아래로 숨지 않게 */
+  scroll-margin-top: 64px;
+}
+.food-order-section-title:focus {
+  outline: none;
+}
+.food-order-items {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.food-order-item-wrap {
+  display: grid;
+  animation: nw-rise-in var(--nw-spring-pop) calc(var(--_i, 0) * var(--nw-stagger)) both;
+}
+.food-order-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 96px;
+  align-items: start;
+  gap: 14px;
+  padding: 14px;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-lg);
+  background: var(--nw-card);
+  color: var(--nw-ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    border-color var(--nw-transition-fast),
+    box-shadow var(--nw-transition-fast),
+    scale var(--nw-spring-press);
+}
+.food-order-item:focus-visible {
+  outline: var(--nw-focus-width) solid var(--nw-focus-color);
+  outline-offset: var(--nw-focus-offset);
+}
+.food-order-item:active:not([aria-disabled]) {
+  scale: calc(1 - 0.015 * var(--nw-motion));
+}
+.food-order-item[aria-disabled] {
+  cursor: not-allowed;
+}
+.food-order-item[aria-disabled] .food-order-item-text {
+  opacity: 0.55;
+}
+@media (hover: hover) and (pointer: fine) {
+  .food-order-item:not([aria-disabled]):hover {
+    border-color: var(--nw-line-strong);
+    box-shadow: var(--nw-shadow-hover);
+  }
+  .food-order-item:not([aria-disabled]):hover .food-order-item-thumb {
+    scale: calc(1 + 0.05 * var(--nw-motion));
+  }
+}
+.food-order-item-text {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.food-order-item-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  font-size: var(--nw-text-base);
+}
+.food-order-item-desc {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-sm);
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.food-order-item-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.food-order-item-taken {
+  animation: nw-pop var(--nw-spring-bounce) both;
+}
+.food-order-item-art {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--nw-radius-md);
+}
+.food-order-item-thumb {
+  transition: scale var(--nw-spring-pop);
+}
+.food-order-item-soldout {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--nw-canvas) 60%, transparent);
+  font-size: var(--nw-text-sm);
+  font-weight: 700;
+}
+
+/* ---- 장바구니(옆 칸 · 서랍) ------------------------------------------------------------ */
+.food-order-aside {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: start;
+  position: sticky;
+  z-index: 1;
+  top: 16px;
+}
+.food-order-cart {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  padding: 18px;
+}
+.food-order-aside > .food-order-cart {
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-xl);
+  background: var(--nw-card);
+  box-shadow: var(--nw-shadow-md);
+}
+.food-order-drawer-panel > .food-order-cart {
+  min-height: 100%;
+}
+.food-order-cart-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+.food-order-cart-head h2 {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: var(--nw-text-lg);
+}
+.food-order-cart-head h2:focus {
+  outline: none;
+}
+.food-order-cart-count {
+  font-variant-numeric: tabular-nums;
+  animation: nw-pop var(--nw-spring-bounce) both;
+}
+.food-order-track {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border-radius: var(--nw-radius-lg);
+  background: var(--nw-elevated);
+  animation: nw-rise-in var(--nw-spring-pop) both;
+}
+.food-order-track-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.food-order-track-head h3 {
+  margin: 0;
+  font-size: var(--nw-text-base);
+}
+.food-order-track-now {
+  color: var(--nw-success-strong);
+  font-size: var(--nw-text-sm);
+  font-weight: 700;
+  animation: nw-pop var(--nw-spring-bounce) both;
+}
+
+/* ---- 메뉴 옵션 Modal: 아래 담기 줄이 본문 바닥에 붙는다 -------------------------------------- */
+.food-order-option-box {
+  max-height: min(48rem, calc(100dvh - 2rem));
+}
+
+/* ---- 아래 장바구니 줄(좁을 때) -------------------------------------------------------- */
+.food-order-bar {
+  position: sticky;
+  z-index: 3;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px var(--_gutter);
+  border-top: var(--nw-border-width) solid var(--nw-line);
+  background: var(--nw-card);
+  transition:
+    translate var(--nw-transition-base),
+    opacity var(--nw-transition-base);
+}
+@starting-style {
+  .food-order-bar {
+    translate: 0 calc(16px * var(--nw-motion));
+    opacity: 0;
+  }
+}
+.food-order-bar-sum {
+  display: grid;
+  min-width: 0;
+}
+.food-order-bar-sum > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.food-order-bar-sum > strong {
+  font-size: var(--nw-text-lg);
+  font-variant-numeric: tabular-nums;
+}
+.food-order-bar-cta {
+  flex: 0 1 12rem;
+}
+
+@container food-order (max-width: 959px) {
+  .food-order-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container food-order (max-width: 560px) {
+  .food-order-items {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .food-order-item {
+    grid-template-columns: minmax(0, 1fr) 80px;
+  }
+  .food-order-cover {
+    aspect-ratio: 5 / 2;
+  }
+  .food-order-store-card {
+    margin: -40px 8px 0;
+    padding: 16px;
+  }
+  .food-order-tools {
+    justify-content: stretch;
+  }
+  .food-order-search {
+    width: 100%;
+  }
+}
