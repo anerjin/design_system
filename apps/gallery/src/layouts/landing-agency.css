@@ -81,33 +81,9 @@
   flex-wrap: wrap;
   gap: 12px;
 }
+/* Numbers: the shared LandingStats rule variant (landing-site.css); only its place here */
 .landing-agency-stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin: clamp(40px, 6cqi, 80px) 0 0;
-  border-top: var(--nw-border-width) solid var(--nw-line);
-}
-.landing-agency-stats > div {
-  display: grid;
-  gap: 4px;
-  padding: 24px 24px 0 0;
-}
-.landing-agency-stats > div + div {
-  padding-inline-start: 24px;
-  border-inline-start: var(--nw-border-width) solid var(--nw-line);
-}
-.landing-agency-stats dt {
-  order: 1;
-  color: var(--nw-ink-muted);
-  font-size: var(--nw-text-sm);
-}
-.landing-agency-stats dd {
-  margin: 0;
-  font-family: var(--nw-font-heading);
-  font-size: clamp(2rem, 4cqi, 3.25rem);
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: var(--nw-tracking-tight);
+  margin-top: clamp(40px, 6cqi, 80px);
 }
 .landing-agency-clients {
   display: flex;
@@ -531,29 +507,12 @@
   color: var(--nw-ink-muted);
   font-size: var(--nw-text-sm);
 }
+/* Contact details: LandingSiteDetails (core DescriptionList); a rule above it separates it from the lead */
 .landing-agency-contact-list {
-  display: grid;
-  gap: 16px;
   width: 100%;
-  margin: 16px 0 0;
+  margin-top: 16px;
   padding-top: 20px;
   border-top: var(--nw-divider-width) solid var(--nw-divider-color);
-}
-.landing-agency-contact-list dt {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--nw-ink-muted);
-  font-size: var(--nw-text-xs);
-}
-.landing-agency-contact-list dd {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin: 4px 0 0;
-  font-size: var(--nw-text-sm);
-  font-weight: var(--nw-weight-medium);
 }
 .landing-agency-contact-panel {
   padding: clamp(20px, 3cqi, 36px);
@@ -647,22 +606,6 @@
   }
   .landing-agency-grid > li[data-wide] .landing-agency-cover {
     aspect-ratio: 16 / 10;
-  }
-  .landing-agency-stats {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .landing-agency-stats > div + div {
-    padding-inline-start: 0;
-    border-inline-start: 0;
-  }
-  .landing-agency-stats > div {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: baseline;
-    padding: 14px 0;
-    border-bottom: var(--nw-border-width) solid var(--nw-line);
-  }
-  .landing-agency-stats dt {
-    order: 0;
   }
   .landing-agency-form-row,
   .landing-agency-case-story,

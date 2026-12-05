@@ -8,11 +8,14 @@ import {
   useMemo,
   useRef,
   useState,
+  type CSSProperties,
   type MouseEvent,
   type ReactNode,
 } from 'react';
 import {
   Badge,
+  CountingNumber,
+  DescriptionList,
   Footer,
   Icon,
   Link,
@@ -32,6 +35,9 @@ import { notify } from '../shared/toast';
  *     header               core Navbar — 맨 위에서는 ghost, 스크롤하면 유리 바탕 + 그림자
  *     children             <LandingSiteSection>들(SectionHeading + 내용)과 각 랜딩의 첫 화면
  *     footer               core Footer — 브랜드 칸 + 링크 칸 + 법적 고지 줄
+ *
+ *   <LandingStats>         숫자 줄(dl): 큰 숫자가 보일 때 세어 올라가고(CountingNumber) 라벨은 아래. 카드형·줄형
+ *   <LandingSiteDetails>   아이콘 붙은 이름–값 목록(core DescriptionList stack): 연락처·장소 안내
  *
  * 섹션 이동은 useLandingSite().jump(id) 또는 onSectionLink(event, id) — 부드럽게 스크롤하고(reduced면 즉시)
  * 섹션 제목으로 포커스를 옮긴다. 데모에 없는 링크는 demoLink(event, label)로 안내만 한다.
@@ -289,6 +295,79 @@ export function LandingSite({ pageId, className, brand, sections, actions, foote
         </footer>
       </div>
     </LandingSiteContext.Provider>
+  );
+}
+
+const STATS_VARIANT = {
+  cards: 'landing-site-stats--cards',
+  rule: 'landing-site-stats--rule',
+} as const;
+
+export interface LandingStatItem {
+  label: string;
+  value: number;
+  /** 숫자 뒤 단위(+, %, 시간 …) — 숫자보다 작고 흐리게 */
+  suffix?: string;
+  /** CountingNumber 숫자 형식(소수 자리 등) */
+  format?: Intl.NumberFormatOptions;
+}
+
+export interface LandingStatsProps {
+  items: LandingStatItem[];
+  /** cards = 항목마다 카드(가운데 맞춤), rule = 위 선 + 항목 사이 세로선(왼쪽 맞춤) */
+  variant?: keyof typeof STATS_VARIANT;
+  className?: string;
+}
+
+/**
+ * 랜딩의 숫자 줄. 항목은 [data-reveal]이라 페이지의 드러남 관찰자가 차례로 보여 준다.
+ * 자기 폭(inline-size 컨테이너)으로 좁아지면 한 줄에 하나씩 — 어느 페이지 틀 안에 있어도 같다.
+ */
+export function LandingStats({ items, variant = 'cards', className }: LandingStatsProps) {
+  return (
+    <div
+      className={join('landing-site-stats', STATS_VARIANT[variant], className)}
+      style={{ '--landing-site-stats-count': items.length } as CSSProperties}
+    >
+      <dl className="landing-site-stats-list">
+        {items.map((item, index) => (
+          <div key={item.label} className="landing-site-stat" data-reveal style={{ '--i': index } as CSSProperties}>
+            <dt>{item.label}</dt>
+            <dd>
+              <CountingNumber value={item.value} locale="ko-KR" start="visible" format={item.format} />
+              {item.suffix && <span className="landing-site-stat-unit">{item.suffix}</span>}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
+export interface LandingSiteDetail {
+  icon: IconName;
+  label: string;
+  value: ReactNode;
+}
+
+/** 아이콘 붙은 이름–값 목록 — core DescriptionList(stack)에 아이콘 자리만 더한다 */
+export function LandingSiteDetails({ items, className }: { items: LandingSiteDetail[]; className?: string }) {
+  return (
+    <DescriptionList
+      layout="stack"
+      divided
+      className={join('landing-site-details', className)}
+      items={items.map((item) => ({
+        key: item.label,
+        label: (
+          <span className="landing-site-detail-label">
+            <Icon name={item.icon} size={16} />
+            {item.label}
+          </span>
+        ),
+        value: <span className="landing-site-detail-value">{item.value}</span>,
+      }))}
+    />
   );
 }
 

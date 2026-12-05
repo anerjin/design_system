@@ -15,7 +15,6 @@ import {
   AutoHeight,
   Avatar,
   Button,
-  CountingNumber,
   Icon,
   Input,
   RotatingText,
@@ -44,6 +43,7 @@ import {
   type LandingSectionId,
 } from './landing-data';
 import { LandingProduct } from './landing-product';
+import { LandingStats } from './landing-site';
 import { LiveRegion } from '../shared/announce';
 
 import { won } from '../shared/format';
@@ -769,22 +769,15 @@ export function LandingLayout() {
             description="회의가 많은 팀일수록 차이가 커집니다. 도입한 팀들이 직접 잰 숫자예요."
           />
 
-          <dl className="landing-stats">
-            {landingStats.map((stat, index) => (
-              <div key={stat.label} className="landing-stat" data-reveal style={{ '--i': index } as CSSProperties}>
-                <dt>{stat.label}</dt>
-                <dd>
-                  <CountingNumber
-                    value={stat.value}
-                    locale="ko-KR"
-                    start="visible"
-                    format={stat.fraction ? { minimumFractionDigits: 1, maximumFractionDigits: 1 } : undefined}
-                  />
-                  <span className="landing-stat-unit">{stat.suffix}</span>
-                </dd>
-              </div>
-            ))}
-          </dl>
+          <LandingStats
+            className="landing-stats"
+            items={landingStats.map((stat) => ({
+              label: stat.label,
+              value: stat.value,
+              suffix: stat.suffix,
+              format: stat.fraction ? { minimumFractionDigits: 1, maximumFractionDigits: 1 } : undefined,
+            }))}
+          />
 
           <ul className="landing-quotes">
             {landingTestimonials.map((item, index) => (

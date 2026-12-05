@@ -19,6 +19,7 @@ import {
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { emailError } from '../shared/validate';
 import { BUDGETS, SERVICES, STUDIO_EMAIL, TIMINGS, type ServiceId } from './landing-agency-data';
+import { LandingSiteDetails } from './landing-site';
 
 /* 에이전시 랜딩의 문의: 왼쪽 연락처, 오른쪽 프로젝트 문의 폼(검사 → 보내는 중 → 접수). 서버로 보내지 않는다. */
 
@@ -135,32 +136,23 @@ export function AgencyContact({ preset }: AgencyContactProps) {
           <Status color="success" pulse aria-hidden="true" />
           평일 평균 6시간 안에 답장
         </span>
-        <dl className="landing-agency-contact-list">
-          <div>
-            <dt>
-              <Icon name="mail" size={16} />
-              이메일
-            </dt>
-            <dd>
-              {STUDIO_EMAIL}
-              <CopyButton value={STUDIO_EMAIL} size="xs" label="복사" copiedLabel="복사됨" />
-            </dd>
-          </div>
-          <div>
-            <dt>
-              <Icon name="map-pin" size={16} />
-              스튜디오
-            </dt>
-            <dd>서울 성동구 성수이로 77, 4층</dd>
-          </div>
-          <div>
-            <dt>
-              <Icon name="clock" size={16} />
-              방문 상담
-            </dt>
-            <dd>화·목 오후 2–6시, 예약제</dd>
-          </div>
-        </dl>
+        <LandingSiteDetails
+          className="landing-agency-contact-list"
+          items={[
+            {
+              icon: 'mail',
+              label: '이메일',
+              value: (
+                <>
+                  {STUDIO_EMAIL}
+                  <CopyButton value={STUDIO_EMAIL} size="xs" label="복사" copiedLabel="복사됨" />
+                </>
+              ),
+            },
+            { icon: 'map-pin', label: '스튜디오', value: '서울 성동구 성수이로 77, 4층' },
+            { icon: 'clock', label: '방문 상담', value: '화·목 오후 2–6시, 예약제' },
+          ]}
+        />
       </aside>
 
       <div className="landing-agency-contact-panel" data-reveal>

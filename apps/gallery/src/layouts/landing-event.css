@@ -528,34 +528,6 @@
     scale: 1.8;
   }
 }
-.landing-event-venue-info {
-  display: grid;
-  gap: 18px;
-  margin: 0;
-}
-.landing-event-venue-info dt {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--nw-ink-muted);
-  font-size: var(--nw-text-xs);
-  font-weight: var(--nw-weight-medium);
-}
-.landing-event-venue-info dd {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 8px;
-  margin: 4px 0 0;
-  line-height: 1.6;
-}
-.landing-event-venue-info code {
-  padding: 2px 6px;
-  border-radius: var(--nw-radius-xs);
-  background: var(--nw-surface);
-  font-family: var(--nw-font-mono);
-  font-size: var(--nw-text-sm);
-}
 
 /* ---- Tickets ------------------------------------------------------------------ */
 .landing-event-tickets {

@@ -2,7 +2,7 @@ import './landing-event.css';
 import { useId, useState, type MouseEvent } from 'react';
 import { Badge, Button, CopyButton, CountdownTimer, Icon } from '@neowave/core';
 import { FaqModule } from '../modules/FaqModule';
-import { LandingSite, LandingSiteSection, useLandingSite } from './landing-site';
+import { LandingSite, LandingSiteDetails, LandingSiteSection, useLandingSite } from './landing-site';
 import {
   EVENT_FAQ_CATEGORIES,
   EVENT_FAQS,
@@ -112,49 +112,33 @@ function EventVenue() {
           <Icon name="map-pin" size={20} />
         </span>
       </div>
-      <dl className="landing-event-venue-info" data-reveal>
-        <div>
-          <dt>
-            <Icon name="map-pin" size={16} />
-            주소
-          </dt>
-          <dd>
-            {ADDRESS}
-            <CopyButton value={ADDRESS} size="xs" label="주소 복사" copiedLabel="복사됨" />
-          </dd>
-        </div>
-        <div>
-          <dt>
-            <Icon name="train-front" size={16} />
-            지하철
-          </dt>
-          <dd>2호선 성수역 3번 출구에서 걸어서 5분</dd>
-        </div>
-        <div>
-          <dt>
-            <Icon name="clock" size={16} />
-            입장
-          </dt>
-          <dd>두 날 모두 오전 9시부터 등록 — 신분증을 챙겨 주세요</dd>
-        </div>
-        <div>
-          <dt>
-            <Icon name="triangle-alert" size={16} />
-            주차
-          </dt>
-          <dd>주차 지원이 없어요. 대중교통을 이용해 주세요.</dd>
-        </div>
-        <div>
-          <dt>
-            <Icon name="coffee" size={16} />
-            숙소 할인
-          </dt>
-          <dd>
-            제휴 호텔 15% 할인 코드 <code>{STAY_CODE}</code>
-            <CopyButton value={STAY_CODE} size="xs" label="코드 복사" copiedLabel="복사됨" />
-          </dd>
-        </div>
-      </dl>
+      <LandingSiteDetails
+        items={[
+          {
+            icon: 'map-pin',
+            label: '주소',
+            value: (
+              <>
+                {ADDRESS}
+                <CopyButton value={ADDRESS} size="xs" label="주소 복사" copiedLabel="복사됨" />
+              </>
+            ),
+          },
+          { icon: 'train-front', label: '지하철', value: '2호선 성수역 3번 출구에서 걸어서 5분' },
+          { icon: 'clock', label: '입장', value: '두 날 모두 오전 9시부터 등록 — 신분증을 챙겨 주세요' },
+          { icon: 'triangle-alert', label: '주차', value: '주차 지원이 없어요. 대중교통을 이용해 주세요.' },
+          {
+            icon: 'coffee',
+            label: '숙소 할인',
+            value: (
+              <>
+                제휴 호텔 15% 할인 코드 <code>{STAY_CODE}</code>
+                <CopyButton value={STAY_CODE} size="xs" label="코드 복사" copiedLabel="복사됨" />
+              </>
+            ),
+          },
+        ]}
+      />
     </div>
   );
 }

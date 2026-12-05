@@ -1,7 +1,7 @@
 import './landing-agency.css';
 import { useId, useState, type CSSProperties } from 'react';
-import { Accordion, Avatar, Badge, Button, CountingNumber, Icon, Status } from '@neowave/core';
-import { LandingSite, LandingSiteSection, useLandingSite } from './landing-site';
+import { Accordion, Avatar, Badge, Button, Icon, Status } from '@neowave/core';
+import { LandingSite, LandingSiteSection, LandingStats, useLandingSite } from './landing-site';
 import {
   AGENCY_FOOTER,
   AGENCY_PAGE_ID,
@@ -29,7 +29,7 @@ const HERO_LINES = ['브랜드가', '오래 기억되도록', '설계합니다']
 
 const STATS = [
   { value: 140, suffix: '+', label: '함께한 브랜드' },
-  { value: 18, suffix: '', label: '디자인 어워드' },
+  { value: 18, label: '디자인 어워드' },
   { value: 92, suffix: '%', label: '다시 찾는 고객' },
 ];
 
@@ -77,17 +77,7 @@ function AgencyHero() {
             </Button>
           </div>
         </div>
-        <dl className="landing-agency-stats">
-          {STATS.map((stat) => (
-            <div key={stat.label}>
-              <dt>{stat.label}</dt>
-              <dd>
-                <CountingNumber value={stat.value} start="visible" />
-                {stat.suffix}
-              </dd>
-            </div>
-          ))}
-        </dl>
+        <LandingStats variant="rule" className="landing-agency-stats" items={STATS} />
         <div className="landing-agency-clients">
           <p>함께한 곳</p>
           <ul>
