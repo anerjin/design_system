@@ -4,6 +4,16 @@ import { cx } from './utils';
 
 export type DrawerSide = 'start' | 'end';
 
+/** 서랍 패널 폭 — sm 18rem(목록 · 메뉴) · md 20rem(사이드바 · 정보 칸) · lg 24rem(장바구니 · 필터 · 상세) · xl 30rem(편집 폼) */
+export type DrawerSize = 'sm' | 'md' | 'lg' | 'xl';
+
+const SIZE: Record<DrawerSize, string> = {
+  sm: 'nw-drawer--sm',
+  md: 'nw-drawer--md',
+  lg: 'nw-drawer--lg',
+  xl: 'nw-drawer--xl',
+};
+
 export interface DrawerProps extends React.HTMLAttributes<HTMLDivElement> {
   /** 열림 여부 (제어). 주지 않으면 비제어로 동작한다 */
   open?: boolean;
@@ -38,10 +48,16 @@ export interface DrawerProps extends React.HTMLAttributes<HTMLDivElement> {
    */
   fill?: boolean;
 
+  /**
+   * 패널 폭. 화면이 좁으면 어느 크기든 3rem을 남기고 줄어든다.
+   * @default 'sm'
+   */
+  size?: DrawerSize;
+
   /** 서랍 안에 들어갈 내용 (보통 `Menu`) */
   sidebar: React.ReactNode;
 
-  /** 서랍에 적용할 추가 클래스 (폭 지정 등) */
+  /** 서랍 패널에 적용할 추가 클래스 (안쪽 배치 등 — 폭은 `size`) */
   sidebarClassName?: string;
 
   /**
@@ -125,6 +141,7 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(({
   side = 'start',
   alwaysOpenOnDesktop = false,
   fill = false,
+  size = 'sm',
   sidebar,
   sidebarClassName,
   sidebarProps,
@@ -282,6 +299,7 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(({
         side === 'end' && 'nw-drawer--end',
         alwaysOpenOnDesktop && 'nw-drawer--open-lg',
         fill && 'nw-drawer--fill',
+        SIZE[size],
         className,
       )}
       {...props}

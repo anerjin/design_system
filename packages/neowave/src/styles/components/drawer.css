@@ -4,6 +4,7 @@
  * overlay follow it with sibling selectors. .nw-drawer--open-lg docks the panel as
  * a sticky sidebar from the `lg` breakpoint (64rem) up. .nw-drawer--fill makes it fill its parent
  * (one row of minmax(0, 1fr)) and the panel fill the side, so app panes inside scroll on their own.
+ * .nw-drawer--sm/md/lg/xl set the panel width (18 / 20 / 24 / 30rem), capped at the side minus 3rem.
  *
  * Motion: the panel slides in on --nw-ease-drawer (a hint of overshoot) and slides
  * out faster on ease-out. Under reduced motion the slide distance is 0 and the
@@ -116,6 +117,21 @@
   }
   [dir='rtl'] .nw-drawer__panel {
     translate: calc(var(--nw-motion) * 100%) 0;
+  }
+
+  /* Width (size) — only this drawer's own panel, so a drawer nested in the panel keeps its own.
+     The max-width above still leaves 3rem of a narrow frame showing. */
+  .nw-drawer--sm > .nw-drawer__side > .nw-drawer__panel {
+    width: 18rem;
+  }
+  .nw-drawer--md > .nw-drawer__side > .nw-drawer__panel {
+    width: 20rem;
+  }
+  .nw-drawer--lg > .nw-drawer__side > .nw-drawer__panel {
+    width: 24rem;
+  }
+  .nw-drawer--xl > .nw-drawer__side > .nw-drawer__panel {
+    width: 30rem;
   }
 
   /* Open */

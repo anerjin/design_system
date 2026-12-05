@@ -32,6 +32,12 @@ const meta: Meta<typeof Drawer> = {
         },
         { name: 'side', type: 'start | end', defaultValue: 'start' },
         {
+          name: 'size',
+          type: 'sm | md | lg | xl',
+          defaultValue: 'sm',
+          description: '패널 폭 18 · 20 · 24 · 30rem. 좁으면 3rem을 남기고 줄어든다',
+        },
+        {
           name: 'alwaysOpenOnDesktop',
           type: 'boolean',
           defaultValue: 'false',
@@ -49,6 +55,7 @@ const meta: Meta<typeof Drawer> = {
   tags: ['autodocs'],
   argTypes: {
     side: { control: 'select', options: ['start', 'end'] },
+    size: { control: 'select', options: ['sm', 'md', 'lg', 'xl'] },
     alwaysOpenOnDesktop: { control: 'boolean' },
   },
 };

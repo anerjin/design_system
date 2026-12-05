@@ -178,6 +178,23 @@ describe('Drawer — 오버레이가 아니면(붙은 사이드바) 모달로 �
   });
 });
 
+describe('Drawer size', () => {
+  it('기본은 sm, size마다 리터럴 클래스 하나만 붙는다', () => {
+    const { container, rerender } = render(<Drawer sidebar={<nav>메뉴</nav>}>본문</Drawer>);
+    const root = () => container.firstElementChild!;
+    expect(root().classList.contains('nw-drawer--sm')).toBe(true);
+    for (const size of ['md', 'lg', 'xl'] as const) {
+      rerender(
+        <Drawer size={size} sidebar={<nav>메뉴</nav>}>
+          본문
+        </Drawer>,
+      );
+      expect(root().classList.contains(`nw-drawer--${size}`)).toBe(true);
+      expect([...root().classList].filter((name) => /^nw-drawer--(sm|md|lg|xl)$/.test(name))).toHaveLength(1);
+    }
+  });
+});
+
 describe('Drawer fill', () => {
   it('fill이면 nw-drawer--fill로 부모 높이를 채운다(없으면 붙지 않는다)', () => {
     const { container, rerender } = render(<Drawer sidebar={<nav>메뉴</nav>}>본문</Drawer>);
