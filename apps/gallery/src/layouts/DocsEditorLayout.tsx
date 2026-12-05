@@ -77,6 +77,7 @@ import { newId } from '../shared/ids';
 import { prefersReducedMotion, scrollBehavior } from '../shared/motion';
 import { longDate, relativeTime, useNow } from '../shared/time';
 import { emailError } from '../shared/validate';
+import { useElementWidth } from '../shared/size';
 
 /* ---- helpers ---------------------------------------------------------------------- */
 
@@ -119,26 +120,12 @@ function markdown(page: DocsPage) {
   return [`# ${page.title || '제목 없음'}`, ...lines].join('\n\n');
 }
 
-/** 레이아웃 폭(컨테이너 쿼리와 같은 기준)을 잰다 */
-function useWidth(ref: React.RefObject<HTMLElement>) {
-  const [width, setWidth] = useState(1200);
-  useLayoutEffect(() => {
-    const element = ref.current;
-    if (!element) return;
-    setWidth(element.getBoundingClientRect().width);
-    const observer = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [ref]);
-  return width;
-}
-
 /* ---- layout ------------------------------------------------------------------------ */
 
 export function DocsEditorLayout() {
   const baseId = useId();
   const root = useRef<HTMLDivElement>(null);
-  const width = useWidth(root);
+  const width = useElementWidth(root);
   const narrow = width < NARROW;
 
   const [pages, setPages] = useState<DocsPage[]>(initialDocsPages);

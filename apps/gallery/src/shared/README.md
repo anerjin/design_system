@@ -16,6 +16,7 @@ UI belongs in `@neowave/core`; this folder holds behavior and formatting only.
 | `announce.tsx` | `useAnnouncer()` + `<LiveRegion message />` | per-screen `aria-live` paragraphs and `*-sr` classes (use core `nw-sr-only`) |
 | `motion.ts` | `prefersReducedMotion()`, `scrollBehavior()` | local `matchMedia` checks, always-smooth scrolling |
 | `keyboard.ts` | `isTypingTarget(target, { except })` — focus is in a text field (input · textarea · select · contenteditable · `role="textbox"`), so global shortcuts (`/`, `[`, `?` …) step aside | local `isTyping` copies with different rules |
+| `size.ts` | `useElementWidth(ref, initial?)` — 요소 폭(px, ResizeObserver). 좁을 때 **다른 것을 그릴** 때만(패널 → Drawer, 표 → 목록) | 화면마다 `useWidth`·`new ResizeObserver` 복사본. 배치만 바뀌면 CSS `@container` |
 
 Rules the helpers enforce:
 

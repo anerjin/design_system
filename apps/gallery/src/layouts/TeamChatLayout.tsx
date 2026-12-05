@@ -46,6 +46,7 @@ import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { newId } from '../shared/ids';
 import { scrollBehavior } from '../shared/motion';
 import { dayLabel, longDate, useNow } from '../shared/time';
+import { useElementWidth } from '../shared/size';
 
 /* ---- helpers ---------------------------------------------------------------------- */
 
@@ -54,19 +55,6 @@ const GROUP_GAP = 5 * 60_000;
 
 type Thread = { channelId: string; messageId: string } | null;
 type Typing = { channelId: string; threadId?: string; userId: string } | null;
-
-function useWidth(ref: React.RefObject<HTMLElement>) {
-  const [width, setWidth] = useState(1200);
-  useLayoutEffect(() => {
-    const element = ref.current;
-    if (!element) return;
-    setWidth(element.getBoundingClientRect().width);
-    const observer = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [ref]);
-  return width;
-}
 
 function toggleReaction(message: TcMessage, icon: IconName): TcMessage {
   const existing = message.reactions.find((reaction) => reaction.icon === icon);
@@ -89,7 +77,7 @@ function toggleReaction(message: TcMessage, icon: IconName): TcMessage {
 export function TeamChatLayout() {
   const baseId = useId();
   const root = useRef<HTMLDivElement>(null);
-  const width = useWidth(root);
+  const width = useElementWidth(root);
   const narrow = width < NARROW;
 
   const [workspace, setWorkspace] = useState('neowave');

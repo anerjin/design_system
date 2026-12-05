@@ -4,7 +4,6 @@ import {
   useDeferredValue,
   useEffect,
   useId,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -12,7 +11,6 @@ import {
   type CSSProperties,
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
-  type RefObject,
 } from 'react';
 import { foldAll, unfoldAll } from '@codemirror/language';
 import { toggleComment } from '@codemirror/commands';
@@ -84,6 +82,7 @@ import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { copyWithToast } from '../shared/clipboard';
 import { notify } from '../shared/toast';
 import { useNow } from '../shared/time';
+import { useElementWidth } from '../shared/size';
 
 /* ---- helpers ---------------------------------------------------------------------- */
 
@@ -133,20 +132,6 @@ function createStore<T>(initial: T) {
 }
 type Store<T> = ReturnType<typeof createStore<T>>;
 
-/** The layout's own width (the same edge the container queries use) */
-function useWidth(ref: RefObject<HTMLElement>) {
-  const [width, setWidth] = useState(1200);
-  useLayoutEffect(() => {
-    const element = ref.current;
-    if (!element) return undefined;
-    setWidth(element.getBoundingClientRect().width);
-    const observer = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [ref]);
-  return width;
-}
-
 const shortHash = () => Math.floor(Math.random() * 0xfffffff).toString(16).padStart(7, '0');
 
 /* ---- layout ------------------------------------------------------------------------ */
@@ -154,7 +139,7 @@ const shortHash = () => Math.floor(Math.random() * 0xfffffff).toString(16).padSt
 export function CodeEditorLayout() {
   const baseId = useId();
   const root = useRef<HTMLDivElement>(null);
-  const width = useWidth(root);
+  const width = useElementWidth(root);
   const narrow = width < NARROW;
   const compact = width < COMPACT;
 
