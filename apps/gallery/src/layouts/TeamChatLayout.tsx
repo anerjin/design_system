@@ -551,7 +551,6 @@ export function TeamChatLayout() {
                 initials={me.initials}
                 color={me.color}
                 status={myStatus === 'online' ? 'online' : 'offline'}
-                className="team-chat-me-avatar"
                 data-presence={myStatus}
               />
             </span>

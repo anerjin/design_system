@@ -169,9 +169,6 @@
 .team-chat-me:focus-visible {
   box-shadow: var(--nw-focus-ring);
 }
-.team-chat-me-avatar {
-  --_size: 36px;
-}
 .team-chat-status-menu {
   width: 15rem;
 }
@@ -680,10 +677,6 @@
 }
 .team-chat-msg-gutter {
   padding-top: 2px;
-}
-.team-chat-msg-avatar {
-  --_size: 36px;
-  --_fs: 12px;
 }
 .team-chat-msg-gutter-time {
   display: block;
@@ -1262,9 +1255,6 @@
   .team-chat-msg {
     grid-template-columns: 44px minmax(0, 1fr);
     padding-inline: 8px 12px;
-  }
-  .team-chat-msg-avatar {
-    --_size: 32px;
   }
   .team-chat-intro {
     padding-inline: 14px;

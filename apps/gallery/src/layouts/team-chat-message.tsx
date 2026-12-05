@@ -167,7 +167,7 @@ export function TcMessageRow({
             {time.replace(/^(오전|오후)\s/, '')}
           </time>
         ) : (
-          <TcAvatar userId={message.author} className="team-chat-msg-avatar" />
+          <TcAvatar userId={message.author} />
         )}
       </div>
       <div className="team-chat-msg-body">
