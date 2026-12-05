@@ -27,27 +27,6 @@
   gap: 4px 12px;
 }
 
-.sign-in-password {
-  display: flex;
-  width: 100%;
-}
-.sign-in-password > :first-child {
-  flex: 1;
-  min-width: 0;
-}
-.sign-in-password > .nw-button {
-  gap: 6px;
-}
-
-.sign-in-caps {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--nw-warning-strong);
-  font-size: var(--nw-text-xs);
-  animation: nw-rise-in var(--nw-spring-pop);
-}
-
 .sign-in-demo {
   display: flex;
   flex-wrap: wrap;
@@ -66,59 +45,9 @@
   }
 }
 
-/* ---- Magic link sent --------------------------------------------------- */
-.sign-in-sent {
-  display: grid;
-  justify-items: center;
-  gap: 8px;
-  padding: 16px 8px;
-  text-align: center;
-  animation: nw-rise-in var(--nw-spring-pop);
-}
-.sign-in-sent-icon {
-  display: grid;
-  place-items: center;
-  width: 3rem;
-  height: 3rem;
-  border-radius: 50%;
-  background: var(--nw-elevated);
-  color: var(--nw-ink);
-  animation: nw-pop var(--nw-spring-bounce);
-}
-.sign-in-break {
-  overflow-wrap: anywhere;
-}
-.sign-in-sent-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 4px 8px;
-}
+/* ---- Magic link sent (EmptyState color="info") ------------------------- */
 .sign-in-wait {
   display: inline-flex;
   align-items: center;
   gap: 2px;
-}
-.sign-in-wait .nw-countdown {
-  color: var(--nw-ink);
-  font-family: var(--nw-font-mono);
-  font-weight: 600;
-}
-
-/* ---- Signed in --------------------------------------------------------- */
-.sign-in-welcome {
-  display: grid;
-  justify-items: center;
-  gap: 8px;
-  padding: 28px 12px;
-  text-align: center;
-  animation: nw-fade-in var(--nw-transition-base);
-}
-.sign-in-welcome strong {
-  font-size: var(--nw-text-lg);
-}
-.sign-in-avatar {
-  display: inline-grid;
-  animation: nw-pop var(--nw-spring-bounce);
 }

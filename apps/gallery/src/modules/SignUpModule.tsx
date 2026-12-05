@@ -120,7 +120,11 @@ export function SignUpModule() {
           </span>
         }
         title={`가입을 축하합니다, ${name || '새 멤버'}님!`}
-        description={<span className="sign-up-break">{email} 계정이 만들어졌습니다. 확인 메일을 보냈어요.</span>}
+        description={
+          <>
+            <span className="module-break">{email}</span> 계정이 만들어졌습니다. 확인 메일을 보냈어요.
+          </>
+        }
         actions={
           <Button size="sm" variant="surface" onClick={reset}>
             처음부터 다시 해 보기

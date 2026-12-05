@@ -9,9 +9,10 @@ import {
   Checkbox,
   Countdown,
   Divider,
+  EmptyState,
+  FieldsetHint,
   Icon,
   Input,
-  Join,
   Label,
   Link,
   Tabs,
@@ -32,7 +33,6 @@ export function SignInModule() {
   const [tab, setTab] = useState('password');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [show, setShow] = useState(false);
   const [caps, setCaps] = useState(false);
   const [remember, setRemember] = useState(true);
   const [pending, setPending] = useState<string | null>(null);
@@ -80,7 +80,6 @@ export function SignInModule() {
     setEmail('');
     setPassword('');
     setError('');
-    setShow(false);
     setLinkSent(false);
     setLinkEmail('');
   };
@@ -88,18 +87,19 @@ export function SignInModule() {
   if (user) {
     return (
       <AutoHeight>
-        <div className="sign-in-welcome" role="status">
-          <span className="sign-in-avatar">
-            <Avatar size="lg" initials={user.name.slice(-2)} color="primary" />
-          </span>
-          <strong>환영합니다, {user.name}님</strong>
-          <span className="module-small">
-            {user.via}(으)로 로그인했습니다{remember ? ' · 이 기기에서 로그인 상태를 유지합니다' : ''}
-          </span>
-          <Button size="sm" variant="surface" leftIcon={<Icon name="log-out" size={14} />} onClick={signOut}>
-            로그아웃
-          </Button>
-        </div>
+        <EmptyState
+          role="status"
+          size="lg"
+          color="success"
+          icon={<Avatar size="sm" name={user.name} color="primary" />}
+          title={`환영합니다, ${user.name}님`}
+          description={`${user.via}(으)로 로그인했습니다${remember ? ' · 이 기기에서 로그인 상태를 유지합니다' : ''}`}
+          actions={
+            <Button size="sm" variant="surface" leftIcon={<Icon name="log-out" size={14} />} onClick={signOut}>
+              로그아웃
+            </Button>
+          }
+        />
       </AutoHeight>
     );
   }
@@ -141,36 +141,25 @@ export function SignInModule() {
             비밀번호를 잊으셨나요?
           </Link>
         </div>
-        <Join className="sign-in-password">
-          <Input
-            id={`${id}-password`}
-            type={show ? 'text' : 'password'}
-            required
-            autoComplete="current-password"
-            value={password}
-            aria-invalid={error ? true : undefined}
-            aria-describedby={caps ? `${id}-caps` : undefined}
-            onChange={(event) => setPassword(event.target.value)}
-            onKeyDown={watchCaps}
-            onKeyUp={watchCaps}
-            onBlur={() => setCaps(false)}
-          />
-          <Button
-            type="button"
-            variant="surface"
-            aria-pressed={show}
-            aria-label={show ? '비밀번호 숨기기' : '비밀번호 보기'}
-            onClick={() => setShow((value) => !value)}
-          >
-            <Icon name="eye" size={16} />
-            {show ? '숨기기' : '보기'}
-          </Button>
-        </Join>
+        <Input
+          id={`${id}-password`}
+          className="module-fill"
+          type="password"
+          revealable
+          required
+          autoComplete="current-password"
+          value={password}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={caps ? `${id}-caps` : undefined}
+          onChange={(event) => setPassword(event.target.value)}
+          onKeyDown={watchCaps}
+          onKeyUp={watchCaps}
+          onBlur={() => setCaps(false)}
+        />
         {caps && (
-          <span id={`${id}-caps`} className="sign-in-caps" role="status">
-            <Icon name="triangle-alert" size={14} />
+          <FieldsetHint id={`${id}-caps`} color="warning" icon role="status">
             Caps Lock이 켜져 있습니다
-          </span>
+          </FieldsetHint>
         )}
       </div>
       <Checkbox label="로그인 상태 유지" checked={remember} onChange={(event) => setRemember(event.target.checked)} />
@@ -184,29 +173,33 @@ export function SignInModule() {
   );
 
   const linkForm = linkSent ? (
-    <div className="sign-in-sent" role="status">
-      <span className="sign-in-sent-icon">
-        <Icon name="mail-check" size={24} />
-      </span>
-      <strong>메일함을 확인하세요</strong>
-      <span className="module-small sign-in-break">
-        {linkEmail}(으)로 로그인 링크를 보냈습니다. 링크는 15분 동안 유효합니다.
-      </span>
-      <div className="sign-in-sent-actions">
-        {wait > 0 ? (
-          <span className="module-small sign-in-wait">
-            <Countdown value={wait} label={`${wait}초`} />초 뒤에 다시 보낼 수 있습니다
-          </span>
-        ) : (
-          <Button size="sm" variant="ghost" leftIcon={<Icon name="refresh-cw" size={14} />} onClick={() => setWait(RESEND_SECONDS)}>
-            다시 보내기
+    <EmptyState
+      role="status"
+      color="info"
+      icon={<Icon name="mail-check" />}
+      title="메일함을 확인하세요"
+      description={
+        <>
+          <span className="module-break">{linkEmail}</span>(으)로 로그인 링크를 보냈습니다. 링크는 15분 동안 유효합니다.
+        </>
+      }
+      actions={
+        <>
+          {wait > 0 ? (
+            <span className="module-small sign-in-wait">
+              <Countdown variant="inline" value={wait} label={`${wait}초`} />초 뒤에 다시 보낼 수 있습니다
+            </span>
+          ) : (
+            <Button size="sm" variant="ghost" leftIcon={<Icon name="refresh-cw" size={14} />} onClick={() => setWait(RESEND_SECONDS)}>
+              다시 보내기
+            </Button>
+          )}
+          <Button size="sm" variant="ghost" onClick={() => setLinkSent(false)}>
+            다른 이메일 쓰기
           </Button>
-        )}
-        <Button size="sm" variant="ghost" onClick={() => setLinkSent(false)}>
-          다른 이메일 쓰기
-        </Button>
-      </div>
-    </div>
+        </>
+      }
+    />
   ) : (
     <form
       className="sign-in-form"

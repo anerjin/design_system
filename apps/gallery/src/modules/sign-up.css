@@ -109,9 +109,6 @@
 }
 
 /* ---- Done (EmptyState color="success"): confetti bursts out of the icon tile ---- */
-.sign-up-break {
-  overflow-wrap: anywhere;
-}
 .sign-up-burst {
   position: relative;
   display: grid;
