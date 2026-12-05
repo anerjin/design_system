@@ -238,6 +238,9 @@ import {
   Diamond,
   Spline,
   Maximize,
+  ClipboardList,
+  Trophy,
+  RotateCcw,
 } from 'lucide-react';
 
 export const ICONS = {
@@ -485,6 +488,9 @@ export const ICONS = {
   diamond: Diamond,
   spline: Spline,
   maximize: Maximize,
+  'clipboard-list': ClipboardList,
+  trophy: Trophy,
+  'rotate-ccw': RotateCcw,
 } as const;
 export type IconName = keyof typeof ICONS;
 export const ICON_NAMES = Object.keys(ICONS).sort() as IconName[];
