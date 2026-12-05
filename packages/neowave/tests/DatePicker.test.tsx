@@ -177,3 +177,25 @@ describe('DatePicker — 날짜만 비교하고 내보내기 (audit #8)', () => 
     expect(onChange.mock.calls.map(([d]) => isLocalMidnight(d as Date))).toEqual([true, true]);
   });
 });
+
+describe('DatePicker — 라벨과 설명은 안쪽 입력칸에', () => {
+  it('id·aria-label·aria-describedby가 입력칸에 붙고, 오류 문장도 설명으로 이어진다', () => {
+    render(
+      <>
+        <label htmlFor="due">마감일</label>
+        <DatePicker id="due" aria-describedby="due-hint" error errorMessage="날짜를 골라 주세요" />
+        <p id="due-hint">발행일 뒤여야 해요</p>
+      </>,
+    );
+    const field = screen.getByLabelText('마감일');
+    expect(field).toBe(input());
+    const ids = field.getAttribute('aria-describedby')?.split(' ') ?? [];
+    expect(ids[0]).toBe('due-hint');
+    expect(document.getElementById(ids[1])?.textContent).toBe('날짜를 골라 주세요');
+  });
+
+  it('보이는 라벨이 없으면 aria-label이 이름이 된다', () => {
+    render(<DatePicker aria-label="발행일" />);
+    expect(screen.getByRole('textbox', { name: '발행일' })).toBe(input());
+  });
+});

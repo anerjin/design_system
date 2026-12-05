@@ -1,5 +1,5 @@
 import { Icon } from './Icon';
-import React, { forwardRef, useState, useRef, useEffect } from 'react';
+import React, { forwardRef, useId, useState, useRef, useEffect } from 'react';
 import { Button } from './Button';
 import { usePresence } from './motion';
 import { usePopupBounds } from './usePopupBounds';
@@ -100,6 +100,14 @@ export interface DatePickerProps {
    * 비활성화할 날짜 배열
    */
   disabledDates?: Date[];
+
+  /** 안쪽 입력칸의 id — `<Label htmlFor>`가 이 칸을 가리킨다 */
+  id?: string;
+  /** 보이는 라벨이 없을 때 입력칸 이름 */
+  'aria-label'?: string;
+  'aria-labelledby'?: string;
+  /** 도움말 문장 id. `errorMessage`가 보이면 그 문장도 함께 잇는다 */
+  'aria-describedby'?: string;
 }
 
 /** 입력 줄 높이·달력 칸 크기 */
@@ -156,10 +164,17 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
       error,
       errorMessage,
       disabledDates = [],
+      id,
+      'aria-label': ariaLabel,
+      'aria-labelledby': ariaLabelledby,
+      'aria-describedby': ariaDescribedby,
       ...props
     },
     ref,
   ) => {
+    const messageId = useId();
+    const showMessage = Boolean(error && errorMessage);
+    const describedBy = [ariaDescribedby, showMessage ? messageId : undefined].filter(Boolean).join(' ') || undefined;
     const isControlled = value !== undefined;
     const [isOpen, setIsOpen] = useState(false);
     const [currentMonth, setCurrentMonth] = useState(() => value || new Date());
@@ -414,6 +429,10 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
               readOnly={readOnly}
               required={required}
               aria-invalid={error || undefined}
+              id={id}
+              aria-label={ariaLabel}
+              aria-labelledby={ariaLabelledby}
+              aria-describedby={describedBy}
             />
             {clearable && inputValue && !disabled && !readOnly && (
               <button
@@ -481,8 +500,8 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
           )}
         </div>
 
-        {error && errorMessage && (
-          <p className="nw-date-picker__message" role="alert">
+        {showMessage && (
+          <p id={messageId} className="nw-date-picker__message" role="alert">
             {errorMessage}
           </p>
         )}
