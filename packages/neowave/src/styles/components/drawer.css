@@ -39,10 +39,13 @@
     opacity: 0;
   }
 
+  /* min-height: 0 — a full-height app inside (sidebar + scrolling panes) can shrink to the drawer's
+     row instead of pushing it taller, so its own panes scroll */
   .nw-drawer__content {
     grid-column-start: 2;
     grid-row-start: 1;
     min-width: 0;
+    min-height: 0;
   }
 
   /* ---- Side layer (overlay + panel) ----------------------------------- */
@@ -83,7 +86,9 @@
 
   .nw-drawer__panel {
     width: 18rem;
-    max-width: calc(100vw - 3rem);
+    /* % of the side layer, not 100vw: inside a contained frame (preview, iframe-like box) the side
+       is that frame's width, and the panel must leave the same 3rem of it showing */
+    max-width: calc(100% - 3rem);
     min-height: 100%;
     background: var(--nw-sheen-box) var(--nw-card);
     color: var(--nw-ink);
