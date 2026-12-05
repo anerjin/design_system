@@ -88,12 +88,3 @@ export function useInert(ref: RefObject<HTMLElement>, inert: boolean) {
   }, [ref, inert]);
 }
 
-/** Typing into a field (not the code editor): global shortcuts stay out of the way. */
-export function isTypingTarget(element: Element | null): boolean {
-  if (!(element instanceof HTMLElement)) return false;
-  if (element.closest('.cm-editor .cm-content')) return false;
-  if (element.isContentEditable) return true;
-  if (element instanceof HTMLTextAreaElement || element instanceof HTMLSelectElement) return true;
-  if (element instanceof HTMLInputElement) return !['button', 'checkbox', 'radio', 'range', 'submit', 'reset'].includes(element.type);
-  return false;
-}

@@ -1,6 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Avatar, Button, Drawer, Icon, Tooltip, TooltipShortcut, type AvatarProps, type IconName } from '@neowave/core';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
+import { isTypingTarget } from '../shared/keyboard';
 import './workspace-sidebar.css';
 
 export interface WorkspaceSidebarItem {
@@ -64,13 +65,6 @@ function writeStored(collapsed: boolean) {
   } catch {
     // 저장하지 못해도(사생활 보호 모드 등) 이번 화면에서는 그대로 동작한다
   }
-}
-
-function isTyping(target: EventTarget | null) {
-  return (
-    target instanceof HTMLElement &&
-    (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName) || !!target.closest('[role="textbox"]'))
-  );
 }
 
 /** 접힌 상태에서도 개수·배지가 이름에 들어가게 한다 (보이는 라벨이 이름의 앞부분) */
@@ -160,7 +154,7 @@ export function WorkspaceSidebar({
       if (event.ctrlKey || event.metaKey || event.altKey) return;
       const frame = frameRef.current;
       const { collapsed: now, narrow: isNarrow, setCollapsed: set } = latest.current;
-      if (!frame || isNarrow || isTyping(event.target) || frame.closest('[inert]')) return;
+      if (!frame || isNarrow || isTypingTarget(event.target) || frame.closest('[inert]')) return;
       if (document.querySelector('dialog[open]')) return;
       event.preventDefault();
       set(!now);

@@ -52,6 +52,7 @@ import { CodeStartPrompt } from './code-start-prompt';
 import { CodeStartSession } from './code-start-session';
 import { CodeStartSidebar, type CodeStartView } from './code-start-sidebar';
 import { CodeStartAutomations, CodeStartHome, CodeStartStart, CodeStartWork } from './code-start-views';
+import { isTypingTarget } from '../shared/keyboard';
 import './code-start.css';
 
 /** 단계 하나가 끝나는 간격(데모) */
@@ -71,13 +72,6 @@ const SHORTCUTS: { keys: string[]; label: string }[] = [
   { keys: [']'], label: '미리 보기·코드 패널 열기·닫기(세션에서)' },
   { keys: ['?'], label: '단축키 보기' },
 ];
-
-function isTyping(target: EventTarget | null) {
-  return (
-    target instanceof HTMLElement &&
-    (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName) || !!target.closest('[role="textbox"]'))
-  );
-}
 
 type FocusTarget = 'heading' | 'composer';
 
@@ -323,7 +317,7 @@ export function CodeStartLayout() {
       if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
       if (!['/', '?', '[', ']'].includes(event.key)) return;
       const frame = root.current;
-      if (!frame || isTyping(event.target) || frame.closest('[inert]') || document.querySelector('dialog[open]')) return;
+      if (!frame || isTypingTarget(event.target) || frame.closest('[inert]') || document.querySelector('dialog[open]')) return;
       const { toggleSide: toggle, togglePanel: togglePanelNow, view: current, go: goTo, active: inSession } = latest.current;
       if (event.key === ']' && !inSession) return;
       event.preventDefault();

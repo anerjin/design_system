@@ -65,6 +65,7 @@ import { LiveRegion, useAnnouncer } from '../shared/announce';
 
 import { newId } from '../shared/ids';
 import { relativeTime, useNow } from '../shared/time';
+import { isTypingTarget } from '../shared/keyboard';
 
 /**
  * 비디오 에디터 — owner: agent-v.
@@ -95,14 +96,6 @@ interface AssetDrag {
 }
 
 const IMPORT_ART: ArtKind[] = ['forest', 'ocean', 'city', 'mountain', 'road', 'gradient'];
-
-function isTyping(el: Element | null): boolean {
-  if (!(el instanceof HTMLElement)) return false;
-  if (el.isContentEditable) return true;
-  if (el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement) return true;
-  if (el instanceof HTMLInputElement) return !['button', 'checkbox', 'radio', 'range', 'submit', 'reset'].includes(el.type);
-  return false;
-}
 
 /** 무대 아래 진행 막대(좁은 화면) — 시간 저장소를 따라 움직인다 */
 function SeekBar({ time, end, onSeek }: { time: TimeStore; end: number; onSeek: (t: number) => void }) {
@@ -788,7 +781,7 @@ export function VideoEditorLayout() {
       const target = e.target as Element | null;
       if (target && target !== document.body && !root.contains(target)) return;
       if (target?.closest('[role="menu"], dialog')) return;
-      if (isTyping(target)) return;
+      if (isTypingTarget(target)) return;
       const h = handlers.current;
       const mod = e.ctrlKey || e.metaKey;
       const code = e.code;

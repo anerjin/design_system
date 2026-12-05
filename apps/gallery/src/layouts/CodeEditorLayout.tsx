@@ -78,7 +78,8 @@ import { BottomPanel, type OutputLine, type PanelTab } from './code-editor-botto
 import { CommandPalette, type PaletteCommand } from './code-editor-palette';
 import { DeleteModal, ShortcutsModal, UnsavedModal } from './code-editor-dialogs';
 import { useTerminal, type TerminalContext, type TermTask } from './code-editor-terminal';
-import { FileIcon, isTypingTarget, useInert } from './code-editor-parts';
+import { isTypingTarget } from '../shared/keyboard';
+import { FileIcon, useInert } from './code-editor-parts';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { copyWithToast } from '../shared/clipboard';
 import { notify } from '../shared/toast';
@@ -702,7 +703,7 @@ export function CodeEditorLayout() {
       const h = handlers.current;
       const mod = event.ctrlKey || event.metaKey;
       const key = event.key.toLowerCase();
-      if (isTypingTarget(target)) {
+      if (isTypingTarget(target, { except: '.cm-editor .cm-content' })) {
         // keep the browser's "save page" dialog away, but do nothing while typing in a field
         if (mod && key === 's') event.preventDefault();
         return;

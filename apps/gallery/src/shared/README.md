@@ -15,6 +15,7 @@ UI belongs in `@neowave/core`; this folder holds behavior and formatting only.
 | `format.ts` | `formatNumber` (Intl options), `won`, `compactNumber`, `signedNumber` (digits, unit), `signedPercent`, `fileSize` | mixed `₩`/`원`, 1000/1024, `-`/`−` |
 | `announce.tsx` | `useAnnouncer()` + `<LiveRegion message />` | per-screen `aria-live` paragraphs and `*-sr` classes (use core `nw-sr-only`) |
 | `motion.ts` | `prefersReducedMotion()`, `scrollBehavior()` | local `matchMedia` checks, always-smooth scrolling |
+| `keyboard.ts` | `isTypingTarget(target, { except })` — focus is in a text field (input · textarea · select · contenteditable · `role="textbox"`), so global shortcuts (`/`, `[`, `?` …) step aside | local `isTyping` copies with different rules |
 
 Rules the helpers enforce:
 
