@@ -29,3 +29,42 @@ describe('Stat — figurePosition / figureTile', () => {
     expect(plain.className).toBe('nw-stat__figure');
   });
 });
+
+describe('Stat — bare / delta', () => {
+  it('bare는 리터럴 클래스이고 그림자를 끈다', () => {
+    const { container } = render(<Stat bare items={[{ id: 'a', title: '주문', value: '1' }]} />);
+    const stat = container.querySelector('.nw-stat')!;
+    expect(stat.classList.contains('nw-stat--bare')).toBe(true);
+    expect(stat.classList.contains('nw-stat--shadow')).toBe(false);
+  });
+
+  it('delta는 부호·단위가 붙은 글자와 읽을 문장, 좋고 나쁨 색을 그린다', () => {
+    const { container } = render(
+      <Stat
+        items={[
+          { id: 'up', title: '매출', value: '1', delta: { value: 12.43, label: '지난달 대비' }, description: '설명' },
+          { id: 'down', title: '이탈률', value: '2', delta: { value: -0.4, format: 'point', goodWhen: 'down' } },
+          { id: 'bad', title: '전환', value: '3', delta: { value: -3, format: 'number' } },
+          { id: 'flat', title: '만족도', value: '4', delta: { value: 0.04, format: 'number', digits: 1 } },
+        ]}
+      />,
+    );
+    const deltas = Array.from(container.querySelectorAll('.nw-stat__delta'));
+    expect(deltas.map((d) => d.querySelector('[aria-hidden="true"]:not(svg)')?.textContent)).toEqual(['+12.4%', '−0.4%p', '−3', '0.0']);
+    expect(deltas.map((d) => d.className.split(' ')[1])).toEqual([
+      'nw-stat__delta--good',
+      'nw-stat__delta--good',
+      'nw-stat__delta--bad',
+      'nw-stat__delta--flat',
+    ]);
+    expect(deltas.map((d) => d.querySelector('.nw-sr-only')?.textContent)).toEqual([
+      '지난달 대비 12.4퍼센트 증가, 개선',
+      '이전 대비 0.4퍼센트포인트 감소, 개선',
+      '이전 대비 3 감소, 악화',
+      '이전 대비 변동 없음',
+    ]);
+    // delta는 설명 줄 앞에 놓인다
+    expect(deltas[0].parentElement?.className).toBe('nw-stat__desc');
+    expect(deltas[0].parentElement?.textContent).toContain('설명');
+  });
+});

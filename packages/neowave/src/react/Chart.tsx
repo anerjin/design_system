@@ -74,6 +74,12 @@ export interface ChartProps {
   datasets?: ChartDataset[];
   labels?: string[];
   title?: string;
+  /**
+   * 제목을 화면에 그리지 않는다. 제목은 그대로 캔버스 이름(aria-label)과 데이터 표 캡션이 된다.
+   * 카드 머리에 이미 제목이 있을 때 쓴다.
+   * @default false
+   */
+  hideTitle?: boolean;
   width?: number | string;
   height?: number | string;
   showLegend?: boolean;
@@ -217,6 +223,7 @@ export const Chart = forwardRef<HTMLDivElement, ChartProps>(
       datasets,
       labels,
       title,
+      hideTitle = false,
       width = '100%',
       height = 400,
       showLegend = true,
@@ -464,7 +471,7 @@ export const Chart = forwardRef<HTMLDivElement, ChartProps>(
         style={{ width }}
         data-chart-engine="chart.js"
       >
-        {title && <h3 className="nw-chart__title">{title}</h3>}
+        {title && !hideTitle && <h3 className="nw-chart__title">{title}</h3>}
         <div className="nw-chart__canvas" style={{ height }}>
           <canvas
             ref={canvas}

@@ -102,8 +102,8 @@ export type { ListProps, ListItem } from './List';
 export { ShortcutList } from './ShortcutList';
 export type { ShortcutListProps, ShortcutItem, ShortcutGroup, ShortcutCombo, ShortcutListSize, ShortcutListTitleTag } from './ShortcutList';
 
-export { Stat } from './Stat';
-export type { StatProps, StatItem, StatsDirection, StatFigurePosition, StatFigureTile } from './Stat';
+export { Stat, describeStatDelta } from './Stat';
+export type { StatProps, StatItem, StatsDirection, StatFigurePosition, StatFigureTile, StatDelta, StatDeltaFormat } from './Stat';
 
 export { Status } from './Status';
 export type { StatusProps } from './Status';

@@ -38,6 +38,7 @@ const meta: Meta<typeof Chart> = {
         { name: 'datasets / labels', type: 'ChartDataset[] / string[]', description: '여러 시리즈 비교' },
         { name: 'height', type: 'number | string', defaultValue: '400' },
         { name: 'showLegend / showTooltip / showGrid', type: 'boolean', defaultValue: 'true' },
+        { name: 'hideTitle', type: 'boolean', defaultValue: 'false', description: '제목을 그리지 않고 캔버스 이름·표 캡션으로만 쓴다' },
         { name: 'animated / responsive', type: 'boolean', defaultValue: 'true' },
         {
           name: 'options',

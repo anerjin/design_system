@@ -23,6 +23,12 @@ const meta: Meta<typeof Stat> = {
           defaultValue: 'false',
           description: '보이면 숫자 값을 세어 올린다 (항목별 item.countUp으로 덮어쓴다)',
         },
+        { name: 'bare', type: 'boolean', defaultValue: 'false', description: '테두리·바탕·그림자 없이 — 카드 안에 넣을 때' },
+        {
+          name: 'items[].delta',
+          type: "{ value, format?: 'percent' | 'point' | 'number', digits?, goodWhen?: 'up' | 'down', label? }",
+          description: '이전 대비 변화 — 추세 아이콘·부호·좋고 나쁨 색·읽을 문장',
+        },
       ],
     },
   },
@@ -45,6 +51,40 @@ export const Default: Story = {
       { id: 'r', title: '환불', value: '1.2%', description: '지난달 대비 -0.3%' },
     ],
   },
+};
+
+/**
+ * `items[].delta` — 이전 대비 변화. 부호와 추세 아이콘을 붙이고, `goodWhen`에 따라 좋으면 초록·나쁘면 빨강.
+ * 스크린리더는 "지난달 대비 12.4퍼센트 증가, 개선"처럼 읽는다
+ */
+export const Delta: Story = {
+  render: () => (
+    <Stat
+      items={[
+        { id: 'rev', title: '매출', value: '₩128.4M', delta: { value: 12.4, label: '지난달 대비' }, description: '지난달 대비' },
+        { id: 'churn', title: '이탈률', value: '3.1%', delta: { value: 0.4, format: 'point', goodWhen: 'down', label: '지난달 대비' }, description: '지난달 대비' },
+        { id: 'csat', title: '만족도', value: '4.8', delta: { value: 0, format: 'number', digits: 1 }, description: '변동 없음' },
+      ]}
+    />
+  ),
+};
+
+/** `bare` — 이미 카드 안에 있을 때. 테두리·바탕·그림자와 바깥 여백이 없고 구분선만 남는다 */
+export const Bare: Story = {
+  render: () => (
+    <div style={{ padding: 20, border: '1px solid var(--nw-line)', borderRadius: 'var(--nw-radius-box)', background: 'var(--nw-card)' }}>
+      <p className="ex-caption" style={{ margin: '0 0 12px' }}>이번 분기</p>
+      <Stat
+        bare
+        countUp
+        items={[
+          { id: 'users', title: '활성 사용자', value: '128,450', delta: { value: 9.4 } },
+          { id: 'req', title: '처리 요청', value: '15.2M', delta: { value: 12.8 } },
+          { id: 'p95', title: '응답 시간 p95', value: '182ms', delta: { value: -6, format: 'number', goodWhen: 'down' } },
+        ]}
+      />
+    </div>
+  ),
 };
 
 export const Vertical: Story = {

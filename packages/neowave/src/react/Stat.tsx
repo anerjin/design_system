@@ -1,4 +1,5 @@
 import React, { forwardRef, useRef } from 'react';
+import { Icon } from './Icon';
 import { useCountUp } from './motion';
 import { cx } from './utils';
 
@@ -23,6 +24,75 @@ const FIGURE_TILE: Record<StatFigureTile, string> = {
   solid: 'nw-stat__figure--solid',
 };
 
+export type StatDeltaFormat = 'percent' | 'point' | 'number';
+
+/** 이전 값과 비교한 변화. 부호·추세 아이콘·좋고 나쁨 색과 읽을 문장을 Stat이 만든다 */
+export interface StatDelta {
+  /** 변화량. 양수면 오름, 음수면 내림. 반올림해 0이면 "변동 없음" */
+  value: number;
+  /**
+   * 단위. percent = 12.4%, point = 0.3%p(비율끼리의 차이), number = 단위 없는 수
+   * @default 'percent'
+   */
+  format?: StatDeltaFormat;
+  /** 소수 자릿수. 기본은 percent·point 1, number 0 */
+  digits?: number;
+  /**
+   * 좋은 방향. 오르면 좋은 지표(매출) = up, 내리면 좋은 지표(이탈률·응답 시간) = down
+   * @default 'up'
+   */
+  goodWhen?: 'up' | 'down';
+  /**
+   * 읽을 문장의 비교 대상
+   * @default '이전 대비'
+   */
+  label?: string;
+}
+
+type DeltaTone = 'good' | 'bad' | 'flat';
+
+const DELTA_TONE: Record<DeltaTone, string> = {
+  good: 'nw-stat__delta--good',
+  bad: 'nw-stat__delta--bad',
+  flat: 'nw-stat__delta--flat',
+};
+
+const DELTA_UNIT: Record<StatDeltaFormat, { text: string; spoken: string }> = {
+  percent: { text: '%', spoken: '퍼센트' },
+  point: { text: '%p', spoken: '퍼센트포인트' },
+  number: { text: '', spoken: '' },
+};
+
+/** 변화를 글자로: 보이는 글자(부호 포함), 읽을 문장, 방향, 색 */
+export function describeStatDelta({ value, format = 'percent', digits, goodWhen = 'up', label = '이전 대비' }: StatDelta) {
+  const places = digits ?? (format === 'number' ? 0 : 1);
+  const size = Math.abs(value).toLocaleString('en-US', { minimumFractionDigits: places, maximumFractionDigits: places });
+  const flat = Number(Math.abs(value).toFixed(places)) === 0;
+  const direction = flat ? 'flat' : value > 0 ? 'up' : 'down';
+  const tone: DeltaTone = flat ? 'flat' : direction === goodWhen ? 'good' : 'bad';
+  const unit = DELTA_UNIT[format];
+  const sign = direction === 'up' ? '+' : direction === 'down' ? '−' : '';
+  return {
+    direction,
+    tone,
+    text: `${sign}${size}${unit.text}`,
+    spoken: flat
+      ? `${label} 변동 없음`
+      : `${label} ${size}${unit.spoken} ${direction === 'up' ? '증가' : '감소'}, ${tone === 'good' ? '개선' : '악화'}`,
+  };
+}
+
+function StatDeltaBadge({ delta }: { delta: StatDelta }) {
+  const { direction, tone, text, spoken } = describeStatDelta(delta);
+  return (
+    <span className={cx('nw-stat__delta', DELTA_TONE[tone])}>
+      <Icon name={direction === 'up' ? 'trending-up' : direction === 'down' ? 'trending-down' : 'minus'} size="1em" />
+      <span aria-hidden="true">{text}</span>
+      <span className="nw-sr-only">{spoken}</span>
+    </span>
+  );
+}
+
 export interface StatItem {
   /** 고유 식별자 */
   id: string;
@@ -35,6 +105,9 @@ export interface StatItem {
 
   /** 값 아래 보조 설명 */
   description?: React.ReactNode;
+
+  /** 이전 대비 변화 — 설명 줄 앞에 추세 아이콘·부호·색으로 그린다 */
+  delta?: StatDelta;
 
   /** 아이콘. 기본은 오른쪽, Stat `figurePosition="top"`이면 제목 위 */
   figure?: React.ReactNode;
@@ -67,6 +140,12 @@ export interface StatProps extends React.HTMLAttributes<HTMLDivElement> {
    * @default true
    */
   shadow?: boolean;
+
+  /**
+   * 테두리·바탕·그림자 없이 지표만. 이미 카드 안에 넣을 때 쓴다(바깥 여백도 없앤다)
+   * @default false
+   */
+  bare?: boolean;
 
   /**
    * 아이콘(`figure`) 자리. `end`는 오른쪽 세로 가운데, `top`은 제목 위(한 열, KPI 카드).
@@ -154,12 +233,14 @@ function StatCount({ text, prefix, suffix, value, format }: Countable) {
  *     { id: 'o', title: '주문', value: '4,200', description: '오늘 +38' },
  *   ]}
  * />
+ * <Stat bare items={[{ id: 'r', title: '매출', value: '₩128M', delta: { value: 12.4 }, description: '지난달 대비' }]} />
  * ```
  */
 export const Stat = forwardRef<HTMLDivElement, StatProps>(({
   items,
   direction = 'horizontal',
   shadow = true,
+  bare = false,
   countUp = false,
   figurePosition = 'end',
   className,
@@ -171,7 +252,8 @@ export const Stat = forwardRef<HTMLDivElement, StatProps>(({
       'nw-stat',
       DIRECTION[direction],
       FIGURE_POSITION[figurePosition],
-      shadow && 'nw-stat--shadow',
+      shadow && !bare && 'nw-stat--shadow',
+      bare && 'nw-stat--bare',
       className,
     )}
     {...props}
@@ -193,7 +275,12 @@ export const Stat = forwardRef<HTMLDivElement, StatProps>(({
           )}
           <div className="nw-stat__title">{item.title}</div>
           <div className="nw-stat__value">{count ? <StatCount {...count} /> : item.value}</div>
-          {item.description && <div className="nw-stat__desc">{item.description}</div>}
+          {(item.description || item.delta) && (
+            <div className="nw-stat__desc">
+              {item.delta && <StatDeltaBadge delta={item.delta} />}
+              {item.description}
+            </div>
+          )}
           {item.actions && <div className="nw-stat__actions">{item.actions}</div>}
         </div>
       );
