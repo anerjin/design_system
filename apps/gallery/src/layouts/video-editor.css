@@ -1641,12 +1641,13 @@
     opacity var(--nw-transition-fast),
     box-shadow var(--nw-transition-fast);
 }
+/* Clip kind = content: text and audio clips take a category tint (video · image clips show their own picture) */
 .video-editor-clip[data-kind='text'] {
-  --_bg: var(--nw-secondary);
-  --_ink: var(--nw-secondary-content);
+  --_bg: color-mix(in srgb, var(--nw-cat-5) 20%, var(--nw-card));
+  --_ink: var(--nw-cat-5-strong);
 }
 .video-editor-clip[data-kind='audio'] {
-  --_bg: color-mix(in srgb, var(--nw-tone-4) 45%, var(--nw-card));
+  --_bg: color-mix(in srgb, var(--nw-cat-3) 16%, var(--nw-card));
 }
 .video-editor-clip__body {
   position: absolute;
@@ -1729,7 +1730,7 @@
   left: 0;
   width: 100%;
   height: calc(100% - var(--_clip-head) - 2px);
-  color: var(--nw-tone-1);
+  color: var(--nw-cat-3);
   fill: currentColor;
   opacity: 0.75;
   transition: opacity var(--nw-transition-fast);

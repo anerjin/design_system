@@ -380,7 +380,7 @@ export function DocsBlockRow({
       {(comments > 0 || presence) && (
         <div className="docs-editor-block-aside">
           {presence && (
-            <span className="docs-editor-presence-tag" title={`${presence.name} 님이 보고 있습니다`}>
+            <span className="docs-editor-presence-tag" data-cat={presence.category} title={`${presence.name} 님이 보고 있습니다`}>
               <Avatar size="xs" initials={presence.initials} color={presence.color} aria-hidden="true" />
               <span className="nw-sr-only">{presence.name} 님이 이 블록을 보고 있습니다</span>
             </span>

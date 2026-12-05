@@ -59,11 +59,24 @@
   border-radius: calc(var(--nw-radius-mark) * 1.5);
   background: var(--nw-tone-2);
 }
-.mail-label-dot[data-label='personal'] {
-  background: var(--nw-tone-4);
+/* A label is a kind: its category colour (the number is in MailData LABELS) */
+.mail-label-dot[data-cat='1'] {
+  background: var(--nw-cat-1);
 }
-.mail-label-dot[data-label='billing'] {
-  background: var(--nw-tone-1);
+.mail-label-dot[data-cat='2'] {
+  background: var(--nw-cat-2);
+}
+.mail-label-dot[data-cat='3'] {
+  background: var(--nw-cat-3);
+}
+.mail-label-dot[data-cat='4'] {
+  background: var(--nw-cat-4);
+}
+.mail-label-dot[data-cat='5'] {
+  background: var(--nw-cat-5);
+}
+.mail-label-dot[data-cat='6'] {
+  background: var(--nw-cat-6);
 }
 
 /* ---- List -------------------------------------------------------------- */

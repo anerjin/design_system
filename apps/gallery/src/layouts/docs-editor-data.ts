@@ -1,4 +1,4 @@
-import type { Color, IconName } from '@neowave/core';
+import type { BadgeCategory, Color, IconName } from '@neowave/core';
 
 /* 문서 편집기(DocsEditorLayout) 예제 데이터. 편집 내용은 예제가 마운트된 동안만 유지된다. */
 
@@ -30,6 +30,8 @@ export interface DocsMember {
   name: string;
   initials: string;
   color: Color;
+  /** 함께 편집하는 사람의 표시 색(블록 옆 '보고 있음' 테두리) — 분류색 번호 */
+  category: BadgeCategory;
   role: string;
   online: boolean;
 }
@@ -55,10 +57,10 @@ export interface DocsThread {
 export const DOCS_ME = 'jiwoo';
 
 export const docsMembers: DocsMember[] = [
-  { id: 'jiwoo', name: '김지우', initials: 'JW', color: 'primary', role: '디자인 시스템 리드', online: true },
-  { id: 'seojun', name: '이서준', initials: 'SJ', color: 'neutral', role: '프론트엔드 엔지니어', online: true },
-  { id: 'harin', name: '박하린', initials: 'HR', color: 'secondary', role: 'UX 리서처', online: true },
-  { id: 'yuna', name: '최유나', initials: 'YN', color: 'accent', role: '접근성 담당', online: false },
+  { id: 'jiwoo', name: '김지우', initials: 'JW', color: 'primary', category: 1, role: '디자인 시스템 리드', online: true },
+  { id: 'seojun', name: '이서준', initials: 'SJ', color: 'neutral', category: 3, role: '프론트엔드 엔지니어', online: true },
+  { id: 'harin', name: '박하린', initials: 'HR', color: 'secondary', category: 4, role: 'UX 리서처', online: true },
+  { id: 'yuna', name: '최유나', initials: 'YN', color: 'accent', category: 5, role: '접근성 담당', online: false },
 ];
 
 export const docsMember = (id: string) => docsMembers.find((member) => member.id === id) ?? docsMembers[0];

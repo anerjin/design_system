@@ -867,7 +867,7 @@ export function KanbanBoardLayout() {
           {task.labels.map((id) => {
             const item = labelById(id);
             return item ? (
-              <Badge key={id} size="xs" variant={item.color ? 'soft' : 'outline'} color={item.color}>
+              <Badge key={id} size="xs" variant="soft" color={item.color} category={item.category}>
                 {item.name}
               </Badge>
             ) : null;

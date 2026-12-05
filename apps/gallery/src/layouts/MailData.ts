@@ -1,5 +1,5 @@
 // 메일 레이아웃 샘플 데이터 — owner: b5. 화면에만 쓰는 데모 데이터다(전송·저장 없음).
-import type { IconName } from '@neowave/core';
+import type { BadgeCategory, IconName } from '@neowave/core';
 
 export type MailFolder = 'inbox' | 'starred' | 'sent' | 'drafts' | 'archive' | 'spam' | 'trash';
 export type MailLabel = 'work' | 'personal' | 'billing';
@@ -41,10 +41,11 @@ export const FOLDERS: { id: MailFolder; label: string; icon: IconName }[] = [
   { id: 'trash', label: '휴지통', icon: 'trash-2' },
 ];
 
-export const LABELS: { id: MailLabel; label: string }[] = [
-  { id: 'work', label: '업무' },
-  { id: 'personal', label: '개인' },
-  { id: 'billing', label: '청구서' },
+/** 라벨은 종류 — 분류색 번호(--nw-cat-N)는 여기 한 곳: 옆 목록 점과 읽기 화면 배지가 같은 색 */
+export const LABELS: { id: MailLabel; label: string; category: BadgeCategory }[] = [
+  { id: 'work', label: '업무', category: 1 },
+  { id: 'personal', label: '개인', category: 4 },
+  { id: 'billing', label: '청구서', category: 2 },
 ];
 
 export const ME = { name: '김서준', email: 'seojun@neowave.example' };

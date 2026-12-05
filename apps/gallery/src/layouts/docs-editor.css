@@ -638,7 +638,26 @@
   border-radius: 50%;
   box-shadow:
     var(--nw-ring-cutout),
-    0 0 0 3.5px var(--nw-tone-2);
+    0 0 0 3.5px var(--docs-editor-presence, var(--nw-tone-2));
+}
+/* The ring is the collaborator's identity colour (DocsMember.category) */
+.docs-editor-presence-tag[data-cat='1'] {
+  --docs-editor-presence: var(--nw-cat-1);
+}
+.docs-editor-presence-tag[data-cat='2'] {
+  --docs-editor-presence: var(--nw-cat-2);
+}
+.docs-editor-presence-tag[data-cat='3'] {
+  --docs-editor-presence: var(--nw-cat-3);
+}
+.docs-editor-presence-tag[data-cat='4'] {
+  --docs-editor-presence: var(--nw-cat-4);
+}
+.docs-editor-presence-tag[data-cat='5'] {
+  --docs-editor-presence: var(--nw-cat-5);
+}
+.docs-editor-presence-tag[data-cat='6'] {
+  --docs-editor-presence: var(--nw-cat-6);
 }
 
 /* Block kinds */

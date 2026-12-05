@@ -16,7 +16,7 @@ export function KanbanCardFace({ task }: { task: KanbanTask }) {
             const label = labelById(id);
             if (!label) return null;
             return (
-              <Badge key={id} size="xs" variant={label.color ? 'soft' : 'outline'} color={label.color}>
+              <Badge key={id} size="xs" variant="soft" color={label.color} category={label.category}>
                 {label.name}
               </Badge>
             );

@@ -7,8 +7,8 @@ import type { IconName } from '@neowave/core';
 
 export type ShapeKind = 'sticky' | 'text' | 'rect' | 'ellipse' | 'diamond';
 export type Tool = 'select' | 'hand' | ShapeKind | 'connector';
-/** 0 = 종이(카드색), 1–4 = 장식 회색 톤(--nw-tone-n-soft) */
-export type Tone = 0 | 1 | 2 | 3 | 4;
+/** 0 = 종이(카드색), 1–6 = 분류색 연한 바탕(--nw-cat-n-soft) — 포스트잇 · 도형 색은 사용자가 고르는 콘텐츠 */
+export type Tone = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
 export interface BoardItem {
   id: string;
@@ -52,7 +52,7 @@ export const MAX_ZOOM = 3;
 export const MIN_SIZE = 40;
 
 export const KIND: Record<ShapeKind, { label: string; icon: IconName; size: [number, number]; tone: Tone }> = {
-  sticky: { label: '포스트잇', icon: 'sticky-note', size: [176, 152], tone: 4 },
+  sticky: { label: '포스트잇', icon: 'sticky-note', size: [176, 152], tone: 2 },
   text: { label: '글상자', icon: 'type', size: [240, 48], tone: 0 },
   rect: { label: '사각형', icon: 'square', size: [176, 96], tone: 0 },
   ellipse: { label: '원', icon: 'circle', size: [152, 104], tone: 0 },
@@ -61,10 +61,12 @@ export const KIND: Record<ShapeKind, { label: string; icon: IconName; size: [num
 
 export const TONES: { value: Tone; label: string; color: string }[] = [
   { value: 0, label: '종이', color: 'var(--nw-card)' },
-  { value: 4, label: '가장 옅은 회색', color: 'var(--nw-tone-4-soft)' },
-  { value: 3, label: '옅은 회색', color: 'var(--nw-tone-3-soft)' },
-  { value: 2, label: '회색', color: 'var(--nw-tone-2-soft)' },
-  { value: 1, label: '짙은 회색', color: 'var(--nw-tone-1-soft)' },
+  { value: 2, label: '노랑', color: 'var(--nw-cat-2-soft)' },
+  { value: 4, label: '분홍', color: 'var(--nw-cat-4-soft)' },
+  { value: 3, label: '청록', color: 'var(--nw-cat-3-soft)' },
+  { value: 1, label: '파랑', color: 'var(--nw-cat-1-soft)' },
+  { value: 5, label: '보라', color: 'var(--nw-cat-5-soft)' },
+  { value: 6, label: '연두', color: 'var(--nw-cat-6-soft)' },
 ];
 
 export const TOOLS: { tool: Tool; label: string; icon: IconName; key: string }[] = [
@@ -257,11 +259,11 @@ export function sampleBoard(): Board {
       item('f3', 'diamond', 456, 88, '이메일 확인?'),
       item('f4', 'rect', 664, 96, '첫 프로젝트 만들기', 0, [176, 104]),
       item('f5', 'ellipse', 896, 96, '동료 초대', 3),
-      item('f6', 'rect', 456, 272, '확인 메일 다시 보내기', 4, [176, 88]),
+      item('f6', 'rect', 456, 272, '확인 메일 다시 보내기', 1, [176, 88]),
       item('s1', 'sticky', 0, 432, '가입 버튼이 첫 화면 아래에 숨어 있음', 4),
-      item('s2', 'sticky', 192, 432, '이메일 확인을 나중에 해도 되게?', 3),
-      item('s3', 'sticky', 384, 432, '템플릿으로 첫 프로젝트를 바로 시작', 4),
-      item('s4', 'sticky', 576, 432, '초대 단계는 건너뛰기 가능', 2),
+      item('s2', 'sticky', 192, 432, '이메일 확인을 나중에 해도 되게?', 2),
+      item('s3', 'sticky', 384, 432, '템플릿으로 첫 프로젝트를 바로 시작', 6),
+      item('s4', 'sticky', 576, 432, '초대 단계는 건너뛰기 가능', 6),
       item('note', 'text', 768, 448, '다음 회의까지:\n· 확인 메일 문구 A/B\n· 템플릿 3종 시안', 0, [272, 104]),
     ],
     links: [

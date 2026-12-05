@@ -1,5 +1,5 @@
 /** 프로젝트 보드(NW-L-KANBAN-BOARD) 샘플 데이터. 바꾼 내용은 예제가 마운트된 동안만 유지된다. */
-import type { Color } from '@neowave/core';
+import type { BadgeCategory, Color } from '@neowave/core';
 
 export type KanbanStatus = 'todo' | 'doing' | 'review' | 'done';
 export type KanbanPriority = 'urgent' | 'high' | 'medium' | 'low';
@@ -15,8 +15,10 @@ export interface KanbanMember {
 export interface KanbanLabel {
   id: string;
   name: string;
-  /** 버그처럼 상태색이 필요한 라벨만 색을 준다. 나머지는 회색조 */
+  /** 버그처럼 상태(문제)를 뜻하는 라벨은 상태색 */
   color?: Color;
+  /** 나머지 라벨은 일의 갈래(종류) — 분류색 번호. 화면 어디서나 같은 색 */
+  category?: BadgeCategory;
 }
 
 export interface KanbanColumn {
@@ -76,12 +78,12 @@ export const MEMBERS: KanbanMember[] = [
 ];
 
 export const LABELS: KanbanLabel[] = [
-  { id: 'design', name: '디자인' },
-  { id: 'frontend', name: '프론트엔드' },
-  { id: 'backend', name: '백엔드' },
+  { id: 'design', name: '디자인', category: 2 },
+  { id: 'frontend', name: '프론트엔드', category: 1 },
+  { id: 'backend', name: '백엔드', category: 3 },
   { id: 'bug', name: '버그', color: 'error' },
-  { id: 'research', name: '리서치' },
-  { id: 'qa', name: 'QA' },
+  { id: 'research', name: '리서치', category: 5 },
+  { id: 'qa', name: 'QA', category: 6 },
 ];
 
 export const COLUMNS: KanbanColumn[] = [

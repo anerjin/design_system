@@ -187,20 +187,29 @@
   }
 }
 
+/* Sticky / shape colour = content: a category tint (whiteboard-model TONES names them) */
 .whiteboard-item[data-tone='1'] {
-  --_fill: var(--nw-tone-1-soft);
+  --_fill: var(--nw-cat-1-soft);
 }
 
 .whiteboard-item[data-tone='2'] {
-  --_fill: var(--nw-tone-2-soft);
+  --_fill: var(--nw-cat-2-soft);
 }
 
 .whiteboard-item[data-tone='3'] {
-  --_fill: var(--nw-tone-3-soft);
+  --_fill: var(--nw-cat-3-soft);
 }
 
 .whiteboard-item[data-tone='4'] {
-  --_fill: var(--nw-tone-4-soft);
+  --_fill: var(--nw-cat-4-soft);
+}
+
+.whiteboard-item[data-tone='5'] {
+  --_fill: var(--nw-cat-5-soft);
+}
+
+.whiteboard-item[data-tone='6'] {
+  --_fill: var(--nw-cat-6-soft);
 }
 
 .whiteboard-item[data-kind='sticky'] {

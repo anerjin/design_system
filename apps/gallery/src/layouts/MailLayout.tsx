@@ -340,7 +340,7 @@ export function MailLayout() {
           title="라벨"
           items={LABELS.map((item) => ({
             id: item.id,
-            icon: <span className="mail-label-dot" data-label={item.id} />,
+            icon: <span className="mail-label-dot" data-cat={item.category} />,
             label: item.label,
             active: label === item.id,
             onClick: () => {
@@ -568,11 +568,14 @@ export function MailLayout() {
                 {selected.subject}
               </h2>
               <div className="mail-subject-labels">
-                {selected.labels.map((item) => (
-                  <Badge key={item} size="sm" variant="soft">
-                    {LABELS.find((l) => l.id === item)?.label}
-                  </Badge>
-                ))}
+                {selected.labels.map((item) => {
+                  const label = LABELS.find((l) => l.id === item)!;
+                  return (
+                    <Badge key={item} size="sm" variant="soft" category={label.category}>
+                      {label.label}
+                    </Badge>
+                  );
+                })}
                 <span className="module-small">메시지 {selected.thread.length}개</span>
               </div>
               <ol className="mail-thread">
