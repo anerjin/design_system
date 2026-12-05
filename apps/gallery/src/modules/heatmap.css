@@ -1,0 +1,78 @@
+/* 활동 히트맵 (HeatmapModule) — 모든 규칙은 .heatmap… 클래스 아래, 토큰만.
+ *
+ * Motion
+ * - 해를 바꾸면 자리 표시(Skeleton)가 반짝이다가 지표·격자로 바뀌고, AutoHeight가 높이를 잇는다.
+ * - 고른 날의 상세가 떠오르며 들어온다(nw-rise-in). 종류를 바꾸면 칸 색이 번진다(core).
+ * - core에서 오는 것: 칸 순차 진입·말풍선 미끄러짐(CalendarHeatmap), 지표 숫자, Join 선택 배경.
+ * Reduced motion: 거리·scale이 × --nw-motion(0) — 페이드만.
+ */
+.heatmap {
+  container: heatmap / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  min-width: 0;
+}
+
+.heatmap-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.heatmap-year {
+  width: 7.5rem;
+}
+
+.heatmap-body,
+.heatmap-loading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  min-width: 0;
+}
+
+.heatmap-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.heatmap-skeleton-stat {
+  height: 3.25rem;
+}
+.heatmap-skeleton-grid {
+  height: 9.5rem;
+}
+
+.heatmap-day {
+  min-height: 2.5rem;
+}
+
+.heatmap-day-card {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-box);
+  background: var(--nw-elevated);
+  animation: nw-rise-in var(--nw-transition-base) both;
+}
+
+.heatmap-day-title {
+  font-size: var(--nw-text-sm);
+  font-weight: var(--nw-weight-strong);
+}
+
+@container heatmap (max-width: 520px) {
+  .heatmap-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.heatmap-stats-rows {
+  display: grid;
+  gap: 12px;
+}

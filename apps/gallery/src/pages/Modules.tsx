@@ -62,6 +62,7 @@ import { SocialPostModule } from '../modules/SocialPostModule';
 import { ProfileCardModule } from '../modules/ProfileCardModule';
 import { MusicPlayerModule } from '../modules/MusicPlayerModule';
 import { PhotoGalleryModule } from '../modules/PhotoGalleryModule';
+import { HeatmapModule } from '../modules/HeatmapModule';
 import '../../../../packages/neowave/src/styles/examples.css';
 import '../modules/modules.css';
 
@@ -90,6 +91,7 @@ const components: Record<string, ComponentType> = {
   'traffic-sources': TrafficSourcesModule,
   'status-page': StatusPageModule,
   maintenance: MaintenanceModule,
+  'heatmap': HeatmapModule,
   'roadmap': RoadmapModule,
   'blog': BlogModule,
   'faq': FaqModule,

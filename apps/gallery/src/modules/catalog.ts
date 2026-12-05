@@ -258,6 +258,17 @@ export const moduleCatalog: ModuleDefinition[] = [
     source: 'MaintenanceModule.tsx',
   },
   {
+    id: 'heatmap',
+    pageId: 'NW-M-HEATMAP',
+    title: '활동 히트맵',
+    description: '한 해의 활동을 날짜 칸으로 보고 하루씩 살펴보세요.',
+    category: '대시보드',
+    icon: 'calendar',
+    components: ['CalendarHeatmap', 'Stat', 'Join', 'Select', 'DescriptionList', 'Skeleton', 'Alert', 'EmptyState', 'AutoHeight', 'Button'],
+    source: 'HeatmapModule.tsx',
+    wide: true,
+  },
+  {
     id: 'roadmap',
     pageId: 'NW-M-ROADMAP',
     title: '제품 로드맵',
