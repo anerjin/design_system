@@ -87,6 +87,13 @@ export interface MenuItem {
   /** 현재 위치로 강조 */
   active?: boolean;
 
+  /**
+   * `active`일 때 알리는 `aria-current` 값. 다른 페이지로 가는 항목은 'page',
+   * 같은 페이지 안의 구획으로 옮기는 항목은 'true'(또는 'location')
+   * @default 'page'
+   */
+  current?: 'page' | 'location' | 'step' | 'true';
+
   /** 비활성 여부 */
   disabled?: boolean;
 
@@ -171,7 +178,7 @@ function renderItem(item: MenuItem): React.ReactNode {
         <a
           href={item.href}
           className={cx('nw-menu__item', item.active && 'is-active')}
-          aria-current={item.active ? 'page' : undefined}
+          aria-current={item.active ? (item.current ?? 'page') : undefined}
           aria-disabled={item.disabled || undefined}
           tabIndex={item.disabled ? -1 : undefined}
           onClick={(event) => {
@@ -188,7 +195,7 @@ function renderItem(item: MenuItem): React.ReactNode {
         <button
           type="button"
           className={cx('nw-menu__item', item.active && 'is-active')}
-          aria-current={item.active ? 'page' : undefined}
+          aria-current={item.active ? (item.current ?? 'page') : undefined}
           disabled={item.disabled}
           onClick={item.onClick}
         >

@@ -30,7 +30,7 @@ const meta: Meta<typeof Menu> = {
         '사이드바·드롭다운·가로 메뉴에 두루 쓰인다. 하위 항목은 details로 접히고, 현재 항목은 짙은 회색 강조색으로 표시된다.',
       cssClass: 'nw-menu',
       props: [
-        { name: 'items', type: 'MenuItem[]', description: 'label · href · icon · trailing · children' },
+        { name: 'items', type: 'MenuItem[]', description: 'label · href · icon · trailing · children · active · current(aria-current 값, 기본 page)' },
         { name: 'direction', type: 'vertical | horizontal', defaultValue: 'vertical' },
         { name: 'variant', type: 'card | plain', defaultValue: 'card', description: 'plain: 바탕·여백 없음(사이드바)' },
         { name: 'size', type: 'xs | sm | md | lg | xl', defaultValue: 'md' },

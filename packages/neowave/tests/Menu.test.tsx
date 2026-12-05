@@ -30,4 +30,11 @@ describe('Menu', () => {
     fireEvent.click(screen.getByRole('button', { name: '보낸편지함' }));
     expect(onClick).toHaveBeenCalledTimes(1);
   });
+
+  it("current로 aria-current 값을 바꾼다(같은 페이지의 구획은 'true'). 강조는 그대로", () => {
+    render(<Menu items={[{ id: 'a', label: '개요', active: true, current: 'true' }]} />);
+    const item = screen.getByRole('button', { name: '개요' });
+    expect(item.getAttribute('aria-current')).toBe('true');
+    expect(item.classList.contains('is-active')).toBe(true);
+  });
 });
