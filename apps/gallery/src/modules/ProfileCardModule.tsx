@@ -4,9 +4,10 @@ import {
   Avatar,
   AvatarGroup,
   Button,
-  CountingNumber,
+  EmptyState,
   Icon,
   Shine,
+  Stat,
   Tabs,
 } from '@neowave/core';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
@@ -17,7 +18,6 @@ import { copyWithToast } from '../shared/clipboard';
 const PROFILE = {
   name: '정하윤',
   handle: '@hayoon.design',
-  initials: '하윤',
   bio: '프로덕트 디자이너. 작은 화면 안의 큰 경험을 만듭니다. 타이포그래피, 모션, 그리고 동네 빵집을 좋아해요.',
   site: 'hayoon.kr',
   joined: '2019년 3월 가입',
@@ -26,12 +26,12 @@ const PROFILE = {
 };
 const STATS = { posts: 248, followers: 12480, following: 312 };
 const MUTUALS = [
-  { name: '김민준', initials: '민' },
-  { name: '이서연', initials: '서' },
-  { name: '박도윤', initials: '도' },
-  { name: '최유나', initials: '유' },
-  { name: '한지호', initials: '지' },
-  { name: '오세린', initials: '세' },
+  { name: '김민준' },
+  { name: '이서연' },
+  { name: '박도윤' },
+  { name: '최유나' },
+  { name: '한지호' },
+  { name: '오세린' },
 ];
 type Tile = { id: string; title: string; pattern: string; likes: number; comments: number; duration?: string };
 const POSTS: Tile[] = [
@@ -111,7 +111,7 @@ export function ProfileCardModule() {
       </div>
 
       <div className="profile-card-head">
-        <Avatar size="lg" initials={PROFILE.initials} status="online" className="profile-card-avatar" />
+        <Avatar size="lg" name={PROFILE.name} status="online" className="profile-card-avatar" />
         <span className="nw-sr-only">접속 중</span>
         <div className="profile-card-buttons">
           <Button
@@ -182,36 +182,21 @@ export function ProfileCardModule() {
         </li>
       </ul>
 
-      <dl className="profile-card-stats">
-        <div>
-          <dt>게시물</dt>
-          <dd>
-            <CountingNumber value={STATS.posts} locale="ko-KR" start="visible" />
-          </dd>
-        </div>
-        <div>
-          <dt>팔로워</dt>
-          <dd>
-            <CountingNumber
-              value={STATS.followers + (following ? 1 : 0)}
-              locale="ko-KR"
-              start="visible"
-              duration={following ? 600 : undefined}
-            />
-          </dd>
-        </div>
-        <div>
-          <dt>팔로잉</dt>
-          <dd>
-            <CountingNumber value={STATS.following} locale="ko-KR" start="visible" />
-          </dd>
-        </div>
-      </dl>
+      <Stat
+        bare
+        countUp
+        className="profile-card-stats"
+        items={[
+          { id: 'posts', title: '게시물', value: STATS.posts.toLocaleString('ko-KR') },
+          { id: 'followers', title: '팔로워', value: (STATS.followers + (following ? 1 : 0)).toLocaleString('ko-KR') },
+          { id: 'following', title: '팔로잉', value: STATS.following.toLocaleString('ko-KR') },
+        ]}
+      />
 
       <div className="profile-card-mutuals">
-        <AvatarGroup size="xs" max={3}>
+        <AvatarGroup size="2xs" max={3}>
           {MUTUALS.map((person) => (
-            <Avatar key={person.name} initials={person.initials} />
+            <Avatar key={person.name} name={person.name} />
           ))}
         </AvatarGroup>
         <p className="module-small">
@@ -221,9 +206,9 @@ export function ProfileCardModule() {
       </div>
 
       <Tabs
-        className="profile-card-tabs"
         justified
         size="sm"
+        panelSpacing="sm"
         items={[
           {
             key: 'posts',
@@ -242,13 +227,12 @@ export function ProfileCardModule() {
             label: '좋아요',
             icon: <Icon name="heart" size={14} />,
             content: (
-              <div className="profile-card-locked">
-                <span className="profile-card-locked-icon">
-                  <Icon name="lock" size={18} />
-                </span>
-                <strong>좋아요 목록은 비공개예요</strong>
-                <p className="module-small">{PROFILE.name}님이 좋아요한 게시물은 본인만 볼 수 있어요.</p>
-              </div>
+              <EmptyState
+                size="sm"
+                icon={<Icon name="lock" />}
+                title="좋아요 목록은 비공개예요"
+                description={`${PROFILE.name}님이 좋아요한 게시물은 본인만 볼 수 있어요.`}
+              />
             ),
           },
         ]}

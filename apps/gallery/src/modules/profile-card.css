@@ -1,7 +1,7 @@
 /* 프로필 카드 (ProfileCardModule) — owner: sm. Scope every rule under .profile-card-… classes; tokens only.
  *
  * Motion
- *  - cover rings settle in on mount; stats count up when the card scrolls into view (CountingNumber).
+ *  - cover rings settle in on mount; stats count up when the card scrolls into view (Stat countUp).
  *  - follow button: the label morphs (팔로우 → 팔로잉) with a blur + small rise (--nw-spring-pop);
  *    hovering a followed button (fine pointers, after the pointer has left once) or focusing it with the
  *    keyboard turns it into "언팔로우" in the error tone. A Shine sweep crosses it on hover.
@@ -219,35 +219,10 @@
   font-weight: 600;
 }
 
-/* ---- Stats ------------------------------------------------------------- */
+/* ---- Stats (Stat bare) — the three figures spread across the card ----- */
 .profile-card-stats {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin: 0;
-  border: var(--nw-border-width) solid var(--nw-line);
-  border-radius: var(--nw-radius-md);
-}
-.profile-card-stats > div {
-  display: flex;
-  flex-direction: column-reverse; /* number above its label, label read first */
-  align-items: center;
-  gap: 2px;
-  min-width: 0;
-  padding: 10px 4px;
-}
-.profile-card-stats > div + div {
-  border-inline-start: var(--nw-divider-width) solid var(--nw-divider-color);
-}
-.profile-card-stats dt {
-  font-size: var(--nw-text-xs);
-  color: var(--nw-ink-muted);
-}
-.profile-card-stats dd {
-  margin: 0;
-  font-size: var(--nw-text-lg);
-  line-height: 1.3;
-  font-weight: var(--nw-weight-strong);
-  font-variant-numeric: tabular-nums;
+  justify-content: space-between;
 }
 
 /* ---- Mutual followers -------------------------------------------------- */
@@ -257,10 +232,6 @@
   gap: 8px;
   min-width: 0;
 }
-.profile-card-mutuals .nw-avatar {
-  --_size: 1.5rem;
-  --_fs: 0.5625rem;
-}
 .profile-card-mutuals > p {
   margin: 0;
   min-width: 0;
@@ -268,9 +239,6 @@
 }
 
 /* ---- Tabs + grid ------------------------------------------------------- */
-.profile-card-tabs .nw-tabs__panels {
-  padding-top: 12px;
-}
 .profile-card-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -392,28 +360,4 @@
   .profile-card-tile:hover .profile-card-art {
     scale: calc(1 + var(--nw-motion) * 0.06);
   }
-}
-
-.profile-card-locked {
-  display: grid;
-  justify-items: center;
-  gap: 6px;
-  padding: 24px 12px;
-  text-align: center;
-  font-size: var(--nw-text-sm);
-  animation: nw-rise-in var(--nw-duration-base) var(--nw-ease-out) both;
-}
-.profile-card-locked > p {
-  margin: 0;
-  word-break: keep-all;
-}
-.profile-card-locked-icon {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  margin-bottom: 4px;
-  border-radius: 50%;
-  background: var(--nw-elevated);
-  color: var(--nw-ink-muted);
 }
