@@ -25,7 +25,7 @@ export interface EntryFrameProps {
   /** 카드 아래 줄(약관 안내·홈으로) */
   footer?: ReactNode;
   /**
-   * center 카드 폭: sm 400px · md 560px
+   * 카드 폭 — center: sm 400px · md 560px / split: sm 400px · md 480px (showcase는 920px 고정)
    * @default 'sm'
    */
   width?: 'sm' | 'md';
@@ -111,7 +111,7 @@ export function EntryFrame({
           <div className="entry-frame-story-content">{story}</div>
           <small>© {new Date().getFullYear()} NEOWAVE</small>
         </aside>
-        <div className="entry-frame-main">
+        <div className="entry-frame-main" data-width={width}>
           <Card variant="border" className={cardClass('entry-frame-card')}>
             <Card.Body>{children}</Card.Body>
           </Card>

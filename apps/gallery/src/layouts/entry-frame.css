@@ -143,8 +143,11 @@
   min-width: 0;
   padding: 48px 32px;
 }
-.entry-frame--split .entry-frame-card {
+.entry-frame-main > .entry-frame-card {
   max-width: 400px;
+}
+.entry-frame-main[data-width='md'] > .entry-frame-card {
+  max-width: 480px;
 }
 .entry-features {
   display: grid;

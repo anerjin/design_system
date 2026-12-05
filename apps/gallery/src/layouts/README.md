@@ -35,8 +35,12 @@ gallery toolbar and preview container. Without a page ID the first layout (the l
 | 도구 · 커뮤니케이션 | `NW-L-TEAM-CHAT` | 팀 메신저 | `TeamChatLayout.tsx`, `team-chat-*.ts(x)`, `team-chat.css` |
 | 도구 · 커뮤니케이션 | `NW-L-MAIL` | 메일 | `MailLayout.tsx`, `MailData.ts`, `mail.css` |
 | 도구 · 학습 | `NW-L-COURSE` | 온라인 강의 | `CourseLayout.tsx`, `course-*.ts(x)`, `course.css` |
-| 기타 · 인증 | `NW-L-LOGIN-1` · `-2` · `-3` | 로그인 타입 1~3 | `LoginType1~3.tsx`, `LoginForm.tsx`, `login-layouts.css` |
+| 기타 · 인증 | `NW-L-LOGIN-1` · `-2` · `-3` | 로그인 타입 1~3 | `LoginType1~3.tsx`, `LoginForm.tsx`, `login-layouts.css` (+ 공용 틀 `EntryFrame.tsx`·`entry-frame.css`) |
+| 기타 · 인증 | `NW-L-SIGN-UP` | 회원가입 | `SignUpLayout.tsx` (+ EntryFrame, `SignUpModule`) |
+| 기타 · 인증 | `NW-L-PASSWORD-RESET` | 비밀번호 재설정 | `PasswordResetLayout.tsx` (+ EntryFrame, `PasswordResetModule`) |
+| 기타 · 인증 | `NW-L-ONBOARDING` | 온보딩 | `OnboardingLayout.tsx` (+ EntryFrame, `OnboardingModule`) |
 | 기타 · 오류·상태 | `NW-L-ERROR-PAGES` | 오류 페이지 | `ErrorPagesLayout.tsx`, `error-pages.css` |
+| 기타 · 오류·상태 | `NW-L-MAINTENANCE` | 점검 안내 | `MaintenanceLayout.tsx` (+ EntryFrame, `MaintenanceModule`) |
 | 기타 · 콘텐츠 페이지 | `NW-L-ARTICLE` | 아티클 | `ArticleLayout.tsx`, `article-*.ts(x)`, `article.css` |
 
 ## Adding a layout
@@ -66,6 +70,12 @@ gallery toolbar and preview container. Without a page ID the first layout (the l
 
 ## Code responsibilities
 
+- **진입 화면 공용 틀** (`EntryFrame.tsx`): the pages people pass through outside the product
+  (login, sign-up, password reset, onboarding, maintenance) share one frame — `center` (brand over
+  a card on a fading dot grid), `split` (brand story with `EntryFeatures` beside the card; a
+  one-line banner when narrow) and `showcase` (form and visual in one wide card; the visual becomes
+  a band above the form when narrow). The card's content is a module; screen CSS holds only
+  what is its own (login's orbit art).
 - `LoginType1.tsx` / `LoginType2.tsx` / `LoginType3.tsx`: centered card, full split
   and split-card compositions. Login type 3 turns its visual panel into a brand strip on
   narrow widths and its orbit visual reacts to the form status.
@@ -143,6 +153,17 @@ Every one keeps its data in memory for the mounted example and contacts no servi
 - **오류 페이지** (`ErrorPagesLayout`): 404, 500, maintenance (countdown, progress),
   offline (auto-reconnect countdown) and forbidden (access request), switched with Tabs,
   each with a grayscale CSS illustration whose motion stops under reduced motion.
+- **회원가입** (`SignUpLayout`): split frame with sign-up benefits; `SignUpModule verifyEmail` —
+  account (duplicate check, password rules), a 6-digit email code (core CodeInput; demo 246810,
+  resend countdown), profile and terms, then a confetti done state.
+- **비밀번호 재설정** (`PasswordResetLayout`): center card; `PasswordResetModule method="code" steps`
+  — email → code → new password (strength, match) → done, back links to Login 1.
+- **온보딩** (`OnboardingLayout`): center card (md); `OnboardingModule` — workspace name and
+  address (slug from the name, taken/invalid checks) → invite teammates as email chips (Enter,
+  comma or paste adds several; Backspace removes the last; role per invite) → interests and team
+  size as chips → done, which opens Dashboard 01.
+- **점검 안내** (`MaintenanceLayout`): center card (md); `MaintenanceModule` — countdown and
+  progress, work items that tick through as time passes, service status and a notify-me email form.
 - **프로젝트 보드** (`KanbanBoardLayout`): four columns with WIP limits, pointer drag
   (overlay, placeholder, edge auto-scroll, long-press on touch) and keyboard moves (the
   board is one tab stop; arrows, Space to lift/drop, Escape to cancel, announced), FLIP

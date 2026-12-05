@@ -5,6 +5,10 @@ import { ThreeColumnLayout } from '../layouts/ThreeColumnLayout';
 import { LoginType1 } from '../layouts/LoginType1';
 import { LoginType2 } from '../layouts/LoginType2';
 import { LoginType3 } from '../layouts/LoginType3';
+import { SignUpLayout } from '../layouts/SignUpLayout';
+import { PasswordResetLayout } from '../layouts/PasswordResetLayout';
+import { OnboardingLayout } from '../layouts/OnboardingLayout';
+import { MaintenanceLayout } from '../layouts/MaintenanceLayout';
 import { DashboardType01 } from '../layouts/DashboardType01';
 import { DashboardType02 } from '../layouts/DashboardType02';
 import { DashboardType03 } from '../layouts/DashboardType03';
@@ -36,6 +40,9 @@ const examples = {
   'login-1': LoginType1,
   'login-2': LoginType2,
   'login-3': LoginType3,
+  'sign-up': SignUpLayout,
+  'password-reset': PasswordResetLayout,
+  onboarding: OnboardingLayout,
   'three-column': ThreeColumnLayout,
   'dashboard-01': DashboardType01,
   'dashboard-02': DashboardType02,
@@ -44,6 +51,7 @@ const examples = {
   'settings': SettingsLayout,
   'storefront': StorefrontLayout,
   'error-pages': ErrorPagesLayout,
+  maintenance: MaintenanceLayout,
   'kanban-board': KanbanBoardLayout,
   'admin-users': AdminUsersLayout,
   'admin-orders': AdminOrdersLayout,
