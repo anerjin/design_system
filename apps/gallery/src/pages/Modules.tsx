@@ -44,6 +44,7 @@ import { InvoiceModule } from '../modules/InvoiceModule';
 import { OrderTrackingModule } from '../modules/OrderTrackingModule';
 import { ReviewWriteModule } from '../modules/ReviewWriteModule';
 import { SubscriptionModule } from '../modules/SubscriptionModule';
+import { SeatPickerModule } from '../modules/SeatPickerModule';
 import { LandingHeroModule } from '../modules/LandingHeroModule';
 import { SignInModule } from '../modules/SignInModule';
 import { SignUpModule } from '../modules/SignUpModule';
@@ -129,6 +130,7 @@ const components: Record<string, ComponentType> = {
   'sign-up': SignUpModule,
   'password-reset': PasswordResetModule,
   'sessions': SessionsModule,
+  'seat-picker': SeatPickerModule,
   'danger-zone': DangerZoneModule,
   'password-change': PasswordChangeModule,
   'users-admin': UsersAdminModule,

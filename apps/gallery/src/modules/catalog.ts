@@ -507,6 +507,17 @@ export const moduleCatalog: ModuleDefinition[] = [
     source: 'SignInModule.tsx',
   },
   {
+  {
+    id: 'seat-picker',
+    pageId: 'NW-M-SEAT-PICKER',
+    title: '좌석 선택',
+    description: '구역과 등급을 보고 배치도에서 좌석을 골라 금액을 확인하세요. 키보드로도 고를 수 있어요.',
+    category: '커머스',
+    icon: 'armchair',
+    components: ['Join', 'Button', 'List', 'DescriptionList', 'CountingNumber', 'Badge', 'Alert', 'FieldsetHint', 'EmptyState', 'Skeleton', 'Icon'],
+    source: 'SeatPickerModule.tsx',
+    wide: true,
+  },
     id: 'sign-up',
     pageId: 'NW-M-SIGN-UP',
     title: '회원가입',

@@ -1,0 +1,331 @@
+/* 좌석 선택 (SeatPickerModule) — 모든 규칙은 .seat-picker… 아래, 토큰만.
+ *
+ *   구역 Join · 크기(− % +) · 새로 고침 / 등급 범례(누르면 그 등급만 진하게) /
+ *   배치도 상자(무대 + 줄 · 좌석 grid, 스크롤) + 좌석 정보 줄 | 고른 좌석(목록 · 금액 · 예매)
+ *   좌석 크기는 상자 폭에 맞춘 값(컨테이너 단위) × 배율이다. 크게 하면 상자 안에서 스크롤한다.
+ *   컨테이너 640px 이하: 고른 좌석이 배치도 아래로.
+ *
+ * Motion
+ * - 구역을 바꾸면 줄이 차례로 떠오른다(nw-rise-in, --nw-stagger × --_i).
+ * - 고른 좌석은 튀어 오르고(nw-pop, 스프링), 고운 포인터 hover에서 좌석이 커진다(× --nw-motion). 등급만 보기는 흐림 전환.
+ * - 고른 개수 배지는 바뀔 때마다 튄다(key). 합계는 core CountingNumber, 목록 줄 · 빈 상태 · 오류 줄은 core 모션.
+ * Reduced motion: 거리 · scale × --nw-motion(0) — 페이드만.
+ */
+.seat-picker {
+  container: seat-picker / inline-size;
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.seat-picker-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.seat-picker-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.seat-picker-zoom {
+  min-width: 3ch;
+  font-variant-numeric: tabular-nums;
+}
+.seat-picker-muted {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+
+/* ---- 범례 ------------------------------------------------------------------ */
+.seat-picker-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin: 0;
+  padding: 0;
+  font-size: var(--nw-text-xs);
+  list-style: none;
+}
+.seat-picker-grade {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border: var(--nw-border-width) solid transparent;
+  border-radius: var(--nw-radius-pill);
+  background: none;
+  color: var(--nw-ink);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background-color var(--nw-transition-fast),
+    border-color var(--nw-transition-fast);
+}
+.seat-picker-grade[aria-pressed='true'] {
+  border-color: var(--nw-selected);
+  background: var(--nw-selected-soft);
+}
+.seat-picker-grade:focus-visible {
+  outline: var(--nw-focus-width) solid var(--nw-focus-color);
+  outline-offset: var(--nw-focus-offset);
+}
+@media (hover: hover) and (pointer: fine) {
+  .seat-picker-grade:hover {
+    background: var(--nw-elevated);
+  }
+}
+.seat-picker-left {
+  color: var(--nw-ink-muted);
+}
+.seat-picker-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--nw-ink-muted);
+}
+
+/* 범례 · 목록 · 정보 줄의 작은 좌석 */
+.seat-picker-swatch {
+  --_tone: var(--nw-tone-2);
+  --_soft: color-mix(in srgb, var(--nw-tone-2) 28%, transparent);
+
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--_tone);
+  border-radius: 5px 5px 2px 2px;
+  background: var(--_soft);
+}
+
+/* ---- 배치도 ------------------------------------------------------------------ */
+.seat-picker-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 16rem;
+  align-items: start;
+  gap: 20px;
+}
+.seat-picker-plan-col {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.seat-picker-alert {
+  font-size: var(--nw-text-sm);
+}
+.seat-picker-viewport {
+  --_label: 1.25rem;
+
+  container: seat-picker-viewport / inline-size;
+  overflow: auto;
+  max-height: 28rem;
+  padding: 16px 12px;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-lg);
+  background: var(--nw-elevated);
+  overscroll-behavior: contain;
+}
+.seat-picker-plan {
+  /* 상자 폭에 맞춘 좌석 크기 — 좌석 사이 간격은 좌석의 18% */
+  --_fit: calc((100cqi - 2 * var(--_label)) / (var(--_cols) * 1.18 + 2.36));
+  --_seat: calc(clamp(12px, var(--_fit), 30px) * var(--_zoom, 1));
+  --_gap: calc(var(--_seat) * 0.18);
+
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  width: max-content;
+  margin-inline: auto;
+}
+.seat-picker-stage {
+  display: grid;
+  place-items: center;
+  width: 62%;
+  height: calc(var(--_seat) * 1.2);
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+  background: var(--nw-tone-1-soft);
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  letter-spacing: 0.3em;
+  animation: nw-fade-in var(--nw-duration-base) var(--nw-ease-out) both;
+}
+.seat-picker-map {
+  display: grid;
+  gap: var(--_gap);
+}
+.seat-picker-row {
+  display: grid;
+  grid-template-columns: var(--_label) repeat(var(--_cols), var(--_seat)) var(--_label);
+  align-items: center;
+  gap: var(--_gap);
+  animation: nw-rise-in var(--nw-spring-pop) calc(var(--_i, 0) * var(--nw-stagger) / 2) both;
+}
+.seat-picker-row-label {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  text-align: center;
+}
+.seat-picker-cell {
+  display: block;
+  grid-row: 1;
+}
+.seat-picker-row > .seat-picker-row-label {
+  grid-row: 1;
+}
+
+.seat-picker-seat {
+  --_tone: var(--nw-tone-2);
+  --_soft: color-mix(in srgb, var(--nw-tone-2) 28%, transparent);
+
+  display: grid;
+  place-items: center;
+  width: var(--_seat);
+  height: var(--_seat);
+  padding: 0;
+  border: max(1.5px, calc(var(--_seat) * 0.09)) solid var(--_tone);
+  border-radius: calc(var(--_seat) * 0.36) calc(var(--_seat) * 0.36) calc(var(--_seat) * 0.14) calc(var(--_seat) * 0.14);
+  background: var(--_soft);
+  color: var(--nw-ink);
+  cursor: pointer;
+  transition:
+    background-color var(--nw-transition-fast),
+    border-color var(--nw-transition-fast),
+    opacity var(--nw-transition-fast),
+    scale var(--nw-spring-press);
+}
+.seat-picker-seat > svg {
+  width: 72%;
+  height: 72%;
+}
+/* 진한 VIP 칸 위의 휠체어 그림 */
+.seat-picker-seat[data-tone='1']:not([aria-pressed='true'], [data-sold]) {
+  color: var(--nw-card);
+}
+/* 고른 좌석: 꽉 찬 선택색 + 체크 + 바깥 고리 — 진한 등급 칸 옆에서도 채움만으로 구분하지 않는다 */
+.seat-picker-seat[aria-pressed='true'] {
+  --_tone: var(--nw-selected);
+
+  position: relative;
+  background: var(--nw-selected);
+  box-shadow:
+    0 0 0 max(1.5px, calc(var(--_seat) * 0.08)) var(--nw-elevated),
+    0 0 0 max(3px, calc(var(--_seat) * 0.17)) var(--nw-selected);
+  color: var(--nw-selected-content);
+  animation: nw-pop var(--nw-spring-bounce) both;
+}
+.seat-picker-seat[data-sold] {
+  --_tone: var(--nw-line);
+
+  background: repeating-linear-gradient(135deg, var(--nw-line) 0 2px, transparent 2px 5px);
+  color: var(--nw-ink-muted);
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+.seat-picker-seat[data-dim]:not([aria-pressed='true']) {
+  opacity: 0.22;
+}
+.seat-picker-seat:focus-visible {
+  position: relative;
+  z-index: 1;
+  outline: var(--nw-focus-width) solid var(--nw-focus-color);
+  outline-offset: var(--nw-focus-offset);
+}
+@media (hover: hover) and (pointer: fine) {
+  .seat-picker-seat:not([data-sold], [aria-disabled='true']):hover {
+    scale: calc(1 + 0.2 * var(--nw-motion));
+  }
+}
+.seat-picker[data-disabled] .seat-picker-seat {
+  cursor: not-allowed;
+}
+
+/* 등급 톤 · 상태(좌석과 작은 견본 공통) — 좋은 등급일수록 진하게 채운다(-soft 톤은 서로 너무 비슷하다) */
+.seat-picker-seat[data-tone='1'],
+.seat-picker-swatch[data-tone='1'] {
+  --_tone: var(--nw-tone-1);
+  --_soft: color-mix(in srgb, var(--nw-tone-1) 46%, transparent);
+}
+.seat-picker-seat[data-tone='3'],
+.seat-picker-swatch[data-tone='3'] {
+  --_tone: var(--nw-tone-3);
+  --_soft: color-mix(in srgb, var(--nw-tone-3) 20%, transparent);
+}
+.seat-picker-seat[data-tone='4'],
+.seat-picker-swatch[data-tone='4'] {
+  --_tone: var(--nw-tone-4);
+  --_soft: transparent;
+}
+.seat-picker-swatch[data-state='picked'] {
+  --_tone: var(--nw-selected);
+  --_soft: var(--nw-selected);
+}
+.seat-picker-swatch[data-state='sold'] {
+  --_tone: var(--nw-line);
+
+  background: repeating-linear-gradient(135deg, var(--nw-line) 0 2px, transparent 2px 4px);
+}
+
+.seat-picker-loading {
+  display: grid;
+  gap: 10px;
+}
+.seat-picker-skeleton {
+  height: 22px;
+}
+.seat-picker-skeleton:first-child {
+  width: 60%;
+  margin: 0 auto 8px;
+}
+
+.seat-picker-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-height: 1.5rem;
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.seat-picker-info strong {
+  color: var(--nw-ink);
+}
+
+/* ---- 고른 좌석 ----------------------------------------------------------------- */
+.seat-picker-summary {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-lg);
+  background: var(--nw-card);
+}
+.seat-picker-summary-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  font-size: var(--nw-text-base);
+}
+.seat-picker-count {
+  font-variant-numeric: tabular-nums;
+  animation: nw-pop var(--nw-spring-bounce) both;
+}
+.seat-picker-pick {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+}
+
+@container seat-picker (max-width: 640px) {
+  .seat-picker-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .seat-picker-viewport {
+    max-height: 22rem;
+  }
+}
