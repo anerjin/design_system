@@ -1,4 +1,5 @@
 /* 캘린더(NW-L-CALENDAR) — 날짜 · 일정 · 반복 · 옮기기. React 없이(calendar-app-model.test.mjs). owner: 54 */
+import { minuteSpan } from '../shared/time.ts';
 
 export type CalendarSourceId = 'mine' | 'work' | 'family' | 'holiday';
 export type CalendarTone = 'neutral' | 'info' | 'success' | 'warning' | 'error';
@@ -142,21 +143,8 @@ export function periodTitle(view: CalendarView, anchor: string): string {
 export const snap = (minutes: number, step = SNAP) => Math.round(minutes / step) * step;
 export const clampMinutes = (minutes: number) => Math.max(0, Math.min(MINUTES, minutes));
 
-/** 오전 9:30 */
-export function timeLabel(minutes: number): string {
-  const m = ((minutes % MINUTES) + MINUTES) % MINUTES;
-  const h = Math.floor(m / 60);
-  const half = h < 12 ? '오전' : '오후';
-  const hour = h % 12 === 0 ? 12 : h % 12;
-  const min = m % 60;
-  return minutes === MINUTES ? '자정' : `${half} ${hour}${min ? `:${pad(min)}` : ':00'}`;
-}
-/** 시간 눈금 — 오전 9시 */
-export function hourLabel(hour: number): string {
-  if (hour === 0) return '오전 12시';
-  if (hour === 12) return '오후 12시';
-  return hour < 12 ? `오전 ${hour}시` : `오후 ${hour - 12}시`;
-}
+/** 오전 9:30 · 시간 눈금 오전 9시 — shared/time */
+export { minuteLabel as timeLabel, hourLabel } from '../shared/time.ts';
 /** <input type="time"> 값 */
 export const toTimeValue = (minutes: number) => `${pad(Math.floor(minutes / 60) % 24)}:${pad(minutes % 60)}`;
 export function fromTimeValue(value: string): number | null {
@@ -172,10 +160,7 @@ export function spanLabel(event: Pick<CalEvent, 'allDay' | 'days' | 'start' | 'e
     const last = addDays(origin, event.days - 1);
     return `${dayLabel(origin)} – ${dayLabel(last)}`;
   }
-  const a = timeLabel(event.start);
-  const b = timeLabel(event.end);
-  // 같은 오전/오후면 뒤쪽은 시각만
-  return a.slice(0, 2) === b.slice(0, 2) ? `${a} – ${b.slice(3)}` : `${a} – ${b}`;
+  return minuteSpan(event.start, event.end);
 }
 
 /* ---- 반복 ------------------------------------------------------------------------- */

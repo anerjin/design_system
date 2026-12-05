@@ -80,6 +80,33 @@ export function durationText(seconds: number, { precise = false }: { precise?: b
   return m ? `${h}시간 ${m}분` : `${h}시간`;
 }
 
+/* ---- 하루 안의 시각(자정부터 분) — 일정 · 가능한 시간 칸 ---------------------------- */
+
+const DAY_MINUTES = 24 * 60;
+
+/** 자정부터 분 → "오전 9:30" · "오후 12:00", 24:00은 "자정" */
+export function minuteLabel(minutes: number): string {
+  if (minutes === DAY_MINUTES) return '자정';
+  const m = ((minutes % DAY_MINUTES) + DAY_MINUTES) % DAY_MINUTES;
+  const hour = Math.floor(m / 60);
+  const h12 = hour % 12 === 0 ? 12 : hour % 12;
+  return `${hour < 12 ? '오전' : '오후'} ${h12}:${String(m % 60).padStart(2, '0')}`;
+}
+
+/** 시간 눈금 — 0 → "오전 12시", 13 → "오후 1시" */
+export function hourLabel(hour: number): string {
+  const h = ((hour % 24) + 24) % 24;
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  return `${h < 12 ? '오전' : '오후'} ${h12}시`;
+}
+
+/** "오전 9:00 – 11:30", 오전/오후가 바뀌면 "오전 11:00 – 오후 1:00" */
+export function minuteSpan(start: number, end: number): string {
+  const a = minuteLabel(start);
+  const b = minuteLabel(end);
+  return a.slice(0, 2) === b.slice(0, 2) ? `${a} – ${b.slice(3)}` : `${a} – ${b}`;
+}
+
 /**
  * The current time, re-read every `intervalMs` so relative labels stay fresh. Cleans up on unmount.
  * `enabled = false` stops the timer (a clock only one view shows).

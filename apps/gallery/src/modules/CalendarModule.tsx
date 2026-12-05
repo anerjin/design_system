@@ -33,6 +33,7 @@ import {
   type Color,
 } from '@neowave/core';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
+import { minuteLabel } from '../shared/time';
 import { newId } from '../shared/ids';
 import { layoutLanes } from '../shared/lanes';
 import { scrollBehavior } from '../shared/motion';
@@ -77,12 +78,7 @@ const parse = (value: string) => {
 const iso = (date: Date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 const weekdayOf = (date: Date) => WEEKDAYS[(date.getDay() + 6) % 7];
 const dateLabel = (date: Date) => `${date.getMonth() + 1}월 ${date.getDate()}일 (${weekdayOf(date)})`;
-const time = (minutes: number) => {
-  if (minutes >= 1440) return '자정';
-  const hour = Math.floor(minutes / 60);
-  const h12 = hour % 12 === 0 ? 12 : hour % 12;
-  return `${hour < 12 ? '오전' : '오후'} ${h12}:${pad(minutes % 60)}`;
-};
+const time = minuteLabel;
 const span = (event: Pick<CalendarEvent, 'start' | 'end'>) => `${time(event.start)} – ${time(event.end)}`;
 const hm = (h: number, m = 0) => h * 60 + m;
 

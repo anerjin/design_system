@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { csvCell, toCsv } from './download.ts';
 import { isEmail, emailError, passwordScore, PASSWORD_STRENGTH } from './validate.ts';
-import { relativeTime, dayLabel, duration, durationText, longDate, dateTime, clock } from './time.ts';
+import { relativeTime, dayLabel, duration, durationText, longDate, dateTime, clock, minuteLabel, hourLabel, minuteSpan } from './time.ts';
 import { won, fileSize, signedPercent, signedNumber, formatNumber } from './format.ts';
 import { newId } from './ids.ts';
 import { applyTextFormat, insertTextBlock, toggleTask, continueList } from './textFormat.ts';
@@ -159,4 +159,16 @@ test('layoutLanes: 겹치는 일정은 나란히, 맞닿은 일정은 같은 줄
   // 따로 떨어진 일정은 혼자 한 줄
   assert.equal(pick('d'), '0/1');
   assert.equal(layoutLanes([]).size, 0);
+});
+
+test('하루 안의 시각: 오전/오후 · 자정 · 범위 줄임', () => {
+  assert.equal(minuteLabel(0), '오전 12:00');
+  assert.equal(minuteLabel(9 * 60 + 30), '오전 9:30');
+  assert.equal(minuteLabel(12 * 60), '오후 12:00');
+  assert.equal(minuteLabel(24 * 60), '자정');
+  assert.equal(hourLabel(0), '오전 12시');
+  assert.equal(hourLabel(13), '오후 1시');
+  assert.equal(minuteSpan(9 * 60, 11 * 60 + 30), '오전 9:00 – 11:30');
+  assert.equal(minuteSpan(11 * 60, 13 * 60), '오전 11:00 – 오후 1:00');
+  assert.equal(minuteSpan(22 * 60, 24 * 60), '오후 10:00 – 자정');
 });

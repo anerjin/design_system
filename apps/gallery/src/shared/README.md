@@ -11,7 +11,7 @@ UI belongs in `@neowave/core`; this folder holds behavior and formatting only.
 | `clipboard.ts` | `copyText(text)` → `boolean`; `copyWithToast(text, { ok, fail })`; `COPY_FAIL_MESSAGE` | `navigator.clipboard.writeText` with a success message after `catch` |
 | `download.ts` | `downloadFile(name, content, type)`, `downloadCsv(name, rows)`, `toCsv`, `csvCell` | hand-made links, CSV without formula-injection guard |
 | `validate.ts` | `isEmail`, `emailError`, `PASSWORD_RULES`, `passwordScore`, `PASSWORD_STRENGTH` | per-screen email regexes and strength formulas |
-| `time.ts` | `relativeTime`, `clock` (`hour12: false`), `shortDate`, `longDate`, `dateTime`, `dayLabel` (`weekday: false`), `duration`, `durationText` (`precise`), `useNow` (`enabled`) | local "n분 전" helpers and ad-hoc timers |
+| `time.ts` | `relativeTime`, `clock` (`hour12: false`), `shortDate`, `longDate`, `dateTime`, `dayLabel` (`weekday: false`), `duration`, `durationText` (`precise`), `useNow` (`enabled`), minutes since midnight → `minuteLabel` ("오전 9:30", 24:00 "자정"), `hourLabel` ("오후 1시"), `minuteSpan` ("오전 9:00 – 11:30") | local "n분 전" helpers and ad-hoc timers |
 | `format.ts` | `formatNumber` (Intl options), `won`, `compactNumber`, `signedNumber` (digits, unit), `signedPercent`, `fileSize` | mixed `₩`/`원`, 1000/1024, `-`/`−` |
 | `announce.tsx` | `useAnnouncer()` + `<LiveRegion message />` | per-screen `aria-live` paragraphs and `*-sr` classes (use core `nw-sr-only`) |
 | `motion.ts` | `prefersReducedMotion()`, `scrollBehavior()` | local `matchMedia` checks, always-smooth scrolling |
