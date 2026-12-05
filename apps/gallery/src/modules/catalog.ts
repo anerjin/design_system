@@ -110,7 +110,7 @@ export const moduleCatalog: ModuleDefinition[] = [
     description: '날짜와 시간, 회의실을 선택하고 예약을 관리하세요.',
     category: '업무 관리',
     icon: 'calendar',
-    components: ['DatePicker', 'Fieldset', 'Select', 'Button', 'Badge', 'List', 'Alert'],
+    components: ['DatePicker', 'Fieldset', 'Select', 'Radio', 'Button', 'Badge', 'List', 'Alert'],
     source: 'BookingModule.tsx',
   },
   {
