@@ -323,6 +323,16 @@ export const moduleCatalog: ModuleDefinition[] = [
     wide: true,
   },
   {
+    id: 'todo',
+    pageId: 'NW-M-TODO',
+    title: '할 일',
+    description: '마감일과 중요도를 정해 할 일을 추가하고 끌어서 순서를 바꾸세요.',
+    category: '업무 관리',
+    icon: 'square-check',
+    components: ['Tabs', 'Checkbox', 'Input', 'DatePicker', 'Select', 'Badge', 'Progress', 'Modal', 'EmptyState', 'FieldsetHint', 'Button', 'Icon'],
+    source: 'TodoModule.tsx',
+  },
+  {
     id: 'chat',
     pageId: 'NW-M-CHAT',
     title: '메신저',

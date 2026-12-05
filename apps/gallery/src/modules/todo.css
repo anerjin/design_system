@@ -1,0 +1,202 @@
+/* 할 일 (TodoModule) — 모든 규칙은 .todo… 클래스 아래, 토큰만.
+ *
+ * Motion
+ * - 줄이 차례로 떠오르며 들어온다(nw-rise-in × --i), 방금 추가한 줄은 한 번 튄다(nw-pop).
+ * - 체크하면 제목에 줄이 왼쪽부터 그어지고(scale) 글자가 흐려진다. 체크한 줄은 잠깐 남았다가 다른 탭으로 간다.
+ * - 끌기: 끌리는 줄이 떠오르고(그림자 + scale, --nw-spring-pop) 사이의 줄이 한 칸씩 비켜선다(translate).
+ *   놓는 순간([data-settling])에는 transition을 꺼서 새 자리에서 튀지 않는다.
+ * - core에서 오는 것: Tabs 선택 막대·개수, Checkbox 체크, Progress 채움, Modal.
+ * Reduced motion: 거리·scale × --nw-motion(0), 비켜서기 transition 시간 × --nw-motion — 페이드와 색만.
+ */
+.todo {
+  container: todo / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+}
+
+/* ---- 추가 줄 ---------------------------------------------------------- */
+.todo-add {
+  display: grid;
+  gap: 8px;
+}
+
+.todo-add-title {
+  width: 100%;
+}
+
+.todo-add-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.todo-add-due {
+  flex: 1 1 9rem;
+  min-width: 0;
+}
+
+.todo-add-priority {
+  flex: 0 1 6rem;
+  min-width: 5.5rem;
+}
+
+/* ---- 목록 ------------------------------------------------------------- */
+.todo-panel {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.todo-done-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.todo-list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.todo-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 4px 8px;
+  min-height: 2.5rem;
+  padding: 4px 4px 4px 0;
+  border-radius: var(--nw-radius-item);
+  background: var(--nw-card);
+  transition:
+    translate calc(var(--nw-duration-base) * var(--nw-motion)) var(--nw-ease-out),
+    scale var(--nw-spring-pop),
+    box-shadow var(--nw-transition-fast),
+    opacity var(--nw-transition-base);
+  animation: nw-rise-in var(--nw-transition-base) backwards;
+  animation-delay: calc(min(var(--i, 0), 8) * var(--nw-stagger));
+}
+
+.todo-item[data-fresh] {
+  animation:
+    nw-rise-in var(--nw-transition-base) backwards,
+    nw-pop var(--nw-duration-slow) var(--nw-spring-bounce) backwards;
+}
+
+.todo-item[data-dragging] {
+  z-index: 1;
+  scale: calc(1 + var(--nw-motion) * 0.02);
+  box-shadow: var(--nw-depth-popup);
+  transition:
+    scale var(--nw-spring-pop),
+    box-shadow var(--nw-transition-fast);
+}
+
+.todo-item[data-settling] {
+  transition: none;
+}
+
+.todo-item[data-leaving] {
+  opacity: 0.55;
+}
+
+/* 손잡이 */
+.todo-grip {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 2rem;
+  border-radius: var(--nw-radius-item);
+  color: var(--nw-ink-muted);
+  cursor: grab;
+  touch-action: none;
+  transition: color var(--nw-transition-fast);
+}
+.todo-item[data-dragging] .todo-grip {
+  cursor: grabbing;
+}
+.todo-grip:focus-visible {
+  outline: var(--nw-focus-width) solid var(--nw-focus-color);
+  outline-offset: var(--nw-focus-offset);
+}
+.todo-grip:hover {
+  color: var(--nw-ink);
+}
+
+/* 체크 + 제목 */
+.todo-check {
+  min-width: 0;
+}
+
+.todo-title {
+  position: relative;
+  overflow-wrap: anywhere;
+  transition: color var(--nw-transition-base);
+}
+.todo-title::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 55%;
+  height: 1px;
+  background: currentColor;
+  scale: 0 1;
+  transform-origin: left center;
+  transition: scale var(--nw-transition-base);
+}
+.todo-item[data-done] .todo-title {
+  color: var(--nw-ink-muted);
+}
+.todo-item[data-done] .todo-title::after {
+  scale: 1 1;
+}
+
+/* 중요도 · 마감 */
+.todo-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  white-space: nowrap;
+}
+
+.todo-due {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.todo-due[data-late] {
+  color: var(--nw-error-strong);
+}
+
+.todo-remove {
+  opacity: 0.6;
+  transition: opacity var(--nw-transition-fast);
+}
+.todo-item:hover .todo-remove,
+.todo-remove:focus-visible {
+  opacity: 1;
+}
+
+/* 좁으면 마감·중요도를 제목 아래 줄로 */
+@container todo (max-width: 380px) {
+  .todo-item {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .todo-meta {
+    grid-row: 2;
+    grid-column: 2;
+    padding-inline-start: 1.75rem;
+  }
+  .todo-remove {
+    grid-row: 1;
+    grid-column: 3;
+  }
+}

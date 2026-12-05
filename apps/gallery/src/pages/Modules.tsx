@@ -64,6 +64,7 @@ import { SocialPostModule } from '../modules/SocialPostModule';
 import { ProfileCardModule } from '../modules/ProfileCardModule';
 import { MusicPlayerModule } from '../modules/MusicPlayerModule';
 import { PhotoGalleryModule } from '../modules/PhotoGalleryModule';
+import { TodoModule } from '../modules/TodoModule';
 import { HeatmapModule } from '../modules/HeatmapModule';
 import '../../../../packages/neowave/src/styles/examples.css';
 import '../modules/modules.css';
@@ -99,6 +100,7 @@ const components: Record<string, ComponentType> = {
   'faq': FaqModule,
   'calendar': CalendarModule,
   'file-manager': FileManagerModule,
+  'todo': TodoModule,
   'chat': ChatModule,
   'comments': CommentsModule,
   'notification-center': NotificationCenterModule,
