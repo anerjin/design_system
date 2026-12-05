@@ -38,6 +38,7 @@ import { ProductModule } from '../modules/ProductModule';
 import { PricingModule } from '../modules/PricingModule';
 import { InvoiceModule } from '../modules/InvoiceModule';
 import { OrderTrackingModule } from '../modules/OrderTrackingModule';
+import { ReviewWriteModule } from '../modules/ReviewWriteModule';
 import { LandingHeroModule } from '../modules/LandingHeroModule';
 import { SignInModule } from '../modules/SignInModule';
 import { SignUpModule } from '../modules/SignUpModule';
@@ -107,6 +108,7 @@ const components: Record<string, ComponentType> = {
   'landing-hero': LandingHeroModule,
   'sign-in': SignInModule,
   'order-tracking': OrderTrackingModule,
+  'review-write': ReviewWriteModule,
   'sign-up': SignUpModule,
   'password-reset': PasswordResetModule,
   'sessions': SessionsModule,

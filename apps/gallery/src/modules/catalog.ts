@@ -407,6 +407,16 @@ export const moduleCatalog: ModuleDefinition[] = [
     source: 'OrderTrackingModule.tsx',
   },
   {
+    id: 'review-write',
+    pageId: 'NW-M-REVIEW-WRITE',
+    title: '리뷰 쓰기',
+    description: '별점과 항목별 점수, 글과 사진으로 산 물건의 리뷰를 남기세요.',
+    category: '커머스',
+    icon: 'star',
+    components: ['Rating', 'Textarea', 'Label', 'Button', 'Progress', 'Badge', 'FieldsetHint', 'EmptyState', 'Icon'],
+    source: 'ReviewWriteModule.tsx',
+  },
+  {
     id: 'sign-in',
     pageId: 'NW-M-SIGN-IN',
     title: '로그인',
