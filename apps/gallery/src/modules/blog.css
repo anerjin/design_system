@@ -239,20 +239,6 @@
   margin-top: auto;
   padding-top: 4px;
 }
-.blog-author {
-  display: grid;
-  min-width: 0;
-  font-size: var(--nw-text-xs);
-  line-height: 1.4;
-}
-.blog-author strong {
-  color: var(--nw-ink);
-  font-size: var(--nw-control-fs-sm);
-  font-weight: 600;
-}
-.blog-author time {
-  color: var(--nw-ink-muted);
-}
 .blog-read {
   display: inline-flex;
   align-items: center;

@@ -3,6 +3,7 @@ import { useId, useMemo, useRef, useState, type CSSProperties } from 'react';
 import {
   AutoHeight,
   Avatar,
+  AvatarLabel,
   Badge,
   Button,
   Card,
@@ -260,11 +261,11 @@ export function BlogModule() {
                       </h3>
                       <p className="blog-excerpt">{post.excerpt}</p>
                       <div className="blog-byline">
-                        <Avatar size="xs" initials={post.author.slice(1)} />
-                        <span className="blog-author">
-                          <strong>{post.author}</strong>
-                          <time dateTime={post.date}>{formatDate(post.date)}</time>
-                        </span>
+                        <AvatarLabel
+                          avatar={<Avatar size="xs" name={post.author} />}
+                          title={post.author}
+                          description={<time dateTime={post.date}>{formatDate(post.date)}</time>}
+                        />
                         {isRead && (
                           <span className="blog-read">
                             <Icon name="check" size={12} />
@@ -327,11 +328,11 @@ export function BlogModule() {
               </span>
             </div>
             <div className="blog-byline">
-              <Avatar size="xs" initials={opened.author.slice(1)} />
-              <span className="blog-author">
-                <strong>{opened.author}</strong>
-                <time dateTime={opened.date}>{formatDate(opened.date)}</time>
-              </span>
+              <AvatarLabel
+                avatar={<Avatar size="xs" name={opened.author} />}
+                title={opened.author}
+                description={<time dateTime={opened.date}>{formatDate(opened.date)}</time>}
+              />
             </div>
             <p>{opened.excerpt}</p>
             <p className="module-note">블로그 피드 예제의 미리보기입니다. 글 전문은 포함되어 있지 않습니다.</p>

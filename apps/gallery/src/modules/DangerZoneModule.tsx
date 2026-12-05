@@ -70,9 +70,9 @@ export function DangerZoneModule() {
           )}
           {exportState.phase === 'running' && (
             <div className="danger-zone-progress">
-              <Progress value={progress} aria-label="내보내기 진행률" />
+              <Progress value={progress} layout="inline" showValue aria-label="내보내기 진행률" />
               <span className="module-small" aria-live="polite">
-                {stepLabel} 압축하는 중… {progress}%
+                {stepLabel} 압축하는 중…
               </span>
             </div>
           )}

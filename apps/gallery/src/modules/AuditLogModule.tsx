@@ -362,7 +362,7 @@ function AuditEntry({
         <Avatar
           size="xs"
           color={event.actor.system ? 'secondary' : 'neutral'}
-          initials={event.actor.system ? undefined : event.actor.name.slice(1)}
+          name={event.actor.system ? undefined : event.actor.name}
         >
           {event.actor.system ? <Icon name="settings" size={12} /> : undefined}
         </Avatar>
