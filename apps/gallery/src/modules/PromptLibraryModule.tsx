@@ -8,6 +8,7 @@ import {
   Checkbox,
   EmptyState,
   FieldsetHint,
+  FilterBar,
   Icon,
   Input,
   Label,
@@ -259,29 +260,32 @@ export function PromptLibraryModule() {
 
   return (
     <div className="prompt-library">
-      <div className="prompt-library-toolbar">
-        <Input
-          ref={searchRef}
-          type="search"
-          size="sm"
-          className="prompt-library-search"
-          aria-label="프롬프트 검색"
-          placeholder="제목·내용 검색"
-          leftIcon={<Icon name="search" size={14} />}
-          clearable
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === 'Escape' && query) {
-              event.preventDefault();
-              setQuery('');
-            }
-          }}
-        />
-        <Button size="sm" color="primary" leftIcon={<Icon name="plus" size={14} />} onClick={startCreate}>
-          새 프롬프트
-        </Button>
-      </div>
+      <FilterBar
+        search={
+          <Input
+            ref={searchRef}
+            type="search"
+            size="sm"
+            aria-label="프롬프트 검색"
+            placeholder="제목·내용 검색"
+            leftIcon={<Icon name="search" size={14} />}
+            clearable
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape' && query) {
+                event.preventDefault();
+                setQuery('');
+              }
+            }}
+          />
+        }
+        actions={
+          <Button size="sm" color="primary" leftIcon={<Icon name="plus" size={14} />} onClick={startCreate}>
+            새 프롬프트
+          </Button>
+        }
+      />
 
       {/* 분류(하나만)와 즐겨찾기(켜고 끔)를 한 묶음에 두어 좁은 카드에서도 같은 줄로 흐른다 */}
       <RadioGroup

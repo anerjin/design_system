@@ -19,6 +19,7 @@ import {
   Button,
   Drawer,
   EmptyState,
+  FilterBar,
   Icon,
   Input,
   Join,
@@ -1201,22 +1202,58 @@ export function KanbanBoardLayout() {
                 </div>
               </div>
 
-              <div className="kanban-board-toolbar" role="group" aria-label="카드 필터와 보기 방식">
-                <Input
-                  ref={searchRef}
-                  className="kanban-board-search"
-                  size="sm"
-                  type="search"
-                  aria-label="카드 검색"
-                  clearable
-                  placeholder="제목·번호·설명 검색"
-                  leftIcon={<Icon name="search" size={14} />}
-                  value={query}
-                  onChange={(event) => {
-                    const value = event.target.value;
-                    withFlip(() => setQuery(value));
-                  }}
-                />
+              <FilterBar
+                className="kanban-board-toolbar"
+                role="group"
+                aria-label="카드 필터와 보기 방식"
+                search={
+                  <Input
+                    ref={searchRef}
+                    size="sm"
+                    type="search"
+                    aria-label="카드 검색"
+                    clearable
+                    placeholder="제목·번호·설명 검색"
+                    leftIcon={<Icon name="search" size={14} />}
+                    value={query}
+                    onChange={(event) => {
+                      const value = event.target.value;
+                      withFlip(() => setQuery(value));
+                    }}
+                  />
+                }
+                actions={
+                  <>
+                    <Toggle
+                      size="sm"
+                      label="담당자별 레인"
+                      checked={swimlanes}
+                      disabled={view !== 'board'}
+                      onChange={(event) => {
+                        const next = event.target.checked;
+                        withFlip(() => setSwimlanes(next));
+                        announce(next ? '담당자별 레인으로 묶었습니다.' : '레인을 해제했습니다.');
+                      }}
+                    />
+                    <Join segmented role="group" aria-label="보기 방식" className="kanban-board-view">
+                      <Button
+                        size="sm"
+                        aria-pressed={view === 'board'}
+                        onClick={() => setView('board')}
+                      >
+                        <Icon name="columns-3" size={14} />
+                        <span className="kanban-board-hide-sm">보드</span>
+                        <span className="nw-sr-only kanban-board-show-sm">보드</span>
+                      </Button>
+                      <Button size="sm" aria-pressed={view === 'list'} onClick={() => setView('list')}>
+                        <Icon name="list" size={14} />
+                        <span className="kanban-board-hide-sm">목록</span>
+                        <span className="nw-sr-only kanban-board-show-sm">목록</span>
+                      </Button>
+                    </Join>
+                  </>
+                }
+              >
                 <div className="kanban-board-filter-row">
                   <div className="kanban-board-members" role="group" aria-label="담당자로 거르기">
                     {MEMBERS.map((member) => {
@@ -1267,36 +1304,8 @@ export function KanbanBoardLayout() {
                   <span className="kanban-board-result" role="status">
                     {filtered ? `${tasks.length}개 중 ${visible.length}개` : ''}
                   </span>
-                  <span className="kanban-board-toolbar-spacer" />
-                  <Toggle
-                    size="sm"
-                    label="담당자별 레인"
-                    checked={swimlanes}
-                    disabled={view !== 'board'}
-                    onChange={(event) => {
-                      const next = event.target.checked;
-                      withFlip(() => setSwimlanes(next));
-                      announce(next ? '담당자별 레인으로 묶었습니다.' : '레인을 해제했습니다.');
-                    }}
-                  />
                 </div>
-                <Join segmented role="group" aria-label="보기 방식" className="kanban-board-view">
-                  <Button
-                    size="sm"
-                    aria-pressed={view === 'board'}
-                    onClick={() => setView('board')}
-                  >
-                    <Icon name="columns-3" size={14} />
-                    <span className="kanban-board-hide-sm">보드</span>
-                    <span className="nw-sr-only kanban-board-show-sm">보드</span>
-                  </Button>
-                  <Button size="sm" aria-pressed={view === 'list'} onClick={() => setView('list')}>
-                    <Icon name="list" size={14} />
-                    <span className="kanban-board-hide-sm">목록</span>
-                    <span className="nw-sr-only kanban-board-show-sm">목록</span>
-                  </Button>
-                </Join>
-              </div>
+              </FilterBar>
             </header>
 
             {view === 'board' ? (

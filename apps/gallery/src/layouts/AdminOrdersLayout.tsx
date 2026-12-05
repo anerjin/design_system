@@ -6,6 +6,7 @@ import {
   Card,
   EmptyState,
   Fieldset,
+  FilterBar,
   HighlightText,
   Icon,
   Input,
@@ -409,22 +410,23 @@ export function AdminOrdersLayout() {
 
       <Card className="admin-orders-card">
         <Card.Body className="admin-orders-body">
-          <div className="admin-orders-toolbar">
-            <Input
-              type="search"
-              size="sm"
-              className="admin-orders-search"
-              aria-label="주문 번호, 고객, 연락처, 상품으로 검색"
-              placeholder="주문 번호·고객·상품 검색"
-              leftIcon={<Icon name="search" size={16} />}
-              clearable
-              value={query}
-              onChange={(event) => refilter({ query: event.target.value })}
-            />
+          <FilterBar
+            search={
+              <Input
+                type="search"
+                size="sm"
+                aria-label="주문 번호, 고객, 연락처, 상품으로 검색"
+                placeholder="주문 번호·고객·상품 검색"
+                leftIcon={<Icon name="search" size={16} />}
+                clearable
+                value={query}
+                onChange={(event) => refilter({ query: event.target.value })}
+              />
+            }
+          >
             <Select
               size="sm"
               aria-label="기간"
-              className="admin-orders-filter"
               value={period}
               options={PERIODS}
               onChange={(event) => refilter({ period: event.target.value as Period })}
@@ -432,12 +434,11 @@ export function AdminOrdersLayout() {
             <Select
               size="sm"
               aria-label="결제 수단"
-              className="admin-orders-filter"
               value={payment}
               options={PAYMENT_OPTIONS}
               onChange={(event) => refilter({ payment: event.target.value as 'all' | Payment })}
             />
-          </div>
+          </FilterBar>
 
           <Tabs
             id={`${uid}-status`}

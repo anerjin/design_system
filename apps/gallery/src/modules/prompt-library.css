@@ -17,16 +17,6 @@
 }
 
 /* ---- Toolbar & filters ------------------------------------------------- */
-.prompt-library-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-.prompt-library-search {
-  flex: 1 1 180px;
-  min-width: 0;
-}
 .prompt-library-fav:checked + .nw-chip__label > svg {
   fill: currentColor;
 }

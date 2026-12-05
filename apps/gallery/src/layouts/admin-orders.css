@@ -1,6 +1,6 @@
 /* 주문 관리 (AdminOrdersLayout, NW-L-ADMIN-ORDERS) — Scope every rule under .admin-orders-… classes; tokens only.
  * The frame, sidebar and heading come from AdminConsole; the metric cards from MetricCards.
- * Placement only here: the toolbar wraps, the table cell stacks two lines, the detail sheet's sections.
+ * Placement only here: the table cell stacks two lines, the detail sheet's sections. The filter row is core FilterBar.
  * Motion comes from the parts: tab indicator, sort (animateSort), ActionBar rising, sheet sliding in,
  * description lists rising line by line.
  */
@@ -11,22 +11,6 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 14px;
-}
-
-/* ---- Toolbar ------------------------------------------------------------ */
-.admin-orders-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-.admin-orders-search {
-  flex: 1 1 16rem;
-  min-width: 0;
-}
-.admin-orders-filter {
-  flex: 0 1 10rem;
-  min-width: 0;
 }
 
 /* ---- Table -------------------------------------------------------------- */

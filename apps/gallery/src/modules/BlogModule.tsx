@@ -8,13 +8,14 @@ import {
   Button,
   Card,
   EmptyState,
+  FilterBar,
   Icon,
-  type IconName,
   Input,
   Modal,
   Pagination,
   Radio,
   RadioGroup,
+  type IconName,
 } from '@neowave/core';
 import { scrollBehavior } from '../shared/motion';
 import { longDate } from '../shared/time';
@@ -160,7 +161,41 @@ export function BlogModule() {
 
   return (
     <div className="blog" ref={feedRef}>
-      <div className="blog-toolbar">
+      <FilterBar
+        search={
+            <Input
+              ref={searchRef}
+              type="search"
+              size="sm"
+              className="blog-search"
+              aria-label="글 검색"
+              placeholder="제목·내용·작성자 검색"
+              leftIcon={<Icon name="search" size="1em" />}
+              rightIcon={
+                query && (
+                  <Button
+                    size="xs"
+                    shape="circle"
+                    variant="ghost"
+                    className="blog-clear"
+                    aria-label="검색어 지우기"
+                    onClick={() => search('')}
+                  >
+                    <Icon name="x" size={12} />
+                  </Button>
+                )
+              }
+              value={query}
+              onChange={(event) => search(event.target.value, false)}
+              onKeyDown={(event) => {
+                if (event.key === 'Escape' && query) {
+                  event.preventDefault();
+                  search('');
+                }
+              }}
+            />
+        }
+      >
         <RadioGroup
           name={`${uid}-topic`}
           value={topic ?? 'all'}
@@ -185,38 +220,7 @@ export function BlogModule() {
             );
           })}
         </RadioGroup>
-        <Input
-          ref={searchRef}
-          type="search"
-          size="sm"
-          className="blog-search"
-          aria-label="글 검색"
-          placeholder="제목·내용·작성자 검색"
-          leftIcon={<Icon name="search" size="1em" />}
-          rightIcon={
-            query && (
-              <Button
-                size="xs"
-                shape="circle"
-                variant="ghost"
-                className="blog-clear"
-                aria-label="검색어 지우기"
-                onClick={() => search('')}
-              >
-                <Icon name="x" size={12} />
-              </Button>
-            )
-          }
-          value={query}
-          onChange={(event) => search(event.target.value, false)}
-          onKeyDown={(event) => {
-            if (event.key === 'Escape' && query) {
-              event.preventDefault();
-              search('');
-            }
-          }}
-        />
-      </div>
+      </FilterBar>
       <p className="module-small blog-status" role="status">
         {status}
       </p>

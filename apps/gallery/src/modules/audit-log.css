@@ -12,39 +12,6 @@
   container-type: inline-size;
 }
 
-/* ---- Toolbar ----------------------------------------------------------- */
-.audit-log-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-.audit-log-search {
-  flex: 1 1 220px;
-  min-width: 0;
-}
-.audit-log-action {
-  flex: 0 1 9rem;
-  min-width: 7.5rem;
-}
-.audit-log-period {
-  flex-shrink: 0;
-}
-.audit-log-export {
-  margin-inline-start: auto;
-}
-@container (max-width: 520px) {
-  .audit-log-search {
-    flex-basis: 100%;
-  }
-  .audit-log-action {
-    flex: 1 1 8rem;
-  }
-  .audit-log-export {
-    flex: 1 1 100%;
-  }
-}
-
 .audit-log-summary {
   display: flex;
   flex-wrap: wrap;

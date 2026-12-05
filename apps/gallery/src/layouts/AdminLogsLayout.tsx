@@ -9,6 +9,7 @@ import {
   CopyButton,
   DescriptionList,
   EmptyState,
+  FilterBar,
   HighlightText,
   Icon,
   Input,
@@ -232,25 +233,26 @@ export function AdminLogsLayout() {
     >
       <Card className="admin-logs-card">
         <Card.Body className="admin-logs-body">
-          <div className="admin-logs-toolbar">
-            <Input
-              ref={searchRef}
-              type="search"
-              size="sm"
-              className="admin-logs-search"
-              aria-label="로그 검색 — 메시지, trace id, 속성(status:500)"
-              aria-keyshortcuts="/"
-              placeholder="메시지·trace id·status:500 검색"
-              leftIcon={<Icon name="search" size={16} />}
-              rightIcon={<Kbd size="xs">/</Kbd>}
-              clearable
-              value={filters.query}
-              onChange={(event) => patch({ query: event.target.value })}
-            />
+          <FilterBar
+            search={
+              <Input
+                ref={searchRef}
+                type="search"
+                size="sm"
+                aria-label="로그 검색 — 메시지, trace id, 속성(status:500)"
+                aria-keyshortcuts="/"
+                placeholder="메시지·trace id·status:500 검색"
+                leftIcon={<Icon name="search" size={16} />}
+                rightIcon={<Kbd size="xs">/</Kbd>}
+                clearable
+                value={filters.query}
+                onChange={(event) => patch({ query: event.target.value })}
+              />
+            }
+          >
             <Select
               size="sm"
               aria-label="서비스"
-              className="admin-logs-service-filter"
               value={filters.service}
               options={[{ value: 'all', label: '모든 서비스' }, ...SERVICES]}
               onChange={(event) => patch({ service: event.target.value as 'all' | Service })}
@@ -262,7 +264,7 @@ export function AdminLogsLayout() {
                 </Button>
               ))}
             </Join>
-          </div>
+          </FilterBar>
 
           <CheckboxGroup label="레벨" inline className="admin-logs-levels">
             {LEVELS.map((level) => (

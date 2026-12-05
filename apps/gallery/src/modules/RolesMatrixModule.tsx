@@ -6,6 +6,7 @@ import {
   Button,
   Checkbox,
   EmptyState,
+  FilterBar,
   HighlightText,
   Icon,
   Input,
@@ -285,38 +286,41 @@ export function RolesMatrixModule() {
 
   return (
     <div className="roles-matrix">
-      <div className="roles-matrix-toolbar">
-        <Input
-          type="search"
-          size="sm"
-          className="roles-matrix-search"
-          leftIcon={<Icon name="search" size={14} />}
-          placeholder="권한 검색"
-          aria-label="권한 검색"
-          value={query}
-          onChange={(event) => search(event.target.value)}
-        />
-        <div className="roles-matrix-toolbar-end">
-          {changes ? (
-            <Badge variant="soft" color="warning">{`저장 전 변경 ${changes}개`}</Badge>
-          ) : (
-            <Badge variant="outline">{status === 'saved' ? '모두 저장됨' : '변경 없음'}</Badge>
-          )}
-          <Button
-            size="xs"
-            variant="ghost"
-            disabled={!visible.length}
-            onClick={() =>
-              setOpen((current) => ({
-                ...current,
-                ...Object.fromEntries(visible.map((entry) => [entry.group.id, !allOpen])),
-              }))
-            }
-          >
-            {allOpen ? '모두 접기' : '모두 펼치기'}
-          </Button>
-        </div>
-      </div>
+      <FilterBar
+        search={
+          <Input
+            type="search"
+            size="sm"
+            leftIcon={<Icon name="search" size={14} />}
+            placeholder="권한 검색"
+            aria-label="권한 검색"
+            value={query}
+            onChange={(event) => search(event.target.value)}
+          />
+        }
+        actions={
+          <>
+            {changes ? (
+              <Badge variant="soft" color="warning">{`저장 전 변경 ${changes}개`}</Badge>
+            ) : (
+              <Badge variant="outline">{status === 'saved' ? '모두 저장됨' : '변경 없음'}</Badge>
+            )}
+            <Button
+              size="xs"
+              variant="ghost"
+              disabled={!visible.length}
+              onClick={() =>
+                setOpen((current) => ({
+                  ...current,
+                  ...Object.fromEntries(visible.map((entry) => [entry.group.id, !allOpen])),
+                }))
+              }
+            >
+              {allOpen ? '모두 접기' : '모두 펼치기'}
+            </Button>
+          </>
+        }
+      />
 
       {visible.length ? (
         <div

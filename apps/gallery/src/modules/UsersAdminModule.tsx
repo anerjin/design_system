@@ -12,6 +12,7 @@ import {
   Dropdown,
   EmptyState,
   Fieldset,
+  FilterBar,
   HighlightText,
   Icon,
   Input,
@@ -563,31 +564,34 @@ export function UsersAdminModule({ details = false, onUsersChange }: UsersAdminM
 
   return (
     <div className="users-admin" ref={root}>
-      <div className="users-admin-toolbar">
-        <Input
-          ref={searchRef}
-          type="search"
-          size="sm"
-          className="users-admin-search"
-          aria-label="이름 또는 이메일로 검색"
-          placeholder="이름 또는 이메일 검색"
-          leftIcon={<Icon name="search" size={16} />}
-          clearable
-          value={filters.query}
-          onChange={(event) => updateFilters({ query: event.target.value })}
-        />
+      <FilterBar
+        search={
+          <Input
+            ref={searchRef}
+            type="search"
+            size="sm"
+            aria-label="이름 또는 이메일로 검색"
+            placeholder="이름 또는 이메일 검색"
+            leftIcon={<Icon name="search" size={16} />}
+            clearable
+            value={filters.query}
+            onChange={(event) => updateFilters({ query: event.target.value })}
+          />
+        }
+        actions={
+          <Button size="sm" color="primary" leftIcon={<Icon name="user-round-plus" size={16} />} onClick={openInvite}>
+            초대
+          </Button>
+        }
+      >
         <Select
           size="sm"
-          className="users-admin-role-filter"
           aria-label="역할로 거르기"
           value={filters.role}
           options={[{ value: 'all', label: '모든 역할' }, ...ROLE_OPTIONS]}
           onChange={(event) => updateFilters({ role: event.target.value as Filters['role'] })}
         />
-        <Button size="sm" color="primary" leftIcon={<Icon name="user-round-plus" size={16} />} onClick={openInvite}>
-          초대
-        </Button>
-      </div>
+      </FilterBar>
 
       <AutoHeight>
         <Tabs

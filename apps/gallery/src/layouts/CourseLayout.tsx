@@ -2,17 +2,18 @@ import './course.css';
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 'react';
 import {
   Accordion,
-  Badge,
-  EmptyState,
   AutoHeight,
   Avatar,
+  Badge,
   Button,
+  EmptyState,
+  FilterBar,
   Icon,
   Input,
-  ShortcutList,
   Progress,
   RadialProgress,
   Select,
+  ShortcutList,
   SlidingNumber,
   Tabs,
   Textarea,
@@ -509,16 +510,30 @@ export function CourseLayout() {
 
   const qaPanel = (
     <div className="course-qa">
-      <div className="course-qa-toolbar">
-        <Input
-          size="sm"
-          type="search"
-          value={qQuery}
-          aria-label="질문 검색"
-          placeholder="질문 검색"
-          leftIcon={<Icon name="search" size={16} />}
-          onChange={(event) => setQQuery(event.target.value)}
-        />
+      <FilterBar
+        search={
+          <Input
+            size="sm"
+            type="search"
+            value={qQuery}
+            aria-label="질문 검색"
+            placeholder="질문 검색"
+            leftIcon={<Icon name="search" size={16} />}
+            onChange={(event) => setQQuery(event.target.value)}
+          />
+        }
+        actions={
+          <Button
+            size="sm"
+            color="primary"
+            leftIcon={<Icon name="plus" size={14} />}
+            aria-expanded={askOpen}
+            onClick={() => setAskOpen(!askOpen)}
+          >
+            질문하기
+          </Button>
+        }
+      >
         <Select
           size="sm"
           aria-label="질문 범위"
@@ -540,16 +555,7 @@ export function CourseLayout() {
             { value: 'unanswered', label: '답변 없는 질문' },
           ]}
         />
-        <Button
-          size="sm"
-          color="primary"
-          leftIcon={<Icon name="plus" size={14} />}
-          aria-expanded={askOpen}
-          onClick={() => setAskOpen(!askOpen)}
-        >
-          질문하기
-        </Button>
-      </div>
+      </FilterBar>
       <AutoHeight>
         {askOpen && (
           <form

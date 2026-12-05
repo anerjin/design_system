@@ -6,6 +6,7 @@ import {
   Badge,
   Button,
   EmptyState,
+  FilterBar,
   Icon,
   Input,
   Join,
@@ -203,23 +204,35 @@ export function AuditLogModule() {
 
   return (
     <div className="audit-log" ref={root}>
-      <div className="audit-log-toolbar">
-        <Input
-          type="search"
-          size="sm"
-          className="audit-log-search"
-          leftIcon={<Icon name="search" size={14} />}
-          placeholder="사용자, 대상, IP 검색"
-          aria-label="감사 로그 검색"
-          value={query}
-          onChange={(event) => {
-            setQuery(event.target.value);
-            resetPaging();
-          }}
-        />
+      <FilterBar
+        search={
+          <Input
+            type="search"
+            size="sm"
+            leftIcon={<Icon name="search" size={14} />}
+            placeholder="사용자, 대상, IP 검색"
+            aria-label="감사 로그 검색"
+            value={query}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              resetPaging();
+            }}
+          />
+        }
+        actions={
+          <Button
+            size="sm"
+            variant="surface"
+            leftIcon={<Icon name="download" size={14} />}
+            disabled={!filtered.length}
+            onClick={exportCsv}
+          >
+            CSV 내보내기
+          </Button>
+        }
+      >
         <Select
           size="sm"
-          className="audit-log-action"
           aria-label="행동 유형"
           value={action}
           onChange={(event) => {
@@ -228,7 +241,7 @@ export function AuditLogModule() {
           }}
           options={[{ value: 'all', label: '모든 행동' }, ...ACTIONS]}
         />
-        <Join segmented role="group" aria-label="기간" className="audit-log-period">
+        <Join segmented role="group" aria-label="기간">
           {PERIODS.map((item) => (
             <Button
               key={item.value}
@@ -243,17 +256,7 @@ export function AuditLogModule() {
             </Button>
           ))}
         </Join>
-        <Button
-          size="sm"
-          variant="surface"
-          className="audit-log-export"
-          leftIcon={<Icon name="download" size={14} />}
-          disabled={!filtered.length}
-          onClick={exportCsv}
-        >
-          CSV 내보내기
-        </Button>
-      </div>
+      </FilterBar>
 
       <div className="audit-log-summary">
         <p role="status" className="audit-log-count">

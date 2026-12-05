@@ -131,20 +131,10 @@
   display: none;
 }
 
-/* Toolbar: search · assignee avatars · label · reset · result · lanes · view */
-.kanban-board-toolbar {
-  display: flex;
-  align-items: center;
-  gap: 10px 14px;
-  min-width: 0;
-}
-.kanban-board-search.nw-input {
-  flex: none;
-  width: 240px;
-}
+/* Toolbar: core FilterBar — search · (assignee avatars · label · reset · result) · lanes + view.
+   The filter row stays one wrapper so it can fill the middle and, on phones, scroll sideways. */
 .kanban-board-filter-row {
   display: flex;
-  flex: 1;
   flex-wrap: wrap;
   align-items: center;
   gap: 10px 12px;
@@ -205,16 +195,10 @@
   overflow: hidden;
   clip-path: inset(50%);
 }
-.kanban-board-toolbar-spacer {
-  flex: 1;
-}
 .kanban-board-toolbar .nw-toggle-label {
   gap: 8px;
   font-size: 12px;
   white-space: nowrap;
-}
-.kanban-board-view.nw-join {
-  flex: none;
 }
 .kanban-board-view > .nw-button {
   gap: 6px;
@@ -1061,16 +1045,7 @@
   .kanban-board-sprint-period {
     display: inline;
   }
-  .kanban-board-toolbar {
-    flex-wrap: wrap;
-  }
-  .kanban-board-search.nw-input {
-    flex: 1 1 200px;
-    width: auto;
-  }
-  .kanban-board-view.nw-join {
-    order: 1;
-  }
+  /* search and the view switch share the first line, the filters take the next */
   .kanban-board-filter-row {
     flex-basis: 100%;
     order: 2;
@@ -1122,9 +1097,6 @@
   }
   .kanban-board-filter-row > * {
     flex: none;
-  }
-  .kanban-board-toolbar-spacer {
-    display: none;
   }
 
   /* One column at a time, picked with the column tabs */

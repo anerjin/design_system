@@ -17,17 +17,7 @@
   scroll-margin-top: calc(var(--shell-header, 56px) + 16px);
 }
 
-/* ---- Toolbar: topic chips + search ------------------------------------ */
-.blog-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.blog-search {
-  width: min(100%, 240px);
-}
+/* ---- Search (in core FilterBar with the topic chips) --------------------- */
 /* Our own clear button replaces the browser's (which ignores the theme) */
 .blog-search input::-webkit-search-cancel-button {
   appearance: none;
@@ -61,11 +51,6 @@
 @container blog (min-width: 840px) {
   .blog-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-@container blog (max-width: 539px) {
-  .blog-search {
-    width: 100%;
   }
 }
 /* Enter: staggered rise (distance × --nw-motion inside nw-rise-in); exit is the instant remount */

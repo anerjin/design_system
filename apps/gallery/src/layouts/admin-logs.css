@@ -1,5 +1,5 @@
 /* 로그 탐색 (AdminLogsLayout, NW-L-ADMIN-LOGS) — Scope every rule under .admin-logs-… classes; tokens only.
- * The frame, sidebar and heading come from AdminConsole.
+ * The frame, sidebar and heading come from AdminConsole; the search and filter row is core FilterBar.
  *
  * Motion
  *  - Histogram bars grow up from the baseline on mount and when counts change (scale-y, ease-out; the start
@@ -17,21 +17,7 @@
   gap: 14px;
 }
 
-/* ---- Toolbar ------------------------------------------------------------ */
-.admin-logs-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-.admin-logs-search {
-  flex: 1 1 16rem;
-  min-width: 0;
-}
-.admin-logs-service-filter {
-  flex: 0 1 10rem;
-  min-width: 0;
-}
+/* ---- Level chips ---------------------------------------------------------- */
 .admin-logs-level-icon[data-level='error'] {
   color: var(--nw-error-strong);
 }

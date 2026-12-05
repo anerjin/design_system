@@ -23,21 +23,6 @@
   gap: 12px;
 }
 
-/* ---- Toolbar ----------------------------------------------------------- */
-.users-admin-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-.users-admin-search {
-  flex: 1 1 220px;
-  min-width: 0;
-}
-.users-admin-role-filter {
-  flex: none;
-  width: 8.5rem;
-}
 /* ---- Cells -------------------------------------------------------------- */
 .users-admin-email {
   display: block;
@@ -224,13 +209,6 @@
 }
 
 @container users-admin (max-width: 560px) {
-  .users-admin-search {
-    flex-basis: 100%;
-  }
-  .users-admin-role-filter {
-    flex: 1 1 auto;
-    width: auto;
-  }
   /* four status tabs fit a phone-width card without scrolling */
   .users-admin-tabs {
     --_px: 0.5rem;
