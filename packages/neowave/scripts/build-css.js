@@ -117,6 +117,7 @@ const REQUIRED = [
   '.nw-color-picker__area',
   '.nw-rating-summary__row',
   '.nw-countdown-timer__unit',
+  '.nw-calendar__day',
   '.nw-calendar-heatmap__cell',
   '.nw-command__item',
   '.nw-suggestions__item',

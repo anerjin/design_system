@@ -1,0 +1,237 @@
+/* NEOWAVE Calendar — 펼쳐 둔 달력. 하루 또는 기간을 고른다.
+ *
+ *   .nw-calendar[data-months='1'|'2']   루트 — 달들이 나란히, 자리가 모자라면 위아래로(auto-fit)
+ *     --sm | --md                         크기(칸 --_cell, 글자 --_fs)
+ *     .nw-calendar__month                 달 하나
+ *       .nw-calendar__head                이전 버튼 · 제목 · 다음 버튼(첫 달에 이전, 끝 달에 다음)
+ *       .nw-calendar__grid[role=grid]     요일 줄 + 주 줄(.nw-calendar__row)
+ *         .nw-calendar__cell[role=gridcell]
+ *             [aria-selected]                     고른 날(기간이면 시작~끝)
+ *             [data-range=start|middle|end]       기간 띠(::before) · [data-preview] 끝을 고르는 동안의 미리보기
+ *             [data-highlight=start|middle|end]   칠해 두기만 한 기간(::after)
+ *           .nw-calendar__day                     button — [data-picked] 시작·끝 · [aria-current=date] 오늘 · [aria-disabled] 고를 수 없음
+ *                                                 ([data-blocked] 막힌 날은 줄, 범위 밖은 흐리기만)
+ *             .nw-calendar__num · .nw-calendar__extra(renderDay)
+ *
+ * Motion: 달이 바뀌면 그리드가 그 쪽에서 미끄러져 들어오고 제목이 흐려졌다 나타난다(× --nw-motion).
+ * 고른 날은 튀어 오른다(scale, --nw-spring-bounce), 기간 띠·hover 바탕은 색만 바뀐다. reduced: 페이드·색만.
+ */
+@layer components {
+  /* 두 달은 자리가 있으면 나란히, 모자라면 위아래로(auto-fit) */
+  .nw-calendar {
+    --_gap: 1.5rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--_month-min)), 1fr));
+    gap: var(--_gap);
+    min-width: 0;
+    color: var(--nw-ink);
+    font-size: var(--_fs);
+  }
+  .nw-calendar--sm {
+    --_cell: 2rem;
+    --_fs: var(--nw-control-fs-xs);
+    --_gap: 1rem;
+    --_month-min: 13rem;
+  }
+  .nw-calendar--md {
+    --_cell: 2.5rem;
+    --_fs: var(--nw-control-fs-sm);
+    --_month-min: 17rem;
+  }
+
+  .nw-calendar__month {
+    display: grid;
+    align-content: start;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+  .nw-calendar__head {
+    display: grid;
+    grid-template-columns: var(--_cell) minmax(0, 1fr) var(--_cell);
+    align-items: center;
+    justify-items: center;
+  }
+  .nw-calendar__title {
+    font-family: var(--nw-font-heading);
+    font-weight: var(--nw-heading-weight);
+    letter-spacing: var(--nw-heading-tracking);
+    text-transform: var(--nw-heading-transform);
+  }
+  .nw-calendar__title[data-slide] {
+    animation: nw-fade-in var(--nw-transition-base);
+  }
+
+  .nw-calendar__grid {
+    display: grid;
+    gap: 2px 0;
+  }
+  .nw-calendar__grid[data-slide='next'] {
+    --_from: 1;
+    animation: nw-calendar-month var(--nw-transition-base);
+  }
+  .nw-calendar__grid[data-slide='prev'] {
+    --_from: -1;
+    animation: nw-calendar-month var(--nw-transition-base);
+  }
+  .nw-calendar__grid[data-slide]:dir(rtl) {
+    --_from-dir: -1;
+  }
+  .nw-calendar__row {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+  .nw-calendar__weekday {
+    padding-block: 0.25rem;
+    color: var(--nw-ink-muted);
+    font-size: var(--nw-control-fs-xs);
+    text-align: center;
+  }
+
+  /* ---- 칸 · 띠 ---------------------------------------------------------- */
+  .nw-calendar__cell {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-width: 0;
+  }
+  .nw-calendar__cell::before,
+  .nw-calendar__cell::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--nw-transition-fast);
+  }
+  /* 기간 띠 — 시작은 가운데부터, 끝은 가운데까지 */
+  .nw-calendar__cell::before {
+    background: var(--nw-selected-soft);
+  }
+  .nw-calendar__cell[data-range]::before {
+    opacity: 1;
+  }
+  .nw-calendar__cell[data-range='start']::before {
+    inset-inline-start: 50%;
+  }
+  .nw-calendar__cell[data-range='end']::before {
+    inset-inline-end: 50%;
+  }
+  .nw-calendar__cell[data-preview]::before {
+    opacity: 0.55;
+  }
+  /* 칠해 두기만 한 기간 — 고른 띠보다 옅게, 양 끝은 둥글게 */
+  .nw-calendar__cell::after {
+    inset-block: 2px;
+    background: var(--nw-elevated);
+  }
+  .nw-calendar__cell[data-highlight]::after {
+    opacity: 1;
+  }
+  .nw-calendar__cell[data-highlight='start']::after {
+    border-start-start-radius: var(--nw-radius-button);
+    border-end-start-radius: var(--nw-radius-button);
+  }
+  .nw-calendar__cell[data-highlight='end']::after {
+    border-start-end-radius: var(--nw-radius-button);
+    border-end-end-radius: var(--nw-radius-button);
+  }
+
+  /* ---- 날 ---------------------------------------------------------------- */
+  .nw-calendar__day {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 1px;
+    width: 100%;
+    max-width: calc(var(--_cell) * 1.25);
+    min-height: var(--_cell);
+    padding: 2px 0;
+    border: 0;
+    border-radius: var(--nw-radius-button);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition:
+      background-color var(--nw-transition-fast),
+      color var(--nw-transition-fast),
+      box-shadow var(--nw-transition-fast),
+      scale var(--nw-spring-press);
+  }
+  .nw-calendar__day:hover:not([aria-disabled='true'], [data-picked]) {
+    background: var(--nw-elevated);
+  }
+  .nw-calendar__day[aria-current='date'] {
+    color: var(--nw-selected-strong);
+    font-weight: var(--nw-weight-strong);
+    box-shadow: inset 0 0 0 var(--nw-border-width) var(--nw-selected);
+  }
+  .nw-calendar__cell[aria-selected='true'] > .nw-calendar__day {
+    font-weight: var(--nw-weight-strong);
+  }
+  .nw-calendar__day[data-picked] {
+    background: var(--nw-selected);
+    color: var(--nw-selected-content);
+    font-weight: var(--nw-weight-strong);
+    box-shadow: none;
+    animation: nw-calendar-pick var(--nw-spring-bounce);
+  }
+  .nw-calendar__day[data-picked]:hover {
+    background: var(--nw-selected-hover);
+  }
+  .nw-calendar__day:active:not([aria-disabled='true']) {
+    scale: var(--nw-scale-press);
+  }
+  .nw-calendar__day:focus-visible {
+    outline: var(--nw-focus-width) solid var(--nw-focus-color);
+    outline-offset: var(--nw-focus-offset);
+  }
+  .nw-calendar__day[aria-disabled='true'] {
+    color: var(--nw-ink-subtle);
+    cursor: not-allowed;
+  }
+  /* 막힌 날(isDateDisabled)만 줄 — 범위 밖(minDate·maxDate)은 흐리기만 */
+  .nw-calendar__day[data-blocked] .nw-calendar__num {
+    text-decoration: line-through;
+  }
+  .nw-calendar__extra {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    color: var(--nw-ink-muted);
+    font-size: 0.6875rem;
+    font-weight: var(--nw-weight-body);
+    line-height: 1.1;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .nw-calendar__day[data-picked] .nw-calendar__extra {
+    color: inherit;
+  }
+
+  @media (forced-colors: active) {
+    .nw-calendar__day[data-picked] {
+      outline: 2px solid Highlight;
+    }
+    .nw-calendar__cell[data-range]::before {
+      border-block: 1px solid Highlight;
+    }
+  }
+}
+
+@keyframes nw-calendar-month {
+  from {
+    opacity: 0;
+    translate: calc(var(--_from) * var(--_from-dir, 1) * var(--nw-motion) * var(--nw-shift-md)) 0;
+  }
+}
+
+@keyframes nw-calendar-pick {
+  from {
+    scale: var(--nw-scale-menu);
+  }
+}
