@@ -50,6 +50,7 @@
 | 페이지 첫 화면 / 하단 | `Hero` / `Footer` |
 | 기기·창 틀 | `MockupBrowser`, `MockupWindow`, `MockupPhone`, `MockupCode` |
 | 아이콘 | `Icon name="…"` (Lucide, 레지스트리에 있는 이름만) |
+| 색 고르기(hex 칸 + 채도·밝기 면 + 색상 막대 + 추천 색) | `ColorPicker` (`presets`, `size` sm/md/lg, 폼에는 `name`). 브라우저 `<input type="color">`를 쓰지 않는다 |
 | 섹션 머리(머리글 → 제목 → 설명 → 버튼), 앱 화면 페이지 머리 | `SectionHeading` (`size` sm 설정 구역·md 카드 섹션·lg 랜딩, 대시보드·관리 화면 머리는 `variant="page"`(고정 24px, strong), `align`, `eyebrow`(문자열=오버라인, 요소=그대로)·`eyebrowIcon`, `titleProps`로 id·tabIndex) |
 | 글자 스타일(제목·본문 크기), 머리글 한 줄 | `Typography`(머리글은 `variant="overline"`) 또는 `--nw-text-*` 토큰 |
 | 스크린리더 전용 글자 | 클래스 `nw-sr-only` |
