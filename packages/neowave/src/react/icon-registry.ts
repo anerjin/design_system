@@ -241,6 +241,12 @@ import {
   ClipboardList,
   Trophy,
   RotateCcw,
+  MicOff,
+  VideoOff,
+  MonitorUp,
+  PhoneOff,
+  UserX,
+  BookmarkCheck,
 } from 'lucide-react';
 
 export const ICONS = {
@@ -491,6 +497,13 @@ export const ICONS = {
   'clipboard-list': ClipboardList,
   trophy: Trophy,
   'rotate-ccw': RotateCcw,
+  // 화상 회의 · 채용
+  'mic-off': MicOff,
+  'video-off': VideoOff,
+  'monitor-up': MonitorUp,
+  'phone-off': PhoneOff,
+  'user-x': UserX,
+  'bookmark-check': BookmarkCheck,
 } as const;
 export type IconName = keyof typeof ICONS;
 export const ICON_NAMES = Object.keys(ICONS).sort() as IconName[];
