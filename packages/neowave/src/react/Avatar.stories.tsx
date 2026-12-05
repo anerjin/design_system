@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Avatar, AvatarGroup } from './Avatar';
-import type { AvatarShape } from './Avatar';
-import type { Color, Size } from './utils';
+import { Avatar, AvatarGroup, AvatarLabel } from './Avatar';
+import type { AvatarShape, AvatarSize } from './Avatar';
+import type { Color } from './utils';
 
-const SIZES: Size[] = ['xs', 'sm', 'md', 'lg', 'xl'];
+const SIZES: AvatarSize[] = ['2xs', 'xs', 'sm', 'md', 'lg', 'xl'];
 const SHAPES: AvatarShape[] = ['circle', 'rounded', 'square', 'squircle'];
 const COLORS: Color[] = [
   'neutral', 'primary', 'secondary', 'accent', 'info', 'success', 'warning', 'error',
@@ -35,8 +35,9 @@ const meta: Meta<typeof Avatar> = {
       cssClass: 'nw-avatar',
       props: [
         { name: 'src', type: 'string', description: '이미지 주소' },
-        { name: 'initials', type: 'string', description: '이미지가 없을 때 표시할 글자' },
-        { name: 'size', type: 'xs | sm | md | lg | xl', defaultValue: 'md' },
+        { name: 'initials', type: 'string', description: '이미지가 없을 때 표시할 글자 (name보다 우선)' },
+        { name: 'name', type: 'string', description: '사람 이름 — 이니셜을 만든다(한글 끝 두 글자, 라틴 단어 첫 글자)' },
+        { name: 'size', type: '2xs | xs | sm | md | lg | xl', defaultValue: 'md', description: '2xs = 24px, 글 한 줄 옆' },
         { name: 'shape', type: 'circle | rounded | square | squircle', defaultValue: 'circle' },
         { name: 'status', type: 'online | offline', description: '오른쪽 위 접속 상태 점' },
       ],
@@ -143,6 +144,38 @@ export const Group: Story = {
           <Avatar key={name} initials={name} color={COLORS[i + 1]} />
         ))}
       </AvatarGroup>
+    </div>
+  ),
+};
+
+/** `name`을 주면 이니셜을 만든다 — 한글은 끝 두 글자, 라틴은 두 단어의 첫 글자(한 단어면 첫 두 글자) */
+export const Names: Story = {
+  parameters: { layout: 'padded' },
+  render: () => (
+    <div className="ex-row ex-items-center">
+      {['김서준', '남궁민수', '이안', 'Jane Doe', 'Neowave'].map((name, i) => (
+        <div key={name} className="ex-stack ex-gap-1 ex-items-center">
+          <Avatar name={name} color={COLORS[i + 1]} size="sm" />
+          <span className="ex-caption">{name}</span>
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+/** AvatarLabel — 아바타 + 이름 + 한 줄. 목록 행·표 셀·작성자 표시 */
+export const Label: Story = {
+  parameters: { layout: 'padded' },
+  render: () => (
+    <div className="ex-stack ex-gap-4" style={{ maxWidth: 320 }}>
+      <AvatarLabel avatar={<Avatar size="xs" name="김서준" color="primary" />} title="김서준" description="프로덕트 매니저" />
+      <AvatarLabel avatar={<Avatar size="2xs" name="이하윤" />} title="이하윤" description="12월 4일 · 5분 읽기" />
+      <AvatarLabel
+        align="start"
+        avatar={<Avatar size="xs" name="박도윤" status="online" />}
+        title="박도윤"
+        description="디자인 시스템 v3 문서에 댓글을 남겼습니다 — 토큰 이름을 한 번 더 확인해 주세요."
+      />
     </div>
   ),
 };

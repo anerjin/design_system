@@ -45,8 +45,8 @@ export type { FabProps, FabAction } from './Fab';
 export { Accordion } from './Accordion';
 export type { AccordionProps, AccordionItem, AccordionVariant, AccordionIcon } from './Accordion';
 
-export { Avatar, AvatarGroup } from './Avatar';
-export type { AvatarProps, AvatarGroupProps, AvatarShape } from './Avatar';
+export { Avatar, AvatarGroup, AvatarLabel, avatarInitials } from './Avatar';
+export type { AvatarProps, AvatarGroupProps, AvatarLabelProps, AvatarShape, AvatarSize } from './Avatar';
 
 export { Badge } from './Badge';
 export type { BadgeProps, BadgeVariant } from './Badge';
