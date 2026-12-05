@@ -158,6 +158,9 @@ export type { TooltipProps, TooltipPlacement, TooltipShortcutProps } from './Too
 export { Checkbox, CheckboxGroup } from './Checkbox';
 export type { CheckboxProps, CheckboxGroupProps } from './Checkbox';
 
+export { Composer } from './Composer';
+export type { ComposerProps } from './Composer';
+
 export { Fieldset, FieldsetHint, Label, FloatingLabel } from './Fieldset';
 export type { FieldsetProps, FieldsetComponent, LabelProps, FloatingLabelProps } from './Fieldset';
 

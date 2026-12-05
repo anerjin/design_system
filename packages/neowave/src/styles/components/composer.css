@@ -1,0 +1,149 @@
+/* NEOWAVE Composer — 채팅·문의 답변·AI 프롬프트 입력 상자
+ *
+ *   .nw-composer                 루트 상자(테두리·배경). 포커스·비활성은 안쪽 textarea를 :has()로 본다
+ *     --_rows                    글 칸이 자라는 최대 줄 수(maxRows, 인라인 style)
+ *     .nw-composer__field        <textarea>, 테두리 없음. JS가 내용 높이에 맞추고 max-height가 막는다
+ *     (attachments)              소비자가 넣는 첨부 목록 — 글 칸과 막대 사이
+ *     .nw-composer__bar          아래 막대: 도구 왼쪽, 보내기 오른쪽
+ *     .nw-composer__tools        소비자 도구 버튼 묶음
+ *     .nw-composer__submit       nw-button(primary, circle); [data-stop] = 중지 버튼
+ *     .nw-composer__glyphs       보내기 아이콘(.nw-composer__send)과 중지 사각형(.nw-composer__stop)을 한 칸에 겹친다
+ *
+ * 필드 역할 토큰(--nw-line-strong, --nw-field-focus, --nw-depth-field, 포커스 링)을 쓰고, 상자 라운드는 --nw-radius-box.
+ * Motion: 테두리는 --nw-transition-fast, 보내기 ↔ 중지 글리프는 rotate·scale에 --nw-spring-pop,
+ * opacity·blur는 --nw-transition-fast. 회전·축소·blur는 --nw-motion·--nw-blur-sm이라 reduced에서 페이드만 남는다.
+ */
+@layer components {
+  .nw-composer {
+    --_rows: 6;
+    --_border: var(--nw-line-strong);
+
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border: var(--nw-border-width) solid var(--_border);
+    border-radius: var(--nw-radius-box);
+    background: var(--nw-card);
+    color: var(--nw-ink);
+    box-shadow: var(--nw-depth-field);
+    cursor: text;
+    transition:
+      border-color var(--nw-transition-fast),
+      background-color var(--nw-transition-fast);
+  }
+
+  .nw-composer:hover {
+    --_border: color-mix(in srgb, var(--nw-field-focus) 45%, var(--nw-line-strong));
+  }
+
+  .nw-composer:has(> .nw-composer__field:focus) {
+    --_border: var(--nw-field-focus);
+    outline: var(--nw-focus-width) solid var(--nw-focus-color);
+    outline-offset: var(--nw-focus-offset);
+  }
+
+  .nw-composer:has(> .nw-composer__field[aria-invalid='true']) {
+    --_border: var(--nw-error);
+  }
+
+  .nw-composer:has(> .nw-composer__field:disabled) {
+    --_border: var(--nw-line);
+    background: var(--nw-surface);
+    box-shadow: none;
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  .nw-composer__field {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-height: calc(var(--_rows) * 1lh + 1rem);
+    margin: 0;
+    padding: 0.75rem 0.875rem 0.25rem;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: var(--nw-text-sm);
+    font-weight: var(--nw-weight-body);
+    line-height: 1.5;
+    overflow-y: auto;
+    resize: none;
+  }
+
+  .nw-composer__field:focus,
+  .nw-composer__field:focus-visible {
+    outline: none;
+  }
+
+  .nw-composer__field::placeholder {
+    color: var(--nw-ink-subtle);
+    opacity: 1;
+  }
+
+  .nw-composer__field:disabled {
+    cursor: not-allowed;
+  }
+
+  .nw-composer__bar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    padding: 0.25rem 0.5rem 0.5rem;
+  }
+
+  .nw-composer__tools {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.125rem;
+    min-width: 0;
+    color: var(--nw-ink-muted);
+  }
+
+  .nw-composer__submit {
+    flex: none;
+    margin-inline-start: auto;
+  }
+
+  /* 보내기 ↔ 중지: 두 글리프를 한 칸에 겹치고 돌려 바꾼다 */
+  .nw-composer__glyphs {
+    display: grid;
+    place-items: center;
+  }
+
+  .nw-composer__glyphs > * {
+    grid-area: 1 / 1;
+    transition:
+      opacity var(--nw-transition-fast),
+      rotate var(--nw-spring-pop),
+      scale var(--nw-spring-pop),
+      filter var(--nw-transition-fast);
+  }
+
+  .nw-composer__stop,
+  .nw-composer__submit[data-stop] .nw-composer__send {
+    opacity: 0;
+    rotate: calc(var(--nw-motion) * -45deg);
+    scale: calc(1 - var(--nw-motion) * 0.5);
+    filter: blur(var(--nw-blur-sm));
+  }
+
+  .nw-composer__submit[data-stop] .nw-composer__stop {
+    opacity: 1;
+    rotate: 0deg;
+    scale: 1;
+    filter: none;
+  }
+
+  .nw-composer__stop {
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: var(--nw-radius-mark);
+    background: currentColor;
+  }
+}

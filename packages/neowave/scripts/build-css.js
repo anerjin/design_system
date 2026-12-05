@@ -102,6 +102,7 @@ const REQUIRED = [
   '.nw-suggestions__item',
   '.nw-tree__item',
   '.nw-number-input__step',
+  '.nw-composer__field',
   '--nw-radius-md: 12px',
   '--nw-text-5xl: 3rem',
   'neowave-dark]', // esbuild drops the quotes: [data-theme=neowave-dark] (legacy mode alias)
