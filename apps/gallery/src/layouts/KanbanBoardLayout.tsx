@@ -1135,6 +1135,7 @@ export function KanbanBoardLayout() {
       data-swimlanes={swimlanes || undefined}
     >
       <Drawer
+        fill
         side="end"
         open={detailOpen}
         onOpenChange={(open) => {

@@ -284,6 +284,7 @@ export function WorkspaceSidebar({
   return (
     <div ref={frameRef} className={['workspace-sidebar-frame', className].filter(Boolean).join(' ')}>
       <Drawer
+        fill
         className="workspace-sidebar-drawer"
         open={narrow && menuOpen}
         onOpenChange={setMenuOpen}
