@@ -52,3 +52,12 @@
   align-items: center;
   gap: 2px;
 }
+
+/* Focus moves to the welcome title so the outcome is read out; it is not a control */
+.sign-in-welcome-title:focus {
+  outline: none;
+}
+.sign-in-welcome-title:focus-visible {
+  border-radius: var(--nw-radius-xs);
+  box-shadow: var(--nw-focus-ring);
+}

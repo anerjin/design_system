@@ -104,6 +104,7 @@ export function SignInModule({
   const emailRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
   const refocus = useRef<Field | null>(null);
+  const welcomeRef = useRef<HTMLSpanElement>(null);
   const timer = useRef(0);
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
@@ -118,6 +119,14 @@ export function SignInModule({
     refocus.current = null;
     if (field) (field === 'email' ? emailRef : passwordRef).current?.focus();
   }, [shake]);
+  // 누른 버튼이 사라지므로 포커스를 옮긴다 — 로그인하면 환영 제목으로, 로그아웃하면 이메일 칸으로
+  const welcome = Boolean(user) && !onSignedIn;
+  const wasWelcome = useRef(false);
+  useEffect(() => {
+    if (welcome) welcomeRef.current?.focus();
+    else if (wasWelcome.current) emailRef.current?.focus();
+    wasWelcome.current = welcome;
+  }, [welcome]);
   useEffect(() => {
     if (wait <= 0) return undefined;
     const tick = window.setTimeout(() => setWait((value) => value - 1), 1000);
@@ -197,7 +206,11 @@ export function SignInModule({
           size="lg"
           color="success"
           icon={<Avatar size="sm" name={user.name} color="primary" />}
-          title={`환영합니다, ${user.name}님`}
+          title={
+            <span ref={welcomeRef} tabIndex={-1} className="sign-in-welcome-title">
+              환영합니다, {user.name}님
+            </span>
+          }
           description={`${user.via}(으)로 로그인했습니다${remember ? ' · 이 기기에서 로그인 상태를 유지합니다' : ''}`}
           actions={
             <Button size="sm" variant="surface" leftIcon={<Icon name="log-out" size={14} />} onClick={signOut}>
