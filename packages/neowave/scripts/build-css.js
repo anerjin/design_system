@@ -101,6 +101,7 @@ const REQUIRED = [
   '.nw-chip__label',
   '.nw-setting-row__label',
   '.nw-description-list__label',
+  '.nw-filter-bar__search',
   '.nw-code-input__digit',
   '.nw-step-panel__body',
   '.nw-resend-button__wait',

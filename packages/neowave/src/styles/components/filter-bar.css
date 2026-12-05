@@ -1,0 +1,57 @@
+/* NEOWAVE FilterBar — search and filter row above a list or table
+ *
+ *   .nw-filter-bar                 the row; an inline-size container (nw-filter-bar) for its own narrow layout
+ *     .nw-filter-bar__search       grows from 16rem; the field inside fills it
+ *     (children)                   filters at their own width; Select / Input start at 10rem, not 20rem
+ *     .nw-filter-bar__actions      pushed to the end
+ *
+ * Narrow (≤ 32rem): the search takes a row of its own and the filters share the next one.
+ *
+ * Motion: none of its own. The bar only places controls; each keeps its own (focus, hover, the clear
+ * button). Wrapping is instant on purpose — a sliding re-flow would trail behind the resize.
+ */
+@layer components {
+  .nw-filter-bar {
+    container: nw-filter-bar / inline-size;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  .nw-filter-bar__search {
+    flex: 1 1 16rem;
+    min-width: 0;
+  }
+  /* two classes: the field's own width (clamp … 20rem) loads after this file */
+  .nw-filter-bar > .nw-filter-bar__search > * {
+    width: 100%;
+  }
+
+  .nw-filter-bar > :not(.nw-filter-bar__search, .nw-filter-bar__actions) {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+  .nw-filter-bar > :is(.nw-select, .nw-input) {
+    flex: 0 1 10rem;
+    width: auto;
+  }
+
+  .nw-filter-bar__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-inline-start: auto;
+  }
+
+  @container nw-filter-bar (max-width: 32rem) {
+    .nw-filter-bar__search {
+      flex-basis: 100%;
+    }
+    .nw-filter-bar > :is(.nw-select, .nw-input) {
+      flex: 1 1 8rem;
+    }
+  }
+}
