@@ -1,10 +1,12 @@
 import './status-page.css';
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
 import {
+  Alert,
   AutoHeight,
   Badge,
   Button,
   Icon,
+  Legend,
   SlidingNumber,
   Status,
   Timeline,
@@ -152,11 +154,19 @@ const CELL: Record<State, string> = {
 };
 const SEVERITY: Record<State, number> = { ok: 0, maintenance: 1, degraded: 2, outage: 3 };
 
+/* The bar cells and the legend chips share these colors (status-page.css on .status-page) */
+const CELL_COLOR: Record<State, string> = {
+  ok: 'var(--status-page-ok)',
+  degraded: 'var(--status-page-degraded)',
+  outage: 'var(--status-page-outage)',
+  maintenance: 'var(--status-page-maintenance)',
+};
+
 type Level = 'ok' | 'partial' | 'outage';
-const LEVEL: Record<Level, { title: string; icon: 'circle-check' | 'triangle-alert' | 'circle-x'; className: string }> = {
-  ok: { title: '전체 정상', icon: 'circle-check', className: 'status-page-banner--ok' },
-  partial: { title: '일부 장애', icon: 'triangle-alert', className: 'status-page-banner--partial' },
-  outage: { title: '장애', icon: 'circle-x', className: 'status-page-banner--outage' },
+const LEVEL: Record<Level, { title: string; icon: 'circle-check' | 'triangle-alert' | 'circle-x'; color: StatusColor }> = {
+  ok: { title: '전체 정상', icon: 'circle-check', color: 'success' },
+  partial: { title: '일부 장애', icon: 'triangle-alert', color: 'warning' },
+  outage: { title: '장애', icon: 'circle-x', color: 'error' },
 };
 
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
@@ -347,31 +357,32 @@ export function StatusPageModule() {
 
   return (
     <div className="status-page">
-      <div className={cx('status-page-banner', LEVEL[level].className)}>
-        <span key={level} className="status-page-banner-icon" aria-hidden="true">
-          <Icon name={LEVEL[level].icon} size={22} />
-        </span>
-        <div className="status-page-banner-text">
-          <strong>{LEVEL[level].title}</strong>
-          <span>{bannerText}</span>
-        </div>
-        <div className="status-page-banner-side">
-          <span className="module-small">{checking ? '확인 중…' : checked}</span>
-          <Button
-            size="xs"
-            variant="ghost"
-            shape="circle"
-            className="status-page-refresh"
-            data-checking={checking ? '' : undefined}
-            aria-busy={checking}
-            aria-label="상태 새로고침"
-            title="상태 새로고침"
-            onClick={refresh}
-          >
-            <Icon name="refresh-cw" size={14} />
-          </Button>
-        </div>
-      </div>
+      {/* The LiveRegion below announces changes, so the banner is not an alert of its own */}
+      <Alert
+        role="none"
+        color={LEVEL[level].color}
+        title={LEVEL[level].title}
+        description={bannerText}
+        icon={<Icon key={level} name={LEVEL[level].icon} className="status-page-banner-icon" />}
+        actions={
+          <span className="status-page-banner-side">
+            <span className="module-small">{checking ? '확인 중…' : checked}</span>
+            <Button
+              size="xs"
+              variant="ghost"
+              shape="circle"
+              className="status-page-refresh"
+              data-checking={checking ? '' : undefined}
+              aria-busy={checking}
+              aria-label="상태 새로고침"
+              title="상태 새로고침"
+              onClick={refresh}
+            >
+              <Icon name="refresh-cw" size={14} />
+            </Button>
+          </span>
+        }
+      />
       <LiveRegion message={announcement} />
 
       <section className="status-page-section" aria-labelledby={`${uid}-services`}>
@@ -495,14 +506,15 @@ export function StatusPageModule() {
           <span>오늘</span>
         </div>
         <LiveRegion message={`${scopeName} 최근 ${range}일 가동률 ${percent.format(uptime)}%`} />
-        <ul className="status-page-legend" aria-label="막대 색 범례">
-          {(['ok', 'degraded', 'outage', 'maintenance'] as State[]).map((state) => (
-            <li key={state}>
-              <span className={cx('status-page-swatch', CELL[state])} aria-hidden="true" />
-              {DAY_LABEL[state]}
-            </li>
-          ))}
-        </ul>
+        <Legend
+          shape="rect"
+          aria-label="막대 색 범례"
+          items={(['ok', 'degraded', 'outage', 'maintenance'] as State[]).map((state) => ({
+            key: state,
+            label: DAY_LABEL[state],
+            color: CELL_COLOR[state],
+          }))}
+        />
       </section>
 
       <section className="status-page-section" aria-labelledby={`${uid}-incidents`}>

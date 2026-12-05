@@ -1,8 +1,8 @@
 /* 서비스 상태 (StatusPageModule) — owner: 41. Scope every rule under .status-page-… classes; tokens only.
  *
  * Motion
- *  - Banner: background / border follow the level (--nw-transition-base); the level icon pops in
- *    (nw-pop on --nw-spring-bounce) when the level changes. The refresh icon spins while checking.
+ *  - Banner (Alert): the level icon pops in (nw-pop on --nw-spring-bounce) when the level changes.
+ *    The refresh icon spins while checking.
  *  - Uptime bar: cells grow up from the baseline on mount (scale × --nw-motion, staggered left → right).
  *    Switching service re-colors the cells as a left → right sweep (background-color, delay by index).
  *    While scrubbing, the current cell stretches (spring, × --nw-motion) and the others dim.
@@ -13,6 +13,11 @@
  * spinning refresh icon pulses its opacity instead.
  */
 .status-page {
+  /* day colors: the bar cells and the legend chips (CELL_COLOR in the TSX) */
+  --status-page-ok: color-mix(in srgb, var(--nw-success) 70%, var(--nw-card));
+  --status-page-degraded: var(--nw-warning);
+  --status-page-outage: var(--nw-error);
+  --status-page-maintenance: var(--nw-info);
   display: grid;
   gap: 24px;
   min-width: 0;
@@ -48,58 +53,15 @@
 }
 
 /* ---- Summary banner ------------------------------------------------------------------------- */
-.status-page-banner {
-  --status-page-tone: var(--nw-success);
-  --status-page-tone-strong: var(--nw-success-strong);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 14px 16px;
-  border: var(--nw-border-width) solid color-mix(in srgb, var(--status-page-tone) 35%, transparent);
-  border-radius: var(--nw-radius-md);
-  background: color-mix(in srgb, var(--status-page-tone) 9%, var(--nw-card));
-  transition:
-    background-color var(--nw-transition-base),
-    border-color var(--nw-transition-base);
-}
-.status-page-banner--partial {
-  --status-page-tone: var(--nw-warning);
-  --status-page-tone-strong: var(--nw-warning-strong);
-}
-.status-page-banner--outage {
-  --status-page-tone: var(--nw-error);
-  --status-page-tone-strong: var(--nw-error-strong);
-}
 .status-page-banner-icon {
-  display: inline-flex;
-  flex-shrink: 0;
-  margin-top: 1px;
-  color: var(--status-page-tone-strong);
   animation:
     nw-pop var(--nw-spring-bounce),
     nw-fade-in var(--nw-transition-base);
-}
-.status-page-banner-text {
-  display: grid;
-  gap: 2px;
-  flex: 1 1 180px;
-  min-width: 0;
-}
-.status-page-banner-text strong {
-  font-size: 15px;
-  line-height: 1.4;
-}
-.status-page-banner-text span {
-  font-size: var(--nw-text-sm);
-  line-height: var(--nw-text-sm-leading);
-  color: var(--nw-ink-muted);
 }
 .status-page-banner-side {
   display: flex;
   align-items: center;
   gap: 4px;
-  margin-left: auto;
   white-space: nowrap;
 }
 .status-page-refresh[data-checking] .nw-icon {
@@ -268,16 +230,16 @@
   }
 }
 .status-page-cell--ok {
-  --status-page-cell: color-mix(in srgb, var(--nw-success) 70%, var(--nw-card));
+  --status-page-cell: var(--status-page-ok);
 }
 .status-page-cell--degraded {
-  --status-page-cell: var(--nw-warning);
+  --status-page-cell: var(--status-page-degraded);
 }
 .status-page-cell--outage {
-  --status-page-cell: var(--nw-error);
+  --status-page-cell: var(--status-page-outage);
 }
 .status-page-cell--maintenance {
-  --status-page-cell: var(--nw-info);
+  --status-page-cell: var(--status-page-maintenance);
 }
 .status-page-bar[data-active] .status-page-cell:not(.is-current) {
   opacity: 0.4;
@@ -317,28 +279,6 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
-.status-page-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 14px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: 12px;
-  color: var(--nw-ink-muted);
-}
-.status-page-legend > li {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.status-page-swatch {
-  width: 10px;
-  height: 10px;
-  border-radius: var(--nw-radius-mark);
-  background: var(--status-page-cell);
-}
-
 /* ---- Incidents ------------------------------------------------------------------------------ */
 .status-page-incidents {
   display: grid;
