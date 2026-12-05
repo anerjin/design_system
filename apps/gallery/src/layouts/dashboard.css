@@ -552,7 +552,6 @@
 }
 .dashboard-project-name {
   display: grid;
-  justify-items: start;
   gap: 4px;
 }
 /* Button link inline: the row title reads as ink, not the link tone */

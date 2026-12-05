@@ -8,7 +8,7 @@
  * 히트맵은 행 단위로 나타난다. reduced motion이면 길이 전환·행 지연이 없다.
  */
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
-import { CountingNumber, Icon, Progress, Skeleton, Tooltip, type TooltipPlacement } from '@neowave/core';
+import { CountingNumber, Icon, Legend, Progress, Skeleton, Tooltip, type TooltipPlacement } from '@neowave/core';
 import { stagger } from './dashboardShared';
 import { compactNumber, formatNumber, signedNumber } from '../shared/format';
 import {
@@ -30,6 +30,8 @@ import {
   useElementSize,
   usePlotCursor,
   useRampInk,
+  SLOT_TONES,
+  TONE_COLOR,
 } from './dashboard-03-parts';
 
 const vars = (values: Record<string, string | number>) => values as CSSProperties;
@@ -145,14 +147,11 @@ export function PlatformSplit({
           </Tooltip>
         ))}
       </div>
-      <ul className="dashboard-03-legend" aria-hidden="true">
-        {items.map((item, i) => (
-          <li key={item.platform} className="dashboard-03-legend-item">
-            <span className="dashboard-03-swatch" data-slot={i + 1} data-shape="rect" />
-            {item.label}
-          </li>
-        ))}
-      </ul>
+      <Legend
+        shape="rect"
+        aria-hidden="true"
+        items={items.map((item, i) => ({ key: item.platform, label: item.label, color: TONE_COLOR[SLOT_TONES[i % SLOT_TONES.length]] }))}
+      />
     </div>
   );
 }

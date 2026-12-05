@@ -11,7 +11,7 @@
  */
 import './dashboard-03.css';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { Badge, Button, Icon, Join, Select, Toggle } from '@neowave/core';
+import { Badge, Button, Icon, Join, Legend as CoreLegend, Select, Toggle } from '@neowave/core';
 import { notify } from '../shared/toast';
 import { WorkspaceSidebar } from './WorkspaceSidebar';
 import { WORKSPACE } from './workspace-sidebar-data';
@@ -37,7 +37,7 @@ import {
   type Platform,
   type PlatformFilter,
 } from './dashboard-03-data';
-import { ChartCard, DataTable, Legend, pct } from './dashboard-03-parts';
+import { ChartCard, DataTable, Legend, SLOT_TONES, TONE_COLOR, pct } from './dashboard-03-parts';
 import { Histogram, LineChart } from './dashboard-03-lines';
 import { ChannelChart, VersionChart } from './dashboard-03-bars';
 import {
@@ -459,22 +459,18 @@ export function DashboardType03() {
                   plotHeight={240}
                   summary={`${CHANNELS[topChannel].label}이 신규 사용자의 ${channelShares[topChannel]}%로 가장 커요(${periodInfo.unit}, 총 ${formatNumber(channelSum)}명).`}
                   legend={
-                    <div className="dashboard-03-legend dashboard-03-legend--buttons" role="group" aria-label="유입 채널. 누르면 그 채널만 봅니다.">
-                      {CHANNELS.map((channel, i) => (
-                        <button
-                          key={channel.value}
-                          type="button"
-                          className="dashboard-03-legend-item"
-                          aria-pressed={filters.channel === channel.value}
-                          data-dim={(filters.channel !== null && filters.channel !== channel.value) || undefined}
-                          onClick={() => toggleChannel(channel.value)}
-                        >
-                          <span className="dashboard-03-swatch" data-slot={i + 1} data-shape="rect" aria-hidden="true" />
-                          {channel.label}
-                          <span className="dashboard-03-muted">{channelShares[i]}%</span>
-                        </button>
-                      ))}
-                    </div>
+                    <CoreLegend
+                      shape="rect"
+                      aria-label="유입 채널. 누르면 그 채널만 봅니다."
+                      items={CHANNELS.map((channel, i) => ({
+                        key: channel.value,
+                        label: channel.label,
+                        value: `${channelShares[i]}%`,
+                        color: TONE_COLOR[SLOT_TONES[i % SLOT_TONES.length]],
+                        hidden: filters.channel !== null && filters.channel !== channel.value,
+                      }))}
+                      onToggle={(_, i) => toggleChannel(CHANNELS[i].value)}
+                    />
                   }
                   table={() => (
                     <DataTable
@@ -675,7 +671,7 @@ export function DashboardType03() {
                   summary={`v2.4가 출시 뒤 ${pct(latestVersion)}까지 올라왔어요(마지막 구간).`}
                   legend={
                     data.versions && (
-                      <Legend items={data.versions.map((v, i) => ({ key: v.key, label: v.label, tone: (['accent', 'tone-2', 'tone-4', 'tone-3'] as const)[i] }))} />
+                      <Legend items={data.versions.map((v, i) => ({ key: v.key, label: v.label, tone: SLOT_TONES[i] }))} />
                     )
                   }
                   table={() => (

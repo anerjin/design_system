@@ -13,7 +13,7 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react';
-import { Button, EmptyState, Icon, Skeleton, Table, type IconName, type TableColumn } from '@neowave/core';
+import { Button, EmptyState, Icon, Legend as CoreLegend, Skeleton, Table, type IconName, type TableColumn } from '@neowave/core';
 import { stagger, useTokenColors } from './dashboardShared';
 import { LiveRegion } from '../shared/announce';
 import { compactNumber, formatNumber } from '../shared/format';
@@ -189,25 +189,36 @@ export interface LegendItem {
   key: string;
   label: ReactNode;
   tone: Tone;
-  /** 막대·면은 사각형, 선은 짧은 선 */
+  /** 막대·면은 사각형, 선은 짧은 선, 기준선(이전 기간·SLO·이상선)은 점선 */
   shape?: 'rect' | 'line' | 'dash';
   icon?: IconName;
 }
 
+/** 이 화면의 색 이름(Tone) → 표시 색. 차트 계열 순서(슬롯 1~4)도 같은 색을 쓴다 */
+export const TONE_COLOR: Record<Tone, string> = {
+  accent: 'var(--nw-accent)',
+  'tone-2': 'var(--nw-tone-2)',
+  'tone-3': 'var(--nw-tone-3)',
+  'tone-4': 'var(--nw-tone-4)',
+  context: 'var(--nw-ink-subtle)',
+  warning: 'var(--nw-warning)',
+};
+export const SLOT_TONES = ['accent', 'tone-2', 'tone-4', 'tone-3'] as const;
+
+/** core Legend에 이 화면의 Tone을 이어 준다. 아이콘(경고 표시)은 글자처럼 읽히게 -strong 색 */
 export function Legend({ items, label }: { items: LegendItem[]; label?: string }) {
   return (
-    <ul className="dashboard-03-legend" aria-label={label}>
-      {items.map((item) => (
-        <li key={item.key} className="dashboard-03-legend-item">
-          {item.icon ? (
-            <Icon name={item.icon} size={14} className="dashboard-03-legend-icon" data-tone={item.tone} aria-hidden="true" />
-          ) : (
-            <span className="dashboard-03-swatch" data-tone={item.tone} data-shape={item.shape ?? 'rect'} aria-hidden="true" />
-          )}
-          {item.label}
-        </li>
-      ))}
-    </ul>
+    <CoreLegend
+      shape="rect"
+      aria-label={label}
+      items={items.map((item) => ({
+        key: item.key,
+        label: item.label,
+        shape: item.shape,
+        color: item.icon && item.tone === 'warning' ? 'var(--nw-warning-strong)' : TONE_COLOR[item.tone],
+        icon: item.icon ? <Icon name={item.icon} size={14} /> : undefined,
+      }))}
+    />
   );
 }
 

@@ -395,73 +395,6 @@
   white-space: nowrap;
 }
 
-/* ---- Legend ---------------------------------------------------------------- */
-.dashboard-03-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 14px;
-  margin: 0;
-  padding: 0;
-  color: var(--nw-ink-muted);
-  font-size: var(--nw-text-xs);
-  list-style: none;
-}
-.dashboard-03-legend-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.dashboard-03-legend-icon {
-  color: var(--nw-warning-strong);
-}
-.dashboard-03-swatch {
-  flex: none;
-  width: 10px;
-  height: 10px;
-  border-radius: var(--nw-radius-mark);
-  background: var(--_c);
-}
-.dashboard-03-swatch:is([data-shape='line'], [data-shape='dash']) {
-  width: 14px;
-  height: 0;
-  border-top: 2px solid var(--_c);
-  border-radius: 0;
-  background: none;
-}
-.dashboard-03-swatch[data-shape='dash'] {
-  border-top-style: dashed;
-}
-.dashboard-03-legend--buttons {
-  gap: 8px;
-}
-.dashboard-03-legend--buttons .dashboard-03-legend-item {
-  height: 28px;
-  padding: 0 10px;
-  border: var(--nw-border-width) solid var(--nw-line);
-  border-radius: var(--nw-radius-pill);
-  background: var(--nw-card);
-  color: var(--nw-ink);
-  font: inherit;
-  font-size: var(--nw-text-xs);
-  cursor: pointer;
-  transition:
-    opacity var(--nw-duration-base) var(--nw-ease-out),
-    border-color var(--nw-duration-fast) var(--nw-ease-out),
-    background-color var(--nw-duration-fast) var(--nw-ease-out);
-}
-.dashboard-03-legend--buttons .dashboard-03-legend-item[aria-pressed='true'] {
-  border-color: var(--nw-selected);
-  background: var(--nw-elevated);
-  font-weight: 600;
-}
-.dashboard-03-legend--buttons .dashboard-03-legend-item[data-dim] {
-  opacity: 0.55;
-}
-.dashboard-03-legend--buttons .dashboard-03-legend-item:focus-visible {
-  outline: none;
-  box-shadow: var(--nw-focus-ring);
-}
-
 /* ---- Tooltip --------------------------------------------------------------- */
 .dashboard-03-tip {
   position: absolute;
@@ -1114,9 +1047,6 @@
 
 /* ---- Hover (fine pointers only) ------------------------------------------- */
 @media (hover: hover) and (pointer: fine) {
-  .dashboard-03-legend--buttons .dashboard-03-legend-item:hover {
-    background: var(--nw-card-hover);
-  }
   .dashboard-03-split-part:hover {
     opacity: 0.85;
   }
