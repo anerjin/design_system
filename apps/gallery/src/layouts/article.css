@@ -675,12 +675,6 @@
   font-weight: 600;
   letter-spacing: calc(var(--nw-overline-tracking) * 0.75);
 }
-.article-code-copy[data-copied] {
-  color: var(--nw-success-strong);
-}
-.article-code-copy[data-copied] .nw-icon {
-  animation: nw-pop var(--nw-spring-bounce);
-}
 .article-code-body {
   margin: 0;
   padding: 18px 20px;

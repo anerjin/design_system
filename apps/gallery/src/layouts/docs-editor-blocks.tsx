@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { useLayoutEffect, useRef, type FormEvent, type KeyboardEvent } from 'react';
 import {
   Avatar,
   Checkbox,
@@ -13,11 +13,12 @@ import {
   ContextMenuSubContent,
   ContextMenuSubTrigger,
   ContextMenuTrigger,
+  CopyButton,
   Icon,
 } from '@neowave/core';
 import { notify } from '../shared/toast';
 import { docsBlockLabels, type DocsBlock, type DocsBlockType, type DocsMember } from './docs-editor-data';
-import { COPY_FAIL_MESSAGE, copyText } from '../shared/clipboard';
+import { COPY_FAIL_MESSAGE } from '../shared/clipboard';
 
 /* ---- Caret helpers (contentEditable="plaintext-only") ------------------------------ */
 
@@ -198,7 +199,6 @@ export function DocsBlockRow({
   onShowComments,
 }: DocsBlockRowProps) {
   const editable = useRef<HTMLElement | null>(null);
-  const [copied, setCopied] = useState(false);
   const label = docsBlockLabels[block.type];
 
   useLayoutEffect(() => {
@@ -277,22 +277,13 @@ export function DocsBlockRow({
         <div className="docs-editor-code">
           <div className="docs-editor-code-bar">
             <span>CSS</span>
-            <button
-              type="button"
-              className="docs-editor-code-copy"
-              data-copied={copied || undefined}
-              onClick={async () => {
-                if (!(await copyText(block.text))) {
-                  notify.error(COPY_FAIL_MESSAGE, { autoClose: 3500 });
-                  return;
-                }
-                setCopied(true);
-                window.setTimeout(() => setCopied(false), 1600);
-              }}
-            >
-              <Icon name={copied ? 'check' : 'copy'} size={14} aria-hidden="true" />
-              <span>{copied ? '복사됨' : '복사'}</span>
-            </button>
+            <CopyButton
+              value={block.text}
+              variant="ghost"
+              size="xs"
+              aria-label="코드 복사"
+              onError={() => notify.error(COPY_FAIL_MESSAGE, { autoClose: 3500 })}
+            />
           </div>
           <pre {...editableProps} />
         </div>

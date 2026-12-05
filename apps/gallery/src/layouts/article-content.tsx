@@ -1,7 +1,6 @@
-import { Fragment, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { Button, Icon, Table } from '@neowave/core';
+import { Fragment, type CSSProperties, type ReactNode } from 'react';
+import { CopyButton, Icon, Table } from '@neowave/core';
 import { CODE_SAMPLE, DURATION_ROWS, type DurationRow } from './article-data';
-import { copyText } from '../shared/clipboard';
 
 /** 아티클 본문 — 그림 1(히어로), 여섯 섹션, 표·코드·인용·그림 2. 제목에는 data-toc를 붙여 목차가 찾게 한다. */
 
@@ -90,22 +89,9 @@ function highlight(line: string): ReactNode[] {
   });
 }
 
-function CodeBlock({ announce }: { announce: (message: string) => void }) {
-  const [copied, setCopied] = useState(false);
-  const timer = useRef(0);
-  useEffect(() => () => window.clearTimeout(timer.current), []);
+/** 복사 결과는 CopyButton이 스스로 알린다 */
+function CodeBlock() {
   const lines = CODE_SAMPLE.source.split('\n');
-
-  const copy = async () => {
-    if (!(await copyText(CODE_SAMPLE.source))) {
-      announce('코드를 복사하지 못했어요. 직접 선택해 복사해 주세요.');
-      return;
-    }
-    setCopied(true);
-    announce('코드를 복사했어요.');
-    window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setCopied(false), 2000);
-  };
 
   return (
     <figure className="article-code">
@@ -116,16 +102,7 @@ function CodeBlock({ announce }: { announce: (message: string) => void }) {
             {CODE_SAMPLE.file}
           </span>
           <span className="article-code-lang">{CODE_SAMPLE.language}</span>
-          <Button
-            variant="ghost"
-            size="xs"
-            className="article-code-copy"
-            data-copied={copied || undefined}
-            leftIcon={<Icon name={copied ? 'check' : 'copy'} size={14} />}
-            onClick={copy}
-          >
-            {copied ? '복사됨' : '복사'}
-          </Button>
+          <CopyButton value={CODE_SAMPLE.source} variant="ghost" size="xs" className="article-code-copy" aria-label="코드 복사" />
         </div>
         <pre className="article-code-body" tabIndex={0} role="region" aria-label={`${CODE_SAMPLE.file} 코드`}>
           <code>
@@ -194,10 +171,9 @@ function ReducedFigure() {
 interface ArticleBodyProps {
   /** 목차 key → 제목 요소 id */
   idFor: (key: string) => string;
-  announce: (message: string) => void;
 }
 
-export function ArticleBody({ idFor, announce }: ArticleBodyProps) {
+export function ArticleBody({ idFor }: ArticleBodyProps) {
   const heading = (key: string) => ({ id: idFor(key), 'data-toc': key, tabIndex: -1 });
 
   return (
@@ -264,7 +240,7 @@ export function ArticleBody({ idFor, announce }: ArticleBodyProps) {
           크기에는 <code>--nw-motion</code>이라는 변수 하나를 곱합니다. 이 값은 평소에 1이고, 운영체제에서 ‘동작 줄이기’를
           켜면 0이 됩니다.
         </p>
-        <CodeBlock announce={announce} />
+        <CodeBlock />
         <p>
           이렇게 해 두면 동작 줄이기를 위한 분기를 컴포넌트마다 따로 쓸 필요가 없습니다. 거리가 0이 되니 요소는 제자리에서
           나타나고 투명도 변화만 남습니다. 미디어 쿼리는 토큰 파일 한 곳에만 있습니다.

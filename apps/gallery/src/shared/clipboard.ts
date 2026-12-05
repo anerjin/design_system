@@ -1,39 +1,15 @@
+import { copyToClipboard } from '@neowave/core';
 import { notify } from './toast';
 
 /** What to say when copying failed. */
 export const COPY_FAIL_MESSAGE = '복사하지 못했어요. 직접 선택해 복사해 주세요.';
 
 /**
- * Copies text to the clipboard and reports whether it really worked.
- * Uses the async Clipboard API, and falls back to a hidden textarea + `execCommand('copy')` where that
- * API is missing (an http LAN address is not a secure context). Never resolves `true` on failure.
+ * Copies text to the clipboard and reports whether it really worked — core `copyToClipboard`
+ * (Clipboard API, then a hidden textarea + `execCommand` off secure contexts). Never `true` on failure.
+ * For a copy button with its own "copied" state, use core `CopyButton` instead.
  */
-export async function copyText(text: string): Promise<boolean> {
-  try {
-    if (navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(text);
-      return true;
-    }
-  } catch {
-    // fall through to the legacy path
-  }
-  try {
-    const area = document.createElement('textarea');
-    area.value = text;
-    area.setAttribute('readonly', '');
-    area.style.position = 'fixed';
-    area.style.opacity = '0';
-    const active = document.activeElement as HTMLElement | null;
-    document.body.append(area);
-    area.select();
-    const ok = document.execCommand('copy');
-    area.remove();
-    active?.focus?.({ preventScroll: true });
-    return ok;
-  } catch {
-    return false;
-  }
-}
+export const copyText = copyToClipboard;
 
 /**
  * Copies and shows the outcome as a toast: `ok` on success, `fail` on failure (never the success text

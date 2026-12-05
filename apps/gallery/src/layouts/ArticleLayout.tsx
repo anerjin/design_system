@@ -444,7 +444,7 @@ export function ArticleLayout() {
               </div>
 
               <ArticleHero />
-              <ArticleBody idFor={idFor} announce={announce} />
+              <ArticleBody idFor={idFor} />
 
               <footer className="article-foot">
                 <ul className="article-tags" aria-label="태그">
