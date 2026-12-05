@@ -203,13 +203,11 @@ export function RolesMatrixModule() {
   const save = () => {
     if (saving || !changes) return;
     const snapshot = draft;
-    const count = changes;
     setStatus('saving');
     announce('권한 변경 사항을 저장하는 중입니다.');
     later(() => {
       setSaved(snapshot);
-      setStatus('saved');
-      announce(`권한 변경 ${count}개를 저장했습니다.`);
+      setStatus('saved'); // 저장 바(ActionBar saved)가 "변경 사항을 저장했습니다"를 알린다
       keepFocus();
       later(() => setStatus((current) => (current === 'saved' ? 'idle' : current)), 2600);
     }, 1100);
@@ -471,31 +469,24 @@ export function RolesMatrixModule() {
       <ActionBar
         ref={barRef}
         open={showBar}
-        count={savedMessage ? undefined : changes}
+        count={changes}
         label={
-          savedMessage ? (
-            <span className="roles-matrix-savebar-done">
-              <Icon name="circle-check" size={16} />
-              변경 사항을 저장했습니다
-            </span>
-          ) : (
-            <>
-              개 변경됨
-              {saving && <span className="roles-matrix-savebar-pending">저장 중…</span>}
-            </>
-          )
+          <>
+            개 변경됨
+            {saving && <span className="roles-matrix-savebar-pending">저장 중…</span>}
+          </>
         }
+        saved={savedMessage}
+        savedLabel="변경 사항을 저장했습니다"
         actions={
-          savedMessage ? undefined : (
-            <>
-              <Button size="sm" variant="ghost" disabled={saving} onClick={revert}>
-                되돌리기
-              </Button>
-              <Button size="sm" color="primary" loading={saving} onClick={save}>
-                저장
-              </Button>
-            </>
-          )
+          <>
+            <Button size="sm" variant="ghost" disabled={saving} onClick={revert}>
+              되돌리기
+            </Button>
+            <Button size="sm" color="primary" loading={saving} onClick={save}>
+              저장
+            </Button>
+          </>
         }
       />
 

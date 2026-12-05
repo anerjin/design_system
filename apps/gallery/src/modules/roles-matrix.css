@@ -273,13 +273,4 @@
   color: var(--nw-ink-muted);
   animation: nw-fade-in var(--nw-transition-fast);
 }
-.roles-matrix-savebar-done {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  animation: nw-fade-in var(--nw-transition-base);
-}
-.roles-matrix-savebar-done > svg {
-  color: var(--nw-success);
-}
 

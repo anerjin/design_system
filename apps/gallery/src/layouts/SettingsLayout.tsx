@@ -493,27 +493,20 @@ export function SettingsLayout() {
         <ActionBar
           open={showBar}
           className="settings-savebar"
-          label={
-            saving === 'done' ? (
-              <span className="settings-savebar-done">
-                <Icon name="circle-check" size={16} /> 저장했습니다
-              </span>
-            ) : (
-              barText
-            )
-          }
+          label={barText}
+          saved={saving === 'done'}
           actions={
             <>
               <Button size="sm" variant="ghost" disabled={saving !== 'idle'} onClick={revert}>
                 되돌리기
               </Button>
-              <Button size="sm" color="primary" loading={saving === 'saving'} disabled={saving === 'done'} onClick={save}>
+              <Button size="sm" color="primary" loading={saving === 'saving'} onClick={save}>
                 저장
               </Button>
             </>
           }
         />
-        <LiveRegion message={showBar ? barText : ''} />
+        <LiveRegion message={showBar && saving !== 'done' ? barText : ''} />
       </main>
 
       <Modal

@@ -174,21 +174,12 @@
 }
 
 /* ---- Save bar ---------------------------------------------------------- */
-/* core ActionBar (sticky-bottom); only its place in the column and the saved tick */
+/* core ActionBar (sticky-bottom, saved); only its place in the column */
 .settings-savebar {
   /* the content column: 760px less its side padding */
   width: calc(100% - 2 * clamp(16px, 4cqi, 40px));
   max-width: calc(760px - 2 * clamp(16px, 4cqi, 40px));
   margin-inline: auto;
-}
-.settings-savebar-done {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.settings-savebar-done > svg {
-  color: var(--nw-success-strong);
-  animation: nw-pop var(--nw-spring-bounce);
 }
 
 /* ---- Responsive -------------------------------------------------------- */
