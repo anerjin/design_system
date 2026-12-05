@@ -1,0 +1,16 @@
+/* 가짜 QR 그림 (fake-qr.tsx) — Scope: .fake-qr. tokens only.
+ * 크기 · 안쪽 여백은 쓰는 화면이 자기 클래스에 --fake-qr-size · --fake-qr-pad를 둔다(이 규칙과 우선순위가 다투지 않게).
+ *
+ * Motion: 나타날 때 페이드(nw-fade-in). Reduced motion: 같음(움직임 없음).
+ */
+.fake-qr {
+  flex: none;
+  width: var(--fake-qr-size, 152px);
+  height: var(--fake-qr-size, 152px);
+  padding: var(--fake-qr-pad, 8px);
+  border-radius: var(--nw-radius-md);
+  background: var(--nw-card);
+  color: var(--nw-ink);
+  fill: currentColor;
+  animation: nw-fade-in var(--nw-duration-base) var(--nw-ease-out);
+}

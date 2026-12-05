@@ -19,7 +19,7 @@ import { won } from '../shared/format';
 import { emailError } from '../shared/validate';
 import { notify } from '../shared/toast';
 import { TIERS, type Tier } from './landing-event-data';
-import { LandingSiteQr } from './landing-site-qr';
+import { FakeQr } from './fake-qr';
 
 /* 행사 랜딩의 티켓: 종류 고르기 → 수량 → 합계 → 구매 창(구매자 검사 → 결제 중 → 티켓 발급). 서버로 보내지 않는다. */
 
@@ -232,7 +232,7 @@ export function EventTickets() {
                   3월 18–19일 · 성수 아트홀 · {order.qty}명
                 </span>
               </div>
-              <LandingSiteQr seed={order.code} className="landing-event-ticket-qr" />
+              <FakeQr seed={order.code} className="landing-event-ticket-qr" />
             </div>
             <p>
               <strong>{order.email}</strong>로 티켓과 영수증을 보냈어요. 입장할 때 QR을 보여 주세요.

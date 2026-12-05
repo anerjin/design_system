@@ -1,8 +1,11 @@
+import './fake-qr.css';
 import { useMemo } from 'react';
 
 /*
- * 랜딩 데모의 가짜 QR(앱 받기 창, 행사 티켓) — 씨앗마다 다른 무늬가 나오지만 읽히지는 않는다.
- * 색은 currentColor, 크기와 바탕은 .landing-site-qr(landing-site.css).
+ * 가짜 QR 그림 — 데모의 앱 받기 창(랜딩 앱), 행사 · 공연 티켓. 씨앗(seed)마다 다른 무늬가 나오지만 읽히지는 않는다.
+ *   <FakeQr seed className />
+ * 장식이라 aria-hidden — 옆에 글(입장 코드 · 안내)을 둔다. 색은 currentColor(잉크), 바탕은 카드 색.
+ * 크기 · 안쪽 여백은 화면 클래스에서 --fake-qr-size(152px) · --fake-qr-pad(8px)로 — 불러오는 순서와 상관없이 맞는다.
  */
 
 const SIZE = 25;
@@ -12,7 +15,13 @@ const FINDERS = [
   [0, SIZE - 7],
 ] as const;
 
-export function LandingSiteQr({ seed, className }: { seed: string; className?: string }) {
+export interface FakeQrProps {
+  /** 같은 씨앗이면 같은 무늬 */
+  seed: string;
+  className?: string;
+}
+
+export function FakeQr({ seed, className }: FakeQrProps) {
   const cells = useMemo(() => {
     let state = [...seed].reduce((sum, char) => sum * 31 + char.charCodeAt(0), 7) >>> 0;
     const random = () => {
@@ -30,7 +39,7 @@ export function LandingSiteQr({ seed, className }: { seed: string; className?: s
   }, [seed]);
 
   return (
-    <svg className={className ? `landing-site-qr ${className}` : 'landing-site-qr'} viewBox={`-2 -2 ${SIZE + 4} ${SIZE + 4}`} aria-hidden="true">
+    <svg className={className ? `fake-qr ${className}` : 'fake-qr'} viewBox={`-2 -2 ${SIZE + 4} ${SIZE + 4}`} aria-hidden="true">
       {cells.map(([x, y]) => (
         <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" />
       ))}

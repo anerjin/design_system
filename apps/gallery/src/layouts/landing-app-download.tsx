@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { Button, FieldsetHint, Icon, Input, Label, Modal, Radio, RadioGroup } from '@neowave/core';
 import { STORES, type StoreId } from './landing-app-data';
-import { LandingSiteQr } from './landing-site-qr';
+import { FakeQr } from './fake-qr';
 
 /* 앱 받기: 스토어 버튼(첫 화면·마지막 띠) + 받기 창(QR, 문자로 링크 받기). 서버로 보내지 않는다. */
 
@@ -101,7 +101,7 @@ export function AppDownloadModal({
         </RadioGroup>
 
         <figure className="landing-app-qr-frame">
-          <LandingSiteQr seed={current.id} />
+          <FakeQr seed={current.id} />
           <figcaption>휴대폰 카메라로 비추면 {current.label}의 루티 페이지가 열려요.</figcaption>
         </figure>
 

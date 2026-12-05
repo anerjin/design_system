@@ -3,11 +3,11 @@ import { Badge, DescriptionList } from '@neowave/core';
 import { DEMO_HALL, gradeOf, seatIndex, seatName, type Seat } from '../modules/seat-hall';
 import { clock, dayText } from '../shared/time';
 import { SHOW, type Booking } from './event-seats-data';
-import { LandingSiteQr } from './landing-site-qr';
+import { FakeQr } from './fake-qr';
 
 /*
  * 공연 예매를 마친 뒤의 모바일 티켓 — 좌석 한 개에 한 장. 왼쪽은 공연 · 날짜 · 시간 · 좌석, 오른쪽 떼는 쪽은 입장 코드.
- * 두 쪽 사이는 점선과 위아래 반원 홈(event-seats.css). 입장 코드 그림은 랜딩의 가짜 QR(landing-site-qr — 읽히지 않는다).
+ * 두 쪽 사이는 점선과 위아래 반원 홈(event-seats.css). 입장 코드 그림은 가짜 QR(fake-qr — 읽히지 않는다).
  */
 
 const INDEX = seatIndex(DEMO_HALL);
@@ -47,7 +47,7 @@ export function EventTickets({ booking }: { booking: Booking }) {
             />
           </div>
           <div className="event-seats-ticket-stub">
-            <LandingSiteQr seed={`${booking.id}-${seat.id}`} className="event-seats-ticket-qr" />
+            <FakeQr seed={`${booking.id}-${seat.id}`} className="event-seats-ticket-qr" />
             <span className="event-seats-ticket-code">
               입장 코드 {booking.id.slice(-5)}-{index + 1}
             </span>

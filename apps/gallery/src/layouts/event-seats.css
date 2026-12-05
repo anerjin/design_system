@@ -332,15 +332,9 @@
   padding: 16px 12px;
   border-inline-start: 2px dashed var(--nw-line);
 }
-/* landing-site.css의 .landing-site-qr(152px)보다 앞서게 두 클래스로 */
-.event-seats-ticket .event-seats-ticket-qr {
-  width: 76px;
-  height: 76px;
-  padding: 4px;
-  border-radius: var(--nw-radius-sm);
-  background: var(--nw-card);
-  color: var(--nw-ink);
-  fill: currentColor;
+.event-seats-ticket-qr {
+  --fake-qr-size: 76px;
+  --fake-qr-pad: 4px;
 }
 .event-seats-ticket-code {
   color: var(--nw-ink-muted);

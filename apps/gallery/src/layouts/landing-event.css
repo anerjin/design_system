@@ -700,10 +700,9 @@
   font-size: var(--nw-text-sm);
   letter-spacing: var(--nw-tracking-display);
 }
-.landing-event-ticket .landing-event-ticket-qr {
-  width: 96px;
-  height: 96px;
-  padding: 6px;
+.landing-event-ticket-qr {
+  --fake-qr-size: 96px;
+  --fake-qr-pad: 6px;
 }
 .landing-event-issued-code {
   display: inline-flex;
