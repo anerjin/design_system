@@ -22,7 +22,7 @@
 | 알림 띠 | `Alert` · 잠깐 뜨는 알림 → 갤러리에서는 `notify`(shared/toast) |
 | 표(정렬·선택·고정 헤더) | `Table` — 카드 한 칸처럼 좁으면 `List` |
 | 한 줄에 여러 칸인 목록(이름·설명·버튼) | `List` (`items` 모드, 행마다 클래스·애니메이션이 필요하면 children 모드 + `nw-list__row`/`nw-list__grow`) |
-| 지표 숫자 | `Stat`(카드 안에서는 `bare`, 증감 알약 `items[].delta` — `{ value, format, goodWhen }`) · 차트 `Chart`(Chart.js, 색은 토큰, 카드 제목과 겹치면 `hideTitle`) · 범례 `Legend`(색을 안 주면 Chart 계열 순서, `onToggle`이면 켜고 끄는 버튼) |
+| 지표 숫자 | `Stat`(카드 안에서는 `bare`, 작은 카드 하나에 지표 하나면 `size="sm"` — 값이 카드 폭을 따라 줄고 설명이 줄바꿈, 증감 알약 `items[].delta` — `{ value, format, goodWhen }`) · KPI 카드 줄은 갤러리 `layouts/MetricCards.tsx` · 차트 `Chart`(Chart.js, 색은 토큰, 카드 제목과 겹치면 `hideTitle`) · 범례 `Legend`(색을 안 주면 Chart 계열 순서, `onToggle`이면 켜고 끄는 버튼) |
 | 진행률 | `Progress`(라벨·막대·값 한 줄 `layout="inline"`, 칸 나뉜 막대·비밀번호 강도 `segments`) · 원형 `RadialProgress` · 단계 `Steps` · 시간 흐름 `Timeline` |
 | 상태 점 / 글자 붙은 상태 / 안 읽은 수·개수 | `Status` / `Badge` / `Badge count={n} max={99}`(한 자리면 원, 넘으면 `99+`) |
 | 사람 | `Avatar`(`name`이면 이니셜 자동, `size` 2xs~xl — `--_size`를 덮지 않는다) · 겹친 줄 `AvatarGroup` · 아바타+이름+한 줄 `AvatarLabel` · 알림 수 `Indicator` |
@@ -42,6 +42,8 @@
 | 설정 한 줄(이름·설명 | 컨트롤) | `SettingRow label description icon` + 자식에 Toggle·Select 등(이름이 컨트롤 라벨, 설명은 aria-describedby) |
 | 태그·주제 알약 고르기(여럿) · 알약 필터(하나) | `Checkbox variant="chip"` · `Radio variant="chip"` — aria-pressed 알약 버튼을 직접 짜지 않는다. 기간 같은 짧은 묶음은 `Join segmented` |
 | 카드 | `Card`(`Card.Header/Body/Footer/Title`) · 겹친 카드 `Stack` · 구분선 `Divider` |
+| 이름–값 목록(상세 정보, 요약·합계) | `DescriptionList items layout`(side 이름 열 맞춤 · row 값 끝 · stack 위아래), `divided`, 좁은 곳 `size="sm"`, 합계 줄 `items[].emphasis` — `<dl>`를 손으로 쓰지 않는다 |
+| 목록·표 위 검색·거르기 줄 | `FilterBar search actions` + 자식에 Select·Join·Toggle — 검색이 남는 폭, Select 10rem부터, 좁으면 줄바꿈. 화면 CSS로 `-toolbar`·`-search` 폭을 만들지 않는다 |
 | 키 표시 | `Kbd`, `KbdGroup` · 단축키 안내 목록(? 대화상자) `ShortcutList` (`items`/`groups`, 대안·조합·`between`) |
 | 링크·경로 | `Link`(`as`로 라우터 Link), `Breadcrumb`, `Pagination` |
 | 모바일 하단 탭 | `Dock` |
@@ -70,7 +72,7 @@
 | `motion.ts` | `prefersReducedMotion()`, `scrollBehavior()` | 로컬 `matchMedia` |
 | `keyboard.ts` | `isTypingTarget(target, { except })` — 전역 단축키가 입력칸을 비켜설 때 | 화면마다 다른 `isTyping` 복사 |
 
-여러 레이아웃이 함께 쓰는 부품: `layouts/WorkspaceSidebar.tsx`, `layouts/dashboardShared.tsx`(카드 순차 진입 `stagger(i)`, `useSectionNav`/`SectionMenu`, `useTokenColors`).
+여러 레이아웃이 함께 쓰는 부품: `layouts/WorkspaceSidebar.tsx`, `layouts/dashboardShared.tsx`(카드 순차 진입 `stagger(i)`, `useSectionNav`/`SectionMenu`, `useTokenColors`), `layouts/MetricCards.tsx`(지표 카드 줄 — Card + Stat sm, N → 2 → 1, `figurePosition`·`variant`), `layouts/AdminConsole.tsx`(관리 콘솔 틀 — 사이드바 + 페이지 제목, 사용자·주문·로그 화면).
 모듈 틀: `modules/ModuleFrame.tsx`. 모듈 공용 배치 클래스: `modules/modules.css`의 `module-row`·`module-stack`·`module-form`·`module-field`·`module-fill`·`module-muted`·`module-small`·`module-note`(module.md §3). 빈 상태는 `module-empty`가 아니라 core `EmptyState`. 예제 배치 클래스: `packages/neowave/src/styles/examples.css`(`ex-*`).
 
 ## PAGE ID로 위치 찾기
