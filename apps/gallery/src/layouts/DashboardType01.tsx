@@ -15,7 +15,6 @@ import {
   SectionHeading,
   Select,
   SlidingNumber,
-  Stat,
   Table,
   type BadgeProps,
   type ChartProps,
@@ -35,6 +34,7 @@ import './dashboard.css';
 import { DashboardDaily } from './DashboardHighlights';
 import { DashboardCumulativeChart, DashboardProjectCharts } from './DashboardProjectCharts';
 import { SectionMenu, stagger, useSectionNav, useTokenColors } from './dashboardShared';
+import { MetricCards } from './MetricCards';
 import { downloadCsv } from '../shared/download';
 import { formatNumber, signedPercent } from '../shared/format';
 import { newId } from '../shared/ids';
@@ -345,15 +345,7 @@ export function DashboardType01() {
               </>
             }
           />
-          <div className="dashboard-metrics">
-            {metrics.map((item, index) => (
-              <Card key={item.id} variant="border" size="sm" className="dashboard-metric" style={stagger(index)}>
-                <Card.Body>
-                  <Stat bare countUp items={[{ ...item, figure: <Icon name={item.icon} size={17} /> }]} />
-                </Card.Body>
-              </Card>
-            ))}
-          </div>
+          <MetricCards label="프로젝트 지표" items={metrics} />
           <div className="dashboard-primary-charts">
             <Card variant="border" className="dashboard-panel dashboard-trend" style={stagger(4)}>
               <Card.Header>

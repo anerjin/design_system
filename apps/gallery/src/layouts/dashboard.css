@@ -164,7 +164,6 @@
 }
 
 /* ---- Grids ---------------------------------------------------------- */
-.dashboard-metrics,
 .dashboard-primary-charts {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -188,29 +187,9 @@
 
 /* ---- Cards ---------------------------------------------------------- */
 /* Entrance: once, staggered by --i (stagger() in dashboardShared.tsx) */
-.dashboard-metric,
 .dashboard-panel {
   animation: nw-rise-in var(--nw-duration-slow) var(--nw-ease-out) backwards;
   animation-delay: calc(min(var(--i, 0), 10) * var(--nw-stagger));
-}
-.dashboard-metric {
-  min-width: 0;
-  overflow: hidden;
-  border-radius: var(--nw-radius-md);
-}
-/* Stat bare in a small Card: the card is the surface, only the figure sizes stay */
-.dashboard-metric .nw-stat__value {
-  font-size: var(--nw-text-3xl);
-  font-weight: var(--nw-weight-strong);
-  line-height: var(--nw-text-3xl-leading);
-}
-.dashboard-metric .nw-stat__figure {
-  align-self: start;
-  color: var(--nw-ink-muted);
-}
-.dashboard-metric .nw-stat__desc {
-  font-size: var(--nw-text-xs);
-  white-space: normal;
 }
 .dashboard-panel {
   min-width: 0;
@@ -618,7 +597,6 @@
     --dashboard-pad: 24px;
     grid-template-columns: 220px minmax(0, 1fr);
   }
-  .dashboard-metrics,
   .dashboard-primary-charts {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -735,12 +713,6 @@
   .dashboard-period {
     flex: 1;
     width: auto;
-  }
-  .dashboard-metric .nw-stat__value {
-    font-size: var(--nw-text-2xl);
-  }
-  .dashboard-metric .nw-stat__figure {
-    display: none;
   }
   .dashboard-panel > .nw-card__body {
     padding: 16px;

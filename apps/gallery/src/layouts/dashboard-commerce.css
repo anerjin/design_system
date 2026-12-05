@@ -159,32 +159,9 @@
 
 /* ---- Cards ---------------------------------------------------------- */
 /* Entrance: once, staggered by --i (stagger() in dashboardShared.tsx) */
-.commerce-metric,
 .commerce-panel {
   animation: nw-rise-in var(--nw-duration-slow) var(--nw-ease-out) backwards;
   animation-delay: calc(min(var(--i, 0), 10) * var(--nw-stagger));
-}
-.commerce-metrics {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--commerce-gap);
-}
-/* Each metric card is a container: the value scales with the card, so ₩ amounts never clip */
-.commerce-metric {
-  container-type: inline-size;
-  min-width: 0;
-  overflow: hidden;
-}
-/* Stat bare in a small Card. The icon tile and its place above the title come from Stat
-   (figurePosition="top", figureTile); only the value's size follows the card here. */
-.commerce-metric .nw-stat__value {
-  font-size: clamp(1.125rem, 12cqi, var(--nw-text-3xl));
-  font-weight: var(--nw-weight-strong);
-  line-height: var(--nw-text-3xl-leading);
-}
-.commerce-metric .nw-stat__desc {
-  font-size: var(--nw-text-xs);
-  white-space: normal;
 }
 .commerce-chart-grid {
   display: grid;
@@ -667,11 +644,6 @@
   }
   .commerce-table-body .nw-table__table :is(th, td):nth-child(2) {
     display: none;
-  }
-}
-@container commerce-main (min-width: 900px) {
-  .commerce-metrics {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 @container commerce-main (max-width: 620px) {

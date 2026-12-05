@@ -14,7 +14,6 @@ import {
   RadialProgress,
   SectionHeading,
   Select,
-  Stat,
   Table,
   Toggle,
   type BadgeProps,
@@ -33,6 +32,7 @@ import {
 } from './dashboardCommerceData';
 import './dashboard-commerce.css';
 import { SectionMenu, stagger, useSectionNav } from './dashboardShared';
+import { MetricCards } from './MetricCards';
 import { formatNumber, signedPercent, won } from '../shared/format';
 
 const SECTIONS = ['overview', 'orders', 'campaigns'] as const;
@@ -246,26 +246,12 @@ export function DashboardType02() {
               />
             }
           />
-          <div className="commerce-metrics">
-            {metrics.map((metric, index) => (
-              <Card key={metric.id} size="sm" className="commerce-metric" style={stagger(index)}>
-                <Card.Body>
-                  <Stat
-                    bare
-                    countUp
-                    figurePosition="top"
-                    items={[
-                      {
-                        ...metric,
-                        figure: <Icon name={metric.icon} size={20} />,
-                        figureTile: index === 0 ? 'solid' : 'soft',
-                      },
-                    ]}
-                  />
-                </Card.Body>
-              </Card>
-            ))}
-          </div>
+          <MetricCards
+            label="스토어 지표"
+            variant="normal"
+            figurePosition="top"
+            items={metrics.map((metric, index) => ({ ...metric, figureTile: index === 0 ? 'solid' : 'soft' }))}
+          />
           <div className="commerce-chart-grid">
             <Card className="commerce-panel" style={stagger(4)}>
               <Card.Header>
