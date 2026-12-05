@@ -108,7 +108,8 @@
   }
   .nw-section-heading--lg {
     --_title: clamp(1.625rem, 0.8rem + 2.6cqi, 2.75rem);
-    --_lead: var(--nw-text-lg);
+    /* base in a narrow box, lg once there is room */
+    --_lead: clamp(var(--nw-text-base), 0.875rem + 0.5cqi, var(--nw-text-lg));
     --_gap: 0.875rem;
   }
   .nw-section-heading--lg .nw-section-heading__title {
