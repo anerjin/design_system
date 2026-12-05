@@ -71,8 +71,8 @@ const KNOWN = [
   },
   {
     name: '첨부 파일 칩(이름·크기·첨부 취소)',
-    test: (f) => /\.tsx$/.test(f.name) && /첨부 취소/.test(f.src),
-    answer: '후보 — core 첨부 칩',
+    test: (f) => /\.tsx$/.test(f.name) && /첨부 취소/.test(f.src) && !/<Attachment\b/.test(f.src),
+    answer: 'core Attachment (sm 알약 · md 카드, progress·error·onRemove·action)',
   },
   {
     name: '직접 짠 접기 머리(aria-expanded 버튼 + 셰브런)',

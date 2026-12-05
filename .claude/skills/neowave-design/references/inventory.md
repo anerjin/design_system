@@ -37,6 +37,10 @@
 | 버튼 | `Button`(`color`, `variant`, `size`, `leftIcon`, square/circle), 켜짐/꺼짐(좋아요·북마크·반응) `pressed`, 글 사이 링크 버튼 `variant="link" inline`, 떠 있는 버튼 `Fab`, 두 상태 바꾸기 `Swap` |
 | 복사 버튼(복사 → 복사됨 → 돌아옴) | `CopyButton value`(`iconOnly`+`label`, `copiedLabel`, 실패 알림 내장) · 버튼 없이 복사만 `copyToClipboard`(갤러리는 `shared/clipboard`의 `copyText`·`copyWithToast`) |
 | 테마 바꾸기 | `ThemeController axis="mode|theme|brand"`, `applyAppearance`, `useAppearance` |
+| 첨부 파일(이름·크기·첨부 취소, 업로드 진행·오류, 내려받기) | `Attachment` — 입력창 위 대기 목록 `size="sm"`(알약), 업로드·메시지·메일 속 파일 `md`(카드) · `progress`(100 미만이면 막대)·`error`·`onRemove`·`action`(내려받기 `Button as="a"`)·종류 색 `tone`. 목록 `<ul>` 간격은 화면 |
+| 선택·저장 막대(n개 선택됨 + 동작 + 해제) | `ActionBar open count label actions onClear` (`position` sticky-bottom·inline, ←→ 이동·Escape 해제) |
+| 설정 한 줄(이름·설명 | 컨트롤) | `SettingRow label description icon` + 자식에 Toggle·Select 등(이름이 컨트롤 라벨, 설명은 aria-describedby) |
+| 태그·주제 알약 고르기(여럿) · 알약 필터(하나) | `Checkbox variant="chip"` · `Radio variant="chip"` — aria-pressed 알약 버튼을 직접 짜지 않는다. 기간 같은 짧은 묶음은 `Join segmented` |
 | 카드 | `Card`(`Card.Header/Body/Footer/Title`) · 겹친 카드 `Stack` · 구분선 `Divider` |
 | 키 표시 | `Kbd`, `KbdGroup` · 단축키 안내 목록(? 대화상자) `ShortcutList` (`items`/`groups`, 대안·조합·`between`) |
 | 링크·경로 | `Link`(`as`로 라우터 Link), `Breadcrumb`, `Pagination` |
