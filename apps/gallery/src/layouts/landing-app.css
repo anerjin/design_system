@@ -12,9 +12,45 @@
  *  - Reviews: score bars fill once the summary is revealed; filtering remounts the cards with a staggered rise.
  * Reduced motion: every distance and starting scale is × --nw-motion (0) — things only fade.
  *
+ * Colour: UI stays gray. Content in the phone screens takes category colours by meaning — the number comes from
+ * landing-app-data (HABIT_KINDS, STREAK_CATEGORY, REPORT_CATEGORY) as data-cat on a .landing-app-cat element, which
+ * sets --landing-app-cat(-soft/-strong) for its parts. Review stars stay the warning status colour.
+ *
  * Type: only the landing-type roles (landing-type.css) — --landing-weight-*, --landing-text-*, --nw-ink / --nw-ink-muted.
  * The phone screens are a demo app: they keep its small UI sizes (lines marked "art") but their weights use the roles too.
  */
+
+/* ---- Category colour by number (data-cat) ------------------------------- */
+.landing-app-cat[data-cat='1'] {
+  --landing-app-cat: var(--nw-cat-1);
+  --landing-app-cat-soft: var(--nw-cat-1-soft);
+  --landing-app-cat-strong: var(--nw-cat-1-strong);
+}
+.landing-app-cat[data-cat='2'] {
+  --landing-app-cat: var(--nw-cat-2);
+  --landing-app-cat-soft: var(--nw-cat-2-soft);
+  --landing-app-cat-strong: var(--nw-cat-2-strong);
+}
+.landing-app-cat[data-cat='3'] {
+  --landing-app-cat: var(--nw-cat-3);
+  --landing-app-cat-soft: var(--nw-cat-3-soft);
+  --landing-app-cat-strong: var(--nw-cat-3-strong);
+}
+.landing-app-cat[data-cat='4'] {
+  --landing-app-cat: var(--nw-cat-4);
+  --landing-app-cat-soft: var(--nw-cat-4-soft);
+  --landing-app-cat-strong: var(--nw-cat-4-strong);
+}
+.landing-app-cat[data-cat='5'] {
+  --landing-app-cat: var(--nw-cat-5);
+  --landing-app-cat-soft: var(--nw-cat-5-soft);
+  --landing-app-cat-strong: var(--nw-cat-5-strong);
+}
+.landing-app-cat[data-cat='6'] {
+  --landing-app-cat: var(--nw-cat-6);
+  --landing-app-cat-soft: var(--nw-cat-6-soft);
+  --landing-app-cat-strong: var(--nw-cat-6-strong);
+}
 
 /* ---- Hero ---------------------------------------------------------------- */
 .landing-app-hero {
@@ -150,7 +186,7 @@
   white-space: nowrap;
 }
 .landing-app-float > svg {
-  color: var(--nw-warning-strong);
+  color: var(--landing-app-cat);
 }
 .landing-app-float--a {
   top: 18%;
@@ -159,9 +195,6 @@
 .landing-app-float--b {
   right: max(0px, 50% - 270px);
   bottom: 22%;
-}
-.landing-app-float--b > svg {
-  color: var(--nw-info-strong);
 }
 @media (prefers-reduced-motion: no-preference) {
   .landing-app-float {
@@ -217,14 +250,7 @@
   gap: 8px;
 }
 .landing-app-streak {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px 8px;
-  border-radius: var(--nw-radius-pill);
-  background: color-mix(in srgb, var(--nw-warning) 16%, transparent);
-  color: var(--nw-warning-strong);
-  font-weight: var(--landing-weight-title);
+  flex: none;
 }
 .landing-app-today-progress {
   display: flex;
@@ -291,13 +317,16 @@
     background: var(--nw-card-hover);
   }
 }
-.landing-app-habit-icon {
+/* A habit's kind: icon chip in its category tint (today list and template grid) */
+.landing-app-kind-icon {
   display: grid;
+  flex: none;
   place-items: center;
   width: 26px;
   height: 26px;
   border-radius: var(--nw-radius-sm);
-  background: var(--nw-surface);
+  background: var(--landing-app-cat-soft);
+  color: var(--landing-app-cat-strong);
 }
 .landing-app-habit-text {
   display: grid;
@@ -340,9 +369,9 @@
   text-decoration-color: currentColor;
 }
 .landing-app-habit[aria-pressed='true'] .landing-app-habit-check {
-  border-color: var(--nw-selected);
-  background: var(--nw-selected);
-  color: var(--nw-selected-content);
+  border-color: var(--landing-app-cat);
+  background: var(--landing-app-cat);
+  color: var(--nw-cat-content);
   animation: nw-pop var(--nw-spring-pop);
 }
 .landing-app-today-done {
@@ -352,8 +381,8 @@
   gap: 6px;
   padding: 8px;
   border-radius: var(--nw-radius-pill);
-  background: color-mix(in srgb, var(--nw-success) 16%, transparent);
-  color: var(--nw-success-strong);
+  background: var(--landing-app-cat-soft);
+  color: var(--landing-app-cat-strong);
   font-weight: var(--landing-weight-title);
   animation: nw-pop var(--nw-spring-bounce);
 }
@@ -396,6 +425,10 @@
   background: var(--nw-elevated);
   box-shadow: var(--nw-shadow-md);
   animation: landing-app-drop var(--nw-duration-slow) var(--nw-ease-out) 500ms both;
+}
+.landing-app-remind-toast > svg {
+  flex: none;
+  color: var(--landing-app-cat);
 }
 .landing-app-remind-toast > span {
   display: grid;
@@ -472,13 +505,10 @@
   position: relative;
   height: var(--landing-app-bar);
   border-radius: var(--nw-radius-xs) var(--nw-radius-xs) 0 0;
-  background: var(--nw-tone-3);
+  background: var(--landing-app-cat);
   transform-origin: bottom;
   animation: landing-app-grow var(--nw-duration-slow) var(--nw-ease-out) both;
   animation-delay: calc(300ms + var(--i, 0) * var(--nw-stagger) * 2);
-}
-.landing-app-report-bar[data-best] {
-  background: var(--nw-selected);
 }
 @keyframes landing-app-grow {
   from {
@@ -502,7 +532,7 @@
 }
 .landing-app-report-note > svg {
   flex: none;
-  color: var(--nw-success-strong);
+  color: var(--landing-app-cat-strong);
 }
 
 /* ---- How it works (core Tabs) ------------------------------------------- */

@@ -1,4 +1,4 @@
-import type { IconName } from '@neowave/core';
+import type { BadgeCategory, IconName } from '@neowave/core';
 import type { FaqCategory, FaqItem } from '../modules/FaqModule';
 import type { LandingSiteFooterColumn, LandingSiteLink } from './landing-site';
 
@@ -13,15 +13,32 @@ export const APP_SECTIONS: LandingSiteLink[] = [
   { id: 'faq', label: '자주 묻는 질문' },
 ];
 
-export type Habit = { id: string; icon: IconName; label: string; detail: string };
+/*
+ * 색 — UI(버튼 · 메뉴 · 제목 · 기능 아이콘 · 스토어 버튼)는 회색이고, 휴대폰 화면 속 콘텐츠만 분류색을 쓴다.
+ * 습관 종류마다 번호 하나(어느 화면에서나 같은 색), 연속 기록 · 오늘 달성은 성취라는 종류 하나, 주간 리포트는 한 계열.
+ * 후기 별점만 상태색(warning)이다.
+ */
+export type HabitKind = 'health' | 'move' | 'learn' | 'record';
+export const HABIT_KINDS: Record<HabitKind, { label: string; category: BadgeCategory }> = {
+  health: { label: '건강', category: 3 },
+  move: { label: '운동', category: 4 },
+  learn: { label: '학습', category: 1 },
+  record: { label: '기록', category: 5 },
+};
+/** 연속 기록 · 오늘 루틴 달성 */
+export const STREAK_CATEGORY: BadgeCategory = 2;
+/** 주간 리포트 막대(한 계열) */
+export const REPORT_CATEGORY: BadgeCategory = 1;
+
+export type Habit = { id: string; kind: HabitKind; icon: IconName; label: string; detail: string };
 
 /** 휴대폰 첫 화면의 오늘 루틴 — 눌러서 완료를 표시한다 */
 export const HABITS: Habit[] = [
-  { id: 'water', icon: 'droplet', label: '물 2L 마시기', detail: '8잔 중 6잔' },
-  { id: 'stretch', icon: 'dumbbell', label: '아침 스트레칭', detail: '10분' },
-  { id: 'read', icon: 'book-open', label: '책 20쪽 읽기', detail: '저녁 9시' },
-  { id: 'walk', icon: 'leaf', label: '점심 산책', detail: '15분' },
-  { id: 'journal', icon: 'pen-tool', label: '하루 세 줄 일기', detail: '자기 전' },
+  { id: 'water', kind: 'health', icon: 'droplet', label: '물 2L 마시기', detail: '8잔 중 6잔' },
+  { id: 'stretch', kind: 'move', icon: 'dumbbell', label: '아침 스트레칭', detail: '10분' },
+  { id: 'read', kind: 'learn', icon: 'book-open', label: '책 20쪽 읽기', detail: '저녁 9시' },
+  { id: 'walk', kind: 'move', icon: 'leaf', label: '점심 산책', detail: '15분' },
+  { id: 'journal', kind: 'record', icon: 'pen-tool', label: '하루 세 줄 일기', detail: '자기 전' },
 ];
 
 export const STORES = [
@@ -91,13 +108,13 @@ export const HOW_STEPS = [
 ] as const;
 export type HowStep = (typeof HOW_STEPS)[number]['key'];
 
-export const TEMPLATES: { icon: IconName; label: string }[] = [
-  { icon: 'droplet', label: '물 마시기' },
-  { icon: 'book-open', label: '독서' },
-  { icon: 'dumbbell', label: '운동' },
-  { icon: 'leaf', label: '산책' },
-  { icon: 'coffee', label: '커피 줄이기' },
-  { icon: 'moon', label: '일찍 자기' },
+export const TEMPLATES: { kind: HabitKind; icon: IconName; label: string }[] = [
+  { kind: 'health', icon: 'droplet', label: '물 마시기' },
+  { kind: 'learn', icon: 'book-open', label: '독서' },
+  { kind: 'move', icon: 'dumbbell', label: '운동' },
+  { kind: 'move', icon: 'leaf', label: '산책' },
+  { kind: 'health', icon: 'coffee', label: '커피 줄이기' },
+  { kind: 'health', icon: 'moon', label: '일찍 자기' },
 ];
 
 /** 주간 리포트 막대(완료율 %) */

@@ -22,7 +22,9 @@ import {
   APP_FOOTER,
   APP_PAGE_ID,
   APP_SECTIONS,
+  HABIT_KINDS,
   HOW_STEPS,
+  STREAK_CATEGORY,
   type HowStep,
   type StoreId,
 } from './landing-app-data';
@@ -86,11 +88,11 @@ function AppHero({ onDownload }: { onDownload: (store: StoreId) => void }) {
         </div>
 
         <div className="landing-app-hero-visual">
-          <span className="landing-app-float landing-app-float--a" aria-hidden="true">
+          <span className="landing-app-float landing-app-float--a landing-app-cat" data-cat={STREAK_CATEGORY} aria-hidden="true">
             <Icon name="flame" size={16} />
             21일 연속
           </span>
-          <span className="landing-app-float landing-app-float--b" aria-hidden="true">
+          <span className="landing-app-float landing-app-float--b landing-app-cat" data-cat={HABIT_KINDS.move.category} aria-hidden="true">
             <Icon name="bell" size={16} />
             스트레칭할 시간이에요
           </span>

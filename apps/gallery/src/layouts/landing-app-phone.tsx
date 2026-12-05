@@ -1,7 +1,7 @@
 import { useState, type CSSProperties } from 'react';
-import { Icon, RadialProgress } from '@neowave/core';
+import { Badge, Icon, RadialProgress } from '@neowave/core';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
-import { HABITS, TEMPLATES, WEEK, type HowStep } from './landing-app-data';
+import { HABIT_KINDS, HABITS, REPORT_CATEGORY, STREAK_CATEGORY, TEMPLATES, WEEK, type HowStep } from './landing-app-data';
 
 /* 앱 소개 랜딩의 휴대폰 화면들 — core MockupPhone 안에 들어간다. */
 
@@ -29,11 +29,11 @@ export function AppTodayScreen() {
           <p className="landing-app-screen-caption">12월 5일 금요일</p>
           <p className="landing-app-screen-title">좋은 아침이에요</p>
         </div>
-        <span className="landing-app-streak">
+        <Badge variant="soft" size="md" category={STREAK_CATEGORY} className="landing-app-streak">
           <Icon name="flame" size={14} />
           21일
           <span className="nw-sr-only"> 연속</span>
-        </span>
+        </Badge>
       </div>
 
       <div className="landing-app-today-progress">
@@ -55,16 +55,19 @@ export function AppTodayScreen() {
             <li key={habit.id} style={{ '--i': index } as CSSProperties}>
               <button
                 type="button"
-                className="landing-app-habit"
+                className="landing-app-habit landing-app-cat"
+                data-cat={HABIT_KINDS[habit.kind].category}
                 aria-pressed={checked}
                 onClick={() => toggle(habit.id, habit.label)}
               >
-                <span className="landing-app-habit-icon" aria-hidden="true">
+                <span className="landing-app-kind-icon" aria-hidden="true">
                   <Icon name={habit.icon} size={14} />
                 </span>
                 <span className="landing-app-habit-text">
                   <span className="landing-app-habit-label">{habit.label}</span>
-                  <span className="landing-app-habit-detail">{habit.detail}</span>
+                  <span className="landing-app-habit-detail">
+                    {HABIT_KINDS[habit.kind].label} · {habit.detail}
+                  </span>
                 </span>
                 <span className="landing-app-habit-check" aria-hidden="true">
                   <Icon name="check" size={12} />
@@ -76,7 +79,7 @@ export function AppTodayScreen() {
       </ul>
 
       {complete && (
-        <p className="landing-app-today-done">
+        <p className="landing-app-today-done landing-app-cat" data-cat={STREAK_CATEGORY}>
           <Icon name="award" size={14} />
           오늘 루틴 완료! 내일도 만나요
         </p>
@@ -96,11 +99,14 @@ export function AppStepScreen({ step }: { step: HowStep }) {
           {TEMPLATES.map((item, index) => (
             <span
               key={item.label}
-              className="landing-app-pick-item"
+              className="landing-app-pick-item landing-app-cat"
+              data-cat={HABIT_KINDS[item.kind].category}
               data-picked={index === 1 || index === 2 || undefined}
               style={{ '--i': index } as CSSProperties}
             >
-              <Icon name={item.icon} size={16} />
+              <span className="landing-app-kind-icon">
+                <Icon name={item.icon} size={14} />
+              </span>
               {item.label}
             </span>
           ))}
@@ -112,7 +118,7 @@ export function AppStepScreen({ step }: { step: HowStep }) {
   if (step === 'remind') {
     return (
       <div className="landing-app-screen landing-app-remind">
-        <div className="landing-app-remind-toast">
+        <div className="landing-app-remind-toast landing-app-cat" data-cat={HABIT_KINDS.move.category}>
           <Icon name="bell" size={14} />
           <span>
             <strong>스트레칭할 시간이에요</strong>
@@ -138,7 +144,7 @@ export function AppStepScreen({ step }: { step: HowStep }) {
     );
   }
   return (
-    <div className="landing-app-screen landing-app-report">
+    <div className="landing-app-screen landing-app-report landing-app-cat" data-cat={REPORT_CATEGORY}>
       <p className="landing-app-screen-caption">11월 넷째 주</p>
       <p className="landing-app-screen-title">이번 주 77% 달성</p>
       <div className="landing-app-report-bars">
@@ -146,7 +152,6 @@ export function AppStepScreen({ step }: { step: HowStep }) {
           <span
             key={item.day}
             className="landing-app-report-bar"
-            data-best={item.value === 100 || undefined}
             style={{ '--landing-app-bar': `${item.value}%`, '--i': index } as CSSProperties}
           >
             <span className="landing-app-report-day">{item.day}</span>
