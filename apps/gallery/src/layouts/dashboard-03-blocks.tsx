@@ -253,7 +253,7 @@ export function FeatureBars({ features }: { features: DashboardData['features'] 
 
 /**
  * 비추천 · 중립 · 추천을 중립의 가운데에 맞춰 놓는다(왼쪽이 비추천, 오른쪽이 추천).
- * 회색조라 양 끝은 밝기(진한 accent / 중간 tone-2)와 방향이 함께 말한다. 중립은 옅은 tone-4.
+ * 나쁨 · 중립 · 좋음이라 상태색 — 비추천 error, 중립 neutral, 추천 success. 방향(왼쪽 · 오른쪽)도 함께 말한다.
  */
 export function NpsBars({ rows }: { rows: NpsRow[] }) {
   const [ref, { width }] = useElementSize<HTMLDivElement>();

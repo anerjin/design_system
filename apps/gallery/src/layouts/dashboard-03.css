@@ -43,26 +43,36 @@
   padding: 24px var(--dashboard-03-pad) 40px;
 }
 
-/* Category slots and tones (marks, keys, swatches). --_on is the text color inside a filled mark. */
+/* Category slots and tones (marks, keys, swatches): series and kinds take the category colors (main series cat-1),
+   comparison / reference lines stay gray (context). --_on is the text color inside a filled mark. */
 .dashboard-03 [data-slot='1'],
-.dashboard-03 [data-tone='accent'] {
-  --_c: var(--nw-accent);
-  --_on: var(--nw-card);
+.dashboard-03 [data-tone='cat-1'] {
+  --_c: var(--nw-cat-1);
+  --_on: var(--nw-cat-content);
 }
 .dashboard-03 [data-slot='2'],
-.dashboard-03 [data-tone='tone-2'] {
-  --_c: var(--nw-tone-2);
-  --_on: var(--nw-card);
+.dashboard-03 [data-tone='cat-2'] {
+  --_c: var(--nw-cat-2);
+  --_on: var(--nw-cat-content);
 }
 .dashboard-03 [data-slot='3'],
-.dashboard-03 [data-tone='tone-4'] {
-  --_c: var(--nw-tone-4);
-  --_on: var(--nw-ink);
+.dashboard-03 [data-tone='cat-3'] {
+  --_c: var(--nw-cat-3);
+  --_on: var(--nw-cat-content);
 }
 .dashboard-03 [data-slot='4'],
-.dashboard-03 [data-tone='tone-3'] {
-  --_c: var(--nw-tone-3);
-  --_on: var(--nw-ink);
+.dashboard-03 [data-tone='cat-4'] {
+  --_c: var(--nw-cat-4);
+  --_on: var(--nw-cat-content);
+}
+.dashboard-03 [data-tone='success'] {
+  --_c: var(--nw-success);
+}
+.dashboard-03 [data-tone='neutral'] {
+  --_c: var(--nw-neutral);
+}
+.dashboard-03 [data-tone='error'] {
+  --_c: var(--nw-error);
 }
 .dashboard-03 [data-tone='context'] {
   --_c: var(--nw-ink-subtle);
@@ -246,12 +256,12 @@
 }
 .dashboard-03-spark-line {
   fill: none;
-  stroke: var(--nw-tone-3);
+  stroke: var(--nw-cat-1);
   stroke-linejoin: round;
   stroke-width: 1.5;
 }
 .dashboard-03-spark-end {
-  fill: var(--nw-accent);
+  fill: var(--nw-cat-1);
   stroke: var(--nw-card);
   stroke-width: 2;
 }
@@ -552,7 +562,7 @@
 
 /* Histogram */
 .dashboard-03-hist-bar {
-  fill: var(--nw-accent);
+  fill: var(--nw-cat-1);
   transition:
     d var(--nw-duration-slow) var(--nw-ease-out),
     opacity var(--nw-duration-fast) var(--nw-ease-out);
@@ -705,7 +715,7 @@
   min-width: 2px;
   height: 18px;
   border-radius: 0 calc(var(--nw-radius-mark) * 2) calc(var(--nw-radius-mark) * 2) 0;
-  background: var(--nw-accent);
+  background: var(--nw-cat-1);
   transition: width var(--nw-duration-slow) var(--nw-ease-out);
 }
 @starting-style {
@@ -822,17 +832,18 @@
     width: 0;
   }
 }
+/* 나쁨 · 중립 · 좋음 — 상태색 */
 .dashboard-03-nps-part[data-part='detractors'] {
-  --_c: var(--nw-tone-2);
-  --_on: var(--nw-card);
+  --_c: var(--nw-error);
+  --_on: var(--nw-error-content);
 }
 .dashboard-03-nps-part[data-part='passives'] {
-  --_c: var(--nw-tone-4);
-  --_on: var(--nw-ink);
+  --_c: var(--nw-neutral);
+  --_on: var(--nw-neutral-content);
 }
 .dashboard-03-nps-part[data-part='promoters'] {
-  --_c: var(--nw-accent);
-  --_on: var(--nw-card);
+  --_c: var(--nw-success);
+  --_on: var(--nw-success-content);
 }
 .dashboard-03-nps-score {
   grid-area: score;
@@ -912,7 +923,7 @@
 }
 .dashboard-03-cell,
 .dashboard-03-ramp-step {
-  background: color-mix(in srgb, var(--nw-ink) var(--_mix, 0%), var(--nw-card));
+  background: color-mix(in srgb, var(--nw-cat-1) var(--_mix, 0%), var(--nw-card));
 }
 .dashboard-03-cell {
   display: grid;

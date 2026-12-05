@@ -113,7 +113,11 @@ export function usePlotCursor(count: number, mode: CursorMode = 'x', cols = 1) {
 
 /* ---- 툴팁 -------------------------------------------------------------------------------- */
 
-export type Tone = 'accent' | 'tone-2' | 'tone-3' | 'tone-4' | 'context' | 'warning';
+/**
+ * 이 화면의 색 이름. cat-1…4 = 계열 · 범주(주 계열은 cat-1), context = 비교 · 기준선(이전 기간 · SLO · 이상선, 회색),
+ * success · neutral · error = 좋음 · 중립 · 나쁨(NPS), warning = 기준을 넘은 값
+ */
+export type Tone = 'cat-1' | 'cat-2' | 'cat-3' | 'cat-4' | 'context' | 'warning' | 'success' | 'neutral' | 'error';
 
 /**
  * 차트 상자(position: relative) 안에 뜨는 툴팁. side면 x 오른쪽(넘치면 왼쪽), 아니면 마크 위(넘치면 아래).
@@ -196,14 +200,17 @@ export interface LegendItem {
 
 /** 이 화면의 색 이름(Tone) → 표시 색. 차트 계열 순서(슬롯 1~4)도 같은 색을 쓴다 */
 export const TONE_COLOR: Record<Tone, string> = {
-  accent: 'var(--nw-accent)',
-  'tone-2': 'var(--nw-tone-2)',
-  'tone-3': 'var(--nw-tone-3)',
-  'tone-4': 'var(--nw-tone-4)',
+  'cat-1': 'var(--nw-cat-1)',
+  'cat-2': 'var(--nw-cat-2)',
+  'cat-3': 'var(--nw-cat-3)',
+  'cat-4': 'var(--nw-cat-4)',
   context: 'var(--nw-ink-subtle)',
   warning: 'var(--nw-warning)',
+  success: 'var(--nw-success)',
+  neutral: 'var(--nw-neutral)',
+  error: 'var(--nw-error)',
 };
-export const SLOT_TONES = ['accent', 'tone-2', 'tone-4', 'tone-3'] as const;
+export const SLOT_TONES = ['cat-1', 'cat-2', 'cat-3', 'cat-4'] as const;
 
 /** core Legend에 이 화면의 Tone을 이어 준다. 아이콘(경고 표시)은 글자처럼 읽히게 -strong 색 */
 export function Legend({ items, label }: { items: LegendItem[]; label?: string }) {
@@ -366,25 +373,26 @@ const luminance = ([r, g, b]: number[]) => {
 };
 const contrast = (a: number, b: number) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 
-const RAMP_TOKENS = ['--nw-ink', '--nw-card'] as const;
+const RAMP_TOKENS = ['--nw-cat-1', '--nw-card', '--nw-ink'] as const;
 /**
- * 램프 단계마다 칸 안 글자를 ink로 쓸지 card로 쓸지. 모드·스타일 테마마다 밝기 방향이 달라 대비를 계산해 고른다
- * (CSS에서 모드·테마 속성으로 나누지 않는다).
+ * 램프(주 계열 cat-1을 카드색에 섞은 단계)마다 칸 안 글자를 ink로 쓸지 card로 쓸지. 모드·스타일 테마마다 밝기 방향이 달라
+ * 대비를 계산해 고른다(CSS에서 모드·테마 속성으로 나누지 않는다).
  */
 export function useRampInk(ref: RefObject<HTMLElement | null>) {
-  const [ink, card] = useTokenColors(ref, RAMP_TOKENS);
+  const [hue, card, ink] = useTokenColors(ref, RAMP_TOKENS);
   return useMemo(() => {
-    const a = ink ? parse(ink) : null;
+    const a = hue ? parse(hue) : null;
     const b = card ? parse(card) : null;
-    if (!a || !b) return RAMP.map((step) => (step >= 60 ? 'card' : 'ink'));
-    const la = luminance(a);
-    const lb = luminance(b);
+    const c = ink ? parse(ink) : null;
+    if (!a || !b || !c) return RAMP.map((step) => (step >= 60 ? 'card' : 'ink'));
+    const lInk = luminance(c);
+    const lCard = luminance(b);
     return RAMP.map((step) => {
       const t = step / 100;
-      const mixed = luminance(a.map((c, i) => c * t + b[i] * (1 - t)));
-      return contrast(mixed, la) >= contrast(mixed, lb) ? 'ink' : 'card';
+      const mixed = luminance(a.map((v, i) => v * t + b[i] * (1 - t)));
+      return contrast(mixed, lInk) >= contrast(mixed, lCard) ? 'ink' : 'card';
     });
-  }, [ink, card]);
+  }, [hue, card, ink]);
 }
 
 /** 알파를 준 색(캔버스용). useTokenColors가 돌려준 rgb()/rgba()를 받는다 */
@@ -395,7 +403,7 @@ export function withAlpha(color: string, alpha: number) {
 
 /* ---- 스파크라인 --------------------------------------------------------------------------- */
 
-/** 추세만 보여 주는 작은 선(회색), 마지막 값은 accent 점. 값은 타일의 숫자·이전 대비가 말한다 */
+/** 추세만 보여 주는 작은 선(주 계열 cat-1), 마지막 값은 점. 값은 타일의 숫자·이전 대비가 말한다 */
 export function Sparkline({ values }: { values: number[] }) {
   const [ref, { width }] = useElementSize<HTMLDivElement>();
   const height = 32;

@@ -30,7 +30,7 @@ export const PLATFORMS: { value: Platform; label: string; icon: IconName }[] = [
   { value: 'web', label: '웹', icon: 'globe' },
 ];
 
-/** 범주 순서 = 색 순서(코어 Chart 팔레트: accent, tone-2, tone-4, tone-3). 필터로 바뀌지 않는다 */
+/** 범주 순서 = 색 번호(분류색 cat-1…4). 필터로 바뀌지 않는다 — 같은 채널은 늘 같은 색 */
 export const CHANNELS: { value: Channel; label: string }[] = [
   { value: 'search', label: '자연 검색' },
   { value: 'invite', label: '친구 초대' },

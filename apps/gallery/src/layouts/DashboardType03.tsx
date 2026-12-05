@@ -346,7 +346,7 @@ export function DashboardType03() {
                   legend={
                     <Legend
                       items={[
-                        { key: 'current', label: '이번 기간', tone: 'accent', shape: 'line' },
+                        { key: 'current', label: '이번 기간', tone: 'cat-1', shape: 'line' },
                         ...(compare ? [{ key: 'previous', label: '이전 기간', tone: 'context' as const, shape: 'dash' as const }] : []),
                         ...(markers.length ? [{ key: 'release', label: '릴리스', tone: 'context' as const, shape: 'line' as const }] : []),
                       ]}
@@ -383,7 +383,7 @@ export function DashboardType03() {
                             },
                           ]
                         : []),
-                      { key: 'current', label: '이번 기간', values: active, tone: 'accent' as const, endLabel: true },
+                      { key: 'current', label: '이번 기간', values: active, tone: 'cat-1' as const, endLabel: true },
                     ]}
                     extraTip={(i) => {
                       const release = markers.find((m) => m.index === i);
@@ -547,9 +547,9 @@ export function DashboardType03() {
                   legend={
                     <Legend
                       items={[
-                        { key: 'd', label: '비추천 0–6점', tone: 'tone-2' },
-                        { key: 'p', label: '중립 7–8점', tone: 'tone-4' },
-                        { key: 'r', label: '추천 9–10점', tone: 'accent' },
+                        { key: 'd', label: '비추천 0–6점', tone: 'error' },
+                        { key: 'p', label: '중립 7–8점', tone: 'neutral' },
+                        { key: 'r', label: '추천 9–10점', tone: 'success' },
                       ]}
                     />
                   }
@@ -607,8 +607,8 @@ export function DashboardType03() {
                   legend={
                     <Legend
                       items={[
-                        { key: 'p95', label: 'p95', tone: 'accent', shape: 'line' },
-                        { key: 'p50', label: 'p50', tone: 'tone-3', shape: 'line' },
+                        { key: 'p95', label: 'p95', tone: 'cat-1', shape: 'line' },
+                        { key: 'p50', label: 'p50', tone: 'cat-2', shape: 'line' },
                         { key: 'slo', label: `SLO ${formatNumber(SLO_MS)}ms`, tone: 'context', shape: 'dash' },
                         ...(breaches.length ? [{ key: 'over', label: 'SLO 초과', tone: 'warning' as const, icon: 'triangle-alert' as const }] : []),
                       ]}
@@ -638,8 +638,8 @@ export function DashboardType03() {
                     warnLabel="SLO 초과"
                     ariaLabel="앱 응답 시간 선 차트"
                     series={[
-                      { key: 'p50', label: 'p50', values: data.latency.p50, tone: 'tone-3' },
-                      { key: 'p95', label: 'p95', values: data.latency.p95, tone: 'accent', warnAbove: SLO_MS },
+                      { key: 'p50', label: 'p50', values: data.latency.p50, tone: 'cat-2' },
+                      { key: 'p95', label: 'p95', values: data.latency.p95, tone: 'cat-1', warnAbove: SLO_MS },
                     ]}
                     extraTip={(i) =>
                       data.latency.p95[i] > SLO_MS ? (
@@ -702,7 +702,7 @@ export function DashboardType03() {
                   legend={
                     <Legend
                       items={[
-                        { key: 'actual', label: '남은 카드', tone: 'accent', shape: 'line' },
+                        { key: 'actual', label: '남은 카드', tone: 'cat-1', shape: 'line' },
                         { key: 'ideal', label: '이상선', tone: 'context', shape: 'dash' },
                         { key: 'scope', label: '범위 변경', tone: 'context', shape: 'line' },
                       ]}
@@ -733,7 +733,7 @@ export function DashboardType03() {
                     ariaLabel="스프린트 번다운 선 차트"
                     series={[
                       { key: 'ideal', label: '이상선', values: SPRINT.days.map((_, i) => Math.round(idealAt(i) * 10) / 10), tone: 'context', dashed: true },
-                      { key: 'actual', label: '남은 카드', values: SPRINT.remaining, tone: 'accent', endLabel: true },
+                      { key: 'actual', label: '남은 카드', values: SPRINT.remaining, tone: 'cat-1', endLabel: true },
                     ]}
                     describe={(i) =>
                       `${SPRINT.days[i]}, ${SPRINT.remaining[i] === null ? '아직 오지 않은 날' : `남은 카드 ${SPRINT.remaining[i]}장`}, 이상선 ${formatNumber(idealAt(i), { maximumFractionDigits: 1 })}장`

@@ -451,7 +451,7 @@ export function Histogram({
       {width > 0 && active !== null && (
         <Tip x={x(active + 0.5)} y={y(bins[active].count)} below={base} bounds={width}>
           <TipTitle>{bins[active].label}</TipTitle>
-          <TipRow tone="accent" value={`${bins[active].count}${unit}`} label={`전체의 ${share(bins[active].count)}%`} />
+          <TipRow tone="cat-1" value={`${bins[active].count}${unit}`} label={`전체의 ${share(bins[active].count)}%`} />
         </Tip>
       )}
       <CursorStatus
