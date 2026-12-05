@@ -483,7 +483,7 @@ export function LandingLayout() {
               as="a"
               href={`${PAGE_HREF}&section=features`}
               size="lg"
-              variant="outline"
+              variant="soft"
               leftIcon={<Icon name="play" size={14} />}
               onClick={(event: MouseEvent) => onSectionLink(event, 'features')}
             >
@@ -851,12 +851,13 @@ export function LandingLayout() {
         <div className="landing-container">
           <div className="landing-cta-band" data-nw-mode="dark" data-reveal>
             <span className="landing-cta-glow" aria-hidden="true" />
-            <div className="landing-cta-copy">
-              <h2 id={domId('start-title')} tabIndex={-1} data-landing-heading>
-                다음 회의부터 바로 달라집니다
-              </h2>
-              <p>업무용 이메일만 있으면 돼요. 시작 링크를 보내 드리면 5분 안에 첫 회의를 요약할 수 있어요.</p>
-            </div>
+            <SectionHeading
+              size="lg"
+              className="landing-cta-copy"
+              title="다음 회의부터 바로 달라집니다"
+              titleProps={{ id: domId('start-title'), tabIndex: -1, 'data-landing-heading': '' }}
+              description="업무용 이메일만 있으면 돼요. 시작 링크를 보내 드리면 5분 안에 첫 회의를 요약할 수 있어요."
+            />
             <AutoHeight className="landing-cta-form-wrap">
               {step === 'sent' ? (
                 <div key="sent" className="landing-cta-sent">
@@ -978,7 +979,7 @@ export function LandingLayout() {
           ))}
         </div>
         <div className="landing-container landing-footer-bottom">
-          <small>© {new Date().getFullYear()} 릴레이 주식회사 · 서울특별시 성동구 · 가상의 서비스입니다</small>
+          <p className="landing-footer-copy">© {new Date().getFullYear()} 릴레이 주식회사 · 서울특별시 성동구 · 가상의 서비스입니다</p>
           <span>
             <a href={PAGE_HREF} onClick={(event) => onDemoLink(event, '개인정보처리방침')}>
               개인정보처리방침
