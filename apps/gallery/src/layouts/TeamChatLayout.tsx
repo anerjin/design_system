@@ -9,6 +9,7 @@ import {
   type CSSProperties,
 } from 'react';
 import {
+  Status,
   Loading,
   EmptyState,
   Badge,
@@ -481,7 +482,7 @@ export function TeamChatLayout() {
           >
             <Icon name="chevron-right" size={14} aria-hidden="true" className="team-chat-section-chevron" />
             {title}
-            {!open && unreadTotal > 0 && <span className="team-chat-section-dot" aria-label={`읽지 않은 메시지 ${unreadTotal}개`} />}
+            {!open && unreadTotal > 0 && <Status size="sm" color="primary" className="team-chat-section-dot" label={`읽지 않은 메시지 ${unreadTotal}개`} />}
           </button>
           <Tooltip content={addLabel} placement="left">
             <Button variant="ghost" size="xs" shape="square" aria-label={addLabel} onClick={onAdd}>
@@ -520,7 +521,7 @@ export function TeamChatLayout() {
                   <span className="team-chat-ws-tile" aria-hidden="true">
                     {item.initials}
                   </span>
-                  {unread && !active && <span className="team-chat-ws-dot" aria-hidden="true" />}
+                  {unread && !active && <Status size="lg" color="primary" className="team-chat-ws-dot" aria-hidden="true" />}
                 </button>
               </Tooltip>
             </li>
@@ -702,7 +703,7 @@ export function TeamChatLayout() {
                   >
                     <Icon name="menu" size={18} />
                     {channels.some((item) => item.id !== activeId && item.unread > 0 && !item.muted) && (
-                      <span className="team-chat-menu-dot" aria-hidden="true" />
+                      <Status color="error" className="team-chat-menu-dot" aria-hidden="true" />
                     )}
                   </Button>
                 )}

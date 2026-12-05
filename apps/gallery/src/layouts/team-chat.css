@@ -146,16 +146,11 @@
 .team-chat-ws:focus-visible .team-chat-ws-tile {
   box-shadow: var(--nw-focus-ring);
 }
+/* core Status: where it sits on the tile */
 .team-chat-ws-dot {
   position: absolute;
   top: 0;
   inset-inline-end: 0;
-  width: 10px;
-  height: 10px;
-  border: 2px solid var(--nw-surface);
-  border-radius: 50%;
-  background: var(--nw-primary);
-  animation: nw-pop var(--nw-spring-bounce);
 }
 .team-chat-rail-foot {
   margin-top: auto;
@@ -263,11 +258,7 @@
   rotate: 90deg;
 }
 .team-chat-section-dot {
-  width: 6px;
-  height: 6px;
   margin-inline-start: 4px;
-  border-radius: 50%;
-  background: var(--nw-primary);
 }
 .team-chat-nav-highlight {
   --_bg: color-mix(in srgb, var(--nw-ink) 7%, transparent);
@@ -385,10 +376,6 @@
   position: absolute;
   top: 5px;
   inset-inline-end: 5px;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--nw-error);
 }
 .team-chat-title {
   flex: 1;
