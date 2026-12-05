@@ -307,12 +307,14 @@ function checkComponent(Name) {
 }
 
 function catalogEntry(catalogFile, id) {
-  const src = read(catalogFile);
+  // 카탈로그 배열 안에서만 찾는다 — layoutTabs의 { id: 'landing' } 같은 다른 목록과 겹치지 않게
+  const all = read(catalogFile);
+  const src = all.slice(Math.max(0, all.search(/export const \w*[cC]atalog\b/)));
   const at = src.search(new RegExp(`id:\\s*'${id}'`));
   if (at < 0) return null;
   const block = src.slice(at, src.indexOf('}', at));
   const field = (key) => new RegExp(`${key}:\\s*'([^']*)'`).exec(block)?.[1];
-  return { pageId: field('pageId'), source: field('source'), group: field('group'), category: field('category') };
+  return { pageId: field('pageId'), source: field('source'), tab: field('tab'), group: field('group'), category: field('category') };
 }
 
 function checkModule(id) {
@@ -352,7 +354,10 @@ function checkLayout(id) {
   console.log(`\n[layout] ${id}`);
   const entry = catalogEntry(path.join(GALLERY, 'layouts/catalog.ts'), id);
   if (!entry) return bad(`layouts/catalog.ts에 id: '${id}' 항목이 없다`);
-  ok(`catalog 항목 ${entry.pageId} (${entry.group})`);
+  ok(`catalog 항목 ${entry.pageId} (${entry.tab} · ${entry.group})`);
+  const TABS = ['landing', 'system', 'tool', 'etc'];
+  if (!TABS.includes(entry.tab ?? '')) bad(`tab "${entry.tab}" — landing(랜딩) · system(시스템) · tool(도구) · etc(기타) 중 하나`);
+  if (!entry.group) bad('group이 없다 — 탭 안의 묶음 이름(사이드바 라벨)');
   if (!/^NW-L-[A-Z0-9-]+$/.test(entry.pageId ?? '')) bad(`pageId "${entry.pageId}" — NW-L-<ID> 형식`);
   const layoutPage = read(path.join(GALLERY, 'pages/Layout.tsx'));
   const map = layoutPage.slice(layoutPage.indexOf('const examples'));

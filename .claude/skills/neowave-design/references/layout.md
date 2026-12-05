@@ -20,11 +20,20 @@
 | 진입 컴포넌트 | `layouts/<Name>Layout.tsx` — `export function <Name>Layout()` |
 | 스타일 | `layouts/<id>.css` (진입 컴포넌트가 import) — **모든 클래스는 `<id>-`로 시작** |
 | 나눈 부품 | `layouts/<id>-*.tsx` / `<id>-*.ts` (예: `team-chat-composer.tsx`, `code-editor-model.ts`) |
-| 목록 | `layouts/catalog.ts`의 `layoutCatalog`: `{ id, pageId: 'NW-L-<ID>', title, group, source: '<Name>Layout.tsx' }` |
+| 목록 | `layouts/catalog.ts`의 `layoutCatalog`: `{ id, pageId: 'NW-L-<ID>', title, tab, group, source: '<Name>Layout.tsx' }` — 같은 탭 항목 옆에 둔다 |
 | 화면 연결 | `pages/Layout.tsx`의 `examples` 맵에 `'<id>': <Name>Layout` (무거운 의존성이 있으면 `lazy(() => import(…))` — CodeEditor처럼) |
 | 문서 | `layouts/README.md`의 표에 한 줄 + "Newer layouts"에 한 단락(무엇이 되는지, 키, 좁은 화면 동작) |
 
-그룹(`layoutGroups`): 인증 · 대시보드 · 업무 앱 · 에디터 · 콘텐츠 · 커머스 · 시스템.
+**탭**(`tab`, 레이아웃 페이지 위 core Tabs — 사이드바는 지금 탭만 보여 준다):
+
+| tab | 이름 | 무엇 | 지금 묶음(group) |
+|---|---|---|---|
+| `landing` | 랜딩 | 제품·서비스·행사를 알리는 웹사이트 첫 화면, 종류별로 | 제품 · 커머스 |
+| `system` | 시스템 | 대시보드·관리 화면 같은 업무 시스템, 종류별로 | 대시보드 · 관리 |
+| `tool` | 도구 | 편집기·메신저처럼 무언가를 만들고 주고받는 앱 | 편집기 · 작업 공간 · 커뮤니케이션 · 학습 |
+| `etc` | 기타 | 로그인·회원가입·오류처럼 웹사이트·시스템·도구 어디서나 쓰는 화면 | 인증 · 오류·상태 · 콘텐츠 페이지 |
+
+`group`은 탭 안의 묶음(사이드바 라벨)이고 자유 이름이다. 순서는 카탈로그에 처음 나온 순서라 별도 목록이 없다.
 
 끝나면 `node .claude/skills/neowave-design/scripts/check.mjs layout <id>`.
 
