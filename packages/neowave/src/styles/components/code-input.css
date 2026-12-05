@@ -1,0 +1,84 @@
+/* NEOWAVE CodeInput — owner: session-54
+ *
+ * One box per character (OTP, verification code). Like Input, a box shows focus with its border
+ * alone (--nw-field-focus), no outer ring.
+ *
+ * Motion: a filled box pops (nw-pop, spring-bounce, scale x --nw-motion in the keyframe);
+ * an invalid code shakes the row once (nw-shake, distance x --nw-motion) and the borders turn
+ * error — the shake replays whenever `invalid` comes back. Reduced motion: no pop or shake distance.
+ */
+@layer components {
+  .nw-code-input {
+    --_box: 3rem;
+    --_h: 3.25rem;
+    --_fs: var(--nw-text-xl);
+    --_gap: 0.5rem;
+    --_border: var(--nw-line-strong);
+
+    display: grid;
+    grid-template-columns: repeat(var(--_n, 6), minmax(0, var(--_box)));
+    gap: var(--_gap);
+    max-width: 100%;
+  }
+  .nw-code-input--sm {
+    --_box: 2.5rem;
+    --_h: 2.75rem;
+    --_fs: var(--nw-text-lg);
+    --_gap: 0.375rem;
+  }
+  .nw-code-input--lg {
+    --_box: 3.5rem;
+    --_h: 3.75rem;
+    --_fs: var(--nw-text-2xl);
+    --_gap: 0.625rem;
+  }
+
+  .nw-code-input__digit {
+    width: 100%;
+    min-width: 0;
+    height: var(--_h);
+    margin: 0;
+    padding: 0;
+    border: var(--nw-border-width) solid var(--_border);
+    border-radius: var(--nw-radius-field);
+    background: var(--nw-card);
+    color: var(--nw-ink);
+    font-family: var(--nw-font-mono);
+    font-size: var(--_fs);
+    font-weight: 600;
+    text-align: center;
+    caret-color: var(--nw-ink);
+    box-shadow: var(--nw-depth-field);
+    transition:
+      background-color var(--nw-transition-fast),
+      border-color var(--nw-transition-fast);
+  }
+  .nw-code-input__digit:hover {
+    border-color: color-mix(in srgb, var(--nw-field-focus) 45%, var(--_border));
+  }
+  /* Text fields show focus with the border alone, no outer ring */
+  .nw-code-input__digit:focus,
+  .nw-code-input__digit:focus-visible {
+    outline: none;
+    border-color: var(--nw-field-focus);
+  }
+  .nw-code-input__digit[data-filled] {
+    --_border: var(--nw-ink-muted);
+    background: var(--nw-elevated);
+    animation: nw-pop var(--nw-spring-bounce);
+  }
+  .nw-code-input__digit:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  .nw-code-input--invalid {
+    animation: nw-shake 0.4s var(--nw-ease-out);
+  }
+  .nw-code-input--invalid > .nw-code-input__digit {
+    --_border: var(--nw-error);
+  }
+  .nw-code-input--invalid > .nw-code-input__digit:focus {
+    border-color: var(--nw-error);
+  }
+}

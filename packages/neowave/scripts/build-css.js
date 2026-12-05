@@ -100,6 +100,7 @@ const REQUIRED = [
   '.nw-action-bar__bar',
   '.nw-chip__label',
   '.nw-setting-row__label',
+  '.nw-code-input__digit',
   '.nw-card',
   '.nw-modal',
   '.nw-input',

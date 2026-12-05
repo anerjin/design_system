@@ -209,6 +209,9 @@ export type { FileInputProps } from './FileInput';
 export { Filter } from './Filter';
 export type { FilterProps, FilterOption } from './Filter';
 
+export { CodeInput } from './CodeInput';
+export type { CodeInputProps, CodeInputSize } from './CodeInput';
+
 export { Input, Textarea } from './Input';
 export type { InputProps, TextareaProps, FieldColor } from './Input';
 
