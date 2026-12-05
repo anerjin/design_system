@@ -33,7 +33,8 @@ import {
 import './dashboard.css';
 import { DashboardDaily } from './DashboardHighlights';
 import { DashboardCumulativeChart, DashboardProjectCharts } from './DashboardProjectCharts';
-import { SectionMenu, stagger, useSectionNav, useTokenColors } from './dashboardShared';
+import { SectionMenu, stagger, useSectionNav } from './dashboardShared';
+import { useTokenColors } from '../shared/tokens';
 import { MetricCards } from './MetricCards';
 import { downloadCsv } from '../shared/download';
 import { formatNumber, signedPercent } from '../shared/format';

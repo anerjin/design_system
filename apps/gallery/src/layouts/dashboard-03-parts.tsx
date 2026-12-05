@@ -14,7 +14,8 @@ import {
   type RefObject,
 } from 'react';
 import { Button, EmptyState, Icon, Legend as CoreLegend, Skeleton, Table, type IconName, type TableColumn } from '@neowave/core';
-import { stagger, useTokenColors } from './dashboardShared';
+import { stagger } from './dashboardShared';
+import { useTokenColors } from '../shared/tokens';
 import { LiveRegion } from '../shared/announce';
 import { compactNumber, formatNumber } from '../shared/format';
 

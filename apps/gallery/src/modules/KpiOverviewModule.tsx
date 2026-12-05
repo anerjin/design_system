@@ -4,6 +4,7 @@ import { Badge, Chart, CountingNumber, Icon, SlidingNumber, Tabs, describeStatDe
 import type { ChartDataset, ChartProps } from '@neowave/core';
 import { LiveRegion } from '../shared/announce';
 import { formatNumber, won } from '../shared/format';
+import { useTokenColors } from '../shared/tokens';
 
 type PeriodKey = 'month' | 'previous' | 'quarter';
 type Kind = 'amount' | 'count' | 'rate';
@@ -109,20 +110,24 @@ function changeOf(metric: Metric, current: number, previous: number, compare: st
   };
 }
 
-/** 막대 스파크라인: 선택한 기간(마지막 막대)만 진하게. 시리즈 색은 Chart 팔레트 순서라 0번(accent)과 2번(tone-4)을 쓴다. */
-function sparkline(label: string, values: number[]) {
+/** 스파크라인 한 계열(주 계열 cat-1): 선택한 기간(마지막 막대)은 꽉 차게, 지난 기간은 옅게(-soft) */
+const SPARK_TOKENS = ['--nw-cat-1', '--nw-cat-1-soft'] as const;
+
+/** 막대 스파크라인: 선택한 기간(마지막 막대)만 진하게. 색은 SPARK_TOKENS를 읽은 값 */
+function sparkline(label: string, values: number[], [strong, soft]: string[]) {
   const last = values.length - 1;
   const datasets: ChartDataset[] = [
     {
       label,
       data: values.map((value, i) => (i === last ? value : NaN)),
       stack: 'spark',
+      backgroundColor: strong || undefined,
     },
-    { label: '', data: values.map(() => NaN), stack: 'spark' },
     {
       label: '이전',
       data: values.map((value, i) => (i === last ? NaN : value)),
       stack: 'spark',
+      backgroundColor: soft || undefined,
     },
   ];
   const low = Math.min(...values);
@@ -173,6 +178,7 @@ export function KpiOverviewModule() {
   const [shown, setShown] = useState<PeriodKey>('month');
   const [rolling, setRolling] = useState(false);
   const [gridRef, seen] = useSeen<HTMLUListElement>();
+  const sparkColors = useTokenColors(gridRef, SPARK_TOKENS);
 
   useEffect(() => {
     if (shown === tab) return;
@@ -198,10 +204,10 @@ export function KpiOverviewModule() {
           current,
           previous,
           change: changeOf(metric, current, previous, PERIODS[shown].compare),
-          ...sparkline(PERIODS[shown].label, values),
+          ...sparkline(PERIODS[shown].label, values, sparkColors),
         };
       }),
-    [shown],
+    [shown, sparkColors],
   );
 
   const period = PERIODS[shown];

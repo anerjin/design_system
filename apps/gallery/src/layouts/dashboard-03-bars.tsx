@@ -7,7 +7,7 @@
  */
 import { useMemo, useRef } from 'react';
 import { Chart, type ChartProps } from '@neowave/core';
-import { useTokenColors } from './dashboardShared';
+import { useTokenColors } from '../shared/tokens';
 import { CHANNELS, type Channel, type VersionSeries } from './dashboard-03-data';
 import { axisNumber, withAlpha } from './dashboard-03-parts';
 import { formatNumber } from '../shared/format';

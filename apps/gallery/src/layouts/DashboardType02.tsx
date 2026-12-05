@@ -32,7 +32,8 @@ import {
   type CommercePeriod,
 } from './dashboardCommerceData';
 import './dashboard-commerce.css';
-import { SectionMenu, stagger, useSectionNav, useTokenColors } from './dashboardShared';
+import { SectionMenu, stagger, useSectionNav } from './dashboardShared';
+import { useTokenColors } from '../shared/tokens';
 import { MetricCards } from './MetricCards';
 import { formatNumber, signedPercent, won } from '../shared/format';
 
