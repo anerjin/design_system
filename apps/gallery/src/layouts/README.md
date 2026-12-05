@@ -44,7 +44,9 @@ gallery toolbar and preview container. Without a page ID the first layout (the l
 | 기타 · 오류·상태 | `NW-L-ERROR-PAGES` | 오류 페이지 | `ErrorPagesLayout.tsx`, `error-pages.css` |
 | 기타 · 오류·상태 | `NW-L-MAINTENANCE` | 점검 안내 | `MaintenanceLayout.tsx` (+ EntryFrame, `MaintenanceModule`) |
 | 기타 · 콘텐츠 페이지 | `NW-L-ARTICLE` | 아티클 | `ArticleLayout.tsx`, `article-*.ts(x)`, `article.css` |
+| 기타 · 게시판 | `NW-L-BOARD-LIST` | 글 목록 | `BoardListLayout.tsx`, `board-list-categories.tsx`, `board-list.css` (+ 공용 `board-data.ts`·`board-shared.tsx`·`board-shared.css`) |
 | 기타 · 게시판 | `NW-L-BOARD-VIEW` | 글 보기 | `BoardViewLayout.tsx`, `board-view-comments.tsx`, `board-view.css` (+ 공용 `board-data.ts`·`board-shared.tsx`·`board-shared.css`) |
+| 기타 · 게시판 | `NW-L-BOARD-WRITE` | 글쓰기 | `BoardWriteLayout.tsx`, `board-write-editor.tsx`, `board-write.css` (+ 공용 `board-data.ts`·`board-shared.tsx`) |
 
 ## Adding a layout
 
@@ -279,6 +281,19 @@ Every one keeps its data in memory for the mounted example and contacts no servi
   shortcuts, error and retry), next-lesson countdown, completion, curriculum, and tabs for
   overview, timestamped notes, Q&A and resources. The curriculum moves under the player
   below 1040px.
+- **게시판** (`BoardListLayout` · `BoardViewLayout` · `BoardWriteLayout`): a Korean-style community board.
+  The three pages share one in-memory store (`board-data.ts`, `useSyncExternalStore`), so a new post shows
+  up in the list at once, and `board-shared.tsx` (frame, category tabs and badge, title marks, meta, the
+  post table, `BoardBody` — a small markdown renderer used by VIEW and the WRITE preview). Pages link to
+  each other (`&category=`, `&post=`, `&edit=`) so the sidebar follows; `useBoardParam` re-reads the hash.
+  LIST: category Tabs with counts, FilterBar (search range Select + query, sort, rows per page), pinned
+  notices on every page, a table (comment count, N, attachment, image and lock marks, matches highlighted)
+  that becomes two-line cards below 640px, Pagination, empty and no-result states, and an admin category
+  manager (add, rename, reorder, delete with “move the posts to …”). VIEW: body, attachments, recommend,
+  comments and replies (core `Comment`), previous/next, the list under the post. WRITE: category, title
+  with a count (Input `showCount`), a markdown body with a toolbar (Ctrl+B/K, roving arrows) and a preview
+  tab, uploads with progress (images go into the body), secret / notice / comments, autosave with “load the
+  saved draft”, a confirm when leaving by a link (save and leave / leave / keep writing), `&edit=<id>`.
 
 ## Behaviors to preserve
 

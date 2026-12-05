@@ -1,0 +1,158 @@
+/* 게시판 글쓰기(BoardWriteLayout + board-write-editor) — owner: 54. Classes start with board-write-; tokens only.
+ * Frame is board-shared.css.
+ *
+ * Motion: the preview is core Tabs; uploads are core Attachment bars; the leave dialog is core Modal.
+ */
+.board-write-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  width: min(100%, 56rem);
+}
+.board-write-title {
+  margin: 0;
+  font-size: var(--nw-text-xl);
+  font-weight: var(--nw-weight-strong);
+  line-height: var(--nw-text-xl-leading);
+}
+.board-write-state {
+  margin-top: 24px;
+}
+
+.board-write-row {
+  display: grid;
+  grid-template-columns: 12rem minmax(0, 1fr);
+  gap: 16px;
+}
+.board-write-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+/* the fields fill their column (core fields start at their own clamp width) */
+.board-write-category > select,
+.board-write-subject > :is(input, label) {
+  width: 100%;
+}
+.board-write-help {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+
+/* ---- Editor ---------------------------------------------------------------------------- */
+.board-write-editor {
+  display: grid;
+  gap: 6px;
+}
+.board-write-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  width: fit-content;
+  padding: 3px;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-md);
+  background: var(--nw-elevated);
+}
+.board-write-tool {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--nw-radius-sm);
+  background: transparent;
+  color: var(--nw-ink-muted);
+  cursor: pointer;
+  transition:
+    color var(--nw-transition-fast),
+    background-color var(--nw-transition-fast),
+    scale var(--nw-spring-press);
+}
+.board-write-tool:hover {
+  background: color-mix(in srgb, var(--nw-ink) 8%, transparent);
+  color: var(--nw-ink);
+}
+.board-write-tool:active {
+  scale: calc(1 - var(--nw-motion) * 0.08);
+}
+.board-write-tool:focus-visible {
+  outline: none;
+  box-shadow: var(--nw-focus-ring);
+  color: var(--nw-ink);
+}
+/* the textarea shell (showCount) and the field take the whole column */
+.board-write-editor > .board-write-area,
+.board-write-editor > :has(> .board-write-area) {
+  width: 100%;
+}
+.board-write-editor textarea {
+  width: 100%;
+  min-height: 18rem;
+  font-family: var(--nw-font-mono);
+  font-size: var(--nw-text-sm);
+}
+.board-write-preview {
+  min-height: 18rem;
+  padding: 16px 18px;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-md);
+}
+
+/* ---- Files ------------------------------------------------------------------------------ */
+.board-write-files {
+  display: grid;
+  gap: 8px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---- Options ---------------------------------------------------------------------------- */
+.board-write-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 28px;
+  margin: 0;
+  padding: 14px 16px;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-md);
+}
+.board-write-legend {
+  padding-inline: 6px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-weight: var(--nw-weight-strong);
+}
+
+/* ---- Actions ---------------------------------------------------------------------------- */
+.board-write-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 16px;
+  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
+}
+.board-write-saved {
+  margin-inline-end: auto;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+.board-write-leave {
+  margin: 0;
+}
+
+@container board (max-width: 640px) {
+  .board-write-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container board (max-width: 420px) {
+  .board-write-saved {
+    flex-basis: 100%;
+  }
+}

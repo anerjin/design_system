@@ -254,12 +254,28 @@ export const layoutCatalog = [
     source: 'ArticleLayout.tsx',
   },
   {
+    id: 'board-list',
+    pageId: 'NW-L-BOARD-LIST',
+    title: '글 목록',
+    tab: 'etc',
+    group: '게시판',
+    source: 'BoardListLayout.tsx',
+  },
+  {
     id: 'board-view',
     pageId: 'NW-L-BOARD-VIEW',
     title: '글 보기',
     tab: 'etc',
     group: '게시판',
     source: 'BoardViewLayout.tsx',
+  },
+  {
+    id: 'board-write',
+    pageId: 'NW-L-BOARD-WRITE',
+    title: '글쓰기',
+    tab: 'etc',
+    group: '게시판',
+    source: 'BoardWriteLayout.tsx',
   },
 ] as const satisfies readonly { id: string; pageId: string; title: string; tab: LayoutTab; group: string; source: string }[];
 

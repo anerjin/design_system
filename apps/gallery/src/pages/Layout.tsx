@@ -21,7 +21,9 @@ import { AdminUsersLayout } from '../layouts/AdminUsersLayout';
 import { AdminOrdersLayout } from '../layouts/AdminOrdersLayout';
 import { AdminLogsLayout } from '../layouts/AdminLogsLayout';
 import { ArticleLayout } from '../layouts/ArticleLayout';
+import { BoardListLayout } from '../layouts/BoardListLayout';
 import { BoardViewLayout } from '../layouts/BoardViewLayout';
+import { BoardWriteLayout } from '../layouts/BoardWriteLayout';
 import { LandingLayout } from '../layouts/LandingLayout';
 import { LandingAppLayout } from '../layouts/LandingAppLayout';
 import { LandingAgencyLayout } from '../layouts/LandingAgencyLayout';
@@ -60,7 +62,9 @@ const examples = {
   'admin-orders': AdminOrdersLayout,
   'admin-logs': AdminLogsLayout,
   'article': ArticleLayout,
+  'board-list': BoardListLayout,
   'board-view': BoardViewLayout,
+  'board-write': BoardWriteLayout,
   'landing': LandingLayout,
   'landing-app': LandingAppLayout,
   'landing-agency': LandingAgencyLayout,

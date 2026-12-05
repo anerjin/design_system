@@ -61,6 +61,7 @@
 }
 .board-main {
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* wide children (tabs, table) scroll inside instead of widening the page */
   gap: 16px;
   min-width: 0;
   padding: 16px 24px 32px;
@@ -204,6 +205,15 @@
   display: grid;
   gap: 4px;
   padding-inline-start: 1.5em;
+}
+.board-body ul {
+  list-style: disc;
+}
+.board-body ol {
+  list-style: decimal;
+}
+.board-body li::marker {
+  color: var(--nw-ink-muted);
 }
 .board-body blockquote {
   padding: 4px 0 4px 14px;

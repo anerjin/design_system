@@ -1,0 +1,142 @@
+/* 게시판 목록(BoardListLayout) + 분류 관리(board-list-categories) — owner: 54. Classes start with board-list-; tokens only.
+ * Frame, table, marks and meta are board-shared.css.
+ *
+ * Motion: rows rise in from core Table/List, the dialog is core Modal, Pagination slides its highlight.
+ */
+
+/* Search: the range Select keeps its width, the query takes the rest (FilterBar gives the Join the spare room) */
+.board-list-search {
+  display: flex;
+  width: 100%;
+}
+.board-list-field {
+  flex: none;
+  width: 7.5rem;
+}
+.board-list-query {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+}
+
+.board-list-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-bottom: -6px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-variant-numeric: tabular-nums;
+  scroll-margin-top: 16px;
+}
+.board-list-summary strong {
+  color: var(--nw-ink);
+}
+
+.board-list-pages {
+  margin-top: 4px;
+}
+
+/* ---- Category manager (inside core Modal) --------------------------------------------- */
+.board-list-cats {
+  display: grid;
+  gap: 12px;
+}
+.board-list-cats-note {
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.board-list-cats-rows {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-md);
+  list-style: none;
+}
+.board-list-cats-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 6px 12px;
+  min-height: 48px;
+  padding: 6px 8px 6px 14px;
+}
+.board-list-cats-row + .board-list-cats-row {
+  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
+}
+.board-list-cats-row:has(> form, > .board-list-cats-confirm) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.board-list-cats-row[data-removing] {
+  background: color-mix(in srgb, var(--nw-error) 6%, transparent);
+}
+.board-list-cats-name {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-width: 0;
+  font-weight: var(--nw-weight-strong);
+  overflow-wrap: anywhere;
+}
+.board-list-cats-tag,
+.board-list-cats-count {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-weight: normal;
+  font-variant-numeric: tabular-nums;
+}
+.board-list-cats-buttons {
+  display: inline-flex;
+  gap: 2px;
+}
+.board-list-cats-edit,
+.board-list-cats-add {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.board-list-cats-edit > :first-child,
+.board-list-cats-add > :first-child {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+}
+.board-list-cats-confirm {
+  display: grid;
+  gap: 8px;
+  border-radius: var(--nw-radius-sm);
+}
+.board-list-cats-confirm:focus {
+  outline: none;
+}
+.board-list-cats-confirm:focus-visible {
+  box-shadow: var(--nw-focus-ring);
+}
+.board-list-cats-confirm p {
+  margin: 0;
+}
+.board-list-cats-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+@container board (max-width: 480px) {
+  .board-list-cats-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .board-list-cats-count {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .board-list-cats-buttons {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+  }
+}
