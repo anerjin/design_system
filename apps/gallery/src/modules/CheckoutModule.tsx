@@ -53,7 +53,8 @@ export interface CheckoutAddress {
 export interface CheckoutOrder {
   orderId: string;
   items: CheckoutItem[];
-  address: CheckoutAddress;
+  /** 배송이 없는 주문(shipping={false})이면 null */
+  address: CheckoutAddress | null;
   payment: CheckoutPaymentMethod;
   /** 카드 결제일 때 끝 네 자리와 할부 개월(0 = 일시불) */
   card?: { last4: string; months: number };
@@ -67,6 +68,17 @@ export interface CheckoutOrder {
 export interface CheckoutModuleProps {
   /** 주문 상품 */
   items?: CheckoutItem[];
+  /**
+   * 배송 단계가 있는 주문. false면 강의·서비스 같은 디지털 상품 — 결제 → 확인 두 단계, 배송비 줄이 없다
+   * @default true
+   */
+  shipping?: boolean;
+  /** 상품 합계 줄 이름 @default '상품 금액' */
+  subtotalLabel?: string;
+  /** 완료 화면 제목 @default '주문이 완료되었습니다' */
+  doneTitle?: string;
+  /** 완료 화면의 동작. 없으면 '처음으로' */
+  doneActions?: ReactNode;
   /** 배송 방법 — 첫 항목이 기본 */
   shippingOptions?: CheckoutShippingOption[];
   /** 배송지 처음 값 */
@@ -125,6 +137,10 @@ const formatExpiry = (value: string) => {
 /** 배송 → 결제 → 확인 → 완료. 기본값은 데모(상품 2개, 쿠폰 NEOWAVE10) */
 export function CheckoutModule({
   items = DEFAULT_ITEMS,
+  shipping: hasShipping = true,
+  subtotalLabel = '상품 금액',
+  doneTitle = '주문이 완료되었습니다',
+  doneActions,
   shippingOptions = DEFAULT_SHIPPING,
   address: initialAddress,
   deliveryNotes = DEFAULT_NOTES,
@@ -134,7 +150,9 @@ export function CheckoutModule({
   onComplete,
 }: CheckoutModuleProps = {}) {
   const id = useId();
-  const [step, setStep] = useState(0);
+  // 단계 번호는 배송(0) · 결제(1) · 확인(2) 그대로 두고, 배송이 없으면 결제부터 시작한다
+  const firstStep = hasShipping ? 0 : 1;
+  const [step, setStep] = useState(firstStep);
   const [done, setDone] = useState<string | null>(null);
   const [paying, setPaying] = useState(false);
   const [ship, setShip] = useState<CheckoutAddress>(() => ({
@@ -154,7 +172,7 @@ export function CheckoutModule({
   const shipping = shippingOptions.find((option) => option.id === ship.method) ?? shippingOptions[0] ?? DEFAULT_SHIPPING[0];
   const subtotal = items.reduce((sum, item) => sum + item.price, 0);
   const discount = coupon ? Math.round(subtotal * (coupons[coupon] ?? 0)) : 0;
-  const fee = shipping.fee;
+  const fee = hasShipping ? shipping.fee : 0;
   const total = subtotal - discount + fee;
 
   // 단계가 바뀌면 StepPanel이 새 단계 제목으로 포커스를 옮겨 스크린리더가 알게 한다
@@ -175,7 +193,7 @@ export function CheckoutModule({
   });
 
   const reset = () => {
-    setStep(0);
+    setStep(firstStep);
     setDone(null);
     setAgree(false);
     setCard({ number: '', expiry: '', cvc: '', plan: '0' });
@@ -189,16 +207,20 @@ export function CheckoutModule({
         <span className="checkout-done-icon">
           <Icon name="circle-check-big" size={32} />
         </span>
-        <strong>주문이 완료되었습니다</strong>
+        <strong>{doneTitle}</strong>
         <span className="module-muted">
           주문번호 {done} · {won(total)}
         </span>
-        <span className="module-small">
-          {shipping.label} · {ship.address}
-        </span>
-        <Button size="sm" variant="surface" onClick={reset}>
-          처음으로
-        </Button>
+        {hasShipping && (
+          <span className="module-small">
+            {shipping.label} · {ship.address}
+          </span>
+        )}
+        {doneActions ?? (
+          <Button size="sm" variant="surface" onClick={reset}>
+            처음으로
+          </Button>
+        )}
       </div>
     );
   }
@@ -214,7 +236,7 @@ export function CheckoutModule({
 
   return (
     <div className="checkout">
-      <Steps className="module-fill" steps={['배송', '결제', '확인']} currentStep={step} />
+      <Steps className="module-fill" steps={hasShipping ? ['배송', '결제', '확인'] : ['결제', '확인']} currentStep={step - firstStep} />
       <div className="checkout-layout">
         <StepPanel step={step} className="checkout-main">
           {step === 0 &&
@@ -377,9 +399,11 @@ export function CheckoutModule({
                   />
                 )}
                 <div className="checkout-actions">
-                  <Button type="button" variant="ghost" leftIcon={<Icon name="arrow-left" size={16} />} onClick={() => go(0)}>
-                    배송지
-                  </Button>
+                  {hasShipping && (
+                    <Button type="button" variant="ghost" leftIcon={<Icon name="arrow-left" size={16} />} onClick={() => go(0)}>
+                      배송지
+                    </Button>
+                  )}
                   <Button type="submit" color="primary" rightIcon={<Icon name="arrow-right" size={16} />}>
                     주문 확인
                   </Button>
@@ -401,9 +425,9 @@ export function CheckoutModule({
                     onComplete?.({
                       orderId,
                       items,
-                      address: ship,
+                      address: hasShipping ? ship : null,
                       payment: pay,
-                      card: pay === 'card' ? { last4: card.number.replace(/D/g, '').slice(-4), months: Number(card.plan) } : undefined,
+                      card: pay === 'card' ? { last4: card.number.replace(/\D/g, '').slice(-4), months: Number(card.plan) } : undefined,
                       coupon,
                       subtotal,
                       discount,
@@ -417,6 +441,8 @@ export function CheckoutModule({
                   className="checkout-review"
                   divided
                   items={[
+                    ...(hasShipping
+                      ? [
                     {
                       key: 'ship',
                       label: '배송지',
@@ -437,6 +463,8 @@ export function CheckoutModule({
                         </span>
                       ),
                     },
+                        ]
+                      : []),
                     {
                       key: 'pay',
                       label: '결제',
@@ -540,9 +568,9 @@ export function CheckoutModule({
             className="checkout-totals"
             layout="row"
             items={[
-              { key: 'subtotal', label: '상품 금액', value: won(subtotal) },
+              { key: 'subtotal', label: subtotalLabel, value: won(subtotal) },
               ...(discount ? [{ key: 'discount', label: '쿠폰 할인', value: `−${won(discount)}` }] : []),
-              { key: 'fee', label: '배송비', value: fee ? won(fee) : '무료' },
+              ...(hasShipping ? [{ key: 'fee', label: '배송비', value: fee ? won(fee) : '무료' }] : []),
               {
                 key: 'total',
                 label: '결제 금액',
