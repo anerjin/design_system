@@ -230,6 +230,14 @@ export const layoutCatalog = [
     source: 'WhiteboardLayout.tsx',
   },
   {
+    id: 'notes',
+    pageId: 'NW-L-NOTES',
+    title: '메모',
+    tab: 'tool',
+    group: '작업 공간',
+    source: 'NotesLayout.tsx',
+  },
+  {
     id: 'team-chat',
     pageId: 'NW-L-TEAM-CHAT',
     title: '팀 메신저',

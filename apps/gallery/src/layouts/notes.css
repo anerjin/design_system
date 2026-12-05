@@ -1,0 +1,421 @@
+/* 메모 (NotesLayout · notes-editor) — 모든 클래스는 notes- 접두사, 토큰만.
+ *
+ *   .notes                    루트(컨테이너) [data-compact] 900px 아래 · [data-narrow] 700px 아래 · [data-pane] list|editor
+ *     .notes-shell            폴더 | 목록 | 편집 칸
+ *       .notes-sidebar        새 메모 + core Menu(모든 메모 · 고정 · 폴더 · 태그 · 휴지통) — 좁으면 Drawer 안
+ *       .notes-list           머리(제목 · 개수) · 검색 · 정렬 · listbox(.notes-item)
+ *       .notes-editor-pane    .notes-editor(머리줄 · 제목 · 태그 · 도구 막대 · 본문/보기)
+ *
+ * Motion
+ * - 목록 줄이 차례로 떠오른다(nw-rise-in × --i), 고른 줄의 바탕이 번진다. 새 메모 줄은 한 번 튄다(nw-pop).
+ * - 메모를 바꾸면 편집 칸이 떠오르며 바뀐다(key), 저장 표시는 저장 중 점 → 저장됨 체크가 페이드로 바뀐다.
+ * - 고정 버튼의 핀이 튄다(nw-pop · --nw-spring-bounce). 체크리스트 체크는 core Checkbox + 글자 흐림(BoardBody).
+ * - core에서 오는 것: Drawer, Modal, Menu 선택, Tooltip, Badge 닫기, Dropdown.
+ * Reduced motion: 거리·scale × --nw-motion(0) — 페이드와 색만.
+ */
+.notes {
+  container: notes / inline-size;
+  position: relative;
+  height: max(600px, calc(100dvh - var(--shell-header, 56px) - 72px));
+  min-width: 0;
+  overflow: hidden;
+  background: var(--nw-card);
+  color: var(--nw-ink);
+  font-size: var(--nw-text-sm);
+}
+
+.notes-drawer {
+  height: 100%;
+}
+
+.notes-shell {
+  display: grid;
+  grid-template-columns: 13.5rem minmax(16rem, 20rem) minmax(0, 1fr);
+  height: 100%;
+  min-height: 0;
+}
+.notes[data-compact] .notes-shell {
+  grid-template-columns: minmax(15rem, 19rem) minmax(0, 1fr);
+}
+.notes[data-narrow] .notes-shell {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* ---- 폴더 ------------------------------------------------------------- */
+.notes-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  padding: 14px 10px;
+  overflow-y: auto;
+  border-inline-end: var(--nw-border-width) solid var(--nw-line);
+  background: var(--nw-elevated);
+}
+.notes-drawer-panel .notes-sidebar {
+  height: 100%;
+  border: 0;
+}
+
+.notes-new {
+  width: 100%;
+}
+
+.notes-trash-menu {
+  margin-top: auto;
+}
+
+.notes-count {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.notes-help {
+  align-self: flex-start;
+  color: var(--nw-ink-muted);
+}
+.notes-kbd {
+  padding: 0 0.3em;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-xs);
+  font-family: var(--nw-font-mono);
+  font-size: 0.6875rem;
+}
+
+/* ---- 목록 ------------------------------------------------------------- */
+.notes-list {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+  min-width: 0;
+  border-inline-end: var(--nw-border-width) solid var(--nw-line);
+}
+.notes[data-narrow] .notes-list {
+  border-inline-end: 0;
+}
+
+.notes-list-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 3.25rem;
+  padding: 10px 14px 4px;
+}
+
+.notes-list-title {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--nw-text-base);
+  font-weight: var(--nw-weight-strong);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.notes-list-tools {
+  display: flex;
+  gap: 6px;
+  padding: 6px 14px 10px;
+}
+.notes-search {
+  flex: 1;
+  min-width: 0;
+}
+.notes-sort {
+  flex: 0 0 auto;
+  width: 6.75rem;
+}
+
+.notes-items {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 2px;
+  margin: 0;
+  padding: 0 8px 12px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.notes-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3px;
+  padding: 10px 10px;
+  border-radius: var(--nw-radius-item);
+  cursor: pointer;
+  outline: none;
+  transition: background-color var(--nw-transition-fast);
+  animation: nw-rise-in var(--nw-transition-base) backwards;
+  animation-delay: calc(var(--i, 0) * var(--nw-stagger));
+}
+.notes-item[data-fresh] {
+  animation:
+    nw-rise-in var(--nw-transition-base) backwards,
+    nw-pop var(--nw-duration-slow) var(--nw-spring-bounce) backwards;
+}
+/* 고정 · 메모 묶음 머리(그림 글자) */
+.notes-item[data-group-start] {
+  margin-top: 22px;
+}
+.notes-item[data-group-start]::before {
+  content: attr(data-group-start);
+  position: absolute;
+  top: -18px;
+  left: 10px;
+  color: var(--nw-ink-muted);
+  font-size: 0.6875rem;
+  font-weight: var(--nw-weight-medium);
+}
+.notes-item[data-group-start]:first-child {
+  margin-top: 16px;
+}
+.notes-item:hover {
+  background: color-mix(in srgb, var(--nw-ink) 4%, transparent);
+}
+.notes-item[aria-selected='true'] {
+  background: var(--nw-selected-soft);
+}
+.notes-item:focus-visible {
+  outline: var(--nw-focus-width) solid var(--nw-focus-color);
+  outline-offset: calc(var(--nw-focus-width) * -1);
+}
+
+.notes-item-title {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: var(--nw-weight-strong);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.notes-item[aria-selected='true'] .notes-item-title {
+  color: var(--nw-selected-strong);
+}
+.notes-item-pin {
+  flex: none;
+  color: var(--nw-ink-muted);
+}
+
+.notes-item-snippet {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.notes-item-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  color: var(--nw-ink-subtle);
+  font-size: 0.6875rem;
+}
+.notes-item-tasks {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-variant-numeric: tabular-nums;
+}
+.notes-item-tasks[data-done] {
+  color: var(--nw-success-strong);
+}
+
+.notes-list-empty {
+  padding: 24px 14px;
+}
+
+/* ---- 편집 칸 ---------------------------------------------------------- */
+.notes-editor-pane {
+  container: notes-editor / inline-size;
+  min-height: 0;
+  min-width: 0;
+  overflow-y: auto;
+}
+
+.notes-editor,
+.notes-editor-empty {
+  min-height: 100%;
+}
+.notes-editor-empty {
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.notes-editor {
+  display: flex;
+  flex-direction: column;
+}
+
+.notes-editor-bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 20px;
+  border-bottom: var(--nw-border-width) solid var(--nw-line);
+  background: var(--nw-card);
+}
+
+.notes-folder-select {
+  width: 7.5rem;
+}
+
+.notes-pin[aria-pressed='true'] svg {
+  animation: nw-pop var(--nw-duration-slow) var(--nw-spring-bounce);
+}
+
+.notes-editor-bar-end {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: auto;
+}
+
+.notes-save-slot {
+  min-width: 7.5rem;
+  text-align: end;
+}
+.notes-save {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  white-space: nowrap;
+  animation: nw-fade-in var(--nw-transition-base);
+}
+.notes-save[data-state='saved'] svg {
+  color: var(--nw-success-strong);
+}
+
+.notes-trash-alert {
+  padding: 14px 20px 0;
+}
+
+.notes-editor-body {
+  display: grid;
+  grid-template-rows: auto auto auto minmax(14rem, 1fr);
+  align-content: start;
+  gap: 10px;
+  flex: 1;
+  width: min(100%, 46rem);
+  min-height: 0;
+  padding: 18px 20px 24px;
+  animation: nw-rise-in var(--nw-transition-base) backwards;
+}
+
+.notes-title {
+  width: 100%;
+  font-weight: var(--nw-weight-strong);
+}
+
+.notes-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.notes-tag-input {
+  width: 8.5rem;
+}
+
+.notes-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 3px;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-field);
+  background: var(--nw-elevated);
+  justify-self: start;
+}
+.notes-tool {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--nw-radius-item);
+  color: var(--nw-ink-muted);
+  transition:
+    color var(--nw-transition-fast),
+    background-color var(--nw-transition-fast),
+    scale var(--nw-spring-press);
+}
+.notes-tool:hover {
+  background: color-mix(in srgb, var(--nw-ink) 6%, transparent);
+  color: var(--nw-ink);
+}
+.notes-tool:active {
+  scale: var(--nw-scale-press);
+}
+.notes-tool:focus-visible {
+  outline: var(--nw-focus-width) solid var(--nw-focus-color);
+  outline-offset: calc(var(--nw-focus-width) * -1);
+}
+
+.notes-body {
+  width: 100%;
+  min-height: 16rem;
+  height: 100%;
+  resize: none;
+  font-size: var(--nw-text-base);
+  line-height: 1.7;
+}
+
+.notes-view {
+  align-content: start;
+  padding-top: 4px;
+}
+
+.notes-confirm {
+  margin: 0;
+  color: var(--nw-ink-muted);
+}
+
+@container notes-editor (max-width: 560px) {
+  .notes-editor-bar {
+    padding: 8px 12px;
+  }
+  .notes-editor-body {
+    padding: 14px 14px 20px;
+  }
+  .notes-save-slot {
+    min-width: 0;
+  }
+  .notes-folder-select {
+    width: 6.5rem;
+  }
+}
+
+/* 아주 좁으면 머리줄의 글자(편집 · 보기 · 저장 표시)는 읽어 주기만 하고 아이콘만 보인다 */
+@container notes-editor (max-width: 460px) {
+  .notes-hide-narrow {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .notes-editor-bar {
+    gap: 4px;
+  }
+}

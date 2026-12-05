@@ -43,6 +43,7 @@ gallery toolbar and preview container. Without a page ID the first layout (the l
 | 도구 · 편집기 | `NW-L-CODE-START` | 코드 편집 시작 | `CodeStartLayout.tsx`, `code-start-*.ts(x)`, `code-start.css` |
 | 도구 · 작업 공간 | `NW-L-THREE-COLUMN` | 3단 레이아웃 | `ThreeColumnLayout.tsx`, `LayoutOptions.tsx`, `LayoutChat.tsx`, `ChatModelPicker.tsx`, `use*.ts`, `three-column.css`, `layout-chat.css`, `chat-model-picker.css` |
 | 도구 · 작업 공간 | `NW-L-WHITEBOARD` | 화이트보드 | `WhiteboardLayout.tsx`, `whiteboard-model.ts`, `whiteboard-canvas.tsx`, `whiteboard-panels.tsx`, `whiteboard.css` |
+| 도구 · 작업 공간 | `NW-L-NOTES` | 메모 | `NotesLayout.tsx`, `notes-data.ts`, `notes-editor.tsx`, `notes.css` |
 | 도구 · 커뮤니케이션 | `NW-L-TEAM-CHAT` | 팀 메신저 | `TeamChatLayout.tsx`, `team-chat-*.ts(x)`, `team-chat.css` |
 | 도구 · 커뮤니케이션 | `NW-L-MAIL` | 메일 | `MailLayout.tsx`, `MailData.ts`, `mail.css` |
 | 도구 · 학습 | `NW-L-COURSE` | 온라인 강의 | `CourseLayout.tsx`, `course-data.ts`, `course-player.tsx`, `course.css` |
@@ -360,6 +361,13 @@ Every one keeps its data in memory for the mounted example and contacts no servi
   Tab order, arrows nudge, Enter/F2 edits, Delete removes, and a shape tool pressed with the keyboard
   places the shape in the middle. A side list mirrors the board as text (picking one reveals and focuses
   it). Collaborator cursors are decoration. Below 720px the list opens over the canvas.
+- **메모** (`NotesLayout`, `notes-data.ts` · `notes-editor.tsx`): folders, pinned and tags (core Menu) → a note
+  list (search across title, body and #tags, sort, pinned first, one-tab-stop listbox with ↑↓ Home/End) → an
+  editor (folder, pin, title, tags, a formatting toolbar and Ctrl+B/I/K from `shared/textFormat`, Enter
+  continues lists and `- [ ]` checklists). 편집/보기 switches to the board body renderer (`BoardBody`) where
+  checklist items tick in place. Autosave shows 저장 중 → 저장됨 · time. Trash keeps notes read-only with restore,
+  delete forever and empty (Modal confirm); duplicate and .md download sit in the more menu. N new · / search ·
+  ? shortcuts. Below 900px the folders open in a Drawer; below 700px list and editor swap.
 - **팀 메신저** (`TeamChatLayout`): workspace rail, channel and DM sidebar (unread, mentions,
   presence), grouped messages with markdown-style formatting, reactions, pins, search,
   a thread panel, a composer with formatting, @mention completion, attachments and

@@ -23,6 +23,7 @@ import { AdminLogsLayout } from '../layouts/AdminLogsLayout';
 import { HelpdeskLayout } from '../layouts/HelpdeskLayout';
 import { InvoicesLayout } from '../layouts/InvoicesLayout';
 import { WhiteboardLayout } from '../layouts/WhiteboardLayout';
+import { NotesLayout } from '../layouts/NotesLayout';
 import { ArticleLayout } from '../layouts/ArticleLayout';
 import { BoardListLayout } from '../layouts/BoardListLayout';
 import { BoardViewLayout } from '../layouts/BoardViewLayout';
@@ -59,6 +60,7 @@ const examples = {
   onboarding: OnboardingLayout,
   'three-column': ThreeColumnLayout,
   'whiteboard': WhiteboardLayout,
+  notes: NotesLayout,
   'dashboard-01': DashboardType01,
   'dashboard-02': DashboardType02,
   'dashboard-03': DashboardType03,
