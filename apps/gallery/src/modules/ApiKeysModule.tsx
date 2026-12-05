@@ -6,6 +6,7 @@ import {
   Button,
   Checkbox,
   CheckboxGroup,
+  CopyButton,
   Fieldset,
   EmptyState,
   Icon,
@@ -17,7 +18,6 @@ import {
   type TableColumn,
 } from '@neowave/core';
 import { notify } from '../shared/toast';
-import { copyWithToast } from '../shared/clipboard';
 import { newId } from '../shared/ids';
 import { longDate, relativeTime } from '../shared/time';
 
@@ -76,7 +76,6 @@ export function ApiKeysModule() {
   const [leaving, setLeaving] = useState<string | null>(null);
   const [issueOpen, setIssueOpen] = useState(false);
   const [revealed, setRevealed] = useState<{ name: string; secret: string } | null>(null);
-  const [copied, setCopied] = useState(false);
   const [name, setName] = useState('');
   const [scopes, setScopes] = useState<Scope[]>(['read']);
   const [expiry, setExpiry] = useState('90');
@@ -90,7 +89,6 @@ export function ApiKeysModule() {
     setExpiry('90');
     setError('');
     setRevealed(null);
-    setCopied(false);
     setIssueOpen(true);
   };
 
@@ -113,17 +111,6 @@ export function ApiKeysModule() {
     setKeys((list) => [key, ...list]);
     setFresh(key.id);
     setRevealed({ name: trimmed, secret: `${key.prefix}${secret}` });
-  };
-
-  const copy = async () => {
-    if (!revealed) return;
-    const ok = await copyWithToast(revealed.secret, {
-      ok: 'API 키를 클립보드에 복사했습니다.',
-      fail: '복사하지 못했습니다. 키를 직접 선택해 복사해 주세요.',
-    });
-    if (!ok) return;
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 2000);
   };
 
   const revoke = (key: ApiKey) => {
@@ -275,21 +262,17 @@ export function ApiKeysModule() {
               <code className="api-keys-reveal-secret" tabIndex={0} aria-label="발급된 API 키">
                 {revealed.secret}
               </code>
-              {/* 아이콘만 copy ↔ check로 바뀐다 (api-keys.css). 결과는 Toast가 알린다 */}
-              <Button
-                className="api-keys-copy"
+              {/* core CopyButton: 복사 → 체크, 결과는 숨은 status로 알린다 */}
+              <CopyButton
+                value={revealed.secret}
+                label="API 키 복사"
+                failedMessage="복사하지 못했습니다. 키를 직접 선택해 복사해 주세요."
+                iconOnly
                 variant="ghost"
                 shape="circle"
                 size="sm"
-                data-copied={copied || undefined}
-                aria-label={copied ? '복사됨' : 'API 키 복사'}
-                onClick={() => void copy()}
-              >
-                <span className="api-keys-copy-icons" aria-hidden="true">
-                  <Icon name="copy" size={16} className="api-keys-copy-off" />
-                  <Icon name="check" size={16} className="api-keys-copy-on" />
-                </span>
-              </Button>
+                className="api-keys-copy"
+              />
             </div>
           </div>
         ) : (

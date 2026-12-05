@@ -13,6 +13,7 @@ import {
   Button,
   ChatBubble,
   Composer,
+  CopyButton,
   EmptyState,
   Icon,
   Select,
@@ -22,7 +23,6 @@ import {
 } from '@neowave/core';
 import { notify } from '../shared/toast';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
-import { copyWithToast } from '../shared/clipboard';
 import { scrollBehavior } from '../shared/motion';
 
 /* ---- Data ------------------------------------------------------------ */
@@ -306,31 +306,11 @@ const plain = (text: string) =>
     .replace(/\s+/g, ' ')
     .trim();
 
-function CopyButton({ text, label, done }: { text: string; label: string; done: string }) {
-  const [copied, setCopied] = useState(false);
-  useEffect(() => {
-    if (!copied) return;
-    const timer = window.setTimeout(() => setCopied(false), 1800);
-    return () => window.clearTimeout(timer);
-  }, [copied]);
+/** 답변·코드 복사 — core CopyButton(복사 → 체크, 결과는 숨은 status로 알림) */
+function Copy({ text, label }: { text: string; label: string }) {
   return (
-    <Tooltip content={copied ? '복사됨' : label}>
-      <Button
-        size="xs"
-        shape="circle"
-        variant="ghost"
-        className="ai-chat-copy"
-        data-copied={copied || undefined}
-        aria-label={copied ? '복사됨' : label}
-        onClick={async () => {
-          if (await copyWithToast(text, { ok: done, fail: '복사하지 못했습니다. 직접 선택해 복사해 주세요.' })) setCopied(true);
-        }}
-      >
-        <span className="ai-chat-swap" aria-hidden="true">
-          <Icon name="copy" size={14} className="ai-chat-swap-off" />
-          <Icon name="check" size={14} className="ai-chat-swap-on" />
-        </span>
-      </Button>
+    <Tooltip content={label}>
+      <CopyButton value={text} label={label} iconOnly size="xs" shape="circle" variant="ghost" />
     </Tooltip>
   );
 }
@@ -347,7 +327,7 @@ function Markdown({ source, streaming }: { source: string; streaming: boolean })
             <figure key={index} className="ai-chat-code">
               <figcaption className="ai-chat-code-head">
                 <span>{block.lang}</span>
-                {!streaming && <CopyButton text={block.code} label="코드 복사" done="코드를 복사했습니다." />}
+                {!streaming && <Copy text={block.code} label="코드 복사" />}
               </figcaption>
               <pre tabIndex={0} aria-label={`${block.lang} 코드`}>
                 <code>
@@ -691,7 +671,7 @@ function AnswerBubble({
                   중지됨
                 </Badge>
               )}
-              {source && <CopyButton text={plain(source)} label="답변 복사" done="답변을 복사했습니다." />}
+              {source && <Copy text={plain(source)} label="답변 복사" />}
               {source && (
                 <>
                   <Tooltip content="좋은 답변">

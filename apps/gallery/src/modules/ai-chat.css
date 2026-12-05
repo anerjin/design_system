@@ -5,7 +5,7 @@
  *  - messages enter with ChatBubble's own rise. While an answer streams, every new block
  *    (paragraph, list item, code block) rises in as it first appears and a caret pulses at the end.
  *  - 생각 중: ShimmeringText, the answer's avatar breathes and the header mark turns while generating.
- *  - send ↔ stop and copy ↔ check swap their icons (rotate · scale · blur-sm on spring-pop).
+ *  - send ↔ stop (core Composer) and copy ↔ check (core CopyButton) swap their icons.
  *  - votes are core Button pressed (fill + pop); the reason chips rise in turn;
  *    the "최신 답변으로" button pops in when the reader scrolled away from a growing answer.
  * Reduced motion: no movement (all distances, angles and scale × --nw-motion); the avatar and the
@@ -353,33 +353,6 @@
     border-color: var(--nw-line-strong);
     background: var(--nw-elevated);
   }
-}
-
-/* Copy ↔ check: two glyphs in one cell (send ↔ stop lives in core Composer) */
-.ai-chat-swap {
-  display: grid;
-  place-items: center;
-}
-.ai-chat-swap > * {
-  grid-area: 1 / 1;
-  transition:
-    opacity var(--nw-transition-fast),
-    rotate var(--nw-spring-pop),
-    scale var(--nw-spring-pop),
-    filter var(--nw-transition-fast);
-}
-.ai-chat-swap-on,
-[data-copied] > .ai-chat-swap > .ai-chat-swap-off {
-  opacity: 0;
-  rotate: calc(var(--nw-motion) * -45deg);
-  scale: calc(1 - var(--nw-motion) * 0.5);
-  filter: blur(var(--nw-blur-sm));
-}
-[data-copied] > .ai-chat-swap > .ai-chat-swap-on {
-  opacity: 1;
-  rotate: 0deg;
-  scale: 1;
-  filter: none;
 }
 
 /* Jump back to the streaming answer */

@@ -89,32 +89,3 @@
 .api-keys-copy {
   flex-shrink: 0;
 }
-/* Two icons stacked in one cell; the hidden one is turned, shrunk and blurred away */
-.api-keys-copy-icons {
-  display: grid;
-  place-items: center;
-}
-.api-keys-copy-icons > * {
-  grid-area: 1 / 1;
-  transition:
-    opacity var(--nw-transition-fast),
-    rotate var(--nw-spring-pop),
-    scale var(--nw-spring-pop),
-    filter var(--nw-transition-fast);
-}
-.api-keys-copy-on,
-.api-keys-copy[data-copied] .api-keys-copy-off {
-  opacity: 0;
-  rotate: calc(var(--nw-motion) * -45deg);
-  scale: calc(1 - var(--nw-motion) * 0.5);
-  filter: blur(var(--nw-blur-sm));
-}
-.api-keys-copy[data-copied] .api-keys-copy-off {
-  rotate: calc(var(--nw-motion) * 45deg);
-}
-.api-keys-copy[data-copied] .api-keys-copy-on {
-  opacity: 1;
-  rotate: 0deg;
-  scale: 1;
-  filter: none;
-}
