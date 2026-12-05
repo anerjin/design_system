@@ -1,5 +1,5 @@
 import './sign-in.css';
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 import {
   Alert,
   AutoHeight,
@@ -18,61 +18,165 @@ import {
   Tabs,
   type IconName,
 } from '@neowave/core';
+import { LiveRegion } from '../shared/announce';
+import { isEmail } from '../shared/validate';
+
+export type SignInProvider = 'google' | 'apple' | 'github';
+/** 폼이 하는 일 — 페이지가 옆 그림을 맞출 때 쓴다 */
+export type SignInStatus = 'idle' | 'pending' | 'success' | 'error';
+export interface SignInUser {
+  name: string;
+  /** '이메일' 또는 소셜 이름 */
+  via: string;
+}
+
+export interface SignInModuleProps {
+  /** 폼 위 머리(제목·설명) */
+  heading?: ReactNode;
+  /**
+   * 비밀번호 대신 메일 링크로 로그인하는 탭
+   * @default true
+   */
+  magicLink?: boolean;
+  /**
+   * 소셜 로그인. 하나면 'Google로 계속하기' 한 줄, 여럿이면 이름만 나란히
+   * @default ['google', 'apple', 'github']
+   */
+  providers?: SignInProvider[];
+  /** 로그인한 뒤. 주면 환영 화면 대신 폼이 '로그인했습니다'로 멈추고 이걸 부른다 — 페이지가 다음 화면으로 넘긴다 */
+  onSignedIn?: (user: SignInUser) => void;
+  onStatusChange?: (status: SignInStatus) => void;
+  /** '비밀번호를 잊으셨나요?'. 주면 버튼이 지금 이메일과 함께 이걸 부르고, 없으면 비밀번호 재설정 모듈로 가는 링크 */
+  onForgotPassword?: (email: string) => void;
+  /** 맨 아래 한 줄(회원가입으로 바꾸기 등) */
+  footer?: ReactNode;
+  /** 이메일 칸의 처음 값(가입 직후 등) */
+  initialEmail?: string;
+  /** 처음 그릴 때 첫 빈 칸에 포커스 — 버튼으로 이 폼을 연 경우 */
+  autoFocus?: boolean;
+}
 
 /** 데모 계정 — 실제로는 서버가 확인한다 */
 const DEMO = { email: 'demo@neowave.example', password: 'neowave1234', name: '김서준' };
-const SOCIAL: { id: string; label: string; icon: IconName }[] = [
-  { id: 'google', label: 'Google', icon: 'globe' },
-  { id: 'apple', label: 'Apple', icon: 'smartphone' },
-  { id: 'github', label: 'GitHub', icon: 'code-xml' },
-];
+const PROVIDER: Record<SignInProvider, { label: string; icon: IconName }> = {
+  google: { label: 'Google', icon: 'globe' },
+  apple: { label: 'Apple', icon: 'smartphone' },
+  github: { label: 'GitHub', icon: 'code-xml' },
+};
 const RESEND_SECONDS = 30;
+const PENDING_MS = 800;
 
-export function SignInModule() {
+type Field = 'email' | 'password';
+
+function emailProblem(value: string) {
+  const email = value.trim();
+  if (!email) return '이메일을 입력해 주세요.';
+  return isEmail(email) ? undefined : '이메일 형식이 올바르지 않습니다. 예: name@company.com';
+}
+
+export function SignInModule({
+  heading,
+  magicLink = true,
+  providers = ['google', 'apple', 'github'],
+  onSignedIn,
+  onStatusChange,
+  onForgotPassword,
+  footer,
+  initialEmail = '',
+  autoFocus = false,
+}: SignInModuleProps = {}) {
   const id = useId();
   const [tab, setTab] = useState('password');
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(initialEmail);
   const [password, setPassword] = useState('');
+  const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   const [caps, setCaps] = useState(false);
   const [remember, setRemember] = useState(true);
+  /** 'password'·'link' 또는 소셜 이름. 페이지로 넘길 때(onSignedIn)는 로그인한 뒤에도 그대로 둔다 */
   const [pending, setPending] = useState<string | null>(null);
   const [error, setError] = useState('');
+  /** 실패 횟수 — 폼을 다시 그려 흔들고 Alert를 다시 읽힌다 */
   const [shake, setShake] = useState(0);
-  const [user, setUser] = useState<{ name: string; via: string } | null>(null);
+  const [user, setUser] = useState<SignInUser | null>(null);
   const [linkEmail, setLinkEmail] = useState('');
   const [linkSent, setLinkSent] = useState(false);
   const [wait, setWait] = useState(0);
   const emailRef = useRef<HTMLInputElement>(null);
+  const passwordRef = useRef<HTMLInputElement>(null);
+  const refocus = useRef<Field | null>(null);
+  const timer = useRef(0);
 
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  useEffect(() => {
+    if (autoFocus) (initialEmail ? passwordRef : emailRef).current?.focus();
+    // 처음 그릴 때만
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  // 다시 그린 폼에서 고칠 칸으로
+  useEffect(() => {
+    const field = refocus.current;
+    refocus.current = null;
+    if (field) (field === 'email' ? emailRef : passwordRef).current?.focus();
+  }, [shake]);
   useEffect(() => {
     if (wait <= 0) return undefined;
-    const timer = window.setTimeout(() => setWait((value) => value - 1), 1000);
-    return () => window.clearTimeout(timer);
+    const tick = window.setTimeout(() => setWait((value) => value - 1), 1000);
+    return () => window.clearTimeout(tick);
   }, [wait]);
 
+  const busy = pending !== null;
   const watchCaps = (event: KeyboardEvent<HTMLInputElement>) => setCaps(event.getModifierState('CapsLock'));
 
+  const fail = (field: Field) => {
+    refocus.current = field;
+    setShake((n) => n + 1);
+  };
+
+  const finish = (next: SignInUser) => {
+    setUser(next);
+    onStatusChange?.('success');
+    if (onSignedIn) onSignedIn(next);
+    else setPending(null);
+  };
+
+  const edit = (field: Field, value: string) => {
+    (field === 'email' ? setEmail : setPassword)(value);
+    if (errors[field]) setErrors((prev) => ({ ...prev, [field]: undefined }));
+    if (error) {
+      setError('');
+      onStatusChange?.('idle');
+    }
+  };
+
   const signIn = () => {
-    setPending('password');
+    if (busy) return;
+    const found = { email: emailProblem(email), password: password ? undefined : '비밀번호를 입력해 주세요.' };
+    setErrors(found);
     setError('');
-    window.setTimeout(() => {
-      setPending(null);
+    if (found.email || found.password) {
+      fail(found.email ? 'email' : 'password');
+      return;
+    }
+    setPending('password');
+    onStatusChange?.('pending');
+    timer.current = window.setTimeout(() => {
       if (email.trim().toLowerCase() === DEMO.email && password === DEMO.password) {
-        setUser({ name: DEMO.name, via: '이메일' });
+        finish({ name: DEMO.name, via: '이메일' });
         return;
       }
-      setShake((n) => n + 1);
+      setPending(null);
       setError('이메일 또는 비밀번호가 올바르지 않습니다. 다시 확인해 주세요.');
       setPassword('');
-    }, 800);
+      onStatusChange?.('error');
+      fail('password');
+    }, PENDING_MS);
   };
 
   const social = (provider: string) => {
+    if (busy) return;
     setPending(provider);
-    window.setTimeout(() => {
-      setPending(null);
-      setUser({ name: DEMO.name, via: provider });
-    }, 900);
+    onStatusChange?.('pending');
+    timer.current = window.setTimeout(() => finish({ name: DEMO.name, via: provider }), PENDING_MS + 100);
   };
 
   const signOut = () => {
@@ -82,9 +186,10 @@ export function SignInModule() {
     setError('');
     setLinkSent(false);
     setLinkEmail('');
+    onStatusChange?.('idle');
   };
 
-  if (user) {
+  if (user && !onSignedIn) {
     return (
       <AutoHeight>
         <EmptyState
@@ -104,11 +209,22 @@ export function SignInModule() {
     );
   }
 
+  const fieldHint = (field: Field, text: string | undefined, color: 'error' | 'warning' = 'error') =>
+    text && (
+      <FieldsetHint key={text} id={`${id}-${field}-hint`} color={color} icon>
+        {text}
+      </FieldsetHint>
+    );
+  const capsWarning = caps && !errors.password ? 'Caps Lock이 켜져 있습니다' : undefined;
+
   const passwordForm = (
     <form
       key={shake}
       className="sign-in-form"
       data-shake={shake > 0 ? '' : undefined}
+      aria-label="로그인"
+      aria-busy={busy || undefined}
+      noValidate
       onSubmit={(event) => {
         event.preventDefault();
         signIn();
@@ -126,45 +242,54 @@ export function SignInModule() {
           type="email"
           required
           autoComplete="username"
+          autoCapitalize="none"
+          spellCheck={false}
           placeholder="you@example.com"
+          readOnly={busy}
           value={email}
-          aria-invalid={error ? true : undefined}
-          onChange={(event) => setEmail(event.target.value)}
+          aria-invalid={errors.email || error ? true : undefined}
+          aria-describedby={errors.email ? `${id}-email-hint` : undefined}
+          onChange={(event) => edit('email', event.target.value)}
         />
+        {fieldHint('email', errors.email)}
       </div>
       <div className="module-field">
         <div className="sign-in-label-row">
           <Label htmlFor={`${id}-password`} required>
             비밀번호
           </Label>
-          <Link href="#/modules?module=NW-M-PASSWORD-RESET" className="module-small">
-            비밀번호를 잊으셨나요?
-          </Link>
+          {onForgotPassword ? (
+            <Button variant="link" inline className="module-small" onClick={() => onForgotPassword(email.trim())}>
+              비밀번호를 잊으셨나요?
+            </Button>
+          ) : (
+            <Link href="#/modules?module=NW-M-PASSWORD-RESET" className="module-small">
+              비밀번호를 잊으셨나요?
+            </Link>
+          )}
         </div>
         <Input
+          ref={passwordRef}
           id={`${id}-password`}
           className="module-fill"
           type="password"
           revealable
           required
           autoComplete="current-password"
+          readOnly={busy}
           value={password}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={caps ? `${id}-caps` : undefined}
-          onChange={(event) => setPassword(event.target.value)}
+          aria-invalid={errors.password || error ? true : undefined}
+          aria-describedby={errors.password || capsWarning ? `${id}-password-hint` : undefined}
+          onChange={(event) => edit('password', event.target.value)}
           onKeyDown={watchCaps}
           onKeyUp={watchCaps}
           onBlur={() => setCaps(false)}
         />
-        {caps && (
-          <FieldsetHint id={`${id}-caps`} color="warning" icon role="status">
-            Caps Lock이 켜져 있습니다
-          </FieldsetHint>
-        )}
+        <div role="status">{fieldHint('password', errors.password ?? capsWarning, errors.password ? 'error' : 'warning')}</div>
       </div>
       <Checkbox label="로그인 상태 유지" checked={remember} onChange={(event) => setRemember(event.target.checked)} />
-      <Button type="submit" color="primary" className="module-fill" loading={pending === 'password'} disabled={!!pending}>
-        로그인
+      <Button type="submit" color="primary" block loading={pending === 'password' && !user} disabled={busy}>
+        {user ? '로그인했습니다' : '로그인'}
       </Button>
       <span className="sign-in-demo module-small">
         데모 계정 <Badge size="sm" variant="soft">{DEMO.email}</Badge> <Badge size="sm" variant="soft">{DEMO.password}</Badge>
@@ -229,40 +354,68 @@ export function SignInModule() {
           onChange={(event) => setLinkEmail(event.target.value)}
         />
       </div>
-      <Button type="submit" color="primary" className="module-fill" loading={pending === 'link'} leftIcon={<Icon name="send" size={16} />}>
+      <Button type="submit" color="primary" block loading={pending === 'link'} leftIcon={<Icon name="send" size={16} />}>
         로그인 링크 받기
       </Button>
     </form>
   );
 
+  const single = providers.length === 1;
+
   return (
     <div className="sign-in">
-      <Tabs
-        variant="box"
-        justified
-        size="sm"
-        activeKey={tab}
-        onChange={setTab}
-        items={[
-          { key: 'password', label: '비밀번호', content: <AutoHeight>{passwordForm}</AutoHeight> },
-          { key: 'link', label: '매직 링크', content: <AutoHeight>{linkForm}</AutoHeight> },
-        ]}
+      {heading}
+      {magicLink ? (
+        <Tabs
+          variant="box"
+          justified
+          size="sm"
+          activeKey={tab}
+          onChange={setTab}
+          items={[
+            { key: 'password', label: '비밀번호', content: <AutoHeight>{passwordForm}</AutoHeight> },
+            { key: 'link', label: '매직 링크', content: <AutoHeight>{linkForm}</AutoHeight> },
+          ]}
+        />
+      ) : (
+        passwordForm
+      )}
+      {providers.length > 0 && (
+        <>
+          <Divider>또는</Divider>
+          <div className="sign-in-social" style={{ '--_sign-in-cols': providers.length } as CSSProperties}>
+            {providers.map((key) => {
+              const { label, icon } = PROVIDER[key];
+              return (
+                <Button
+                  key={key}
+                  variant="outline"
+                  block={single}
+                  aria-label={single ? undefined : `${label}로 로그인`}
+                  loading={pending === label}
+                  disabled={busy && pending !== label}
+                  leftIcon={<Icon name={icon} size={16} />}
+                  onClick={() => social(label)}
+                >
+                  {single ? `${label}로 계속하기` : label}
+                </Button>
+              );
+            })}
+          </div>
+        </>
+      )}
+      {footer}
+      <LiveRegion
+        message={
+          user
+            ? `${user.name}님, 로그인했습니다.`
+            : pending === 'password'
+              ? '로그인 정보를 확인하는 중입니다.'
+              : pending && pending !== 'link'
+                ? `${pending} 계정으로 연결하는 중입니다.`
+                : ''
+        }
       />
-      <Divider>또는</Divider>
-      <div className="sign-in-social">
-        {SOCIAL.map((provider) => (
-          <Button
-            key={provider.id}
-            variant="outline"
-            loading={pending === provider.label}
-            disabled={!!pending && pending !== provider.label}
-            leftIcon={<Icon name={provider.icon} size={16} />}
-            onClick={() => social(provider.label)}
-          >
-            {provider.label}
-          </Button>
-        ))}
-      </div>
     </div>
   );
 }

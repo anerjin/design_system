@@ -1,5 +1,5 @@
 import './sign-up.css';
-import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import {
   AutoHeight,
   Avatar,
@@ -42,7 +42,20 @@ const CONFETTI = Array.from({ length: 10 }, (_, i) => {
   return { x: Math.cos(angle) * 72, y: Math.sin(angle) * 48, r: (i % 2 ? 1 : -1) * (90 + i * 18) };
 });
 
-export function SignUpModule() {
+export interface SignUpModuleProps {
+  /** 단계 위 머리(제목·설명). 완료 화면에서는 숨긴다 */
+  heading?: ReactNode;
+  /** 맨 아래 한 줄(로그인으로 바꾸기 등). 완료 화면에서는 숨긴다 */
+  footer?: ReactNode;
+  /** 주면 완료 화면의 버튼이 '로그인하기'(가입한 이메일과 함께)와 '다른 이메일로 가입'이 된다 */
+  onSignIn?: (email: string) => void;
+  /** 진행 상태 — 페이지가 옆 그림을 맞출 때 */
+  onStatusChange?: (status: 'idle' | 'pending' | 'success' | 'error') => void;
+  /** 처음 그릴 때 이메일 칸에 포커스 — 버튼으로 이 폼을 연 경우 */
+  autoFocus?: boolean;
+}
+
+export function SignUpModule({ heading, footer, onSignIn, onStatusChange, autoFocus = false }: SignUpModuleProps = {}) {
   const id = useId();
   const [step, setStep] = useState(0);
   const [dir, setDir] = useState<'next' | 'back'>('next');
@@ -55,7 +68,10 @@ export function SignUpModule() {
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const firstRender = useRef(true);
+  const emailRef = useRef<HTMLInputElement>(null);
+  const doneRef = useRef<HTMLSpanElement>(null);
+  /** 마지막으로 보인 단계 — 처음 그릴 때(StrictMode의 두 번째 실행 포함)는 포커스를 옮기지 않는다 */
+  const shownStep = useRef(step);
   const checkTimer = useRef(0);
 
   const passed = PASSWORD_RULES.filter((rule) => rule.test(password));
@@ -65,13 +81,20 @@ export function SignUpModule() {
   const allAgreed = agreed.length === TERMS.length;
 
   useEffect(() => {
-    if (firstRender.current) {
-      firstRender.current = false;
-      return;
-    }
+    if (shownStep.current === step) return;
+    shownStep.current = step;
     headingRef.current?.focus();
   }, [step]);
   useEffect(() => () => window.clearTimeout(checkTimer.current), []);
+  useEffect(() => {
+    if (autoFocus) emailRef.current?.focus();
+    // 처음 그릴 때만
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  // 누른 버튼이 완료 화면과 함께 사라지므로 결과 제목으로
+  useEffect(() => {
+    if (done) doneRef.current?.focus();
+  }, [done]);
 
   const checkEmail = () => {
     const value = email.trim().toLowerCase();
@@ -82,7 +105,11 @@ export function SignUpModule() {
     setEmailState('checking');
     window.clearTimeout(checkTimer.current);
     // 서버에 묻는 척 — 잠깐 기다린다
-    checkTimer.current = window.setTimeout(() => setEmailState(TAKEN.includes(value) ? 'taken' : 'available'), 700);
+    checkTimer.current = window.setTimeout(() => {
+      const taken = TAKEN.includes(value);
+      setEmailState(taken ? 'taken' : 'available');
+      if (taken) onStatusChange?.('error');
+    }, 700);
   };
 
   const go = (next: number) => {
@@ -99,6 +126,7 @@ export function SignUpModule() {
     setName('');
     setAgreed([]);
     setDone(false);
+    onStatusChange?.('idle');
   };
 
   if (done) {
@@ -119,16 +147,31 @@ export function SignUpModule() {
             <Icon name="sparkles" size={24} />
           </span>
         }
-        title={`가입을 축하합니다, ${name || '새 멤버'}님!`}
+        title={
+          <span ref={doneRef} tabIndex={-1} className="sign-up-done-title">
+            가입을 축하합니다, {name || '새 멤버'}님!
+          </span>
+        }
         description={
           <>
             <span className="module-break">{email}</span> 계정이 만들어졌습니다. 확인 메일을 보냈어요.
           </>
         }
         actions={
-          <Button size="sm" variant="surface" onClick={reset}>
-            처음부터 다시 해 보기
-          </Button>
+          onSignIn ? (
+            <>
+              <Button size="sm" color="primary" onClick={() => onSignIn(email.trim())}>
+                로그인하기
+              </Button>
+              <Button size="sm" variant="ghost" onClick={reset}>
+                다른 이메일로 가입
+              </Button>
+            </>
+          ) : (
+            <Button size="sm" variant="surface" onClick={reset}>
+              처음부터 다시 해 보기
+            </Button>
+          )
         }
       />
     );
@@ -139,6 +182,7 @@ export function SignUpModule() {
 
   return (
     <div className="sign-up">
+      {heading}
       <Steps className="module-fill" steps={['계정', '프로필', '약관']} currentStep={step} />
       <AutoHeight>
         <div key={step} className="sign-up-panel" data-dir={dir}>
@@ -160,6 +204,7 @@ export function SignUpModule() {
                 </Label>
                 <div className="sign-up-email-row">
                   <Input
+                    ref={emailRef}
                     id={`${id}-email`}
                     type="email"
                     autoComplete="email"
@@ -169,6 +214,7 @@ export function SignUpModule() {
                     aria-describedby={`${id}-email-state`}
                     onChange={(event) => {
                       setEmail(event.target.value);
+                      if (emailState === 'taken') onStatusChange?.('idle');
                       setEmailState('idle');
                     }}
                     onBlur={() => email && emailState === 'idle' && checkEmail()}
@@ -277,9 +323,11 @@ export function SignUpModule() {
                 event.preventDefault();
                 if (!requiredOk) return;
                 setSubmitting(true);
+                onStatusChange?.('pending');
                 window.setTimeout(() => {
                   setSubmitting(false);
                   setDone(true);
+                  onStatusChange?.('success');
                 }, 900);
               }}
             >
@@ -324,6 +372,7 @@ export function SignUpModule() {
           )}
         </div>
       </AutoHeight>
+      {footer}
     </div>
   );
 }

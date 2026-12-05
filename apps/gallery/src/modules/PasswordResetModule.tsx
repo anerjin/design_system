@@ -23,11 +23,21 @@ const RESEND_SECONDS = 30;
 
 const ICON: Record<Phase, IconName> = { request: 'lock', sent: 'mail-check', reset: 'lock', done: 'circle-check-big' };
 
-export function PasswordResetModule() {
+export interface PasswordResetModuleProps {
+  /** 이메일 칸의 처음 값 — 로그인 폼에 적던 주소 */
+  initialEmail?: string;
+  /**
+   * '로그인으로 돌아가기'·'로그인하러 가기'. 주면 버튼이 이걸 부르고(로그인 폼 위 Modal을 닫는 등),
+   * 없으면 로그인 모듈로 가는 링크
+   */
+  onBack?: () => void;
+}
+
+export function PasswordResetModule({ initialEmail = '', onBack }: PasswordResetModuleProps = {}) {
   const id = useId();
   const [phase, setPhase] = useState<Phase>('request');
   const [dir, setDir] = useState<'next' | 'back'>('next');
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(initialEmail);
   const [sending, setSending] = useState(false);
   const [wait, setWait] = useState(0);
   const [resent, setResent] = useState(false);
@@ -37,7 +47,8 @@ export function PasswordResetModule() {
   const [saving, setSaving] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const doneRef = useRef<HTMLSpanElement>(null);
-  const firstRender = useRef(true);
+  /** 마지막으로 보인 단계 — 처음 그릴 때(StrictMode의 두 번째 실행 포함)는 포커스를 옮기지 않는다 */
+  const shownPhase = useRef(phase);
 
   const score = passwordScore(password);
   const level = PASSWORD_STRENGTH[score];
@@ -52,10 +63,8 @@ export function PasswordResetModule() {
   }, [wait]);
 
   useEffect(() => {
-    if (firstRender.current) {
-      firstRender.current = false;
-      return;
-    }
+    if (shownPhase.current === phase) return;
+    shownPhase.current = phase;
     (phase === 'done' ? doneRef : headingRef).current?.focus();
   }, [phase]);
 
@@ -112,9 +121,15 @@ export function PasswordResetModule() {
             <Button type="submit" color="primary" className="module-fill" loading={sending} leftIcon={<Icon name="send" size={16} />}>
               재설정 링크 보내기
             </Button>
-            <Link href="#/modules?module=NW-M-SIGN-IN" className="password-reset-back module-small">
-              로그인으로 돌아가기
-            </Link>
+            {onBack ? (
+              <Button variant="link" inline className="password-reset-back module-small" onClick={onBack}>
+                로그인으로 돌아가기
+              </Button>
+            ) : (
+              <Link href="#/modules?module=NW-M-SIGN-IN" className="password-reset-back module-small">
+                로그인으로 돌아가기
+              </Link>
+            )}
           </form>
         )}
 
@@ -252,7 +267,13 @@ export function PasswordResetModule() {
             description="모든 기기에서 로그아웃했습니다. 새 비밀번호로 다시 로그인해 주세요."
             actions={
               <>
-                <Link href="#/modules?module=NW-M-SIGN-IN">로그인하러 가기</Link>
+                {onBack ? (
+                  <Button size="sm" color="primary" onClick={onBack}>
+                    로그인하러 가기
+                  </Button>
+                ) : (
+                  <Link href="#/modules?module=NW-M-SIGN-IN">로그인하러 가기</Link>
+                )}
                 <Button
                   size="sm"
                   variant="ghost"

@@ -1,4 +1,5 @@
-/* 로그인 (SignInModule) — owner: b5. Scope every rule under .sign-in-… classes; tokens only.
+/* 로그인 (SignInModule) — owner: 54. Scope every rule under .sign-in-… classes; tokens only.
+ * The login layouts (NW-L-LOGIN-1/2/3) use this module too, with their own heading, providers and footer.
  *
  * Motion: the tab indicator glides (Tabs); a failed sign-in shakes the form once
  * (nw-shake, x --nw-motion) and the error Alert enters; the Caps Lock warning and the
@@ -36,7 +37,7 @@
 
 .sign-in-social {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--_sign-in-cols, 3), minmax(0, 1fr));
   gap: 8px;
 }
 @media (max-width: 400px) {

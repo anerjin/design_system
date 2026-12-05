@@ -1,4 +1,5 @@
-/* 회원가입 (SignUpModule) — owner: b5. Scope every rule under .sign-up-… classes; tokens only.
+/* 회원가입 (SignUpModule) — owner: 54. Scope every rule under .sign-up-… classes; tokens only.
+ * The login layouts use this module for sign-up, with their own heading and footer.
  *
  * Motion: steps slide in from the side they come from (shift-lg x --nw-motion, spring-pop)
  * inside AutoHeight; each password rule lights up as it is met (mark pops, spring-bounce);
@@ -151,4 +152,13 @@
   .sign-up-rules {
     grid-template-columns: 1fr;
   }
+}
+
+/* Focus moves to the done title so the outcome is read out; it is not a control */
+.sign-up-done-title:focus {
+  outline: none;
+}
+.sign-up-done-title:focus-visible {
+  border-radius: var(--nw-radius-xs);
+  box-shadow: var(--nw-focus-ring);
 }
