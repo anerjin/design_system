@@ -61,7 +61,8 @@
 
   /* Text-like controls fill the row (checkbox, radio and range keep their size) */
   .nw-fieldset__content :is(input:not([type='checkbox'], [type='radio'], [type='range']), select, textarea),
-  .nw-fieldset__content :is(label:has(> input:not([type='checkbox'], [type='radio'], [type='range']))) {
+  .nw-fieldset__content :is(label:has(> input:not([type='checkbox'], [type='radio'], [type='range']))),
+  .nw-fieldset__content .nw-textarea-field {
     width: 100%;
     max-width: 100%;
     min-width: 0;

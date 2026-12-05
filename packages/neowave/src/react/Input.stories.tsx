@@ -1,4 +1,5 @@
 import { Icon } from './Icon';
+import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Input, Textarea } from './Input';
 import { Join } from './Join';
@@ -33,6 +34,13 @@ const meta: Meta<typeof Input> = {
         { name: 'size', type: 'xs | sm | md | lg | xl', defaultValue: 'md' },
         { name: 'leftIcon', type: 'ReactNode', description: '필드 안쪽 왼쪽' },
         { name: 'rightIcon', type: 'ReactNode', description: '필드 안쪽 오른쪽' },
+        { name: 'clearable', type: 'boolean', defaultValue: 'false', description: '값이 있을 때 ✕ — 비우고 필드로 포커스' },
+        { name: 'onClear', type: '() => void', description: '지운 뒤' },
+        { name: 'clearLabel', type: 'string', defaultValue: "'검색어 지우기'" },
+        { name: 'revealable', type: 'boolean', defaultValue: 'false', description: 'type="password"에 보기 토글(aria-pressed)' },
+        { name: 'revealLabel', type: 'string', defaultValue: "'비밀번호 표시'" },
+        { name: 'showCount', type: 'boolean', defaultValue: 'false', description: 'Textarea — maxLength와 함께 "n / 최대"' },
+        { name: 'countWarnAt', type: 'number', defaultValue: 'maxLength의 10%', description: 'Textarea — 남은 글자가 이 이하면 경고 톤' },
       ],
     },
   },
@@ -92,6 +100,30 @@ export const WithIcons: Story = {
   ),
 };
 
+/** 지우기·보기 — 값이 있을 때만 ✕가 나타나고, 누르면 비운 뒤 필드로 포커스가 돌아온다. 비밀번호는 눈 버튼으로 보인다 */
+export const ClearAndReveal: Story = {
+  name: '지우기·보기',
+  parameters: { layout: 'padded' },
+  render: function ClearAndRevealStory() {
+    const [query, setQuery] = useState('디자인 시스템');
+    return (
+      <div className="ex-stack ex-gap-2">
+        <Input
+          type="search"
+          aria-label="검색"
+          leftIcon={<Icon name="search" size="1em" />}
+          placeholder="검색"
+          clearable
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+        />
+        <Input type="password" aria-label="비밀번호" placeholder="비밀번호" revealable defaultValue="neowave-1234" />
+        <Input size="sm" aria-label="태그 거르기" placeholder="비제어도 됩니다" clearable clearLabel="거르기 지우기" />
+      </div>
+    );
+  },
+};
+
 /** 검증 상태는 색상으로 표현한다 */
 export const Validation: Story = {
   parameters: { layout: 'padded' },
@@ -145,4 +177,19 @@ export const TextareaSizes: StoryObj<typeof Textarea> = {
       <Textarea placeholder="비활성" rows={2} disabled />
     </div>
   ),
+};
+
+/** 글자 수 — maxLength와 showCount. 남은 글자가 10% 이하면 경고 톤 */
+export const TextareaCount: StoryObj<typeof Textarea> = {
+  name: 'Textarea 글자 수',
+  parameters: { layout: 'padded' },
+  render: function TextareaCountStory() {
+    const [text, setText] = useState('남은 글자가 적어지면 숫자가 경고 톤으로 바뀝니다.');
+    return (
+      <div className="ex-stack ex-gap-3">
+        <Textarea aria-label="의견" rows={3} maxLength={40} showCount value={text} onChange={(event) => setText(event.target.value)} />
+        <Textarea aria-label="자기소개" rows={3} maxLength={5000} showCount placeholder="비제어 — 5,000자까지" />
+      </div>
+    );
+  },
 };
