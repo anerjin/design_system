@@ -94,6 +94,14 @@ export const layoutCatalog = [
     source: 'MarketServiceLayout.tsx',
   },
   {
+    id: 'market-order',
+    pageId: 'NW-L-MARKET-ORDER',
+    title: '주문 진행',
+    tab: 'landing',
+    group: '마켓플레이스',
+    source: 'MarketOrderLayout.tsx',
+  },
+  {
     id: 'dashboard-01',
     pageId: 'NW-L-DASHBOARD-01',
     title: '대시보드 타입 01',

@@ -1,0 +1,386 @@
+/* 주문 진행 (MarketOrderLayout) — Scope: .market-order… · tokens only.
+ * 틀은 site-frame(MarketSite), 카드·단계·말풍선·첨부·확인 창은 core. 여기는 자리와 모양만.
+ *
+ *   머리(주문 번호 · 제목 · 서비스 | 보는 쪽 전환) · 단계 카드(Steps + 지금 할 일) · 알림 줄(연장·취소 요청)
+ *   · 본문 두 칸: 단계 카드 + 메시지 | 옆 칸(주문 요약 · 상대 · 진행 기록 · 취소 요청)
+ *   컨테이너 1023px 이하: 한 칸(옆 칸은 아래로, 붙지 않는다). 599px 이하: 머리의 전환이 아래 줄로, 폼은 한 열.
+ *
+ * Motion: 머리가 올라오며 나타나고, 단계가 바뀌면(또는 보는 쪽을 바꾸면) 단계 카드가 다시 올라온다(nw-rise-in × --nw-motion).
+ * 새 메시지·주문 알림 줄은 아래에서 떠오른다(@starting-style). 대화 상자는 맨 아래로 미끄러진다(reduced: 바로).
+ * 업로드 막대·단계 색·창·AutoHeight는 core가 움직인다. reduced: 페이드만.
+ */
+.market-order {
+  --_pad: max(clamp(16px, 3cqi, 32px), (100cqi - 1240px) / 2);
+
+  container: market-order / inline-size;
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  min-height: 100%;
+  padding: 20px var(--_pad) 56px;
+}
+
+/* ---- 머리 ---------------------------------------------------------------- */
+.market-order-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 24px;
+  animation: nw-rise-in var(--nw-duration-slow) var(--nw-ease-out) backwards;
+}
+.market-order-head-text {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.market-order-number {
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+.market-order-title {
+  margin: 0;
+  font-size: clamp(var(--nw-text-xl), 1rem + 1.2cqi, var(--nw-text-2xl));
+  font-weight: var(--nw-heading-weight);
+  line-height: 1.3;
+  letter-spacing: var(--nw-tracking-tight);
+}
+.market-order-byline {
+  margin: 0;
+  font-size: var(--nw-text-sm);
+  overflow-wrap: anywhere;
+}
+.market-order-byline > a {
+  color: var(--nw-ink);
+  font-weight: var(--nw-weight-medium);
+  text-decoration: underline;
+  text-decoration-color: var(--nw-line);
+  text-underline-offset: 3px;
+}
+.market-order-muted {
+  color: var(--nw-ink-muted);
+}
+
+/* ---- 단계 ---------------------------------------------------------------- */
+.market-order-progress-body {
+  display: grid;
+  gap: 14px;
+}
+.market-order-steps {
+  min-width: 0;
+}
+.market-order-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 8px;
+  margin: 0;
+  font-size: var(--nw-text-sm);
+  text-align: center;
+}
+
+.market-order-banners {
+  display: grid;
+  gap: 8px;
+  outline: none;
+}
+
+/* ---- 본문 두 칸 ------------------------------------------------------------- */
+.market-order-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  align-items: start;
+  gap: 24px;
+}
+.market-order-main,
+.market-order-side {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.market-order-side {
+  position: sticky;
+  z-index: 1;
+  top: 16px;
+}
+.market-order-stage {
+  animation: nw-rise-in var(--nw-duration-slow) var(--nw-ease-out) backwards;
+}
+
+/* ---- 카드 안 -------------------------------------------------------------- */
+.market-order-card-body {
+  display: grid;
+  gap: 16px;
+}
+/* 포커스가 단계 카드 제목으로 옮겨 온다 — 조작하는 곳이 아니므로 링은 키보드일 때만 */
+.market-order-card-title:focus {
+  outline: none;
+}
+.market-order-card-title:focus-visible {
+  border-radius: var(--nw-radius-xs);
+  box-shadow: var(--nw-focus-ring);
+}
+.market-order-sub {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.market-order-subhead {
+  margin: 0;
+  font-size: var(--nw-text-sm);
+  font-weight: var(--nw-weight-strong);
+}
+.market-order-label {
+  font-size: var(--nw-text-sm);
+  font-weight: var(--nw-weight-medium);
+}
+.market-order-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 폼: 칸은 두 열까지, 긴 칸(글·파일·아래 줄)은 한 줄을 다 쓴다 */
+.market-order-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(14rem, (100% - 16px) / 2)), 1fr));
+  gap: 16px;
+}
+.market-order-wide {
+  grid-column: 1 / -1;
+}
+.market-order-form-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+.market-order-revise,
+.market-order-review,
+.market-order-dialog {
+  display: grid;
+  gap: 12px;
+}
+.market-order-revise {
+  padding-top: 4px;
+}
+
+/* 파일은 두 열까지, 각 칸이 폭을 다 쓴다 */
+.market-order-files {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.market-order-files > li {
+  display: grid;
+  min-width: 0;
+}
+.market-order-files-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* 남은 시간 띠(마감 · 자동 확정): 아이콘 · 무엇까지 | 카운트다운. 좁으면 카운트다운이 아래 줄로 */
+.market-order-timer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  padding: 14px 18px;
+  border-radius: var(--nw-radius-md);
+  background: var(--nw-elevated);
+}
+.market-order-timer[data-late] {
+  color: var(--nw-error-strong);
+}
+.market-order-timer-text {
+  display: grid;
+  flex: 1 1 12rem;
+  gap: 2px;
+  min-width: 0;
+  font-size: var(--nw-text-sm);
+}
+
+/* 납품 메모 — 판매자의 말을 인용처럼 */
+.market-order-note {
+  margin: 0;
+  padding-inline-start: 12px;
+  border-inline-start: 2px solid var(--nw-line);
+  font-size: var(--nw-text-sm);
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.market-order-rows {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.market-order-rows > li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-block: 8px;
+  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
+  font-size: var(--nw-text-sm);
+}
+.market-order-rows > li > :last-child {
+  margin-inline-start: auto;
+}
+
+.market-order-review-card {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: var(--nw-radius-md);
+  background: var(--nw-elevated);
+}
+.market-order-review-card blockquote {
+  margin: 0;
+  font-size: var(--nw-text-sm);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ---- 메시지 --------------------------------------------------------------- */
+.market-order-thread {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  max-height: 26rem;
+  min-height: 12rem;
+  margin-inline: -4px;
+  padding: 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: var(--nw-radius-sm);
+}
+.market-order-thread:focus-visible {
+  outline: none;
+  box-shadow: var(--nw-focus-ring);
+}
+.market-order-thread > * {
+  transition:
+    opacity var(--nw-transition-base),
+    translate var(--nw-transition-base);
+}
+@starting-style {
+  .market-order-thread > * {
+    opacity: 0;
+    translate: 0 calc(var(--nw-motion) * var(--nw-shift-sm));
+  }
+}
+.market-order-day {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0 0;
+  color: var(--nw-ink-subtle);
+  font-size: var(--nw-text-xs);
+}
+.market-order-day::before,
+.market-order-day::after {
+  content: '';
+  flex: 1;
+  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
+}
+.market-order-event {
+  justify-self: center;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 6px;
+  max-width: 100%;
+  margin: 0;
+  padding: 4px 12px;
+  border-radius: var(--nw-radius-pill);
+  background: var(--nw-elevated);
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  text-align: center;
+}
+.market-order-event > time {
+  color: var(--nw-ink-subtle);
+}
+
+/* ---- 옆 칸 --------------------------------------------------------------- */
+.market-order-service {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  color: var(--nw-ink);
+  text-decoration: none;
+}
+.market-order-thumb {
+  width: 56px;
+}
+.market-order-service-title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--nw-text-sm);
+  font-weight: var(--nw-weight-medium);
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+@media (hover: hover) and (pointer: fine) {
+  .market-order-service:hover .market-order-service-title {
+    text-decoration: underline;
+  }
+}
+.market-order-person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.market-order-person-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 0 0 2px;
+  font-weight: var(--nw-weight-strong);
+}
+.market-order-log {
+  font-size: var(--nw-text-sm);
+}
+
+/* ---- 좁을 때 -------------------------------------------------------------- */
+@container market-order (max-width: 1023px) {
+  .market-order-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .market-order-side {
+    position: static;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    align-items: start;
+  }
+}
+@container market-order (max-width: 599px) {
+  .market-order-head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .market-order-view {
+    align-self: start;
+  }
+  .market-order-thread {
+    max-height: 22rem;
+  }
+}

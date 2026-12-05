@@ -37,6 +37,7 @@ import { CourseDetailLayout } from '../layouts/CourseDetailLayout';
 import { MyLearningLayout } from '../layouts/MyLearningLayout';
 import { MarketHomeLayout } from '../layouts/MarketHomeLayout';
 import { MarketServiceLayout } from '../layouts/MarketServiceLayout';
+import { MarketOrderLayout } from '../layouts/MarketOrderLayout';
 import { CodeStartLayout } from '../layouts/CodeStartLayout';
 import { findLayout, layoutTabs, layoutsInTab } from '../layouts/catalog';
 import { layoutHref } from '../router';
@@ -85,6 +86,7 @@ const examples = {
   'my-learning': MyLearningLayout,
   'market-home': MarketHomeLayout,
   'market-service': MarketServiceLayout,
+  'market-order': MarketOrderLayout,
 };
 
 export function Layout({ layoutId }: { layoutId?: string }) {

@@ -25,6 +25,7 @@ gallery toolbar and preview container. Without a page ID the first layout (the l
 | 랜딩 · 온라인 강의 | `NW-L-MY-LEARNING` | 내 학습 | `MyLearningLayout.tsx`, `my-learning-sections.tsx`, `my-learning-dialogs.tsx`, `my-learning-data.ts`, `my-learning-certificate.ts`, `my-learning.css` (+ course-site, thumb-art) |
 | 랜딩 · 마켓플레이스 | `NW-L-MARKET-HOME` | 마켓 홈 | `MarketHomeLayout.tsx`, `market-home.css`, 마켓 공용 `market-shared.*`·`market-data.ts` (+ site-frame, catalog-browse, thumb-art, listing-card) |
 | 랜딩 · 마켓플레이스 | `NW-L-MARKET-SERVICE` | 서비스 상세 | `MarketServiceLayout.tsx`, `market-service-buy.tsx`, `market-service-sections.tsx`, `market-service.css` (+ market-shared, `section-nav.*`, CheckoutModule) |
+| 랜딩 · 마켓플레이스 | `NW-L-MARKET-ORDER` | 주문 진행 | `MarketOrderLayout.tsx`, `market-order-sections.tsx`, `market-order-data.ts`, `market-order.css` (+ market-shared, shared/upload) |
 | 랜딩 · 행사 | `NW-L-LANDING-EVENT` | 행사·컨퍼런스 | `LandingEventLayout.tsx`, `landing-event-*.ts(x)`, `landing-event.css`, 공용 틀 `landing-site.*`(QR은 `landing-site-qr.tsx`) |
 | 시스템 · 대시보드 | `NW-L-DASHBOARD-01` | 대시보드 타입 01 | `DashboardType01.tsx`, `Dashboard*.tsx`, `dashboardData.ts`, `dashboardShared.tsx`, `dashboard.css` |
 | 시스템 · 대시보드 | `NW-L-DASHBOARD-02` | 대시보드 타입 02 | `DashboardType02.tsx`, `dashboardCommerceData.ts`, `dashboardShared.tsx`, `dashboard-commerce.css` |
@@ -206,6 +207,18 @@ Every one keeps its data in memory for the mounted example and contacts no servi
   구매하기 (`CheckoutModule shipping={false}` in a Modal) or 문의 (Modal with quick phrases and an
   empty-message error). Below 1024px the panel moves into an end Drawer opened from a sticky bottom
   bar. Wishes are shared with the home through `useWishes` (market-data.ts).
+- **주문 진행** (`MarketOrderLayout`): after checkout. `&service=&package=&options=&qty=`
+  (`marketHref.order`) opens a just-paid order at 요구사항 제출; without a service it is a demo order whose
+  first delivery has arrived. `&view=seller` shows the same order to the seller. Steps (결제 완료 →
+  요구사항 제출 → 작업 중 → 납품 확인 → 구매 확정) and the next thing to do; the stage card is the
+  service's questions + file attachments (FileInput → Attachment, `shared/upload`), the due countdown,
+  the delivery (note, files, auto-confirm countdown, 구매 확정 Modal, revision request with the
+  revisions left), then the review (Rating + text). The seller delivers (note + files) and asks for
+  more days (Modal → the buyer accepts or declines in an Alert). 취소·분쟁 요청 (Modal: reason Radio +
+  detail) cancels at once before work starts, otherwise waits for the seller, who accepts or sends it
+  to mediation. A 1:1 thread (ChatBubble + Composer, day dividers, order events inline; the seller
+  answers the buyer in the demo) and a side column with the order summary, the other party and the
+  history (Timeline). State is one pure `orderReducer` (market-order-data.ts).
 - **오류 페이지** (`ErrorPagesLayout`): 404, 500, maintenance (countdown, progress),
   offline (auto-reconnect countdown) and forbidden (access request), switched with Tabs,
   each with a grayscale CSS illustration whose motion stops under reduced motion.
