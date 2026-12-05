@@ -204,7 +204,9 @@ Every one keeps its data in memory for the mounted example and contacts no servi
   CtaBannerModule, and a download dialog (store choice, QR, text-me-a-link form with validation).
 - **에이전시** (`LandingAgencyLayout`): design studio ‘결’ — a headline that rises line by line, counted
   stats and clients; work grid filtered by service chips and industry (EmptyState with reset) opening a
-  case dialog (previous/next, “ask about a similar project”); services on an Accordion in a dark band;
+  case dialog (previous/next, “ask about a similar project”); client reviews from TestimonialsModule
+  (project-end survey score, featured quotes carrying the case results, scrolling one-liners);
+  services on an Accordion in a dark band;
   team cards with a hiring card; contact details with copy and an inquiry form (validation that focuses
   the first error, sending, sent summary). Asking from a case or a service preselects it in the form.
 - **행사·컨퍼런스** (`LandingEventLayout`): conference ‘FORM 27’ — a dark hero with the opening

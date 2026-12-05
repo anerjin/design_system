@@ -12,6 +12,9 @@ import {
   Rating,
   SlidingNumber,
   SectionHeading,
+  type IconName,
+  type SectionHeadingSize,
+  type SectionHeadingTitleTag,
 } from '@neowave/core';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { formatNumber } from '../shared/format';
@@ -19,15 +22,28 @@ import { scrollBehavior } from '../shared/motion';
 
 /* ---- Data ------------------------------------------------------------ */
 
-interface Voice {
+export interface TestimonialVoice {
   name: string;
   role: string;
   company: string;
+  /** 5점 만점, 0.5 단위 */
   score: number;
   quote: string;
 }
 
-const featured: (Voice & { result: string })[] = [
+/** 캐러셀의 대표 후기 — 위에 성과 배지가 붙는다 */
+export interface TestimonialFeatured extends TestimonialVoice {
+  result: string;
+}
+
+export interface TestimonialsAward {
+  icon: IconName;
+  label: string;
+}
+
+type Voice = TestimonialVoice;
+
+const DEFAULT_FEATURED: TestimonialFeatured[] = [
   {
     name: '김서연',
     role: '프로덕트 디자이너',
@@ -66,7 +82,7 @@ const featured: (Voice & { result: string })[] = [
   },
 ];
 
-const voices: Voice[] = [
+const DEFAULT_VOICES: Voice[] = [
   { name: '정민서', role: '1인 개발자', company: '가계부 앱 모아', score: 5, quote: '주말 이틀 만에 랜딩 페이지와 대시보드를 다 만들었어요.' },
   { name: '한지우', role: '그로스 마케터', company: '그린컵', score: 5, quote: '개발팀을 기다리지 않고 이벤트 페이지를 직접 고칠 수 있게 됐어요.' },
   { name: '오세훈', role: '백엔드 개발자', company: '로지스원', score: 4, quote: '프론트를 잘 몰라도 문서만 보고 관리자 화면을 완성했습니다.' },
@@ -78,16 +94,58 @@ const voices: Voice[] = [
 ];
 
 /** Review counts by star, 5★ → 1★ (1,284 in total, 4.9 average) */
-const histogram = [1180, 82, 14, 5, 3];
-const total = histogram.reduce((sum, count) => sum + count, 0);
-const average = histogram.reduce((sum, count, index) => sum + count * (5 - index), 0) / total;
-const averageText = average.toFixed(1);
+const DEFAULT_HISTOGRAM = [1180, 82, 14, 5, 3];
+
+const DEFAULT_AWARDS: TestimonialsAward[] = [
+  { icon: 'star', label: 'G2 2026 가을 리더' },
+  { icon: 'refresh-cw', label: '연간 갱신율 94%' },
+];
 
 const tone = (index: number) => (index % 3 === 0 ? 'neutral' : index % 3 === 1 ? 'secondary' : 'primary');
 
 /* ---- Module ---------------------------------------------------------- */
 
-export function TestimonialsModule() {
+export interface TestimonialsModuleProps {
+  /** 제목 위 알약 글자 */
+  eyebrow?: string;
+  eyebrowIcon?: IconName;
+  title?: string;
+  /** 캐러셀로 넘기는 대표 후기 */
+  featured?: TestimonialFeatured[];
+  /** 아래로 흐르는 한 줄 후기 */
+  voices?: TestimonialVoice[];
+  /** 별점 분포 5점 → 1점 순 개수. 평균과 총 개수를 여기서 계산한다 */
+  histogram?: number[];
+  /** 리뷰 개수 뒤 기간·출처 한마디 */
+  countNote?: string;
+  /** 요약 카드 아래 수상·지표 배지 */
+  awards?: TestimonialsAward[];
+  /** 요약 카드 맨 아래 출처 */
+  source?: string;
+  /** 페이지 안 섹션으로 쓸 때 h2·lg */
+  titleAs?: SectionHeadingTitleTag;
+  headingSize?: SectionHeadingSize;
+  /** 제목 요소에 더할 속성(페이지의 섹션 이동이 포커스를 옮길 표시 등) */
+  titleProps?: Record<`data-${string}`, string>;
+}
+
+export function TestimonialsModule({
+  eyebrow = '고객 후기',
+  eyebrowIcon = 'heart',
+  title = '3,200개 팀이 매일 NEOWAVE로 만들어요',
+  featured = DEFAULT_FEATURED,
+  voices = DEFAULT_VOICES,
+  histogram = DEFAULT_HISTOGRAM,
+  countNote = '최근 12개월',
+  awards = DEFAULT_AWARDS,
+  source = 'G2 · 스토어 리뷰 · 고객 설문 합산 (2025년 10월~2026년 9월)',
+  titleAs = 'h3',
+  headingSize,
+  titleProps,
+}: TestimonialsModuleProps = {}) {
+  const total = histogram.reduce((sum, count) => sum + count, 0);
+  const average = histogram.reduce((sum, count, index) => sum + count * (5 - index), 0) / Math.max(1, total);
+  const averageText = average.toFixed(1);
   const uid = useId();
   const rootRef = useRef<HTMLElement>(null);
   const carouselRef = useRef<HTMLDivElement>(null);
@@ -144,13 +202,14 @@ export function TestimonialsModule() {
           className="testimonials-head"
           eyebrow={
             <Badge variant="outline" size="sm">
-              <Icon name="heart" size={14} />
-              고객 후기
+              <Icon name={eyebrowIcon} size={14} />
+              {eyebrow}
             </Badge>
           }
-          title="3,200개 팀이 매일 NEOWAVE로 만들어요"
-          titleAs="h3"
-          titleProps={{ id: `${uid}-title` }}
+          title={title}
+          titleAs={titleAs}
+          size={headingSize}
+          titleProps={{ ...titleProps, id: `${uid}-title`, tabIndex: -1 }}
         />
 
         {/* ---- Aggregate rating ---- */}
@@ -172,7 +231,7 @@ export function TestimonialsModule() {
                 aria-label={`평균 평점 5점 만점에 ${averageText}점`}
               />
               <span id={`${uid}-summary`} className="testimonials-count">
-                리뷰 <CountingNumber value={total} locale="ko-KR" start="visible" />개 · 최근 12개월
+                리뷰 <CountingNumber value={total} locale="ko-KR" start="visible" />개 · {countNote}
               </span>
             </div>
           </div>
@@ -201,21 +260,19 @@ export function TestimonialsModule() {
             })}
           </ul>
           <div className="testimonials-sources">
-            <ul className="testimonials-awards" aria-label="수상과 지표">
-              <li>
-                <Badge size="sm" variant="outline">
-                  <Icon name="star" size={12} />
-                  G2 2026 가을 리더
-                </Badge>
-              </li>
-              <li>
-                <Badge size="sm" variant="outline">
-                  <Icon name="refresh-cw" size={12} />
-                  연간 갱신율 94%
-                </Badge>
-              </li>
-            </ul>
-            <p className="module-small">G2 · 스토어 리뷰 · 고객 설문 합산 (2025년 10월~2026년 9월)</p>
+            {awards.length > 0 && (
+              <ul className="testimonials-awards" aria-label="수상과 지표">
+                {awards.map((award) => (
+                  <li key={award.label}>
+                    <Badge size="sm" variant="outline">
+                      <Icon name={award.icon} size={12} />
+                      {award.label}
+                    </Badge>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {source && <p className="module-small">{source}</p>}
           </div>
         </div>
 

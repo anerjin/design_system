@@ -1,10 +1,12 @@
 import './landing-agency.css';
 import { useId, useState, type CSSProperties } from 'react';
 import { Accordion, Avatar, Badge, Button, Icon, Status } from '@neowave/core';
+import { TestimonialsModule } from '../modules/TestimonialsModule';
 import { LandingSite, LandingSiteSection, LandingStats, useLandingSite } from './landing-site';
 import {
   AGENCY_FOOTER,
   AGENCY_PAGE_ID,
+  AGENCY_REVIEWS,
   AGENCY_SECTIONS,
   CLIENTS,
   SERVICES,
@@ -20,6 +22,7 @@ import { AgencyWork } from './landing-agency-work';
  *   공용 틀(landing-site): 상단 메뉴(섹션 추적) · 섹션 띠 · 드러남 · 푸터
  *   첫 화면: 큰 문구(줄마다 올라옴) + 숫자(CountingNumber) + 함께한 곳
  *   작업: 서비스 칩·업종으로 거르기(없으면 EmptyState) → 사례 창(앞뒤 이동, ‘비슷한 프로젝트 문의’)
+ *   후기: TestimonialsModule — 종료 설문 평점, 사례 성과가 붙은 대표 후기, 흐르는 한 줄 후기
  *   서비스: 어두운 띠의 Accordion — 항목마다 ‘이 서비스로 문의’
  *   팀: 구성원 카드 + 채용 카드
  *   문의: 연락처(복사) + 문의 폼(검사 → 보내는 중 → 접수). 사례·서비스에서 오면 서비스를 골라 둔다.
@@ -196,6 +199,18 @@ function AgencyPage() {
         align="start"
       >
         <AgencyWork onInquire={inquire} />
+      </LandingSiteSection>
+
+      <LandingSiteSection id="voices" tone="muted">
+        <TestimonialsModule
+          eyebrow="고객 후기"
+          eyebrowIcon="message-circle"
+          title="함께한 팀이 다시 결을 찾는 이유"
+          titleAs="h2"
+          headingSize="lg"
+          titleProps={{ 'data-landing-site-heading': '' }}
+          {...AGENCY_REVIEWS}
+        />
       </LandingSiteSection>
 
       <LandingSiteSection

@@ -1,4 +1,5 @@
 import type { IconName } from '@neowave/core';
+import type { TestimonialsModuleProps } from '../modules/TestimonialsModule';
 import type { LandingSiteFooterColumn, LandingSiteLink } from './landing-site';
 
 /* 에이전시 랜딩(NW-L-LANDING-AGENCY) 데모 데이터 — 디자인 스튜디오 ‘결’. 고객사는 모두 지어낸 이름이다. */
@@ -7,6 +8,7 @@ export const AGENCY_PAGE_ID = 'NW-L-LANDING-AGENCY';
 
 export const AGENCY_SECTIONS: LandingSiteLink[] = [
   { id: 'work', label: '작업' },
+  { id: 'voices', label: '후기' },
   { id: 'services', label: '서비스' },
   { id: 'team', label: '팀' },
   { id: 'contact', label: '문의' },
@@ -222,6 +224,64 @@ export const TEAM: Member[] = [
 ];
 
 export const CLIENTS = ['하늘은행', '모노마켓', '서해시립도서관', '온다 영화제', '페이플로', '갤러리 나인', '숲결'];
+
+/** 고객 후기(TestimonialsModule) — 대표 후기의 성과는 작업 사례의 결과 숫자와 같다 */
+export const AGENCY_REVIEWS = {
+  featured: [
+    {
+      name: '정다인',
+      role: '브랜드전략팀장',
+      company: '하늘은행',
+      score: 5,
+      result: '20–30대 신규 계좌 38% 증가',
+      quote:
+        '오래된 은행 이미지를 바꾸는 일이라 걱정이 많았어요. 결은 지점 직원 인터뷰부터 시작했고, 새 로고를 처음 보여 준 날 내부 반대가 한 건도 없었습니다.',
+    },
+    {
+      name: '오승민',
+      role: '프로덕트 리드',
+      company: '모노마켓',
+      score: 5,
+      result: '결제 전 이탈 42% 감소',
+      quote:
+        '매주 사용성 테스트 영상을 함께 봤어요. 화면마다 왜 그렇게 정했는지 근거가 있으니 개발팀을 따로 설득할 일이 없었습니다.',
+    },
+    {
+      name: '김나연',
+      role: '시설운영과 주무관',
+      company: '서해시립도서관',
+      score: 5,
+      result: '길 찾기 문의 61% 감소',
+      quote:
+        '안내 데스크에 "어디로 가요?"라는 질문이 눈에 띄게 줄었어요. 어르신부터 아이까지 표지판만 보고 찾아가세요.',
+    },
+    {
+      name: '류태경',
+      role: '프로그래머',
+      company: '온다 영화제',
+      score: 4.5,
+      result: '트레일러 조회 240만 회',
+      quote:
+        '촬영 일정이 밀렸는데도 개막 2주 전에 영상을 모두 받았어요. 움직임 하나하나가 올해 영화제의 분위기를 정확히 짚었습니다.',
+    },
+  ],
+  voices: [
+    { name: '한도윤', role: '재무팀장', company: '페이플로', score: 5, quote: '재무팀이 정산 화면을 먼저 칭찬한 건 처음이에요.' },
+    { name: '이수아', role: '관장', company: '갤러리 나인', score: 5, quote: '전시마다 로고가 바뀌어도 하나의 갤러리로 보여요.' },
+    { name: '최유진', role: '리테일 디렉터', company: '숲결 코스메틱', score: 4.5, quote: '매장에 머무는 시간이 늘어난 게 숫자로 보였어요.' },
+    { name: '장민혁', role: '디지털채널부 차장', company: '하늘은행', score: 5, quote: '디자인 시스템 문서까지 넘겨줘서 내재화가 쉬웠어요.' },
+    { name: '백지호', role: '대표', company: '모노마켓', score: 5, quote: '작은 팀인데 큰 에이전시보다 답이 빨랐어요.' },
+    { name: '노은채', role: '집행위원장', company: '온다 영화제', score: 5, quote: '내년 영화제도 결과 함께하기로 했어요.' },
+  ],
+  /** 끝난 프로젝트마다 받는 설문, 5점 → 1점 (86건, 평균 4.9) */
+  histogram: [78, 7, 1, 0, 0],
+  countNote: '프로젝트 종료 설문',
+  awards: [
+    { icon: 'award', label: '2025 공공디자인 대상' },
+    { icon: 'refresh-cw', label: '재계약률 92%' },
+  ],
+  source: '2014년부터 끝난 프로젝트의 고객 설문 합산 (2026년 11월 기준)',
+} satisfies Omit<TestimonialsModuleProps, 'title' | 'eyebrow'>;
 
 export const BUDGETS = [
   { value: 's', label: '3천만 원 미만' },
