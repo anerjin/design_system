@@ -61,6 +61,9 @@ export type { FabProps, FabAction } from './Fab';
 export { Accordion } from './Accordion';
 export type { AccordionProps, AccordionItem, AccordionVariant, AccordionIcon, AccordionHeadingLevel } from './Accordion';
 
+export { Attachment } from './Attachment';
+export type { AttachmentProps, AttachmentSize, AttachmentTone } from './Attachment';
+
 export { Avatar, AvatarGroup, AvatarLabel, avatarInitials } from './Avatar';
 export type { AvatarProps, AvatarGroupProps, AvatarLabelProps, AvatarShape, AvatarSize } from './Avatar';
 
@@ -225,6 +228,9 @@ export type { RatingProps, RatingShape } from './Rating';
 
 export { Select, Option, OptGroup } from './Select';
 export type { SelectProps, SelectOption } from './Select';
+
+export { SettingRow } from './SettingRow';
+export type { SettingRowProps } from './SettingRow';
 
 export { Toggle } from './Toggle';
 export type { ToggleProps } from './Toggle';

@@ -2,6 +2,7 @@
 @import './accordion.css';
 @import './action-bar.css';
 @import './alert.css';
+@import './attachment.css';
 @import './auto-height.css';
 @import './avatar.css';
 @import './badge.css';
@@ -62,6 +63,7 @@
 @import './scroll-progress.css';
 @import './section-heading.css';
 @import './select.css';
+@import './setting-row.css';
 @import './shimmering-text.css';
 @import './shine.css';
 @import './shortcut-list.css';

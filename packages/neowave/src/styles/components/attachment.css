@@ -1,0 +1,130 @@
+/* NEOWAVE Attachment — one attached file
+ *
+ *   .nw-attachment                        root (div); .is-error
+ *     --sm                                pill: icon · name · meta · remove on one line (pending list above a field)
+ *     --md                                card: icon tile · name over meta / progress / error · actions
+ *     --info | --success | --warning | --error   icon tone (--_tone)
+ *     .nw-attachment__icon
+ *     .nw-attachment__text
+ *       .nw-attachment__name              ellipsis; the full name is in title
+ *       .nw-attachment__meta | __progress | __error
+ *     .nw-attachment__remove              ghost xs Button
+ *
+ * Motion: a new attachment pops in (nw-pop on --nw-spring-pop: scale only, × --nw-motion).
+ * The error state crossfades its border and background (fast).
+ */
+@layer components {
+  .nw-attachment {
+    --_tone: var(--nw-ink-muted);
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    max-width: 100%;
+    border: var(--nw-border-width) solid var(--nw-line);
+    color: var(--nw-ink);
+    animation: nw-pop var(--nw-spring-pop) both;
+    transition:
+      border-color var(--nw-transition-fast),
+      background-color var(--nw-transition-fast);
+  }
+
+  .nw-attachment--info {
+    --_tone: var(--nw-info-strong);
+  }
+  .nw-attachment--success {
+    --_tone: var(--nw-success-strong);
+  }
+  .nw-attachment--warning {
+    --_tone: var(--nw-warning-strong);
+  }
+  .nw-attachment--error,
+  .nw-attachment.is-error {
+    --_tone: var(--nw-error-strong);
+  }
+
+  .nw-attachment__icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    color: var(--_tone);
+  }
+  .nw-attachment__text {
+    display: grid;
+    flex: 1;
+    gap: 0.1875rem;
+    min-width: 0;
+  }
+  .nw-attachment__name {
+    overflow: hidden;
+    font-size: var(--nw-text-xs);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .nw-attachment__meta,
+  .nw-attachment__error {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    color: var(--nw-ink-muted);
+    font-size: var(--nw-text-xs);
+  }
+  .nw-attachment__error {
+    color: var(--nw-error-strong);
+  }
+  .nw-attachment__progress {
+    width: 100%;
+  }
+  .nw-attachment__remove {
+    flex-shrink: 0;
+    color: var(--nw-ink-muted);
+  }
+
+  /* ---- sm: pill ------------------------------------------------------- */
+  .nw-attachment--sm {
+    display: inline-flex;
+    gap: 0.375rem;
+    padding: 0.125rem 0.125rem 0.125rem 0.5rem;
+    border-radius: var(--nw-radius-badge);
+    background: var(--nw-elevated);
+  }
+  .nw-attachment--sm .nw-attachment__text {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.375rem;
+  }
+  .nw-attachment--sm .nw-attachment__name {
+    max-width: 12rem;
+  }
+  .nw-attachment--sm .nw-attachment__progress {
+    width: 3rem;
+    align-self: center;
+  }
+  /* without a remove button the pill keeps even padding */
+  .nw-attachment--sm:not(:has(> .nw-attachment__remove)) {
+    padding-inline-end: 0.5rem;
+  }
+
+  /* ---- md: card ------------------------------------------------------- */
+  .nw-attachment--md {
+    gap: 0.625rem;
+    max-width: 22.5rem;
+    padding: 0.5rem 0.625rem;
+    border-radius: var(--nw-radius-md);
+    background: var(--nw-card);
+  }
+  .nw-attachment--md .nw-attachment__icon {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: var(--nw-radius-sm);
+    background: var(--nw-elevated);
+  }
+  .nw-attachment--md .nw-attachment__name {
+    font-weight: var(--nw-weight-strong);
+  }
+
+  .nw-attachment.is-error {
+    border-color: color-mix(in srgb, var(--nw-error) 40%, transparent);
+    background: color-mix(in srgb, var(--nw-error) 7%, var(--nw-card));
+  }
+}
