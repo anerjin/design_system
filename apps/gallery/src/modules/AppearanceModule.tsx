@@ -1,6 +1,6 @@
 import './appearance.css';
 import { useEffect, useId, useState, type CSSProperties } from 'react';
-import { Avatar, Badge, Button, Icon, Progress, Radio, RadioGroup, Range, Toggle, type IconName } from '@neowave/core';
+import { Avatar, Badge, Button, Icon, Progress, Radio, RadioGroup, Range, SettingRow, Toggle, type IconName } from '@neowave/core';
 
 type ThemeChoice = 'light' | 'dark' | 'system';
 type Density = 'compact' | 'comfortable' | 'spacious';
@@ -111,11 +111,9 @@ export function AppearanceModule() {
         ))}
       </RadioGroup>
 
-      <Toggle
-        label="애니메이션 줄이기 (미리보기에만 적용)"
-        checked={reduce}
-        onChange={(event) => setReduce(event.target.checked)}
-      />
+      <SettingRow label="애니메이션 줄이기" description="아래 미리보기에만 적용됩니다.">
+        <Toggle id={`${id}-reduce`} checked={reduce} onChange={(event) => setReduce(event.target.checked)} />
+      </SettingRow>
 
       <div
         className="appearance-preview"

@@ -181,7 +181,7 @@ export const moduleCatalog: ModuleDefinition[] = [
     description: '테마, 밀도, 모션을 내 작업 방식에 맞게 조정하세요.',
     category: '폼 & 설정',
     icon: 'palette',
-    components: ['Radio', 'Toggle', 'Range', 'Avatar', 'Badge', 'Progress', 'Button'],
+    components: ['Radio', 'Toggle', 'Range', 'Avatar', 'Badge', 'Progress', 'Button', 'SettingRow'],
     source: 'AppearanceModule.tsx',
   },
   {
@@ -434,7 +434,7 @@ export const moduleCatalog: ModuleDefinition[] = [
     description: '새 기능을 환경과 사용자 비율에 따라 점진적으로 공개하세요.',
     category: '관리자',
     icon: 'toggle-right',
-    components: ['Tabs', 'Toggle', 'Range', 'SlidingNumber', 'Badge', 'Modal', 'Button', 'AutoHeight'],
+    components: ['Tabs', 'Toggle', 'Range', 'SlidingNumber', 'Badge', 'Modal', 'Button', 'AutoHeight', 'SettingRow'],
     source: 'FeatureFlagsModule.tsx',
   },
   {

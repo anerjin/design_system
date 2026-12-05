@@ -1,6 +1,6 @@
 import './feature-flags.css';
 import { useEffect, useId, useRef, useState } from 'react';
-import { AutoHeight, Badge, Button, Icon, Modal, Range, SlidingNumber, Tabs, Toggle } from '@neowave/core';
+import { AutoHeight, Badge, Button, Icon, Modal, Range, SettingRow, SlidingNumber, Tabs, Toggle } from '@neowave/core';
 import { formatNumber } from '../shared/format';
 import { newId } from '../shared/ids';
 import { relativeTime } from '../shared/time';
@@ -201,25 +201,20 @@ export function FeatureFlagsModule() {
                 <ul className="feature-flags-list" aria-label={`${env.label} 환경 기능 플래그`}>
                   {FLAGS.map((flag) => {
                     const state = flags[env.key][flag.key];
-                    const descId = `${uid}-${env.key}-${flag.key}-desc`;
                     return (
                       <li key={flag.key} className="feature-flags-item" data-on={state.enabled ? '' : undefined}>
-                        <div className="feature-flags-main">
-                          <div className="feature-flags-text">
-                            <code className="feature-flags-key">{flag.key}</code>
-                            <p className="feature-flags-desc" id={descId}>
-                              {flag.description}
-                            </p>
-                          </div>
+                        <SettingRow
+                          label={<code className="feature-flags-key">{flag.key}</code>}
+                          description={flag.description}
+                        >
                           <Toggle
                             size="sm"
                             role="switch"
                             checked={state.enabled}
                             aria-label={`${flag.key} (${env.label})`}
-                            aria-describedby={descId}
                             onChange={(event) => requestToggle(env.key, flag.key, event.target.checked)}
                           />
-                        </div>
+                        </SettingRow>
                         {flag.rollout && (
                           <div className="feature-flags-rollout">
                             <Range
