@@ -114,7 +114,7 @@
   margin: 0;
   padding-inline-end: 24px;
   font-size: var(--nw-text-base);
-  font-weight: 700;
+  font-weight: var(--nw-heading-weight);
   line-height: var(--nw-text-base-leading);
   word-break: keep-all;
 }

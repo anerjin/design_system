@@ -132,7 +132,7 @@ export function FeaturesModule({
         size={headingSize}
         align={headingAlign}
         eyebrow={
-          <Badge variant="outline" size="sm">
+          <Badge variant="outline" size="md">
             <Icon name={eyebrowIcon} size={14} />
             {eyebrow}
           </Badge>
