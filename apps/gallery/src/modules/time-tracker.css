@@ -1,0 +1,251 @@
+/* 작업 시간 기록 (TimeTrackerModule) — 모든 규칙은 .time-tracker… 클래스 아래, 토큰만.
+ * 프로젝트 색은 core legendSeriesColor(차트 계열 색)를 --_c로 받는다.
+ *
+ * Motion
+ * - 시계 숫자가 굴러간다(core SlidingNumber). 기록 중이면 타이머 상자 테두리가 primary로 번지고 점이 숨쉰다(nw-pulse).
+ * - 하루 띠의 블록이 왼쪽부터 자라며 들어오고(scale-x), 기록 중 블록은 매초 폭이 늘어난다(transition).
+ * - 프로젝트 막대가 비율만큼 자란다(scale-x), 기록 줄이 차례로 떠오른다(nw-rise-in × --i).
+ * Reduced motion: 거리·scale × --nw-motion(0), 숨쉬기 대신 정지 — 페이드와 색만.
+ */
+.time-tracker {
+  container: time-tracker / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  min-width: 0;
+}
+
+/* ---- 타이머 ----------------------------------------------------------- */
+.time-tracker-timer {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-box);
+  background: var(--nw-elevated);
+  transition: border-color var(--nw-transition-base);
+}
+.time-tracker-timer[data-running] {
+  border-color: color-mix(in srgb, var(--nw-primary) 55%, var(--nw-line));
+}
+
+.time-tracker-note {
+  width: 100%;
+}
+
+.time-tracker-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+
+.time-tracker-project {
+  flex: 1 1 8rem;
+  min-width: 0;
+}
+
+.time-tracker-clock {
+  margin-inline-start: auto;
+  font-family: var(--nw-font-mono);
+  font-size: var(--nw-text-xl);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--nw-weight-numeral);
+  letter-spacing: 0.02em;
+  color: var(--nw-ink-muted);
+  transition: color var(--nw-transition-base);
+}
+.time-tracker-timer[data-running] .time-tracker-clock {
+  color: var(--nw-ink);
+}
+.time-tracker-colon {
+  padding-inline: 1px;
+  opacity: 0.5;
+}
+
+/* ---- 오늘 ------------------------------------------------------------- */
+.time-tracker-section {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.time-tracker-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.time-tracker-heading {
+  margin: 0;
+  font-size: var(--nw-text-sm);
+  font-weight: var(--nw-weight-strong);
+}
+
+/* 하루 띠 */
+.time-tracker-strip {
+  position: relative;
+  height: 1.25rem;
+  margin-bottom: 1rem;
+  border-radius: var(--nw-radius-sm);
+  background: color-mix(in srgb, var(--nw-ink) 6%, var(--nw-card));
+}
+
+.time-tracker-block {
+  position: absolute;
+  inset-block: 0;
+  left: var(--_x);
+  width: max(var(--_w), 2px);
+  border-radius: var(--nw-radius-mark);
+  background: var(--_c);
+  transform-origin: left center;
+  transition: width calc(var(--nw-duration-base) * var(--nw-motion)) linear;
+  animation: time-tracker-grow var(--nw-duration-slow) var(--nw-ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * var(--nw-stagger));
+}
+.time-tracker-block[data-running] {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--_c) 0 4px,
+    color-mix(in srgb, var(--_c) 70%, var(--nw-card)) 4px 8px
+  );
+}
+
+.time-tracker-hours {
+  position: absolute;
+  top: calc(100% + 2px);
+  inset-inline: 0;
+  display: flex;
+  justify-content: space-between;
+  color: var(--nw-ink-muted);
+  font-size: 0.625rem;
+  font-variant-numeric: tabular-nums;
+}
+.time-tracker-hours > span {
+  width: 0;
+  white-space: nowrap;
+  text-align: center;
+  display: flex;
+  justify-content: center;
+}
+
+/* 프로젝트별 */
+.time-tracker-projects {
+  display: grid;
+  grid-template-columns: auto auto minmax(3rem, 1fr) auto;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--nw-text-sm);
+}
+.time-tracker-projects > li {
+  display: contents;
+}
+
+.time-tracker-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--nw-radius-round);
+  background: var(--_c);
+}
+.time-tracker-dot[data-running] {
+  animation: nw-pulse 1.6s var(--nw-ease-in-out) infinite;
+}
+
+.time-tracker-project-name {
+  white-space: nowrap;
+}
+
+.time-tracker-bar {
+  height: 6px;
+  border-radius: var(--nw-radius-pill);
+  background: color-mix(in srgb, var(--nw-ink) 6%, var(--nw-card));
+  overflow: hidden;
+}
+.time-tracker-bar::before {
+  content: '';
+  display: block;
+  width: var(--_p);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--_c);
+  transform-origin: left center;
+  transition: width var(--nw-transition-base);
+  animation: time-tracker-grow var(--nw-duration-slow) var(--nw-ease-out) backwards;
+}
+
+.time-tracker-project-time,
+.time-tracker-entry-time {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  white-space: nowrap;
+}
+
+/* 기록 줄 */
+.time-tracker-log {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.time-tracker-entry {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-top: var(--nw-border-width) solid var(--nw-line);
+  animation: nw-rise-in var(--nw-transition-base) backwards;
+  animation-delay: calc(min(var(--i, 0), 8) * var(--nw-stagger));
+}
+.time-tracker-entry:first-child {
+  border-top: 0;
+}
+
+.time-tracker-entry-main {
+  display: grid;
+  min-width: 0;
+}
+.time-tracker-entry-note {
+  overflow: hidden;
+  font-size: var(--nw-text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.time-tracker-range {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+@keyframes time-tracker-grow {
+  from {
+    scale: calc(1 - var(--nw-motion)) 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .time-tracker-dot[data-running] {
+    animation: none;
+  }
+}
+
+@container time-tracker (max-width: 360px) {
+  .time-tracker-clock {
+    width: 100%;
+    margin-inline-start: 0;
+    order: -1;
+    text-align: center;
+  }
+  .time-tracker-toggle {
+    flex: 1 1 auto;
+  }
+}
