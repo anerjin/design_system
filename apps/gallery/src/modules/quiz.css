@@ -1,0 +1,343 @@
+/* 퀴즈 (QuizModule, NW-M-QUIZ) — 모든 규칙은 .quiz-… 아래, 토큰만.
+ *
+ * 한 문제씩 core StepPanel이 바꾸고, 진행은 core Progress(inline + 값). 옵션은 core Radio/Checkbox(이름표 없이)를
+ * 이 화면의 카드 label이 감싼다 — 카드 전체가 누르는 자리.
+ * 채점 뒤 옵션 카드: 정답(고름) success, 오답(고름) error, 놓친 정답 success 점선. 표시는 색 + 아이콘 + 숨은 글.
+ * 모션: 고른 카드는 스프링으로 살짝 눌렸다 돌아오고(× --nw-motion), 채점 표시·해설은 ease-out으로 떠오른다.
+ * reduced에서는 이동·scale 없이 불투명도만.
+ */
+.quiz {
+  display: grid;
+  gap: 16px;
+  container: quiz / inline-size;
+}
+
+.quiz-status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.quiz-progress {
+  flex: 1;
+}
+
+.quiz-score {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- 첫 화면 ----------------------------------------------------------- */
+.quiz-intro {
+  display: grid;
+  gap: 12px;
+}
+
+.quiz-intro-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--nw-ink);
+  background: var(--nw-tone-4-soft);
+  border-radius: var(--nw-radius-md);
+}
+
+.quiz-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--nw-text-sm);
+  line-height: var(--nw-text-sm-leading);
+  color: var(--nw-ink-muted);
+}
+
+.quiz-facts li,
+.quiz-keys,
+.quiz-best {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.quiz-keys {
+  gap: 4px;
+}
+
+/* ---- 문제 ------------------------------------------------------------- */
+.quiz-form {
+  display: grid;
+  gap: 16px;
+}
+
+.quiz-question {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+
+.quiz-prompt {
+  line-height: var(--nw-text-base-leading);
+}
+
+.quiz-code {
+  display: block;
+  max-width: 100%;
+  padding: 8px 12px;
+  overflow-x: auto;
+  font-family: var(--nw-font-mono);
+  font-size: var(--nw-text-sm);
+  line-height: var(--nw-text-sm-leading);
+  white-space: pre;
+  background: var(--nw-surface);
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-sm);
+}
+
+.quiz-options {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.quiz-options[data-kind='boolean'] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.quiz-option {
+  --_tone: var(--nw-line-strong);
+
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 10px 12px;
+  font-size: var(--nw-text-sm);
+  line-height: var(--nw-text-sm-leading);
+  background: var(--nw-card);
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-field);
+  cursor: pointer;
+  transition:
+    border-color calc(var(--nw-duration-base) * var(--nw-motion)) var(--nw-ease-out),
+    background-color calc(var(--nw-duration-base) * var(--nw-motion)) var(--nw-ease-out),
+    scale calc(var(--nw-duration-base) * var(--nw-motion)) var(--nw-spring-press);
+}
+
+.quiz-option[data-picked] {
+  border-color: var(--nw-selected-strong);
+  background: var(--nw-selected-soft);
+}
+
+.quiz-option:has(:focus-visible) {
+  box-shadow: var(--nw-focus-ring);
+}
+
+.quiz-option:active:not(:has(:disabled)) {
+  scale: calc(1 - 0.015 * var(--nw-motion));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .quiz-option:hover:not([data-picked]):not(:has(:disabled)) {
+    border-color: var(--nw-line-strong);
+    background: var(--nw-card-hover);
+  }
+}
+
+.quiz-option:has(:disabled) {
+  cursor: default;
+}
+
+.quiz-option-key {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding-inline: 4px;
+  font-size: var(--nw-text-xs);
+  line-height: 1;
+  font-weight: var(--nw-weight-medium);
+  color: var(--nw-ink-muted);
+  background: var(--nw-surface);
+  border-radius: var(--nw-radius-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.quiz-option-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.quiz-option-mark {
+  display: inline-flex;
+  animation: nw-rise-in var(--nw-duration-base) var(--nw-ease-out) both;
+}
+
+/* 채점 표시 */
+.quiz-option[data-result='correct'] {
+  color: var(--nw-ink);
+  border-color: var(--nw-success-strong);
+  background: color-mix(in srgb, var(--nw-success-strong) 10%, var(--nw-card));
+}
+
+.quiz-option[data-result='missed'] {
+  border-color: var(--nw-success-strong);
+  border-style: dashed;
+}
+
+.quiz-option[data-result='wrong'] {
+  border-color: var(--nw-error-strong);
+  background: color-mix(in srgb, var(--nw-error-strong) 8%, var(--nw-card));
+}
+
+.quiz-option:is([data-result='correct'], [data-result='missed']) .quiz-option-mark {
+  color: var(--nw-success-strong);
+}
+
+.quiz-option[data-result='wrong'] .quiz-option-mark {
+  color: var(--nw-error-strong);
+}
+
+/* 결과가 없는 옵션은 채점 뒤 한 발 물러선다 */
+.quiz-options:has([data-result]) .quiz-option:not([data-result]) {
+  color: var(--nw-ink-muted);
+}
+
+.quiz-short {
+  max-width: 360px;
+}
+
+.quiz-short[data-result] {
+  border-radius: var(--nw-radius-field);
+  box-shadow: 0 0 0 2px var(--_ring);
+}
+
+.quiz-short[data-result='correct'] {
+  --_ring: var(--nw-success-strong);
+}
+
+.quiz-short[data-result='wrong'] {
+  --_ring: var(--nw-error-strong);
+}
+
+.quiz-feedback {
+  border-radius: var(--nw-radius-box);
+  outline: none;
+  animation: nw-rise-in var(--nw-duration-slow) var(--nw-ease-out) both;
+}
+
+.quiz-feedback:focus-visible {
+  box-shadow: var(--nw-focus-ring);
+}
+
+/* ---- 결과 ------------------------------------------------------------- */
+.quiz-result {
+  display: grid;
+  gap: 16px;
+}
+
+.quiz-score-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.quiz-score-ring {
+  font-size: var(--nw-text-sm);
+  color: var(--nw-ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.quiz-score-ring strong {
+  font-size: var(--nw-text-xl);
+  font-weight: var(--nw-weight-numeral);
+  color: var(--nw-ink);
+}
+
+.quiz-score-text {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.quiz-review {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: var(--nw-border-width) solid var(--nw-line);
+}
+
+.quiz-review-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: var(--nw-border-width) solid var(--nw-line);
+  animation: nw-rise-in var(--nw-duration-slow) var(--nw-ease-out) both;
+}
+
+.quiz-review-item:nth-child(2) {
+  animation-delay: 30ms;
+}
+
+.quiz-review-item:nth-child(3) {
+  animation-delay: 60ms;
+}
+
+.quiz-review-item:nth-child(n + 4) {
+  animation-delay: 90ms;
+}
+
+.quiz-review-mark {
+  display: inline-flex;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.quiz-review-item[data-result='correct'] .quiz-review-mark {
+  color: var(--nw-success-strong);
+}
+
+.quiz-review-item[data-result='wrong'] .quiz-review-mark {
+  color: var(--nw-error-strong);
+}
+
+.quiz-review-body {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.quiz-review-prompt {
+  font-size: var(--nw-text-sm);
+  line-height: var(--nw-text-sm-leading);
+  font-weight: var(--nw-weight-medium);
+}
+
+.quiz-result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* ---- 좁을 때 ------------------------------------------------------------ */
+@container quiz (width <= 380px) {
+  .quiz-score-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .quiz-result-actions > * {
+    flex: 1 1 100%;
+  }
+}

@@ -321,6 +321,16 @@ export const moduleCatalog: ModuleDefinition[] = [
     source: 'FaqModule.tsx',
   },
   {
+    id: 'quiz',
+    pageId: 'NW-M-QUIZ',
+    title: '퀴즈',
+    description: '한 문제씩 풀고 바로 채점·해설을 보고, 틀린 문제만 다시 푸는 퀴즈입니다.',
+    category: '콘텐츠',
+    icon: 'graduation-cap',
+    components: ['StepPanel', 'Progress', 'Radio', 'Checkbox', 'Input', 'Alert', 'RadialProgress', 'Badge', 'Kbd', 'FieldsetHint', 'Button'],
+    source: 'QuizModule.tsx',
+  },
+  {
     id: 'calendar',
     pageId: 'NW-M-CALENDAR',
     title: '주간 일정',
