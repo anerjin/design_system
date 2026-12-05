@@ -1,4 +1,4 @@
-import React, { forwardRef } from 'react';
+import React, { forwardRef, useState } from 'react';
 
 export type ButtonColor =
   | 'neutral'
@@ -125,6 +125,21 @@ export interface ButtonProps extends ButtonBaseProps {
   active?: boolean;
 
   /**
+   * 켜고 끄는 버튼(별표·좋아요·찜·북마크·투표). 주면 `aria-pressed`가 붙고, 켜지면 안의 아이콘이 채워지며
+   * `color`의 톤이 된다(꺼져 있을 때는 무채색, `color`가 없으면 선택 색). 처음 그릴 때는 가만히 있고
+   * 사용자가 눌러 켤 때만 아이콘이 튄다.
+   * 여럿 중 하나를 고르는 묶음(`Join segmented`)은 이 prop 대신 `aria-pressed`를 그대로 준다 — 아이콘을 채우지 않는다.
+   */
+  pressed?: boolean;
+
+  /**
+   * 글 줄 안에 놓는 버튼. 높이·안쪽 여백을 없애고 글자 크기·줄 높이를 둘레에서 받는다.
+   * 문장 속 링크(`variant="link"`)에 쓴다. 링크는 밑줄이 늘 옅게 보인다(색만으로 구분하지 않게).
+   * @default false
+   */
+  inline?: boolean;
+
+  /**
    * 로딩 상태. 스피너를 표시하고 버튼을 비활성화한다.
    * @default false
    */
@@ -160,6 +175,10 @@ export interface ButtonProps extends ButtonBaseProps {
  * <Button color="primary" size="sm">삭제</Button>
  * <Button shape="circle" aria-label="닫기"><Icon name="x" /></Button>
  * <Button as="a" href="/docs" variant="outline">문서 보기</Button>
+ * <Button variant="ghost" shape="circle" color="error" pressed={liked} aria-label="좋아요" onClick={toggleLike}>
+ *   <Icon name="heart" />
+ * </Button>
+ * 계정이 없으신가요? <Button variant="link" inline onClick={openSignup}>회원가입</Button>
  * ```
  */
 export const Button = forwardRef<HTMLElement, ButtonProps>(({
@@ -172,25 +191,35 @@ export const Button = forwardRef<HTMLElement, ButtonProps>(({
   wide = false,
   block = false,
   active = false,
+  pressed,
+  inline = false,
   loading = false,
   leftIcon,
   rightIcon,
   disabled = false,
   children,
   className,
+  onClick,
   ...props
 }, ref) => {
   const inactive = disabled || loading;
   const isNativeButton = Component === 'button';
+  const toggle = pressed !== undefined;
+  // The icon pops only when the user turns it on — not on first paint, not when data arrives later.
+  const [touched, setTouched] = useState(false);
+  // A toggle wears its color only while on; off, it is the plain variant. On with no color: the selection color.
+  const tone = toggle && !pressed ? '' : color ? COLOR[color] : toggle ? 'nw-button--selected' : '';
 
   const classes = [
     'nw-button',
-    color ? COLOR[color] : '',
+    tone,
     VARIANT[variant],
     SIZE[size],
     shape ? SHAPE[shape] : '',
     wide ? 'nw-button--wide' : '',
     block ? 'nw-button--block' : '',
+    toggle ? 'nw-button--toggle' : '',
+    inline ? 'nw-button--inline' : '',
     active ? 'is-active' : '',
     // <a>에는 disabled 속성이 없으므로 클래스로 대신 막는다
     !isNativeButton && inactive ? 'is-disabled' : '',
@@ -222,7 +251,17 @@ export const Button = forwardRef<HTMLElement, ButtonProps>(({
       className={classes}
       aria-busy={loading || undefined}
       {...elementProps}
+      onClick={
+        toggle
+          ? (event: React.MouseEvent<HTMLElement>) => {
+              onClick?.(event);
+              setTouched(true);
+            }
+          : onClick
+      }
       {...props}
+      aria-pressed={toggle ? pressed : props['aria-pressed']}
+      data-touched={toggle && touched ? '' : undefined}
       {...inactiveProps}
     >
       {loading && <span className={['nw-loading', 'nw-loading--spinner', LOADING_SIZE[size]].join(' ')} />}

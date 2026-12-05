@@ -4,6 +4,12 @@
  *   - all rules in @layer components
  *   - only --nw-* tokens
  *   - color modifiers set --_tone / --_on-tone / --_tone-text; variants consume them
+ *
+ *   .nw-button--toggle     pressed prop: [aria-pressed] on/off. Off = the plain variant (muted when
+ *                          transparent); on = the color class (Button adds it only while on) or
+ *                          --selected, and the icon fills (fill-opacity). [data-touched] = the user
+ *                          has pressed it once, so turning on pops the icon (never on first paint).
+ *   .nw-button--inline     inline prop: no height or padding, font from the line (links in text)
  */
 @layer components {
   .nw-button {
@@ -130,6 +136,13 @@
     --_tone-text: var(--nw-error-strong);
     --_tone-hover: var(--nw-error-hover);
   }
+  /* Not a color prop: a pressed toggle without a color (Button adds it) */
+  .nw-button--selected {
+    --_tone: var(--nw-selected);
+    --_on-tone: var(--nw-selected-content);
+    --_tone-text: var(--nw-selected-strong);
+    --_tone-hover: var(--nw-selected-hover);
+  }
 
   /* Solid fill for any colored button */
   .nw-button:where(
@@ -140,7 +153,8 @@
       .nw-button--info,
       .nw-button--success,
       .nw-button--warning,
-      .nw-button--error
+      .nw-button--error,
+      .nw-button--selected
     ) {
     --_bg: var(--_tone);
     --_fg: var(--_on-tone);
@@ -216,6 +230,58 @@
   .nw-button.nw-button--link:active {
     scale: none;
     translate: none;
+  }
+
+  /* ---- Toggle (pressed) ----------------------------------------------- */
+  /* Off: transparent variants read as muted so "on" stands out; hover brings the ink back. */
+  .nw-button.nw-button--toggle:is(.nw-button--ghost, .nw-button--link, .nw-button--outline, .nw-button--dash):not(
+      [aria-pressed='true']
+    ) {
+    --_fg: var(--nw-ink-muted);
+    --_fg-hover: var(--nw-ink);
+  }
+  /* On, surface: the frame and text take the tone too (surface ignores color otherwise) */
+  .nw-button.nw-button--surface.nw-button--toggle[aria-pressed='true'] {
+    --_fg: var(--_tone-text);
+    --_fg-hover: var(--_tone-text);
+    --_border: var(--_tone);
+    --_border-hover: var(--_tone);
+  }
+  /* The icon fills when on. Stroke-only icons (heart, star, bookmark, thumbs-up …) become solid. */
+  .nw-button--toggle :where(svg) {
+    fill: currentColor;
+    fill-opacity: 0;
+    transition: fill-opacity var(--nw-transition-fast);
+  }
+  .nw-button--toggle[aria-pressed='true'] :where(svg) {
+    fill-opacity: 1;
+  }
+  .nw-button--toggle[aria-pressed='true'][data-touched] :where(svg) {
+    animation: nw-pop var(--nw-spring-bounce);
+  }
+
+  /* ---- Inline (in a line of text) ------------------------------------- */
+  .nw-button.nw-button--inline {
+    --_h: auto;
+    --_px: 0;
+
+    display: inline-flex;
+    gap: 0.25em;
+    min-height: 0;
+    font-size: inherit;
+    line-height: inherit;
+    vertical-align: baseline;
+    white-space: normal;
+    text-align: start;
+  }
+  /* A link among words keeps a faint underline at rest: color alone does not mark it in grayscale. */
+  .nw-button.nw-button--link.nw-button--inline {
+    text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+    text-underline-offset: 0.2em;
+    transition: text-decoration-color var(--nw-transition-fast);
+  }
+  .nw-button.nw-button--link.nw-button--inline:hover {
+    text-decoration-color: currentColor;
   }
 
   /* ---- Sizes ---------------------------------------------------------- */

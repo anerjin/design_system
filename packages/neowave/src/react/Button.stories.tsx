@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Icon } from './Icon';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from './Button';
@@ -47,6 +48,12 @@ const meta: Meta<typeof Button> = {
         },
         { name: 'loading', type: 'boolean', defaultValue: 'false', description: '스피너 표시 + 비활성' },
         { name: 'block', type: 'boolean', defaultValue: 'false', description: '부모 너비를 채운다' },
+        {
+          name: 'pressed',
+          type: 'boolean',
+          description: '켜고 끄는 버튼(좋아요·별표·북마크). aria-pressed + 켜지면 아이콘 채움·color 톤, 누를 때만 튄다',
+        },
+        { name: 'inline', type: 'boolean', defaultValue: 'false', description: '글 줄 안의 버튼 — 높이·여백 없음, 글자 크기를 둘레에서 받음' },
       ],
     },
   },
@@ -61,6 +68,8 @@ const meta: Meta<typeof Button> = {
     active: { control: 'boolean' },
     loading: { control: 'boolean' },
     disabled: { control: 'boolean' },
+    pressed: { control: 'boolean' },
+    inline: { control: 'boolean' },
   },
 };
 
@@ -226,6 +235,63 @@ export const AsLink: Story = {
       <Button as="a" href="#" variant="ghost" disabled>
         비활성 링크
       </Button>
+    </div>
+  ),
+};
+
+/**
+ * 켜고 끄는 버튼 — `pressed`. 켜지면 아이콘이 채워지고 `color`의 톤이 된다(꺼져 있으면 무채색).
+ * `color`가 없으면 선택 색. 처음 그릴 때는 가만히 있고, 눌러서 켤 때만 아이콘이 튄다.
+ */
+export const Toggle: Story = {
+  parameters: { layout: 'padded' },
+  render: () => {
+    const [liked, setLiked] = useState(true);
+    const [starred, setStarred] = useState(false);
+    const [saved, setSaved] = useState(false);
+    const [vote, setVote] = useState<'up' | 'down' | null>(null);
+    return (
+      <div className="ex-row ex-gap-2 ex-items-center">
+        <Button variant="ghost" shape="circle" color="error" pressed={liked} aria-label="좋아요" onClick={() => setLiked((v) => !v)}>
+          <Icon name="heart" size={18} />
+        </Button>
+        <Button variant="ghost" shape="circle" color="warning" pressed={starred} aria-label="별표" onClick={() => setStarred((v) => !v)}>
+          <Icon name="star" size={18} />
+        </Button>
+        <Button
+          variant="surface"
+          size="sm"
+          pressed={saved}
+          leftIcon={<Icon name="bookmark" size={14} />}
+          onClick={() => setSaved((v) => !v)}
+        >
+          {saved ? '저장됨' : '저장'}
+        </Button>
+        <Button variant="ghost" size="sm" shape="square" pressed={vote === 'up'} aria-label="좋은 답변" onClick={() => setVote((v) => (v === 'up' ? null : 'up'))}>
+          <Icon name="thumbs-up" size={14} />
+        </Button>
+        <Button variant="ghost" size="sm" shape="square" pressed={vote === 'down'} aria-label="아쉬운 답변" onClick={() => setVote((v) => (v === 'down' ? null : 'down'))}>
+          <Icon name="thumbs-down" size={14} />
+        </Button>
+      </div>
+    );
+  },
+};
+
+/** 글 줄 안의 버튼 — `inline`. 높이·여백 없이 둘레 글자 크기를 따른다. 링크는 밑줄이 옅게 늘 보인다. */
+export const Inline: Story = {
+  parameters: { layout: 'padded' },
+  render: () => (
+    <div className="ex-stack ex-gap-2" style={{ maxWidth: 420 }}>
+      <p style={{ margin: 0, fontSize: 'var(--nw-text-sm)' }}>
+        아직 계정이 없으신가요? <Button variant="link" inline>회원가입</Button>
+      </p>
+      <p style={{ margin: 0, fontSize: 'var(--nw-text-xs)', color: 'var(--nw-error-strong)' }}>
+        보내지 못했습니다. <Button variant="link" inline color="error">다시 보내기</Button>
+      </p>
+      <p style={{ margin: 0, fontSize: 'var(--nw-text-base)' }}>
+        이 글은 길어서 일부만 보입니다… <Button variant="link" inline>더 보기</Button>
+      </p>
     </div>
   ),
 };
