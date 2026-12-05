@@ -1,14 +1,14 @@
 import './social-post.css';
-import { useId, useRef, useState, type CSSProperties, type FormEvent, type MouseEvent } from 'react';
+import { useId, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
 import {
   AutoHeight,
   Avatar,
   AvatarGroup,
   Button,
   Card,
+  Composer,
   Dropdown,
   Icon,
-  Input,
   SlidingNumber,
 } from '@neowave/core';
 import { notify } from '../shared/toast';
@@ -81,7 +81,7 @@ const captionParts = CAPTION.split(/(#[^\s#]+)/g).filter(Boolean);
 export function SocialPostModule() {
   const uid = useId();
   const commentsId = `${uid}-comments`;
-  const inputRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
   const lastTap = useRef(0);
   const [liked, setLiked] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -125,10 +125,7 @@ export function SocialPostModule() {
     else notify.error(`클립보드에 접근할 수 없어요. 주소를 직접 복사해 주세요: ${POST_URL}`);
   };
 
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    const text = draft.trim();
-    if (!text) return;
+  const submit = (text: string) => {
     counter.current += 1;
     setComments((list) => [
       ...list,
@@ -375,22 +372,23 @@ export function SocialPostModule() {
           )}
         </AutoHeight>
 
-        <form className="social-post-composer" onSubmit={submit}>
+        <div className="social-post-composer">
           <Avatar size="xs" initials={ME.initials} color="primary" />
-          <Input
+          <Composer
             ref={inputRef}
-            size="sm"
+            layout="inline"
+            showSubmitLabel
+            submitLabel="게시"
+            maxRows={4}
             className="social-post-input"
             placeholder={`${AUTHOR.name}님에게 댓글 달기…`}
             aria-label="댓글 입력"
             value={draft}
             maxLength={MAX_COMMENT}
             onChange={(event) => setDraft(event.target.value)}
+            onSubmit={submit}
           />
-          <Button type="submit" size="sm" color="primary" disabled={!draft.trim()}>
-            게시
-          </Button>
-        </form>
+        </div>
         {draft.length > MAX_COMMENT - 40 && (
           <p className="module-small social-post-count" aria-live="polite">
             {draft.length} / {MAX_COMMENT}자

@@ -1098,14 +1098,9 @@
   justify-content: flex-end;
   gap: 4px;
 }
+/* 답글·새 댓글 입력은 core Composer(답글은 layout="inline") */
 .docs-editor-reply-form {
-  display: flex;
-  gap: 6px;
   animation: nw-fade-in var(--nw-duration-fast) var(--nw-ease-out);
-}
-.docs-editor-reply-form > :first-child {
-  flex: 1;
-  min-width: 0;
 }
 .docs-editor-composer {
   display: grid;
@@ -1113,9 +1108,6 @@
   padding: 12px;
   border-top: var(--nw-divider-width) solid var(--nw-divider-color);
   background: var(--nw-elevated);
-}
-.docs-editor-composer > .nw-button {
-  justify-self: end;
 }
 .docs-editor-composer-target {
   display: flex;

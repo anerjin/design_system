@@ -313,7 +313,7 @@
   padding-block: 4px;
 }
 
-/* ---- Composer ----------------------------------------------------------- */
+/* ---- Composer (core Composer, layout="inline") -------------------------- */
 .social-post-composer {
   display: flex;
   align-items: center;

@@ -1,5 +1,5 @@
 import { useId, useRef, useState, type CSSProperties, type FormEvent, type Ref } from 'react';
-import { Avatar, Badge, Button, Checkbox, Icon, Input, Progress, Select, Textarea } from '@neowave/core';
+import { Avatar, Badge, Button, Checkbox, Composer, Icon, Input, Progress, Select, Textarea } from '@neowave/core';
 import {
   COLUMNS,
   describeDue,
@@ -322,26 +322,22 @@ export function KanbanDetail({ task, titleId, closeRef, onClose, onUpdate, onAnn
         </section>
       </div>
 
-      <form className="kanban-board-detail-composer" onSubmit={addComment}>
+      <div className="kanban-board-detail-composer">
         <Avatar size="xs" initials={memberById(ME)?.initials} color={memberById(ME)?.color} />
-        <Textarea
+        <Composer
+          layout="inline"
+          rows={2}
+          maxRows={6}
+          submitKey="mod-enter"
+          submitLabel="댓글 등록"
           aria-label="댓글 입력"
           placeholder="댓글 남기기… (Ctrl+Enter로 등록)"
-          rows={2}
           value={comment}
           maxLength={500}
           onChange={(event) => setComment(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
-              event.preventDefault();
-              addComment();
-            }
-          }}
+          onSubmit={() => addComment()}
         />
-        <Button type="submit" color="primary" size="sm" shape="square" aria-label="댓글 등록" disabled={!comment.trim()}>
-          <Icon name="send" size={15} />
-        </Button>
-      </form>
+      </div>
     </div>
   );
 }

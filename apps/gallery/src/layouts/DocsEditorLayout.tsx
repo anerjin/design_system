@@ -16,6 +16,7 @@ import {
   Badge,
   Breadcrumb,
   Button,
+  Composer,
   ContextMenuContent,
   ContextMenuItem,
   ContextMenuSeparator,
@@ -31,7 +32,6 @@ import {
   SlidingNumber,
   Suggestions,
   Tabs,
-  Textarea,
   Tooltip,
   Tree,
   type DropdownItem,
@@ -1191,31 +1191,24 @@ export function DocsEditorLayout() {
             </ul>
           )}
           {replyTo === thread.id ? (
-            <form
+            <Composer
               className="docs-editor-reply-form"
-              onSubmit={(event) => {
-                event.preventDefault();
-                addReply(thread.id);
+              layout="inline"
+              showSubmitLabel
+              maxRows={4}
+              autoFocus
+              value={replyDraft}
+              aria-label="답글"
+              placeholder="답글 쓰기"
+              onChange={(event) => setReplyDraft(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Escape') {
+                  event.stopPropagation();
+                  setReplyTo(null);
+                }
               }}
-            >
-              <Input
-                size="sm"
-                autoFocus
-                value={replyDraft}
-                aria-label="답글"
-                placeholder="답글 쓰기"
-                onChange={(event) => setReplyDraft(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === 'Escape') {
-                    event.stopPropagation();
-                    setReplyTo(null);
-                  }
-                }}
-              />
-              <Button type="submit" size="sm" color="primary" disabled={!replyDraft.trim()}>
-                보내기
-              </Button>
-            </form>
+              onSubmit={() => addReply(thread.id)}
+            />
           ) : (
             <div className="docs-editor-thread-actions">
               {!thread.resolved && (
@@ -1303,13 +1296,7 @@ export function DocsEditorLayout() {
           },
         ]}
       />
-      <form
-        className="docs-editor-composer"
-        onSubmit={(event) => {
-          event.preventDefault();
-          addThread();
-        }}
-      >
+      <div className="docs-editor-composer">
         <p className="docs-editor-composer-target">
           {targetBlock ? (
             <>
@@ -1326,25 +1313,20 @@ export function DocsEditorLayout() {
             </>
           )}
         </p>
-        <Textarea
+        <Composer
           ref={composerRef}
-          size="sm"
           rows={2}
+          maxRows={8}
+          submitKey="mod-enter"
+          showSubmitLabel
+          submitLabel="댓글 등록"
           value={commentDraft}
           aria-label="새 댓글"
           placeholder="댓글을 남기세요 · Ctrl+Enter로 등록"
           onChange={(event) => setCommentDraft(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
-              event.preventDefault();
-              addThread();
-            }
-          }}
+          onSubmit={() => addThread()}
         />
-        <Button type="submit" size="sm" color="primary" disabled={!commentDraft.trim()}>
-          댓글 등록
-        </Button>
-      </form>
+      </div>
     </aside>
   );
 
