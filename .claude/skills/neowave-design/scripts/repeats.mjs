@@ -67,7 +67,7 @@ const KNOWN = [
   {
     name: '요소 폭을 재서 좁은 배치로 바꾸기(ResizeObserver)',
     test: (f) => /\.tsx$/.test(f.name) && /new ResizeObserver/.test(f.src) && /set(Narrow|Compact|Vertical|Width)\(/.test(f.src),
-    answer: '후보 — shared의 폭 훅(CSS @container로 되면 그쪽이 먼저)',
+    answer: 'shared/size의 useElementWidth (배치·크기만 바뀌면 CSS @container가 먼저)',
   },
   {
     name: '첨부 파일 칩(이름·크기·첨부 취소)',
