@@ -93,6 +93,7 @@ const REQUIRED = [
   '.nw-empty-state__icon',
   '.nw-shortcut-list__row',
   '.nw-highlight-text__mark',
+  '.nw-legend__swatch',
   '.nw-card',
   '.nw-modal',
   '.nw-input',

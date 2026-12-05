@@ -1,0 +1,132 @@
+/* NEOWAVE Legend — color key for charts, status bars and calendars
+ *
+ *   ul.nw-legend
+ *     --horizontal | --vertical        wrap in a row (default) / one per line
+ *     li.nw-legend__item
+ *       .nw-legend__entry              span, or button.nw-legend__toggle (onToggle; aria-pressed = shown)
+ *         .nw-legend__swatch           color chip (inline --_color)
+ *           --dot | --rect | --line
+ *         .nw-legend__icon             icon instead of a chip (takes --_color)
+ *         .nw-legend__label
+ *         .nw-legend__value            muted, tabular numbers
+ *
+ * Motion: a toggled-off entry fades and its chip empties to an outline (color + opacity,
+ * --nw-transition-fast); pressing a toggle springs it (--nw-spring-press).
+ */
+@layer components {
+  .nw-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.875rem;
+    margin: 0;
+    padding: 0;
+    color: var(--nw-ink-muted);
+    font-size: var(--nw-text-xs);
+    line-height: 1.5;
+    list-style: none;
+  }
+  .nw-legend--vertical {
+    flex-direction: column;
+    flex-wrap: nowrap;
+  }
+
+  .nw-legend__item {
+    display: flex;
+    min-width: 0;
+  }
+
+  .nw-legend__entry {
+    --_color: var(--nw-accent);
+
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-width: 0;
+  }
+
+  .nw-legend__swatch {
+    flex-shrink: 0;
+    width: 0.625rem;
+    height: 0.625rem;
+    border: var(--nw-border-width-strong) solid var(--_color);
+    background: var(--_color);
+    transition:
+      background-color var(--nw-transition-fast),
+      border-color var(--nw-transition-fast);
+  }
+  .nw-legend__swatch--dot {
+    border-radius: var(--nw-radius-round);
+  }
+  .nw-legend__swatch--rect {
+    border-radius: var(--nw-radius-mark);
+  }
+  .nw-legend__swatch--line {
+    width: 0.875rem;
+    height: 0;
+    border-width: var(--nw-border-width-strong) 0 0;
+    border-radius: var(--nw-radius-mark);
+  }
+
+  .nw-legend__icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    color: var(--_color);
+  }
+
+  .nw-legend__label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .nw-legend__value {
+    color: var(--nw-ink);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--nw-weight-medium);
+  }
+
+  /* ---- Toggle (onToggle) ------------------------------------------------ */
+  .nw-legend__toggle {
+    margin: -0.125rem -0.375rem;
+    padding: 0.125rem 0.375rem;
+    border: 0;
+    border-radius: var(--nw-radius-item);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    transition:
+      opacity var(--nw-transition-fast),
+      background-color var(--nw-transition-fast),
+      scale var(--nw-spring-press);
+  }
+  .nw-legend__toggle[aria-pressed='false'] {
+    opacity: 0.55;
+  }
+  .nw-legend__toggle[aria-pressed='false'] > .nw-legend__swatch:not(.nw-legend__swatch--line) {
+    background: transparent;
+  }
+  .nw-legend__toggle[aria-pressed='false'] > .nw-legend__label {
+    text-decoration: line-through;
+  }
+  .nw-legend__toggle:active {
+    scale: var(--nw-scale-press);
+  }
+  .nw-legend__toggle:focus-visible {
+    outline: var(--nw-focus-width) solid var(--nw-focus-color);
+    outline-offset: var(--nw-focus-offset);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .nw-legend__toggle:hover {
+      background: var(--nw-accent-soft);
+      color: var(--nw-ink);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .nw-legend__swatch {
+      forced-color-adjust: none;
+    }
+  }
+}

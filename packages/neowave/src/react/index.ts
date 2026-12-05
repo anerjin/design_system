@@ -86,6 +86,9 @@ export type { HighlightTextProps } from './HighlightText';
 export { Kbd, KbdGroup } from './Kbd';
 export type { KbdProps, KbdGroupProps } from './Kbd';
 
+export { Legend, legendSeriesColor } from './Legend';
+export type { LegendProps, LegendItem, LegendShape, LegendDirection } from './Legend';
+
 export { List } from './List';
 export type { ListProps, ListItem } from './List';
 
