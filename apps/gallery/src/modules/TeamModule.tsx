@@ -1,4 +1,5 @@
-﻿import { useState } from 'react';
+﻿import './team.css';
+import { useState } from 'react';
 import {
   Alert,
   Avatar,
@@ -67,7 +68,7 @@ export function TeamModule() {
                 size="sm"
                 aria-label={`${member.name} 역할`}
                 value={member.role}
-                className="module-role-select"
+                className="team-role-select"
                 onChange={(event) =>
                   setMembers((current) =>
                     current.map((item) =>

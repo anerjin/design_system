@@ -332,6 +332,10 @@
     animation: nw-pulse 1s var(--nw-ease-in-out) infinite;
   }
 }
-.status-page-incidents > .module-placeholder {
+/* Empty state: no incidents in the chosen period */
+.status-page-placeholder {
+  justify-items: center;
   justify-self: stretch;
+  padding-block: 1.5rem;
+  text-align: center;
 }

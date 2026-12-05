@@ -1,4 +1,5 @@
-﻿import { useRef, useState } from 'react';
+﻿import './storage.css';
+import { useRef, useState } from 'react';
 import { Alert, Badge, Button, EmptyState, FileInput, Icon, List, RadialProgress } from '@neowave/core';
 import { fileSize } from '../shared/format';
 import { newId } from '../shared/ids';
@@ -33,7 +34,7 @@ export function StorageModule() {
   }
   return (
     <>
-      <div className="module-storage-summary">
+      <div className="storage-summary">
         <RadialProgress
           value={(used / (20 * MB)) * 100}
           size="6rem"

@@ -574,7 +574,7 @@ export function StatusPageModule() {
                 })}
               />
             ) : (
-              <div className="module-stack module-placeholder">
+              <div className="module-stack status-page-placeholder">
                 <Icon name="circle-check" size={24} />
                 <p className="module-muted">최근 90일 동안 {scopeName}에 보고된 장애가 없습니다.</p>
               </div>

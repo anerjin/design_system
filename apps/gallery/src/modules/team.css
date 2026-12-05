@@ -1,0 +1,8 @@
+/* 팀 관리 (TeamModule) — Scope every rule under .team-… classes; tokens only.
+ * Motion comes from the core parts (Select, List, Modal).
+ */
+
+/* Role select keeps one width in every row */
+.team-role-select {
+  width: 6rem;
+}

@@ -1,4 +1,5 @@
-﻿import { useEffect, useRef, useState } from 'react';
+﻿import './profile.css';
+import { useEffect, useRef, useState } from 'react';
 import { Alert, Avatar, Button, Fieldset, FileInput, Icon, Input, Label } from '@neowave/core';
 interface Profile {
   name: string;
@@ -67,7 +68,7 @@ export function ProfileModule() {
       }}
     >
       <div className="module-row">
-        <div className="module-file-trigger">
+        <div className="profile-file-trigger">
           <Button
             type="button"
             variant="ghost"

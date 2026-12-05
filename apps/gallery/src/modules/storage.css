@@ -1,0 +1,14 @@
+/* 파일 보관함 (StorageModule) — Scope every rule under .storage-… classes; tokens only.
+ * Motion comes from the core parts (RadialProgress, List, FileInput).
+ */
+
+/* Usage ring beside the numbers; the numbers take the rest of the row and wrap below when narrow */
+.storage-summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+.storage-summary > div:last-child {
+  flex: 1 1 130px;
+}

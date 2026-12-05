@@ -78,12 +78,6 @@
 .module-break {
   word-break: break-all;
 }
-/* Small empty-state block (no activity, empty cart) */
-.module-placeholder {
-  justify-items: center;
-  padding-block: 1.5rem;
-  text-align: center;
-}
 /* Disclaimer line under a confirmation modal's summary */
 .module-note {
   margin-top: 0.75rem;
@@ -93,9 +87,6 @@
 }
 .module-divider {
   margin-block: 0.25rem;
-}
-.module-role-select {
-  width: 6rem;
 }
 /* Result count badge next to the module search field */
 .module-count {
@@ -140,21 +131,6 @@
   gap: 4px;
   min-width: 0;
   overflow-wrap: anywhere;
-}
-.module-file-trigger {
-  display: grid;
-  justify-items: start;
-  gap: 12px;
-}
-
-.module-storage-summary {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 24px;
-}
-.module-storage-summary > div:last-child {
-  flex: 1 1 130px;
 }
 .module-empty {
   padding: 64px 16px;

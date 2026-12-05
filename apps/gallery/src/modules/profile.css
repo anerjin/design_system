@@ -1,0 +1,10 @@
+/* 내 프로필 (ProfileModule) — Scope every rule under .profile-… classes; tokens only.
+ * Motion comes from the core parts (Avatar, Button, FileInput).
+ */
+
+/* Avatar button with the file field under it */
+.profile-file-trigger {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
