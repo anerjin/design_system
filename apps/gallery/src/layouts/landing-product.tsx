@@ -1,5 +1,5 @@
 import { useEffect, useState, type CSSProperties } from 'react';
-import { Icon, ShimmeringText, type IconName } from '@neowave/core';
+import { Icon, Progress, ShimmeringText, type IconName } from '@neowave/core';
 
 /* Hero product visual for the 랜딩 페이지 layout: an app window drawn with tokens only.
  * It plays one short story — the AI panel "thinks", then lists the decisions and two new
@@ -135,9 +135,7 @@ export function LandingProduct() {
                         <div className="landing-product-task">
                           <p>{task.title}</p>
                           {task.progress !== undefined && (
-                            <span className="landing-product-progress">
-                              <span style={{ '--v': task.progress / 100 } as CSSProperties} />
-                            </span>
+                            <Progress size="xs" color="accent" value={task.progress} />
                           )}
                           <span className="landing-product-task-meta">
                             <span className="landing-product-tag" data-ai={task.tag === 'AI' || undefined}>
