@@ -24,6 +24,7 @@ import {
 } from '@neowave/core';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { newId } from '../shared/ids';
+import { useElementWidth } from '../shared/size';
 import { dateTime, relativeTime } from '../shared/time';
 import { emailError } from '../shared/validate';
 
@@ -129,16 +130,8 @@ export function UsersAdminModule() {
   const [inviteRole, setInviteRole] = useState<Role>('member');
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
-  const [compact, setCompact] = useState(false);
-
-  // 좁은 카드에서는 일괄 작업 버튼을 아이콘만 남긴다 (표의 쌓인 배치는 CSS 컨테이너 쿼리가 맡는다)
-  useEffect(() => {
-    const node = root.current;
-    if (!node) return;
-    const observer = new ResizeObserver(() => setCompact(node.clientWidth < 520));
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
+  // 좁은 카드에서는 일괄 작업 버튼을 아이콘만 남긴다(이름이 aria-label로 바뀐다). 표의 쌓인 배치는 CSS 컨테이너 쿼리가 맡는다
+  const compact = useElementWidth(root) < 520;
   useEffect(() => () => timers.current.forEach((timer) => window.clearTimeout(timer)), []);
   const later = (run: () => void, ms: number) => {
     timers.current.push(window.setTimeout(run, ms));
