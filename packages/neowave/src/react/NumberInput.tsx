@@ -64,7 +64,8 @@ const PARTIAL = /^-?\d*\.?\d*$/;
  * − / + 버튼이 붙은 숫자 필드(WAI-ARIA spinbutton). ↑↓는 step, PageUp·PageDown은 step×10,
  * Home·End는 min·max로 옮긴다. 범위 끝에서는 버튼이 비활성되고 키도 값을 넘기지 않는다.
  * 직접 입력한 값은 Enter나 포커스를 잃을 때 범위 안으로 맞춰 확정한다(숫자가 아니면 되돌린다).
- * 버튼은 Tab 순서에서 빠진다(키보드는 필드의 화살표로 같은 일을 한다).
+ * 버튼은 Tab 순서에서 빠지고 눌러도 포커스를 필드에 남긴다(키보드는 필드의 화살표로 같은 일을 한다).
+ * 버튼으로 바꾼 값은 숨은 live 영역이 읽어 준다.
  * 모션: 버튼 누름은 스프링 scale, 테두리·포커스·hover는 색 전환.
  *
  * @example
@@ -104,14 +105,17 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
     const [inner, setInner] = useState(() => clamp(defaultValue ?? (Number.isFinite(min) ? min : 0)));
     const current = value ?? inner; // 제어/비제어 둘 다
     const [draft, setDraft] = useState<string | null>(null); // 입력 중인 글자(확정 전)
+    // 버튼으로 바꾼 값은 spinbutton이 스스로 읽히지 않는다 → 숨은 live 영역으로 알린다
+    const [spoken, setSpoken] = useState('');
     const locked = Boolean(disabled || readOnly);
 
     const commit = (next: number) => {
       const clamped = clamp(next);
       setDraft(null);
-      if (clamped === current) return;
+      if (clamped === current) return clamped;
       if (value === undefined) setInner(clamped);
       onChange?.(clamped);
+      return clamped;
     };
 
     /** 입력 중이면 그 글자를, 아니면 지금 값을 기준으로 */
@@ -120,6 +124,9 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
       return Number.isFinite(typed) ? clamp(typed) : current;
     };
     const nudge = (amount: number) => commit(base() + amount);
+    const press = (amount: number) => setSpoken(String(nudge(amount)));
+    // 버튼을 눌러도 포커스는 필드에 남는다(↑↓가 이어지고, 끝에서 버튼이 꺼져도 포커스가 떨어지지 않는다)
+    const keepFocus = (event: React.MouseEvent) => event.preventDefault();
 
     const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
       onKeyDown?.(event);
@@ -158,7 +165,8 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
           aria-label={decrementLabel}
           aria-controls={inputId}
           disabled={locked || current <= min}
-          onClick={() => nudge(-step)}
+          onMouseDown={keepFocus}
+          onClick={() => press(-step)}
         >
           <Icon name="minus" size={ICON_SIZE[size]} />
         </button>
@@ -167,7 +175,8 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
           id={inputId}
           type="text"
           role="spinbutton"
-          inputMode={precision > 0 ? 'decimal' : 'numeric'}
+          // iOS의 숫자 키패드에는 '-'가 없다 → 음수를 받으면 일반 키보드
+          inputMode={min < 0 ? 'text' : precision > 0 ? 'decimal' : 'numeric'}
           autoComplete="off"
           className="nw-number-input__control"
           aria-valuenow={current}
@@ -190,10 +199,14 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
           aria-label={incrementLabel}
           aria-controls={inputId}
           disabled={locked || current >= max}
-          onClick={() => nudge(step)}
+          onMouseDown={keepFocus}
+          onClick={() => press(step)}
         >
           <Icon name="plus" size={ICON_SIZE[size]} />
         </button>
+        <span className="nw-sr-only" aria-live="polite">
+          {spoken}
+        </span>
       </div>
     );
   },

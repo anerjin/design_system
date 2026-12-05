@@ -124,6 +124,10 @@
   .nw-number-input__control:disabled {
     cursor: not-allowed;
   }
+  /* 루트가 이미 흐려졌으니 버튼은 한 번 더 흐리지 않는다 */
+  .nw-number-input:has(> .nw-number-input__control:disabled) .nw-number-input__step {
+    opacity: 1;
+  }
 
   .nw-number-input:has(> .nw-number-input__control[readonly]) {
     background: var(--nw-elevated);

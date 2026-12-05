@@ -29,6 +29,17 @@ describe('NumberInput', () => {
     expect(onChange.mock.calls.map(([v]) => v)).toEqual([3, 2, 1]);
   });
 
+  it('버튼을 눌러도 필드가 포커스를 지키고, 버튼으로 바꾼 값은 live 영역이 알린다', () => {
+    render(<NumberInput aria-label="수량" defaultValue={1} max={2} />);
+    const down = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+    plus().dispatchEvent(down);
+    expect(down.defaultPrevented).toBe(true);
+    fireEvent.click(plus());
+    expect(field().value).toBe('2');
+    expect(document.querySelector('.nw-number-input [aria-live="polite"]')?.textContent).toBe('2');
+    expect((plus() as HTMLButtonElement).disabled).toBe(true);
+  });
+
   it('제어: value를 따르고 바깥 상태가 바뀌어야 보이는 값이 바뀐다', () => {
     const onChange = vi.fn();
     const { rerender } = render(<NumberInput aria-label="수량" value={5} onChange={onChange} />);
