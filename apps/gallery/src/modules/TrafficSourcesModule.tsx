@@ -1,19 +1,22 @@
 import './traffic-sources.css';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
 import {
   AutoHeight,
   Badge,
   Button,
   Chart,
+  EmptyState,
   Highlight,
   Icon,
+  Join,
   Progress,
   SlidingNumber,
-  Tabs,
+  Stat,
+  legendSeriesColor,
 } from '@neowave/core';
 import type { ChartProps } from '@neowave/core';
 import { LiveRegion } from '../shared/announce';
-import { formatNumber, signedPercent } from '../shared/format';
+import { formatNumber } from '../shared/format';
 
 type PeriodKey = 'today' | '7d' | '30d' | '90d';
 
@@ -121,18 +124,18 @@ export function TrafficSourcesModule() {
 
   return (
     <>
-      <Tabs
-        variant="box"
-        size="sm"
-        activeKey={period}
-        onChange={(key) => changePeriod(key as PeriodKey)}
-        contentClassName="traffic-sources-panels"
-        items={PERIODS.map((item) => ({
-          key: item.key,
-          label: item.label,
-          content: null,
-        }))}
-      />
+      <Join segmented aria-label="기간">
+        {PERIODS.map((item) => (
+          <Button
+            key={item.key}
+            size="sm"
+            aria-pressed={period === item.key}
+            onClick={() => period !== item.key && changePeriod(item.key)}
+          >
+            {item.label}
+          </Button>
+        ))}
+      </Join>
       <AutoHeight>
         {visits ? (
           <div className="module-stack traffic-sources-body">
@@ -142,6 +145,7 @@ export function TrafficSourcesModule() {
                   <Chart
                     type="doughnut"
                     title={`${meta.long} 채널별 방문 수`}
+                    hideTitle
                     height={168}
                     data={chartData}
                     options={chartOptions}
@@ -159,28 +163,31 @@ export function TrafficSourcesModule() {
                     </strong>
                   </div>
                 </div>
-                <dl className="traffic-sources-stats">
-                  <div>
-                    <dt>방문 수</dt>
-                    <dd className="traffic-sources-total">
-                      <SlidingNumber value={total} locale={LOCALE} />
-                      <span className="traffic-sources-unit">회</span>
-                    </dd>
-                    <dd className="traffic-sources-growth">
-                      <Badge size="sm" variant="soft" color={growth >= 0 ? 'success' : 'error'}>
-                        {signedPercent(growth, 1)}
-                      </Badge>
-                      <span className="module-small">이전 기간 대비</span>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>최다 유입</dt>
-                    <dd className="traffic-sources-top">
-                      {CHANNELS[top].name}
-                      <span className="module-small">{percent(shares[top])}%</span>
-                    </dd>
-                  </div>
-                </dl>
+                <Stat
+                  bare
+                  direction="vertical"
+                  className="traffic-sources-stats"
+                  items={[
+                    {
+                      id: 'visits',
+                      title: '방문 수',
+                      value: (
+                        <>
+                          <SlidingNumber value={total} locale={LOCALE} />
+                          <span className="traffic-sources-unit">회</span>
+                        </>
+                      ),
+                      delta: { value: growth, label: '이전 기간 대비' },
+                      description: '이전 기간 대비',
+                    },
+                    {
+                      id: 'top',
+                      title: '최다 유입',
+                      value: CHANNELS[top].name,
+                      description: `비중 ${percent(shares[top])}%`,
+                    },
+                  ]}
+                />
               </div>
             </div>
             <Highlight
@@ -205,7 +212,10 @@ export function TrafficSourcesModule() {
                       onBlur={() => setHovered(null)}
                       onClick={() => toggle(i)}
                     >
-                      <span className="traffic-sources-swatch" data-index={i} />
+                      <span
+                        className="traffic-sources-swatch"
+                        style={{ '--traffic-sources-color': legendSeriesColor(i) } as CSSProperties}
+                      />
                       <span className="traffic-sources-name">
                         {channel.name}
                         {i === top && (
@@ -231,14 +241,18 @@ export function TrafficSourcesModule() {
             <p className="module-small">채널을 누르면 차트에서 강조가 고정됩니다.</p>
           </div>
         ) : (
-          <div className="module-stack module-placeholder">
-            <Icon name="clock" size={28} />
-            <p className="module-muted">오늘 방문 데이터는 아직 집계 중입니다.</p>
-            <p className="module-small">매시 정각에 반영됩니다.</p>
-            <Button size="sm" variant="surface" onClick={() => changePeriod('7d')}>
-              최근 7일 보기
-            </Button>
-          </div>
+          <EmptyState
+            variant="dashed"
+            size="sm"
+            icon={<Icon name="clock" />}
+            title="오늘 방문 데이터는 아직 집계 중입니다"
+            description="매시 정각에 반영됩니다."
+            actions={
+              <Button size="sm" variant="surface" onClick={() => changePeriod('7d')}>
+                최근 7일 보기
+              </Button>
+            }
+          />
         )}
       </AutoHeight>
       <LiveRegion message={announcement} />

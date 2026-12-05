@@ -1,10 +1,5 @@
 /* 유입 경로 (TrafficSourcesModule) — owner: 41. Scope every rule under .traffic-sources-… classes; tokens only. */
 
-/* The tabs only switch the period; the chart and list below are shared so they update in place. */
-.traffic-sources-panels {
-  display: none;
-}
-
 .traffic-sources-body {
   gap: 16px;
 }
@@ -26,12 +21,6 @@
   flex: none;
   width: 168px;
 }
-/* The card title is the heading. The chart title still names the canvas (aria-label) and its data table
-   (caption), so its own h3 is only a duplicate heading. */
-.traffic-sources-donut .nw-chart__title {
-  display: none;
-}
-
 .traffic-sources-center {
   position: absolute;
   inset: 0;
@@ -70,46 +59,10 @@
   letter-spacing: 0;
 }
 
+/* Stat (bare, vertical) beside the doughnut */
 .traffic-sources-stats {
-  display: grid;
   flex: 1 1 140px;
-  gap: 16px;
   min-width: 0;
-  margin: 0;
-}
-.traffic-sources-stats > div {
-  display: grid;
-  align-content: start;
-  gap: 6px;
-}
-.traffic-sources-stats dt {
-  color: var(--nw-ink-muted);
-  font-size: var(--nw-text-sm);
-  line-height: var(--nw-text-sm-leading);
-}
-.traffic-sources-stats dd {
-  margin: 0;
-}
-.traffic-sources-total {
-  display: flex;
-  align-items: baseline;
-  gap: 2px;
-  font-size: var(--nw-text-2xl);
-  font-weight: var(--nw-weight-strong);
-  letter-spacing: var(--nw-tracking-tight);
-  line-height: 1;
-}
-.traffic-sources-growth,
-.traffic-sources-top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-}
-.traffic-sources-top {
-  font-size: var(--nw-text-base);
-  font-weight: 600;
-  line-height: var(--nw-text-base-leading);
 }
 
 /* ---- Channel list ------------------------------------------------------ */
@@ -148,25 +101,13 @@
   opacity: 0.5;
 }
 
+/* --traffic-sources-color = legendSeriesColor(i): the Chart's own series order */
 .traffic-sources-swatch {
   width: 10px;
   height: 10px;
   border-radius: var(--nw-radius-xs);
-  background: var(--nw-accent);
+  background: var(--traffic-sources-color, var(--nw-accent));
   transition: scale var(--nw-spring-pop);
-}
-/* Same order as the Chart palette: accent, tone-2, tone-4, tone-3, tone-1 */
-.traffic-sources-swatch[data-index='1'] {
-  background: var(--nw-tone-2);
-}
-.traffic-sources-swatch[data-index='2'] {
-  background: var(--nw-tone-4);
-}
-.traffic-sources-swatch[data-index='3'] {
-  background: var(--nw-tone-3);
-}
-.traffic-sources-swatch[data-index='4'] {
-  background: var(--nw-tone-1);
 }
 .traffic-sources-row[data-active] .traffic-sources-swatch {
   scale: calc(1 + var(--nw-motion) * 0.3);
@@ -197,14 +138,12 @@
   grid-column: 2 / -1;
 }
 
-/* Too narrow for the donut and the totals side by side: donut centred, totals in two columns under it. */
+/* Too narrow for the donut and the totals side by side: donut centred, totals under it. */
 @container traffic-sources (max-width: 339px) {
   .traffic-sources-donut {
     margin-inline: auto;
   }
   .traffic-sources-stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     flex-basis: 100%;
-    gap: 12px;
   }
 }
