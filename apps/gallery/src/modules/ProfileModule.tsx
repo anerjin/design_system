@@ -138,36 +138,38 @@ export function ProfileModule({ value, onChange, columns = 1, idPrefix = 'module
           event.target.value = '';
         }}
       />
-      <Fieldset className={columns === 2 ? 'profile-fields profile-fields--2' : undefined}>
-        <div className="module-field">
-          <Label htmlFor={`${idPrefix}-name`} required>
-            이름
-          </Label>
-          <Input
-            id={`${idPrefix}-name`}
-            required
-            maxLength={40}
-            value={draft.name}
-            onChange={(event) => {
-              setDraft({ ...draft, name: event.target.value });
-              setMessage('');
-            }}
-          />
-        </div>
-        <div className="module-field">
-          <Label htmlFor={`${idPrefix}-email`} required>
-            이메일
-          </Label>
-          <Input
-            id={`${idPrefix}-email`}
-            type="email"
-            required
-            value={draft.email}
-            onChange={(event) => {
-              setDraft({ ...draft, email: event.target.value });
-              setMessage('');
-            }}
-          />
+      <Fieldset>
+        <div className={columns === 2 ? 'profile-fields profile-fields--2' : 'profile-fields'}>
+          <div className="module-field">
+            <Label htmlFor={`${idPrefix}-name`} required>
+              이름
+            </Label>
+            <Input
+              id={`${idPrefix}-name`}
+              required
+              maxLength={40}
+              value={draft.name}
+              onChange={(event) => {
+                setDraft({ ...draft, name: event.target.value });
+                setMessage('');
+              }}
+            />
+          </div>
+          <div className="module-field">
+            <Label htmlFor={`${idPrefix}-email`} required>
+              이메일
+            </Label>
+            <Input
+              id={`${idPrefix}-email`}
+              type="email"
+              required
+              value={draft.email}
+              onChange={(event) => {
+                setDraft({ ...draft, email: event.target.value });
+                setMessage('');
+              }}
+            />
+          </div>
         </div>
       </Fieldset>
       {error && <Alert color="error" description={error} />}

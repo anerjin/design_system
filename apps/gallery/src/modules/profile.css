@@ -9,9 +9,12 @@
   gap: 12px;
 }
 
-/* columns={2}: name and email side by side; one column once a field would drop under 15rem */
-.profile-fields--2 {
+/* The fields, one under the other; columns={2}: name and email side by side, one column once a
+   field would drop under 15rem */
+.profile-fields {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
   gap: 16px;
+}
+.profile-fields--2 {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
 }
