@@ -70,6 +70,14 @@ export const layoutCatalog = [
     source: 'CourseDetailLayout.tsx',
   },
   {
+    id: 'my-learning',
+    pageId: 'NW-L-MY-LEARNING',
+    title: '내 학습',
+    tab: 'landing',
+    group: '온라인 강의',
+    source: 'MyLearningLayout.tsx',
+  },
+  {
     id: 'market-home',
     pageId: 'NW-L-MARKET-HOME',
     title: '마켓 홈',

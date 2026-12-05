@@ -22,6 +22,7 @@ gallery toolbar and preview container. Without a page ID the first layout (the l
 | 랜딩 · 포트폴리오 | `NW-L-LANDING-AGENCY` | 에이전시 | `LandingAgencyLayout.tsx`, `landing-agency-*.ts(x)`, `landing-agency.css`, 공용 틀 `landing-site.*` |
 | 랜딩 · 온라인 강의 | `NW-L-COURSE-CATALOG` | 강의 목록 | `CourseCatalogLayout.tsx`, `course-catalog.css`, 강의 사이트 공용 `course-site.*`·`course-catalog-data.ts` (+ site-frame, catalog-browse, thumb-art) |
 | 랜딩 · 온라인 강의 | `NW-L-COURSE-DETAIL` | 강의 상세 | `CourseDetailLayout.tsx`, `course-detail-sections.tsx`, `course-detail.css` (+ course-site, `section-nav.*`, CheckoutModule·FaqModule) |
+| 랜딩 · 온라인 강의 | `NW-L-MY-LEARNING` | 내 학습 | `MyLearningLayout.tsx`, `my-learning-sections.tsx`, `my-learning-dialogs.tsx`, `my-learning-data.ts`, `my-learning-certificate.ts`, `my-learning.css` (+ course-site, thumb-art) |
 | 랜딩 · 마켓플레이스 | `NW-L-MARKET-HOME` | 마켓 홈 | `MarketHomeLayout.tsx`, `market-home.css`, 마켓 공용 `market-shared.*`·`market-data.ts` (+ site-frame, catalog-browse, thumb-art) |
 | 랜딩 · 마켓플레이스 | `NW-L-MARKET-SERVICE` | 서비스 상세 | `MarketServiceLayout.tsx`, `market-service-buy.tsx`, `market-service-sections.tsx`, `market-service.css` (+ market-shared, `section-nav.*`, CheckoutModule) |
 | 랜딩 · 행사 | `NW-L-LANDING-EVENT` | 행사·컨퍼런스 | `LandingEventLayout.tsx`, `landing-event-*.ts(x)`, `landing-event.css`, 공용 틀 `landing-site.*`(QR은 `landing-site-qr.tsx`) |
@@ -179,6 +180,15 @@ Every one keeps its data in memory for the mounted example and contacts no servi
   in a Modal; free enroll is immediate; both turn the CTA into "학습 이어가기" → NW-L-COURSE. Below
   1024px the buy card moves under the hero and a sticky price + CTA bar appears at the bottom.
   Wish and enrollment are shared with the catalog through `useCourseStore` (course-site.tsx).
+- **내 학습** (`MyLearningLayout`): the learner's page, the site nav's "내 학습". Greeting, this week
+  (goal RadialProgress with an inline NumberInput editor, streak Stat with the best run, study time Stat
+  against last week up to the same weekday with day bars), "이어서 학습하기" for the course studied last
+  (next lecture, Progress, → NW-L-COURSE), then 수강 중 / 완료 / 찜한 강의 Tabs (`&tab=`) with counts,
+  sort, a "숨긴 강의 보기" check, and per-course rows (progress, next lecture, last studied, more menu:
+  rate in a Modal, hide, refund request with the demo rule — 7 days, under 10% — or cancel for free
+  courses). Side column: certificates (drawn on a canvas in Pretendard, a one-page PDF through
+  `my-learning-certificate.ts` and `shared/download`) and recent notes and questions. Enrolling on the detail page shows up here at 0%; progress, goal and records live in
+  `my-learning-data.ts`. Below 960px the side column moves under the list; rows wrap at 560px.
 - **마켓 홈** (`MarketHomeLayout`): freelance service marketplace front, demo brand "NEOWAVE 마켓" (no
   real marketplace's name, look or data). Hero with popular-search toggles, category tiles (a scrolling
   row when narrow), two curated shelves (Carousel with shelf-level prev/next, only on the unfiltered

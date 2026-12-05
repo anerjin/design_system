@@ -1,0 +1,511 @@
+/* 내 학습 (MyLearningLayout + my-learning-sections · my-learning-dialogs) — owner: 54.
+ * Scope: .my-learning…, tokens only. 틀은 site-frame(머리줄 + 스크롤 본문), 카드·탭·진도·메뉴는 core.
+ *
+ *   넓을 때: 인사 / 이번 주 카드 3장 / 이어서 학습 띠 / 내 강의 | 옆 칸(수료증 · 노트)
+ *   컨테이너 960px 이하: 옆 칸이 목록 아래로(두 장 나란히) · 720px 이하: 이어서 학습 띠가 세로로
+ *   560px 이하: 강의 한 줄이 썸네일 위 · 버튼 아래로, 옆 칸 한 줄
+ *
+ * Motion: 이번 주 카드 · 이어서 학습 띠 · 강의 줄 · 찜 카드가 차례로 올라온다(nw-rise-in, --nw-stagger).
+ * 요일 막대는 아래에서 자란다(scale, @starting-style, 시작 크기에 --nw-motion — reduced에서 바로 그 높이).
+ * 진도 막대 · 원형 진도 · 탭 표시는 core가 움직인다.
+ */
+.my-learning {
+  container: my-learning / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  width: min(100%, 76rem);
+  margin-inline: auto;
+  padding: 28px clamp(16px, 3cqi, 32px) 48px;
+}
+.my-learning-muted {
+  color: var(--nw-ink-muted);
+}
+
+/* ---- 인사 --------------------------------------------------------------------------------- */
+.my-learning-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.my-learning-head-text {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.my-learning-head-text > * {
+  margin: 0;
+}
+.my-learning-date {
+  font-size: var(--nw-text-xs);
+}
+.my-learning-hello {
+  font-family: var(--nw-font-heading);
+  font-size: var(--nw-text-2xl);
+  letter-spacing: var(--nw-tracking-display);
+  line-height: 1.25;
+}
+
+/* ---- 이번 주 ------------------------------------------------------------------------------ */
+.my-learning-week {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.my-learning-card {
+  animation: nw-rise-in var(--nw-spring-pop) both;
+  animation-delay: calc(var(--i, 0) * var(--nw-stagger));
+}
+.my-learning-week > :nth-child(3) {
+  --i: 1;
+}
+.my-learning-week > :nth-child(4) {
+  --i: 2;
+}
+.my-learning-card-body {
+  gap: 12px;
+}
+.my-learning-card-title {
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-sm);
+  font-weight: var(--nw-weight-strong);
+}
+.my-learning-card-foot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: auto 0 0;
+  padding-top: 10px;
+  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+
+.my-learning-goal-body {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.my-learning-goal-percent {
+  font-size: var(--nw-text-xl);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--nw-weight-strong);
+}
+.my-learning-goal-percent small {
+  font-size: var(--nw-text-xs);
+}
+.my-learning-goal-text {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+  min-width: 0;
+}
+.my-learning-goal-text > p {
+  margin: 0;
+  font-size: var(--nw-text-xs);
+}
+.my-learning-goal-figure {
+  font-variant-numeric: tabular-nums;
+}
+p.my-learning-goal-figure strong {
+  font-size: var(--nw-text-lg);
+}
+.my-learning-goal-edit {
+  margin-inline-start: -8px;
+}
+.my-learning-goal-form {
+  display: grid;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
+  transition:
+    opacity var(--nw-transition-base),
+    translate var(--nw-transition-base);
+}
+@starting-style {
+  .my-learning-goal-form {
+    opacity: 0;
+    translate: 0 calc(var(--nw-motion) * -4px);
+  }
+}
+.my-learning-goal-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  font-size: var(--nw-text-xs);
+}
+.my-learning-goal-row > :first-child {
+  width: 9rem;
+}
+.my-learning-goal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+/* 요일 막대 — 높이는 --_h(0~1), 오늘은 진하게, 아직 오지 않은 날은 점선 바닥만 */
+.my-learning-bars {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.my-learning-bar {
+  display: grid;
+  grid-template-rows: 3.25rem auto;
+  justify-items: center;
+  gap: 4px;
+}
+.my-learning-bar-fill {
+  align-self: end;
+  width: min(100%, 1.25rem);
+  height: max(3px, calc(var(--_h) * 100%));
+  border-radius: var(--nw-radius-xs);
+  background: color-mix(in srgb, var(--nw-ink) 22%, transparent);
+  transform-origin: bottom;
+  transition: scale var(--nw-transition-slow);
+  transition-delay: calc(var(--i, 0) * var(--nw-stagger));
+}
+@starting-style {
+  .my-learning-bar-fill {
+    scale: 1 calc(1 - var(--nw-motion));
+  }
+}
+.my-learning-bar[data-today] .my-learning-bar-fill {
+  background: var(--nw-primary);
+}
+.my-learning-bar[data-ahead] .my-learning-bar-fill {
+  height: 3px;
+  background: transparent;
+  border-top: var(--nw-border-width) dashed var(--nw-line-strong);
+  border-radius: 0;
+}
+.my-learning-bar-label {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.my-learning-bar[data-today] .my-learning-bar-label {
+  color: var(--nw-ink);
+  font-weight: var(--nw-weight-strong);
+}
+
+/* ---- 이어서 학습하기 ------------------------------------------------------------------------ */
+.my-learning-continue {
+  display: grid;
+  grid-template-columns: 13rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 20px;
+  padding: 16px;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-xl);
+  background:
+    radial-gradient(ellipse 45% 100% at 100% 0%, var(--nw-tone-4-soft), transparent 70%),
+    var(--nw-card);
+  animation: nw-rise-in var(--nw-spring-pop) both;
+  animation-delay: calc(3 * var(--nw-stagger));
+}
+.my-learning-continue.is-empty {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.my-learning-continue-media {
+  display: block;
+  overflow: hidden;
+  border-radius: var(--nw-radius-lg);
+}
+.my-learning-continue-body {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.my-learning-eyebrow {
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-weight: var(--nw-weight-strong);
+  letter-spacing: 0.04em; /* art */
+}
+.my-learning-continue-title {
+  margin: 0;
+  font-size: var(--nw-text-lg);
+  line-height: var(--nw-text-lg-leading);
+}
+.my-learning-continue-title a,
+.my-learning-course-title a {
+  color: inherit;
+  text-decoration: none;
+}
+.my-learning-continue-title a:hover,
+.my-learning-course-title a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.my-learning-continue-title a:focus-visible,
+.my-learning-course-title a:focus-visible,
+.my-learning-recent-link:focus-visible {
+  outline: none;
+  border-radius: var(--nw-radius-xs);
+  box-shadow: var(--nw-focus-ring);
+}
+.my-learning-continue-next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 0;
+}
+.my-learning-continue-meta {
+  margin: 0;
+  font-size: var(--nw-text-xs);
+}
+.my-learning-progress {
+  max-width: 28rem;
+}
+
+/* ---- 내 강의 + 옆 칸 ------------------------------------------------------------------------ */
+.my-learning-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20rem;
+  align-items: start;
+  gap: 24px;
+}
+.my-learning-courses {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.my-learning-section-title {
+  margin: 0;
+  font-size: var(--nw-text-lg);
+  font-weight: var(--nw-weight-strong);
+}
+.my-learning-panel {
+  display: grid;
+  gap: 12px;
+}
+.my-learning-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+.my-learning-count {
+  margin: 0 auto 0 0;
+  font-size: var(--nw-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+.my-learning-sort {
+  width: 10rem;
+}
+
+.my-learning-list,
+.my-learning-wish,
+.my-learning-certs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.my-learning-list {
+  display: grid;
+  gap: 12px;
+}
+.my-learning-list > li,
+.my-learning-wish > li {
+  animation: nw-rise-in var(--nw-spring-pop) both;
+  animation-delay: calc(var(--i, 0) * var(--nw-stagger));
+}
+
+.my-learning-course {
+  display: grid;
+  grid-template-columns: 9.5rem minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 16px;
+  padding: 14px;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-lg);
+  background: var(--nw-card);
+  transition: opacity var(--nw-transition-base);
+}
+.my-learning-course[data-hidden] {
+  background: var(--nw-surface);
+}
+.my-learning-course[data-hidden] .my-learning-course-thumb {
+  opacity: 0.5;
+}
+.my-learning-course-thumb {
+  display: block;
+  overflow: hidden;
+  border-radius: var(--nw-radius-md);
+}
+.my-learning-course-body {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.my-learning-course-body > p {
+  margin: 0;
+}
+.my-learning-course-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.my-learning-course-badges:empty {
+  display: none;
+}
+.my-learning-course-title {
+  margin: 0;
+  font-size: var(--nw-text-base);
+  line-height: var(--nw-text-base-leading);
+}
+.my-learning-course-by,
+.my-learning-course-meta {
+  font-size: var(--nw-text-xs);
+}
+.my-learning-course-next {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: var(--nw-text-xs);
+}
+.my-learning-course-lecture {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.my-learning-course-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-weight: var(--nw-weight-medium);
+}
+.my-learning-course-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.my-learning-wish {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 16px;
+}
+
+.my-learning-side {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.my-learning-side-title {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0;
+  font-size: var(--nw-text-base);
+  font-weight: var(--nw-weight-strong);
+}
+.my-learning-side-title > span {
+  font-size: var(--nw-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+.my-learning-certs {
+  display: grid;
+  gap: 8px;
+}
+.my-learning-recent-link {
+  color: var(--nw-ink);
+  text-decoration: none;
+}
+.my-learning-recent-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---- 대화상자 ------------------------------------------------------------------------------- */
+.my-learning-dialog {
+  display: grid;
+  gap: 16px;
+}
+.my-learning-dialog-course {
+  margin: 0;
+  font-weight: var(--nw-weight-strong);
+}
+.my-learning-dialog-field {
+  display: grid;
+  gap: 6px;
+}
+.my-learning-dialog-field > :is(select, textarea),
+.my-learning-dialog-field > :has(> textarea) {
+  width: 100%;
+}
+.my-learning-dialog-label {
+  font-size: var(--nw-text-sm);
+  font-weight: var(--nw-weight-medium);
+}
+.my-learning-dialog-note {
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+
+/* ---- 좁을 때 ------------------------------------------------------------------------------- */
+@container my-learning (max-width: 960px) {
+  .my-learning-main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .my-learning-side {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+@container my-learning (max-width: 820px) {
+  .my-learning-week {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .my-learning-week > .my-learning-goal {
+    grid-column: 1 / -1;
+  }
+}
+@container my-learning (max-width: 720px) {
+  .my-learning-continue {
+    grid-template-columns: 9rem minmax(0, 1fr);
+  }
+  .my-learning-continue-go {
+    grid-column: 1 / -1;
+  }
+}
+@container my-learning (max-width: 560px) {
+  .my-learning-hello {
+    font-size: var(--nw-text-xl);
+  }
+  .my-learning-week,
+  .my-learning-side {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .my-learning-continue {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .my-learning-continue-media {
+    display: none;
+  }
+  .my-learning-course {
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    gap: 12px;
+  }
+  .my-learning-course-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+    padding-top: 10px;
+    border-top: var(--nw-divider-width) solid var(--nw-divider-color);
+  }
+  .my-learning-course-actions > :first-child {
+    margin-inline-end: auto;
+  }
+}

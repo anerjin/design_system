@@ -9,22 +9,27 @@ import { SiteFrame } from './site-frame';
 import { discountRate, isFree, levelLabel, type CatalogCourse } from './course-catalog-data';
 
 /*
- * 온라인 강의 사이트 공용 — 강의 목록(NW-L-COURSE-CATALOG)과 강의 상세(NW-L-COURSE-DETAIL)가 같이 쓴다.
+ * 온라인 강의 사이트 공용 — 강의 목록(NW-L-COURSE-CATALOG) · 강의 상세(NW-L-COURSE-DETAIL) · 내 학습(NW-L-MY-LEARNING)이 같이 쓴다.
  *   CourseSite        사이트 틀(site-frame) — 브랜드 · 메뉴(강의 둘러보기 · 내 학습) · 검색 · 찜
  *   CourseCard        강의 카드(썸네일 · 배지 · 찜 · 제목 링크 · 강사 · 평점 · 난이도·시간 · 가격)
  *   CoursePrice       가격(무료 / 할인가 · 원가 · 할인율)
- *   useCourseStore    찜·수강 신청 — 두 페이지가 같은 값을 본다(예제가 열려 있는 동안만)
+ *   useCourseStore    찜·수강 신청·수강 취소 — 세 페이지가 같은 값을 본다(예제가 열려 있는 동안만)
  */
 
 export const courseHref = {
   catalog: (params: { field?: string; q?: string; view?: 'wish' } = {}) => layoutPage('NW-L-COURSE-CATALOG', params),
   detail: (id: string) => layoutPage('NW-L-COURSE-DETAIL', { course: id }),
   player: () => layoutPage('NW-L-COURSE'),
+  my: (tab?: 'active' | 'done' | 'wish') => layoutPage('NW-L-MY-LEARNING', { tab }),
 };
 
 /* ---- 찜 · 수강 신청 --------------------------------------------------------- */
 
-let state = { wish: ['web-a11y'] as string[], enrolled: ['react-19'] as string[] };
+// 수강 중 · 수료한 강의는 내 학습(my-learning-data)이 진도를 갖는다. 기본 상세(design-system)는 결제 예시라 비워 둔다
+let state = {
+  wish: ['web-a11y', 'color-grading', 'ab-test'] as string[],
+  enrolled: ['react-19', 'brand-film', 'ts-patterns', 'figma-auto', 'sql-first', 'ux-writing'] as string[],
+};
 const listeners = new Set<() => void>();
 const subscribe = (listener: () => void) => {
   listeners.add(listener);
@@ -42,6 +47,7 @@ export function useCourseStore() {
     enrolled: current.enrolled,
     toggleWish: (id: string) => set({ wish: current.wish.includes(id) ? current.wish.filter((x) => x !== id) : [...current.wish, id] }),
     enroll: (id: string) => set({ enrolled: current.enrolled.includes(id) ? current.enrolled : [...current.enrolled, id] }),
+    unenroll: (id: string) => set({ enrolled: current.enrolled.filter((x) => x !== id) }),
   };
 }
 
@@ -52,7 +58,7 @@ export interface CourseSiteProps {
   search?: { value: string; onChange: (value: string) => void };
   /** 머리줄 아래 스크롤 상자(상세 페이지의 위치 추적용) */
   bodyRef?: Ref<HTMLDivElement>;
-  current: 'catalog' | 'detail';
+  current: 'catalog' | 'detail' | 'my';
   children: ReactNode;
 }
 
@@ -66,7 +72,7 @@ export function CourseSite({ search, bodyRef, current, children }: CourseSitePro
       navLabel="강의 사이트"
       nav={[
         { label: '강의 둘러보기', href: courseHref.catalog(), current: current === 'catalog' },
-        { label: '내 학습', href: courseHref.player(), count: enrolled.length },
+        { label: '내 학습', href: courseHref.my(), current: current === 'my', count: enrolled.length },
       ]}
       search={{
         label: '강의 검색',
