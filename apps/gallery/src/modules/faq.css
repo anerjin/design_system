@@ -2,10 +2,11 @@
  *
  * Motion
  * - Built in: the tab underline glides, the new category's panel slides in from its side (Tabs),
- *   answers open on --nw-transition-height with a blur-fade (Accordion), tab counts pop when they change (Badge).
+ *   answers open on --nw-transition-height with a blur-fade (Accordion), tab counts are Tabs items[].count.
+ * - Search: Input clearable (✕ pops in), matches marked by HighlightText.
  * - Questions that come back while the search is edited fade in (exit is instant, as they unmount).
  * - "도움이 됐나요?" → the thanks line rises in and its check pops (--nw-spring-bounce).
- * - The no-result block rises in.
+ * - The no-result block is core EmptyState (rises in, icon pops).
  * Reduced motion: distances and scales are × --nw-motion (0) — everything only fades.
  */
 .faq {
@@ -15,14 +16,6 @@
   gap: 12px;
   min-width: 0;
 }
-/* Our own clear button replaces the browser's (which ignores the theme) */
-.faq input::-webkit-search-cancel-button {
-  appearance: none;
-}
-.faq-clear {
-  margin-inline-end: -6px;
-  animation: nw-pop var(--nw-spring-pop);
-}
 .faq-status {
   margin: -4px 0 0;
 }
@@ -31,21 +24,10 @@
 .faq-tabs {
   min-width: 0;
 }
-.faq-tabs > .nw-tabs__panels {
-  padding-block: 12px 0;
-}
-.faq-tabs .nw-tabs__badge {
-  margin-inline-start: 2px;
-}
-.faq-tabs .nw-badge {
-  min-width: 1.125rem;
-  justify-content: center;
-  font-variant-numeric: tabular-nums;
-}
 /* Phone width: four tabs fit without scrolling once the counts step aside
    (the status line above still reads the count of the selected tab) */
 @container faq (max-width: 380px) {
-  .faq-tabs .nw-tabs__badge {
+  .faq-tabs .nw-tabs__count {
     display: none;
   }
 }
@@ -71,16 +53,6 @@
 }
 .faq-answer > p {
   margin: 0;
-}
-.faq-mark {
-  /* The tint reaches 1px past the glyphs without moving the text */
-  margin-inline: -1px;
-  padding-inline: 1px;
-  border-radius: calc(var(--nw-radius-mark) * 1.5);
-  background: var(--nw-tone-4);
-  color: var(--nw-ink);
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
 }
 
 /* ---- Feedback --------------------------------------------------------- */
@@ -126,36 +98,10 @@
   animation: nw-pop var(--nw-spring-bounce) both;
 }
 
-/* ---- No result -------------------------------------------------------- */
-.faq-empty {
-  display: grid;
-  justify-items: center;
-  gap: 8px;
-  padding: 28px 16px;
-  border: var(--nw-border-width-strong) dashed var(--nw-line-strong);
-  border-radius: var(--nw-radius-md);
-  text-align: center;
-  animation: nw-rise-in var(--nw-transition-slow) both;
-}
-.faq-empty p {
-  max-width: 30ch;
-  font-size: var(--nw-text-sm);
-  text-wrap: pretty;
-}
-.faq-empty-icon {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  margin-bottom: 4px;
-  border-radius: var(--nw-radius-pill);
-  background: var(--nw-elevated);
-  color: var(--nw-ink-muted);
-}
+/* ---- No result (core EmptyState) -------------------------------------- */
 .faq-suggestions {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 6px;
-  margin-top: 4px;
 }

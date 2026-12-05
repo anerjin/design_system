@@ -1,6 +1,6 @@
 import './faq.css';
-import { useId, useRef, useState, type ReactNode } from 'react';
-import { Accordion, Badge, Button, Icon, Input, Tabs } from '@neowave/core';
+import { useId, useRef, useState } from 'react';
+import { Accordion, Button, EmptyState, HighlightText, Icon, Input, Tabs } from '@neowave/core';
 
 type Category = 'account' | 'billing' | 'support';
 type Faq = { id: string; category: Category; question: string; answer: string };
@@ -101,23 +101,6 @@ const faqs: Faq[] = [
   },
 ];
 
-const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-/** 검색어에 맞는 부분을 <mark>로 감싼다. 띄어 쓴 단어는 각각 표시한다 */
-function marked(text: string, terms: string[]): ReactNode {
-  if (!terms.length) return text;
-  const parts = text.split(new RegExp(`(${terms.map(escape).join('|')})`, 'gi'));
-  return parts.map((part, index) =>
-    index % 2 ? (
-      <mark key={index} className="faq-mark">
-        {part}
-      </mark>
-    ) : (
-      part
-    ),
-  );
-}
-
 export function FaqModule() {
   const uid = useId();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -152,46 +135,47 @@ export function FaqModule() {
 
   const empty =
     matches.length > 0 ? (
-      <div className="faq-empty">
-        <span className="faq-empty-icon">
-          <Icon name="search" size={22} />
-        </span>
-        <strong>{label} 질문 중에는 결과가 없습니다</strong>
-        <p className="module-muted">다른 카테고리에서 {matches.length}개를 찾았어요.</p>
-        <Button
-          size="sm"
-          variant="surface"
-          onClick={() => {
-            setCategory('all');
-            // 누른 버튼이 사라지므로 포커스를 새로 고른 ‘전체’ 탭으로 옮긴다
-            requestAnimationFrame(() =>
-              rootRef.current?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.focus(),
-            );
-          }}
-        >
-          전체에서 보기
-        </Button>
-      </div>
+      <EmptyState
+        variant="dashed"
+        icon={<Icon name="search" size={22} />}
+        title={`${label} 질문 중에는 결과가 없습니다`}
+        description={`다른 카테고리에서 ${matches.length}개를 찾았어요.`}
+        actions={
+          <Button
+            size="sm"
+            variant="surface"
+            onClick={() => {
+              setCategory('all');
+              // 누른 버튼이 사라지므로 포커스를 새로 고른 ‘전체’ 탭으로 옮긴다
+              requestAnimationFrame(() =>
+                rootRef.current?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.focus(),
+              );
+            }}
+          >
+            전체에서 보기
+          </Button>
+        }
+      />
     ) : (
-      <div className="faq-empty">
-        <span className="faq-empty-icon">
-          <Icon name="circle-help" size={22} />
-        </span>
-        <strong>‘{query.trim()}’에 맞는 질문을 찾지 못했습니다</strong>
-        <p className="module-muted">
-          단어를 줄이거나 다른 표현으로 검색해 보세요. 이런 검색어는 어떠세요?
-        </p>
-        <div className="faq-suggestions" role="group" aria-label="추천 검색어">
-          {SUGGESTIONS.map((word) => (
-            <Button key={word} size="xs" variant="outline" onClick={() => search(word, true)}>
-              {word}
-            </Button>
-          ))}
-        </div>
+      <EmptyState
+        variant="dashed"
+        icon={<Icon name="circle-help" size={22} />}
+        title={`‘${query.trim()}’에 맞는 질문을 찾지 못했습니다`}
+        description="단어를 줄이거나 다른 표현으로 검색해 보세요. 이런 검색어는 어떠세요?"
+        actions={
+          <div className="faq-suggestions" role="group" aria-label="추천 검색어">
+            {SUGGESTIONS.map((word) => (
+              <Button key={word} size="xs" variant="outline" onClick={() => search(word, true)}>
+                {word}
+              </Button>
+            ))}
+          </div>
+        }
+      >
         <Button size="sm" variant="ghost" onClick={() => search('')}>
           검색어 지우기
         </Button>
-      </div>
+      </EmptyState>
     );
 
   const list = results.length ? (
@@ -204,10 +188,12 @@ export function FaqModule() {
         const vote = votes[faq.id];
         return {
           id: faq.id,
-          title: <span className="faq-question">{marked(faq.question, terms)}</span>,
+          title: <HighlightText className="faq-question" text={faq.question} query={terms} />,
           content: (
             <div className="faq-answer">
-              <p>{marked(faq.answer, terms)}</p>
+              <p>
+                <HighlightText text={faq.answer} query={terms} />
+              </p>
               <div className="faq-feedback">
                 <span className="faq-feedback-label" id={`${uid}-feedback-${faq.id}`}>
                   도움이 됐나요?
@@ -217,9 +203,8 @@ export function FaqModule() {
                     <Button
                       key={value}
                       size="xs"
-                      variant={vote === value ? 'soft' : 'surface'}
-                      color={vote === value ? 'accent' : undefined}
-                      aria-pressed={vote === value}
+                      variant="surface"
+                      pressed={vote === value}
                       onClick={() => setVotes((current) => ({ ...current, [faq.id]: value }))}
                     >
                       {value === 'yes' ? '예' : '아니요'}
@@ -254,20 +239,7 @@ export function FaqModule() {
         aria-label="질문 검색"
         placeholder="궁금한 내용을 검색하세요 (예: 환불)"
         leftIcon={<Icon name="search" size="1em" />}
-        rightIcon={
-          query && (
-            <Button
-              size="xs"
-              shape="circle"
-              variant="ghost"
-              className="faq-clear"
-              aria-label="검색어 지우기"
-              onClick={() => search('')}
-            >
-              <Icon name="x" size={12} />
-            </Button>
-          )
-        }
+        clearable
         className="module-fill"
         value={query}
         onChange={(event) => setQuery(event.target.value)}
@@ -283,6 +255,7 @@ export function FaqModule() {
       </p>
       <Tabs
         size="sm"
+        panelSpacing="sm"
         className="faq-tabs"
         activeKey={category}
         onChange={(key) => setCategory(key as 'all' | Category)}
@@ -294,11 +267,7 @@ export function FaqModule() {
               <span className="nw-sr-only"> 질문 </span>
             </>
           ),
-          badge: (
-            <Badge size="xs" variant="soft">
-              {countOf(item.key)}
-            </Badge>
-          ),
+          count: countOf(item.key),
           content: item.key === category ? list : null,
         }))}
       />
