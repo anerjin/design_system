@@ -25,6 +25,9 @@ const meta: Meta<typeof Composer> = {
         { name: 'maxRows', type: 'number', defaultValue: '6' },
         { name: 'submitLabel', type: 'string', defaultValue: "'보내기'" },
         { name: 'stopLabel', type: 'string', defaultValue: "'중지'" },
+        { name: 'showSubmitLabel', type: 'boolean', defaultValue: 'false', description: '버튼에 아이콘 대신 이름' },
+        { name: 'submitKey', type: "'enter' | 'mod-enter'", defaultValue: "'enter'", description: 'mod-enter: Ctrl/⌘+Enter 보내기' },
+        { name: 'layout', type: "'stacked' | 'inline'", defaultValue: "'stacked'", description: 'inline: 한 줄 댓글' },
         { name: 'hint', type: 'string | false', description: '화면 낭독기용 키 안내' },
       ],
     },
@@ -106,6 +109,56 @@ export const Busy: Story = {
             setStatus('답변을 중지했습니다');
           }}
         />
+      </div>
+    );
+  },
+};
+
+/** 한 줄 댓글 — layout="inline"이면 버튼이 글 칸 오른쪽에. showSubmitLabel로 '게시'를 글자로 */
+export const Inline: Story = {
+  render: () => {
+    const [comments, setComments] = useState<string[]>(['시안 잘 봤어요!']);
+    return (
+      <div className="ex-stack" style={{ width: 'min(24rem, 90vw)' }}>
+        <ul className="ex-caption" aria-label="댓글" style={{ margin: 0, paddingInlineStart: '1.25rem' }}>
+          {comments.map((text, index) => (
+            <li key={index}>{text}</li>
+          ))}
+        </ul>
+        <Composer
+          layout="inline"
+          showSubmitLabel
+          submitLabel="게시"
+          aria-label="댓글 입력"
+          placeholder="댓글 달기…"
+          maxRows={4}
+          onSubmit={(text) => setComments((list) => [...list, text])}
+        />
+      </div>
+    );
+  },
+};
+
+/** 긴 댓글 — submitKey="mod-enter"면 Enter는 줄바꿈, Ctrl(⌘)+Enter로 등록 */
+export const ModEnter: Story = {
+  render: () => {
+    const [last, setLast] = useState('');
+    return (
+      <div className="ex-stack" style={{ width: 'min(24rem, 90vw)' }}>
+        <Composer
+          submitKey="mod-enter"
+          showSubmitLabel
+          submitLabel="댓글 등록"
+          rows={2}
+          aria-label="새 댓글"
+          placeholder="댓글을 남기세요 · Ctrl+Enter로 등록"
+          onSubmit={setLast}
+        />
+        {last && (
+          <span className="ex-caption" style={{ whiteSpace: 'pre-wrap' }}>
+            등록함: {last}
+          </span>
+        )}
       </div>
     );
   },

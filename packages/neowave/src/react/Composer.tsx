@@ -3,6 +3,16 @@ import { Button } from './Button';
 import { Icon } from './Icon';
 import { cx } from './utils';
 
+/** stacked: 글 칸 아래 도구 막대 · inline: 글 칸 오른쪽에 도구와 보내기 (한 줄 댓글) */
+export type ComposerLayout = 'stacked' | 'inline';
+/** enter: Enter 보내기 · Shift+Enter 줄바꿈 / mod-enter: Ctrl(⌘)+Enter 보내기 · Enter 줄바꿈 (긴 댓글) */
+export type ComposerSubmitKey = 'enter' | 'mod-enter';
+
+const HINT: Record<ComposerSubmitKey, string> = {
+  enter: 'Enter로 보내고 Shift+Enter로 줄을 바꿉니다.',
+  'mod-enter': 'Ctrl+Enter(Mac은 ⌘+Enter)로 보내고 Enter로 줄을 바꿉니다.',
+};
+
 export interface ComposerProps
   extends Omit<React.TextareaHTMLAttributes<HTMLTextAreaElement>, 'value' | 'defaultValue' | 'onSubmit'> {
   /** 글 (제어). 없으면 defaultValue로 비제어 — 비제어는 보낸 뒤 스스로 비운다 */
@@ -37,8 +47,23 @@ export interface ComposerProps
   /** 중지 버튼 이름 @default '중지' */
   stopLabel?: string;
   /**
+   * 보내기 버튼에 아이콘 대신 이름(submitLabel·stopLabel)을 글자로 보인다 — '댓글 등록', '게시'
+   * @default false
+   */
+  showSubmitLabel?: boolean;
+  /**
+   * 보내는 키. 'mod-enter'면 Ctrl(⌘)+Enter로 보내고 Enter는 줄을 바꾼다
+   * @default 'enter'
+   */
+  submitKey?: ComposerSubmitKey;
+  /**
+   * 배치. 'inline'은 도구·보내기 버튼을 글 칸 오른쪽 한 줄에 둔다(첨부는 글 칸 위)
+   * @default 'stacked'
+   */
+  layout?: ComposerLayout;
+  /**
    * 화면 낭독기에만 들리는 키 안내(`aria-describedby`로 필드에 붙는다). false면 붙이지 않는다
-   * @default 'Enter로 보내고 Shift+Enter로 줄을 바꿉니다.' (+ onStop이 있으면 Esc 안내)
+   * @default submitKey에 맞는 안내 (+ onStop이 있으면 Esc 안내)
    */
   hint?: string | false;
   /** 루트(테두리 상자)에 붙는 클래스. `style`도 루트에, 나머지 속성(`id`·`name`·`aria-*`·`placeholder`)과 ref는 안쪽 `<textarea>`에 붙는다 */
@@ -54,7 +79,10 @@ const composing = (event: React.KeyboardEvent) => event.nativeEvent.isComposing 
  * 채팅·문의 답변·AI 프롬프트의 입력 상자. 테두리 상자 안에 글 칸이 있고, 그 아래 막대 왼쪽에 도구(`tools`),
  * 오른쪽에 둥근 보내기 버튼이 있다. 글 칸은 내용에 맞춰 `rows`에서 `maxRows` 줄까지 자란다.
  *
- * 키보드: Enter 보내기 · Shift+Enter 줄바꿈 · 한글 조합 중 Enter는 조합만 끝낸다 · busy + onStop이면 Esc로 중지.
+ * `layout="inline"`이면 도구와 보내기 버튼이 글 칸 오른쪽에 붙는다(한 줄 댓글 입력).
+ *
+ * 키보드: Enter 보내기 · Shift+Enter 줄바꿈(`submitKey="mod-enter"`면 Ctrl/⌘+Enter 보내기 · Enter 줄바꿈) ·
+ * 한글 조합 중 Enter는 조합만 끝낸다 · busy + onStop이면 Esc로 중지.
  * 소비자의 `onKeyDown`이 먼저 불리고, 거기서 `preventDefault()`하면 Composer는 그 키를 처리하지 않는다(멘션 목록 등).
  * 보내기·중지 버튼을 눌러도 포커스는 글 칸에 남는다.
  *
@@ -86,6 +114,9 @@ export const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(
       maxRows = 6,
       submitLabel = '보내기',
       stopLabel = '중지',
+      showSubmitLabel = false,
+      submitKey = 'enter',
+      layout = 'stacked',
       hint,
       className,
       style,
@@ -108,7 +139,9 @@ export const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(
     const hintText =
       hint === false
         ? ''
-        : (hint ?? `Enter로 보내고 Shift+Enter로 줄을 바꿉니다.${onStop ? ' 작성 중에는 Esc로 중지합니다.' : ''}`);
+        : (hint ?? `${HINT[submitKey]}${onStop ? ' 작성 중에는 Esc로 중지합니다.' : ''}`);
+    const inline = layout === 'inline';
+    const buttonLabel = stoppable ? stopLabel : submitLabel;
 
     // 내용에 맞춰 자란다. 최대 높이는 CSS(maxRows 줄)가 막고, 넘으면 안에서 스크롤한다
     const fit = useCallback(() => {
@@ -142,7 +175,7 @@ export const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(
 
     return (
       <div
-        className={cx('nw-composer', className)}
+        className={cx('nw-composer', inline && 'nw-composer--inline', className)}
         style={{ '--_rows': maxRows, ...style } as React.CSSProperties}
         onMouseDown={(event) => {
           // 상자의 빈 곳을 눌러도 글 칸으로 — 도구·버튼·첨부 목록은 그대로
@@ -153,6 +186,7 @@ export const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(
           }
         }}
       >
+        {inline && attachments}
         <textarea
           ref={field}
           className="nw-composer__field"
@@ -167,11 +201,12 @@ export const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(
           onKeyDown={(event) => {
             onKeyDown?.(event);
             if (event.defaultPrevented || composing(event)) return;
+            const sendKey = (submitKey === 'mod-enter') === (event.ctrlKey || event.metaKey);
             if (event.key === 'Escape' && stoppable) {
               event.preventDefault();
               event.stopPropagation(); // 바깥 Modal·Drawer는 닫지 않는다
               stop();
-            } else if (event.key === 'Enter' && !event.shiftKey && !event.altKey && !event.metaKey && !event.ctrlKey) {
+            } else if (event.key === 'Enter' && !event.shiftKey && !event.altKey && sendKey) {
               event.preventDefault();
               submit();
             }
@@ -183,18 +218,18 @@ export const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(
             {hintText}
           </span>
         )}
-        {attachments}
+        {!inline && attachments}
         <div className="nw-composer__bar">
           {tools && <div className="nw-composer__tools">{tools}</div>}
           <Button
             type="button"
             size="sm"
-            shape="circle"
+            shape={showSubmitLabel ? undefined : 'circle'}
             color="primary"
             className="nw-composer__submit"
             data-stop={stoppable || undefined}
-            aria-label={stoppable ? stopLabel : submitLabel}
-            title={stoppable ? stopLabel : submitLabel}
+            aria-label={showSubmitLabel ? undefined : buttonLabel}
+            title={showSubmitLabel ? undefined : buttonLabel}
             disabled={stoppable ? false : busy || !ready}
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => {
@@ -203,10 +238,14 @@ export const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(
               field.current?.focus();
             }}
           >
-            <span className="nw-composer__glyphs" aria-hidden="true">
-              <Icon name="send" size={16} className="nw-composer__send" />
-              <span className="nw-composer__stop" />
-            </span>
+            {showSubmitLabel ? (
+              buttonLabel
+            ) : (
+              <span className="nw-composer__glyphs" aria-hidden="true">
+                <Icon name="send" size={16} className="nw-composer__send" />
+                <span className="nw-composer__stop" />
+              </span>
+            )}
           </Button>
         </div>
       </div>

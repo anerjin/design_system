@@ -118,6 +118,48 @@ describe('Composer', () => {
     expect(sendButton().disabled).toBe(true);
   });
 
+  it("submitKey='mod-enter': Enter는 줄바꿈, Ctrl·⌘+Enter로 보낸다. 안내도 바뀐다", () => {
+    const onSubmit = vi.fn();
+    render(<Composer aria-label="댓글" defaultValue="긴 댓글" submitKey="mod-enter" onSubmit={onSubmit} />);
+    expect(fireEvent.keyDown(field(), { key: 'Enter' })).toBe(true);
+    expect(onSubmit).not.toHaveBeenCalled();
+    fireEvent.keyDown(field(), { key: 'Enter', ctrlKey: true, isComposing: true });
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(fireEvent.keyDown(field(), { key: 'Enter', ctrlKey: true })).toBe(false);
+    expect(onSubmit).toHaveBeenCalledWith('긴 댓글');
+    fireEvent.change(field(), { target: { value: '두 번째' } });
+    fireEvent.keyDown(field(), { key: 'Enter', metaKey: true });
+    expect(onSubmit).toHaveBeenLastCalledWith('두 번째');
+    const hint = document.getElementById(field().getAttribute('aria-describedby') ?? '');
+    expect(hint?.textContent).toContain('Ctrl+Enter');
+  });
+
+  it('기본 submitKey에서는 Ctrl+Enter로 보내지 않는다', () => {
+    const onSubmit = vi.fn();
+    render(<Composer aria-label="메시지" defaultValue="안녕" onSubmit={onSubmit} />);
+    fireEvent.keyDown(field(), { key: 'Enter', ctrlKey: true });
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it('showSubmitLabel: 버튼 이름이 글자로 보이고, busy + onStop이면 중지 이름으로 바뀐다', () => {
+    const { rerender } = render(<Composer aria-label="댓글" showSubmitLabel submitLabel="게시" />);
+    const button = screen.getByRole<HTMLButtonElement>('button', { name: '게시' });
+    expect(button.textContent).toBe('게시');
+    expect(button.hasAttribute('aria-label')).toBe(false);
+    rerender(<Composer aria-label="댓글" showSubmitLabel submitLabel="게시" busy onStop={() => {}} />);
+    expect(screen.getByRole('button', { name: '중지' }).textContent).toBe('중지');
+  });
+
+  it("layout='inline': 수정자 클래스, 첨부는 글 칸 앞에", () => {
+    const { container } = render(
+      <Composer aria-label="댓글" layout="inline" attachments={<ul aria-label="첨부 대기 파일" />} />,
+    );
+    const root = container.firstElementChild!;
+    expect(root.classList.contains('nw-composer--inline')).toBe(true);
+    const list = screen.getByRole('list', { name: '첨부 대기 파일' });
+    expect(list.compareDocumentPosition(field()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it('tools와 attachments를 그린다', () => {
     render(
       <Composer
