@@ -46,9 +46,10 @@
   color: var(--nw-ink-muted);
   vertical-align: -0.1em;
 }
+/* Avatar + meta; the meta wraps beside the avatar, not under it */
 .board-view-byline {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   gap: 10px;
   min-width: 0;

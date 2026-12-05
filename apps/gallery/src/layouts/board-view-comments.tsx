@@ -140,10 +140,14 @@ export function BoardViewComments({ post, comments }: BoardViewCommentsProps) {
     removeComment(confirm.id);
     announce('댓글을 삭제했어요.');
     setConfirm(null);
-    // 누른 버튼이 사라졌으므로 댓글 제목(개수)으로 — 그사이 다른 곳으로 간 포커스는 두고
-    requestAnimationFrame(() => {
-      if (document.activeElement === document.body) headingRef.current?.focus({ preventScroll: true });
-    });
+    // 누른 버튼이 사라졌으므로 댓글 제목(개수)으로. 창이 닫히며 포커스를 (사라진) 여는 버튼에 돌려주는 일이
+    // 그린 뒤에 일어나므로 그다음 차례에 옮긴다 — 그사이 다른 곳으로 간 포커스는 둔다
+    requestAnimationFrame(() =>
+      window.setTimeout(() => {
+        const active = document.activeElement;
+        if (!active || active === document.body || !active.isConnected) headingRef.current?.focus({ preventScroll: true });
+      }, 0),
+    );
   };
 
   const replyComposer = (parent: BoardComment) =>
