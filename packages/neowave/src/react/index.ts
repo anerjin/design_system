@@ -98,11 +98,8 @@ export type { TableProps, TableColumn, TableAlign, SortConfig, SortDirection } f
 export { Timeline } from './Timeline';
 export type { TimelineProps, TimelineItem, TimelineDirection } from './Timeline';
 
-export { Tree } from './Tree';
-export type { TreeProps, TreeNode, TreeItemState, TreeExpandedChange, TreeSize, TreeSelectable } from './Tree';
-
 /* ------------------------------------------------------------------ */
-/* Navigation                                                          */
+/* Navigation                                                         */
 /* ------------------------------------------------------------------ */
 export { Breadcrumb } from './Breadcrumb';
 export type { BreadcrumbProps, BreadcrumbItem } from './Breadcrumb';
@@ -127,6 +124,9 @@ export type { StepsProps, StepItem, StepsDirection } from './Steps';
 
 export { Tabs } from './Tabs';
 export type { TabsProps, TabItem, TabsVariant, TabsPlacement } from './Tabs';
+
+export { Tree } from './Tree';
+export type { TreeProps, TreeNode, TreeItemState, TreeExpandedChange, TreeSize, TreeSelectable } from './Tree';
 
 /* ------------------------------------------------------------------ */
 /* Feedback                                                            */
