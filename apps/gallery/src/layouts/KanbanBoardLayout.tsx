@@ -3,16 +3,14 @@ import {
   useEffect,
   useId,
   useLayoutEffect,
-  useMemo,
   useReducer,
   useRef,
   useState,
   type CSSProperties,
   type FormEvent,
   type KeyboardEvent as ReactKeyboardEvent,
-  type PointerEvent as ReactPointerEvent,
 } from 'react';
-import { createPortal, flushSync } from 'react-dom';
+import { createPortal } from 'react-dom';
 import {
   Avatar,
   Badge,
@@ -46,6 +44,7 @@ import {
 } from './kanban-board-data';
 import { KanbanCardFace, summarizeTask } from './kanban-board-card';
 import { KanbanDetail } from './kanban-board-detail';
+import { useBoardDrag } from '../shared/board-drag';
 import { useFlip } from '../shared/flip';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { copyText } from '../shared/clipboard';
@@ -55,32 +54,6 @@ import { WORKSPACE } from './workspace-sidebar-data';
 
 /** 레인 키: 담당자 id, 담당자 없음은 'none', 레인을 쓰지 않으면 '*' */
 type Lane = string;
-
-interface DragSession {
-  id: string;
-  pointerId: number;
-  pointerType: string;
-  startX: number;
-  startY: number;
-  x: number;
-  y: number;
-  offsetX: number;
-  offsetY: number;
-  width: number;
-  height: number;
-  active: boolean;
-  origin: KanbanTask[];
-  timer: number;
-  frame: number;
-  lastKey: string;
-}
-
-interface Hit {
-  status: KanbanStatus;
-  lane: Lane;
-  beforeId: string | null;
-  tab: boolean;
-}
 
 const STATUS_ORDER: Record<KanbanStatus, number> = { todo: 0, doing: 1, review: 2, done: 3 };
 const laneOf = (task: KanbanTask): Lane => task.assignee ?? 'none';
@@ -114,32 +87,12 @@ const sameBoard = (a: KanbanTask[], b: KanbanTask[]) =>
   a.length === b.length &&
   a.every((task, index) => task.id === b[index].id && task.status === b[index].status && task.assignee === b[index].assignee);
 
-/** 포인터가 칸 가장자리 가까이 있으면 그쪽으로 스크롤한다. 실제로 움직였으면 true */
-function edgeScroll(element: HTMLElement, x: number, y: number, axis: 'x' | 'y' | 'both') {
-  const rect = element.getBoundingClientRect();
-  const edge = Math.min(64, rect.width / 4, rect.height / 4);
-  if (x < rect.left - 24 || x > rect.right + 24 || y < rect.top - 24 || y > rect.bottom + 24) return false;
-  const speed = (distance: number) => Math.round(Math.min(1, distance / edge) * 14);
-  const beforeLeft = element.scrollLeft;
-  const beforeTop = element.scrollTop;
-  if (axis !== 'y') {
-    if (x < rect.left + edge) element.scrollLeft -= speed(rect.left + edge - x);
-    else if (x > rect.right - edge) element.scrollLeft += speed(x - (rect.right - edge));
-  }
-  if (axis !== 'x') {
-    if (y < rect.top + edge) element.scrollTop -= speed(rect.top + edge - y);
-    else if (y > rect.bottom - edge) element.scrollTop += speed(y - (rect.bottom - edge));
-  }
-  return element.scrollLeft !== beforeLeft || element.scrollTop !== beforeTop;
-}
-
 /** 프로젝트 보드 — 칸반. 포인터 끌기·키보드 이동(FLIP 스프링), 카드 상세 Drawer, 담당자별 레인, 목록 보기. */
 export function KanbanBoardLayout() {
   const uid = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const boardRef = useRef<HTMLDivElement>(null);
   const scrollerRef = useRef<HTMLDivElement>(null);
-  const overlayRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const addInputRef = useRef<HTMLInputElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -147,8 +100,7 @@ export function KanbanBoardLayout() {
   const pendingFocus = useRef<string | null>(null);
   const pendingReveal = useRef<string | null>(null);
   const moving = useRef(false);
-  const suppressClick = useRef(false);
-  const dragRef = useRef<DragSession | null>(null);
+  const dragOrigin = useRef<KanbanTask[] | null>(null);
   const seenIds = useRef<Set<string> | null>(null);
   const movedTimer = useRef(0);
   const opener = useRef<HTMLElement | null>(null);
@@ -165,8 +117,6 @@ export function KanbanBoardLayout() {
   const [activeColumn, setActiveColumn] = useState<KanbanStatus>('todo');
   const [focusId, setFocusId] = useState<string | null>(null);
   const [lifted, setLifted] = useState<{ id: string; origin: KanbanTask[] } | null>(null);
-  const [dragging, setDragging] = useState<{ id: string; width: number } | null>(null);
-  const [dropZone, setDropZone] = useState<string | null>(null);
   const [detailId, setDetailId] = useState<string | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
   const [adding, setAdding] = useState<KanbanStatus | null>(null);
@@ -237,7 +187,7 @@ export function KanbanBoardLayout() {
     status: KanbanStatus,
     lane: Lane,
     beforeId: string | null,
-    options: { sync?: boolean; skipFlip?: boolean } = {},
+    options: { skipFlip?: boolean } = {},
   ) {
     const list = tasksRef.current;
     const next = placeTask(list, id, status, lane, beforeId);
@@ -245,8 +195,7 @@ export function KanbanBoardLayout() {
     moving.current = true;
     flip(options.skipFlip ? { skip: id } : undefined);
     tasksRef.current = next;
-    if (options.sync) flushSync(() => setTasks(next));
-    else setTasks(next);
+    setTasks(next);
     return next;
   }
 
@@ -387,222 +336,55 @@ export function KanbanBoardLayout() {
     }
   }
 
-  // ---- 포인터 끌기 ----------------------------------------------------------
-  function hitTest(x: number, y: number, id: string): Hit | null {
-    const zone = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-drop-status]');
-    if (!zone || !rootRef.current?.contains(zone)) return null;
-    const status = zone.dataset.dropStatus as KanbanStatus;
-    const lane = zone.dataset.dropLane ?? '*';
-    if (zone.dataset.dropTab !== undefined) return { status, lane, beforeId: null, tab: true };
-    const list = zone.matches('[data-drop-list]') ? zone : zone.querySelector<HTMLElement>('[data-drop-list]');
-    if (!list) return null;
-    const rect = list.getBoundingClientRect();
-    // offsetTop은 FLIP의 translate와 무관한 실제 자리라 카드가 미끄러지는 동안에도 흔들리지 않는다
-    const pointer = y - rect.top - list.clientTop + list.scrollTop;
-    const items = Array.from(list.querySelectorAll<HTMLElement>(':scope > [data-card-id]')).filter(
-      (item) => item.dataset.cardId !== id,
-    );
-    const before = items.find((item) => item.offsetTop + item.offsetHeight / 2 > pointer);
-    return { status, lane, beforeId: before?.dataset.cardId ?? null, tab: false };
-  }
-
-  function retarget() {
-    const session = dragRef.current;
-    if (!session?.active) return;
-    const hit = hitTest(session.x, session.y, session.id);
-    if (!hit) return;
-    const key = `${hit.lane}|${hit.status}|${hit.beforeId}`;
-    if (key === session.lastKey) return;
-    session.lastKey = key;
-    if (hit.tab) setActiveColumn(hit.status);
-    setDropZone(`${hit.lane}|${hit.status}`);
-    commitMove(session.id, hit.status, hit.lane, hit.beforeId, { sync: true, skipFlip: true });
-  }
-
-  function placeOverlay() {
-    const session = dragRef.current;
-    if (!session || !overlayRef.current) return;
-    overlayRef.current.style.translate = `${session.x - session.offsetX}px ${session.y - session.offsetY}px`;
-  }
-
-  function tick() {
-    const session = dragRef.current;
-    if (!session?.active) return;
-    let scrolled = false;
-    const scroller = scrollerRef.current;
-    if (scroller) scrolled = edgeScroll(scroller, session.x, session.y, swimlanes ? 'both' : 'x');
-    if (!swimlanes) {
-      const list = document
-        .elementFromPoint(session.x, session.y)
-        ?.closest('[data-drop-status]')
-        ?.querySelector<HTMLElement>('[data-drop-list]');
-      if (list && edgeScroll(list, session.x, session.y, 'y')) scrolled = true;
-    }
-    if (scrolled) retarget();
-    session.frame = requestAnimationFrame(() => handlers.current.tick());
-  }
-
-  function activate() {
-    const session = dragRef.current;
-    if (!session || session.active) return;
-    const item = boardRef.current?.querySelector<HTMLElement>(`[data-flip-id="${session.id}"]`);
-    if (!item) return endSession();
-    const rect = item.getBoundingClientRect();
-    session.width = rect.width;
-    session.height = rect.height;
-    session.active = true;
-    session.origin = tasksRef.current;
-    session.lastKey = '';
-    window.getSelection()?.removeAllRanges();
-    const task = tasksRef.current.find((entry) => entry.id === session.id);
-    flushSync(() => {
-      setDragging({ id: session.id, width: rect.width });
-      setActiveColumn(task?.status ?? activeColumn);
-    });
-    placeOverlay();
-    if (task) announce(`‘${task.title}’ 카드를 끌고 있습니다. ${positionText(tasksRef.current, task.id)}`);
-    session.frame = requestAnimationFrame(() => handlers.current.tick());
-  }
-
-  function endSession() {
-    const session = dragRef.current;
-    if (session) {
-      window.clearTimeout(session.timer);
-      cancelAnimationFrame(session.frame);
-    }
-    dragRef.current = null;
-    window.removeEventListener('pointermove', stable.move);
-    window.removeEventListener('pointerup', stable.up);
-    window.removeEventListener('pointercancel', stable.cancel);
-    window.removeEventListener('keydown', stable.key, true);
-    window.removeEventListener('touchmove', stable.touch);
-  }
-
-  function onWindowMove(event: PointerEvent) {
-    const session = dragRef.current;
-    if (!session || event.pointerId !== session.pointerId) return;
-    session.x = event.clientX;
-    session.y = event.clientY;
-    if (!session.active) {
-      const distance = Math.hypot(session.x - session.startX, session.y - session.startY);
-      // 터치는 길게 누른 뒤에만 끈다. 그 전에 움직이면 스크롤로 넘긴다
-      if (session.pointerType === 'touch') {
-        if (distance > 10) endSession();
-        return;
-      }
-      if (distance < 5) return;
-      activate();
-    }
-    placeOverlay();
-    retarget();
-  }
-
-  function onWindowUp(event: PointerEvent) {
-    const session = dragRef.current;
-    if (!session || event.pointerId !== session.pointerId) return;
-    if (!session.active) return endSession();
-    const id = session.id;
-    const from = new DOMRect(session.x - session.offsetX, session.y - session.offsetY, session.width, session.height);
-    endSession();
-    suppressClick.current = true;
-    window.setTimeout(() => (suppressClick.current = false), 0);
-    // 다른 열로 옮기면 카드 요소가 새로 그려져 포커스가 빠진다 — 놓은 카드로 돌려준다
-    pendingFocus.current = id;
-    flip({ from: [id, from] });
-    const task = tasksRef.current.find((entry) => entry.id === id);
-    setDragging(null);
-    setDropZone(null);
-    setFocusId(id);
-    if (task) {
+  // ---- 포인터 끌기(shared/board-drag) ---------------------------------------------
+  // 놓는 칸은 data-drop-column="<레인>|<열>", 좁은 화면의 열 탭은 "*|<열>|tab"(위로 오면 그 열을 보여 준다)
+  const drag = useBoardDrag({
+    rootRef,
+    scrollerRef,
+    scrollAxis: swimlanes ? 'both' : 'x',
+    disabled: !!lifted,
+    onStart: (id) => {
+      dragOrigin.current = tasksRef.current;
+      const task = tasksRef.current.find((entry) => entry.id === id);
+      if (!task) return;
       setActiveColumn(task.status);
-      announce(`‘${task.title}’ 카드를 놓았습니다. ${positionText(tasksRef.current, id)}`);
-    }
-    flashMoved(id);
-  }
-
-  function cancelDrag() {
-    const session = dragRef.current;
-    if (!session) return;
-    const wasActive = session.active;
-    const { id, origin, x, y, offsetX, offsetY, width, height } = session;
-    endSession();
-    if (!wasActive) return;
-    flip({ from: [id, new DOMRect(x - offsetX, y - offsetY, width, height)] });
-    tasksRef.current = origin;
-    setTasks(origin);
-    setDragging(null);
-    setDropZone(null);
-    announce(`이동을 취소했습니다. 원래 자리: ${positionText(origin, id)}`);
-  }
-
-  function onWindowKey(event: KeyboardEvent) {
-    if (event.key === 'Escape' && dragRef.current?.active) {
-      event.preventDefault();
-      event.stopPropagation();
-      cancelDrag();
-    }
-  }
-
-  function onTouchMove(event: TouchEvent) {
-    if (dragRef.current?.active && event.cancelable) event.preventDefault();
-  }
-
-  // 창에 붙이는 리스너는 한 번 만든 함수로 두고, 매 렌더의 최신 처리기를 부른다
-  const handlers = useRef({ onWindowMove, onWindowUp, cancelDrag, onWindowKey, onTouchMove, tick });
-  handlers.current = { onWindowMove, onWindowUp, cancelDrag, onWindowKey, onTouchMove, tick };
-  const stable = useMemo(
-    () => ({
-      move: (event: PointerEvent) => handlers.current.onWindowMove(event),
-      up: (event: PointerEvent) => handlers.current.onWindowUp(event),
-      cancel: () => handlers.current.cancelDrag(),
-      key: (event: KeyboardEvent) => handlers.current.onWindowKey(event),
-      touch: (event: TouchEvent) => handlers.current.onTouchMove(event),
-    }),
-    [],
-  );
-
-  function startPointer(event: ReactPointerEvent<HTMLElement>, task: KanbanTask) {
-    if (event.button !== 0 || lifted || dragRef.current) return;
-    const rect = event.currentTarget.getBoundingClientRect();
-    const session: DragSession = {
-      id: task.id,
-      pointerId: event.pointerId,
-      pointerType: event.pointerType,
-      startX: event.clientX,
-      startY: event.clientY,
-      x: event.clientX,
-      y: event.clientY,
-      offsetX: event.clientX - rect.left,
-      offsetY: event.clientY - rect.top,
-      width: rect.width,
-      height: rect.height,
-      active: false,
-      origin: tasksRef.current,
-      timer: 0,
-      frame: 0,
-      lastKey: '',
-    };
-    dragRef.current = session;
-    if (event.pointerType === 'touch') session.timer = window.setTimeout(activate, 320);
-    window.addEventListener('pointermove', stable.move);
-    window.addEventListener('pointerup', stable.up);
-    window.addEventListener('pointercancel', stable.cancel);
-    window.addEventListener('keydown', stable.key, true);
-    window.addEventListener('touchmove', stable.touch, { passive: false });
-  }
-
-  useEffect(
-    () => () => {
-      endSession();
-      window.clearTimeout(movedTimer.current);
+      announce(`‘${task.title}’ 카드를 끌고 있습니다. ${positionText(tasksRef.current, task.id)}`);
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [],
-  );
+    onMove: (id, hit) => {
+      const [lane, status, tab] = hit.column.split('|') as [Lane, KanbanStatus, string | undefined];
+      if (tab) setActiveColumn(status);
+      commitMove(id, status, lane, hit.beforeId, { skipFlip: true });
+    },
+    onDrop: (id, from) => {
+      dragOrigin.current = null;
+      // 다른 열로 옮기면 카드 요소가 새로 그려져 포커스가 빠진다 — 놓은 카드로 돌려준다
+      pendingFocus.current = id;
+      flip({ from: [id, from] });
+      const task = tasksRef.current.find((entry) => entry.id === id);
+      setFocusId(id);
+      if (task) {
+        setActiveColumn(task.status);
+        announce(`‘${task.title}’ 카드를 놓았습니다. ${positionText(tasksRef.current, id)}`);
+      }
+      flashMoved(id);
+    },
+    onCancel: (id, from) => {
+      const origin = dragOrigin.current ?? tasksRef.current;
+      dragOrigin.current = null;
+      flip({ from: [id, from] });
+      tasksRef.current = origin;
+      setTasks(origin);
+      announce(`이동을 취소했습니다. 원래 자리: ${positionText(origin, id)}`);
+    },
+  });
+  const dragging = drag.dragging;
+  const dropZone = drag.overColumn?.replace(/|tab$/, '') ?? null;
+
+  useEffect(() => () => window.clearTimeout(movedTimer.current), []);
 
   // ---- 상세 ---------------------------------------------------------------
   function openDetail(id: string) {
-    if (suppressClick.current) return;
+    if (drag.consumeClick()) return;
     opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     setDetailId(id);
     setDetailOpen(true);
@@ -759,9 +541,9 @@ export function KanbanBoardLayout() {
         data-placeholder={dragging?.id === task.id || undefined}
         data-enter={entering || undefined}
         style={{ '--i': index, '--col': columnIndex } as CSSProperties}
-        onPointerDown={(event) => startPointer(event, task)}
+        onPointerDown={(event) => drag.onPointerDown(event, task.id)}
         onContextMenu={(event) => {
-          if (dragRef.current) event.preventDefault();
+          if (dragging) event.preventDefault();
         }}
       >
         <div
@@ -923,8 +705,7 @@ export function KanbanBoardLayout() {
               key={column.id}
               className="kanban-board-column"
               aria-labelledby={`${uid}-col-${column.id}`}
-              data-drop-status={column.id}
-              data-drop-lane="*"
+              data-drop-column={`*|${column.id}`}
               data-active={activeColumn === column.id}
               data-over={(column.limit !== undefined && count > column.limit) || undefined}
               data-drop-target={dropZone === `*|${column.id}` || undefined}
@@ -1008,8 +789,7 @@ export function KanbanBoardLayout() {
                           className="kanban-board-cell"
                           role="group"
                           aria-label={`${member?.name ?? '담당자 없음'} · ${column.title}`}
-                          data-drop-status={column.id}
-                          data-drop-lane={lane}
+                          data-drop-column={`${lane}|${column.id}`}
                           data-active={activeColumn === column.id}
                           data-drop-target={dropZone === `${lane}|${column.id}` || undefined}
                         >
@@ -1126,7 +906,6 @@ export function KanbanBoardLayout() {
   ];
 
   const overlayTask = dragging ? tasks.find((task) => task.id === dragging.id) : undefined;
-  const session = dragRef.current;
 
   return (
     <div
@@ -1319,9 +1098,7 @@ export function KanbanBoardLayout() {
                         key={column.id}
                         size="sm"
                         aria-pressed={activeColumn === column.id}
-                        data-drop-status={column.id}
-                        data-drop-lane="*"
-                        data-drop-tab=""
+                        data-drop-column={`*|${column.id}|tab`}
                         data-drop-target={dragging && activeColumn === column.id ? '' : undefined}
                         onClick={() => setActiveColumn(column.id)}
                       >
@@ -1374,13 +1151,10 @@ export function KanbanBoardLayout() {
         dragging &&
         createPortal(
           <div
-            ref={overlayRef}
+            ref={drag.overlayRef}
             className="kanban-board-overlay"
             aria-hidden="true"
-            style={{
-              width: dragging.width,
-              translate: session ? `${session.x - session.offsetX}px ${session.y - session.offsetY}px` : undefined,
-            }}
+            style={{ width: dragging.width }}
           >
             <div className="kanban-board-card" data-overlay="">
               <KanbanCardFace task={overlayTask} />

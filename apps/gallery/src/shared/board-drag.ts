@@ -15,7 +15,8 @@ import { flushSync } from 'react-dom';
  *
  * 화면이 하는 일: onMove(동기 렌더 안에서 불린다)로 데이터를 옮기고, onDrop · onCancel의 from(overlay가 있던 사각형)으로
  * FLIP을 시작하고, 놓은 뒤 포커스와 알림. 끈 직후의 click은 `consumeClick()`으로 걸러 낸다.
- * 키보드 들어 옮기기는 화면이 `boardKeyTarget`과 `placeInColumn`으로 만든다. */
+ * 키보드 들어 옮기기는 화면이 `boardKeyTarget`과 `placeInColumn`으로 만든다.
+ * 레인이 있는 보드는 열 이름에 레인을 넣는다(칸반: `data-drop-column="<레인>|<열>"`, 열 탭은 `"*|<열>|tab"`). */
 
 export interface BoardHit {
   column: string;
@@ -27,6 +28,8 @@ export interface BoardDragOptions {
   rootRef: RefObject<HTMLElement>;
   /** 가로로 스크롤하는 보드 — 가장자리 자동 스크롤 */
   scrollerRef?: RefObject<HTMLElement>;
+  /** 보드가 스크롤하는 방향 — 레인을 세로로 쌓은 보드는 'both' @default 'x' */
+  scrollAxis?: 'x' | 'both';
   /** 끌기가 시작됐다 */
   onStart?: (id: string) => void;
   /** 다른 자리 위로 왔다 — 데이터를 그 자리로 옮긴다(flushSync 안) */
@@ -121,7 +124,7 @@ export function useBoardDrag(options: BoardDragOptions) {
       if (!s?.active) return;
       let scrolled = false;
       const scroller = latest.current.scrollerRef?.current;
-      if (scroller && edgeScroll(scroller, s.x, s.y, 'x')) scrolled = true;
+      if (scroller && edgeScroll(scroller, s.x, s.y, latest.current.scrollAxis ?? 'x')) scrolled = true;
       const list = document.elementFromPoint(s.x, s.y)?.closest('[data-drop-column]')?.querySelector<HTMLElement>('[data-drop-list]');
       if (list && edgeScroll(list, s.x, s.y, 'y')) scrolled = true;
       if (scrolled) handlers.retarget();
