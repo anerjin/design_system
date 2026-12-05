@@ -475,6 +475,13 @@
     opacity: 0.45;
   }
 }
+/* A row that was just added or changed tints, then settles back to its own background:
+   animation: nw-flash 1.6s var(--nw-ease-out). Tint via --nw-flash. Color only, so it stays under reduced motion. */
+@keyframes nw-flash {
+  from {
+    background-color: var(--nw-flash, color-mix(in oklab, var(--nw-selected) 16%, transparent));
+  }
+}
 
 @layer components {
   /* Inline SVG icon (Icon component, lucide). */

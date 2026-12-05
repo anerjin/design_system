@@ -123,7 +123,7 @@ CSS로 상태를 그리고, CSS로 안 되는 몇 가지만 `src/react/motion/`�
 | `--nw-blur-sm/md` | 2 / 4px | 교체·표면 진입 blur |
 | `--nw-scale-press/menu/popover/tooltip` | .97 / .9 / .8 / .7 | 시작 scale ("작은 요소일수록 멀리서") |
 | `--nw-motion` | 1 (reduced: 0) | 모든 이동 거리·scale 차이에 곱한다 |
-| 공용 keyframes (`base.css`) | `nw-pop` `nw-fade-in` `nw-rise-in` `nw-shake` `nw-pulse` | |
+| 공용 keyframes (`base.css`) | `nw-pop` `nw-fade-in` `nw-rise-in` `nw-shake` `nw-pulse` `nw-flash` | 방금 더해지거나 바뀐 줄 반짝임 `animation: nw-flash 1.6s var(--nw-ease-out)` — 색은 `--nw-flash`(기본 selected 16%) |
 
 ### 규칙
 
