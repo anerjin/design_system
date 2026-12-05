@@ -70,6 +70,22 @@ export const layoutCatalog = [
     source: 'CourseDetailLayout.tsx',
   },
   {
+    id: 'market-home',
+    pageId: 'NW-L-MARKET-HOME',
+    title: '마켓 홈',
+    tab: 'landing',
+    group: '마켓플레이스',
+    source: 'MarketHomeLayout.tsx',
+  },
+  {
+    id: 'market-service',
+    pageId: 'NW-L-MARKET-SERVICE',
+    title: '서비스 상세',
+    tab: 'landing',
+    group: '마켓플레이스',
+    source: 'MarketServiceLayout.tsx',
+  },
+  {
     id: 'dashboard-01',
     pageId: 'NW-L-DASHBOARD-01',
     title: '대시보드 타입 01',

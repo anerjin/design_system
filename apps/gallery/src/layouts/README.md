@@ -22,6 +22,8 @@ gallery toolbar and preview container. Without a page ID the first layout (the l
 | 랜딩 · 포트폴리오 | `NW-L-LANDING-AGENCY` | 에이전시 | `LandingAgencyLayout.tsx`, `landing-agency-*.ts(x)`, `landing-agency.css`, 공용 틀 `landing-site.*` |
 | 랜딩 · 온라인 강의 | `NW-L-COURSE-CATALOG` | 강의 목록 | `CourseCatalogLayout.tsx`, `course-catalog.css`, 강의 사이트 공용 `course-site.*`·`course-catalog-data.ts` (+ site-frame, catalog-browse, thumb-art) |
 | 랜딩 · 온라인 강의 | `NW-L-COURSE-DETAIL` | 강의 상세 | `CourseDetailLayout.tsx`, `course-detail-sections.tsx`, `course-detail.css` (+ course-site, `section-nav.*`, CheckoutModule·FaqModule) |
+| 랜딩 · 마켓플레이스 | `NW-L-MARKET-HOME` | 마켓 홈 | `MarketHomeLayout.tsx`, `market-home.css`, 마켓 공용 `market-shared.*`·`market-data.ts` (+ site-frame, catalog-browse, thumb-art) |
+| 랜딩 · 마켓플레이스 | `NW-L-MARKET-SERVICE` | 서비스 상세 | `MarketServiceLayout.tsx`, `market-service-buy.tsx`, `market-service-sections.tsx`, `market-service.css` (+ market-shared, `section-nav.*`, CheckoutModule) |
 | 랜딩 · 행사 | `NW-L-LANDING-EVENT` | 행사·컨퍼런스 | `LandingEventLayout.tsx`, `landing-event-*.ts(x)`, `landing-event.css`, 공용 틀 `landing-site.*`(QR은 `landing-site-qr.tsx`) |
 | 시스템 · 대시보드 | `NW-L-DASHBOARD-01` | 대시보드 타입 01 | `DashboardType01.tsx`, `Dashboard*.tsx`, `dashboardData.ts`, `dashboardShared.tsx`, `dashboard.css` |
 | 시스템 · 대시보드 | `NW-L-DASHBOARD-02` | 대시보드 타입 02 | `DashboardType02.tsx`, `dashboardCommerceData.ts`, `dashboardShared.tsx`, `dashboard-commerce.css` |
@@ -177,6 +179,21 @@ Every one keeps its data in memory for the mounted example and contacts no servi
   in a Modal; free enroll is immediate; both turn the CTA into "학습 이어가기" → NW-L-COURSE. Below
   1024px the buy card moves under the hero and a sticky price + CTA bar appears at the bottom.
   Wish and enrollment are shared with the catalog through `useCourseStore` (course-site.tsx).
+- **마켓 홈** (`MarketHomeLayout`): freelance service marketplace front, demo brand "NEOWAVE 마켓" (no
+  real marketplace's name, look or data). Hero with popular-search toggles, category tiles (a scrolling
+  row when narrow), two curated shelves (Carousel with shelf-level prev/next, only on the unfiltered
+  home) and `catalog-browse` with sub-category · max price · delivery days · seller level · rating
+  filters, six sorts and a wish-only toggle. `&category=` · `&q=` · `&view=wish` come from the detail
+  page's breadcrumb, header search and wish link.
+- **서비스 상세** (`MarketServiceLayout`): `&service=<id>` (default logo-signature) · `&package=` ·
+  `&section=`. Breadcrumb, title, seller · level · rating · sales, wish and link copy, image Carousel,
+  then `section-nav` over 서비스 설명 · 가격 정보 (STANDARD/DELUXE/PREMIUM comparison Table; its 선택
+  row and the panel tabs drive the same order) · 작업 순서 (Steps) · 판매자 (Stat, 문의) · 후기 (core
+  RatingSummary filters core Comment items with seller replies) · FAQ (Accordion), and the seller's
+  other services. The sticky buy panel: package Tabs → options → quantity → total and due date →
+  구매하기 (`CheckoutModule shipping={false}` in a Modal) or 문의 (Modal with quick phrases and an
+  empty-message error). Below 1024px the panel moves into an end Drawer opened from a sticky bottom
+  bar. Wishes are shared with the home through `useWishes` (market-data.ts).
 - **오류 페이지** (`ErrorPagesLayout`): 404, 500, maintenance (countdown, progress),
   offline (auto-reconnect countdown) and forbidden (access request), switched with Tabs,
   each with a grayscale CSS illustration whose motion stops under reduced motion.

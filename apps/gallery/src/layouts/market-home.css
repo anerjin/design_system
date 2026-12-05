@@ -1,0 +1,190 @@
+/* 서비스 마켓 홈 (MarketHomeLayout) — Scope: .market-home…. tokens only.
+ * 틀은 site-frame, 목록은 catalog-browse, 카드는 market-shared.css.
+ *
+ *   소개 띠 · 분류 타일 · 추천 줄 둘(Carousel) · 목록
+ *
+ * Motion: 소개 띠가 튀어 오르며 나타나고(nw-rise-in, 스프링), 분류 타일은 고운 포인터 hover에서 들리고
+ * (translate × --nw-motion) 누르면 눌린다(--nw-scale-press), 고른 타일은 테두리·바탕 색이 바뀐다.
+ * 카드는 목록 틀이 차례로 띄운다. reduced: 색만.
+ */
+.market-home {
+  display: grid;
+  gap: 24px;
+  padding: 28px max(clamp(16px, 3cqi, 32px), (100cqi - 1240px) / 2) 48px;
+}
+
+/* ---- 소개 띠 -------------------------------------------------------------- */
+.market-home-hero {
+  display: grid;
+  gap: 10px;
+  padding: clamp(20px, 4cqi, 36px);
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-xl);
+  background:
+    radial-gradient(ellipse 45% 100% at 100% 0%, var(--nw-tone-3-soft), transparent 70%),
+    radial-gradient(ellipse 35% 80% at 0% 100%, var(--nw-tone-1-soft), transparent 70%),
+    var(--nw-card);
+  animation: nw-rise-in var(--nw-spring-pop) both;
+}
+.market-home-hero > * {
+  margin: 0;
+}
+.market-home-eyebrow {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-weight: 700;
+  letter-spacing: var(--nw-overline-tracking);
+}
+.market-home-hero h1 {
+  font-family: var(--nw-font-heading);
+  font-size: clamp(var(--nw-text-2xl), 4cqi, var(--nw-text-4xl));
+  letter-spacing: var(--nw-tracking-display);
+  line-height: 1.2;
+}
+.market-home-lead {
+  color: var(--nw-ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+.market-home-popular {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: var(--nw-text-xs);
+}
+.market-home-popular > span {
+  margin-inline-end: 4px;
+}
+
+/* ---- 분류 타일 ------------------------------------------------------------ */
+.market-home-categories {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+}
+.market-home-category {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 14px 8px 12px;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-lg);
+  background: var(--nw-card);
+  color: var(--nw-ink);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    border-color var(--nw-transition-fast),
+    background-color var(--nw-transition-fast),
+    color var(--nw-transition-fast),
+    translate var(--nw-spring-press),
+    scale var(--nw-spring-press);
+}
+.market-home-category-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--nw-radius-pill);
+  background: var(--nw-surface);
+  transition: background-color var(--nw-transition-fast);
+}
+.market-home-category-label {
+  font-weight: 600;
+}
+.market-home-category-count {
+  font-size: var(--nw-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+.market-home-category[aria-pressed='true'] {
+  border-color: var(--nw-selected);
+  background: var(--nw-selected-soft);
+  color: var(--nw-selected-strong);
+}
+.market-home-category[aria-pressed='true'] .market-home-category-icon {
+  background: var(--nw-card);
+}
+.market-home-category:focus-visible {
+  outline: var(--nw-focus-width) solid var(--nw-focus-color);
+  outline-offset: var(--nw-focus-offset);
+}
+.market-home-category:active {
+  scale: var(--nw-scale-press);
+}
+@media (hover: hover) and (pointer: fine) {
+  .market-home-category:hover {
+    border-color: var(--nw-line-strong);
+    translate: 0 calc(-2px * var(--nw-motion));
+  }
+}
+
+/* ---- 추천 줄 -------------------------------------------------------------- */
+.market-home-shelf {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.market-home-shelf-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+.market-home-shelf-head h2 {
+  margin: 0;
+  font-size: var(--nw-text-lg);
+  font-weight: var(--nw-heading-weight);
+}
+.market-home-shelf-head > .market-muted {
+  font-size: var(--nw-text-xs);
+}
+.market-home-shelf-nav {
+  display: flex;
+  gap: 6px;
+  margin-inline-start: auto;
+}
+.market-home-shelf-list {
+  gap: 16px;
+  padding-bottom: 4px;
+}
+.market-home-shelf-item {
+  width: 232px;
+}
+/* 카드가 칸 높이를 채운다(제목이 한 줄인 카드도 같은 높이) */
+.market-home-shelf-item > .market-card {
+  width: 100%;
+}
+
+.market-home-list {
+  min-width: 0;
+}
+
+/* 좁으면 분류 타일이 한 줄로 가로 스크롤 — 세 줄로 쌓이지 않게 */
+@container (max-width: 599px) {
+  .market-home-categories {
+    grid-template-columns: none;
+    grid-auto-columns: 76px;
+    grid-auto-flow: column;
+    gap: 6px;
+    margin-inline: calc(clamp(16px, 3cqi, 32px) * -1);
+    padding: 2px clamp(16px, 3cqi, 32px) 4px;
+    overflow-x: auto;
+    scroll-padding-inline: clamp(16px, 3cqi, 32px);
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+  .market-home-category {
+    scroll-snap-align: start;
+  }
+  .market-home-category {
+    padding: 10px 4px;
+  }
+  .market-home-category-icon {
+    width: 34px;
+    height: 34px;
+  }
+  .market-home-shelf-item {
+    width: 196px;
+  }
+}

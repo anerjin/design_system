@@ -1,0 +1,516 @@
+/* 서비스 상세 (MarketServiceLayout) — Scope: .market-service… · .market-buy… · .market-seller… · .market-reviews…
+ * tokens only. 틀은 site-frame, 목차는 section-nav, 카드·등급·평점은 market-shared.css.
+ *
+ *   위치 · 머리(제목 · 판매자 · 평점 · 찜) · 이미지 · 목차 · 구역들 | 옆 칸 구매 패널(sticky)
+ *   컨테이너 1023px 이하: 한 열, 구매 패널은 서랍 안으로, 스크롤 상자 아래에 가격 + 구매 줄(sticky bottom).
+ *
+ * Motion: 머리가 올라오며 나타나고(nw-rise-in × --nw-motion), 패키지를 바꾸면 패널 내용이 페이드,
+ * 비교표의 고른 열 바탕이 옮겨 가고, 아래 구매 줄은 올라오며 나타난다(@starting-style).
+ * 서랍·창·아코디언·캐러셀은 core가 움직인다. reduced: 페이드·색만.
+ */
+.market-service {
+  --_pad: max(clamp(16px, 3cqi, 32px), (100cqi - 1240px) / 2);
+
+  container: market-service / inline-size;
+  min-height: 100%;
+  padding: 16px var(--_pad) 56px;
+}
+
+.market-service-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  align-items: start;
+  gap: 40px;
+  margin-top: 16px;
+}
+.market-service-main {
+  display: grid;
+  gap: 32px;
+  min-width: 0;
+}
+.market-service-side {
+  position: sticky;
+  z-index: 1;
+  top: 16px;
+}
+
+/* ---- 머리 ---------------------------------------------------------------- */
+.market-service-head {
+  display: grid;
+  gap: 10px;
+  animation: nw-rise-in var(--nw-duration-slow) var(--nw-ease-out) backwards;
+}
+.market-service-title {
+  margin: 0;
+  font-size: clamp(var(--nw-text-xl), 1rem + 1.2cqi, var(--nw-text-2xl));
+  font-weight: var(--nw-heading-weight);
+  line-height: 1.35;
+  letter-spacing: var(--nw-tracking-tight);
+  overflow-wrap: anywhere;
+}
+.market-service-byline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  font-size: var(--nw-text-sm);
+}
+.market-service-seller-link {
+  color: var(--nw-ink);
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: var(--nw-radius-xs);
+}
+.market-service-seller-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.market-service-seller-link:focus-visible {
+  outline: var(--nw-focus-width) solid var(--nw-focus-color);
+  outline-offset: var(--nw-focus-offset);
+}
+.market-service-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ---- 이미지 -------------------------------------------------------------- */
+.market-service-gallery {
+  border-radius: var(--nw-radius-xl);
+  background: var(--nw-elevated);
+}
+.market-service-slide {
+  width: 100%;
+}
+/* 슬라이드는 flex 줄이라 폭을 정해 줘야 16:9가 폭에서 높이를 잰다 */
+.market-service-figure {
+  position: relative;
+  display: grid;
+  width: 100%;
+  margin: 0;
+}
+.market-service-figure-headline {
+  place-self: end start;
+  padding: 0 28px 24px;
+  color: var(--nw-ink);
+  font-size: clamp(var(--nw-text-xl), 1rem + 2.4cqi, var(--nw-text-4xl));
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: var(--nw-tracking-tight);
+  white-space: pre-line;
+}
+.market-service-figure-caption {
+  position: absolute;
+  top: 12px;
+  inset-inline-start: 12px;
+  padding: 2px 10px;
+  border-radius: var(--nw-radius-pill);
+  background: color-mix(in srgb, var(--nw-card) 85%, transparent);
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-weight: 600;
+}
+
+/* ---- 구역 ---------------------------------------------------------------- */
+.market-service-section {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.market-service-section-title {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0;
+  font-size: var(--nw-text-lg);
+  font-weight: var(--nw-heading-weight);
+  scroll-margin-top: 64px;
+  outline: none;
+}
+.market-service-intro {
+  max-width: 68ch;
+}
+.market-service-intro p {
+  margin: 0 0 12px;
+  line-height: 1.75;
+}
+.market-service-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.market-service-tags li {
+  padding: 3px 10px;
+  border-radius: var(--nw-radius-pill);
+  background: var(--nw-surface);
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+
+/* ---- 패키지 비교표 ---------------------------------------------------------- */
+.market-buy-compare table {
+  min-width: 540px;
+}
+.market-buy-compare td:first-child {
+  color: var(--nw-ink-muted);
+  font-weight: var(--nw-weight-medium);
+}
+.market-buy-compare :is(th, td):not(:first-child) {
+  transition: background-color var(--nw-transition-base);
+}
+/* 고른 열에 바탕 — 열 번호는 항목 열 다음부터 */
+.market-buy-compare--standard :is(th, td):nth-child(2),
+.market-buy-compare--deluxe :is(th, td):nth-child(3),
+.market-buy-compare--premium :is(th, td):nth-child(4) {
+  background: var(--nw-selected-soft);
+}
+.market-buy-compare-head {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  font-weight: 600;
+}
+.market-buy-compare-key {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  letter-spacing: var(--nw-overline-tracking);
+}
+.market-buy-yes {
+  color: var(--nw-success-strong);
+}
+.market-buy-no {
+  color: var(--nw-ink-subtle);
+}
+
+/* ---- 판매자 --------------------------------------------------------------- */
+.market-seller {
+  display: grid;
+  gap: 16px;
+  padding: 20px;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-lg);
+  background: var(--nw-card);
+}
+.market-seller-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+}
+.market-seller-who {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.market-seller-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--nw-text-base);
+}
+.market-seller-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.market-seller-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+
+/* ---- 후기 ---------------------------------------------------------------- */
+.market-reviews {
+  display: grid;
+  gap: 14px;
+}
+.market-reviews-summary {
+  padding: 20px;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-lg);
+  background: var(--nw-card);
+}
+.market-reviews-note {
+  margin: 0;
+  font-size: var(--nw-text-xs);
+}
+.market-reviews-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
+}
+.market-reviews-list > li {
+  padding-block: 16px;
+  border-bottom: var(--nw-divider-width) solid var(--nw-divider-color);
+}
+.market-reviews-more {
+  justify-self: center;
+}
+
+/* ---- FAQ · 다른 서비스 ------------------------------------------------------ */
+.market-faq-answer {
+  margin: 0;
+  color: var(--nw-ink-muted);
+  line-height: 1.7;
+}
+.market-more {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---- 구매 패널 ------------------------------------------------------------ */
+.market-buy {
+  display: grid;
+  gap: 16px;
+  padding: 4px 20px 20px;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-xl);
+  background: var(--nw-card);
+  box-shadow: var(--nw-shadow-lg);
+}
+.market-buy-package {
+  display: grid;
+  gap: 10px;
+  animation: nw-fade-in var(--nw-duration-base) var(--nw-ease-out);
+}
+.market-buy-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.market-buy-name {
+  font-size: var(--nw-text-base);
+}
+.market-buy-price {
+  font-size: var(--nw-text-xl);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.market-buy-summary {
+  margin: 0;
+  color: var(--nw-ink-muted);
+  line-height: 1.6;
+}
+.market-buy-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.market-buy-meta li,
+.market-buy-due,
+.market-buy-safe {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.market-buy-includes {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 12px 0 0;
+  list-style: none;
+  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
+}
+.market-buy-includes li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.market-buy-includes svg {
+  flex: none;
+  color: var(--nw-success-strong);
+}
+.market-buy-options {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.market-buy-options legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-weight: 600;
+}
+.market-buy-option {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+}
+.market-buy-option-price {
+  color: var(--nw-ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+.market-buy-qty {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-weight: 600;
+}
+.market-buy-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
+}
+.market-buy-total strong {
+  font-size: var(--nw-text-2xl);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.market-buy-due {
+  margin: -8px 0 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.market-buy-actions {
+  display: grid;
+  gap: 8px;
+}
+.market-buy-safe {
+  align-items: flex-start;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--nw-radius-md);
+  background: var(--nw-surface);
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  line-height: 1.5;
+}
+.market-buy-safe svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--nw-success-strong);
+}
+
+/* ---- 서랍 · 창 ------------------------------------------------------------ */
+.market-service-drawer-panel {
+  width: min(24rem, calc(100vw - 2rem));
+}
+.market-service-drawer-body {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-height: 100%;
+  padding: 14px 18px 18px;
+  background: var(--nw-card);
+}
+.market-service-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.market-service-drawer-head h2 {
+  margin: 0;
+  font-size: var(--nw-text-base);
+}
+.market-service-drawer-body .market-buy {
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+}
+.market-service-ask {
+  display: grid;
+  gap: 12px;
+}
+.market-service-ask > p {
+  margin: 0;
+}
+.market-service-ask-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.market-service-done {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.market-service-missing {
+  margin-block: 64px;
+}
+
+/* ---- 좁을 때 ------------------------------------------------------------- */
+.market-service-bar {
+  display: none;
+}
+@container market-service (max-width: 1023px) {
+  .market-service-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .market-service-side {
+    display: none;
+  }
+  .market-service-bar {
+    position: sticky;
+    z-index: 3;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 32px calc(var(--_pad) * -1) -56px;
+    padding: 10px var(--_pad);
+    border-top: var(--nw-border-width) solid var(--nw-line);
+    background: var(--nw-card);
+    transition: translate var(--nw-duration-base) var(--nw-ease-out);
+  }
+  @starting-style {
+    .market-service-bar {
+      translate: 0 calc(100% * var(--nw-motion));
+    }
+  }
+  .market-service-bar-info {
+    display: grid;
+    min-width: 0;
+  }
+  .market-service-bar-info > span {
+    overflow: hidden;
+    font-size: var(--nw-text-xs);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .market-service-bar-info strong {
+    font-size: var(--nw-text-lg);
+    font-variant-numeric: tabular-nums;
+  }
+}
+@container market-service (max-width: 599px) {
+  .market-seller-head {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .market-seller-head > .nw-button {
+    grid-column: 1 / -1;
+  }
+  .market-service-figure-headline {
+    padding: 0 16px 14px;
+  }
+}
