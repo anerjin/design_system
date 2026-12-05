@@ -18,6 +18,16 @@ export type { ButtonProps, ButtonColor, ButtonVariant, ButtonSize, ButtonShape }
 export { CopyButton, copyToClipboard } from './CopyButton';
 export type { CopyButtonProps, CopyButtonStatus } from './CopyButton';
 
+export { SectionHeading } from './SectionHeading';
+export type {
+  SectionHeadingProps,
+  SectionHeadingSize,
+  SectionHeadingAlign,
+  SectionHeadingTitleTag,
+  SectionHeadingTag,
+  SectionHeadingTitleProps,
+} from './SectionHeading';
+
 export { Dropdown } from './Dropdown';
 export type { DropdownProps, DropdownItem, DropdownPlacement, DropdownAlign } from './Dropdown';
 

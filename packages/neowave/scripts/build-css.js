@@ -93,6 +93,7 @@ const REQUIRED = [
   '.nw-empty-state__icon',
   '.nw-shortcut-list__row',
   '.nw-copy-button__label',
+  '.nw-section-heading__title',
   '.nw-highlight-text__mark',
   '.nw-legend__swatch',
   '.nw-card',

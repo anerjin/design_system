@@ -1,0 +1,95 @@
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Badge } from './Badge';
+import { Button } from './Button';
+import { Icon } from './Icon';
+import { SectionHeading } from './SectionHeading';
+
+const meta: Meta<typeof SectionHeading> = {
+  title: 'Layout/SectionHeading',
+  component: SectionHeading,
+  parameters: {
+    layout: 'padded',
+    gallery: {
+      description:
+        '섹션 머리 — 머리글(오버라인) → 제목 → 설명 → 버튼. 랜딩 섹션(lg)·카드 크기 섹션(md)·설정 구역(sm) 세 크기와 왼쪽·가운데 정렬. 머리글이 요소(Badge 등)면 그대로 놓는다. 줄마다 차례로 떠오른다.',
+      cssClass: 'nw-section-heading',
+      props: [
+        { name: 'title', type: 'ReactNode' },
+        { name: 'eyebrow', type: 'ReactNode' },
+        { name: 'eyebrowIcon', type: 'ReactNode' },
+        { name: 'description', type: 'ReactNode' },
+        { name: 'actions', type: 'ReactNode' },
+        { name: 'size', type: 'sm | md | lg', defaultValue: 'md' },
+        { name: 'align', type: 'start | center', defaultValue: 'start' },
+        { name: 'titleAs', type: "'h1' | 'h2' | 'h3' | 'h4'", defaultValue: 'h2' },
+        { name: 'titleProps', type: 'HTMLAttributes<HTMLHeadingElement>' },
+        { name: 'as', type: "'header' | 'div'", defaultValue: 'header' },
+      ],
+    },
+  },
+  tags: ['autodocs'],
+};
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/** 카드 크기 섹션 — 오른쪽 끝에 전체 보기 링크 */
+export const Default: Story = {
+  render: () => (
+    <SectionHeading
+      eyebrow="기능"
+      eyebrowIcon={<Icon name="sparkles" size={14} />}
+      title="제품을 만드는 데 필요한 모든 것"
+      description="컴포넌트부터 모션·테마·접근성까지 기본으로 들어 있어요. 처음부터 다시 만들지 말고 조립해서 출시하세요."
+      actions={
+        <Button variant="link" rightIcon={<Icon name="arrow-right" size={14} />}>
+          전체 보기
+        </Button>
+      }
+    />
+  ),
+};
+
+/** 랜딩 섹션 — 가운데, 큰 제목 */
+export const Landing: Story = {
+  render: () => (
+    <SectionHeading
+      size="lg"
+      align="center"
+      eyebrow="요금제"
+      title="팀 규모에 맞게, 투명하게"
+      description="모든 유료 요금제는 14일 무료 체험으로 시작해요. 연간 결제를 고르면 20% 할인됩니다."
+      actions={
+        <>
+          <Button color="primary">무료로 시작하기</Button>
+          <Button variant="surface">영업팀에 문의</Button>
+        </>
+      }
+    />
+  ),
+};
+
+/** 설정·대시보드 구역 머리 — 작은 제목 + 설명 + 버튼 */
+export const Small: Story = {
+  render: () => (
+    <div className="ex-stack">
+      <SectionHeading size="sm" title="알림" description="받을 알림과 받는 방법을 고릅니다." actions={<Button size="sm" variant="surface">모두 끄기</Button>} />
+      <SectionHeading size="sm" titleAs="h3" title="최근 활동" />
+    </div>
+  ),
+};
+
+/** 머리글 자리에 Badge — 모양을 입히지 않고 그대로 놓는다 */
+export const BadgeEyebrow: Story = {
+  render: () => (
+    <SectionHeading
+      eyebrow={
+        <Badge variant="outline" size="sm">
+          <Icon name="chart-line" size={14} />
+          숫자로 보는 성과
+        </Badge>
+      }
+      title="팀이 커질수록, 숫자가 증명해요"
+    />
+  ),
+};
