@@ -1,0 +1,222 @@
+/* 가능한 시간 (AvailabilityModule) — 모든 규칙은 .availability… 클래스 아래, 토큰만.
+ * 고른 칸은 선택 색(--nw-selected), 끄는 중인 사각형은 칠하면 옅은 선택 색, 지우면 빗금.
+ * 위아래로 이어진 고른 칸은 모서리를 펴서 한 덩어리로 보인다(data-above · data-below).
+ *
+ * Motion
+ * - 칸이 칠해질 때 색이 번지고 살짝 튄다(nw-pop — 거리 × --nw-motion). 끄는 동안 미리보기는 즉시(따라오는 느낌).
+ * - 요약 줄은 바뀔 때마다 떠오른다(nw-rise-in × --i, key가 내용).
+ * Reduced motion: scale 0 — 색만 바뀐다.
+ */
+.availability {
+  container: availability / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+}
+
+.availability-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.availability-zone {
+  width: 13rem;
+  max-width: 100%;
+}
+.availability-tools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.availability-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--nw-info-strong);
+}
+
+/* ---- 격자 -------------------------------------------------------------- */
+.availability-scroller {
+  max-height: 20rem;
+  overflow: auto;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-box);
+  background: var(--nw-card);
+  overscroll-behavior: contain;
+}
+.availability-grid {
+  --_time: 4.25rem;
+  --_row: 14px;
+
+  min-width: 26rem;
+}
+.availability-head,
+.availability-row {
+  display: grid;
+  grid-template-columns: var(--_time) repeat(7, minmax(0, 1fr));
+}
+.availability-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  border-bottom: var(--nw-border-width) solid var(--nw-line);
+  background: var(--nw-card);
+}
+.availability-day {
+  padding: 6px 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-weight: var(--nw-weight-medium);
+  text-align: center;
+}
+.availability-day[data-weekend] {
+  color: var(--nw-ink-subtle);
+}
+
+.availability-body {
+  position: relative;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: crosshair;
+}
+.availability-row {
+  height: var(--_row);
+}
+.availability-time {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  padding-inline: 6px;
+  background: var(--nw-card);
+  color: var(--nw-ink-subtle);
+  font-size: 11px;
+  line-height: 1;
+  text-align: end;
+  white-space: nowrap;
+  /* 시각은 줄 위 선에 걸친다 */
+  translate: 0 -5px;
+}
+.availability-row:first-child .availability-time {
+  translate: 0 2px;
+}
+
+.availability-cell {
+  position: relative;
+  border-inline-start: var(--nw-border-width) solid var(--nw-line);
+  outline: none;
+  transition: background-color var(--nw-transition-fast);
+}
+.availability-row[data-hour] .availability-cell {
+  border-top: var(--nw-border-width) solid var(--nw-line);
+}
+.availability-row:not([data-hour]) .availability-cell {
+  border-top: var(--nw-border-width) dashed color-mix(in srgb, var(--nw-line) 55%, transparent);
+}
+.availability-cell[data-on] {
+  border-top-color: transparent;
+  /* 옆 요일과 붙지 않게 양옆을 조금 띄운다 */
+  margin-inline: 2px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--nw-selected) 85%, transparent);
+  /* 칠해지는 순간 한 번 튄다 — 선택자가 새로 맞을 때 애니메이션이 시작된다 */
+  animation: nw-pop var(--nw-transition-base) var(--nw-ease-out);
+}
+.availability-cell[data-above] {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+.availability-cell[data-below] {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.availability-body[data-dragging] .availability-cell {
+  transition: none;
+}
+.availability-cell[data-preview='on'] {
+  background: color-mix(in srgb, var(--nw-selected) 45%, transparent);
+}
+.availability-cell[data-preview='off'] {
+  background: repeating-linear-gradient(
+    -45deg,
+    color-mix(in srgb, var(--nw-error) 22%, transparent) 0 3px,
+    transparent 3px 6px
+  );
+}
+.availability-cell:focus-visible {
+  z-index: 1;
+  box-shadow: var(--nw-focus-ring-inset);
+}
+@media (hover: hover) and (pointer: fine) {
+  .availability-body:not([data-dragging]) .availability-cell:not([data-on]):hover {
+    background: var(--nw-selected-soft);
+  }
+}
+
+.availability-keys {
+  margin: -4px 0 0;
+}
+
+/* ---- 요약 -------------------------------------------------------------- */
+.availability-summary {
+  display: grid;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: var(--nw-border-width) solid var(--nw-line);
+}
+.availability-summary-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.availability-summary-title {
+  margin: 0;
+  font-size: var(--nw-text-sm);
+  font-weight: var(--nw-weight-strong);
+}
+.availability-lines {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.availability-line {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  gap: 8px;
+  font-size: var(--nw-text-sm);
+  animation: nw-rise-in var(--nw-transition-base) both;
+  animation-delay: calc(min(var(--i, 0), 6) * 30ms);
+}
+.availability-line-days {
+  font-weight: var(--nw-weight-strong);
+}
+.availability-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+/* 좁은 카드 — 시각 칸을 줄이고, 요약은 요일 아래 시간 */
+@container availability (max-width: 420px) {
+  .availability-grid {
+    --_time: 3.25rem;
+  }
+  .availability-time {
+    font-size: 10px;
+  }
+  .availability-line {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .availability-zone {
+    width: 100%;
+  }
+}

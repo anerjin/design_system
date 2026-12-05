@@ -75,6 +75,7 @@ import { BudgetModule } from '../modules/BudgetModule';
 import { TodoModule } from '../modules/TodoModule';
 import { TimeTrackerModule } from '../modules/TimeTrackerModule';
 import { PomodoroModule } from '../modules/PomodoroModule';
+import { AvailabilityModule } from '../modules/AvailabilityModule';
 import { HeatmapModule } from '../modules/HeatmapModule';
 import '../../../../packages/neowave/src/styles/examples.css';
 import '../modules/modules.css';
@@ -117,6 +118,7 @@ const components: Record<string, ComponentType> = {
   'todo': TodoModule,
   'time-tracker': TimeTrackerModule,
   'pomodoro': PomodoroModule,
+  'availability': AvailabilityModule,
   'chat': ChatModule,
   'comments': CommentsModule,
   'notification-center': NotificationCenterModule,

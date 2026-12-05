@@ -393,6 +393,17 @@ export const moduleCatalog: ModuleDefinition[] = [
     source: 'PomodoroModule.tsx',
   },
   {
+    id: 'availability',
+    pageId: 'NW-M-AVAILABILITY',
+    title: '가능한 시간',
+    description: '요일별로 가능한 시간을 끌어서 칠하고 매주 반복으로 저장하세요.',
+    category: '업무 관리',
+    icon: 'calendar-range',
+    components: ['Select', 'Badge', 'EmptyState', 'FieldsetHint', 'Button', 'Icon'],
+    source: 'AvailabilityModule.tsx',
+    wide: true,
+  },
+  {
     id: 'chat',
     pageId: 'NW-M-CHAT',
     title: '메신저',
