@@ -15,8 +15,9 @@ import {
   Badge,
   Button,
   Checkbox,
-  Highlight,
+  EmptyState,
   Icon,
+  Join,
   Kbd,
   Modal,
   Progress,
@@ -320,24 +321,20 @@ export function PhotoGalleryModule() {
       }}
     >
       <div className="photo-gallery-toolbar">
-        <Highlight className="photo-gallery-albums" role="group" aria-label="앨범" itemSelector=".photo-gallery-chip">
+        <Join segmented aria-label="앨범" className="photo-gallery-albums">
           {ALBUMS.map((item) => (
-            <button
+            <Button
               key={item.id}
-              type="button"
-              className="photo-gallery-chip"
+              size="sm"
               aria-pressed={album === item.id}
-              data-active={album === item.id ? '' : undefined}
+              leftIcon={item.id === 'favorites' ? <Icon name="heart" size={13} /> : undefined}
               onClick={() => changeAlbum(item.id)}
             >
-              {item.id === 'favorites' && <Icon name="heart" size={13} />}
               {item.label}
-              <span className="photo-gallery-chip-count">
-                <SlidingNumber value={count(item.id)} />
-              </span>
-            </button>
+              <Badge size="sm" count={count(item.id)} />
+            </Button>
           ))}
-        </Highlight>
+        </Join>
 
         <div className="photo-gallery-actions" data-mode={selecting ? 'select' : 'browse'}>
           {selecting ? (
@@ -391,16 +388,18 @@ export function PhotoGalleryModule() {
       )}
 
       {shown.length === 0 ? (
-        <div className="photo-gallery-empty" role="status">
-          <span className="photo-gallery-empty-icon">
-            <Icon name="heart" size={20} />
-          </span>
-          <strong>아직 즐겨찾기한 사진이 없어요</strong>
-          <p className="module-small">사진을 크게 열고 하트를 눌러 이 앨범에 모아 보세요.</p>
-          <Button size="sm" variant="outline" onClick={() => changeAlbum('all')}>
-            전체 사진 보기
-          </Button>
-        </div>
+        <EmptyState
+          role="status"
+          variant="dashed"
+          icon={<Icon name="heart" />}
+          title="아직 즐겨찾기한 사진이 없어요"
+          description="사진을 크게 열고 하트를 눌러 이 앨범에 모아 보세요."
+          actions={
+            <Button size="sm" variant="outline" onClick={() => changeAlbum('all')}>
+              전체 사진 보기
+            </Button>
+          }
+        />
       ) : (
         <ul
           ref={gridRef}
@@ -487,8 +486,8 @@ export function PhotoGalleryModule() {
               <Button
                 size="sm"
                 variant="ghost"
-                className="photo-gallery-like"
-                aria-pressed={favorites.includes(current.id)}
+                color="error"
+                pressed={favorites.includes(current.id)}
                 leftIcon={<Icon name="heart" size={14} />}
                 onClick={() => toggleFavorite(current.id)}
               >

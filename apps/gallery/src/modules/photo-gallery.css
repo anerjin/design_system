@@ -3,7 +3,7 @@
  * Motion
  *  - grid: tiles rise in staggered on mount; changing the album runs a View Transition in which every tile
  *    glides to its new place (others fade in/out). Without View Transitions new tiles simply rise in.
- *  - album chips: one pill glides between them (Highlight); counts roll (SlidingNumber).
+ *  - album picker: Join segmented — its highlight glides between albums; counts pop (Badge count).
  *  - open / close: the tile's photo flies into the lightbox and back (shared-element View Transition named
  *    photo-gallery-hero). Fallback: the Modal's fade/scale plus the photo's own fade-scale.
  *  - lightbox: next/prev slides the photo in from that side, the counter rolls, the thumbnail strip scrolls
@@ -26,54 +26,11 @@
   justify-content: space-between;
   gap: 10px 16px;
 }
+/* Album picker is Join segmented; on a narrow card it scrolls instead of overflowing */
 .photo-gallery-albums {
-  --_bg: var(--nw-accent-soft);
-  --_radius: var(--nw-radius-pill);
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px;
-  min-width: 0;
-}
-.photo-gallery-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: var(--nw-control-sm);
-  padding: 0 12px;
-  border: 0;
-  border-radius: var(--nw-radius-pill);
-  background: transparent;
-  color: var(--nw-ink-muted);
-  font: inherit;
-  font-size: var(--nw-control-fs-sm);
-  font-weight: 500;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    color var(--nw-transition-fast),
-    scale var(--nw-spring-press);
-}
-.photo-gallery-chip[aria-pressed='true'] {
-  color: var(--nw-ink);
-  font-weight: 600;
-}
-.photo-gallery-chip:active {
-  scale: var(--nw-scale-press);
-}
-.photo-gallery-chip:focus-visible {
-  outline: none;
-  box-shadow: var(--nw-focus-ring);
-}
-@media (hover: hover) and (pointer: fine) {
-  .photo-gallery-chip:hover {
-    color: var(--nw-ink);
-  }
-}
-.photo-gallery-chip-count {
-  font-size: var(--nw-text-xs);
-  font-weight: 500;
-  color: var(--nw-ink-muted);
-  font-variant-numeric: tabular-nums;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: thin;
 }
 .photo-gallery-actions {
   display: flex;
@@ -261,32 +218,6 @@
 }
 
 /* ---- Empty ------------------------------------------------------------- */
-.photo-gallery-empty {
-  display: grid;
-  justify-items: center;
-  gap: 8px;
-  padding: 48px 16px;
-  border: var(--nw-border-width) dashed var(--nw-line-strong);
-  border-radius: var(--nw-radius-lg);
-  text-align: center;
-  font-size: var(--nw-text-sm);
-  animation: nw-rise-in var(--nw-duration-base) var(--nw-ease-out);
-}
-.photo-gallery-empty > p {
-  margin: 0 0 6px;
-  word-break: keep-all;
-}
-.photo-gallery-empty-icon {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  margin-bottom: 4px;
-  border-radius: 50%;
-  background: var(--nw-elevated);
-  color: var(--nw-ink-muted);
-}
-
 /* ---- Lightbox ---------------------------------------------------------- */
 .photo-gallery-box > .nw-modal__body {
   padding: 16px;
@@ -321,13 +252,6 @@
   .photo-gallery-keys {
     display: none;
   }
-}
-.photo-gallery-like[aria-pressed='true'] {
-  color: var(--nw-error-strong);
-}
-.photo-gallery-like[aria-pressed='true'] > svg {
-  fill: currentColor;
-  animation: nw-pop var(--nw-spring-bounce);
 }
 
 .photo-gallery-viewer {
