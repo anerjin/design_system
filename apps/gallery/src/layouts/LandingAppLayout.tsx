@@ -73,9 +73,9 @@ function AppHero({ onDownload }: { onDownload: (store: StoreId) => void }) {
               </span>
             </span>
             <span className="landing-app-proof-item">
-              <AvatarGroup aria-hidden="true">
+              <AvatarGroup size="xs" aria-hidden="true">
                 {PROOF.map((name) => (
-                  <Avatar key={name} size="xs" name={name} initials={name.slice(1, 2)} />
+                  <Avatar key={name} name={name} initials={name.slice(1, 2)} />
                 ))}
               </AvatarGroup>
               <span>

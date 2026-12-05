@@ -12,7 +12,7 @@ export function AppStoreButtons({ onPick, size = 'lg' }: { onPick: (store: Store
           key={store.id}
           type="button"
           size={size}
-          color="neutral"
+          color="primary"
           className="landing-app-store"
           leftIcon={<Icon name={store.icon} size={20} />}
           aria-haspopup="dialog"
