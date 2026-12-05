@@ -639,6 +639,7 @@ export function AdminOrdersLayout() {
                 min={0}
                 max={refundable(refundFor)}
                 step={1000}
+                grouping
                 value={refundAmount}
                 onChange={setRefundAmount}
                 aria-describedby={`${uid}-refund-hint`}
