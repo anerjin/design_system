@@ -20,12 +20,14 @@ const SIZE: Record<Size, string> = {
   xl: 'nw-checkbox--xl',
 };
 
+export type ChoiceVariant = 'default' | 'chip';
+
 export interface CheckboxProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'size'> {
   /** 색상 */
   color?: Color;
 
   /**
-   * 크기
+   * 크기. chip이면 기본 sm
    * @default 'md'
    */
   size?: Size;
@@ -33,8 +35,15 @@ export interface CheckboxProps extends Omit<React.InputHTMLAttributes<HTMLInputE
   /** 라벨 텍스트. 주면 클릭 가능한 라벨로 감싼다 */
   label?: React.ReactNode;
 
-  /** 라벨 아래 보조 설명 */
+  /** 라벨 아래 보조 설명(chip에서는 쓰지 않는다) */
   description?: React.ReactNode;
+
+  /**
+   * 모양. chip은 라벨 전체가 알약이 되어 고르면 선택 색으로 찬다(관심 주제·태그 필터처럼 여러 개를 고를 때).
+   * CheckboxGroup 안에 두면 알약이 가로로 줄 바꿈하며 놓인다
+   * @default 'default'
+   */
+  variant?: ChoiceVariant;
 
   /**
    * 부분 선택 상태
@@ -53,13 +62,15 @@ export interface CheckboxProps extends Omit<React.InputHTMLAttributes<HTMLInputE
  * ```tsx
  * <Checkbox label="약관에 동의합니다" color="primary" />
  * <Checkbox indeterminate />
+ * <Checkbox variant="chip" label="디자인 팁" checked={on} onChange={(e) => setOn(e.target.checked)} />
  * ```
  */
 export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(({
   color,
-  size = 'md',
+  size,
   label,
   description,
+  variant = 'default',
   indeterminate = false,
   className,
   ...props
@@ -83,12 +94,21 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(({
     <input
       ref={setRefs}
       type="checkbox"
-      className={cx('nw-checkbox', color && COLOR[color], SIZE[size], className)}
+      className={cx('nw-checkbox', color && COLOR[color], SIZE[size ?? (variant === 'chip' ? 'sm' : 'md')], className)}
       {...props}
     />
   );
 
   if (!label) return input;
+
+  if (variant === 'chip') {
+    return (
+      <label className="nw-chip">
+        {input}
+        <span className="nw-chip__label">{label}</span>
+      </label>
+    );
+  }
 
   return (
     <label className="nw-checkbox-label">

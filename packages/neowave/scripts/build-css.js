@@ -97,6 +97,7 @@ const REQUIRED = [
   '.nw-highlight-text__mark',
   '.nw-legend__swatch',
   '.nw-action-bar__bar',
+  '.nw-chip__label',
   '.nw-card',
   '.nw-modal',
   '.nw-input',

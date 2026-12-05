@@ -1,0 +1,85 @@
+/* NEOWAVE chip — Checkbox / Radio variant="chip"
+ *
+ *   label.nw-chip                  the whole pill is the click target
+ *     input.nw-checkbox | .nw-radio  the native control, small (size sm by default)
+ *     .nw-chip__label              text (and any count badge)
+ *
+ * Checked: the pill takes the selected tint (border --nw-selected, fill --nw-selected-soft); the box draws
+ * its own mark. Inside CheckboxGroup / RadioGroup the items wrap in a row.
+ *
+ * Motion: border and fill ease (--nw-transition-fast); pressing springs the pill (--nw-spring-press).
+ * The focus ring is drawn on the pill, not on the small box inside it.
+ */
+@layer components {
+  .nw-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2rem;
+    padding: 0.25rem 0.75rem 0.25rem 0.625rem;
+    border: var(--nw-border-width) solid var(--nw-line);
+    border-radius: var(--nw-radius-button);
+    background: var(--nw-card);
+    color: var(--nw-ink);
+    font-size: var(--nw-control-fs-sm);
+    line-height: 1.25rem;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      border-color var(--nw-transition-fast),
+      background-color var(--nw-transition-fast),
+      scale var(--nw-spring-press);
+  }
+
+  .nw-chip > .nw-checkbox,
+  .nw-chip > .nw-radio {
+    flex: none;
+    margin: 0;
+  }
+
+  .nw-chip__label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-width: 0;
+    white-space: nowrap;
+  }
+
+  .nw-chip:has(> :checked) {
+    border-color: var(--nw-selected);
+    background: var(--nw-selected-soft);
+  }
+
+  .nw-chip:has(> :focus-visible) {
+    outline: var(--nw-focus-width) solid var(--nw-focus-color);
+    outline-offset: var(--nw-focus-offset);
+  }
+  .nw-chip > .nw-checkbox:focus-visible,
+  .nw-chip > .nw-radio:focus-visible {
+    outline: none;
+  }
+
+  .nw-chip:active:not(:has(> :disabled)) {
+    scale: var(--nw-scale-press);
+  }
+
+  .nw-chip:has(> :disabled) {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .nw-chip:hover:not(:has(> :checked, > :disabled)) {
+      border-color: var(--nw-line-strong);
+    }
+  }
+
+  /* In a group the chips wrap in a row, closer than inline checkboxes */
+  .nw-checkbox-group__items:has(> .nw-chip),
+  .nw-radio-group__items:has(> .nw-chip) {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+}

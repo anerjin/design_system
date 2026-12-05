@@ -21,6 +21,7 @@ const meta: Meta<typeof Radio> = {
         { name: 'description', type: 'ReactNode' },
         { name: 'color', type: 'neutral | primary | … | error' },
         { name: 'size', type: 'xs | sm | md | lg | xl', defaultValue: 'md' },
+        { name: 'variant', type: "'default' | 'chip'", defaultValue: "'default'", description: 'chip = 라벨 전체가 알약(하나만 고르는 분류 필터)' },
       ],
     },
   },
@@ -105,6 +106,22 @@ export const Group: StoryObj<typeof RadioGroup> = {
           <Radio value="exp" label="빠른 배송" />
         </RadioGroup>
       </div>
+    );
+  },
+};
+
+/** `variant="chip"` — 하나만 고르는 분류 필터. 방향키로 옮겨 가며 고른다(네이티브 라디오) */
+export const Chip: StoryObj<typeof RadioGroup> = {
+  parameters: { layout: 'padded' },
+  render: () => {
+    const [tag, setTag] = useState('all');
+    return (
+      <RadioGroup aria-label="분류 필터" name="tag" value={tag} onChange={(event) => setTag(event.target.value)}>
+        <Radio variant="chip" value="all" label="전체" />
+        <Radio variant="chip" value="writing" label="글쓰기" />
+        <Radio variant="chip" value="code" label="코드" />
+        <Radio variant="chip" value="data" label="데이터" />
+      </RadioGroup>
     );
   },
 };

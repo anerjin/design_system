@@ -21,6 +21,7 @@ const meta: Meta<typeof Checkbox> = {
         { name: 'indeterminate', type: 'boolean', defaultValue: 'false' },
         { name: 'color', type: 'neutral | primary | … | error' },
         { name: 'size', type: 'xs | sm | md | lg | xl', defaultValue: 'md' },
+        { name: 'variant', type: "'default' | 'chip'", defaultValue: "'default'", description: 'chip = 라벨 전체가 알약(여러 개 고르는 주제·태그)' },
       ],
     },
   },
@@ -115,5 +116,19 @@ export const Group: StoryObj<typeof CheckboxGroup> = {
         <Checkbox label="개인정보 처리방침 (필수)" value="privacy" />
       </CheckboxGroup>
     </div>
+  ),
+};
+
+/** `variant="chip"` — 라벨 전체가 알약. 고르면 선택 색으로 차고, 그룹 안에서는 가로로 줄 바꿈한다 */
+export const Chip: StoryObj<typeof CheckboxGroup> = {
+  parameters: { layout: 'padded' },
+  render: () => (
+    <CheckboxGroup label="받고 싶은 소식" style={{ maxWidth: 420 }}>
+      <Checkbox variant="chip" label="제품 업데이트" value="product" defaultChecked />
+      <Checkbox variant="chip" label="디자인 팁" value="tips" defaultChecked />
+      <Checkbox variant="chip" label="개발 가이드" value="dev" />
+      <Checkbox variant="chip" label="이벤트·웨비나" value="event" />
+      <Checkbox variant="chip" label="채용 소식" value="jobs" disabled />
+    </CheckboxGroup>
   ),
 };

@@ -191,7 +191,7 @@ export type { TooltipProps, TooltipPlacement, TooltipAlign, TooltipShortcutProps
 /* Data input                                                          */
 /* ------------------------------------------------------------------ */
 export { Checkbox, CheckboxGroup } from './Checkbox';
-export type { CheckboxProps, CheckboxGroupProps } from './Checkbox';
+export type { CheckboxProps, CheckboxGroupProps, ChoiceVariant } from './Checkbox';
 
 export { Composer } from './Composer';
 export type { ComposerProps, ComposerLayout, ComposerSubmitKey } from './Composer';

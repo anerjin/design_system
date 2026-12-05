@@ -1,4 +1,5 @@
 import React, { createContext, forwardRef, useContext } from 'react';
+import type { ChoiceVariant } from './Checkbox';
 import { cx, type Color, type Size } from './utils';
 
 const COLOR: Record<Color, string> = {
@@ -39,7 +40,7 @@ export interface RadioProps extends Omit<React.InputHTMLAttributes<HTMLInputElem
   color?: Color;
 
   /**
-   * 크기
+   * 크기. chip이면 기본 sm
    * @default 'md'
    */
   size?: Size;
@@ -47,8 +48,15 @@ export interface RadioProps extends Omit<React.InputHTMLAttributes<HTMLInputElem
   /** 라벨 텍스트. 주면 클릭 가능한 라벨로 감싼다 */
   label?: React.ReactNode;
 
-  /** 라벨 아래 보조 설명 */
+  /** 라벨 아래 보조 설명(chip에서는 쓰지 않는다) */
   description?: React.ReactNode;
+
+  /**
+   * 모양. chip은 라벨 전체가 알약이 되어 고르면 선택 색으로 찬다(하나만 고르는 분류 필터).
+   * RadioGroup 안에 두면 알약이 가로로 줄 바꿈하며 놓인다
+   * @default 'default'
+   */
+  variant?: ChoiceVariant;
 }
 
 /**
@@ -59,13 +67,15 @@ export interface RadioProps extends Omit<React.InputHTMLAttributes<HTMLInputElem
  * @example
  * ```tsx
  * <Radio name="plan" value="basic" label="베이직" />
+ * <Radio variant="chip" name="tag" value="design" label="디자인" />
  * ```
  */
 export const Radio = forwardRef<HTMLInputElement, RadioProps>(({
   color,
-  size = 'md',
+  size,
   label,
   description,
+  variant = 'default',
   className,
   name,
   checked,
@@ -83,7 +93,7 @@ export const Radio = forwardRef<HTMLInputElement, RadioProps>(({
     <input
       ref={ref}
       type="radio"
-      className={cx('nw-radio', color && COLOR[color], SIZE[size], className)}
+      className={cx('nw-radio', color && COLOR[color], SIZE[size ?? (variant === 'chip' ? 'sm' : 'md')], className)}
       name={resolvedName}
       value={value}
       checked={resolvedChecked}
@@ -93,6 +103,15 @@ export const Radio = forwardRef<HTMLInputElement, RadioProps>(({
   );
 
   if (!label) return input;
+
+  if (variant === 'chip') {
+    return (
+      <label className="nw-chip">
+        {input}
+        <span className="nw-chip__label">{label}</span>
+      </label>
+    );
+  }
 
   return (
     <label className="nw-radio-label">
