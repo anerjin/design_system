@@ -179,6 +179,8 @@ import {
   ChevronsUp,
   Ticket,
   MapPin,
+  Pin,
+  PinOff,
   Flame,
   TrainFront,
   Award,
@@ -420,6 +422,8 @@ export const ICONS = {
   // 랜딩(앱 소개·행사·에이전시)
   ticket: Ticket,
   'map-pin': MapPin,
+  pin: Pin,
+  'pin-off': PinOff,
   flame: Flame,
   'train-front': TrainFront,
   award: Award,
