@@ -13,6 +13,9 @@ import { SettingsLayout } from '../layouts/SettingsLayout';
 import { StorefrontLayout } from '../layouts/StorefrontLayout';
 import { ErrorPagesLayout } from '../layouts/ErrorPagesLayout';
 import { KanbanBoardLayout } from '../layouts/KanbanBoardLayout';
+import { AdminUsersLayout } from '../layouts/AdminUsersLayout';
+import { AdminOrdersLayout } from '../layouts/AdminOrdersLayout';
+import { AdminLogsLayout } from '../layouts/AdminLogsLayout';
 import { ArticleLayout } from '../layouts/ArticleLayout';
 import { LandingLayout } from '../layouts/LandingLayout';
 import { LandingAppLayout } from '../layouts/LandingAppLayout';
@@ -42,6 +45,9 @@ const examples = {
   'storefront': StorefrontLayout,
   'error-pages': ErrorPagesLayout,
   'kanban-board': KanbanBoardLayout,
+  'admin-users': AdminUsersLayout,
+  'admin-orders': AdminOrdersLayout,
+  'admin-logs': AdminLogsLayout,
   'article': ArticleLayout,
   'landing': LandingLayout,
   'landing-app': LandingAppLayout,

@@ -1,0 +1,40 @@
+/* 관리 콘솔 공용 틀 (AdminConsole.tsx) — 사용자·주문·로그 관리 화면. Scope every rule under .admin-console-… classes; tokens only.
+ *
+ * The frame is the layout area's height; the sidebar stays put and the main column scrolls on its own
+ * (an inline-size container, so each screen reacts to its own width with @container admin-console).
+ * Motion comes from the parts: the sidebar folds (WorkspaceSidebar), the heading rises in (SectionHeading).
+ */
+.admin-console {
+  position: relative;
+  height: max(600px, calc(100dvh - var(--shell-header, 56px) - 72px));
+  min-width: 0;
+  overflow: hidden;
+  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
+  background: var(--nw-elevated);
+  color: var(--nw-ink);
+  font-size: var(--nw-text-sm);
+}
+.admin-console-main {
+  container: admin-console / inline-size;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.admin-console-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 20px;
+  padding: 24px 28px 40px;
+}
+.admin-console-main :focus-visible[tabindex='-1'] {
+  outline: none; /* the heading takes focus when the screen opens from the menu; it is not a control */
+}
+
+@container admin-console (max-width: 560px) {
+  .admin-console-content {
+    gap: 16px;
+    padding: 16px 16px 24px;
+  }
+}

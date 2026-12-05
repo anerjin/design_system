@@ -2,11 +2,13 @@ import './users-admin.css';
 import { useEffect, useId, useRef, useState } from 'react';
 import {
   ActionBar,
+  Alert,
   AutoHeight,
   Avatar,
   AvatarLabel,
   Badge,
   Button,
+  DescriptionList,
   Dropdown,
   EmptyState,
   Fieldset,
@@ -18,14 +20,16 @@ import {
   Select,
   Table,
   Tabs,
+  Timeline,
   cx,
+  type TimelineItem,
   type SortConfig,
   type TableColumn,
 } from '@neowave/core';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { newId } from '../shared/ids';
 import { useElementWidth } from '../shared/size';
-import { dateTime, relativeTime } from '../shared/time';
+import { dateTime, longDate, relativeTime } from '../shared/time';
 import { emailError } from '../shared/validate';
 
 type Role = 'admin' | 'member' | 'viewer';
@@ -39,6 +43,30 @@ interface User {
   status: Status;
   /** null이면 아직 한 번도 로그인하지 않았다 (초대 대기) */
   lastSeen: number | null;
+  team: string;
+  /** 가입(초대)한 때 */
+  joinedAt: number;
+  /** 2단계 인증을 켰는지 */
+  twoFactor: boolean;
+}
+
+/** 상세 시트의 최근 활동 한 줄 */
+interface UserEvent {
+  id: string;
+  at: number;
+  text: string;
+}
+
+export type UsersAdminUser = User;
+
+export interface UsersAdminModuleProps {
+  /**
+   * 이름을 누르면 오른쪽에서 상세 시트(역할·팀·보안·최근 활동, 비활성화·삭제)가 열린다 — 관리 화면(NW-L-ADMIN-USERS)용
+   * @default false
+   */
+  details?: boolean;
+  /** 사용자 목록이 바뀔 때마다 — 화면 위 지표·내보내기에 쓴다 */
+  onUsersChange?: (users: readonly UsersAdminUser[]) => void;
 }
 
 interface Filters {
@@ -53,13 +81,14 @@ const ROLES: { value: Role; label: string; hint: string }[] = [
   { value: 'viewer', label: '뷰어', hint: '읽기 전용으로 둘러보고 댓글을 남깁니다.' },
 ];
 const ROLE_OPTIONS = ROLES.map(({ value, label }) => ({ value, label }));
-const roleLabel = (role: Role) => ROLES.find((item) => item.value === role)?.label ?? role;
+export const roleLabel = (role: Role) => ROLES.find((item) => item.value === role)?.label ?? role;
 
 const STATUS: Record<Status, { label: string; color?: 'success' | 'info' }> = {
   active: { label: '활성', color: 'success' },
   invited: { label: '초대됨', color: 'info' },
   inactive: { label: '비활성' },
 };
+export const statusLabel = (status: Status) => STATUS[status].label;
 const STATUS_TABS: { key: Filters['status']; label: string }[] = [
   { key: 'all', label: '전체' },
   { key: 'active', label: '활성' },
@@ -74,18 +103,18 @@ const now = Date.now();
 const DOMAIN = 'neowave.example';
 
 const seed: User[] = [
-  { id: 'u01', name: '김서준', email: `seojun.kim@${DOMAIN}`, role: 'admin', status: 'active', lastSeen: now - 4 * MIN },
-  { id: 'u02', name: '이하윤', email: `hayun.lee@${DOMAIN}`, role: 'admin', status: 'active', lastSeen: now - 2 * HOUR },
-  { id: 'u03', name: '박지호', email: `jiho.park@${DOMAIN}`, role: 'member', status: 'active', lastSeen: now - 26 * HOUR },
-  { id: 'u04', name: '정민재', email: `minjae.jung@${DOMAIN}`, role: 'member', status: 'active', lastSeen: now - 35 * MIN },
-  { id: 'u05', name: '강소율', email: `soyul.kang@${DOMAIN}`, role: 'viewer', status: 'invited', lastSeen: null },
-  { id: 'u06', name: '조현우', email: `hyunwoo.cho@${DOMAIN}`, role: 'member', status: 'active', lastSeen: now - 6 * HOUR },
-  { id: 'u07', name: '최유나', email: `yuna.choi@${DOMAIN}`, role: 'member', status: 'active', lastSeen: now - 3 * DAY },
-  { id: 'u08', name: '윤채원', email: `chaewon.yoon@${DOMAIN}`, role: 'viewer', status: 'active', lastSeen: now - 12 * DAY },
-  { id: 'u09', name: '장도윤', email: `doyun.jang@${DOMAIN}`, role: 'member', status: 'inactive', lastSeen: now - 94 * DAY },
-  { id: 'u10', name: '임서아', email: `seoa.lim@${DOMAIN}`, role: 'member', status: 'invited', lastSeen: null },
-  { id: 'u11', name: '한지민', email: `jimin.han@${DOMAIN}`, role: 'viewer', status: 'active', lastSeen: now - 8 * DAY },
-  { id: 'u12', name: '오태양', email: `taeyang.oh@${DOMAIN}`, role: 'viewer', status: 'inactive', lastSeen: now - 41 * DAY },
+  { id: 'u01', name: '김서준', email: `seojun.kim@${DOMAIN}`, role: 'admin', status: 'active', lastSeen: now - 4 * MIN, team: '플랫폼', joinedAt: now - 820 * DAY, twoFactor: true },
+  { id: 'u02', name: '이하윤', email: `hayun.lee@${DOMAIN}`, role: 'admin', status: 'active', lastSeen: now - 2 * HOUR, team: '디자인', joinedAt: now - 640 * DAY, twoFactor: true },
+  { id: 'u03', name: '박지호', email: `jiho.park@${DOMAIN}`, role: 'member', status: 'active', lastSeen: now - 26 * HOUR, team: '플랫폼', joinedAt: now - 410 * DAY, twoFactor: true },
+  { id: 'u04', name: '정민재', email: `minjae.jung@${DOMAIN}`, role: 'member', status: 'active', lastSeen: now - 35 * MIN, team: '모바일', joinedAt: now - 300 * DAY, twoFactor: false },
+  { id: 'u05', name: '강소율', email: `soyul.kang@${DOMAIN}`, role: 'viewer', status: 'invited', lastSeen: null, team: '마케팅', joinedAt: now - 2 * DAY, twoFactor: false },
+  { id: 'u06', name: '조현우', email: `hyunwoo.cho@${DOMAIN}`, role: 'member', status: 'active', lastSeen: now - 6 * HOUR, team: '모바일', joinedAt: now - 260 * DAY, twoFactor: true },
+  { id: 'u07', name: '최유나', email: `yuna.choi@${DOMAIN}`, role: 'member', status: 'active', lastSeen: now - 3 * DAY, team: '디자인', joinedAt: now - 190 * DAY, twoFactor: false },
+  { id: 'u08', name: '윤채원', email: `chaewon.yoon@${DOMAIN}`, role: 'viewer', status: 'active', lastSeen: now - 12 * DAY, team: '마케팅', joinedAt: now - 150 * DAY, twoFactor: true },
+  { id: 'u09', name: '장도윤', email: `doyun.jang@${DOMAIN}`, role: 'member', status: 'inactive', lastSeen: now - 94 * DAY, team: '플랫폼', joinedAt: now - 500 * DAY, twoFactor: false },
+  { id: 'u10', name: '임서아', email: `seoa.lim@${DOMAIN}`, role: 'member', status: 'invited', lastSeen: null, team: '모바일', joinedAt: now - 5 * DAY, twoFactor: false },
+  { id: 'u11', name: '한지민', email: `jimin.han@${DOMAIN}`, role: 'viewer', status: 'active', lastSeen: now - 8 * DAY, team: '고객 지원', joinedAt: now - 90 * DAY, twoFactor: true },
+  { id: 'u12', name: '오태양', email: `taeyang.oh@${DOMAIN}`, role: 'viewer', status: 'inactive', lastSeen: now - 41 * DAY, team: '고객 지원', joinedAt: now - 230 * DAY, twoFactor: false },
 ];
 
 const ALL: Filters = { query: '', role: 'all', status: 'all' };
@@ -106,7 +135,19 @@ const subject = (list: User[]) => (list.length === 1 ? `${list[0].name} 님` : `
 
 type Confirm = { kind: 'delete' | 'deactivate'; targets: User[] };
 
-export function UsersAdminModule() {
+/** 상세 시트의 최근 활동 — 데이터로 아는 일(가입·초대·로그인·2단계 인증) */
+const pastEvents = (user: User): UserEvent[] => {
+  const list: UserEvent[] = [
+    user.status === 'invited'
+      ? { id: 'invited', at: user.joinedAt, text: '초대 메일을 받음' }
+      : { id: 'joined', at: user.joinedAt, text: '워크스페이스에 가입' },
+  ];
+  if (user.twoFactor) list.push({ id: '2fa', at: user.joinedAt + 3 * HOUR, text: '2단계 인증을 켬' });
+  if (user.lastSeen !== null) list.push({ id: 'seen', at: user.lastSeen, text: '로그인' });
+  return list;
+};
+
+export function UsersAdminModule({ details = false, onUsersChange }: UsersAdminModuleProps = {}) {
   const id = useId();
   const root = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -130,9 +171,15 @@ export function UsersAdminModule() {
   const [inviteRole, setInviteRole] = useState<Role>('member');
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
+  const [detailId, setDetailId] = useState<string | null>(null);
+  const [events, setEvents] = useState<Record<string, UserEvent[]>>({});
+  const lastDetail = useRef<User | null>(null);
   // 좁은 카드에서는 일괄 작업 버튼을 아이콘만 남긴다(이름이 aria-label로 바뀐다). 표의 쌓인 배치는 CSS 컨테이너 쿼리가 맡는다
   const compact = useElementWidth(root) < 520;
   useEffect(() => () => timers.current.forEach((timer) => window.clearTimeout(timer)), []);
+  useEffect(() => {
+    onUsersChange?.(users);
+  }, [users, onUsersChange]);
   const later = (run: () => void, ms: number) => {
     timers.current.push(window.setTimeout(run, ms));
   };
@@ -148,6 +195,18 @@ export function UsersAdminModule() {
   const commonRole = count > 0 && selectedUsers.every((user) => user.role === selectedUsers[0].role) ? selectedUsers[0].role : null;
   if (confirm) lastConfirm.current = confirm;
   const shownConfirm = confirm ?? lastConfirm.current;
+  // 상세 시트: 사용자가 삭제되면 닫히고, 닫히는 동안에는 마지막 모습을 보인다
+  const detailUser = users.find((user) => user.id === detailId) ?? null;
+  if (detailUser) lastDetail.current = detailUser;
+  const shownDetail = detailUser ?? lastDetail.current;
+
+  /** 이번 화면에서 한 일을 사용자의 최근 활동 맨 위에 남긴다 */
+  const logEvent = (ids: string[], text: string) =>
+    setEvents((current) => {
+      const next = { ...current };
+      for (const key of ids) next[key] = [{ id: newId('event'), at: Date.now(), text }, ...(next[key] ?? [])];
+      return next;
+    });
 
   /** 필터를 바꾸면 더는 보이지 않는 행은 선택에서 뺀다 — 일괄 작업이 숨은 사용자에게 닿지 않게 */
   const updateFilters = (patch: Partial<Filters>) => {
@@ -182,6 +241,7 @@ export function UsersAdminModule() {
   const changeRole = (user: User, role: Role) => {
     setUsers((list) => list.map((item) => (item.id === user.id ? { ...item, role } : item)));
     flashRows([user.id]);
+    logEvent([user.id], `역할이 ${roleLabel(role)}로 바뀜`);
     announce(`${user.name} 님의 역할을 ${roleLabel(role)}로 바꿨습니다.`);
   };
 
@@ -189,6 +249,7 @@ export function UsersAdminModule() {
     const ids = selectedUsers.map((user) => user.id);
     setUsers((list) => list.map((item) => (ids.includes(item.id) ? { ...item, role } : item)));
     flashRows(ids);
+    logEvent(ids, `역할이 ${roleLabel(role)}로 바뀜`);
     announce(`${subject(selectedUsers)}의 역할을 ${roleLabel(role)}로 바꿨습니다.`);
     clearSelection();
   };
@@ -198,6 +259,7 @@ export function UsersAdminModule() {
     setConfirm(null);
     setUsers((list) => list.map((item) => (ids.includes(item.id) ? { ...item, status } : item)));
     flashRows(ids);
+    logEvent(ids, status === 'inactive' ? '계정이 비활성화됨' : '계정이 다시 활성화됨');
     announce(
       status === 'inactive'
         ? `${subject(targets)}을 비활성화했습니다. 다시 활성화할 때까지 로그인할 수 없습니다.`
@@ -233,6 +295,106 @@ export function UsersAdminModule() {
     focusTable();
   };
 
+  /** 상세 시트의 안내 메일(초대 다시 보내기 · 2단계 인증 설정 안내) */
+  const sendNotice = (user: User, kind: 'invite' | '2fa') => {
+    logEvent([user.id], kind === 'invite' ? '초대 메일을 다시 받음' : '2단계 인증 설정 안내를 받음');
+    announce(
+      kind === 'invite'
+        ? `${user.email} 주소로 초대 메일을 다시 보냈습니다.`
+        : `${user.name} 님에게 2단계 인증 설정 안내를 보냈습니다.`,
+    );
+  };
+
+  const detailSheet = (user: User) => {
+    const history = [...(events[user.id] ?? []), ...pastEvents(user)].sort((a, b) => b.at - a.at).slice(0, 6);
+    const items: TimelineItem[] = history.map((event) => ({
+      id: event.id,
+      start: (
+        <time dateTime={new Date(event.at).toISOString()} title={dateTime(event.at)}>
+          {relativeTime(event.at)}
+        </time>
+      ),
+      end: event.text,
+      box: false,
+    }));
+    return (
+      <div className="users-admin-detail">
+        <div className="users-admin-detail-id">
+          <Avatar size="lg" color={user.status === 'invited' ? 'secondary' : 'neutral'} name={user.name} />
+          <div className="users-admin-detail-name">
+            <span className="users-admin-email">{user.email}</span>
+            <Badge size="sm" variant="soft" color={STATUS[user.status].color}>
+              {STATUS[user.status].label}
+            </Badge>
+          </div>
+        </div>
+        <DescriptionList
+          items={[
+            {
+              key: 'role',
+              label: <span id={`${id}-detail-role`}>역할</span>,
+              value: (
+                <Select
+                  size="sm"
+                  className="users-admin-role"
+                  aria-labelledby={`${id}-detail-role`}
+                  value={user.role}
+                  options={ROLE_OPTIONS}
+                  onChange={(event) => changeRole(user, event.target.value as Role)}
+                />
+              ),
+            },
+            { key: 'team', label: '팀', value: user.team },
+            { key: 'joined', label: user.status === 'invited' ? '초대일' : '가입일', value: longDate(user.joinedAt) },
+            {
+              key: 'seen',
+              label: '마지막 접속',
+              value: user.lastSeen === null ? '접속 기록 없음' : relativeTime(user.lastSeen),
+            },
+            {
+              key: '2fa',
+              label: '2단계 인증',
+              value: user.twoFactor ? (
+                <Badge size="sm" variant="soft" color="success">
+                  사용 중
+                </Badge>
+              ) : (
+                <>
+                  <Badge size="sm" variant="soft" color="warning">
+                    꺼짐
+                  </Badge>
+                  {user.status === 'active' && (
+                    <Button size="xs" variant="ghost" onClick={() => sendNotice(user, '2fa')}>
+                      설정 안내 보내기
+                    </Button>
+                  )}
+                </>
+              ),
+            },
+          ]}
+        />
+        {user.status === 'invited' && (
+          <Alert
+            color="info"
+            variant="soft"
+            description="초대를 아직 수락하지 않았습니다. 초대 링크는 7일 동안 유효합니다."
+            actions={
+              <Button size="sm" variant="outline" leftIcon={<Icon name="send" size={14} />} onClick={() => sendNotice(user, 'invite')}>
+                초대 다시 보내기
+              </Button>
+            }
+          />
+        )}
+        <section className="users-admin-detail-history" aria-labelledby={`${id}-history`}>
+          <h3 id={`${id}-history`} className="users-admin-detail-heading">
+            최근 활동
+          </h3>
+          <Timeline compact snapIcon items={items} />
+        </section>
+      </div>
+    );
+  };
+
   const openInvite = () => {
     setEmail('');
     setInviteRole('member');
@@ -257,6 +419,9 @@ export function UsersAdminModule() {
       role: inviteRole,
       status: 'invited',
       lastSeen: null,
+      team: '미지정',
+      joinedAt: Date.now(),
+      twoFactor: false,
     };
     setUsers((list) => [user, ...list]);
     // 지금 필터에 걸리지 않으면 필터를 풀어 새 행이 보이게 한다
@@ -272,13 +437,28 @@ export function UsersAdminModule() {
       label: '이름',
       sortable: true,
       sortFn: (a, b) => a.name.localeCompare(b.name, 'ko'),
-      render: (_, user) => (
-        <AvatarLabel
-          className="users-admin-person"
-          avatar={<Avatar size="xs" color={user.status === 'invited' ? 'secondary' : 'neutral'} name={user.name} />}
-          title={<HighlightText text={user.name} query={filters.query} />}
-        />
-      ),
+      render: (_, user) => {
+        const person = (
+          <AvatarLabel
+            className="users-admin-person"
+            avatar={<Avatar size="xs" color={user.status === 'invited' ? 'secondary' : 'neutral'} name={user.name} />}
+            title={<HighlightText text={user.name} query={filters.query} />}
+          />
+        );
+        return details ? (
+          <button
+            type="button"
+            className="users-admin-open"
+            aria-haspopup="dialog"
+            aria-label={`${user.name} 상세 정보`}
+            onClick={() => setDetailId(user.id)}
+          >
+            {person}
+          </button>
+        ) : (
+          person
+        );
+      },
     },
     {
       key: 'email',
@@ -530,6 +710,50 @@ export function UsersAdminModule() {
           }
         />
       </div>
+
+      {/* 상세 시트 — 비활성화·삭제는 아래 확인 대화상자를 시트 위에 띄운다 */}
+      {details && (
+        <Modal
+          open={detailUser !== null}
+          onClose={() => setDetailId(null)}
+          placement="end"
+          size="md"
+          title={shownDetail?.name}
+          footer={
+            shownDetail && (
+              <>
+                {shownDetail.status === 'inactive' ? (
+                  <Button
+                    variant="surface"
+                    leftIcon={<Icon name="circle-check" size={16} />}
+                    onClick={() => setStatusFor([shownDetail], 'active')}
+                  >
+                    다시 활성화
+                  </Button>
+                ) : (
+                  <Button
+                    variant="surface"
+                    leftIcon={<Icon name="lock" size={16} />}
+                    onClick={() => setConfirm({ kind: 'deactivate', targets: [shownDetail] })}
+                  >
+                    비활성화
+                  </Button>
+                )}
+                <Button
+                  variant="soft"
+                  color="error"
+                  leftIcon={<Icon name="trash-2" size={16} />}
+                  onClick={() => setConfirm({ kind: 'delete', targets: [shownDetail] })}
+                >
+                  삭제
+                </Button>
+              </>
+            )
+          }
+        >
+          {shownDetail && detailSheet(shownDetail)}
+        </Modal>
+      )}
 
       {/* 비활성화·삭제 확인 */}
       <Modal

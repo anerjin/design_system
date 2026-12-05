@@ -1,0 +1,21 @@
+/* 지표 카드 줄 (MetricCards.tsx) — Scope every rule under .metric-cards-… classes; tokens only.
+ * Placement and entrance only: the cards fold from four in a row to two to one (auto-fit), and each rises in
+ * one --nw-stagger step after the one before it (distance × --nw-motion). Card and Stat keep their core look.
+ */
+.metric-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11.5rem), 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.metric-cards-item {
+  display: grid;
+  min-width: 0;
+  animation: nw-rise-in var(--nw-duration-slow) var(--nw-ease-out) backwards;
+  animation-delay: calc(var(--metric-cards-i, 0) * var(--nw-stagger));
+}
+.metric-cards-card {
+  min-width: 0;
+}

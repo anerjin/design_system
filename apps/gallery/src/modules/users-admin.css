@@ -175,6 +175,54 @@
 }
 
 /* ---- Narrow card: stacked rows ------------------------------------------- */
+/* ---- Detail sheet (details) -------------------------------------------- */
+/* The name cell becomes the sheet's button; the AvatarLabel inside keeps its look */
+.users-admin-open {
+  display: flex;
+  max-width: 100%;
+  padding: 2px 4px 2px 2px;
+  margin: -2px -4px -2px -2px;
+  border: 0;
+  border-radius: var(--nw-radius-inline);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.users-admin-open:focus-visible {
+  outline: var(--nw-focus-width) solid var(--nw-focus-color);
+  outline-offset: var(--nw-focus-offset);
+}
+.users-admin-detail {
+  display: grid;
+  gap: 20px;
+}
+.users-admin-detail-id {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.users-admin-detail-name {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  min-width: 0;
+}
+.users-admin-detail .users-admin-role {
+  width: 8rem;
+}
+.users-admin-detail-history {
+  display: grid;
+  gap: 10px;
+}
+.users-admin-detail-heading {
+  margin: 0;
+  font-size: var(--nw-text-sm);
+  font-weight: var(--nw-weight-strong);
+}
+
 @container users-admin (max-width: 560px) {
   .users-admin-search {
     flex-basis: 100%;

@@ -1,0 +1,7 @@
+/* 사용자 관리 (AdminUsersLayout, NW-L-ADMIN-USERS) — Scope every rule under .admin-users-… classes; tokens only.
+ * The frame, sidebar and heading come from AdminConsole; the metric cards from MetricCards; each tab is a module.
+ * Motion comes from those parts (cards rise in, tab indicator slides, module rows flash and leave).
+ */
+.admin-users-card {
+  min-width: 0;
+}

@@ -1,0 +1,254 @@
+/* 로그 탐색 (AdminLogsLayout, NW-L-ADMIN-LOGS) — Scope every rule under .admin-logs-… classes; tokens only.
+ * The frame, sidebar and heading come from AdminConsole.
+ *
+ * Motion
+ *  - Histogram bars grow up from the baseline on mount and when counts change (scale-y, ease-out; the start
+ *    scale is × --nw-motion so reduced motion shows them at once), staggered left → right. Bars outside the
+ *    chosen bucket dim (opacity).
+ *  - Log rows fade and drop in when they appear (live tail, filter change) via @starting-style; distance
+ *    × --nw-motion. Expanding a row is the core Collapse (height on --nw-transition-height).
+ */
+.admin-logs-card {
+  min-width: 0;
+}
+.admin-logs-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+/* ---- Toolbar ------------------------------------------------------------ */
+.admin-logs-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.admin-logs-search {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+.admin-logs-service-filter {
+  flex: 0 1 10rem;
+  min-width: 0;
+}
+.admin-logs-level-icon[data-level='error'] {
+  color: var(--nw-error-strong);
+}
+.admin-logs-level-icon[data-level='warn'] {
+  color: var(--nw-warning-strong);
+}
+.admin-logs-level-icon[data-level='info'] {
+  color: var(--nw-info-strong);
+}
+.admin-logs-level-icon[data-level='debug'] {
+  color: var(--nw-ink-muted);
+}
+
+/* ---- Histogram ---------------------------------------------------------- */
+.admin-logs-histogram {
+  display: grid;
+  gap: 6px;
+}
+.admin-logs-bars {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 3px;
+  height: 88px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.admin-logs-bar-slot {
+  display: grid;
+  min-width: 0;
+}
+.admin-logs-bar {
+  display: flex;
+  align-items: flex-end;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--nw-radius-xs);
+  background: transparent;
+  cursor: pointer;
+  transition:
+    opacity var(--nw-transition-fast),
+    background-color var(--nw-transition-fast);
+}
+.admin-logs-bar[aria-pressed='true'] {
+  background: var(--nw-selected-soft);
+}
+.admin-logs-bar[data-dim] {
+  opacity: 0.35;
+}
+.admin-logs-bar:focus-visible {
+  outline: var(--nw-focus-width) solid var(--nw-focus-color);
+  outline-offset: var(--nw-focus-offset);
+}
+.admin-logs-bar-stack {
+  display: flex;
+  flex-direction: column-reverse;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--nw-radius-xs);
+  scale: 1 var(--admin-logs-h, 0);
+  transform-origin: bottom;
+  transition: scale var(--nw-transition-base);
+  transition-delay: calc(var(--admin-logs-i, 0) * var(--nw-stagger) * 0.25);
+}
+@starting-style {
+  .admin-logs-bar-stack {
+    scale: 1 calc(var(--admin-logs-h, 0) * (1 - var(--nw-motion)));
+  }
+}
+.admin-logs-bar-part {
+  min-height: 1px;
+  background: var(--nw-tone-3);
+}
+.admin-logs-bar-part[data-level='error'] {
+  background: var(--nw-error);
+}
+.admin-logs-bar-part[data-level='warn'] {
+  background: var(--nw-warning);
+}
+.admin-logs-bar-part[data-level='info'] {
+  background: var(--nw-info);
+}
+@media (hover: hover) and (pointer: fine) {
+  .admin-logs-bar:hover {
+    background: var(--nw-elevated);
+  }
+}
+.admin-logs-axis {
+  display: flex;
+  justify-content: space-between;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Summary ------------------------------------------------------------ */
+.admin-logs-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+.admin-logs-count {
+  margin: 0;
+  font-weight: var(--nw-weight-strong);
+  font-variant-numeric: tabular-nums;
+}
+.admin-logs-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-inline-start: auto;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+
+/* ---- List --------------------------------------------------------------- */
+.admin-logs-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-tile);
+  list-style: none;
+}
+.admin-logs-row {
+  min-width: 0;
+  transition:
+    opacity var(--nw-transition-base),
+    translate var(--nw-transition-base);
+}
+@starting-style {
+  .admin-logs-row {
+    opacity: 0;
+    translate: 0 calc(var(--nw-motion) * var(--nw-shift-sm) * -1);
+  }
+}
+.admin-logs-row + .admin-logs-row {
+  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
+}
+/* errors and warnings carry a mark on their edge so they stand out while scanning */
+.admin-logs-row[data-level='error'] {
+  box-shadow: inset 3px 0 var(--nw-error);
+}
+.admin-logs-row[data-level='warn'] {
+  box-shadow: inset 3px 0 var(--nw-warning);
+}
+.admin-logs-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  font-size: var(--nw-text-sm);
+  font-weight: var(--nw-weight-body);
+}
+.admin-logs-time {
+  flex: none;
+  color: var(--nw-ink-muted);
+  font-family: var(--nw-font-mono);
+  font-size: var(--nw-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+.admin-logs-level {
+  flex: none;
+}
+.admin-logs-service {
+  flex: none;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.admin-logs-message {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.admin-logs-detail {
+  display: grid;
+  gap: 12px;
+}
+.admin-logs-code {
+  font-family: var(--nw-font-mono);
+  font-size: var(--nw-text-xs);
+  overflow-wrap: anywhere;
+}
+.admin-logs-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.admin-logs-more {
+  justify-self: center;
+}
+.admin-logs-loading {
+  display: grid;
+  gap: 6px;
+}
+.admin-logs-skeleton {
+  height: 40px;
+}
+
+/* ---- Narrow: the message takes its own line under time · level · service --- */
+@container admin-console (max-width: 560px) {
+  .admin-logs-line {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+  .admin-logs-message {
+    flex-basis: 100%;
+    white-space: normal;
+  }
+  .admin-logs-bars {
+    height: 64px;
+  }
+}

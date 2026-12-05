@@ -1,0 +1,134 @@
+/* 주문 관리 (AdminOrdersLayout, NW-L-ADMIN-ORDERS) — Scope every rule under .admin-orders-… classes; tokens only.
+ * The frame, sidebar and heading come from AdminConsole; the metric cards from MetricCards.
+ * Placement only here: the toolbar wraps, the table cell stacks two lines, the detail sheet's sections.
+ * Motion comes from the parts: tab indicator, sort (animateSort), ActionBar rising, sheet sliding in,
+ * description lists rising line by line.
+ */
+.admin-orders-card {
+  min-width: 0;
+}
+.admin-orders-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+/* ---- Toolbar ------------------------------------------------------------ */
+.admin-orders-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.admin-orders-search {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+.admin-orders-filter {
+  flex: 0 1 10rem;
+  min-width: 0;
+}
+
+/* ---- Table -------------------------------------------------------------- */
+.admin-orders-results {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+}
+.admin-orders-cell {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  min-width: 0;
+}
+.admin-orders-money {
+  justify-items: end;
+  font-variant-numeric: tabular-nums;
+}
+.admin-orders-sub {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  white-space: nowrap;
+}
+.admin-orders-vip {
+  margin-inline-start: 6px;
+  vertical-align: 1px;
+}
+.admin-orders-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+.admin-orders-range {
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Dialogs ------------------------------------------------------------ */
+.admin-orders-form {
+  display: grid;
+  gap: 14px;
+}
+.admin-orders-note {
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-sm);
+  line-height: var(--nw-text-sm-leading);
+}
+
+/* ---- Detail sheet ------------------------------------------------------- */
+.admin-orders-detail {
+  display: grid;
+  gap: 22px;
+}
+.admin-orders-detail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-sm);
+}
+.admin-orders-detail-section {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.admin-orders-detail-heading {
+  margin: 0;
+  font-size: var(--nw-text-sm);
+  font-weight: var(--nw-weight-strong);
+}
+.admin-orders-thumb {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--nw-radius-tile);
+  background: var(--nw-elevated);
+  color: var(--nw-ink-muted);
+}
+.admin-orders-line {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.admin-orders-line > span {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.admin-orders-amount {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.admin-orders-refunded {
+  color: var(--nw-error-strong);
+}
+.admin-orders-note-save {
+  justify-self: end;
+}

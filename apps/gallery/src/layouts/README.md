@@ -24,6 +24,9 @@ gallery toolbar and preview container. Without a page ID the first layout (the l
 | 시스템 · 대시보드 | `NW-L-DASHBOARD-03` | 대시보드 타입 03 | `DashboardType03.tsx`, `dashboard-03-*.ts(x)`, `dashboardShared.tsx`, `dashboard-03.css` |
 | 시스템 · 관리 | `NW-L-SETTINGS` | 설정 | `SettingsLayout.tsx`, `settings.css` |
 | 시스템 · 관리 | `NW-L-KANBAN-BOARD` | 프로젝트 보드 | `KanbanBoardLayout.tsx`, `kanban-board-*.ts(x)`, `kanban-board.css` |
+| 시스템 · 관리 | `NW-L-ADMIN-USERS` | 사용자 관리 | `AdminUsersLayout.tsx`, `admin-users.css`, 공용 틀 `AdminConsole.tsx`·`admin-console.css`, `MetricCards.tsx`·`metric-cards.css` |
+| 시스템 · 관리 | `NW-L-ADMIN-ORDERS` | 주문 관리 | `AdminOrdersLayout.tsx`, `admin-orders-*.ts(x)`, `admin-orders.css` (+ AdminConsole, MetricCards) |
+| 시스템 · 관리 | `NW-L-ADMIN-LOGS` | 로그 탐색 | `AdminLogsLayout.tsx`, `admin-logs-*.ts(x)`, `admin-logs.css` (+ AdminConsole) |
 | 도구 · 편집기 | `NW-L-VIDEO-EDITOR` | 비디오 에디터 | `VideoEditorLayout.tsx`, `video-editor-*.ts(x)`, `video-editor.css` |
 | 도구 · 편집기 | `NW-L-DOCS-EDITOR` | 문서 편집기 | `DocsEditorLayout.tsx`, `docs-editor-*.ts(x)`, `docs-editor.css` |
 | 도구 · 편집기 | `NW-L-CODE-EDITOR` | 코드 편집기 | `CodeEditorLayout.tsx`, `code-editor-*.ts(x)`, `code-editor.css` |
@@ -144,6 +147,23 @@ Every one keeps its data in memory for the mounted example and contacts no servi
   (overlay, placeholder, edge auto-scroll, long-press on touch) and keyboard moves (the
   board is one tab stop; arrows, Space to lift/drop, Escape to cancel, announced), FLIP
   movement, assignee swimlanes, a sortable list view and a card detail Drawer.
+- **관리 콘솔 공용 틀** (`AdminConsole.tsx`, `MetricCards.tsx`): the three admin screens share one
+  frame — WorkspaceSidebar (사용자·주문·로그 link to each other; collapses, bottom tabs at ≤560px)
+  and a page SectionHeading with actions — and one metric card grid (Card + bare Stat with count-up,
+  staggered rise). Screen CSS holds only placement.
+- **사용자 관리** (`AdminUsersLayout`): metric cards (members, active, pending invites, 2FA share)
+  and Tabs over three modules — 멤버 (`UsersAdminModule` with `details`: the name opens a side
+  sheet with role, team, joined, last seen, 2FA, re-invite and recent activity; deactivate/delete),
+  역할·권한 (`RolesMatrixModule`) and 감사 로그 (`AuditLogModule`). CSV export.
+- **주문 관리** (`AdminOrdersLayout`): metric cards, status Tabs with counts, search · period ·
+  payment filters, a sortable selectable table (10 per page) and a bulk ActionBar (to preparing,
+  export, cancel). The order number opens a side sheet: progress Steps, items, payment summary,
+  customer and shipping (copy tracking), history and an internal memo; the next step (prepare →
+  ship with carrier and a validated tracking number → delivered), cancel and partial refund.
+- **로그 탐색** (`AdminLogsLayout`): search over message, trace id and `key:value` attributes,
+  service Select, 15m/1h/24h range (skeleton while it "loads"), level chips with counts and a
+  stacked histogram whose bars narrow the time window. Rows expand to attributes with "same
+  trace only" and JSON copy. Live tail appends every 2.5s; `/` search, `L` live, `?` shortcuts.
 - **아티클** (`ArticleLayout`): reading progress on the inner scroller, a top bar that swaps
   to the title, a table of contents that follows the section, a reaction rail, article
   body (figure, table, code with copy, quote), related posts and comments. Up to 979px the
