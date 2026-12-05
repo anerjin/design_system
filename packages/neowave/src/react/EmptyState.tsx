@@ -1,5 +1,5 @@
 import React, { forwardRef } from 'react';
-import { cx } from './utils';
+import { cx, type StatusColor } from './utils';
 
 export type EmptyStateSize = 'sm' | 'md' | 'lg';
 export type EmptyStateVariant = 'plain' | 'dashed' | 'soft';
@@ -16,6 +16,13 @@ const VARIANT: Record<EmptyStateVariant, string> = {
   plain: 'nw-empty-state--plain',
   dashed: 'nw-empty-state--dashed',
   soft: 'nw-empty-state--soft',
+};
+
+const COLOR: Record<StatusColor, string> = {
+  info: 'nw-empty-state--info',
+  success: 'nw-empty-state--success',
+  warning: 'nw-empty-state--warning',
+  error: 'nw-empty-state--error',
 };
 
 const ALIGN: Record<EmptyStateAlign, string> = {
@@ -52,6 +59,10 @@ export interface EmptyStateProps extends Omit<React.HTMLAttributes<HTMLDivElemen
    * @default 'center'
    */
   align?: EmptyStateAlign;
+  /**
+   * 아이콘 타일 색. 결과 화면(가입 완료 → success, 실패 → error)에 쓴다. 없으면 회색
+   */
+  color?: StatusColor;
   /** 설명 아래에 붙는 내용(예시 질문 목록 같은 것) */
   children?: React.ReactNode;
 }
@@ -60,6 +71,7 @@ export interface EmptyStateProps extends Omit<React.HTMLAttributes<HTMLDivElemen
  * NEOWAVE EmptyState — `nw-empty-state`
  *
  * 목록·검색·패널이 비었을 때 보여 주는 안내. 아이콘 → 제목 → 설명 → 버튼 순서로 쌓인다.
+ * 같은 모양의 결과 화면(보냈습니다·가입 완료·연결 실패)에도 쓴다 — `color`로 아이콘 타일을 칠한다.
  * 검색 결과처럼 바뀌는 빈 상태면 `role="status"`를 넘겨 알린다. 나타날 때 살짝 떠오르고 아이콘이 튄다
  * (reduced motion에서는 움직이지 않는다).
  *
@@ -84,13 +96,14 @@ export const EmptyState = forwardRef<HTMLDivElement, EmptyStateProps>(
       variant = 'plain',
       size = 'md',
       align = 'center',
+      color,
       className,
       children,
       ...props
     },
     ref,
   ) => (
-    <div ref={ref} className={cx('nw-empty-state', SIZE[size], VARIANT[variant], ALIGN[align], className)} {...props}>
+    <div ref={ref} className={cx('nw-empty-state', SIZE[size], VARIANT[variant], ALIGN[align], color && COLOR[color], className)} {...props}>
       {icon && (
         <span className="nw-empty-state__icon" aria-hidden="true">
           {icon}

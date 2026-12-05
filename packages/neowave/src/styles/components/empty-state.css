@@ -4,6 +4,7 @@
  *     --sm | --md | --lg                크기: 아이콘 타일·여백·글자 (로컬 --_tile, --_pad, --_gap)
  *     --plain | --dashed | --soft       테두리·배경
  *     --center | --start                정렬 (start = 목록 안의 한 줄처럼 왼쪽에 아이콘)
+ *     --info | --success | --warning | --error   결과 화면: 아이콘 타일 색 (로컬 --_tone)
  *     .nw-empty-state__icon             둥근 타일 안의 아이콘 (장식)
  *     .nw-empty-state__text             제목 + 설명
  *       .nw-empty-state__title
@@ -62,9 +63,32 @@
     width: var(--_tile);
     height: var(--_tile);
     border-radius: var(--nw-radius-round);
-    background: var(--nw-surface);
-    color: var(--nw-ink-muted);
+    background: var(--_tone-bg, var(--nw-surface));
+    color: var(--_tone-ink, var(--nw-ink-muted));
     animation: nw-pop var(--nw-spring-bounce) both;
+  }
+
+  .nw-empty-state--info {
+    --_tone: var(--nw-info);
+    --_tone-ink: var(--nw-info-strong);
+  }
+  .nw-empty-state--success {
+    --_tone: var(--nw-success);
+    --_tone-ink: var(--nw-success-strong);
+  }
+  .nw-empty-state--warning {
+    --_tone: var(--nw-warning);
+    --_tone-ink: var(--nw-warning-strong);
+  }
+  .nw-empty-state--error {
+    --_tone: var(--nw-error);
+    --_tone-ink: var(--nw-error-strong);
+  }
+  .nw-empty-state--info,
+  .nw-empty-state--success,
+  .nw-empty-state--warning,
+  .nw-empty-state--error {
+    --_tone-bg: color-mix(in oklab, var(--_tone) 16%, transparent);
   }
 
   .nw-empty-state__icon > svg {

@@ -23,6 +23,11 @@ describe('EmptyState', () => {
     expect(status.className).toContain('nw-empty-state--start');
   });
 
+  it('color는 결과 화면용 아이콘 타일 색 클래스를 단다', () => {
+    const { container } = render(<EmptyState color="success" title="가입을 마쳤습니다" />);
+    expect(container.firstElementChild?.className).toContain('nw-empty-state--success');
+  });
+
   it('빈 자리는 그리지 않는다', () => {
     const { container } = render(<EmptyState description="설명만" />);
     expect(container.querySelector('.nw-empty-state__icon')).toBeNull();

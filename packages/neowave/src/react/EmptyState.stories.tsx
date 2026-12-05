@@ -23,6 +23,7 @@ const meta: Meta<typeof EmptyState> = {
         { name: 'variant', type: 'plain | dashed | soft', defaultValue: 'plain' },
         { name: 'size', type: 'sm | md | lg', defaultValue: 'md' },
         { name: 'align', type: 'center | start', defaultValue: 'center' },
+        { name: 'color', type: 'info | success | warning | error' },
       ],
     },
   },
@@ -103,6 +104,28 @@ export const Sizes: Story = {
           }
         />
       ))}
+    </div>
+  ),
+};
+
+/** 결과 화면 — 같은 모양에 color로 아이콘 타일을 칠한다 */
+export const Results: Story = {
+  render: () => (
+    <div className="ex-grid">
+      <EmptyState
+        color="success"
+        icon={<Icon name="check" />}
+        title="가입을 마쳤습니다"
+        description="환영 메일을 보냈습니다. 메일함을 확인해 주세요."
+        actions={<Button size="sm" color="primary">시작하기</Button>}
+      />
+      <EmptyState
+        color="error"
+        icon={<Icon name="x" />}
+        title="연결하지 못했습니다"
+        description="잠시 뒤 다시 시도해 주세요."
+        actions={<Button size="sm" variant="surface">다시 시도</Button>}
+      />
     </div>
   ),
 };
