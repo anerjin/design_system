@@ -265,7 +265,7 @@ export const moduleCatalog: ModuleDefinition[] = [
     description: '최신 글을 카드로 둘러보고 주제별로 골라 읽으세요.',
     category: '콘텐츠',
     icon: 'book-open',
-    components: ['Card', 'Avatar', 'Badge', 'Pagination', 'Highlight', 'AutoHeight', 'Input', 'Button', 'Modal', 'Icon', 'EmptyState'],
+    components: ['Card', 'Avatar', 'Badge', 'Pagination', 'Radio', 'AutoHeight', 'Input', 'Button', 'Modal', 'Icon', 'EmptyState'],
     source: 'BlogModule.tsx',
     wide: true,
   },

@@ -7,13 +7,14 @@ import {
   Badge,
   Button,
   Card,
-  Highlight,
   EmptyState,
   Icon,
   type IconName,
   Input,
   Modal,
   Pagination,
+  Radio,
+  RadioGroup,
 } from '@neowave/core';
 import { scrollBehavior } from '../shared/motion';
 import { longDate } from '../shared/time';
@@ -160,30 +161,30 @@ export function BlogModule() {
   return (
     <div className="blog" ref={feedRef}>
       <div className="blog-toolbar">
-        <Highlight
-          mode="active"
-          activeSelector='[aria-pressed="true"]'
-          className="blog-topics"
-          role="group"
+        <RadioGroup
+          name={`${uid}-topic`}
+          value={topic ?? 'all'}
+          onChange={(event) => chooseTopic(event.target.value === 'all' ? null : (event.target.value as Topic))}
           aria-label="주제 필터"
         >
           {[null, ...TOPICS].map((item) => {
             const count = item ? searched.filter((post) => post.topic === item).length : searched.length;
             return (
-              <button
+              <Radio
                 key={item ?? 'all'}
-                type="button"
-                className="blog-topic"
-                aria-pressed={topic === item}
+                variant="chip"
+                value={item ?? 'all'}
                 aria-label={`${item ?? '전체'} ${count}개`}
-                onClick={() => chooseTopic(item)}
-              >
-                {item ?? '전체'}
-                <span className="blog-topic-count">{count}</span>
-              </button>
+                label={
+                  <>
+                    {item ?? '전체'}
+                    <Badge count={count} size="xs" aria-hidden="true" />
+                  </>
+                }
+              />
             );
           })}
-        </Highlight>
+        </RadioGroup>
         <Input
           ref={searchRef}
           type="search"
