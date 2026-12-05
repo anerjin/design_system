@@ -1,0 +1,140 @@
+/* NEOWAVE Comment — one comment: avatar · name (+ badges) · time · body · actions · replies
+ *
+ *   .nw-comment                    article (grid: avatar column + main column)
+ *     --sm | --md                  size (sm: 12px text, tighter gaps — cards, side panels)
+ *     --no-avatar                  one column
+ *     --muted                      body in muted ink (secret / deleted notice)
+ *     .is-fresh                    just posted: pops in, its background glows and fades
+ *     .nw-comment__avatar
+ *     .nw-comment__main
+ *       .nw-comment__head          name, badges, time, extra (pushed to the end)
+ *         .nw-comment__author
+ *         .nw-comment__time        <time> when dateTime is given
+ *         .nw-comment__extra
+ *       .nw-comment__body          keeps line breaks, breaks long words
+ *       .nw-comment__actions       a row of small buttons
+ *       .nw-comment__replies       nested comments behind a rule on the start side
+ *
+ * Motion: a fresh comment pops in (nw-pop, scale × --nw-motion, --nw-spring-pop) and fades in while a
+ * selected-soft glow behind it fades out over 1.8s. Reduced motion: no scale — the fade and glow stay.
+ */
+@layer components {
+  .nw-comment {
+    --_gap: 0.75rem;
+    --_fs: var(--nw-text-sm);
+    --_lh: var(--nw-text-sm-leading);
+
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--_gap);
+    min-width: 0;
+    font-size: var(--_fs);
+    line-height: var(--_lh);
+  }
+  .nw-comment--sm {
+    --_gap: 0.5rem;
+    --_fs: var(--nw-text-xs);
+    --_lh: var(--nw-text-xs-leading);
+  }
+  .nw-comment--no-avatar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .nw-comment__avatar {
+    display: flex;
+    align-items: flex-start;
+  }
+
+  .nw-comment__main {
+    display: grid;
+    gap: 0.25rem;
+    min-width: 0;
+  }
+
+  .nw-comment__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.5rem;
+    min-width: 0;
+  }
+  .nw-comment__author {
+    min-width: 0;
+    color: var(--nw-ink);
+    font-weight: var(--nw-weight-strong);
+    overflow-wrap: anywhere;
+  }
+  .nw-comment__time {
+    color: var(--nw-ink-subtle);
+    font-size: var(--nw-text-xs);
+    line-height: var(--nw-text-xs-leading);
+    font-variant-numeric: tabular-nums;
+  }
+  .nw-comment__extra {
+    display: inline-flex;
+    margin-inline-start: auto;
+  }
+
+  .nw-comment__body {
+    min-width: 0;
+    color: var(--nw-ink);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .nw-comment--muted > .nw-comment__main > .nw-comment__body {
+    color: var(--nw-ink-muted);
+  }
+
+  .nw-comment__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.125rem 0.25rem;
+    margin-top: 0.125rem;
+  }
+
+  .nw-comment__replies {
+    display: grid;
+    gap: var(--_gap);
+    margin-top: 0.5rem;
+    padding-inline-start: var(--_gap);
+    border-inline-start: var(--nw-border-width) solid var(--nw-line);
+  }
+
+  /* ---- Fresh: pop in + a glow that fades ----------------------------- */
+  .nw-comment.is-fresh {
+    transform-origin: top center;
+    animation:
+      nw-pop var(--nw-spring-pop) backwards,
+      nw-fade-in var(--nw-duration-base) var(--nw-ease-out) backwards;
+  }
+  .nw-comment.is-fresh::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -0.375rem -0.5rem;
+    border-radius: var(--nw-radius-md);
+    background: var(--nw-selected-soft);
+    opacity: 0;
+    pointer-events: none;
+    animation: nw-comment-glow 1.8s var(--nw-ease-out);
+  }
+
+  @media (forced-colors: active) {
+    .nw-comment__replies {
+      border-inline-start-color: CanvasText;
+    }
+  }
+}
+
+@keyframes nw-comment-glow {
+  0%,
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}

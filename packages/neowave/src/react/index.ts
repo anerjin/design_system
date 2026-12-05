@@ -88,6 +88,9 @@ export type {
   CardActionsAlign,
 } from './Card';
 
+export { Comment } from './Comment';
+export type { CommentProps, CommentSize } from './Comment';
+
 export { Carousel } from './Carousel';
 export type { CarouselProps, CarouselItem, CarouselDirection, CarouselSnap, CarouselEffect } from './Carousel';
 
@@ -127,6 +130,9 @@ export type { ShortcutListProps, ShortcutItem, ShortcutGroup, ShortcutCombo, Sho
 
 export { Stat, describeStatDelta } from './Stat';
 export type { StatProps, StatItem, StatsDirection, StatFigurePosition, StatFigureTile, StatDelta, StatDeltaFormat, StatSize } from './Stat';
+
+export { RatingSummary } from './RatingSummary';
+export type { RatingSummaryProps, RatingSummaryLayout, RatingSummarySize } from './RatingSummary';
 
 export { Status } from './Status';
 export type { StatusProps } from './Status';
