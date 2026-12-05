@@ -16,9 +16,9 @@ import {
   Link,
   Tabs,
   type IconName,
+  ResendButton,
 } from '@neowave/core';
 import { LiveRegion } from '../shared/announce';
-import { ResendButton } from './VerifyCode';
 import { isEmail } from '../shared/validate';
 
 export type SignInProvider = 'google' | 'apple' | 'github';

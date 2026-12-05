@@ -1,9 +1,8 @@
-/* 2단계 인증 (TwoFactorModule) — owner: b5. Scope every rule under .two-factor-… classes; tokens only.
+/* 2단계 인증 (TwoFactorModule) — owner: 54 (from b5). Scope every rule under .two-factor-… classes; tokens only.
  *
- * Motion: a filled box pops (nw-pop, spring-bounce); a wrong code shakes the row once
- * (nw-shake, distance x --nw-motion); the success state (EmptyState) replaces the form inside
- * AutoHeight. Reduced motion: no pop / shake distance,
- * fades stay.
+ * The code boxes are core CodeInput (a filled box pops, a wrong code shakes the row — every wrong
+ * attempt, since the error clears while verifying) and the resend wait is core ResendButton.
+ * Motion: the success state (EmptyState) replaces the form inside AutoHeight.
  */
 .two-factor {
   display: grid;
@@ -18,53 +17,6 @@
   font-size: var(--nw-text-sm);
 }
 
-.two-factor-code {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 3rem));
-  gap: 8px;
-}
-.two-factor-code[data-shake] {
-  animation: nw-shake 0.4s var(--nw-ease-out);
-}
-
-.two-factor-digit {
-  width: 100%;
-  min-width: 0;
-  height: 3.25rem;
-  padding: 0;
-  border: var(--nw-border-width) solid var(--nw-line-strong);
-  border-radius: var(--nw-radius-md);
-  background: var(--nw-card);
-  color: var(--nw-ink);
-  font-family: var(--nw-font-mono);
-  font-size: var(--nw-text-xl);
-  font-weight: 600;
-  text-align: center;
-  caret-color: var(--nw-ink);
-  transition:
-    border-color var(--nw-transition-fast),
-    box-shadow var(--nw-transition-fast),
-    background-color var(--nw-transition-fast);
-}
-/* Like core Input: the border alone shows focus, no outer ring */
-.two-factor-digit:focus-visible,
-.two-factor-digit:focus {
-  outline: none;
-  border-color: var(--nw-field-focus);
-}
-.two-factor-digit[data-filled] {
-  border-color: var(--nw-ink-muted);
-  background: var(--nw-elevated);
-  animation: nw-pop var(--nw-spring-bounce);
-}
-.two-factor-digit[aria-invalid='true'] {
-  border-color: var(--nw-error);
-}
-.two-factor-digit:disabled {
-  cursor: not-allowed;
-  opacity: 0.6;
-}
-
 /* keeps one line for the FieldsetHint, so the form does not jump when a message appears */
 .two-factor-error {
   min-height: 1.25rem;
@@ -77,21 +29,6 @@
   align-items: center;
   gap: 8px 16px;
 }
-.two-factor-wait {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
 .two-factor-notice:empty {
   display: none;
-}
-
-@media (max-width: 400px) {
-  .two-factor-code {
-    gap: 6px;
-  }
-  .two-factor-digit {
-    height: 2.75rem;
-    font-size: var(--nw-text-lg);
-  }
 }

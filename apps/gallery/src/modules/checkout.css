@@ -1,9 +1,9 @@
-/* 결제하기 (CheckoutModule) — owner: b5. Scope every rule under .checkout-… classes; tokens only.
+/* 결제하기 (CheckoutModule) — owner: 54 (from b5). Scope every rule under .checkout-… classes; tokens only.
  *
- * Motion: each step slides in from the side it comes from (next → from the end,
- * back → from the start; shift-lg x --nw-motion, spring-pop) while AutoHeight eases the
- * height between steps. The total rolls digit by digit (SlidingNumber) when shipping
- * or a coupon changes it; the coupon discount row fades in. Reduced motion: fades only.
+ * Motion: each step slides in from the side it comes from and the height eases between steps
+ * (core StepPanel, which also moves focus to the step title). The total rolls digit by digit
+ * (SlidingNumber) when shipping or a coupon changes it. Review and totals are core DescriptionList.
+ * Reduced motion: fades only.
  */
 .checkout {
   display: grid;
@@ -25,25 +25,11 @@
 .checkout-main {
   min-width: 0;
 }
+/* Inside core StepPanel (slide between steps, height, focus on the step title) */
 .checkout-panel {
   display: grid;
   gap: 14px;
   min-width: 0;
-  padding: 2px; /* room for focus rings inside AutoHeight's clip */
-}
-.checkout-panel[data-dir='next'] {
-  --_from: 1;
-  animation: checkout-step-in var(--nw-spring-pop);
-}
-.checkout-panel[data-dir='back'] {
-  --_from: -1;
-  animation: checkout-step-in var(--nw-spring-pop);
-}
-@keyframes checkout-step-in {
-  from {
-    opacity: 0;
-    translate: calc(var(--_from) * var(--nw-motion) * var(--nw-shift-lg)) 0;
-  }
 }
 
 .checkout-title {
@@ -51,11 +37,6 @@
   color: var(--nw-ink);
   font-size: var(--nw-text-base);
   font-weight: 600;
-}
-.checkout-title:focus-visible {
-  outline: none;
-  border-radius: var(--nw-radius-xs);
-  box-shadow: var(--nw-focus-ring);
 }
 
 .checkout-actions {
@@ -66,30 +47,18 @@
 }
 
 /* ---- Review (step 3) --------------------------------------------------- */
+/* Review: core DescriptionList in a bordered box; each value ends with its "변경" button */
 .checkout-review {
-  display: grid;
-  margin: 0;
+  padding: 4px 14px;
   border: var(--nw-border-width) solid var(--nw-line);
   border-radius: var(--nw-radius-md);
 }
-.checkout-review > div {
-  display: grid;
-  grid-template-columns: 4.5rem minmax(0, 1fr) auto;
+.checkout-review-value {
+  display: flex;
+  flex: 1;
   align-items: start;
+  justify-content: space-between;
   gap: 8px;
-  padding: 12px 14px;
-}
-.checkout-review > div + div {
-  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
-}
-.checkout-review dt {
-  color: var(--nw-ink-muted);
-  font-size: var(--nw-text-sm);
-}
-.checkout-review dd {
-  margin: 0;
-  font-size: var(--nw-text-sm);
-  line-height: 1.6;
   overflow-wrap: anywhere;
 }
 
@@ -145,39 +114,10 @@
 .checkout-coupon-error:empty {
   display: none;
 }
+/* Totals: core DescriptionList layout="row", the total row is emphasis */
 .checkout-totals {
-  display: grid;
-  gap: 6px;
-  margin: 0;
   padding-top: 12px;
   border-top: var(--nw-divider-width) solid var(--nw-divider-color);
-  font-size: var(--nw-text-sm);
-}
-.checkout-totals > div {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  animation: nw-fade-in var(--nw-transition-base);
-}
-.checkout-totals > div[data-hidden] {
-  display: none;
-}
-.checkout-totals dt {
-  color: var(--nw-ink-muted);
-}
-.checkout-totals dd {
-  margin: 0;
-  font-variant-numeric: tabular-nums;
-}
-.checkout-totals > .checkout-total {
-  margin-top: 4px;
-  font-size: var(--nw-text-lg);
-  font-weight: 700;
-}
-.checkout-total dt {
-  color: var(--nw-ink);
-  font-size: var(--nw-text-sm);
-  font-weight: 600;
 }
 
 /* ---- Done -------------------------------------------------------------- */

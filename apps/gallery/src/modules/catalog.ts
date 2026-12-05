@@ -59,7 +59,7 @@ export const moduleCatalog: ModuleDefinition[] = [
     description: '작업 공간을 만들고 팀원을 초대한 뒤 관심 분야를 고르세요.',
     category: '폼 & 설정',
     icon: 'sparkles',
-    components: ['Steps', 'Input', 'Avatar', 'Badge', 'Select', 'Checkbox', 'Radio', 'FieldsetHint', 'EmptyState', 'AutoHeight'],
+    components: ['Steps', 'StepPanel', 'Input', 'Avatar', 'Badge', 'Select', 'Checkbox', 'Radio', 'FieldsetHint', 'EmptyState'],
     source: 'OnboardingModule.tsx',
   },
   {
@@ -171,7 +171,7 @@ export const moduleCatalog: ModuleDefinition[] = [
     description: '인증 앱의 6자리 코드로 로그인을 한 번 더 확인하세요.',
     category: '인증 & 계정',
     icon: 'lock',
-    components: ['Button', 'Checkbox', 'Countdown', 'Badge', 'AutoHeight'],
+    components: ['CodeInput', 'ResendButton', 'Button', 'Checkbox', 'Badge', 'AutoHeight'],
     source: 'TwoFactorModule.tsx',
   },
   {
@@ -202,7 +202,7 @@ export const moduleCatalog: ModuleDefinition[] = [
     description: '배송지와 결제 수단을 확인하고 주문을 완료하세요.',
     category: '커머스',
     icon: 'credit-card',
-    components: ['Steps', 'Fieldset', 'Input', 'Select', 'Validator', 'Radio', 'Checkbox', 'SlidingNumber', 'AutoHeight', 'Alert', 'Button'],
+    components: ['Steps', 'StepPanel', 'Fieldset', 'Input', 'Select', 'Validator', 'Radio', 'Checkbox', 'DescriptionList', 'SlidingNumber', 'Alert', 'Button'],
     source: 'CheckoutModule.tsx',
     wide: true,
   },
@@ -361,7 +361,7 @@ export const moduleCatalog: ModuleDefinition[] = [
     description: '이메일과 비밀번호 또는 소셜 계정으로 로그인하세요.',
     category: '인증 & 계정',
     icon: 'user-round',
-    components: ['Tabs', 'Input', 'Join', 'Button', 'Checkbox', 'Alert', 'Divider', 'Link', 'Label', 'Avatar', 'Badge', 'Countdown', 'AutoHeight'],
+    components: ['Tabs', 'Input', 'Join', 'Button', 'Checkbox', 'Alert', 'Divider', 'Link', 'Label', 'Avatar', 'Badge', 'ResendButton', 'AutoHeight'],
     source: 'SignInModule.tsx',
   },
   {
@@ -371,7 +371,7 @@ export const moduleCatalog: ModuleDefinition[] = [
     description: '몇 단계만에 계정을 만들고 바로 시작하세요.',
     category: '인증 & 계정',
     icon: 'user-round-plus',
-    components: ['Steps', 'Input', 'CodeInput', 'Progress', 'Checkbox', 'Select', 'Avatar', 'Label', 'AutoHeight', 'Button'],
+    components: ['Steps', 'StepPanel', 'Input', 'CodeInput', 'ResendButton', 'Progress', 'Checkbox', 'Select', 'Avatar', 'Label', 'Button'],
     source: 'SignUpModule.tsx',
   },
   {
@@ -381,7 +381,7 @@ export const moduleCatalog: ModuleDefinition[] = [
     description: '이메일로 받은 링크나 인증 코드로 새 비밀번호를 설정하세요.',
     category: '인증 & 계정',
     icon: 'mail-check',
-    components: ['Input', 'CodeInput', 'Steps', 'Button', 'Alert', 'Countdown', 'Progress', 'Link', 'Label', 'AutoHeight'],
+    components: ['Input', 'CodeInput', 'ResendButton', 'Steps', 'StepPanel', 'Button', 'Alert', 'Progress', 'Link', 'Label'],
     source: 'PasswordResetModule.tsx',
   },
   {

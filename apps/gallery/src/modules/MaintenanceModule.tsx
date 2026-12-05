@@ -56,18 +56,18 @@ export interface MaintenanceCountdownProps {
   end: number;
   /** 지금(ms) — 부모가 1초마다 준다 */
   now: number;
+  /** 화면이 정하는 폭·자리 */
+  className?: string;
 }
 
-/** 남은 시간 + 진행률 + 종료 예정 한 줄. 매초 바뀌는 숫자는 읽지 않게 숨기고 아래 한 줄을 읽힌다 */
-export function MaintenanceCountdown({ start, end, now }: MaintenanceCountdownProps) {
+/** 남은 시간 + 진행률 + 종료 예정 한 줄(점검 안내 모듈·오류 페이지의 점검 탭). 남은 시간은 매초 읽지 않는다(CountdownTimer live off) */
+export function MaintenanceCountdown({ start, end, now, className }: MaintenanceCountdownProps) {
   const [target] = useState(() => new Date(end));
   const progress = Math.max(0, Math.min(100, ((now - start) / (end - start)) * 100));
   return (
-    <div className="maintenance-clock">
+    <div className={['maintenance-clock', className].filter(Boolean).join(' ')}>
       <span className="module-small">남은 시간</span>
-      <div aria-hidden="true">
-        <CountdownTimer target={target} showDays={false} />
-      </div>
+      <CountdownTimer target={target} showDays={false} />
       <Progress value={progress} aria-label="점검 진행률" />
       <span className="module-small">
         {clock(end)} 종료 예정 · 진행률 {Math.round(progress)}%

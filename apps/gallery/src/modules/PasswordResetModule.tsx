@@ -1,5 +1,5 @@
 import './password-reset.css';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useState } from 'react';
 import {
   Alert,
   Button,
@@ -10,12 +10,13 @@ import {
   Label,
   Link,
   Progress,
+  ResendButton,
+  StepPanel,
   Steps,
   type IconName,
 } from '@neowave/core';
 import { PASSWORD_STRENGTH, passwordScore } from '../shared/validate';
-import { StepPanel } from './StepPanel';
-import { ResendButton, VerifyCode } from './VerifyCode';
+import { VerifyCode } from './VerifyCode';
 
 type Phase = 'request' | 'sent' | 'reset' | 'done';
 const ORDER: Phase[] = ['request', 'sent', 'reset', 'done'];
@@ -51,7 +52,6 @@ export function PasswordResetModule({
   const code = method === 'code';
   const id = useId();
   const [phase, setPhase] = useState<Phase>('request');
-  const [dir, setDir] = useState<'next' | 'back'>('next');
   const [email, setEmail] = useState(initialEmail);
   const [sending, setSending] = useState(false);
   const [resent, setResent] = useState(false);
@@ -59,10 +59,6 @@ export function PasswordResetModule({
   const [confirm, setConfirm] = useState('');
   const [touched, setTouched] = useState(false);
   const [saving, setSaving] = useState(false);
-  const headingRef = useRef<HTMLHeadingElement>(null);
-  const doneRef = useRef<HTMLSpanElement>(null);
-  /** 마지막으로 보인 단계 — 처음 그릴 때(StrictMode의 두 번째 실행 포함)는 포커스를 옮기지 않는다 */
-  const shownPhase = useRef(phase);
 
   const score = passwordScore(password);
   const level = PASSWORD_STRENGTH[score];
@@ -70,25 +66,16 @@ export function PasswordResetModule({
   const mismatch = !match && confirm.length > 0 && (touched || confirm.length >= password.length);
   const canSave = score >= 3 && match;
 
-  useEffect(() => {
-    if (shownPhase.current === phase) return;
-    shownPhase.current = phase;
-    // 코드 단계는 첫 칸이 포커스를 받는다(VerifyCode autoFocus) — 제목과 안내는 칸의 설명으로 읽힌다
-    if (code && phase === 'sent') return;
-    (phase === 'done' ? doneRef : headingRef).current?.focus();
-  }, [phase, code]);
-
-  const go = (next: Phase) => {
-    setDir(ORDER.indexOf(next) >= ORDER.indexOf(phase) ? 'next' : 'back');
-    setPhase(next);
-  };
+  // 단계가 바뀌면 StepPanel이 새 단계 제목으로(코드 단계는 첫 칸이 autoFocus로) 포커스를 옮기고,
+  // 순서(ORDER)로 들어오는 쪽을 정한다
+  const go = setPhase;
 
   const heading = (title: string, text?: string) => (
     <div className="password-reset-head">
       <span className="password-reset-icon" data-phase={phase}>
         <Icon name={ICON[phase]} size={22} />
       </span>
-      <h3 ref={headingRef} tabIndex={-1} className="password-reset-title">
+      <h3 className="password-reset-title">
         {title}
       </h3>
       {text && <p className="module-muted password-reset-break">{text}</p>}
@@ -96,7 +83,7 @@ export function PasswordResetModule({
   );
 
   const panel = (
-    <StepPanel step={phase} dir={dir}>
+    <StepPanel step={ORDER.indexOf(phase)}>
       {phase === 'request' && (
         <form
           className="module-form"
@@ -270,11 +257,7 @@ export function PasswordResetModule({
           color="success"
           titleAs="h3"
           icon={<Icon name={ICON.done} />}
-          title={
-            <span ref={doneRef} tabIndex={-1} className="password-reset-done-title">
-              비밀번호를 바꿨어요
-            </span>
-          }
+          title="비밀번호를 바꿨어요"
           description="모든 기기에서 로그아웃했습니다. 새 비밀번호로 다시 로그인해 주세요."
           actions={
             <>

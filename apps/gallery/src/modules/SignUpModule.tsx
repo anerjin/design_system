@@ -1,4 +1,5 @@
 import './sign-up.css';
+import './step-panel.css';
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import {
   Avatar,
@@ -12,11 +13,11 @@ import {
   Label,
   Progress,
   Select,
+  StepPanel,
   Steps,
 } from '@neowave/core';
 import { LiveRegion } from '../shared/announce';
 import { PASSWORD_RULES, PASSWORD_STRENGTH, isEmail, passwordScore } from '../shared/validate';
-import { StepPanel } from './StepPanel';
 import { VerifyCode } from './VerifyCode';
 
 const TAKEN = ['seojun@neowave.example', 'admin@neowave.example'];
@@ -68,7 +69,6 @@ export function SignUpModule({ heading, footer, onSignIn, onStatusChange, autoFo
   const current = flow[step];
   /** 인증한 이메일 — 이메일을 바꾸면 다시 인증한다 */
   const [verified, setVerified] = useState('');
-  const [dir, setDir] = useState<'next' | 'back'>('next');
   const [email, setEmail] = useState('');
   const [emailState, setEmailState] = useState<EmailState>('idle');
   const [password, setPassword] = useState('');
@@ -77,11 +77,8 @@ export function SignUpModule({ heading, footer, onSignIn, onStatusChange, autoFo
   const [agreed, setAgreed] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
-  const headingRef = useRef<HTMLHeadingElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
   const doneRef = useRef<HTMLSpanElement>(null);
-  /** 마지막으로 보인 단계 — 처음 그릴 때(StrictMode의 두 번째 실행 포함)는 포커스를 옮기지 않는다 */
-  const shownStep = useRef(step);
   const checkTimer = useRef(0);
 
   const passed = PASSWORD_RULES.filter((rule) => rule.test(password));
@@ -90,13 +87,6 @@ export function SignUpModule({ heading, footer, onSignIn, onStatusChange, autoFo
   const requiredOk = TERMS.filter((term) => term.required).every((term) => agreed.includes(term.id));
   const allAgreed = agreed.length === TERMS.length;
 
-  useEffect(() => {
-    if (shownStep.current === step) return;
-    shownStep.current = step;
-    // 인증 단계는 코드 첫 칸이 포커스를 받는다(VerifyCode autoFocus)
-    if (current === 'verify') return;
-    headingRef.current?.focus();
-  }, [step, current]);
   useEffect(() => () => window.clearTimeout(checkTimer.current), []);
   useEffect(() => {
     if (autoFocus) emailRef.current?.focus();
@@ -124,17 +114,13 @@ export function SignUpModule({ heading, footer, onSignIn, onStatusChange, autoFo
     }, 700);
   };
 
-  const go = (next: number) => {
-    setDir(next > step ? 'next' : 'back');
-    setStep(next);
-  };
-  const goTo = (target: StepId) => go(flow.indexOf(target));
+  // 단계가 바뀌면 StepPanel이 새 단계 제목으로(인증 단계는 코드 첫 칸이 autoFocus로) 포커스를 옮긴다
+  const goTo = (target: StepId) => setStep(flow.indexOf(target));
   /** 계정 다음 — 이미 인증한 이메일이면 인증을 건너뛴다 */
   const afterAccount = () => goTo(verifyEmail && verified !== email.trim().toLowerCase() ? 'verify' : 'profile');
 
   const reset = () => {
     setStep(0);
-    setDir('back');
     setEmail('');
     setEmailState('idle');
     setPassword('');
@@ -200,7 +186,7 @@ export function SignUpModule({ heading, footer, onSignIn, onStatusChange, autoFo
     <div className="sign-up">
       {heading}
       <Steps className="module-fill" steps={flow.map((item) => STEP_LABEL[item])} currentStep={step} />
-      <StepPanel step={step} dir={dir}>
+      <StepPanel step={step}>
         {current === 'account' && (
           <form
             className="module-form"
@@ -210,7 +196,7 @@ export function SignUpModule({ heading, footer, onSignIn, onStatusChange, autoFo
               else if (emailState === 'idle' || emailState === 'invalid') checkEmail();
             }}
           >
-            <h3 ref={headingRef} tabIndex={-1} className="step-panel-title">
+            <h3 className="step-panel-title">
               계정 만들기
             </h3>
             <div className="module-field">
@@ -296,7 +282,7 @@ export function SignUpModule({ heading, footer, onSignIn, onStatusChange, autoFo
 
         {current === 'verify' && (
           <div className="module-form">
-            <h3 ref={headingRef} tabIndex={-1} className="step-panel-title">
+            <h3 className="step-panel-title">
               이메일 인증
             </h3>
             <VerifyCode
@@ -323,7 +309,7 @@ export function SignUpModule({ heading, footer, onSignIn, onStatusChange, autoFo
               if (name.trim()) goTo('terms');
             }}
           >
-            <h3 ref={headingRef} tabIndex={-1} className="step-panel-title">
+            <h3 className="step-panel-title">
               프로필
             </h3>
             <div className="sign-up-profile">
@@ -367,7 +353,7 @@ export function SignUpModule({ heading, footer, onSignIn, onStatusChange, autoFo
               }, 900);
             }}
           >
-            <h3 ref={headingRef} tabIndex={-1} className="step-panel-title">
+            <h3 className="step-panel-title">
               약관 동의
             </h3>
             <Card variant="border" size="xs">

@@ -2,7 +2,7 @@
  * two-factor modules; every rule under .verify-code-… classes; tokens only.
  *
  * Motion: the code boxes pop as they fill and the row shakes on a wrong code (core CodeInput);
- * the result line rises in (FieldsetHint). The resend wait counts down with Countdown's roll.
+ * the result line rises in (FieldsetHint). The resend wait is core ResendButton.
  */
 .verify-code {
   display: grid;
@@ -21,21 +21,4 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 12px;
-}
-.verify-code-wait {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--nw-control-sm);
-}
-.verify-code-wait:focus {
-  outline: none;
-}
-.verify-code-wait:focus-visible {
-  border-radius: var(--nw-radius-xs);
-  box-shadow: var(--nw-focus-ring);
-}
-.verify-code-wait-text {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
 }

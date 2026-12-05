@@ -1,4 +1,5 @@
 ﻿import './onboarding.css';
+import './step-panel.css';
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import {
   Avatar,
@@ -13,11 +14,11 @@ import {
   Label,
   Radio,
   Select,
+  StepPanel,
   Steps,
 } from '@neowave/core';
 import { LiveRegion } from '../shared/announce';
 import { isEmail } from '../shared/validate';
-import { StepPanel } from './StepPanel';
 
 type StepId = 'workspace' | 'invite' | 'interests';
 
@@ -78,7 +79,6 @@ export interface OnboardingModuleProps {
 export function OnboardingModule({ heading, onFinish, finishLabel = '작업 공간 열기', autoFocus = false }: OnboardingModuleProps = {}) {
   const id = useId();
   const [step, setStep] = useState(0);
-  const [dir, setDir] = useState<'next' | 'back'>('next');
   const current = STEPS[step];
   const [name, setName] = useState('');
   const [slug, setSlug] = useState('');
@@ -94,24 +94,16 @@ export function OnboardingModule({ heading, onFinish, finishLabel = '작업 공�
   const [saving, setSaving] = useState(false);
   const [done, setDone] = useState(false);
   const [announcement, setAnnouncement] = useState('');
-  const headingRef = useRef<HTMLHeadingElement>(null);
   const nameRef = useRef<HTMLInputElement>(null);
   const draftRef = useRef<HTMLInputElement>(null);
   const chipsRef = useRef<HTMLUListElement>(null);
   const doneRef = useRef<HTMLSpanElement>(null);
-  /** 마지막으로 보인 단계 — 처음 그릴 때(StrictMode의 두 번째 실행 포함)는 포커스를 옮기지 않는다 */
-  const shownStep = useRef(step);
   /** 칩을 지운 뒤 포커스를 둘 칩 순서(-1이면 입력 칸) */
   const focusChip = useRef<number | null>(null);
 
   const slugNow = slugState(slug);
   const nameOk = name.trim().length > 0;
 
-  useEffect(() => {
-    if (shownStep.current === step) return;
-    shownStep.current = step;
-    headingRef.current?.focus();
-  }, [step]);
   useEffect(() => {
     if (autoFocus) nameRef.current?.focus();
     // 처음 그릴 때만
@@ -130,10 +122,8 @@ export function OnboardingModule({ heading, onFinish, finishLabel = '작업 공�
     focusChip.current = null;
   }, [invites]);
 
-  const go = (next: number) => {
-    setDir(next > step ? 'next' : 'back');
-    setStep(next);
-  };
+  // 단계가 바뀌면 StepPanel이 새 단계 제목으로 포커스를 옮긴다
+  const go = setStep;
 
   /** 쉼표·공백·줄바꿈으로 나눈 주소들을 칩으로. 틀린 것은 입력 칸에 남긴다 */
   const addInvites = (text: string) => {
@@ -181,7 +171,6 @@ export function OnboardingModule({ heading, onFinish, finishLabel = '작업 공�
 
   const reset = () => {
     setStep(0);
-    setDir('back');
     setName('');
     setSlug('');
     setSlugEdited(false);
@@ -246,7 +235,7 @@ export function OnboardingModule({ heading, onFinish, finishLabel = '작업 공�
     <div className="onboarding">
       {heading}
       <Steps className="module-fill" steps={STEPS.map((item) => STEP_LABEL[item])} currentStep={step} />
-      <StepPanel step={step} dir={dir}>
+      <StepPanel step={step}>
         {current === 'workspace' && (
           <form
             className="module-form"
@@ -259,7 +248,7 @@ export function OnboardingModule({ heading, onFinish, finishLabel = '작업 공�
             }}
           >
             <div className="onboarding-head">
-              <h3 ref={headingRef} tabIndex={-1} className="step-panel-title">
+              <h3 className="step-panel-title">
                 작업 공간 만들기
               </h3>
               <p className="module-muted">팀이 함께 쓸 공간의 이름과 주소를 정해 주세요.</p>
@@ -340,7 +329,7 @@ export function OnboardingModule({ heading, onFinish, finishLabel = '작업 공�
             }}
           >
             <div className="onboarding-head">
-              <h3 ref={headingRef} tabIndex={-1} className="step-panel-title">
+              <h3 className="step-panel-title">
                 팀원 초대
               </h3>
               <p className="module-muted">이메일로 초대장을 보냅니다. 나중에 해도 괜찮아요.</p>
@@ -423,7 +412,7 @@ export function OnboardingModule({ heading, onFinish, finishLabel = '작업 공�
             }}
           >
             <div className="onboarding-head">
-              <h3 ref={headingRef} tabIndex={-1} className="step-panel-title">
+              <h3 className="step-panel-title">
                 관심 분야
               </h3>
               <p className="module-muted">고르면 맞는 템플릿과 소식을 먼저 보여 드립니다.</p>

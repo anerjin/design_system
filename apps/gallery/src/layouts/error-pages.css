@@ -128,18 +128,9 @@
   color: var(--nw-ink);
   font-family: var(--nw-font-mono);
 }
+/* Maintenance: MaintenanceCountdown (modules/MaintenanceModule) — the page sets only its width */
 .error-pages-maintenance {
-  display: grid;
-  justify-items: center;
-  gap: 10px;
   width: min(22rem, 100%);
-  padding: 16px;
-  border: var(--nw-border-width) solid var(--nw-line);
-  border-radius: var(--nw-radius-lg);
-  background: var(--nw-card);
-}
-.error-pages-maintenance .nw-progress {
-  width: 100%;
 }
 .error-pages-offline {
   display: inline-flex;

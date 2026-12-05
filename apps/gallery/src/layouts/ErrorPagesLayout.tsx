@@ -4,11 +4,9 @@ import {
   Alert,
   Button,
   Countdown,
-  CountdownTimer,
   Icon,
   Input,
   Loading,
-  Progress,
   Tabs,
   Textarea,
 } from '@neowave/core';
@@ -16,6 +14,7 @@ import { notify } from '../shared/toast';
 import { LiveRegion } from '../shared/announce';
 import { copyWithToast } from '../shared/clipboard';
 import { useNow } from '../shared/time';
+import { MaintenanceCountdown } from '../modules/MaintenanceModule';
 
 type PageId = 'not-found' | 'server' | 'maintenance' | 'offline' | 'forbidden';
 
@@ -153,7 +152,6 @@ export function ErrorPagesLayout() {
     return () => window.clearTimeout(timer);
   }, [page, offline]);
 
-  const maintenanceProgress = Math.min(100, ((now - maintenanceStart) / (maintenanceEnd.getTime() - maintenanceStart)) * 100);
 
   const pages: Record<PageId, ReactNode> = {
     'not-found': (
@@ -225,17 +223,7 @@ export function ErrorPagesLayout() {
     ),
     maintenance: (
       <Page code="503" title="더 나은 서비스를 위해 점검 중이에요" description="데이터베이스를 업그레이드하고 있어요. 점검이 끝나면 바로 다시 쓸 수 있어요." art={<Art page="maintenance" />}>
-        <div className="error-pages-maintenance">
-          <span className="error-pages-small">남은 시간</span>
-          {/* 매초 바뀌는 숫자는 읽지 않게 숨기고, 아래 종료 예정 시각을 읽힌다 */}
-          <div aria-hidden="true">
-            <CountdownTimer target={maintenanceEnd} showDays={false} />
-          </div>
-          <Progress value={maintenanceProgress} aria-label="점검 진행률" />
-          <span className="error-pages-small">
-            {new Intl.DateTimeFormat('ko-KR', { hour: 'numeric', minute: '2-digit' }).format(maintenanceEnd)} 종료 예정 · 진행률 {Math.round(maintenanceProgress)}%
-          </span>
-        </div>
+        <MaintenanceCountdown className="error-pages-maintenance" start={maintenanceStart} end={maintenanceEnd.getTime()} now={now} />
         <div className="error-pages-actions">
           <Button
             variant={alertOn ? 'surface' : 'outline'}

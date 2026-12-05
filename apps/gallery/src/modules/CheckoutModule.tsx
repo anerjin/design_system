@@ -1,11 +1,11 @@
 import './checkout.css';
-import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useId, useState, type FormEvent, type ReactNode } from 'react';
 import { won } from '../shared/format';
 import {
   Alert,
-  AutoHeight,
   Button,
   Checkbox,
+  DescriptionList,
   Fieldset,
   FieldsetHint,
   Icon,
@@ -15,6 +15,7 @@ import {
   RadioGroup,
   Select,
   SlidingNumber,
+  StepPanel,
   Steps,
   Validator,
 } from '@neowave/core';
@@ -49,7 +50,6 @@ const formatExpiry = (value: string) => {
 export function CheckoutModule() {
   const id = useId();
   const [step, setStep] = useState(0);
-  const [dir, setDir] = useState<'next' | 'back'>('next');
   const [done, setDone] = useState<string | null>(null);
   const [paying, setPaying] = useState(false);
   const [ship, setShip] = useState({ name: '김서준', phone: '010-2468-1357', address: '서울시 성동구 성수이로 113', detail: '', method: 'standard', note: '문 앞에 놓아 주세요' });
@@ -59,27 +59,14 @@ export function CheckoutModule() {
   const [coupon, setCoupon] = useState<string | null>(null);
   const [couponError, setCouponError] = useState('');
   const [agree, setAgree] = useState(false);
-  const headingRef = useRef<HTMLHeadingElement>(null);
-  const first = useRef(true);
 
   const subtotal = ITEMS.reduce((sum, item) => sum + item.price, 0);
   const discount = coupon ? Math.round(subtotal * 0.1) : 0;
   const fee = SHIPPING[ship.method].fee;
   const total = subtotal - discount + fee;
 
-  // 단계가 바뀌면 새 단계 제목으로 포커스를 옮겨 스크린리더가 알게 한다
-  useEffect(() => {
-    if (first.current) {
-      first.current = false;
-      return;
-    }
-    headingRef.current?.focus();
-  }, [step]);
-
-  const go = (next: number) => {
-    setDir(next > step ? 'next' : 'back');
-    setStep(next);
-  };
+  // 단계가 바뀌면 StepPanel이 새 단계 제목으로 포커스를 옮겨 스크린리더가 알게 한다
+  const go = setStep;
 
   /** 브라우저 말풍선 대신 Validator 힌트로 보이고, 처음 틀린 칸으로 간다 */
   const formProps = (onValid: () => void) => ({
@@ -97,7 +84,6 @@ export function CheckoutModule() {
 
   const reset = () => {
     setStep(0);
-    setDir('back');
     setDone(null);
     setAgree(false);
     setCard({ number: '', expiry: '', cvc: '', plan: '0' });
@@ -126,8 +112,8 @@ export function CheckoutModule() {
   }
 
   const panel = (title: string, body: ReactNode) => (
-    <div key={step} className="checkout-panel" data-dir={dir}>
-      <h3 ref={headingRef} tabIndex={-1} className="checkout-title">
+    <div className="checkout-panel">
+      <h3 className="checkout-title">
         {title}
       </h3>
       {body}
@@ -138,7 +124,7 @@ export function CheckoutModule() {
     <div className="checkout">
       <Steps className="module-fill" steps={['배송', '결제', '확인']} currentStep={step} />
       <div className="checkout-layout">
-        <AutoHeight className="checkout-main">
+        <StepPanel step={step} className="checkout-main">
           {step === 0 &&
             panel(
               '배송지',
@@ -322,34 +308,48 @@ export function CheckoutModule() {
                   }, 1200);
                 })}
               >
-                <dl className="checkout-review">
-                  <div>
-                    <dt>배송지</dt>
-                    <dd>
-                      {ship.name} · {ship.phone}
-                      <br />
-                      {ship.address} {ship.detail}
-                      <br />
-                      <span className="module-small">
-                        {SHIPPING[ship.method].label} · {ship.note}
-                      </span>
-                    </dd>
-                    <Button size="xs" variant="ghost" onClick={() => go(0)}>
-                      변경
-                    </Button>
-                  </div>
-                  <div>
-                    <dt>결제</dt>
-                    <dd>
-                      {PAY_LABEL[pay]}
-                      {pay === 'card' && card.number && ` · ****-${card.number.slice(-4)}`}
-                      {pay === 'card' && card.plan !== '0' && ` · ${card.plan}개월`}
-                    </dd>
-                    <Button size="xs" variant="ghost" onClick={() => go(1)}>
-                      변경
-                    </Button>
-                  </div>
-                </dl>
+                <DescriptionList
+                  className="checkout-review"
+                  divided
+                  items={[
+                    {
+                      key: 'ship',
+                      label: '배송지',
+                      value: (
+                        <span className="checkout-review-value">
+                          <span>
+                            {ship.name} · {ship.phone}
+                            <br />
+                            {ship.address} {ship.detail}
+                            <br />
+                            <span className="module-small">
+                              {SHIPPING[ship.method].label} · {ship.note}
+                            </span>
+                          </span>
+                          <Button size="xs" variant="ghost" aria-label="배송지 변경" onClick={() => go(0)}>
+                            변경
+                          </Button>
+                        </span>
+                      ),
+                    },
+                    {
+                      key: 'pay',
+                      label: '결제',
+                      value: (
+                        <span className="checkout-review-value">
+                          <span>
+                            {PAY_LABEL[pay]}
+                            {pay === 'card' && card.number && ` · ****-${card.number.slice(-4)}`}
+                            {pay === 'card' && card.plan !== '0' && ` · ${card.plan}개월`}
+                          </span>
+                          <Button size="xs" variant="ghost" aria-label="결제 수단 변경" onClick={() => go(1)}>
+                            변경
+                          </Button>
+                        </span>
+                      ),
+                    },
+                  ]}
+                />
                 <Validator hint="결제를 진행하려면 동의가 필요합니다.">
                   <Checkbox required label="주문 내용을 확인했으며 결제에 동의합니다" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
                 </Validator>
@@ -363,7 +363,7 @@ export function CheckoutModule() {
                 </div>
               </form>,
             )}
-        </AutoHeight>
+        </StepPanel>
 
         <aside className="checkout-summary" aria-label="주문 요약">
           <h3 className="checkout-title">주문 요약</h3>
@@ -426,26 +426,21 @@ export function CheckoutModule() {
           <FieldsetHint key={couponError} color="error" className="checkout-coupon-error" role="alert">
             {couponError}
           </FieldsetHint>
-          <dl className="checkout-totals">
-            <div>
-              <dt>상품 금액</dt>
-              <dd>{won(subtotal)}</dd>
-            </div>
-            <div data-hidden={!discount || undefined}>
-              <dt>쿠폰 할인</dt>
-              <dd>−{won(discount)}</dd>
-            </div>
-            <div>
-              <dt>배송비</dt>
-              <dd>{fee ? won(fee) : '무료'}</dd>
-            </div>
-            <div className="checkout-total">
-              <dt>결제 금액</dt>
-              <dd>
-                <SlidingNumber value={total} locale="ko-KR" format={WON_FORMAT} />
-              </dd>
-            </div>
-          </dl>
+          <DescriptionList
+            className="checkout-totals"
+            layout="row"
+            items={[
+              { key: 'subtotal', label: '상품 금액', value: won(subtotal) },
+              ...(discount ? [{ key: 'discount', label: '쿠폰 할인', value: `−${won(discount)}` }] : []),
+              { key: 'fee', label: '배송비', value: fee ? won(fee) : '무료' },
+              {
+                key: 'total',
+                label: '결제 금액',
+                value: <SlidingNumber value={total} locale="ko-KR" format={WON_FORMAT} />,
+                emphasis: true,
+              },
+            ]}
+          />
         </aside>
       </div>
     </div>
