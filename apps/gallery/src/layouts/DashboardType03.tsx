@@ -11,7 +11,7 @@
  */
 import './dashboard-03.css';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { Button, Icon, Join, Select, Toggle } from '@neowave/core';
+import { Badge, Button, Icon, Join, Select, Toggle } from '@neowave/core';
 import { notify } from '../shared/toast';
 import { WorkspaceSidebar } from './WorkspaceSidebar';
 import { WORKSPACE } from './workspace-sidebar-data';
@@ -166,7 +166,7 @@ export function DashboardType03() {
   const clearChip = (index: number, patch: Partial<Filters>) => {
     setFilter(patch);
     requestAnimationFrame(() => {
-      const chips = chipsRef.current?.querySelectorAll<HTMLElement>('.dashboard-03-chip');
+      const chips = chipsRef.current?.querySelectorAll<HTMLElement>('.nw-badge__close');
       if (chips?.length) chips[Math.min(index, chips.length - 1)].focus();
       else headingRef.current?.focus();
     });
@@ -303,16 +303,15 @@ export function DashboardType03() {
             {chips.length > 0 && (
               <div ref={chipsRef} className="dashboard-03-chips" role="group" aria-label="교차 필터">
                 {chips.map((chip, index) => (
-                  <button
+                  <Badge
                     key={chip.key}
-                    type="button"
-                    className="dashboard-03-chip"
-                    aria-label={`${chip.label} 필터 해제`}
-                    onClick={() => clearChip(index, chip.patch)}
+                    variant="outline"
+                    closable
+                    closeLabel={`${chip.label} 필터 해제`}
+                    onClose={() => clearChip(index, chip.patch)}
                   >
                     {chip.label}
-                    <Icon name="x" size={14} aria-hidden="true" />
-                  </button>
+                  </Badge>
                 ))}
               </div>
             )}

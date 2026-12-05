@@ -157,31 +157,11 @@
   }
 }
 
+/* Cross-filter chips: Badge closable */
 .dashboard-03-chips {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-}
-.dashboard-03-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 28px;
-  padding: 0 8px 0 12px;
-  border: var(--nw-border-width) solid var(--nw-line-strong);
-  border-radius: var(--nw-radius-pill);
-  background: var(--nw-card);
-  color: var(--nw-ink);
-  font: inherit;
-  font-size: var(--nw-text-xs);
-  font-weight: 600;
-  cursor: pointer;
-  animation: nw-rise-in var(--nw-duration-base) var(--nw-ease-out);
-  transition: background-color var(--nw-duration-fast) var(--nw-ease-out);
-}
-.dashboard-03-chip:focus-visible {
-  outline: none;
-  box-shadow: var(--nw-focus-ring);
 }
 
 /* ---- Sections ------------------------------------------------------------- */
@@ -392,22 +372,9 @@
   width: 100%;
   border-radius: var(--nw-radius-md);
 }
+/* EmptyState (dashed) holding the plot's height: its content sits in the middle */
 .dashboard-03-empty {
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 8px;
-  padding: 16px;
-  border: var(--nw-border-width) dashed var(--nw-line-strong);
-  border-radius: var(--nw-radius-md);
-  color: var(--nw-ink-muted);
-  text-align: center;
-  animation: nw-fade-in var(--nw-duration-base) var(--nw-ease-out);
-}
-.dashboard-03-empty p {
-  max-width: 28ch;
-  margin: 0;
-  text-wrap: pretty;
+  align-content: center;
 }
 
 /* ---- Table view ------------------------------------------------------------ */
@@ -705,9 +672,6 @@
 /* Chart.js cards: the card already has the heading */
 .dashboard-03-canvas {
   min-width: 0;
-}
-.dashboard-03-chart .nw-chart__title {
-  display: none;
 }
 
 /* ---- Core Tooltip on marks --------------------------------------------------
@@ -1150,7 +1114,6 @@
 
 /* ---- Hover (fine pointers only) ------------------------------------------- */
 @media (hover: hover) and (pointer: fine) {
-  .dashboard-03-chip:hover,
   .dashboard-03-legend--buttons .dashboard-03-legend-item:hover {
     background: var(--nw-card-hover);
   }

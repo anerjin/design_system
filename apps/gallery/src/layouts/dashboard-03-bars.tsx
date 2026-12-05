@@ -108,6 +108,7 @@ export function ChannelChart({
         options={options}
         title="유입 채널별 신규 사용자"
         className="dashboard-03-chart"
+        hideTitle
       />
     </div>
   );
@@ -175,6 +176,7 @@ export function VersionChart({
         options={options}
         title="버전 채택"
         className="dashboard-03-chart"
+        hideTitle
       />
     </div>
   );

@@ -13,7 +13,7 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react';
-import { Button, Icon, Skeleton, Table, type IconName, type TableColumn } from '@neowave/core';
+import { Button, EmptyState, Icon, Skeleton, Table, type IconName, type TableColumn } from '@neowave/core';
 import { stagger, useTokenColors } from './dashboardShared';
 import { LiveRegion } from '../shared/announce';
 import { compactNumber, formatNumber } from '../shared/format';
@@ -313,10 +313,14 @@ export function ChartCard({
         {loading ? (
           <Skeleton className="dashboard-03-skel-plot" style={{ height: plotHeight }} />
         ) : empty ? (
-          <div className="dashboard-03-empty" style={{ minHeight: plotHeight }}>
-            <Icon name="chart-bar" size={20} aria-hidden="true" />
-            <p>{empty}</p>
-          </div>
+          <EmptyState
+            size="sm"
+            variant="dashed"
+            className="dashboard-03-empty"
+            style={{ minHeight: plotHeight }}
+            icon={<Icon name="chart-bar" />}
+            description={empty}
+          />
         ) : showTable ? (
           <div className="dashboard-03-table-wrap" tabIndex={0} role="region" aria-label={`${title} 표`}>
             {table!()}
