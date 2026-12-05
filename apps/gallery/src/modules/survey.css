@@ -1,0 +1,319 @@
+/* 설문 (SurveyModule, NW-M-SURVEY) — 모든 규칙은 .survey-… 아래, 토큰만.
+ *
+ * 한 문항씩 core StepPanel이 바꾼다(다음은 오른쪽에서, 이전은 왼쪽에서 + 새 제목으로 포커스).
+ * 진행 막대(core Progress)는 보이는 문항 수를 따른다. 선택지는 core Radio/Checkbox(기본 · chip).
+ * 모션: 기타 입력 칸 · 결과 막대 줄이 ease-out으로 떠오른다(이동 × --nw-motion). reduced에서는 불투명도만.
+ */
+.survey {
+  display: grid;
+  gap: 16px;
+  container: survey / inline-size;
+}
+
+/* ---- 진행 ------------------------------------------------------------- */
+.survey-progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.survey-progress > :first-child {
+  flex: 1;
+}
+
+.survey-progress-text {
+  flex-shrink: 0;
+  min-width: 3.5em;
+  font-size: var(--nw-text-xs);
+  line-height: var(--nw-text-xs-leading);
+  color: var(--nw-ink-muted);
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- 첫 화면 ----------------------------------------------------------- */
+.survey-intro {
+  display: grid;
+  gap: 12px;
+}
+
+.survey-intro-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--nw-ink);
+  background: var(--nw-tone-4-soft);
+  border-radius: var(--nw-radius-md);
+}
+
+.survey-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--nw-text-sm);
+  line-height: var(--nw-text-sm-leading);
+  color: var(--nw-ink-muted);
+}
+
+.survey-facts li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ---- 문항 ------------------------------------------------------------- */
+.survey-form {
+  gap: 20px;
+}
+
+.survey-question {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.survey-question-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.survey-question-title {
+  min-width: 0;
+}
+
+.survey-question-head > :not(:first-child) {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.survey-chips {
+  min-width: 0;
+}
+
+.survey-other {
+  max-width: 320px;
+  transition:
+    opacity var(--nw-duration-base) var(--nw-ease-out),
+    translate calc(var(--nw-duration-base) * var(--nw-motion)) var(--nw-ease-out);
+
+  @starting-style {
+    opacity: 0;
+    translate: 0 calc(-4px * var(--nw-motion));
+  }
+}
+
+/* 행렬 — 항목 이름 | 1–5 */
+.survey-matrix {
+  display: grid;
+  gap: 8px;
+}
+
+.survey-matrix-legend,
+.survey-scale-ends {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  font-size: var(--nw-text-xs);
+  line-height: var(--nw-text-xs-leading);
+  color: var(--nw-ink-muted);
+}
+
+.survey-matrix-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 8px 10px;
+  background: var(--nw-surface);
+  border: var(--nw-border-width) solid transparent;
+  border-radius: var(--nw-radius-item);
+  transition: border-color calc(var(--nw-duration-base) * var(--nw-motion)) var(--nw-ease-out);
+}
+
+.survey-matrix-row[data-invalid] {
+  border-color: var(--nw-error-strong);
+}
+
+.survey-matrix-label {
+  min-width: 0;
+  font-size: var(--nw-text-sm);
+  line-height: var(--nw-text-sm-leading);
+  font-weight: var(--nw-weight-medium);
+}
+
+.survey-matrix-options {
+  display: flex;
+  gap: 4px;
+}
+
+/* 0–10 척도 */
+.survey-scale {
+  display: grid;
+  gap: 8px;
+}
+
+/* ---- 검토 ------------------------------------------------------------- */
+.survey-review {
+  display: grid;
+  gap: 16px;
+}
+
+.survey-review-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: var(--nw-border-width) solid var(--nw-line);
+}
+
+.survey-review-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: var(--nw-border-width) solid var(--nw-line);
+}
+
+.survey-review-body {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.survey-review-question {
+  font-size: var(--nw-text-xs);
+  line-height: var(--nw-text-xs-leading);
+  color: var(--nw-ink-muted);
+}
+
+.survey-review-answer {
+  font-size: var(--nw-text-sm);
+  line-height: var(--nw-text-sm-leading);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.survey-review-blank {
+  color: var(--nw-ink-subtle);
+}
+
+/* ---- 보낸 뒤 ----------------------------------------------------------- */
+.survey-done {
+  display: grid;
+  gap: 16px;
+}
+
+.survey-results {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-box);
+}
+
+.survey-results-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.survey-results-title {
+  margin: 0;
+  font-size: var(--nw-text-sm);
+  line-height: var(--nw-text-sm-leading);
+  font-weight: var(--nw-weight-strong);
+}
+
+.survey-nps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+
+.survey-nps-score {
+  font-size: var(--nw-text-3xl);
+  line-height: var(--nw-text-3xl-leading);
+  font-weight: var(--nw-weight-numeral);
+  font-variant-numeric: tabular-nums;
+}
+
+.survey-bars {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.survey-bar {
+  display: grid;
+  grid-template-columns: minmax(7rem, 9rem) minmax(0, 1fr) 3rem;
+  align-items: center;
+  gap: 12px;
+  animation: nw-rise-in var(--nw-duration-slow) var(--nw-ease-out) both;
+}
+
+.survey-bar:nth-child(2) {
+  animation-delay: 40ms;
+}
+
+.survey-bar:nth-child(3) {
+  animation-delay: 80ms;
+}
+
+.survey-bar:nth-child(n + 4) {
+  animation-delay: 120ms;
+}
+
+.survey-bar-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: var(--nw-text-sm);
+  line-height: var(--nw-text-sm-leading);
+}
+
+.survey-bar-value {
+  font-size: var(--nw-text-sm);
+  line-height: var(--nw-text-sm-leading);
+  text-align: end;
+  color: var(--nw-ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.survey-done-actions {
+  display: flex;
+  justify-content: center;
+}
+
+/* ---- 좁을 때 ------------------------------------------------------------ */
+@container survey (width <= 420px) {
+  .survey-matrix-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .survey-matrix-options {
+    justify-content: space-between;
+  }
+
+  .survey-bar {
+    grid-template-columns: minmax(0, 1fr) 3rem;
+    gap: 4px 12px;
+  }
+
+  .survey-bar > :nth-child(2) {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}

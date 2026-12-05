@@ -206,6 +206,16 @@ export const moduleCatalog: ModuleDefinition[] = [
     source: 'ContactFormModule.tsx',
   },
   {
+    id: 'survey',
+    pageId: 'NW-M-SURVEY',
+    title: '설문',
+    description: '한 문항씩 답하고, 답에 따라 문항이 바뀌고, 보내기 전에 검토하는 설문입니다.',
+    category: '폼 & 설정',
+    icon: 'clipboard-list',
+    components: ['StepPanel', 'Progress', 'Radio', 'RadioGroup', 'Checkbox', 'CheckboxGroup', 'Input', 'Textarea', 'FieldsetHint', 'Badge', 'EmptyState', 'Button'],
+    source: 'SurveyModule.tsx',
+  },
+  {
     id: 'checkout',
     pageId: 'NW-M-CHECKOUT',
     title: '결제하기',
