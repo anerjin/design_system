@@ -6,7 +6,8 @@
  *   .nw-swatch-group           <fieldset> of swatches
  *
  * Selected = a ring in --nw-selected-strong outside an empty gap, so the chip reads on any surface and the
- * ring never touches a chip of the same color. A hairline inside the chip keeps canvas-colored chips visible.
+ * ring never touches a chip of the same color. A strong hairline inside the chip keeps a chip the color of the card
+ * visible (a black chip on a dark card, an ivory one on a light card).
  * Motion: the ring springs in from a slightly larger scale (--nw-spring-pop) and leaves fast;
  * the chip grows on hover and dips on press (--nw-spring-press). Both scales are multiplied by --nw-motion.
  */
@@ -69,7 +70,7 @@
     height: var(--_size);
     border-radius: var(--_radius);
     background: var(--_swatch, var(--nw-surface));
-    box-shadow: inset 0 0 0 1px var(--nw-line);
+    box-shadow: inset 0 0 0 1px var(--nw-line-strong);
     transition: scale var(--nw-spring-press);
   }
 
