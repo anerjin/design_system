@@ -10,6 +10,7 @@ import { won } from '../shared/format';
 import { layoutPage } from '../shared/hash';
 import { useElementWidth } from '../shared/size';
 import { notify } from '../shared/toast';
+import { DetailSection } from './detail-page';
 import { FoodCartPanel, type FoodOrderState } from './food-order-cart';
 import { CATEGORIES, FOOD_ORDER_ID, MENU, STORE, TRACK_STEPS, menuById, menuIn, type FoodCategory, type FoodMode } from './food-order-data';
 import { SectionNav, useSectionSpy } from './section-nav';
@@ -294,10 +295,7 @@ export function FoodOrderLayout() {
                 />
               </div>
               {q ? (
-                <section className="food-order-section" aria-labelledby={`${uid}-found`}>
-                  <h2 id={`${uid}-found`} className="food-order-section-title">
-                    ‘{q}’ 찾은 메뉴 <span className="food-order-muted">{found.length}</span>
-                  </h2>
+                <DetailSection id={`${uid}-found`} title={`‘${q}’ 찾은 메뉴`} extra={<span className="food-order-muted">{found.length}개</span>} className="food-order-found">
                   {found.length ? (
                     <ul className="food-order-items">{found.map(menuRow)}</ul>
                   ) : (
@@ -314,7 +312,7 @@ export function FoodOrderLayout() {
                       }
                     />
                   )}
-                </section>
+                </DetailSection>
               ) : null}
               <div hidden={!!q} className="food-order-sections">
                 <SectionNav
@@ -326,15 +324,14 @@ export function FoodOrderLayout() {
                   className="food-order-nav"
                 />
                 {CATEGORIES.map((category) => (
-                  <section key={category.id} id={sectionId(uid, category.id)} className="food-order-section" aria-labelledby={`${uid}-h-${category.id}`}>
-                    <div className="food-order-section-head">
-                      <h2 id={`${uid}-h-${category.id}`} className="food-order-section-title">
-                        {category.label}
-                      </h2>
-                      {category.description && <p className="food-order-muted">{category.description}</p>}
-                    </div>
+                  <DetailSection
+                    key={category.id}
+                    id={sectionId(uid, category.id)}
+                    title={category.label}
+                    extra={category.description && <p className="food-order-muted">{category.description}</p>}
+                  >
                     <ul className="food-order-items">{menuIn(category.id).map(menuRow)}</ul>
-                  </section>
+                  </DetailSection>
                 ))}
               </div>
             </div>

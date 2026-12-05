@@ -1,7 +1,7 @@
 /* 메뉴 주문 (FoodOrderLayout · food-order-cart) — 모든 규칙은 .food-order… 아래, 토큰만.
  *
  *   가게 머리(표지 그림 위에 가게 카드가 겹친다 · 사장님 알림) | 옆 장바구니(붙어 있음)
- *   메뉴 찾기 / 분류 목차(section-nav, 스크롤 상자 맨 위에 붙음) / 분류 구역 — 메뉴 줄 두 칸(글 | 정사각 그림)
+ *   메뉴 찾기 / 분류 목차(section-nav, 스크롤 상자 맨 위에 붙음) / 분류 구역(detail-page의 DetailSection) — 메뉴 줄 두 칸(글 | 정사각 그림)
  *   컨테이너 960px 이하: 장바구니는 서랍(JS), 아래에 붙은 장바구니 줄. 560px 이하: 메뉴 줄 한 칸.
  *
  * Motion
@@ -127,25 +127,10 @@
 }
 .food-order-sections {
   display: grid;
+  gap: 28px;
 }
-.food-order-section {
-  display: grid;
-  gap: 12px;
-  padding: 24px 0 8px;
-  scroll-margin-top: 56px;
-}
-.food-order-section-head {
-  display: grid;
-  gap: 2px;
-}
-.food-order-section-title {
-  margin: 0;
-  font-size: var(--nw-text-xl);
-  /* 목차 아래로 숨지 않게 */
-  scroll-margin-top: 64px;
-}
-.food-order-section-title:focus {
-  outline: none;
+.food-order-found {
+  padding-top: 16px;
 }
 .food-order-items {
   display: grid;
