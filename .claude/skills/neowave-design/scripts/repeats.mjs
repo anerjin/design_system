@@ -46,7 +46,12 @@ const touches = (list) => !focus || list.some((name) => screenOf(name).startsWit
 const KNOWN = [
   {
     name: '빈 상태(아이콘·제목·설명·버튼, 가운데 정렬 상자)',
-    test: (f) => f.dir && /\.css$/.test(f.name) && /\.[a-z0-9-]+-empty\s*[{,]/.test(f.src),
+    // 자리 클래스(여백·폭만)는 빼고, 모양(테두리·색·정렬·모션)을 다시 짠 블록만
+    test: (f) =>
+      /\.css$/.test(f.name) &&
+      [...f.src.matchAll(/^\.[a-z0-9-]+-empty\s*\{([^}]*)\}/gm)].some((m) =>
+        /\b(border|background|color|text-align|justify-items|animation|font-size)\s*:/.test(m[1]),
+      ),
     answer: 'core EmptyState (결과 화면은 color)',
   },
   {

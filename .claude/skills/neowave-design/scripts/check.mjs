@@ -199,7 +199,10 @@ function lintTsx(file, { gallery }) {
 
 /** 갤러리 CSS: 자기 접두사 밖의 클래스와 core 클래스 재스타일, 다시 짠 빈 상태를 알린다 */
 function prefixCheck(css, file, prefix) {
-  const empty = css.match(/^\.([a-z0-9-]+-empty)\s*[{,]/m);
+  // EmptyState에 자리 클래스로 붙인 것(여백·폭만)은 괜찮다 — 모양(테두리·색·정렬·모션)을 다시 짰을 때만
+  const empty = [...css.matchAll(/^\.([a-z0-9-]+-empty)\s*\{([^}]*)\}/gm)].find((m) =>
+    /\b(border|background|color|text-align|justify-items|animation|font-size)\s*:/.test(m[2]),
+  );
   if (empty) warn(`${rel(file)}: .${empty[1]} — 빈 상태·결과 화면을 CSS로 다시 짬. core EmptyState로(배치만 남긴다)`);
   const classes = [...new Set([...css.matchAll(/\.(-?[a-zA-Z_][\w-]*)/g)].map((m) => m[1]))];
   const core = classes.filter((c) => c.startsWith('nw-'));
