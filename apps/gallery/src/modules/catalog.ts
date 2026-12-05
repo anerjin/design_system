@@ -343,6 +343,16 @@ export const moduleCatalog: ModuleDefinition[] = [
     source: 'TodoModule.tsx',
   },
   {
+    id: 'time-tracker',
+    pageId: 'NW-M-TIME-TRACKER',
+    title: '작업 시간 기록',
+    description: '타이머로 일한 시간을 재고 프로젝트별 오늘 시간을 확인하세요.',
+    category: '업무 관리',
+    icon: 'timer',
+    components: ['SlidingNumber', 'Input', 'Select', 'Badge', 'Modal', 'Fieldset', 'Label', 'FieldsetHint', 'EmptyState', 'Button', 'Icon'],
+    source: 'TimeTrackerModule.tsx',
+  },
+  {
     id: 'chat',
     pageId: 'NW-M-CHAT',
     title: '메신저',
@@ -435,6 +445,16 @@ export const moduleCatalog: ModuleDefinition[] = [
     icon: 'star',
     components: ['Rating', 'Textarea', 'Label', 'Button', 'Progress', 'Badge', 'FieldsetHint', 'EmptyState', 'Icon'],
     source: 'ReviewWriteModule.tsx',
+  },
+  {
+    id: 'subscription',
+    pageId: 'NW-M-SUBSCRIPTION',
+    title: '구독 관리',
+    description: '지금 플랜과 다음 결제를 보고 플랜을 바꾸거나 일시 정지 · 해지하세요.',
+    category: '커머스',
+    icon: 'refresh-cw',
+    components: ['Badge', 'DescriptionList', 'Alert', 'Button', 'Modal', 'RadioGroup', 'Radio', 'Join', 'StepPanel', 'Checkbox', 'Textarea', 'FieldsetHint'],
+    source: 'SubscriptionModule.tsx',
   },
   {
     id: 'sign-in',

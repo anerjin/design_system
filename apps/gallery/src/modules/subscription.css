@@ -1,0 +1,186 @@
+/* 구독 관리 (SubscriptionModule) — 모든 규칙은 .subscription… 아래, 토큰만.
+ *
+ *   플랜 카드(멤버십 이름 · 플랜 · 상태 배지 · 월 요금(할인) · 혜택 · 다음 결제/결제 수단/기간) · 상태 알림(예약 변경 · 일시 정지 ·
+ *   해지 예정) · 동작(플랜 바꾸기 · 일시 정지/다시 시작 · 해지/해지 취소) · 최근 결제 + Modal 3개(플랜, 정지 기간, 해지 단계)
+ *
+ * Motion
+ * - 상태 배지와 월 요금은 바뀔 때마다 튄다(key → nw-pop, --nw-spring-bounce).
+ * - 상태 알림 · 결제 줄이 떠오르며 들어오고(nw-rise-in), 일시 정지 중인 혜택은 흐려진다(opacity 전환).
+ * - 해지 단계는 core StepPanel이 옆으로 밀어 바꾸고, 붙잡는 혜택 아이콘이 튀어 오른다.
+ * Reduced motion: 거리·scale이 × --nw-motion(0) — 페이드만.
+ */
+.subscription {
+  container: subscription / inline-size;
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* ---- 플랜 카드 ------------------------------------------------------------ */
+.subscription-plan {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-box);
+  background: linear-gradient(160deg, var(--nw-tone-2-soft), transparent 60%);
+}
+.subscription-plan-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.subscription-plan-name {
+  margin: 2px 0 0;
+  font-size: var(--nw-text-xl);
+  font-weight: 700;
+}
+.subscription-plan-name:focus {
+  outline: none;
+}
+.subscription-status {
+  flex: none;
+  animation: nw-pop var(--nw-spring-bounce);
+}
+.subscription-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  margin: 0;
+}
+.subscription-price > strong {
+  font-size: var(--nw-text-2xl);
+  font-variant-numeric: tabular-nums;
+  animation: nw-pop var(--nw-spring-bounce);
+}
+.subscription-perks {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--nw-text-sm);
+}
+.subscription-perks > li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: opacity var(--nw-transition-fast);
+}
+.subscription-perks > li > svg {
+  flex: none;
+  color: var(--nw-success-strong);
+}
+.subscription-perks > li[data-off] {
+  opacity: 0.45;
+}
+
+.subscription-notice {
+  animation: nw-rise-in var(--nw-spring-pop) both;
+}
+
+/* ---- 동작 ---------------------------------------------------------------- */
+.subscription-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.subscription-cancel {
+  margin-inline-start: auto;
+}
+
+/* ---- 최근 결제 -------------------------------------------------------------- */
+.subscription-history {
+  display: grid;
+  gap: 6px;
+}
+.subscription-history > h4 {
+  margin: 0;
+  font-size: var(--nw-text-sm);
+  font-weight: 600;
+}
+.subscription-history > ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.subscription-history li {
+  animation: nw-rise-in var(--nw-spring-pop) both;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
+  font-size: var(--nw-text-sm);
+}
+.subscription-amount {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Modal 안 ------------------------------------------------------------- */
+.subscription-option {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+}
+.subscription-change-note {
+  margin: 12px 0 0;
+}
+.subscription-pause {
+  display: grid;
+  gap: 12px;
+}
+.subscription-pause > p {
+  margin: 0;
+}
+.subscription-step {
+  display: grid;
+  gap: 12px;
+}
+.subscription-step > p {
+  margin: 0;
+}
+.subscription-step-title {
+  margin: 0;
+  font-size: var(--nw-text-base);
+  font-weight: 600;
+}
+.subscription-offer-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--nw-radius-round);
+  background: var(--nw-selected-soft);
+  color: var(--nw-ink);
+  animation: nw-pop var(--nw-spring-bounce) both;
+}
+.subscription-lose {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-inline-start: 1.2em;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-sm);
+}
+.subscription-step-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+/* 아주 좁은 칸(사이드바 한 칸)에서는 카드 여백과 요금 글자를 줄인다 */
+@container subscription (max-width: 300px) {
+  .subscription-plan {
+    padding: 12px;
+  }
+  .subscription-price > strong {
+    font-size: var(--nw-text-xl);
+  }
+}

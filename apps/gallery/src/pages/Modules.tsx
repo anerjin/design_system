@@ -40,6 +40,7 @@ import { PricingModule } from '../modules/PricingModule';
 import { InvoiceModule } from '../modules/InvoiceModule';
 import { OrderTrackingModule } from '../modules/OrderTrackingModule';
 import { ReviewWriteModule } from '../modules/ReviewWriteModule';
+import { SubscriptionModule } from '../modules/SubscriptionModule';
 import { LandingHeroModule } from '../modules/LandingHeroModule';
 import { SignInModule } from '../modules/SignInModule';
 import { SignUpModule } from '../modules/SignUpModule';
@@ -66,6 +67,7 @@ import { ProfileCardModule } from '../modules/ProfileCardModule';
 import { MusicPlayerModule } from '../modules/MusicPlayerModule';
 import { PhotoGalleryModule } from '../modules/PhotoGalleryModule';
 import { TodoModule } from '../modules/TodoModule';
+import { TimeTrackerModule } from '../modules/TimeTrackerModule';
 import { HeatmapModule } from '../modules/HeatmapModule';
 import '../../../../packages/neowave/src/styles/examples.css';
 import '../modules/modules.css';
@@ -103,6 +105,7 @@ const components: Record<string, ComponentType> = {
   'calendar': CalendarModule,
   'file-manager': FileManagerModule,
   'todo': TodoModule,
+  'time-tracker': TimeTrackerModule,
   'chat': ChatModule,
   'comments': CommentsModule,
   'notification-center': NotificationCenterModule,
@@ -113,6 +116,7 @@ const components: Record<string, ComponentType> = {
   'sign-in': SignInModule,
   'order-tracking': OrderTrackingModule,
   'review-write': ReviewWriteModule,
+  'subscription': SubscriptionModule,
   'sign-up': SignUpModule,
   'password-reset': PasswordResetModule,
   'sessions': SessionsModule,
