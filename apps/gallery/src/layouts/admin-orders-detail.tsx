@@ -23,8 +23,8 @@ export function OrderDetail({ order, onNote }: { order: Order; onNote: (text: st
   const closed = order.status === 'canceled' || order.status === 'refunded';
 
   return (
-    <div className="admin-orders-detail">
-      <div className="admin-orders-detail-meta">
+    <div className="admin-console-sheet">
+      <div className="admin-console-sheet-meta">
         <Badge size="sm" variant="soft" color={STATUS[order.status].color}>
           {STATUS[order.status].label}
         </Badge>
@@ -46,8 +46,8 @@ export function OrderDetail({ order, onNote }: { order: Order; onNote: (text: st
         />
       )}
 
-      <section className="admin-orders-detail-section" aria-labelledby={`${id}-items`}>
-        <h3 id={`${id}-items`} className="admin-orders-detail-heading">
+      <section className="admin-console-sheet-section" aria-labelledby={`${id}-items`}>
+        <h3 id={`${id}-items`} className="admin-console-sheet-heading">
           상품 {itemCount(order)}개
         </h3>
         <List
@@ -71,8 +71,8 @@ export function OrderDetail({ order, onNote }: { order: Order; onNote: (text: st
         />
       </section>
 
-      <section className="admin-orders-detail-section" aria-labelledby={`${id}-payment`}>
-        <h3 id={`${id}-payment`} className="admin-orders-detail-heading">
+      <section className="admin-console-sheet-section" aria-labelledby={`${id}-payment`}>
+        <h3 id={`${id}-payment`} className="admin-console-sheet-heading">
           결제
         </h3>
         <DescriptionList
@@ -91,8 +91,8 @@ export function OrderDetail({ order, onNote }: { order: Order; onNote: (text: st
         />
       </section>
 
-      <section className="admin-orders-detail-section" aria-labelledby={`${id}-customer`}>
-        <h3 id={`${id}-customer`} className="admin-orders-detail-heading">
+      <section className="admin-console-sheet-section" aria-labelledby={`${id}-customer`}>
+        <h3 id={`${id}-customer`} className="admin-console-sheet-heading">
           고객·배송
         </h3>
         <DescriptionList
@@ -130,8 +130,8 @@ export function OrderDetail({ order, onNote }: { order: Order; onNote: (text: st
         />
       </section>
 
-      <section className="admin-orders-detail-section" aria-labelledby={`${id}-history`}>
-        <h3 id={`${id}-history`} className="admin-orders-detail-heading">
+      <section className="admin-console-sheet-section" aria-labelledby={`${id}-history`}>
+        <h3 id={`${id}-history`} className="admin-console-sheet-heading">
           처리 기록
         </h3>
         <Timeline
@@ -151,7 +151,7 @@ export function OrderDetail({ order, onNote }: { order: Order; onNote: (text: st
       </section>
 
       <form
-        className="admin-orders-detail-section"
+        className="admin-console-sheet-section"
         onSubmit={(event) => {
           event.preventDefault();
           if (!note.trim()) return;
@@ -159,7 +159,7 @@ export function OrderDetail({ order, onNote }: { order: Order; onNote: (text: st
           setNote('');
         }}
       >
-        <label htmlFor={`${id}-note`} className="admin-orders-detail-heading">
+        <label htmlFor={`${id}-note`} className="admin-console-sheet-heading">
           내부 메모
         </label>
         <Textarea

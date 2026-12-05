@@ -2,6 +2,8 @@
  *
  * The frame is the layout area's height; the sidebar stays put and the main column scrolls on its own
  * (an inline-size container, so each screen reacts to its own width with @container admin-console).
+ * Shared screen parts below (주문 · 청구): the card body column, two-line table cells, the table foot (range + pages),
+ * dialog forms and the detail sheet (meta line, sections with a small heading).
  * Motion comes from the parts: the sidebar folds (WorkspaceSidebar), the heading rises in (SectionHeading).
  */
 .admin-console {
@@ -30,6 +32,82 @@
 }
 .admin-console-main :focus-visible[tabindex='-1'] {
   outline: none; /* the heading takes focus when the screen opens from the menu; it is not a control */
+}
+
+/* ---- 표가 든 카드 ----------------------------------------------------------- */
+.admin-console-card-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.admin-console-results {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+}
+/* 두 줄 칸 — 위는 값, 아래는 흐린 작은 글자 */
+.admin-console-cell {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  min-width: 0;
+}
+.admin-console-money {
+  justify-items: end;
+  font-variant-numeric: tabular-nums;
+}
+.admin-console-sub {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  white-space: nowrap;
+}
+.admin-console-table-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+.admin-console-range {
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- 대화상자 · 상세 시트 ----------------------------------------------------- */
+.admin-console-form {
+  display: grid;
+  gap: 14px;
+}
+.admin-console-note {
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-sm);
+  line-height: var(--nw-text-sm-leading);
+}
+.admin-console-sheet {
+  display: grid;
+  gap: 22px;
+}
+.admin-console-sheet-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-sm);
+}
+.admin-console-sheet-section {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.admin-console-sheet-heading {
+  margin: 0;
+  font-size: var(--nw-text-sm);
+  font-weight: var(--nw-weight-strong);
 }
 
 @container admin-console (max-width: 560px) {

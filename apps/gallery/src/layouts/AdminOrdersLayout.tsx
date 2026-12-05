@@ -259,7 +259,7 @@ export function AdminOrdersLayout() {
       key: 'id',
       label: '주문',
       render: (_, order) => (
-        <span className="admin-orders-cell">
+        <span className="admin-console-cell">
           <Button
             variant="link"
             inline
@@ -269,7 +269,7 @@ export function AdminOrdersLayout() {
           >
             <HighlightText text={order.id} query={query} />
           </Button>
-          <span className="admin-orders-sub">{itemSummary(order)}</span>
+          <span className="admin-console-sub">{itemSummary(order)}</span>
         </span>
       ),
     },
@@ -277,7 +277,7 @@ export function AdminOrdersLayout() {
       key: 'customer',
       label: '고객',
       render: (_, order) => (
-        <span className="admin-orders-cell">
+        <span className="admin-console-cell">
           <span>
             <HighlightText text={order.customer.name} query={query} />
             {order.customer.vip && (
@@ -286,7 +286,7 @@ export function AdminOrdersLayout() {
               </Badge>
             )}
           </span>
-          <span className="admin-orders-sub">{order.customer.phone}</span>
+          <span className="admin-console-sub">{order.customer.phone}</span>
         </span>
       ),
     },
@@ -296,7 +296,7 @@ export function AdminOrdersLayout() {
       sortable: true,
       sortFn: SORTS.placedAt,
       render: (_, order) => (
-        <time className="admin-orders-sub" dateTime={new Date(order.placedAt).toISOString()} title={dateTime(order.placedAt)}>
+        <time className="admin-console-sub" dateTime={new Date(order.placedAt).toISOString()} title={dateTime(order.placedAt)}>
           {relativeTime(order.placedAt, now)}
         </time>
       ),
@@ -308,9 +308,9 @@ export function AdminOrdersLayout() {
       sortable: true,
       sortFn: SORTS.total,
       render: (_, order) => (
-        <span className="admin-orders-cell admin-orders-money">
+        <span className="admin-console-cell admin-console-money">
           <span>{won(total(order))}</span>
-          <span className="admin-orders-sub">{PAYMENT[order.payment]}</span>
+          <span className="admin-console-sub">{PAYMENT[order.payment]}</span>
         </span>
       ),
     },
@@ -351,8 +351,8 @@ export function AdminOrdersLayout() {
           }}
         />
       </div>
-      <div className="admin-orders-foot">
-        <p className="admin-orders-range">
+      <div className="admin-console-table-foot">
+        <p className="admin-console-range">
           {sorted.length}건 중 {(current - 1) * PAGE_SIZE + 1}–{Math.min(current * PAGE_SIZE, sorted.length)}
         </p>
         {pages > 1 && (
@@ -409,7 +409,7 @@ export function AdminOrdersLayout() {
       />
 
       <Card className="admin-orders-card">
-        <Card.Body className="admin-orders-body">
+        <Card.Body className="admin-console-card-body">
           <FilterBar
             search={
               <Input
@@ -455,7 +455,7 @@ export function AdminOrdersLayout() {
               count: filtered.filter((order) => inTab(order, item.key)).length,
             }))}
           />
-          <div id={tableId} role="tabpanel" aria-labelledby={`${uid}-status-tab-${tab}`} className="admin-orders-results">
+          <div id={tableId} role="tabpanel" aria-labelledby={`${uid}-status-tab-${tab}`} className="admin-console-results">
             {results}
           </div>
 
@@ -568,7 +568,7 @@ export function AdminOrdersLayout() {
       >
         <form
           id={`${uid}-ship`}
-          className="admin-orders-form"
+          className="admin-console-form"
           noValidate
           onSubmit={(event) => {
             event.preventDefault();
@@ -631,7 +631,7 @@ export function AdminOrdersLayout() {
         }
       >
         {refundFor && (
-          <div className="admin-orders-form">
+          <div className="admin-console-form">
             <Fieldset>
               <Label htmlFor={`${uid}-refund-amount`}>환불 금액</Label>
               <NumberInput
@@ -678,7 +678,7 @@ export function AdminOrdersLayout() {
           </>
         }
       >
-        <p className="admin-orders-note">
+        <p className="admin-console-note">
           결제 금액 {won(shownCancel.reduce((sum, order) => sum + total(order), 0))}을 결제 수단으로 돌려보내고, 고객에게 취소 안내가
           갑니다. 되돌릴 수 없습니다.
         </p>
