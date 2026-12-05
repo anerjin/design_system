@@ -2,7 +2,7 @@
  * 프로젝트 색은 core legendSeriesColor(차트 계열 색)를 --_c로 받는다.
  *
  * Motion
- * - 시계 숫자가 굴러간다(core SlidingNumber). 기록 중이면 타이머 상자 테두리가 primary로 번지고 점이 숨쉰다(nw-pulse).
+ * - 시계 숫자가 굴러간다(core SlidingNumber). 기록 중이면 타이머 상자 테두리가 primary로 번지고 그 기록의 점(core Status pulse)이 퍼진다.
  * - 하루 띠의 블록이 왼쪽부터 자라며 들어오고(scale-x), 기록 중 블록은 매초 폭이 늘어난다(transition).
  * - 프로젝트 막대가 비율만큼 자란다(scale-x), 기록 줄이 차례로 떠오른다(nw-rise-in × --i).
  * Reduced motion: 거리·scale × --nw-motion(0), 숨쉬기 대신 정지 — 페이드와 색만.
@@ -146,15 +146,6 @@
   display: contents;
 }
 
-.time-tracker-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: var(--nw-radius-round);
-  background: var(--_c);
-}
-.time-tracker-dot[data-running] {
-  animation: nw-pulse 1.6s var(--nw-ease-in-out) infinite;
-}
 
 .time-tracker-project-name {
   white-space: nowrap;
@@ -229,12 +220,6 @@
 @keyframes time-tracker-grow {
   from {
     scale: calc(1 - var(--nw-motion)) 1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .time-tracker-dot[data-running] {
-    animation: none;
   }
 }
 

@@ -367,7 +367,7 @@ export const moduleCatalog: ModuleDefinition[] = [
     description: '이번 주 일정을 시간대별로 보고 새 일정을 추가하세요.',
     category: '업무 관리',
     icon: 'calendar',
-    components: ['Tabs', 'Join', 'Button', 'Badge', 'Modal', 'Fieldset', 'Input', 'Select', 'Radio', 'Alert', 'EmptyState'],
+    components: ['Tabs', 'Join', 'Button', 'Badge', 'Status', 'Modal', 'Fieldset', 'Input', 'Select', 'Radio', 'Alert', 'EmptyState'],
     source: 'CalendarModule.tsx',
     wide: true,
   },
@@ -399,7 +399,7 @@ export const moduleCatalog: ModuleDefinition[] = [
     description: '타이머로 일한 시간을 재고 프로젝트별 오늘 시간을 확인하세요.',
     category: '업무 관리',
     icon: 'timer',
-    components: ['SlidingNumber', 'Input', 'Select', 'Badge', 'Modal', 'Fieldset', 'Label', 'FieldsetHint', 'EmptyState', 'Button', 'Icon'],
+    components: ['SlidingNumber', 'Input', 'Select', 'Badge', 'Status', 'Modal', 'Fieldset', 'Label', 'FieldsetHint', 'EmptyState', 'Button', 'Icon'],
     source: 'TimeTrackerModule.tsx',
   },
   {

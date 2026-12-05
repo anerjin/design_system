@@ -14,6 +14,7 @@ import {
   RadialProgress,
   SectionHeading,
   Select,
+  Status,
   Table,
   Toggle,
   type BadgeProps,
@@ -458,7 +459,12 @@ export function DashboardType02() {
               <ul className="commerce-campaigns">
                 {campaigns.map((campaign) => (
                   <li key={campaign.id} data-active={campaign.active}>
-                    <span className="commerce-campaign-dot" aria-hidden="true" />
+                    <Status
+                      color="success"
+                      fill={campaign.active ? undefined : 'var(--nw-ink-muted)'}
+                      variant={campaign.active ? 'solid' : 'outline'}
+                      aria-hidden="true"
+                    />
                     <div>
                       <strong>{campaign.name}</strong>
                       <small>

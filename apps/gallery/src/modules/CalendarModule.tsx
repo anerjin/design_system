@@ -29,6 +29,7 @@ import {
   Radio,
   RadioGroup,
   Select,
+  Status,
   Tabs,
   type Color,
 } from '@neowave/core';
@@ -379,7 +380,7 @@ function CalendarGrid({
                               data-category={event.category}
                               title={
                                 <span className="calendar-popover-title">
-                                  <span className="calendar-dot" aria-hidden="true" />
+                                  <span className="calendar-chip" aria-hidden="true" />
                                   {event.title}
                                 </span>
                               }
@@ -657,7 +658,7 @@ export function CalendarModule() {
       <ul className="calendar-legend" aria-label="일정 분류">
         {categories.map((category) => (
           <li key={category.id} data-category={category.id}>
-            <span className="calendar-dot" aria-hidden="true" />
+            <Status fill="var(--calendar-tone)" aria-hidden="true" />
             {category.label}
           </li>
         ))}
@@ -753,7 +754,7 @@ export function CalendarModule() {
                   value={category.id}
                   label={
                     <span className="calendar-legend-item" data-category={category.id}>
-                      <span className="calendar-dot" aria-hidden="true" />
+                      <Status fill="var(--calendar-tone)" aria-hidden="true" />
                       {category.label}
                     </span>
                   }

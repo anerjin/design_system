@@ -18,6 +18,7 @@ import {
   Label,
   Modal,
   Select,
+  Status,
   Textarea,
 } from '@neowave/core';
 import {
@@ -31,6 +32,7 @@ import {
   repeatOptions,
   spanLabel,
   timeLabel,
+  toneDot,
   type CalendarSourceId,
   type Occurrence,
   type Placement,
@@ -135,7 +137,7 @@ export function QuickCreate({ draft, anchor, onClose, onSave, onMore, finalFocus
           {when}
         </PopoverDescription>
         <div className="calendar-app-pop-source">
-          <span className="calendar-app-dot" data-tone={toneOf(source)} aria-hidden="true" />
+          <Status size="lg" {...toneDot(toneOf(source))} aria-hidden="true" />
           <Select
             size="sm"
             aria-label="캘린더"
@@ -187,7 +189,7 @@ export function EventPeek({ peek, onClose, onEdit, onDelete }: EventPeekProps) {
       open={!!peek}
       title={
         <span className="calendar-app-peek-title">
-          <span className="calendar-app-dot" data-tone={source.tone} aria-hidden="true" />
+          <Status size="lg" {...toneDot(source.tone)} aria-hidden="true" />
           {event.title || '(제목 없음)'}
         </span>
       }

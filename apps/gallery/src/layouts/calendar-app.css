@@ -54,13 +54,6 @@
   --_tone: var(--nw-error);
 }
 
-.calendar-app-dot {
-  flex: none;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--_tone);
-}
 
 /* ---- 틀 ---------------------------------------------------------------- */
 .calendar-app-drawer {
@@ -97,13 +90,10 @@
 .calendar-app-mini {
   align-self: center;
 }
+/* 미니 달력 숫자 아래 '일정 있음' 점(core Status xs) — 가운데 두기만. 빈 날은 같은 자리를 숨겨 둔다(줄 높이가 고르게) */
 .calendar-app-mini-dot {
   display: block;
-  width: 4px;
-  height: 4px;
   margin-inline: auto;
-  border-radius: 50%;
-  background: var(--nw-ink-muted);
 }
 .calendar-app-mini-dot[data-empty] {
   visibility: hidden;
@@ -282,15 +272,7 @@
   animation: nw-fade-in var(--nw-transition-base) backwards;
   animation-delay: calc(min(var(--i, 0), 6) * var(--nw-stagger));
 }
-/* 시간 일정은 점 + 시각, 하루 종일은 색 띠 */
-.calendar-app-chip:not([data-all-day])::before {
-  content: '';
-  flex: none;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--_tone);
-}
+/* 시간 일정은 점(core Status sm) + 시각, 하루 종일은 색 띠 */
 .calendar-app-chip[data-all-day] {
   background: color-mix(in srgb, var(--_tone) 22%, var(--nw-card));
   font-weight: var(--nw-weight-medium);

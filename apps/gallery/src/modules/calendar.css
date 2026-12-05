@@ -53,13 +53,6 @@
 )[data-category='deadline'] {
   --calendar-tone: var(--nw-error);
 }
-.calendar-dot {
-  flex: none;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--calendar-tone);
-}
 
 /* ---- Toolbar ----------------------------------------------------------- */
 .calendar-toolbar,
@@ -392,16 +385,19 @@ div.calendar-day-head {
   pointer-events: none;
 }
 
-/* ---- Event popover — 상자 · 모션 · 머리줄은 core Popover(nw-popover). 여기는 색 점과 안쪽 배치만 ---- */
+/* ---- Event popover — 상자 · 모션 · 머리줄은 core Popover(nw-popover). 여기는 분류 칩과 안쪽 배치만 ---- */
 .calendar-popover-title {
   display: inline-flex;
   align-items: center;
   gap: 8px;
 }
-.calendar-popover-title > .calendar-dot {
+/* 일정 팝오버 제목 앞의 분류 칩 — 둥근 네모라 상태 점(Status)과 다르다 */
+.calendar-chip {
+  flex: none;
   width: 10px;
   height: 10px;
   border-radius: calc(var(--nw-radius-mark) * 1.5);
+  background: var(--calendar-tone);
 }
 /* 장소 · 사람 줄 — core 보조 줄(nw-popover__description)과 같은 모양, 여러 줄이면 아이콘은 첫 줄에 */
 .calendar-popover-meta {

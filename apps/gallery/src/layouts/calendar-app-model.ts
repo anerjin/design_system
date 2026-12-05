@@ -17,6 +17,10 @@ export const SOURCES: CalendarSource[] = [
   { id: 'holiday', name: '공휴일', tone: 'error' },
 ];
 
+/** 캘린더 색 점(core Status)의 색 — 역할 색은 color, 기본(내 일정)은 tone-1을 fill로 */
+export const toneDot = (tone: CalendarTone): { color: Exclude<CalendarTone, 'neutral'> } | { fill: string } =>
+  tone === 'neutral' ? { fill: 'var(--nw-tone-1)' } : { color: tone };
+
 export type Repeat = 'none' | 'daily' | 'weekdays' | 'weekly' | 'monthly';
 
 export interface CalEvent {

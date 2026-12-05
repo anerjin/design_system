@@ -8,7 +8,7 @@
  * 일정(공통): Enter 자세히 · ↑↓ 15분(Shift 1시간) · ←→ 하루 · Alt+↑↓ 길이 · Delete 삭제. 달에서는 ↑↓가 한 주.
  */
 import { useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
-import { Icon } from '@neowave/core';
+import { Icon, Status } from '@neowave/core';
 import { layoutLanes } from '../shared/lanes';
 import { useElementSize } from '../shared/size';
 import {
@@ -25,6 +25,7 @@ import {
   snap,
   spanLabel,
   timeLabel,
+  toneDot,
   weekdayName,
   type CalendarView,
   type Occurrence,
@@ -283,6 +284,7 @@ export function MonthView(props: CalendarViewProps) {
                       onClick={(event) => !click.blocked() && props.onPeek(occ, event.currentTarget)}
                       onKeyDown={(event) => onEventKey(event, occ, true, props)}
                     >
+                      {!occ.event.allDay && <Status size="sm" {...toneDot(toneOf(occ).tone)} aria-hidden="true" />}
                       {!occ.event.allDay && <span className="calendar-app-chip-time">{timeLabel(occ.event.start).replace(':00', '')}</span>}
                       <span className="calendar-app-chip-title">{occ.event.title || '(제목 없음)'}</span>
                     </button>

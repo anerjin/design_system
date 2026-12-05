@@ -21,6 +21,7 @@ import {
   Loading,
   Modal,
   ShortcutList,
+  Status,
   type CheckboxProps,
 } from '@neowave/core';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
@@ -447,9 +448,13 @@ export function CalendarLayout() {
         highlight={view === 'week' ? { start: parseKey(days[0]), end: parseKey(days[6]) } : undefined}
         renderDay={(date) =>
           busyDays.has(dateKey(date)) ? (
-            <span className="calendar-app-mini-dot" aria-label="일정 있음" />
+            <>
+              <Status size="xs" fill="var(--nw-ink-muted)" className="calendar-app-mini-dot" aria-hidden="true" />
+              <span className="nw-sr-only">, 일정 있음</span>
+            </>
           ) : (
-            <span className="calendar-app-mini-dot" data-empty="" />
+            // 빈 날도 같은 높이 — 보이지 않는 점
+            <Status size="xs" className="calendar-app-mini-dot" data-empty="" aria-hidden="true" />
           )
         }
       />

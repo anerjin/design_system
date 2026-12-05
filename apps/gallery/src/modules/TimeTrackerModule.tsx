@@ -12,6 +12,7 @@ import {
   Modal,
   Select,
   SlidingNumber,
+  Status,
   legendSeriesColor,
 } from '@neowave/core';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
@@ -274,7 +275,7 @@ export function TimeTrackerModule({ projects = PROJECTS, initialEntries, goalHou
           <ul className="time-tracker-projects" aria-label="프로젝트별 오늘 시간">
             {perProject.map(({ project, seconds }) => (
               <li key={project.id} style={{ '--_c': colorOf(project.id), '--_p': `${(seconds / Math.max(total, 1)) * 100}%` } as CSSProperties}>
-                <span className="time-tracker-dot" />
+                <Status fill={colorOf(project.id)} aria-hidden="true" />
                 <span className="time-tracker-project-name">{project.name}</span>
                 <span className="time-tracker-bar" />
                 <span className="time-tracker-project-time">{durationText(seconds)}</span>
@@ -297,7 +298,7 @@ export function TimeTrackerModule({ projects = PROJECTS, initialEntries, goalHou
           <ul ref={listRef} className="time-tracker-log">
             {sorted.map((entry, i) => (
               <li key={entry.id} data-entry={entry.id} className="time-tracker-entry" style={{ '--_c': colorOf(entry.projectId), '--i': i } as CSSProperties}>
-                <span className="time-tracker-dot" data-running={entry.end === null || undefined} />
+                <Status fill={colorOf(entry.projectId)} pulse={entry.end === null} aria-hidden="true" />
                 <span className="time-tracker-entry-main">
                   <span className="time-tracker-entry-note">{entry.note || '설명 없음'}</span>
                   <span className="module-muted module-small">
