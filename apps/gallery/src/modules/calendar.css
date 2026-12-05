@@ -17,41 +17,25 @@
   container-type: inline-size;
 }
 
-/* Category tone — shared by events, popovers (portaled), legend and form labels */
-:is(.calendar-event, .calendar-popover, .calendar-legend > li, .calendar-legend-item) {
-  --calendar-tone: var(--nw-tone-2);
+/* Event kind = category colour (--nw-cat-N; the number is in CalendarModule's `categories`) — shared by events,
+   popovers (portaled), legend and form labels */
+:is(.calendar-event, .calendar-popover, .calendar-legend > li, .calendar-legend-item)[data-cat='1'] {
+  --calendar-tone: var(--nw-cat-1);
 }
-:is(
-  .calendar-event,
-  .calendar-popover,
-  .calendar-legend > li,
-  .calendar-legend-item
-)[data-category='meeting'] {
-  --calendar-tone: var(--nw-info);
+:is(.calendar-event, .calendar-popover, .calendar-legend > li, .calendar-legend-item)[data-cat='2'] {
+  --calendar-tone: var(--nw-cat-2);
 }
-:is(
-  .calendar-event,
-  .calendar-popover,
-  .calendar-legend > li,
-  .calendar-legend-item
-)[data-category='external'] {
-  --calendar-tone: var(--nw-warning);
+:is(.calendar-event, .calendar-popover, .calendar-legend > li, .calendar-legend-item)[data-cat='3'] {
+  --calendar-tone: var(--nw-cat-3);
 }
-:is(
-  .calendar-event,
-  .calendar-popover,
-  .calendar-legend > li,
-  .calendar-legend-item
-)[data-category='personal'] {
-  --calendar-tone: var(--nw-success);
+:is(.calendar-event, .calendar-popover, .calendar-legend > li, .calendar-legend-item)[data-cat='4'] {
+  --calendar-tone: var(--nw-cat-4);
 }
-:is(
-  .calendar-event,
-  .calendar-popover,
-  .calendar-legend > li,
-  .calendar-legend-item
-)[data-category='deadline'] {
-  --calendar-tone: var(--nw-error);
+:is(.calendar-event, .calendar-popover, .calendar-legend > li, .calendar-legend-item)[data-cat='5'] {
+  --calendar-tone: var(--nw-cat-5);
+}
+:is(.calendar-event, .calendar-popover, .calendar-legend > li, .calendar-legend-item)[data-cat='6'] {
+  --calendar-tone: var(--nw-cat-6);
 }
 
 /* ---- Toolbar ----------------------------------------------------------- */

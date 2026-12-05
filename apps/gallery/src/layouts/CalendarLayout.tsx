@@ -22,7 +22,6 @@ import {
   Modal,
   ShortcutList,
   Status,
-  type CheckboxProps,
 } from '@neowave/core';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { newId } from '../shared/ids';
@@ -45,12 +44,12 @@ import {
   seedEvents,
   shiftAnchor,
   skipOne,
+  sourceDot,
   spanLabel,
   toTimeValue,
   weekday,
   type CalEvent,
   type CalendarSourceId,
-  type CalendarTone,
   type CalendarView,
   type Occurrence,
   type Placement,
@@ -71,14 +70,6 @@ const VIEWS: { id: CalendarView; label: string; key: string }[] = [
   { id: 'week', label: '주', key: 'W' },
   { id: 'day', label: '일', key: 'D' },
 ];
-
-const CHECK_COLOR: Record<CalendarTone, CheckboxProps['color']> = {
-  neutral: 'neutral',
-  info: 'info',
-  success: 'success',
-  warning: 'warning',
-  error: 'error',
-};
 
 const PERIOD_WORD: Record<CalendarView, string> = { month: '달', week: '주', day: '날' };
 
@@ -466,13 +457,17 @@ export function CalendarLayout() {
           {SOURCES.map((source) => {
             const pending = source.id === 'holiday' && holiday !== 'ready';
             return (
-              <li key={source.id} className="calendar-app-source" data-tone={source.tone}>
+              <li key={source.id} className="calendar-app-source" data-cat={source.category}>
                 <Checkbox
                   size="sm"
-                  color={CHECK_COLOR[source.tone]}
                   checked={!hidden.has(source.id) && !pending}
                   disabled={pending}
-                  label={source.name}
+                  label={
+                    <span className="calendar-app-source-name">
+                      <Status size="sm" {...sourceDot(source.category)} aria-hidden="true" />
+                      {source.name}
+                    </span>
+                  }
                   onChange={(event) => toggleSource(source.id, event.target.checked)}
                 />
                 {source.id === 'holiday' && holiday === 'loading' && <Loading size="xs" aria-label="공휴일 불러오는 중" />}

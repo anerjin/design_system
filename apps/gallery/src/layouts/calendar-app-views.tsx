@@ -25,7 +25,7 @@ import {
   snap,
   spanLabel,
   timeLabel,
-  toneDot,
+  sourceDot,
   weekdayName,
   type CalendarView,
   type Occurrence,
@@ -66,12 +66,12 @@ export interface CalendarViewProps {
   onMonthKey: (event: KeyboardEvent<HTMLElement>, day: string) => void;
 }
 
-const toneOf = (occ: Occurrence) => SOURCES.find((s) => s.id === occ.event.source)!;
+const sourceOf = (occ: Occurrence) => SOURCES.find((s) => s.id === occ.event.source)!;
 const readOnly = (occ: Occurrence) => occ.event.source === 'holiday';
 
 function eventLabel(occ: Occurrence) {
   const { event } = occ;
-  const parts = [event.title || '(제목 없음)', dayLong(occ.date), spanLabel(event, occ.origin), toneOf(occ).name];
+  const parts = [event.title || '(제목 없음)', dayLong(occ.date), spanLabel(event, occ.origin), sourceOf(occ).name];
   if (event.repeat !== 'none') parts.push('반복 일정');
   if (event.place) parts.push(event.place);
   return parts.join(', ');
@@ -271,7 +271,7 @@ export function MonthView(props: CalendarViewProps) {
                       type="button"
                       className="calendar-app-chip"
                       data-occ={occ.key}
-                      data-tone={toneOf(occ).tone}
+                      data-cat={sourceOf(occ).category}
                       data-all-day={occ.event.allDay || undefined}
                       data-cont-start={!occ.first || undefined}
                       data-cont-end={!occ.last || undefined}
@@ -284,7 +284,7 @@ export function MonthView(props: CalendarViewProps) {
                       onClick={(event) => !click.blocked() && props.onPeek(occ, event.currentTarget)}
                       onKeyDown={(event) => onEventKey(event, occ, true, props)}
                     >
-                      {!occ.event.allDay && <Status size="sm" {...toneDot(toneOf(occ).tone)} aria-hidden="true" />}
+                      {!occ.event.allDay && <Status size="sm" {...sourceDot(sourceOf(occ).category)} aria-hidden="true" />}
                       {!occ.event.allDay && <span className="calendar-app-chip-time">{timeLabel(occ.event.start).replace(':00', '')}</span>}
                       <span className="calendar-app-chip-title">{occ.event.title || '(제목 없음)'}</span>
                     </button>
@@ -431,7 +431,7 @@ export function TimeGridView(props: CalendarViewProps) {
                     className="calendar-app-chip"
                     data-occ={occ.key}
                     data-all-day=""
-                    data-tone={toneOf(occ).tone}
+                    data-cat={sourceOf(occ).category}
                     data-cont-start={!occ.first || undefined}
                     data-cont-end={!occ.last || undefined}
                     data-fresh={fresh === occ.event.id || undefined}
@@ -487,7 +487,7 @@ export function TimeGridView(props: CalendarViewProps) {
                         type="button"
                         className="calendar-app-event"
                         data-occ={occ.key}
-                        data-tone={toneOf(occ).tone}
+                        data-cat={sourceOf(occ).category}
                         data-short={length < 45 || undefined}
                         data-fresh={fresh === event.id || undefined}
                         data-dragging={drag?.key === occ.key || undefined}
@@ -524,7 +524,7 @@ export function TimeGridView(props: CalendarViewProps) {
                   {drag && draggedOcc && drag.date === day && (
                     <div
                       className="calendar-app-event calendar-app-ghost"
-                      data-tone={toneOf(draggedOcc).tone}
+                      data-cat={sourceOf(draggedOcc).category}
                       aria-hidden="true"
                       style={{ '--_start': drag.start, '--_len': drag.end - drag.start, '--_lane': 0, '--_lanes': 1 } as CSSProperties}
                     >

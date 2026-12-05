@@ -31,7 +31,7 @@ import {
   Select,
   Status,
   Tabs,
-  type Color,
+  type BadgeCategory,
 } from '@neowave/core';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { addDays, dayText, fromISO, minuteLabel, startOfDay, toISO } from '../shared/time';
@@ -42,12 +42,13 @@ import { scrollBehavior } from '../shared/motion';
 /* ---- Data ------------------------------------------------------------ */
 
 type CategoryId = 'work' | 'meeting' | 'external' | 'personal' | 'deadline';
-const categories: { id: CategoryId; label: string; badge: Color }[] = [
-  { id: 'work', label: '업무', badge: 'neutral' },
-  { id: 'meeting', label: '회의', badge: 'info' },
-  { id: 'external', label: '외부 일정', badge: 'warning' },
-  { id: 'personal', label: '개인', badge: 'success' },
-  { id: 'deadline', label: '마감', badge: 'error' },
+/** 일정 종류 — 분류색 번호(--nw-cat-N)는 여기 한 곳. 화면에는 data-cat으로 간다 */
+const categories: { id: CategoryId; label: string; category: BadgeCategory }[] = [
+  { id: 'work', label: '업무', category: 1 },
+  { id: 'meeting', label: '회의', category: 3 },
+  { id: 'external', label: '외부 일정', category: 2 },
+  { id: 'personal', label: '개인', category: 6 },
+  { id: 'deadline', label: '마감', category: 4 },
 ];
 const categoryOf = (id: CategoryId) => categories.find((item) => item.id === id)!;
 
@@ -344,7 +345,7 @@ function CalendarGrid({
                           <Popover key={event.id}>
                             <PopoverTrigger
                               className="calendar-event"
-                              data-category={event.category}
+                              data-cat={categoryOf(event.category).category}
                               data-compact={height < ROW || undefined}
                               aria-label={`${event.title}, ${dayText(day)} ${span(event)}, ${category.label}`}
                               style={
@@ -364,7 +365,7 @@ function CalendarGrid({
                               side="right"
                               align="start"
                               className="calendar-popover"
-                              data-category={event.category}
+                              data-cat={categoryOf(event.category).category}
                               title={
                                 <span className="calendar-popover-title">
                                   <span className="calendar-chip" aria-hidden="true" />
@@ -392,7 +393,7 @@ function CalendarGrid({
                                 </p>
                               )}
                               <div className="calendar-popover-actions">
-                                <Badge size="sm" variant="soft" color={category.badge}>
+                                <Badge size="sm" variant="soft" category={category.category}>
                                   {category.label}
                                 </Badge>
                                 <Button
@@ -644,7 +645,7 @@ export function CalendarModule() {
 
       <ul className="calendar-legend" aria-label="일정 분류">
         {categories.map((category) => (
-          <li key={category.id} data-category={category.id}>
+          <li key={category.id} data-cat={category.category}>
             <Status fill="var(--calendar-tone)" aria-hidden="true" />
             {category.label}
           </li>
@@ -740,7 +741,7 @@ export function CalendarModule() {
                   size="sm"
                   value={category.id}
                   label={
-                    <span className="calendar-legend-item" data-category={category.id}>
+                    <span className="calendar-legend-item" data-cat={category.category}>
                       <Status fill="var(--calendar-tone)" aria-hidden="true" />
                       {category.label}
                     </span>

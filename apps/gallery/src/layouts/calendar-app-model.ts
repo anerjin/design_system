@@ -1,25 +1,33 @@
 /* 캘린더(NW-L-CALENDAR) — 날짜 · 일정 · 반복 · 옮기기. React 없이(calendar-app-model.test.mjs). owner: 54 */
+import type { BadgeCategory } from '@neowave/core';
 import { addDays as shiftDay, fromISO, minuteSpan, toISO } from '../shared/time.ts';
 
 export type CalendarSourceId = 'mine' | 'work' | 'family' | 'holiday';
-export type CalendarTone = 'neutral' | 'info' | 'success' | 'warning' | 'error';
-
 export interface CalendarSource {
   id: CalendarSourceId;
   name: string;
-  tone: CalendarTone;
+  /** 캘린더는 종류 — 분류색 번호(--nw-cat-N). 상태색(info · success · error)을 쓰지 않는다 */
+  category: BadgeCategory;
 }
 
 export const SOURCES: CalendarSource[] = [
-  { id: 'mine', name: '내 일정', tone: 'neutral' },
-  { id: 'work', name: '업무', tone: 'info' },
-  { id: 'family', name: '가족', tone: 'success' },
-  { id: 'holiday', name: '공휴일', tone: 'error' },
+  { id: 'mine', name: '내 일정', category: 1 },
+  { id: 'work', name: '업무', category: 3 },
+  { id: 'family', name: '가족', category: 6 },
+  { id: 'holiday', name: '공휴일', category: 4 },
 ];
 
-/** 캘린더 색 점(core Status)의 색 — 역할 색은 color, 기본(내 일정)은 tone-1을 fill로 */
-export const toneDot = (tone: CalendarTone): { color: Exclude<CalendarTone, 'neutral'> } | { fill: string } =>
-  tone === 'neutral' ? { fill: 'var(--nw-tone-1)' } : { color: tone };
+const CATEGORY_FILL: Record<BadgeCategory, string> = {
+  1: 'var(--nw-cat-1)',
+  2: 'var(--nw-cat-2)',
+  3: 'var(--nw-cat-3)',
+  4: 'var(--nw-cat-4)',
+  5: 'var(--nw-cat-5)',
+  6: 'var(--nw-cat-6)',
+};
+
+/** 캘린더 색 점(core Status fill) */
+export const sourceDot = (category: BadgeCategory) => ({ fill: CATEGORY_FILL[category] });
 
 export type Repeat = 'none' | 'daily' | 'weekdays' | 'weekly' | 'monthly';
 

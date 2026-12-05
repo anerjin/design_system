@@ -8,7 +8,7 @@
  *       .calendar-app-time     머리(요일 · 하루 종일) + .calendar-app-scroller(24시간, .calendar-app-event)
  *   .calendar-app-pop          빠른 만들기 · 미리보기 — 상자 · 모션 · 머리줄은 core Popover(nw-popover), 여기는 색과 안쪽 배치만
  *
- * 색: [data-tone] → --_tone(neutral 회색 · info · success · warning · error). 바탕은 --_tone을 카드에 섞고, 글자는 ink.
+ * 색: 캘린더는 종류라 분류색 — [data-cat="N"] → --_tone = --nw-cat-N(번호는 calendar-app-model SOURCES). 바탕은 --_tone을 카드에 섞고, 글자는 ink.
  *
  * Motion
  * - 기간을 옮기면 제목 · 날짜 머리 · 격자가 옮긴 쪽에서 밀려 들어온다(calendar-app-slide, --nw-shift-lg × --nw-motion).
@@ -32,26 +32,29 @@
 }
 
 /* ---- 색 ---------------------------------------------------------------- */
-.calendar-app [data-tone],
-.calendar-app-pop[data-tone],
-.calendar-app-pop [data-tone] {
-  --_tone: var(--nw-tone-1);
+:is(.calendar-app, .calendar-app-pop) [data-cat='1'],
+.calendar-app-pop[data-cat='1'] {
+  --_tone: var(--nw-cat-1);
 }
-:is(.calendar-app, .calendar-app-pop) [data-tone='info'],
-.calendar-app-pop[data-tone='info'] {
-  --_tone: var(--nw-info);
+:is(.calendar-app, .calendar-app-pop) [data-cat='2'],
+.calendar-app-pop[data-cat='2'] {
+  --_tone: var(--nw-cat-2);
 }
-:is(.calendar-app, .calendar-app-pop) [data-tone='success'],
-.calendar-app-pop[data-tone='success'] {
-  --_tone: var(--nw-success);
+:is(.calendar-app, .calendar-app-pop) [data-cat='3'],
+.calendar-app-pop[data-cat='3'] {
+  --_tone: var(--nw-cat-3);
 }
-:is(.calendar-app, .calendar-app-pop) [data-tone='warning'],
-.calendar-app-pop[data-tone='warning'] {
-  --_tone: var(--nw-warning);
+:is(.calendar-app, .calendar-app-pop) [data-cat='4'],
+.calendar-app-pop[data-cat='4'] {
+  --_tone: var(--nw-cat-4);
 }
-:is(.calendar-app, .calendar-app-pop) [data-tone='error'],
-.calendar-app-pop[data-tone='error'] {
-  --_tone: var(--nw-error);
+:is(.calendar-app, .calendar-app-pop) [data-cat='5'],
+.calendar-app-pop[data-cat='5'] {
+  --_tone: var(--nw-cat-5);
+}
+:is(.calendar-app, .calendar-app-pop) [data-cat='6'],
+.calendar-app-pop[data-cat='6'] {
+  --_tone: var(--nw-cat-6);
 }
 
 
@@ -124,6 +127,11 @@
   gap: 4px 8px;
   min-height: 2rem;
   padding-inline: 4px;
+}
+.calendar-app-source-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 .calendar-app-source-error {
   display: inline-flex;

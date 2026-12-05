@@ -32,7 +32,7 @@ import {
   repeatOptions,
   spanLabel,
   timeLabel,
-  toneDot,
+  sourceDot,
   type CalendarSourceId,
   type Occurrence,
   type Placement,
@@ -41,7 +41,7 @@ import {
 import type { Draft } from './calendar-app-views';
 
 const EDITABLE = SOURCES.filter((source) => source.id !== 'holiday');
-const toneOf = (id: CalendarSourceId) => SOURCES.find((source) => source.id === id)!.tone;
+const categoryOf = (id: CalendarSourceId) => SOURCES.find((source) => source.id === id)!.category;
 
 /* ---- 팝오버 틀 ---------------------------------------------------------------------- */
 
@@ -53,7 +53,8 @@ interface CalendarPopoverProps {
   closeLabel?: string | false;
   anchor: () => Element | null;
   onClose: () => void;
-  tone?: string;
+  /** 캘린더 분류색 번호 — data-cat */
+  category?: number;
   /** 연 뒤 포커스 — 없으면 팝업 */
   initialFocus?: React.RefObject<HTMLElement | null>;
   /** 닫은 뒤 포커스 — false면 부르는 쪽이 옮긴다 */
@@ -61,7 +62,7 @@ interface CalendarPopoverProps {
   children: ReactNode;
 }
 
-function CalendarPopover({ open, title, closeLabel, anchor, onClose, tone, initialFocus, finalFocus, children }: CalendarPopoverProps) {
+function CalendarPopover({ open, title, closeLabel, anchor, onClose, category, initialFocus, finalFocus, children }: CalendarPopoverProps) {
   return (
     <Popover open={open} onOpenChange={(next) => !next && onClose()}>
       <PopoverContent
@@ -69,7 +70,7 @@ function CalendarPopover({ open, title, closeLabel, anchor, onClose, tone, initi
         side="right"
         align="start"
         className="calendar-app-pop"
-        data-tone={tone}
+        data-cat={category}
         title={title}
         closeLabel={closeLabel}
         initialFocus={initialFocus}
@@ -114,7 +115,7 @@ export function QuickCreate({ draft, anchor, onClose, onSave, onMore, finalFocus
       title="새 일정"
       closeLabel={false}
       anchor={anchor}
-      tone={toneOf(source)}
+      category={categoryOf(source)}
       initialFocus={title}
       finalFocus={finalFocus}
       onClose={() => {
@@ -137,7 +138,7 @@ export function QuickCreate({ draft, anchor, onClose, onSave, onMore, finalFocus
           {when}
         </PopoverDescription>
         <div className="calendar-app-pop-source">
-          <Status size="lg" {...toneDot(toneOf(source))} aria-hidden="true" />
+          <Status size="lg" {...sourceDot(categoryOf(source))} aria-hidden="true" />
           <Select
             size="sm"
             aria-label="캘린더"
@@ -189,12 +190,12 @@ export function EventPeek({ peek, onClose, onEdit, onDelete }: EventPeekProps) {
       open={!!peek}
       title={
         <span className="calendar-app-peek-title">
-          <Status size="lg" {...toneDot(source.tone)} aria-hidden="true" />
+          <Status size="lg" {...sourceDot(source.category)} aria-hidden="true" />
           {event.title || '(제목 없음)'}
         </span>
       }
       anchor={() => (element.isConnected ? element : null)}
-      tone={source.tone}
+      category={source.category}
       onClose={onClose}
       finalFocus={() => (element.isConnected ? element : false)}
     >
