@@ -42,6 +42,7 @@ import { MyLearningLayout } from '../layouts/MyLearningLayout';
 import { MarketHomeLayout } from '../layouts/MarketHomeLayout';
 import { MarketServiceLayout } from '../layouts/MarketServiceLayout';
 import { MarketOrderLayout } from '../layouts/MarketOrderLayout';
+import { StaySearchLayout } from '../layouts/StaySearchLayout';
 import { CodeStartLayout } from '../layouts/CodeStartLayout';
 import { findLayout, layoutTabs, layoutsInTab } from '../layouts/catalog';
 import { layoutHref } from '../router';
@@ -95,6 +96,7 @@ const examples = {
   'market-home': MarketHomeLayout,
   'market-service': MarketServiceLayout,
   'market-order': MarketOrderLayout,
+  'stay-search': StaySearchLayout,
 };
 
 export function Layout({ layoutId }: { layoutId?: string }) {

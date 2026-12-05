@@ -26,6 +26,7 @@ gallery toolbar and preview container. Without a page ID the first layout (the l
 | 랜딩 · 마켓플레이스 | `NW-L-MARKET-HOME` | 마켓 홈 | `MarketHomeLayout.tsx`, `market-home.css`, 마켓 공용 `market-shared.*`·`market-data.ts` (+ site-frame, catalog-browse, thumb-art, listing-card) |
 | 랜딩 · 마켓플레이스 | `NW-L-MARKET-SERVICE` | 서비스 상세 | `MarketServiceLayout.tsx`, `market-service-buy.tsx`, `market-service-sections.tsx`, `market-service.css` (+ market-shared, `section-nav.*`, CheckoutModule) |
 | 랜딩 · 마켓플레이스 | `NW-L-MARKET-ORDER` | 주문 진행 | `MarketOrderLayout.tsx`, `market-order-sections.tsx`, `market-order-data.ts`, `market-order.css` (+ market-shared, shared/upload) |
+| 랜딩 · 여행·숙소 | `NW-L-STAY-SEARCH` | 숙소 찾기 | `StaySearchLayout.tsx`, `stay-search-map.tsx`, `stay-search.css`, 숙소 공용 `stay-site.*`·`stay-fields.*`·`stay-data.ts` (+ site-frame, catalog-browse, thumb-art, listing-card) |
 | 랜딩 · 행사 | `NW-L-LANDING-EVENT` | 행사·컨퍼런스 | `LandingEventLayout.tsx`, `landing-event-*.ts(x)`, `landing-event.css`, 공용 틀 `landing-site.*`(QR은 `landing-site-qr.tsx`) |
 | 시스템 · 대시보드 | `NW-L-DASHBOARD-01` | 대시보드 타입 01 | `DashboardType01.tsx`, `Dashboard*.tsx`, `dashboardData.ts`, `dashboardShared.tsx`, `dashboard.css` |
 | 시스템 · 대시보드 | `NW-L-DASHBOARD-02` | 대시보드 타입 02 | `DashboardType02.tsx`, `dashboardCommerceData.ts`, `dashboardShared.tsx`, `dashboard-commerce.css` |
@@ -223,6 +224,19 @@ Every one keeps its data in memory for the mounted example and contacts no servi
   to mediation. A 1:1 thread (ChatBubble + Composer, day dividers, order events inline; the seller
   answers the buyer in the demo) and a side column with the order summary, the other party and the
   history (Timeline). State is one pure `orderReducer` (market-order-data.ts).
+- **숙소 찾기** (`StaySearchLayout`): stay booking front, demo brand "NEOWAVE STAY" (made-up stays in four
+  regions, `stay-data.ts`). The search bar inside the SiteHero has 여행지 · 체크인–체크아웃 · 인원 field buttons;
+  each opens a panel below it (`stay-fields.tsx`: StayPanel pushes content down instead of floating, Esc
+  closes and returns focus; StayDatesPicker is core Calendar range, two months; StayGuestsPicker is
+  NumberInputs). 검색 writes `&dest=&in=&out=&adults=&children=&rooms=` (`stayHref`, read back by
+  `useStayQuery`; a bare URL means 제주 · nine days out · 2 nights · 2 adults) and shows a short loading
+  state. Stays booked on those nights or too small for the party drop out (the count says how many).
+  The list is catalog-browse inside its own container, so filters (nightly price cap, type, amenities,
+  rating) always live in the drawer; next to it a sticky grey fake map (`stay-search-map.tsx`) with
+  price pins. Pointer or focus on a card raises its pin; a pin press selects the stay (aria-pressed),
+  shows a preview card on the map and rings + scrolls to the card in the list (loading more if needed).
+  At ≤860px the page shows the list or the map with a floating switch button. Wishes are shared with
+  the detail page (`useStayStore`); `&view=wish` shows only wished stays, with links to other regions.
 - **오류 페이지** (`ErrorPagesLayout`): 404, 500, maintenance (countdown, progress),
   offline (auto-reconnect countdown) and forbidden (access request), switched with Tabs,
   each with a grayscale CSS illustration whose motion stops under reduced motion.

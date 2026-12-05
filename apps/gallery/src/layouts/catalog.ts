@@ -102,6 +102,14 @@ export const layoutCatalog = [
     source: 'MarketOrderLayout.tsx',
   },
   {
+    id: 'stay-search',
+    pageId: 'NW-L-STAY-SEARCH',
+    title: '숙소 찾기',
+    tab: 'landing',
+    group: '여행·숙소',
+    source: 'StaySearchLayout.tsx',
+  },
+  {
     id: 'dashboard-01',
     pageId: 'NW-L-DASHBOARD-01',
     title: '대시보드 타입 01',

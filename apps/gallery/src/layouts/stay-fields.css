@@ -1,0 +1,167 @@
+/* 숙소 입력 조각 (stay-fields.tsx) — 숙소 찾기 · 숙소 상세 공용. Scope: .stay-field… .stay-panel… .stay-dates… .stay-guests…
+ *
+ *   칸 버튼: 아이콘 · (작은 이름 / 지금 값) · 펼침 표시   ·   펼침 칸: 그 아래로 자리를 밀며 열린다
+ *
+ * Motion
+ * - 펼침 칸은 grid-template-rows 0fr → 1fr(--nw-transition-height), 안의 내용은 살짝 내려오며 나타난다(× --nw-motion).
+ *   닫힐 때는 더 빨리(--nw-duration-instant). 펼침 표시(chevron)는 열리면 뒤집힌다.
+ * - 박 수가 바뀌면 튄다(key → nw-pop). Calendar·NumberInput 안의 움직임은 core가 갖는다.
+ * Reduced motion: 높이는 그대로 열리고, 이동은 0 — 페이드만.
+ */
+
+/* ---- 칸 버튼 --------------------------------------------------------------- */
+.stay-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 8px 12px;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-field);
+  background: var(--nw-card);
+  color: var(--nw-ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    border-color var(--nw-transition-fast),
+    background-color var(--nw-transition-fast),
+    scale var(--nw-spring-press);
+}
+.stay-field:hover {
+  border-color: var(--nw-line-strong);
+}
+.stay-field:active {
+  scale: var(--nw-scale-press);
+}
+.stay-field:focus-visible {
+  outline: var(--nw-focus-width) solid var(--nw-focus-color);
+  outline-offset: var(--nw-focus-offset);
+}
+.stay-field[aria-expanded='true'] {
+  border-color: var(--nw-selected);
+  background: var(--nw-selected-soft);
+}
+.stay-field[aria-invalid] {
+  border-color: var(--nw-error);
+}
+.stay-field-icon {
+  flex: none;
+  color: var(--nw-ink-muted);
+}
+.stay-field-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.stay-field-label {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.stay-field-value {
+  overflow: hidden;
+  font-size: var(--nw-text-sm);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.stay-field-chevron {
+  flex: none;
+  color: var(--nw-ink-muted);
+  transition: rotate var(--nw-transition-fast);
+}
+.stay-field[aria-expanded='true'] .stay-field-chevron {
+  rotate: 180deg;
+}
+
+/* ---- 펼침 칸 --------------------------------------------------------------- */
+.stay-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--nw-duration-instant) var(--nw-ease-out);
+}
+.stay-panel[data-open] {
+  grid-template-rows: 1fr;
+  transition: grid-template-rows var(--nw-transition-height);
+}
+.stay-panel-clip {
+  min-height: 0;
+  overflow: hidden;
+}
+.stay-panel-inner {
+  padding-top: 12px;
+  opacity: 0;
+  translate: 0 calc(var(--nw-motion) * -6px);
+  transition:
+    opacity var(--nw-duration-instant) var(--nw-ease-out),
+    translate var(--nw-duration-instant) var(--nw-ease-out);
+}
+.stay-panel[data-open] .stay-panel-inner {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity var(--nw-duration-base) var(--nw-ease-out),
+    translate var(--nw-duration-base) var(--nw-ease-out);
+}
+
+/* ---- 날짜 ---------------------------------------------------------------- */
+.stay-dates {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.stay-dates-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.stay-dates-summary {
+  flex: 1;
+  min-width: 12rem;
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-sm);
+}
+.stay-dates-summary strong {
+  display: inline-block;
+  color: var(--nw-ink);
+  animation: nw-pop var(--nw-spring-bounce);
+}
+
+/* ---- 인원 ---------------------------------------------------------------- */
+.stay-guests {
+  display: grid;
+  gap: 10px;
+}
+.stay-guests-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: var(--nw-divider-width) solid var(--nw-divider-color);
+}
+.stay-guests-label {
+  display: grid;
+  gap: 1px;
+  font-size: var(--nw-text-sm);
+}
+.stay-guests-label > span {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.stay-guests-input {
+  width: 8.5rem;
+  flex: none;
+}
+.stay-guests-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.stay-guests-total {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}

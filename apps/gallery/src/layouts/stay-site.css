@@ -1,0 +1,29 @@
+/* 숙소 사이트 공용 (stay-site.tsx) — Scope: .stay-card…. tokens only.
+ * 머리줄은 site-frame, 카드 틀은 listing-card가 갖는다. 여기는 카드 안 숙소 줄(유형 · 인원 · 1박 · 합계)만.
+ *
+ * Motion: 합계는 날짜가 바뀌면 다시 떠오른다(nw-fade-in). 카드 등장 · hover 들림은 catalog-browse,
+ * 찜 하트는 listing-card가 갖는다.
+ */
+.stay-card-meta {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.stay-card-price {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+}
+.stay-card-per {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.stay-card-total {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-variant-numeric: tabular-nums;
+  animation: nw-fade-in var(--nw-duration-base) var(--nw-ease-out);
+}
+.stay-card-total strong {
+  color: var(--nw-ink);
+  font-weight: 600;
+}
