@@ -1,0 +1,169 @@
+/* 숙소 지도 (stay-search-map.tsx) — 숙소 찾기의 지도와 숙소 상세의 위치 그림. Scope: .stay-search-map…. tokens only.
+ *
+ *   회색 땅 위 바다 · 공원 · 길(StayMapArt, 지역마다 다르다) · 지명 · 요금 핀 · 상태 · 미리보기 카드
+ *
+ * Motion
+ * - 핀이 차례로 튀어 오르며 나타난다(nw-pop, --nw-stagger × --_i). 목록 카드에 포인터·포커스가 있으면 그 핀이 커지고,
+ *   고른 핀은 선택 색으로 바뀌며 커진다(scale, 스프링 × --nw-motion).
+ * - 미리보기 카드가 떠오르고(nw-rise-in), 지도 그림은 지역이 바뀌면 다시 나타난다(nw-fade-in).
+ * Reduced motion: 이동·scale × --nw-motion(0) — 페이드와 색만.
+ */
+/* ---- 지도 ---------------------------------------------------------------- */
+.stay-search-map {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-lg);
+  background: color-mix(in srgb, var(--nw-surface) 70%, var(--nw-card));
+}
+.stay-search-map-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  animation: nw-fade-in var(--nw-duration-base) var(--nw-ease-out);
+}
+.stay-search-map-sea {
+  fill: color-mix(in srgb, var(--nw-ink) 9%, transparent);
+}
+.stay-search-map-park {
+  fill: color-mix(in srgb, var(--nw-ink) 5%, transparent);
+}
+.stay-search-map-road {
+  fill: none;
+  stroke: var(--nw-card);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.stay-search-map-label {
+  position: absolute;
+  translate: -50% -50%;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  letter-spacing: 0.08em;
+  pointer-events: none;
+}
+.stay-search-map-pins {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+.stay-search-map-spot {
+  position: absolute;
+  z-index: 1;
+  translate: -50% -50%;
+  pointer-events: auto;
+  animation: nw-pop var(--nw-spring-pop) calc(var(--_i, 0) * var(--nw-stagger)) both;
+}
+.stay-search-map-spot[data-active],
+.stay-search-map-spot[data-selected] {
+  z-index: 2;
+}
+.stay-search-map-pin {
+  display: block;
+  padding: 4px 9px;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-pill);
+  background: var(--nw-card);
+  box-shadow: var(--nw-shadow-sm);
+  color: var(--nw-ink);
+  font: inherit;
+  font-size: var(--nw-text-xs);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    scale var(--nw-spring-pop),
+    background-color var(--nw-transition-fast),
+    border-color var(--nw-transition-fast),
+    color var(--nw-transition-fast);
+}
+.stay-search-map-pin:focus-visible {
+  outline: var(--nw-focus-width) solid var(--nw-focus-color);
+  outline-offset: var(--nw-focus-offset);
+}
+.stay-search-map-spot[data-active] .stay-search-map-pin {
+  scale: calc(1 + 0.12 * var(--nw-motion));
+  border-color: var(--nw-ink);
+}
+.stay-search-map-pin[aria-pressed='true'] {
+  scale: calc(1 + 0.12 * var(--nw-motion));
+  border-color: var(--nw-selected);
+  background: var(--nw-selected);
+  color: var(--nw-selected-content);
+}
+@media (hover: hover) and (pointer: fine) {
+  .stay-search-map-pin:hover {
+    scale: calc(1 + 0.12 * var(--nw-motion));
+  }
+}
+.stay-search-map-status {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: color-mix(in srgb, var(--nw-card) 45%, transparent);
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-sm);
+  animation: nw-fade-in var(--nw-duration-base) var(--nw-ease-out);
+}
+.stay-search-map-preview {
+  position: absolute;
+  z-index: 3;
+  inset-inline: 12px;
+  bottom: 12px;
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  max-width: 24rem;
+  margin-inline: auto;
+  padding: 8px;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-lg);
+  background: var(--nw-card);
+  box-shadow: var(--nw-shadow-lg);
+  animation: nw-rise-in var(--nw-spring-pop) both;
+}
+.stay-search-map-preview-art {
+  width: 64px;
+  border-radius: var(--nw-radius-md);
+}
+.stay-search-map-preview-body {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  font-size: var(--nw-text-xs);
+}
+.stay-search-map-preview-title {
+  overflow: hidden;
+  border-radius: var(--nw-radius-xs);
+  color: var(--nw-ink);
+  font-size: var(--nw-text-sm);
+  font-weight: 600;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.stay-search-map-preview-title:hover {
+  text-decoration: underline;
+}
+.stay-search-map-preview-title:focus-visible {
+  outline: none;
+  box-shadow: var(--nw-focus-ring);
+}
+.stay-search-map-note {
+  position: absolute;
+  top: 8px;
+  inset-inline-end: 10px;
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}

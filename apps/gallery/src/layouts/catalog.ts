@@ -110,6 +110,14 @@ export const layoutCatalog = [
     source: 'StaySearchLayout.tsx',
   },
   {
+    id: 'stay-detail',
+    pageId: 'NW-L-STAY-DETAIL',
+    title: '숙소 상세',
+    tab: 'landing',
+    group: '여행·숙소',
+    source: 'StayDetailLayout.tsx',
+  },
+  {
     id: 'dashboard-01',
     pageId: 'NW-L-DASHBOARD-01',
     title: '대시보드 타입 01',

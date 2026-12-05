@@ -231,7 +231,8 @@ export const shortWon = (value: number) => `₩${(value / 10000).toFixed(value %
 
 /* ---- 상세에서 쓰는 것 ---------------------------------------------------- */
 
-const ROOM_TEMPLATES: Record<StayType, { name: string; detail: string; guests: number; rate: number }[]> = {
+/** guests 0 = 숙소 최대 인원, plus = 그보다 더 */
+const ROOM_TEMPLATES: Record<StayType, { name: string; detail: string; guests: number; plus?: number; rate: number }[]> = {
   hotel: [
     { name: '스탠다드 더블', detail: '더블 침대 1 · 18㎡', guests: 2, rate: 1 },
     { name: '디럭스 트윈', detail: '싱글 침대 2 · 24㎡ · 높은 층', guests: 2, rate: 1.25 },
@@ -239,7 +240,7 @@ const ROOM_TEMPLATES: Record<StayType, { name: string; detail: string; guests: n
   ],
   house: [
     { name: '독채 전체', detail: '집 전체를 혼자 써요', guests: 0, rate: 1 },
-    { name: '독채 + 별채', detail: '별채 침실 1 · 욕실 1 더', guests: 2, rate: 1.45 },
+    { name: '독채 + 별채', detail: '별채 침실 1 · 욕실 1 더', guests: 0, plus: 2, rate: 1.45 },
   ],
   apartment: [
     { name: '스튜디오', detail: '퀸 침대 1 · 간이 주방', guests: 2, rate: 0.8 },
@@ -247,7 +248,7 @@ const ROOM_TEMPLATES: Record<StayType, { name: string; detail: string; guests: n
   ],
   hanok: [
     { name: '안채', detail: '온돌 · 요 이불 · 마당 쪽 툇마루', guests: 0, rate: 1 },
-    { name: '안채 + 사랑채', detail: '사랑채 온돌방 1 더', guests: 2, rate: 1.5 },
+    { name: '안채 + 사랑채', detail: '사랑채 온돌방 1 더', guests: 0, plus: 2, rate: 1.5 },
   ],
   camp: [
     { name: '벨 텐트', detail: '퀸 매트리스 1 · 개별 데크', guests: 2, rate: 0.85 },
@@ -259,7 +260,7 @@ export const roomsOf = (stay: Stay): StayRoom[] =>
     id: `${stay.id}-r${i}`,
     name: room.name,
     detail: room.detail,
-    guests: room.guests || stay.guests + (room.rate > 1 ? 2 : 0),
+    guests: room.guests || stay.guests + (room.plus ?? 0),
     price: Math.round((stay.price * room.rate) / 1000) * 1000,
   }));
 
@@ -278,11 +279,11 @@ export const scoresOf = (stay: Stay) => {
     value: Math.min(5, Math.max(3.8, Math.round((stay.rating + (((seed >> i) % 5) - 2) * 0.06) * 10) / 10)),
   }));
 };
-/** 별점 1~5 분포(%) — 평점에 맞춰 위쪽이 두껍다 */
+/** 별점 5 → 1 후기 수 — 평점에 맞춰 위쪽이 두껍고, 합은 후기 수와 같다 */
 export const distributionOf = (stay: Stay) => {
-  const five = Math.round(((stay.rating - 4) / 1) * 80 + 10);
-  const four = Math.max(4, 92 - five - 6);
-  return [five, four, 4, 1, 1];
+  const five = Math.round((stay.rating - 4) * 80 + 10);
+  const rest = [100 - five - 6, 4, 1, 1].map((share) => Math.round((share * stay.reviews) / 100));
+  return [stay.reviews - rest.reduce((sum, n) => sum + n, 0), ...rest];
 };
 
 export const PHOTO_SET: Record<StayType, { label: string; icon: IconName }[]> = {
@@ -384,4 +385,81 @@ export const MAP_ART: Record<StayRegion, StayMapArt> = {
       { x: 40, y: 64, text: '고분 공원' },
     ],
   },
+};
+
+/* ---- 후기 · 주변 ------------------------------------------------------------ */
+
+export interface StayReview {
+  id: string;
+  name: string;
+  initials: string;
+  /** 2026년 11월 */
+  when: string;
+  trip: string;
+  rating: number;
+  text: string;
+}
+
+const GUEST_NAMES = ['김하늘', '박서준', '이수아', '정민호', '최유나', '한지우', '오세린', '윤도현', '장예린', '신우진'];
+const TRIPS = ['2박 · 가족', '1박 · 친구', '3박 · 연인', '2박 · 혼자', '4박 · 가족'];
+const REVIEW_LINES: Record<StayType, string[]> = {
+  hotel: [
+    '체크인이 빨랐고 객실이 사진보다 넓었어요. 창밖 풍경 덕분에 아침마다 기분이 좋았습니다.',
+    '침구가 깨끗하고 방음이 잘 돼서 푹 잤어요. 조식 시간이 조금 더 길면 좋겠어요.',
+    '직원분들이 친절했고 주차도 편했어요. 다음에도 여기로 올게요.',
+    '수건과 어메니티가 넉넉했어요. 엘리베이터 대기만 조금 길었습니다.',
+  ],
+  house: [
+    '집 전체를 쓰니 아이들과 편하게 지냈어요. 마당에서 저녁 먹은 게 제일 기억에 남아요.',
+    '주방 도구가 다 갖춰져 있어서 장 봐 와서 해 먹었어요. 호스트 답장이 정말 빨랐어요.',
+    '조용하고 아늑했어요. 밤에는 별이 잘 보여요. 길이 좁아서 운전은 조심하세요.',
+    '사진 그대로예요. 체크아웃 안내도 꼼꼼했고 다시 오고 싶은 집이에요.',
+  ],
+  apartment: [
+    '거실이 넓고 세탁기가 있어서 긴 여행에 딱이었어요.',
+    '위치가 좋아서 걸어서 다니기 편했어요. 밤 풍경이 예뻐요.',
+    '깔끔하고 필요한 게 다 있었어요. 주차 자리가 좁은 편이에요.',
+    '체크인 방법이 간단했고 침대가 편했어요. 재방문 의사 있어요.',
+  ],
+  hanok: [
+    '온돌이 따뜻해서 겨울에도 포근했어요. 마당에 앉아 차 마시는 시간이 좋았어요.',
+    '한옥인데 욕실은 새로 고쳐서 편했어요. 아침 햇살이 툇마루에 드는 게 예뻐요.',
+    '조용하고 정갈해요. 요 이불이 처음엔 낯설었지만 금방 익숙해졌어요.',
+    '호스트분이 동네 맛집을 알려 주셔서 여행이 훨씬 즐거웠어요.',
+  ],
+  camp: [
+    '텐트 안이 생각보다 따뜻했고 불멍 자리가 최고였어요.',
+    '아이들이 너무 좋아했어요. 개별 화장실이 있어서 편했습니다.',
+    '바비큐 도구가 다 준비돼 있어서 몸만 가면 돼요. 밤에는 조금 추우니 겉옷 챙기세요.',
+    '자연 속에서 푹 쉬었어요. 데크가 넓어서 좋았어요.',
+  ],
+};
+
+export const reviewsOf = (stay: Stay): StayReview[] => {
+  const seed = seedOf(stay.id);
+  const now = new Date();
+  return REVIEW_LINES[stay.type].map((text, i) => {
+    const name = GUEST_NAMES[(seed + i * 3) % GUEST_NAMES.length];
+    const at = new Date(now.getFullYear(), now.getMonth() - (i * 2 + (seed % 2)), 1);
+    return {
+      id: `${stay.id}-review-${i}`,
+      name,
+      initials: name.slice(1),
+      when: `${at.getFullYear()}년 ${at.getMonth() + 1}월`,
+      trip: TRIPS[(seed + i) % TRIPS.length],
+      rating: i === 3 && stay.rating < 4.7 ? 4 : 5,
+      text,
+    };
+  });
+};
+
+export const nearbyOf = (stay: Stay): { icon: IconName; text: string }[] => {
+  const seed = seedOf(stay.id);
+  return [
+    stay.amenities.includes('view') || stay.region !== 'gyeongju'
+      ? { icon: 'map-pin', text: `바다까지 걸어서 ${5 + (seed % 10)}분` }
+      : { icon: 'map-pin', text: `유적지까지 걸어서 ${5 + (seed % 10)}분` },
+    { icon: 'coffee', text: `카페 · 식당 ${3 + (seed % 6)}곳이 10분 안` },
+    { icon: 'car', text: `버스 정류장까지 ${2 + (seed % 5)}분 · 터미널까지 차로 ${12 + (seed % 20)}분` },
+  ];
 };

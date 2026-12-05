@@ -27,6 +27,7 @@ gallery toolbar and preview container. Without a page ID the first layout (the l
 | 랜딩 · 마켓플레이스 | `NW-L-MARKET-SERVICE` | 서비스 상세 | `MarketServiceLayout.tsx`, `market-service-buy.tsx`, `market-service-sections.tsx`, `market-service.css` (+ market-shared, `section-nav.*`, CheckoutModule) |
 | 랜딩 · 마켓플레이스 | `NW-L-MARKET-ORDER` | 주문 진행 | `MarketOrderLayout.tsx`, `market-order-sections.tsx`, `market-order-data.ts`, `market-order.css` (+ market-shared, shared/upload) |
 | 랜딩 · 여행·숙소 | `NW-L-STAY-SEARCH` | 숙소 찾기 | `StaySearchLayout.tsx`, `stay-search-map.tsx`, `stay-search.css`, 숙소 공용 `stay-site.*`·`stay-fields.*`·`stay-data.ts` (+ site-frame, catalog-browse, thumb-art, listing-card) |
+| 랜딩 · 여행·숙소 | `NW-L-STAY-DETAIL` | 숙소 상세 | `StayDetailLayout.tsx`, `stay-detail-book.tsx`, `stay-detail-sections.tsx`, `stay-detail.css` (+ stay-site, stay-fields, stay-search-map의 StayMapArt, `section-nav.*`, CheckoutModule) |
 | 랜딩 · 행사 | `NW-L-LANDING-EVENT` | 행사·컨퍼런스 | `LandingEventLayout.tsx`, `landing-event-*.ts(x)`, `landing-event.css`, 공용 틀 `landing-site.*`(QR은 `landing-site-qr.tsx`) |
 | 시스템 · 대시보드 | `NW-L-DASHBOARD-01` | 대시보드 타입 01 | `DashboardType01.tsx`, `Dashboard*.tsx`, `dashboardData.ts`, `dashboardShared.tsx`, `dashboard.css` |
 | 시스템 · 대시보드 | `NW-L-DASHBOARD-02` | 대시보드 타입 02 | `DashboardType02.tsx`, `dashboardCommerceData.ts`, `dashboardShared.tsx`, `dashboard-commerce.css` |
@@ -238,6 +239,20 @@ Every one keeps its data in memory for the mounted example and contacts no servi
   shows a preview card on the map and rings + scrolls to the card in the list (loading more if needed).
   At ≤860px the page shows the list or the map with a floating switch button. Wishes are shared with
   the detail page (`useStayStore`); `&view=wish` shows only wished stays, with links to other regions.
+- **숙소 상세** (`StayDetailLayout`): `&stay=<id>` (default 애월 돌담 독채) plus the search's dates and party.
+  Dates that are already booked for this stay are cleared with a notice. Header (breadcrumb back to the
+  search, rating, share, wish) and a photo grid (1 large + 4) that opens a Modal with core Carousel
+  (thumbnail strip, ← →, starts at the clicked photo). Sections behind `section-nav`: host and facts,
+  room types (RadioGroup; rooms too small for the party are disabled; the room sets the nightly price),
+  amenities and house rules, availability (StayDatesPicker two months: booked nights blocked, check-out
+  allowed on a booked day, nightly price under each day, Friday/Saturday +20%), reviews (RatingSummary
+  filters the list, aspect scores), location (StayMapArt + marker + nearby), cancellation policy turned
+  into dated refund steps once a check-in is picked. The sticky booking card (`stay-detail-book.tsx`)
+  shares dates and party with the page, breaks the price down (weekday/weekend nights, cleaning,
+  10% service, CountingNumber total) and books through `CheckoutModule shipping={false}` in a Modal;
+  the booked nights then block in the calendar (highlighted as yours) and a confirmation shows the
+  order number. ≤1023px: the card moves under the photos and a sticky bottom bar (total + 예약하기)
+  appears; its button jumps to the calendar when no dates are picked.
 - **오류 페이지** (`ErrorPagesLayout`): 404, 500, maintenance (countdown, progress),
   offline (auto-reconnect countdown) and forbidden (access request), switched with Tabs,
   each with a grayscale CSS illustration whose motion stops under reduced motion.

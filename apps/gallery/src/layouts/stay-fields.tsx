@@ -111,12 +111,14 @@ export interface StayDatesPickerProps {
   /** 예약이 찬 밤 — 그 날에 체크인할 수 없지만 체크아웃은 된다 */
   isBooked?: (date: Date) => boolean;
   renderDay?: (date: Date) => ReactNode;
+  /** 칠해 두기만 하는 기간(내 예약 등) */
+  highlight?: CalendarRange;
   /** 완료 버튼 — 없으면 그리지 않는다 */
   onDone?: () => void;
   className?: string;
 }
 
-export function StayDatesPicker({ range, onChange, months = 2, size = 'md', isBooked, renderDay, onDone, className }: StayDatesPickerProps) {
+export function StayDatesPicker({ range, onChange, months = 2, size = 'md', isBooked, renderDay, highlight, onDone, className }: StayDatesPickerProps) {
   const today = startOfDay(Date.now());
   const nights = range.start && range.end ? nightsBetween(range.start, range.end) : 0;
   return (
@@ -133,6 +135,7 @@ export function StayDatesPicker({ range, onChange, months = 2, size = 'md', isBo
         isDateDisabled={isBooked}
         endOnDisabled
         renderDay={renderDay}
+        highlight={highlight}
         rangeLabels={{ start: '체크인', end: '체크아웃' }}
       />
       <div className="stay-dates-foot">

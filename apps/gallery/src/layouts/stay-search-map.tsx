@@ -1,3 +1,4 @@
+import './stay-search-map.css';
 import { type CSSProperties } from 'react';
 import { Button, Icon, Loading } from '@neowave/core';
 import { won } from '../shared/format';
@@ -8,6 +9,7 @@ import { ThumbArt } from './thumb-art';
 
 /*
  * 숙소 찾기의 가짜 지도 — 회색 그림(바다 · 공원 · 길, 지역마다 다르다) 위에 1박 요금 핀.
+ *   StayMapArt는 그림만 — 숙소 상세의 위치 구역이 쓴다.
  *   핀을 누르면 고른 숙소(aria-pressed) — 지도 아래에 미리보기 카드, 목록에서도 같은 카드가 표시된다.
  *   목록 카드에 포인터나 포커스가 있으면 그 핀이 떠오른다(active). Esc는 미리보기를 닫는다.
  */
@@ -25,7 +27,6 @@ export interface StayMapProps {
 }
 
 export function StayMap({ region, stays, query, active, selected, onSelect, onHover, loading }: StayMapProps) {
-  const art = MAP_ART[region];
   const picked = stays.find((stay) => stay.id === selected);
 
   return (
@@ -41,20 +42,7 @@ export function StayMap({ region, stays, query, active, selected, onSelect, onHo
         }
       }}
     >
-      <svg key={region} className="stay-search-map-art" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-        <path className="stay-search-map-sea" d={art.sea} fillRule="evenodd" />
-        {art.parks.map((park, i) => (
-          <ellipse key={i} className="stay-search-map-park" cx={park.cx} cy={park.cy} rx={park.rx} ry={park.ry} />
-        ))}
-        {art.roads.map((d, i) => (
-          <path key={i} className="stay-search-map-road" d={d} vectorEffect="non-scaling-stroke" />
-        ))}
-      </svg>
-      {art.labels.map((label) => (
-        <span key={label.text} className="stay-search-map-label" style={{ left: `${label.x}%`, top: `${label.y}%` }} aria-hidden="true">
-          {label.text}
-        </span>
-      ))}
+      <StayMapArt region={region} />
 
       {!loading && (
         <ul className="stay-search-map-pins" aria-label={`숙소 ${stays.length}곳의 위치`}>
@@ -114,5 +102,28 @@ export function StayMap({ region, stays, query, active, selected, onSelect, onHo
         예시 지도
       </p>
     </section>
+  );
+}
+
+/** 지도 그림만(바다 · 공원 · 길 · 지명) — 숙소 상세의 위치 구역도 쓴다. 놓일 상자는 position: relative */
+export function StayMapArt({ region }: { region: StayRegion }) {
+  const art = MAP_ART[region];
+  return (
+    <>
+      <svg key={region} className="stay-search-map-art" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <path className="stay-search-map-sea" d={art.sea} fillRule="evenodd" />
+        {art.parks.map((park, i) => (
+          <ellipse key={i} className="stay-search-map-park" cx={park.cx} cy={park.cy} rx={park.rx} ry={park.ry} />
+        ))}
+        {art.roads.map((d, i) => (
+          <path key={i} className="stay-search-map-road" d={d} vectorEffect="non-scaling-stroke" />
+        ))}
+      </svg>
+      {art.labels.map((label) => (
+        <span key={label.text} className="stay-search-map-label" style={{ left: `${label.x}%`, top: `${label.y}%` }} aria-hidden="true">
+          {label.text}
+        </span>
+      ))}
+    </>
   );
 }
