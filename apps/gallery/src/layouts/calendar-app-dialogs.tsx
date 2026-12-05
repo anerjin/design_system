@@ -1,11 +1,25 @@
 /**
  * 캘린더(NW-L-CALENDAR) — 빠른 만들기 · 일정 미리보기(팝오버), 일정 편집 · 반복 범위 고르기(Modal). owner: 54
  *
- * 팝오버는 base-ui Popover를 트리거 없이 연다(초안 칸 · 누른 일정에 붙는다). Esc · 바깥 누름으로 닫힌다.
+ * 팝오버는 core Popover를 트리거 없이 연다(PopoverContent anchor — 초안 칸 · 누른 일정에 붙는다). Esc · 바깥 누름으로 닫힌다.
  */
 import { useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { Popover } from '@base-ui/react/popover';
-import { Button, Checkbox, DatePicker, Fieldset, FieldsetHint, Icon, Input, Label, Modal, Select, Textarea } from '@neowave/core';
+import {
+  Button,
+  Checkbox,
+  Popover,
+  PopoverContent,
+  PopoverDescription,
+  DatePicker,
+  Fieldset,
+  FieldsetHint,
+  Icon,
+  Input,
+  Label,
+  Modal,
+  Select,
+  Textarea,
+} from '@neowave/core';
 import {
   SOURCES,
   dateKey,
@@ -31,6 +45,10 @@ const toneOf = (id: CalendarSourceId) => SOURCES.find((source) => source.id === 
 
 interface CalendarPopoverProps {
   open: boolean;
+  /** 머리줄 제목(core PopoverContent title) */
+  title: ReactNode;
+  /** 머리줄 닫기 버튼 — false면 Esc · 바깥 누름으로만 */
+  closeLabel?: string | false;
   anchor: () => Element | null;
   onClose: () => void;
   tone?: string;
@@ -41,24 +59,23 @@ interface CalendarPopoverProps {
   children: ReactNode;
 }
 
-function CalendarPopover({ open, anchor, onClose, tone, initialFocus, finalFocus, children }: CalendarPopoverProps) {
+function CalendarPopover({ open, title, closeLabel, anchor, onClose, tone, initialFocus, finalFocus, children }: CalendarPopoverProps) {
   return (
-    <Popover.Root open={open} onOpenChange={(next) => !next && onClose()}>
-      <Popover.Portal>
-        <Popover.Positioner
-          className="calendar-app-pop-positioner"
-          anchor={anchor}
-          side="right"
-          align="start"
-          sideOffset={8}
-          collisionPadding={12}
-        >
-          <Popover.Popup className="calendar-app-pop" data-tone={tone} initialFocus={initialFocus} finalFocus={finalFocus}>
-            {children}
-          </Popover.Popup>
-        </Popover.Positioner>
-      </Popover.Portal>
-    </Popover.Root>
+    <Popover open={open} onOpenChange={(next) => !next && onClose()}>
+      <PopoverContent
+        anchor={anchor}
+        side="right"
+        align="start"
+        className="calendar-app-pop"
+        data-tone={tone}
+        title={title}
+        closeLabel={closeLabel}
+        initialFocus={initialFocus}
+        finalFocus={finalFocus}
+      >
+        {children}
+      </PopoverContent>
+    </Popover>
   );
 }
 
@@ -92,6 +109,8 @@ export function QuickCreate({ draft, anchor, onClose, onSave, onMore, finalFocus
   return (
     <CalendarPopover
       open={open}
+      title="새 일정"
+      closeLabel={false}
       anchor={anchor}
       tone={toneOf(source)}
       initialFocus={title}
@@ -102,7 +121,6 @@ export function QuickCreate({ draft, anchor, onClose, onSave, onMore, finalFocus
       }}
     >
       <form className="calendar-app-quick" onSubmit={submit}>
-        <Popover.Title className="calendar-app-pop-kicker">새 일정</Popover.Title>
         <Input
           ref={title}
           size="sm"
@@ -112,10 +130,10 @@ export function QuickCreate({ draft, anchor, onClose, onSave, onMore, finalFocus
           value={value}
           onChange={(event) => setValue(event.target.value)}
         />
-        <Popover.Description className="calendar-app-pop-meta">
+        <PopoverDescription>
           <Icon name="clock" size={14} />
           {when}
-        </Popover.Description>
+        </PopoverDescription>
         <div className="calendar-app-pop-source">
           <span className="calendar-app-dot" data-tone={toneOf(source)} aria-hidden="true" />
           <Select
@@ -167,23 +185,22 @@ export function EventPeek({ peek, onClose, onEdit, onDelete }: EventPeekProps) {
   return (
     <CalendarPopover
       open={!!peek}
+      title={
+        <span className="calendar-app-peek-title">
+          <span className="calendar-app-dot" data-tone={source.tone} aria-hidden="true" />
+          {event.title || '(제목 없음)'}
+        </span>
+      }
       anchor={() => (element.isConnected ? element : null)}
       tone={source.tone}
       onClose={onClose}
       finalFocus={() => (element.isConnected ? element : false)}
     >
       <div className="calendar-app-peek">
-        <div className="calendar-app-peek-head">
-          <span className="calendar-app-dot" data-tone={source.tone} aria-hidden="true" />
-          <Popover.Title className="calendar-app-peek-title">{event.title || '(제목 없음)'}</Popover.Title>
-          <Popover.Close render={<Button size="xs" shape="circle" variant="ghost" />} aria-label="닫기">
-            <Icon name="x" size={14} />
-          </Popover.Close>
-        </div>
-        <Popover.Description className="calendar-app-pop-meta">
+        <PopoverDescription>
           <Icon name="clock" size={14} />
           {event.allDay && event.days > 1 ? spanLabel(event, occ.origin) : `${dayLabel(occ.date)} · ${spanLabel(event)}`}
-        </Popover.Description>
+        </PopoverDescription>
         {event.repeat !== 'none' && (
           <p className="calendar-app-pop-meta">
             <Icon name="repeat" size={14} />

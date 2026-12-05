@@ -6,7 +6,7 @@
  *     .calendar-app-main       .calendar-app-bar(오늘 · ‹ › · 제목 · 월/주/일) + .calendar-app-stage
  *       .calendar-app-month    6주 격자(role=grid) — .calendar-app-cell 안에 .calendar-app-chip
  *       .calendar-app-time     머리(요일 · 하루 종일) + .calendar-app-scroller(24시간, .calendar-app-event)
- *   .calendar-app-pop          빠른 만들기 · 미리보기 팝오버(포털)
+ *   .calendar-app-pop          빠른 만들기 · 미리보기 — 상자 · 모션 · 머리줄은 core Popover(nw-popover), 여기는 색과 안쪽 배치만
  *
  * 색: [data-tone] → --_tone(neutral 회색 · info · success · warning · error). 바탕은 --_tone을 카드에 섞고, 글자는 ink.
  *
@@ -15,7 +15,7 @@
  * - 일정은 차례로 튀어나온다(nw-pop × --i). 방금 만들거나 옮긴 일정은 한 번 더 튄다(--nw-spring-bounce).
  * - 끄는 일정: 제자리는 흐려지고, 따라오는 그림자 일정이 들려 있다(그림자 · scale은 스프링).
  * - 초안 칸은 @starting-style로 커지며 나타난다. 지금 시각 선의 점은 맥박(줄인 모션에서는 멈춤).
- * - 팝오버는 붙은 곳에서 커진다(base-ui data-starting-style), 닫힘은 즉시.
+ * - 팝오버의 모션은 core Popover(붙은 곳에서 커지고, 닫힘은 즉시).
  * Reduced motion: 거리 · scale × --nw-motion(0) — 페이드와 색만.
  */
 .calendar-app {
@@ -775,55 +775,21 @@ button.calendar-app-dayhead:focus-visible {
   }
 }
 
-/* ---- 팝오버 ------------------------------------------------------------ */
-.calendar-app-pop-positioner {
-  z-index: var(--nw-z-dropdown);
-}
-.calendar-app-pop {
-  width: min(300px, calc(100vw - 32px));
-  padding: 14px;
-  border: var(--nw-border-width) solid var(--nw-line);
-  border-radius: var(--nw-radius-popup);
-  background: var(--nw-card);
-  color: var(--nw-ink);
-  font-size: var(--nw-text-sm);
-  box-shadow: var(--nw-shadow-lg);
-  transform-origin: var(--transform-origin);
-  transition:
-    opacity var(--nw-transition-fast),
-    scale var(--nw-spring-pop);
-}
-.calendar-app-pop:focus-visible {
-  outline: none;
-}
-.calendar-app-pop[data-starting-style] {
-  opacity: 0;
-  scale: var(--nw-scale-popover);
-}
-.calendar-app-pop[data-ending-style] {
-  opacity: 0;
-  transition:
-    opacity var(--nw-transition-instant),
-    scale var(--nw-transition-instant);
-}
+/* ---- 팝오버 — 상자는 core Popover. 안쪽 배치와 보조 줄만 ------------------- */
 .calendar-app-quick,
 .calendar-app-peek {
   display: grid;
   gap: 10px;
 }
-.calendar-app-pop-kicker {
-  margin: 0;
-  color: var(--nw-ink-muted);
-  font-size: var(--nw-text-xs);
-  font-weight: var(--nw-weight-medium);
-}
+/* 반복 · 장소 · 캘린더 줄 — core 보조 줄(nw-popover__description)과 같은 모양 */
 .calendar-app-pop-meta {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   margin: 0;
   color: var(--nw-ink-muted);
   font-size: var(--nw-text-xs);
+  line-height: var(--nw-text-xs-leading);
 }
 .calendar-app-pop-source {
   display: flex;
@@ -838,18 +804,11 @@ button.calendar-app-dayhead:focus-visible {
   justify-content: flex-end;
   gap: 6px;
 }
-.calendar-app-peek-head {
-  display: flex;
+/* 제목 앞 색 점 — 제목은 core 머리줄(nw-popover__title) */
+.calendar-app-peek-title {
+  display: inline-flex;
   align-items: center;
   gap: 8px;
-}
-.calendar-app-peek-title {
-  flex: 1;
-  min-width: 0;
-  margin: 0;
-  font-size: var(--nw-text-base);
-  font-weight: var(--nw-weight-strong);
-  overflow-wrap: anywhere;
 }
 .calendar-app-peek-note {
   margin: 0;
