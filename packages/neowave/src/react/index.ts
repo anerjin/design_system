@@ -221,6 +221,9 @@ export type { RadioProps, RadioGroupProps } from './Radio';
 export { Swatch, SwatchGroup } from './Swatch';
 export type { SwatchProps, SwatchGroupProps, SwatchShape } from './Swatch';
 
+export { ColorPicker } from './ColorPicker';
+export type { ColorPickerProps, ColorPickerPreset, ColorPickerSize } from './ColorPicker';
+
 export { Range } from './Range';
 export type { RangeProps } from './Range';
 

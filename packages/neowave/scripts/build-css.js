@@ -108,6 +108,7 @@ const REQUIRED = [
   '.nw-menu',
   '.nw-table',
   '.nw-swatch__chip',
+  '.nw-color-picker__area',
   '.nw-command__item',
   '.nw-suggestions__item',
   '.nw-tree__item',

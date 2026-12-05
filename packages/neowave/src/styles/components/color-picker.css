@@ -1,0 +1,220 @@
+/* NEOWAVE ColorPicker
+ *
+ *   .nw-color-picker              root (inline-block); --_color = picked hex, --_hue = hue 0–360
+ *     --sm | --md | --lg          field width, panel width, plane height
+ *   .nw-color-picker__field       core Input shell holding the hex text (mono digits)
+ *   .nw-color-picker__trigger     color square inside the field; opens the panel
+ *   .nw-color-picker__popup       panel (role=dialog), placed like the DatePicker calendar
+ *     .nw-color-picker__area      saturation (x) × brightness (y) plane for --_hue
+ *       .nw-color-picker__thumb   role=slider on the plane; [data-dragging]
+ *     .nw-color-picker__tools     eyedropper (when supported) + hue strip
+ *       .nw-color-picker__hue     native range painted as the hue spectrum
+ *     .nw-color-picker__presets   core SwatchGroup
+ *
+ * The spectrum (hue strip, white → hue, → black) is the thing being picked, not a theme
+ * color, so it is drawn with literal hsl()/white/black; the white ring + dark hairline keeps
+ * the thumbs readable on every color. Everything else uses tokens.
+ * Motion: the panel grows in like the DatePicker calendar (opacity + scale on --nw-spring-pop,
+ * exit instant); a thumb being dragged grows (scale × --nw-motion on --nw-spring-press);
+ * the trigger fill crossfades (fast). The thumb itself follows the pointer with no delay.
+ */
+@layer components {
+  .nw-color-picker {
+    --_field-w: 9.5rem;
+    --_panel-w: 15rem;
+    --_area-h: 9.5rem;
+    --_knob: 1rem;
+    --_ring:
+      0 0 0 2px white,
+      0 0 0 3px color-mix(in srgb, black 30%, transparent),
+      0 1px 4px 2px color-mix(in srgb, black 20%, transparent);
+
+    position: relative;
+    display: inline-block;
+    max-width: 100%;
+  }
+
+  /* ---- Field ---------------------------------------------------------- */
+  .nw-color-picker__field {
+    width: var(--_field-w);
+    max-width: 100%;
+  }
+  .nw-color-picker__field .nw-input__control {
+    font-family: var(--nw-font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .nw-color-picker__trigger {
+    display: block;
+    width: 1.25em;
+    height: 1.25em;
+    padding: 0;
+    border: 0;
+    border-radius: var(--nw-radius-mark);
+    background: var(--_color);
+    box-shadow: inset 0 0 0 var(--nw-border-width) color-mix(in srgb, var(--nw-ink) 18%, transparent);
+    cursor: pointer;
+    transition:
+      background-color var(--nw-transition-fast),
+      scale var(--nw-spring-press);
+  }
+  .nw-color-picker__trigger:active:not(:disabled) {
+    scale: var(--nw-scale-press);
+  }
+  .nw-color-picker__trigger:focus-visible {
+    outline: var(--nw-focus-width) solid var(--nw-focus-color);
+    outline-offset: var(--nw-focus-offset);
+  }
+  .nw-color-picker__trigger:disabled {
+    cursor: not-allowed;
+  }
+
+  /* ---- Panel ---------------------------------------------------------- */
+  .nw-color-picker__popup {
+    position: absolute;
+    z-index: var(--nw-z-dropdown);
+    display: grid;
+    gap: 0.75rem;
+    width: var(--_panel-w);
+    max-width: calc(100vw - 1.5rem);
+    margin-top: 0.5rem;
+    padding: 0.75rem;
+    border: var(--nw-border-width) solid var(--nw-line);
+    border-radius: var(--nw-radius-popup);
+    background: var(--nw-sheen-popup) var(--nw-popup-fill);
+    -webkit-backdrop-filter: var(--nw-backdrop-popup);
+    backdrop-filter: var(--nw-backdrop-popup);
+    color: var(--nw-ink);
+    box-shadow: var(--nw-depth-popup);
+    transform-origin: top left;
+    transition:
+      opacity var(--nw-transition-fast),
+      scale var(--nw-spring-pop);
+  }
+  /* Enter / exit (usePresence). Exit is quicker and ignores the pointer. */
+  .nw-color-picker__popup:is([data-starting-style], [data-ending-style]) {
+    opacity: 0;
+    scale: var(--nw-scale-menu);
+  }
+  .nw-color-picker__popup[data-ending-style] {
+    pointer-events: none;
+    transition:
+      opacity var(--nw-transition-instant),
+      scale var(--nw-transition-instant);
+  }
+
+  /* ---- Saturation × brightness plane ---------------------------------- */
+  .nw-color-picker__area {
+    position: relative;
+    height: var(--_area-h);
+    border-radius: var(--nw-radius-item);
+    background:
+      linear-gradient(to top, black, transparent),
+      linear-gradient(to right, white, hsl(var(--_hue) 100% 50%));
+    box-shadow: inset 0 0 0 var(--nw-border-width) color-mix(in srgb, var(--nw-ink) 12%, transparent);
+    cursor: crosshair;
+    touch-action: none;
+  }
+
+  .nw-color-picker__thumb {
+    position: absolute;
+    width: var(--_knob);
+    height: var(--_knob);
+    border-radius: var(--nw-radius-round);
+    background: var(--_color);
+    box-shadow: var(--_ring);
+    translate: -50% -50%;
+    transition: scale var(--nw-spring-press);
+  }
+  .nw-color-picker__thumb[data-dragging] {
+    scale: calc(1 + 0.25 * var(--nw-motion));
+  }
+  .nw-color-picker__thumb:focus-visible {
+    outline: var(--nw-focus-width) solid var(--nw-focus-color);
+    outline-offset: calc(var(--nw-focus-offset) + 2px);
+  }
+
+  /* ---- Eyedropper + hue strip ------------------------------------------ */
+  .nw-color-picker__tools {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .nw-color-picker__eyedropper {
+    flex-shrink: 0;
+    color: var(--nw-ink-muted);
+  }
+
+  .nw-color-picker__hue {
+    appearance: none;
+    flex: 1;
+    min-width: 0;
+    height: 0.75rem;
+    margin: 0;
+    border-radius: var(--nw-radius-track);
+    background: linear-gradient(
+      to right,
+      hsl(0 100% 50%),
+      hsl(60 100% 50%),
+      hsl(120 100% 50%),
+      hsl(180 100% 50%),
+      hsl(240 100% 50%),
+      hsl(300 100% 50%),
+      hsl(360 100% 50%)
+    );
+    box-shadow: inset 0 0 0 var(--nw-border-width) color-mix(in srgb, var(--nw-ink) 12%, transparent);
+    cursor: pointer;
+  }
+  .nw-color-picker__hue:focus-visible {
+    outline: var(--nw-focus-width) solid var(--nw-focus-color);
+    outline-offset: var(--nw-focus-offset);
+  }
+  .nw-color-picker__hue::-webkit-slider-thumb {
+    appearance: none;
+    width: var(--_knob);
+    height: var(--_knob);
+    border-radius: var(--nw-radius-round);
+    background: hsl(var(--_hue) 100% 50%);
+    box-shadow: var(--_ring);
+    transition: scale var(--nw-spring-press);
+  }
+  .nw-color-picker__hue::-moz-range-track {
+    background: transparent;
+  }
+  .nw-color-picker__hue::-moz-range-thumb {
+    box-sizing: border-box;
+    width: var(--_knob);
+    height: var(--_knob);
+    border: 0;
+    border-radius: var(--nw-radius-round);
+    background: hsl(var(--_hue) 100% 50%);
+    box-shadow: var(--_ring);
+    transition: scale var(--nw-spring-press);
+  }
+  .nw-color-picker__hue:active::-webkit-slider-thumb {
+    scale: calc(1 + 0.25 * var(--nw-motion));
+  }
+  .nw-color-picker__hue:active::-moz-range-thumb {
+    scale: calc(1 + 0.25 * var(--nw-motion));
+  }
+
+  /* ---- Sizes ---------------------------------------------------------- */
+  .nw-color-picker--sm {
+    --_field-w: 8.5rem;
+    --_panel-w: 13.5rem;
+    --_area-h: 8rem;
+    --_knob: 0.875rem;
+  }
+  .nw-color-picker--md {
+    --_field-w: 9.5rem;
+    --_panel-w: 15rem;
+    --_area-h: 9.5rem;
+    --_knob: 1rem;
+  }
+  .nw-color-picker--lg {
+    --_field-w: 11rem;
+    --_panel-w: 17rem;
+    --_area-h: 11rem;
+    --_knob: 1.125rem;
+  }
+}
