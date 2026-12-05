@@ -11,6 +11,7 @@ import {
   type KeyboardEvent,
 } from 'react';
 import {
+  HighlightText,
   EmptyState,
   Avatar,
   AvatarGroup,
@@ -931,18 +932,7 @@ export function DocsEditorLayout() {
   };
 
   /* ---- render: sidebar ---- */
-  const highlightTitle = (title: string) => {
-    const needle = query.trim();
-    const at = needle ? title.toLowerCase().indexOf(needle.toLowerCase()) : -1;
-    if (at < 0) return title || '제목 없음';
-    return (
-      <>
-        {title.slice(0, at)}
-        <mark>{title.slice(at, at + needle.length)}</mark>
-        {title.slice(at + needle.length)}
-      </>
-    );
-  };
+  const highlightTitle = (title: string) => (title ? <HighlightText text={title} query={query.trim()} /> : '제목 없음');
   const pathOf = (item: DocsPage) => {
     const names: string[] = [];
     let cursor = item.parentId ? pages.find((candidate) => candidate.id === item.parentId) : undefined;

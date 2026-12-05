@@ -255,11 +255,6 @@
   font-size: var(--nw-text-xs);
   font-weight: 400;
 }
-.docs-editor-result mark {
-  border-radius: var(--nw-radius-mark);
-  background: color-mix(in srgb, var(--nw-warning) 30%, transparent);
-  color: inherit;
-}
 
 /* Empty states (search, comments) */
 /* ---- Top bar ----------------------------------------------------------------------- */
