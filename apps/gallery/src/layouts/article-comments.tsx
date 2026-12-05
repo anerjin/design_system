@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type Dispatch, type FormEvent, type RefObject, type SetStateAction } from 'react';
-import { EmptyState, Avatar, Badge, Button, Icon, KbdGroup, Label, SlidingNumber, Textarea, cx } from '@neowave/core';
+import { EmptyState, Avatar, Badge, Button, Comment, Icon, KbdGroup, Label, SlidingNumber, Textarea, cx } from '@neowave/core';
 import { COMMENT_MAX, ME, type ArticleComment } from './article-data';
 
 /** 지워지는 댓글: instant로 사라지고 높이가 --nw-transition-height(.3s)로 접힌 뒤 목록에서 뺀다 */
@@ -184,59 +184,53 @@ export function ArticleComments({ comments, setComments, announce, reveal, secti
       ) : (
         <ul className="article-comment-list">
           {comments.map((comment) => (
-            <li
-              key={comment.id}
-              className={cx(
-                'article-comment',
-                comment.fresh && 'is-fresh',
-                leaving.includes(comment.id) && 'is-leaving',
-              )}
-            >
-              <Avatar
-                size="sm"
-                initials={comment.initials}
-                color={comment.mine ? 'primary' : comment.author ? 'accent' : 'neutral'}
-                className="article-comment-avatar"
-              />
-              <div className="article-comment-main">
-                <div className="article-comment-head">
-                  <span className="article-comment-name">{comment.name}</span>
-                  {comment.author && (
-                    <Badge size="xs" variant="soft" color="neutral">
-                      글쓴이
-                    </Badge>
-                  )}
-                  {comment.mine && (
-                    <Badge size="xs" variant="outline">
-                      나
-                    </Badge>
-                  )}
-                  <span className="article-comment-time">{comment.time}</span>
-                </div>
-                <p className="article-comment-text">
-                  <CommentText text={comment.text} />
-                </p>
-                <div className="article-comment-actions">
-                  <Button
-                    variant="ghost"
-                    size="xs"
-                    pressed={comment.liked}
-                    aria-label={`${comment.name} 님 댓글 좋아요 ${comment.likes}개`}
-                    onClick={() => toggleLike(comment.id)}
-                  >
-                    <Icon name="heart" size={14} />
-                    <SlidingNumber value={comment.likes} />
-                  </Button>
-                  <Button variant="ghost" size="xs" leftIcon={<Icon name="message-circle" size={14} />} onClick={() => reply(comment.name)}>
-                    답글
-                  </Button>
-                  {comment.mine && (
-                    <Button variant="ghost" size="xs" color="error" leftIcon={<Icon name="trash-2" size={14} />} onClick={() => remove(comment.id)}>
-                      삭제
+            <li key={comment.id} className={cx('article-comment', leaving.includes(comment.id) && 'is-leaving')}>
+              <Comment
+                fresh={comment.fresh}
+                avatar={
+                  <Avatar size="sm" initials={comment.initials} color={comment.mine ? 'primary' : comment.author ? 'accent' : 'neutral'} />
+                }
+                author={comment.name}
+                badges={
+                  <>
+                    {comment.author && (
+                      <Badge size="xs" variant="soft" color="neutral">
+                        글쓴이
+                      </Badge>
+                    )}
+                    {comment.mine && (
+                      <Badge size="xs" variant="outline">
+                        나
+                      </Badge>
+                    )}
+                  </>
+                }
+                time={comment.time}
+                actions={
+                  <>
+                    <Button
+                      variant="ghost"
+                      size="xs"
+                      pressed={comment.liked}
+                      aria-label={`${comment.name} 님 댓글 좋아요 ${comment.likes}개`}
+                      onClick={() => toggleLike(comment.id)}
+                    >
+                      <Icon name="heart" size={14} />
+                      <SlidingNumber value={comment.likes} />
                     </Button>
-                  )}
-                </div>
-              </div>
+                    <Button variant="ghost" size="xs" leftIcon={<Icon name="message-circle" size={14} />} onClick={() => reply(comment.name)}>
+                      답글
+                    </Button>
+                    {comment.mine && (
+                      <Button variant="ghost" size="xs" color="error" leftIcon={<Icon name="trash-2" size={14} />} onClick={() => remove(comment.id)}>
+                        삭제
+                      </Button>
+                    )}
+                  </>
+                }
+              >
+                <CommentText text={comment.text} />
+              </Comment>
             </li>
           ))}
         </ul>

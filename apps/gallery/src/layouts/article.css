@@ -1133,17 +1133,15 @@
   margin-top: 8px;
   interpolate-size: allow-keywords;
 }
+/* One row around a core Comment (avatar, head, body, actions; a fresh one pops in and glows).
+ * The row only spaces the comments, draws the separator and folds away when deleted. */
 .article-comment {
   position: relative;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 12px;
   margin-inline: -12px;
   padding: 20px 12px;
   overflow: hidden;
-  border-radius: var(--nw-radius-md);
 }
-/* Separator inset to the text column (the row itself bleeds 12px for the highlight) */
+/* Separator inset to the text column (the row bleeds 12px so the fresh glow is not clipped) */
 .article-comment::after {
   content: '';
   position: absolute;
@@ -1152,20 +1150,6 @@
 }
 .article-comment:last-child::after {
   content: none;
-}
-.article-comment.is-fresh {
-  animation:
-    nw-rise-in var(--nw-duration-slow) var(--nw-ease-out) backwards,
-    article-fresh 1.8s var(--nw-ease-out);
-}
-@keyframes article-fresh {
-  0%,
-  30% {
-    background-color: var(--nw-accent-soft);
-  }
-  100% {
-    background-color: transparent;
-  }
 }
 .article-comment.is-leaving {
   height: 0;
@@ -1179,44 +1163,12 @@
     height var(--nw-transition-height),
     padding-block var(--nw-transition-height);
 }
-.article-comment-main {
-  min-width: 0;
-}
-.article-comment-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 8px;
-  font-size: var(--nw-text-sm);
-}
-.article-comment-name {
-  font-weight: 700;
-}
-.article-comment-time {
-  color: var(--nw-ink-subtle);
-  font-size: var(--nw-text-xs);
-}
-.article-comment-text {
-  margin-top: 6px;
-  color: color-mix(in srgb, var(--nw-ink) 88%, var(--nw-card));
-  font-size: 0.9375rem;
-  line-height: 1.75;
-  overflow-wrap: anywhere;
-  white-space: pre-line; /* keep the line breaks typed with Enter */
-}
 .article-mention {
   padding: 0.05em 0.35em;
   border-radius: var(--nw-radius-xs);
   background: var(--nw-elevated);
   color: var(--nw-ink);
   font-weight: 700;
-}
-.article-comment-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px;
-  margin-top: 8px;
-  margin-inline-start: -8px;
 }
 .article-comments-empty {
   margin-top: 20px;

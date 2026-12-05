@@ -1,5 +1,5 @@
 import { useId, useRef, useState, type CSSProperties, type FormEvent, type Ref } from 'react';
-import { Avatar, Badge, Button, Checkbox, Composer, Icon, Input, Progress, Select, Textarea } from '@neowave/core';
+import { Avatar, Badge, Button, Checkbox, Comment, Composer, Icon, Input, Progress, Select, Textarea } from '@neowave/core';
 import {
   COLUMNS,
   describeDue,
@@ -306,14 +306,14 @@ export function KanbanDetail({ task, titleId, closeRef, onClose, onUpdate, onAnn
                 const author = memberById(item.author);
                 return (
                   <li key={item.id}>
-                    <Avatar size="xs" initials={author?.initials ?? '?'} color={author?.color} />
-                    <div>
-                      <p>
-                        <strong>{author?.name ?? '알 수 없음'}</strong>
-                        <time>{item.time}</time>
-                      </p>
-                      <p>{item.text}</p>
-                    </div>
+                    <Comment
+                      size="sm"
+                      avatar={<Avatar size="xs" initials={author?.initials ?? '?'} color={author?.color} />}
+                      author={author?.name ?? '알 수 없음'}
+                      time={item.time}
+                    >
+                      {item.text}
+                    </Comment>
                   </li>
                 );
               })}

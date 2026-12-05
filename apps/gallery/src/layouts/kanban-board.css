@@ -918,30 +918,11 @@
   padding: 0;
   list-style: none;
 }
+/* each row is a core Comment size="sm"; the row only rises in (@starting-style below) */
 .kanban-board-detail-comments > li {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 10px;
   transition:
     opacity var(--nw-transition-base),
     translate var(--nw-transition-base);
-}
-.kanban-board-detail-comments p {
-  margin: 0;
-  font-size: 13px;
-  line-height: 1.6;
-  overflow-wrap: anywhere;
-}
-.kanban-board-detail-comments p:first-child {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  margin-bottom: 2px;
-  font-size: 12px;
-}
-.kanban-board-detail-comments time {
-  font-size: 11px;
-  color: var(--nw-ink-muted);
 }
 @starting-style {
   .kanban-board-detail-checklist > li,

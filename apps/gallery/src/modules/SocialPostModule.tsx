@@ -7,6 +7,7 @@ import {
   AvatarLabel,
   Button,
   Card,
+  Comment,
   Composer,
   Dropdown,
   Icon,
@@ -19,7 +20,7 @@ import { formatNumber } from '../shared/format';
 
 /* ---- Data ------------------------------------------------------------ */
 
-type Comment = {
+type PostComment = {
   id: string;
   name: string;
   initials: string;
@@ -43,7 +44,7 @@ const LIKERS = [
   { name: '이지은', initials: '지은' },
   { name: '박도윤', initials: '도윤' },
 ];
-const SEED: Comment[] = [
+const SEED: PostComment[] = [
   {
     id: 'c1',
     name: '김민준',
@@ -87,7 +88,7 @@ export function SocialPostModule() {
   const [liked, setLiked] = useState(false);
   const [saved, setSaved] = useState(false);
   const [burst, setBurst] = useState<{ id: number; x: number; y: number } | null>(null);
-  const [comments, setComments] = useState<Comment[]>(SEED);
+  const [comments, setComments] = useState<PostComment[]>(SEED);
   const [expanded, setExpanded] = useState(false);
   const [draft, setDraft] = useState('');
   const [announcement, announce] = useAnnouncer();
@@ -325,49 +326,56 @@ export function SocialPostModule() {
                   <li
                     key={comment.id}
                     className="social-post-comment"
-                    data-fresh={comment.fresh ? '' : undefined}
                     data-reveal={expanded && index < visible.length - 1 && !comment.fresh ? '' : undefined}
                     style={{ '--i': index } as CSSProperties}
                     onAnimationEnd={(event) => {
-                      if (event.target !== event.currentTarget || !comment.fresh) return;
+                      // the core Comment's fresh glow is the last of its entry animations
+                      if (event.animationName !== 'nw-comment-glow' || !comment.fresh) return;
                       setComments((list) =>
                         list.map((item) => (item.id === comment.id ? { ...item, fresh: false } : item)),
                       );
                     }}
                   >
-                    <Avatar size="2xs" initials={comment.initials} color={comment.mine ? 'primary' : 'neutral'} />
-                    <div className="social-post-comment-body">
-                      <p className="social-post-comment-text">
-                        <strong className="social-post-strong">{comment.name}</strong> {comment.text}
-                      </p>
-                      <div className="social-post-comment-meta">
-                        <span>{comment.time}</span>
-                        {comment.likes > 0 && <span>좋아요 {comment.likes}개</span>}
-                        {comment.mine && (
-                          <Button
-                            variant="link"
-                            inline
-                            color="neutral"
-                            aria-label={`내 댓글 "${comment.text.slice(0, 20)}" 삭제`}
-                            onClick={() => removeComment(comment.id)}
-                          >
-                            삭제
-                          </Button>
-                        )}
-                      </div>
-                    </div>
-                    <Button
-                      variant="ghost"
-                      size="xs"
-                      shape="circle"
-                      color="error"
-                      className="social-post-comment-like"
-                      pressed={comment.liked}
-                      aria-label={`${comment.name}님의 댓글 좋아요`}
-                      onClick={() => toggleCommentLike(comment.id)}
+                    <Comment
+                      size="sm"
+                      fresh={comment.fresh}
+                      avatar={<Avatar size="2xs" initials={comment.initials} color={comment.mine ? 'primary' : 'neutral'} />}
+                      author={comment.name}
+                      time={comment.time}
+                      extra={
+                        <Button
+                          variant="ghost"
+                          size="xs"
+                          shape="circle"
+                          color="error"
+                          pressed={comment.liked}
+                          aria-label={`${comment.name}님의 댓글 좋아요`}
+                          onClick={() => toggleCommentLike(comment.id)}
+                        >
+                          <Icon name="heart" size={12} />
+                        </Button>
+                      }
+                      actions={
+                        (comment.likes > 0 || comment.mine) && (
+                          <>
+                            {comment.likes > 0 && <span className="social-post-comment-likes">좋아요 {comment.likes}개</span>}
+                            {comment.mine && (
+                              <Button
+                                variant="link"
+                                inline
+                                color="neutral"
+                                aria-label={`내 댓글 "${comment.text.slice(0, 20)}" 삭제`}
+                                onClick={() => removeComment(comment.id)}
+                              >
+                                삭제
+                              </Button>
+                            )}
+                          </>
+                        )
+                      }
                     >
-                      <Icon name="heart" size={12} />
-                    </Button>
+                      {comment.text}
+                    </Comment>
                   </li>
                 ))}
               </ul>
