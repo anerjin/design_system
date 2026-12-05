@@ -134,6 +134,9 @@ export type { TreeProps, TreeNode, TreeItemState, TreeExpandedChange, TreeSize, 
 export { Alert } from './Alert';
 export type { AlertProps, AlertVariant, AlertLayout } from './Alert';
 
+export { EmptyState } from './EmptyState';
+export type { EmptyStateProps, EmptyStateSize, EmptyStateVariant, EmptyStateAlign, EmptyStateTitleTag } from './EmptyState';
+
 export { Loading, LoadingOverlay } from './Loading';
 export type { LoadingProps, LoadingOverlayProps, LoadingVariant, LabelPosition } from './Loading';
 

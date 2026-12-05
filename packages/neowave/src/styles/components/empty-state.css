@@ -1,0 +1,138 @@
+/* NEOWAVE EmptyState — 목록·검색·패널이 비었을 때의 안내
+ *
+ *   .nw-empty-state                     루트 (grid)
+ *     --sm | --md | --lg                크기: 아이콘 타일·여백·글자 (로컬 --_tile, --_pad, --_gap)
+ *     --plain | --dashed | --soft       테두리·배경
+ *     --center | --start                정렬 (start = 목록 안의 한 줄처럼 왼쪽에 아이콘)
+ *     .nw-empty-state__icon             둥근 타일 안의 아이콘 (장식)
+ *     .nw-empty-state__text             제목 + 설명
+ *       .nw-empty-state__title
+ *       .nw-empty-state__description
+ *     .nw-empty-state__actions          버튼 자리
+ *
+ * Motion: 나타날 때 떠오르며 흐려짐이 풀리고(nw-rise-in), 아이콘 타일이 한 번 튄다(nw-pop, bounce 스프링).
+ * 거리·크기에 --nw-motion이 곱해져 reduced motion에서는 움직이지 않는다.
+ */
+@layer components {
+  .nw-empty-state {
+    --_tile: 2.75rem;
+    --_pad: 2rem 1.25rem;
+    --_gap: 0.75rem;
+    display: grid;
+    justify-items: center;
+    gap: var(--_gap);
+    padding: var(--_pad);
+    border-radius: var(--nw-radius-box);
+    color: var(--nw-ink-muted);
+    font-size: var(--nw-text-sm);
+    line-height: var(--nw-text-sm-leading);
+    text-align: center;
+    animation: nw-rise-in var(--nw-transition-base) both;
+  }
+
+  .nw-empty-state--sm {
+    --_tile: 2.25rem;
+    --_pad: 1.25rem 1rem;
+    --_gap: 0.5rem;
+    font-size: var(--nw-text-xs);
+    line-height: var(--nw-text-xs-leading);
+  }
+
+  .nw-empty-state--lg {
+    --_tile: 3.5rem;
+    --_pad: 3.5rem 1.5rem;
+    --_gap: 1rem;
+  }
+
+  .nw-empty-state--plain {
+    background: transparent;
+  }
+
+  .nw-empty-state--dashed {
+    border: var(--nw-border-width) dashed var(--nw-line-strong);
+  }
+
+  .nw-empty-state--soft {
+    background: var(--nw-card-hover);
+  }
+
+  .nw-empty-state__icon {
+    display: inline-grid;
+    place-items: center;
+    width: var(--_tile);
+    height: var(--_tile);
+    border-radius: var(--nw-radius-round);
+    background: var(--nw-surface);
+    color: var(--nw-ink-muted);
+    animation: nw-pop var(--nw-spring-bounce) both;
+  }
+
+  .nw-empty-state__icon > svg {
+    width: 45%;
+    height: 45%;
+  }
+
+  .nw-empty-state__text {
+    display: grid;
+    gap: 0.25rem;
+    max-width: 36rem;
+  }
+
+  .nw-empty-state .nw-empty-state__title {
+    margin: 0;
+    color: var(--nw-ink);
+    font-size: var(--nw-text-base);
+    font-weight: var(--nw-weight-strong);
+    line-height: var(--nw-text-base-leading);
+    text-wrap: balance;
+  }
+
+  .nw-empty-state--sm .nw-empty-state__title {
+    font-size: var(--nw-text-sm);
+    line-height: var(--nw-text-sm-leading);
+  }
+
+  .nw-empty-state--lg .nw-empty-state__title {
+    font-size: var(--nw-text-lg);
+    line-height: var(--nw-text-lg-leading);
+  }
+
+  .nw-empty-state__description {
+    margin: 0;
+    text-wrap: pretty;
+  }
+
+  .nw-empty-state__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  /* start: 아이콘 | 글자 | 버튼이 한 줄 — 좁으면 버튼이 아래로 */
+  .nw-empty-state--start {
+    grid-template-columns: auto minmax(0, 1fr);
+    justify-items: start;
+    align-items: center;
+    text-align: start;
+  }
+
+  .nw-empty-state--start .nw-empty-state__icon {
+    grid-row: span 2;
+    align-self: start;
+  }
+
+  .nw-empty-state--start > :not(.nw-empty-state__icon) {
+    grid-column: 2;
+  }
+
+  .nw-empty-state--start .nw-empty-state__actions {
+    justify-content: flex-start;
+  }
+
+  @media (forced-colors: active) {
+    .nw-empty-state--soft {
+      border: 1px solid CanvasText;
+    }
+  }
+}

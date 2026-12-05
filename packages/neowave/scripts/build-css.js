@@ -90,6 +90,7 @@ for (const id of themeIds) {
 const REQUIRED = [
   '.nw-button--primary',
   '.nw-loading--spinner',
+  '.nw-empty-state__icon',
   '.nw-card',
   '.nw-modal',
   '.nw-input',
