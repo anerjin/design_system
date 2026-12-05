@@ -398,13 +398,12 @@ export function ChatModule() {
                         {item.unread > 0 && (
                           <Badge
                             key={item.unread}
+                            count={item.unread}
                             size="sm"
                             color="primary"
                             className="chat-unread"
                             aria-hidden="true"
-                          >
-                            {item.unread}
-                          </Badge>
+                          />
                         )}
                       </span>
                     </span>

@@ -117,9 +117,9 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* Remounted per count (key) so each new message pops it */
 .chat-unread {
   flex: none;
-  min-width: 20px;
   animation: nw-pop var(--nw-spring-bounce);
 }
 
