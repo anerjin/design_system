@@ -1,6 +1,7 @@
 import './mail.css';
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import {
+  Attachment,
   Avatar,
   Badge,
   Button,
@@ -605,18 +606,23 @@ export function MailLayout() {
                             <ul className="mail-attachments" aria-label="첨부 파일">
                               {message.attachments.map((file) => (
                                 <li key={file.name}>
-                                  <button
-                                    type="button"
-                                    className="mail-attachment"
-                                    onClick={() => notify.info(`${file.name} 다운로드 (데모)`, { autoClose: 2000 })}
-                                  >
-                                    <Icon name={file.kind === 'image' ? 'image' : 'file'} size={18} />
-                                    <span>
-                                      <strong>{file.name}</strong>
-                                      <span className="module-small">{file.size}</span>
-                                    </span>
-                                    <Icon name="download" size={14} />
-                                  </button>
+                                  <Attachment
+                                    name={file.name}
+                                    meta={file.size}
+                                    icon={<Icon name={file.kind === 'image' ? 'image' : 'file'} />}
+                                    tone={file.kind === 'image' ? 'info' : 'neutral'}
+                                    action={
+                                      <Button
+                                        size="xs"
+                                        variant="ghost"
+                                        shape="square"
+                                        aria-label={`${file.name} 내려받기`}
+                                        onClick={() => notify.info(`${file.name} 다운로드 (데모)`, { autoClose: 2000 })}
+                                      >
+                                        <Icon name="download" size={14} />
+                                      </Button>
+                                    }
+                                  />
                                 </li>
                               ))}
                             </ul>
