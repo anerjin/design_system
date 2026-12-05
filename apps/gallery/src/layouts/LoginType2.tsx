@@ -1,4 +1,4 @@
-import { Button, Card, Icon, type IconName } from '@neowave/core';
+import { Button, Card, Icon, SectionHeading, type IconName } from '@neowave/core';
 import { LoginForm } from './LoginForm';
 import { modulesHref } from '../router';
 
@@ -32,15 +32,22 @@ export function LoginType2() {
           NEOWAVE
         </div>
         <div className="login-story-content">
-          <span className="login-eyebrow">A SPACE FOR YOUR NEXT IDEA</span>
-          <h2>
-            함께 만드는 일, <br />더 단순하고 명확하게.
-          </h2>
-          <p>
-            아이디어에서 완성까지.
-            <br />
-            팀의 모든 작업이 자연스럽게 이어지는 공간입니다.
-          </p>
+          <SectionHeading
+            size="lg"
+            eyebrow="A SPACE FOR YOUR NEXT IDEA"
+            title={
+              <>
+                함께 만드는 일, <br />더 단순하고 명확하게.
+              </>
+            }
+            description={
+              <>
+                아이디어에서 완성까지.
+                <br />
+                팀의 모든 작업이 자연스럽게 이어지는 공간입니다.
+              </>
+            }
+          />
           <ul className="login-features">
             {features.map((feature) => (
               <li key={feature.icon}>

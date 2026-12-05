@@ -175,24 +175,7 @@
   background: var(--nw-elevated);
   border-right: var(--nw-divider-width) solid var(--nw-divider-color);
 }
-.login-eyebrow {
-  color: var(--nw-ink-muted);
-  font-size: var(--nw-text-xs);
-  font-weight: 600;
-  letter-spacing: calc(var(--nw-overline-tracking) * 1.75);
-}
-.login-story-content h2 {
-  margin: 16px 0;
-  font-size: clamp(var(--nw-text-2xl), 3cqi, var(--nw-text-4xl));
-  font-weight: var(--nw-weight-strong);
-  line-height: 1.4;
-  letter-spacing: var(--nw-tracking-display);
-}
-.login-story-content > p {
-  margin: 0;
-  color: var(--nw-ink-muted);
-  line-height: 1.9;
-}
+/* The story head (eyebrow, title, lead) is SectionHeading size="lg"; its lines rise in on their own */
 .login-features {
   display: grid;
   gap: 24px;
@@ -231,17 +214,10 @@
   color: var(--nw-ink-muted);
   font-size: var(--nw-text-xs);
 }
-/* Story copy, then the feature rows, rise in one after another. */
-.login-story-content > :not(ul),
+/* After the story head, the feature rows rise in one after another. */
 .login-features > li {
   animation: nw-rise-in var(--nw-duration-slow) var(--nw-ease-out) backwards;
   animation-delay: calc(var(--_login-i, 0) * var(--nw-stagger) * 2);
-}
-.login-story-content > :nth-child(2) {
-  --_login-i: 1;
-}
-.login-story-content > :nth-child(3) {
-  --_login-i: 2;
 }
 .login-features > li:nth-child(1) {
   --_login-i: 4;
@@ -538,15 +514,12 @@
     border-right: 0;
     border-bottom: var(--nw-divider-width) solid var(--nw-divider-color);
   }
-  .login-story-content h2 {
-    margin: 0;
-    font-size: var(--nw-text-2xl);
-  }
-  .login-story-content h2 br {
+  /* Narrow: the story is a one-line banner — the title alone */
+  .login-story-content .nw-section-heading__title br {
     display: none;
   }
-  .login-story-content > p,
-  .login-eyebrow,
+  .login-story-content .nw-section-heading__eyebrow,
+  .login-story-content .nw-section-heading__description,
   .login-features,
   .login-story > small {
     display: none;
@@ -566,9 +539,6 @@
   }
   .login-story {
     padding: 20px 16px;
-  }
-  .login-story-content h2 {
-    font-size: var(--nw-text-xl);
   }
   .login-card > .nw-card__body,
   .login-card-wide > .nw-card__body {
