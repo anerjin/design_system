@@ -4,13 +4,15 @@ import {
   Avatar,
   Badge,
   Button,
-  Highlight,
+  EmptyState,
   Icon,
   Input,
+  Menu,
   Modal,
   Radio,
   RadioGroup,
   Select,
+  Status,
   Toggle,
   type IconName,
 } from '@neowave/core';
@@ -250,6 +252,7 @@ export function SettingsLayout() {
           placeholder="설정 검색"
           aria-label="설정 검색"
           aria-controls={`${id}-results`}
+          clearable
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
@@ -258,50 +261,43 @@ export function SettingsLayout() {
         {query.trim() ? (
           <div id={`${id}-results`} className="settings-results" role="region" aria-label="검색 결과">
             {results.length ? (
-              <ul>
-                {results.map((item) => (
-                  <li key={item.key}>
-                    <button
-                      type="button"
-                      className="settings-result"
-                      onClick={() => {
-                        goTo(item.section, item.key);
-                        setQuery('');
-                      }}
-                    >
-                      <span>{item.label}</span>
-                      <span className="settings-result-section">{SECTIONS.find((s) => s.id === item.section)?.label}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
+              <Menu
+                variant="plain"
+                size="sm"
+                items={results.map((item) => ({
+                  id: item.key,
+                  label: item.label,
+                  trailing: <span className="settings-result-section">{SECTIONS.find((s) => s.id === item.section)?.label}</span>,
+                  onClick: () => {
+                    goTo(item.section, item.key);
+                    setQuery('');
+                  },
+                }))}
+              />
             ) : (
-              <p className="settings-results-empty">‘{query.trim()}’에 맞는 설정이 없습니다.</p>
+              <EmptyState size="sm" icon={<Icon name="search" />} title={`‘${query.trim()}’에 맞는 설정이 없습니다.`} />
             )}
           </div>
         ) : (
           <nav aria-label="설정 섹션">
-            <Highlight mode="active" activeSelector='[aria-current="true"]' className="settings-nav-list">
-              {SECTIONS.map((item) => (
-                <a
-                  key={item.id}
-                  href={`#${id}-${item.id}`}
-                  className="settings-nav-item"
-                  data-danger={item.id === 'danger' || undefined}
-                  aria-current={active === item.id ? 'true' : undefined}
-                  onClick={(event) => {
-                    event.preventDefault();
-                    goTo(item.id);
-                  }}
-                >
-                  <Icon name={item.icon} size={16} />
-                  {item.label}
-                  {dirty.some((key) => INDEX.find((i) => i.key === (ROW_OF[key] ?? key))?.section === item.id) && (
-                    <span className="settings-nav-dot" aria-label="저장하지 않은 변경" />
-                  )}
-                </a>
-              ))}
-            </Highlight>
+            <Menu
+              variant="plain"
+              size="sm"
+              className="settings-nav-list"
+              items={SECTIONS.map((item) => {
+                const danger = item.id === 'danger';
+                return {
+                  id: item.id,
+                  icon: <Icon name={item.icon} size={16} className={danger ? 'settings-nav-danger' : undefined} />,
+                  label: danger ? <span className="settings-nav-danger">{item.label}</span> : item.label,
+                  trailing: dirty.some((key) => INDEX.find((i) => i.key === (ROW_OF[key] ?? key))?.section === item.id) ? (
+                    <Status color="warning" size="xs" label="저장하지 않은 변경" />
+                  ) : undefined,
+                  active: active === item.id,
+                  onClick: () => goTo(item.id),
+                };
+              })}
+            />
           </nav>
         )}
       </aside>
@@ -322,7 +318,7 @@ export function SettingsLayout() {
             'account',
             <>
               <div className="settings-profile">
-                <Avatar size="lg" initials={values.name.slice(-2) || '?'} color="primary" />
+                <Avatar size="lg" name={values.name} initials={values.name ? undefined : '?'} color="primary" />
                 <div>
                   <strong>{values.name || '이름 없음'}</strong>
                   <span className="settings-row-desc">{values.email}</span>

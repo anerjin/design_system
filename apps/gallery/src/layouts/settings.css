@@ -31,90 +31,16 @@
   border-inline-end: var(--nw-border-width) solid var(--nw-line);
   background: var(--nw-card);
 }
-.settings-nav-list {
-  --_bg: var(--nw-elevated);
-
-  display: grid;
-  gap: 2px;
-}
-.settings-nav-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 2.25rem;
-  padding: 0 10px;
-  border-radius: var(--nw-radius-sm);
-  color: var(--nw-ink-muted);
-  text-decoration: none;
-  transition: color var(--nw-transition-fast);
-}
-.settings-nav-item:focus-visible {
-  outline: none;
-  box-shadow: var(--nw-focus-ring);
-}
-@media (hover: hover) and (pointer: fine) {
-  .settings-nav-item:hover {
-    color: var(--nw-ink);
-  }
-}
-.settings-nav-item[aria-current='true'] {
-  color: var(--nw-ink);
-  font-weight: 600;
-}
-.settings-nav-item[data-danger] {
+/* Sections and search results are core Menu (variant="plain"); the unsaved mark is Status. */
+.settings-nav-list > li:has(.settings-nav-danger) {
   margin-top: 8px;
+}
+.settings-nav-danger {
   color: var(--nw-error-strong);
-}
-.settings-nav-dot {
-  width: 7px;
-  height: 7px;
-  margin-inline-start: auto;
-  border-radius: 50%;
-  background: var(--nw-warning);
-  animation: nw-pop var(--nw-spring-bounce);
-}
-
-.settings-results ul {
-  display: grid;
-  gap: 2px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.settings-result {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  width: 100%;
-  min-height: 2.25rem;
-  padding: 0 10px;
-  border: 0;
-  border-radius: var(--nw-radius-sm);
-  background: transparent;
-  color: var(--nw-ink);
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-  animation: nw-fade-in var(--nw-transition-fast);
-}
-.settings-result:focus-visible {
-  outline: none;
-  box-shadow: var(--nw-focus-ring);
-}
-@media (hover: hover) and (pointer: fine) {
-  .settings-result:hover {
-    background: var(--nw-elevated);
-  }
 }
 .settings-result-section {
   color: var(--nw-ink-muted);
   font-size: var(--nw-text-xs);
-}
-.settings-results-empty {
-  margin: 0;
-  padding: 8px 10px;
-  color: var(--nw-ink-muted);
 }
 
 /* ---- Main -------------------------------------------------------------- */
