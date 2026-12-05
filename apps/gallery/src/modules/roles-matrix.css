@@ -113,27 +113,6 @@
   font-variant-numeric: tabular-nums;
   font-weight: 500;
 }
-.roles-matrix-lock {
-  display: inline-grid;
-  place-items: center;
-  width: 20px;
-  height: 20px;
-  padding: 0;
-  border: 0;
-  border-radius: var(--nw-radius-xs);
-  background: transparent;
-  color: var(--nw-ink-muted);
-  cursor: help;
-  transition: background-color var(--nw-transition-fast), color var(--nw-transition-fast);
-}
-.roles-matrix-lock:focus-visible {
-  outline: none;
-  box-shadow: var(--nw-focus-ring);
-}
-.roles-matrix-lock[aria-expanded='true'] {
-  background: var(--nw-elevated);
-  color: var(--nw-ink);
-}
 
 /* ---- Group rows --------------------------------------------------------- */
 .roles-matrix-group-row {
@@ -216,12 +195,6 @@
   color: var(--nw-ink);
   overflow-wrap: anywhere;
 }
-.roles-matrix-mark {
-  border-radius: var(--nw-radius-mark);
-  background: var(--nw-accent-soft);
-  color: inherit;
-  box-shadow: 0 1px 0 var(--nw-ink);
-}
 
 /* ---- Cells -------------------------------------------------------------- */
 .roles-matrix-cell {
@@ -263,19 +236,9 @@
   .roles-matrix-toggle:hover {
     background: var(--nw-surface);
   }
-  .roles-matrix-lock:hover {
-    background: var(--nw-elevated);
-    color: var(--nw-ink);
-  }
 }
 
-/* ---- Empty search, hints ------------------------------------------------ */
-.roles-matrix-empty {
-  border: var(--nw-border-width) dashed var(--nw-line-strong);
-  border-radius: var(--nw-radius-md);
-  color: var(--nw-ink-muted);
-  animation: nw-fade-in var(--nw-transition-base);
-}
+/* ---- Hints -------------------------------------------------------------- */
 .roles-matrix-scroll-hint {
   display: none;
   align-items: center;
@@ -302,28 +265,6 @@
   .roles-matrix-row > .roles-matrix-permission {
     padding-inline-start: 28px;
   }
-}
-.roles-matrix-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 16px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  color: var(--nw-ink-muted);
-  font-size: var(--nw-text-xs);
-}
-.roles-matrix-legend li {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.roles-matrix-legend-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--nw-warning);
-  box-shadow: var(--nw-halo) color-mix(in srgb, var(--nw-warning) 20%, transparent);
 }
 
 /* ---- Save bar ----------------------------------------------------------- */

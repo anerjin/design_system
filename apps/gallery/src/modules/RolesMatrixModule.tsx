@@ -1,6 +1,18 @@
 import './roles-matrix.css';
 import { useEffect, useId, useRef, useState } from 'react';
-import { Badge, Button, Checkbox, Icon, Input, SlidingNumber, Tooltip, type IconName } from '@neowave/core';
+import {
+  Badge,
+  Button,
+  Checkbox,
+  EmptyState,
+  HighlightText,
+  Icon,
+  Input,
+  Legend,
+  SlidingNumber,
+  Tooltip,
+  type IconName,
+} from '@neowave/core';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 
 type RoleId = 'owner' | 'admin' | 'editor' | 'viewer';
@@ -106,18 +118,6 @@ const INITIAL_OPEN: Record<string, boolean> = {
   settings: false,
   api: false,
 };
-
-function Match({ text, term }: { text: string; term: string }) {
-  const index = term ? text.toLowerCase().indexOf(term) : -1;
-  if (index < 0) return <>{text}</>;
-  return (
-    <>
-      {text.slice(0, index)}
-      <mark className="roles-matrix-mark">{text.slice(index, index + term.length)}</mark>
-      {text.slice(index + term.length)}
-    </>
-  );
-}
 
 /** 소유자 칸: 잠긴 체크박스 + 이유를 알려 주는 툴팁 */
 function OwnerCell({ label, describedBy }: { label: string; describedBy: string }) {
@@ -257,9 +257,11 @@ export function RolesMatrixModule() {
                       </>
                     }
                   >
-                    <button
-                      type="button"
-                      className="roles-matrix-lock"
+                    <Button
+                      variant="ghost"
+                      size="xs"
+                      shape="square"
+                      active={lockOpen}
                       aria-label="소유자 권한이 잠긴 이유"
                       aria-describedby={ownerWhyId}
                       aria-expanded={lockOpen}
@@ -268,7 +270,7 @@ export function RolesMatrixModule() {
                       onKeyDown={(event) => event.key === 'Escape' && setLockOpen(false)}
                     >
                       <Icon name="lock" size={12} />
-                    </button>
+                    </Button>
                   </Tooltip>
                 )}
               </span>
@@ -348,15 +350,19 @@ export function RolesMatrixModule() {
                         <Icon name="chevron-down" size={14} className="roles-matrix-chevron" />
                         <Icon name={group.icon} size={14} className="roles-matrix-group-icon" />
                         <span className="roles-matrix-group-name">
-                          <Match text={group.label} term={term} />
+                          <HighlightText text={group.label} query={term} />
                         </span>
                         <span className="roles-matrix-group-size">{group.permissions.length}</span>
                         {groupChanges > 0 && (
                           <>
                             <span className="nw-sr-only">, 저장 전 변경</span>
-                            <Badge size="xs" variant="soft" color="warning" className="roles-matrix-group-changes">
-                              {groupChanges}
-                            </Badge>
+                            <Badge
+                              size="xs"
+                              variant="soft"
+                              color="warning"
+                              count={groupChanges}
+                              className="roles-matrix-group-changes"
+                            />
                           </>
                         )}
                       </button>
@@ -390,7 +396,7 @@ export function RolesMatrixModule() {
                         <div role="row" key={permission.id} className="roles-matrix-row">
                           <span role="rowheader" className="roles-matrix-feature roles-matrix-permission">
                             <span>
-                              <Match text={permission.label} term={term} />
+                              <HighlightText text={permission.label} query={term} />
                             </span>
                           </span>
                           {ROLES.map((role) => {
@@ -428,13 +434,17 @@ export function RolesMatrixModule() {
           </div>
         </div>
       ) : (
-        <div className="module-stack module-placeholder roles-matrix-empty">
-          <Icon name="search" size={24} />
-          <p className="module-muted">‘{query.trim()}’ 검색 결과가 없습니다.</p>
-          <Button size="sm" variant="surface" onClick={() => setQuery('')}>
-            검색 지우기
-          </Button>
-        </div>
+        <EmptyState
+          variant="dashed"
+          size="sm"
+          icon={<Icon name="search" />}
+          title={`‘${query.trim()}’ 검색 결과가 없습니다.`}
+          actions={
+            <Button size="sm" variant="surface" onClick={() => setQuery('')}>
+              검색 지우기
+            </Button>
+          }
+        />
       )}
 
       <p className="roles-matrix-scroll-hint module-small" aria-hidden="true">
@@ -443,17 +453,19 @@ export function RolesMatrixModule() {
         <Icon name="arrow-right" size={12} />
       </p>
 
-      <ul className="roles-matrix-legend">
-        <li>
-          <span className="roles-matrix-legend-dot" aria-hidden="true" />
-          저장 전 변경
-        </li>
-        <li>
-          <Icon name="lock" size={12} />
-          소유자 권한은 잠김
-        </li>
-        <li>보기 권한을 끄면 같은 그룹 권한도 꺼집니다</li>
-      </ul>
+      <Legend
+        aria-label="표 기호"
+        items={[
+          { key: 'changed', label: '저장 전 변경', tone: 'warning' },
+          { key: 'locked', label: '소유자 권한은 잠김', icon: <Icon name="lock" size={12} />, color: 'var(--nw-ink-muted)' },
+          {
+            key: 'view',
+            label: '보기 권한을 끄면 같은 그룹 권한도 꺼집니다',
+            icon: <Icon name="info" size={12} />,
+            color: 'var(--nw-ink-muted)',
+          },
+        ]}
+      />
 
       {showBar && (
         <div ref={barRef} className="roles-matrix-savebar" data-status={status}>
