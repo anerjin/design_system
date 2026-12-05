@@ -2,6 +2,7 @@ import { Icon } from './Icon';
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Menu } from './Menu';
+import { Badge } from './Badge';
 import type { MenuItem, MenuProps } from './Menu';
 import type { Size } from './utils';
 
@@ -31,6 +32,7 @@ const meta: Meta<typeof Menu> = {
       props: [
         { name: 'items', type: 'MenuItem[]', description: 'label · href · icon · trailing · children' },
         { name: 'direction', type: 'vertical | horizontal', defaultValue: 'vertical' },
+        { name: 'variant', type: 'card | plain', defaultValue: 'card', description: 'plain: 바탕·여백 없음(사이드바)' },
         { name: 'size', type: 'xs | sm | md | lg | xl', defaultValue: 'md' },
         { name: 'title', type: 'ReactNode', description: '목록 맨 위 제목' },
       ],
@@ -39,6 +41,7 @@ const meta: Meta<typeof Menu> = {
   tags: ['autodocs'],
   argTypes: {
     direction: { control: 'select', options: ['vertical', 'horizontal'] },
+    variant: { control: 'select', options: ['card', 'plain'] },
     size: { control: 'select', options: SIZES },
   },
 };
@@ -85,6 +88,24 @@ export const Default: Story = {
 export const Horizontal: Story = {
   args: { items, direction: 'horizontal', className: 'ex-outline', style: { width: 'fit-content' } },
   render: (args) => <DemoMenu {...args} />,
+};
+
+/** 바탕이 이미 있는 사이드바 — variant="plain"은 카드 바탕·여백 없이 놓이고, 개수는 Badge count */
+export const Plain: Story = {
+  render: () => (
+    <div style={{ width: '16rem', padding: '0.75rem', borderRadius: 'var(--nw-radius-lg)', background: 'var(--nw-elevated)' }}>
+      <DemoMenu
+        variant="plain"
+        size="sm"
+        items={[
+          { id: 'inbox', label: '받은편지함', icon: <Icon name="mail" size="1em" />, trailing: <Badge count={12} size="sm" />, active: true },
+          { id: 'starred', label: '별표', icon: <Icon name="star" size="1em" />, trailing: <Badge count={3} size="sm" /> },
+          { id: 'sent', label: '보낸편지함', icon: <Icon name="send" size="1em" /> },
+          { id: 'spam', label: '스팸', icon: <Icon name="triangle-alert" size="1em" />, trailing: <Badge count={128} size="sm" /> },
+        ]}
+      />
+    </div>
+  ),
 };
 
 export const Sizes: Story = {

@@ -2,7 +2,8 @@
  *
  *   .nw-menu                     ul; card surface, vertical list by default
  *   .nw-menu--vertical|horizontal
- *   .nw-menu--xs … --xl          item height (--nw-control-*) and font size
+ *   .nw-menu--plain              no card fill or padding (sidebars); see-through hover fill
+ *   .nw-menu--xs … --xl         item height (--nw-control-*) and font size
  *   .nw-menu__title              section heading (li)
  *   .nw-menu__item               a / button / summary
  *     .is-active                 current item (also [aria-current='page'])
@@ -76,7 +77,7 @@
   }
 
   .nw-menu__item:hover {
-    background: var(--nw-elevated);
+    background: var(--_hover-fill, var(--nw-elevated));
     color: var(--nw-ink);
   }
 
@@ -151,8 +152,18 @@
      * the highlight takes the hover fill */
     .nw-menu[data-indicator]:hover:not(:has(.nw-menu__item:is(.is-active, [aria-current='page']):hover))::before,
     .nw-menu[data-indicator]:has(.nw-menu__item:focus-visible:not(.is-active, [aria-current='page']))::before {
-      background-color: var(--nw-elevated);
+      background-color: var(--_hover-fill, var(--nw-elevated));
     }
+  }
+
+  /* ---- Plain ---------------------------------------------------------- */
+  /* For sidebars and panels that already have their own surface: no card fill, no inner padding.
+   * The hover fill is a see-through ink tint, so it shows on any background (--nw-elevated would
+   * vanish on an elevated sidebar). The sliding highlight and active fill are unchanged. */
+  .nw-menu--plain {
+    --_hover-fill: color-mix(in srgb, var(--nw-ink) 6%, transparent);
+    padding: 0;
+    background: transparent;
   }
 
   /* ---- Item parts ----------------------------------------------------- */

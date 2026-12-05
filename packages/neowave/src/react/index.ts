@@ -117,7 +117,7 @@ export { Link } from './Link';
 export type { LinkProps } from './Link';
 
 export { Menu } from './Menu';
-export type { MenuProps, MenuItem, MenuDirection } from './Menu';
+export type { MenuProps, MenuItem, MenuDirection, MenuVariant } from './Menu';
 
 export { Navbar } from './Navbar';
 export type { NavbarProps, NavItem, NavbarVariant, NavbarPosition, NavbarAlign } from './Navbar';

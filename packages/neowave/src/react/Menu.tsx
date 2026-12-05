@@ -36,6 +36,14 @@ const canHover = () =>
   typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(HOVER_QUERY).matches;
 const canHoverOnServer = () => false;
 
+/** card: 카드 바탕과 안쪽 여백 · plain: 바탕·여백 없음(이미 바탕이 있는 사이드바·패널) */
+export type MenuVariant = 'card' | 'plain';
+
+const VARIANT: Record<MenuVariant, string> = {
+  card: '',
+  plain: 'nw-menu--plain',
+};
+
 const SIZE: Record<Size, string> = {
   xs: 'nw-menu--xs',
   sm: 'nw-menu--sm',
@@ -96,6 +104,13 @@ export interface MenuProps extends Omit<React.HTMLAttributes<HTMLUListElement>, 
    * @default 'vertical'
    */
   direction?: MenuDirection;
+
+  /**
+   * 바탕. `plain`은 카드 바탕·안쪽 여백이 없고 hover 바탕이 비치는 잉크색이다 —
+   * 이미 바탕이 있는 사이드바·패널에 놓을 때. 미끄러지는 강조와 현재 항목 색은 같다.
+   * @default 'card'
+   */
+  variant?: MenuVariant;
 
   /**
    * 크기
@@ -207,7 +222,7 @@ function renderItem(item: MenuItem): React.ReactNode {
  * ```
  */
 export const Menu = forwardRef<HTMLUListElement, MenuProps>(
-  ({ items, direction = 'vertical', size = 'md', title, className, children, ...props }, ref) => {
+  ({ items, direction = 'vertical', variant = 'card', size = 'md', title, className, children, ...props }, ref) => {
     // One highlight on the list slides between items (its ::before). Each item's own
     // hover / active fill stays as the fallback until the hook marks the list.
     const listRef = useRef<HTMLUListElement | null>(null);
@@ -225,7 +240,7 @@ export const Menu = forwardRef<HTMLUListElement, MenuProps>(
           if (typeof ref === 'function') ref(node);
           else if (ref) ref.current = node;
         }}
-        className={cx('nw-menu', DIRECTION[direction], SIZE[size], className)}
+        className={cx('nw-menu', DIRECTION[direction], VARIANT[variant], SIZE[size], className)}
         {...props}
       >
         {title && <li className="nw-menu__title">{title}</li>}
