@@ -7,6 +7,7 @@ import { relativeTime, dayLabel, duration, durationText, longDate, dateTime, clo
 import { won, fileSize, signedPercent, signedNumber, formatNumber } from './format.ts';
 import { newId } from './ids.ts';
 import { applyTextFormat, insertTextBlock } from './textFormat.ts';
+import { moveWithin } from './reorder.ts';
 
 test('csvCell: 수식 주입 차단, 따옴표·쉼표·줄바꿈, 숫자는 그대로', () => {
   assert.equal(csvCell('=SUM(A1)'), "'=SUM(A1)");
@@ -105,4 +106,16 @@ test('insertTextBlock: 앞뒤를 빈 줄로 떼어 한 문단으로', () => {
   assert.deepEqual(insertTextBlock('', 0, '![그림](a)'), { text: '![그림](a)\n', caret: 9 });
   assert.equal(insertTextBlock('앞\n뒤', 1, 'X').text, '앞\n\nX\n\n뒤');
   assert.equal(insertTextBlock('앞\n\n', 3, 'X').text, '앞\n\nX\n');
+});
+
+test('moveWithin: 걸러진 목록에서 옮긴 자리를 전체 목록에 반영한다', () => {
+  const all = ['a', 'b', 'c', 'd', 'e'].map((id) => ({ id }));
+  const ids = (list) => list.map((item) => item.id).join('');
+  // 보이는 것 a c e — e를 맨 앞으로: a 앞에
+  assert.equal(ids(moveWithin(all, ['a', 'c', 'e'], 'e', 0)), 'eabcd');
+  // a를 c 뒤로(보이는 목록 끝에서 하나 앞): e 앞에
+  assert.equal(ids(moveWithin(all, ['a', 'c', 'e'], 'a', 1)), 'bcdae');
+  // 보이는 목록 맨 끝: 마지막 보이는 항목 뒤
+  assert.equal(ids(moveWithin(all, ['a', 'c'], 'a', 1)), 'bcade');
+  assert.equal(ids(moveWithin(all, ['a', 'b', 'c', 'd', 'e'], 'b', 3)), 'acdbe');
 });
