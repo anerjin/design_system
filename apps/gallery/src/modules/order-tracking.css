@@ -1,0 +1,143 @@
+/* 배송 조회 (OrderTrackingModule) — 모든 규칙은 .order-tracking… 아래, 토큰만.
+ *
+ *   조회 줄(택배사 · 번호 · 조회) + 예시/최근 번호 → 결과: 빈 상태 / 불러오는 중(Skeleton) / 결과 없음 /
+ *   다른 택배사 / 결과 카드(물건 · 상태 배지 · 도착 예정 · Steps · 문제 Alert · 처리 기록 Timeline)
+ *
+ * Motion
+ * - 결과 카드가 떠오르며 들어온다(nw-rise-in, 스프링), 상태 배지는 단계가 바뀔 때마다 튄다(key → nw-pop).
+ * - 새로 고침으로 생긴 기록 줄이 떠오르고, 맨 위(최신) 줄만 진하다.
+ * - core에서 오는 것: Steps 진행 색, Button loading, Skeleton 반짝임, EmptyState 진입.
+ * Reduced motion: 거리·scale이 × --nw-motion(0) — 페이드만.
+ */
+.order-tracking {
+  container: order-tracking / inline-size;
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.order-tracking-form {
+  display: grid;
+  gap: 8px;
+}
+.order-tracking-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 9rem) minmax(0, 1fr) auto;
+  gap: 8px;
+}
+.order-tracking-samples {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 4px;
+  font-variant-numeric: tabular-nums;
+}
+.order-tracking-samples-label {
+  margin-inline-end: 4px;
+}
+
+.order-tracking-result {
+  min-width: 0;
+}
+.order-tracking-skeleton {
+  display: grid;
+  gap: 10px;
+  padding: 4px 0;
+}
+
+/* ---- 결과 카드 ------------------------------------------------------------ */
+.order-tracking-card {
+  display: grid;
+  gap: 14px;
+  animation: nw-rise-in var(--nw-spring-pop) both;
+}
+.order-tracking-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.order-tracking-title {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.order-tracking-title h3 {
+  margin: 0;
+  font-size: var(--nw-text-base);
+  font-weight: 600;
+}
+.order-tracking-number {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-variant-numeric: tabular-nums;
+}
+.order-tracking-badge {
+  flex: none;
+  animation: nw-pop var(--nw-spring-bounce);
+}
+.order-tracking-eta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--nw-radius-box);
+  background: var(--nw-surface);
+  font-size: var(--nw-text-sm);
+}
+.order-tracking-eta > svg {
+  flex: none;
+  color: var(--nw-ink-muted);
+}
+.order-tracking-eta strong {
+  font-size: var(--nw-text-base);
+}
+.order-tracking-steps {
+  width: 100%;
+}
+
+.order-tracking-log-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.order-tracking-log-head h4 {
+  margin: 0;
+  font-size: var(--nw-text-sm);
+  font-weight: 600;
+}
+.order-tracking-time {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.order-tracking-event {
+  display: grid;
+  gap: 2px;
+  color: var(--nw-ink-muted);
+}
+.order-tracking-event strong {
+  font-weight: 500;
+}
+.order-tracking-event--latest {
+  color: var(--nw-ink);
+}
+.order-tracking-event--latest strong {
+  font-weight: 600;
+}
+.order-tracking-event[data-fresh] {
+  animation: nw-rise-in var(--nw-spring-pop) both;
+}
+
+/* 좁으면 택배사 · 번호가 한 줄, 조회 버튼은 그 아래 꽉 차게 */
+@container order-tracking (max-width: 380px) {
+  .order-tracking-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .order-tracking-steps {
+    font-size: var(--nw-text-xs);
+  }
+}

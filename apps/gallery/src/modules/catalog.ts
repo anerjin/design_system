@@ -376,6 +376,16 @@ export const moduleCatalog: ModuleDefinition[] = [
     wide: true,
   },
   {
+    id: 'order-tracking',
+    pageId: 'NW-M-ORDER-TRACKING',
+    title: '배송 조회',
+    description: '운송장 번호로 지금 위치와 도착 예정일, 처리 기록을 확인하세요.',
+    category: '커머스',
+    icon: 'truck',
+    components: ['Select', 'Input', 'Button', 'Steps', 'Timeline', 'Badge', 'Alert', 'CopyButton', 'Skeleton', 'EmptyState', 'FieldsetHint'],
+    source: 'OrderTrackingModule.tsx',
+  },
+  {
     id: 'sign-in',
     pageId: 'NW-M-SIGN-IN',
     title: '로그인',
