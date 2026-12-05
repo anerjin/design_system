@@ -2,7 +2,7 @@
  *
  * Motion
  *  - subscriber count counts up when visible and ticks on to the new total after subscribing.
- *  - topic chips: the chip border/fill eases in, the check mark is drawn (Checkbox).
+ *  - topic chips: core Checkbox variant="chip" (fill eases in, the check mark is drawn).
  *  - invalid / duplicate e-mail: the field shakes once and the hint slides in (Validator).
  *  - sending: the envelope mark turns into a paper plane that lifts off and comes back.
  *  - success: AutoHeight eases the height; EmptyState rises in and its check tile pops, then the
@@ -140,39 +140,9 @@
   }
 }
 
-/* Topic checkboxes as selectable chips */
+/* Topics are core chips (Checkbox variant="chip"); only the legend size and the error's entrance stay here */
 .newsletter-topics .nw-checkbox-group__legend {
   font-size: var(--nw-text-sm);
-}
-.newsletter-topics .nw-checkbox-group__items {
-  gap: 8px;
-}
-.newsletter-topics .nw-checkbox-label {
-  align-items: center;
-  gap: 8px;
-  padding: 6px 12px 6px 10px;
-  border: var(--nw-border-width) solid var(--nw-line);
-  border-radius: var(--nw-radius-pill);
-  background: var(--nw-card);
-  font-size: var(--nw-text-sm);
-  transition:
-    border-color var(--nw-transition-fast),
-    background-color var(--nw-transition-fast);
-}
-.newsletter-topics .nw-checkbox-label > .nw-checkbox {
-  margin: 0;
-}
-.newsletter-topics .nw-checkbox-label:has(> .nw-checkbox:checked) {
-  border-color: var(--nw-ink-muted);
-  background: var(--nw-elevated);
-}
-.newsletter-topics .nw-checkbox-label:has(> .nw-checkbox:focus-visible) {
-  border-color: var(--nw-focus-color);
-}
-@media (hover: hover) and (pointer: fine) {
-  .newsletter-topics .nw-checkbox-label:hover {
-    border-color: var(--nw-line-strong);
-  }
 }
 .newsletter-topics .nw-checkbox-group__error {
   animation: nw-rise-in var(--nw-duration-base) var(--nw-ease-out);

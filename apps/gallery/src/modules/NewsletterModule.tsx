@@ -220,14 +220,13 @@ export function NewsletterModule() {
 
             <CheckboxGroup
               label="받고 싶은 소식"
-              inline
               className="newsletter-topics"
               error={topicError ? '받을 소식을 하나 이상 골라 주세요.' : undefined}
             >
               {topics.map((topic) => (
                 <Checkbox
                   key={topic.id}
-                  size="sm"
+                  variant="chip"
                   label={topic.label}
                   checked={chosen.includes(topic.id)}
                   disabled={busy}
