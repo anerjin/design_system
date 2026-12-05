@@ -1,0 +1,692 @@
+/* 화이트보드 (NW-L-WHITEBOARD) — 모든 규칙은 .whiteboard-… 아래, 토큰만.
+ *
+ * 구성: .whiteboard(루트, 컨테이너 whiteboard)
+ *   > .whiteboard-bar        보드 이름 · 되돌리기 · 함께 보는 사람 · 링크 복사 · 개체 목록 · 메뉴 · 단축키
+ *   > .whiteboard-body       .whiteboard-stage(캔버스 + 떠 있는 막대) | .whiteboard-side(개체 목록)
+ * 캔버스: .whiteboard-viewport(점 격자, 포인터) > .whiteboard-world(translate + scale) > 연결선 SVG · 개체 · 동료 커서.
+ * 격자는 배경이라 world가 아니라 viewport가 --whiteboard-x/y/zoom으로 그린다.
+ *
+ * 모션: 개체가 나타날 때 scale(× --nw-motion) + 불투명도, 끌 때 그림자, 선택 막대·옆 칸은 ease-out으로 들어온다.
+ * reduced: 이동·scale이 0이 되어 불투명도만, 동료 커서는 제자리.
+ */
+
+.whiteboard {
+  --_bar-h: 52px;
+  --_side-w: 264px;
+  --_grid: 24px;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: max(560px, calc(100dvh - var(--shell-header, 56px) - 72px));
+  min-width: 0;
+  overflow: hidden;
+  isolation: isolate;
+  container: whiteboard / inline-size;
+  background: var(--nw-canvas);
+  color: var(--nw-ink);
+  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
+}
+
+/* ---- 위 막대 ---------------------------------------------------------- */
+.whiteboard-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--_bar-h);
+  padding: 8px 12px;
+  background: var(--nw-surface);
+  border-bottom: var(--nw-divider-width) solid var(--nw-divider-color);
+}
+
+.whiteboard-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 1 280px;
+  min-width: 0;
+  color: var(--nw-ink-muted);
+}
+
+.whiteboard-name-input {
+  min-width: 0;
+  font-weight: var(--nw-weight-medium);
+}
+
+.whiteboard-bar-group,
+.whiteboard-bar-end {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.whiteboard-bar-end {
+  margin-inline-start: auto;
+}
+
+.whiteboard-people {
+  margin-inline-end: 4px;
+}
+
+/* ---- 몸통 ------------------------------------------------------------ */
+.whiteboard-body {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.whiteboard-stage {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* ---- 캔버스 ----------------------------------------------------------- */
+.whiteboard-viewport {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  cursor: default;
+  background-color: var(--nw-canvas);
+  background-image: radial-gradient(circle, var(--nw-line-strong) 1px, transparent 1.25px);
+  background-size: calc(var(--_grid) * var(--whiteboard-zoom, 1)) calc(var(--_grid) * var(--whiteboard-zoom, 1));
+  background-position: var(--whiteboard-x, 0) var(--whiteboard-y, 0);
+}
+
+.whiteboard-viewport:focus {
+  outline: none;
+}
+
+.whiteboard-viewport:focus-visible {
+  box-shadow: var(--nw-focus-ring-inset);
+}
+
+.whiteboard-viewport:is([data-tool='sticky'], [data-tool='text'], [data-tool='rect'], [data-tool='ellipse'], [data-tool='diamond']),
+.whiteboard-viewport[data-tool='connector'] {
+  cursor: crosshair;
+}
+
+.whiteboard-viewport[data-tool='hand'],
+.whiteboard-viewport[data-panning] {
+  cursor: grab;
+}
+
+.whiteboard-viewport[data-panning]:active {
+  cursor: grabbing;
+}
+
+.whiteboard-world {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+}
+
+/* 연결선 — 개체 아래, 보드 좌표 그대로(넘쳐 보이게) */
+.whiteboard-links {
+  position: absolute;
+  inset: 0 auto auto 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.whiteboard-links marker path {
+  fill: var(--nw-ink-muted);
+}
+
+.whiteboard-link {
+  stroke: var(--nw-ink-muted);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  transition: stroke calc(var(--nw-duration-base) * var(--nw-motion)) var(--nw-ease-out);
+}
+
+.whiteboard-link-lit {
+  stroke: var(--nw-ink);
+  stroke-width: 2;
+}
+
+.whiteboard-link-draft {
+  stroke: var(--nw-selected-strong);
+  stroke-dasharray: 6 5;
+}
+
+/* ---- 개체 ------------------------------------------------------------- */
+.whiteboard-item {
+  --_fill: var(--nw-card);
+  --_stroke: var(--nw-line-strong);
+
+  position: absolute;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  padding: 12px 14px;
+  isolation: isolate;
+  font-size: var(--nw-text-sm);
+  line-height: var(--nw-text-sm-leading);
+  text-align: center;
+  color: var(--nw-ink);
+  background: var(--_fill);
+  border: 1.5px solid var(--_stroke);
+  border-radius: var(--nw-radius-md);
+  cursor: move;
+  outline: none;
+  transition:
+    scale calc(var(--nw-duration-slow) * var(--nw-motion)) var(--nw-spring-pop),
+    opacity var(--nw-duration-base) var(--nw-ease-out),
+    box-shadow calc(var(--nw-duration-base) * var(--nw-motion)) var(--nw-ease-out);
+
+  @starting-style {
+    scale: calc(1 - 0.12 * var(--nw-motion));
+    opacity: 0;
+  }
+}
+
+.whiteboard-item[data-tone='1'] {
+  --_fill: var(--nw-tone-1-soft);
+}
+
+.whiteboard-item[data-tone='2'] {
+  --_fill: var(--nw-tone-2-soft);
+}
+
+.whiteboard-item[data-tone='3'] {
+  --_fill: var(--nw-tone-3-soft);
+}
+
+.whiteboard-item[data-tone='4'] {
+  --_fill: var(--nw-tone-4-soft);
+}
+
+.whiteboard-item[data-kind='sticky'] {
+  place-items: start;
+  padding: 14px 16px;
+  text-align: start;
+  border-color: transparent;
+  border-radius: var(--nw-radius-xs);
+  box-shadow: var(--nw-shadow-sm);
+}
+
+.whiteboard-item[data-kind='text'] {
+  place-items: start;
+  padding: 6px 8px;
+  text-align: start;
+  font-size: var(--nw-text-base);
+  line-height: var(--nw-text-base-leading);
+  font-weight: var(--nw-weight-medium);
+  border-color: transparent;
+  border-radius: var(--nw-radius-sm);
+}
+
+.whiteboard-item[data-kind='text'][data-tone='0'] {
+  --_fill: transparent;
+}
+
+/* 원·마름모는 SVG가 칠하고 상자는 투명 */
+.whiteboard-item:is([data-kind='ellipse'], [data-kind='diamond']) {
+  padding: 16px 24px;
+  background: transparent;
+  border-color: transparent;
+}
+
+.whiteboard-shape {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.whiteboard-shape :is(ellipse, polygon) {
+  fill: var(--_fill);
+  stroke: var(--_stroke);
+  stroke-width: 1.5;
+}
+
+.whiteboard-text {
+  max-width: 100%;
+  max-height: 100%;
+  overflow: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.whiteboard-item[aria-pressed='true'] {
+  box-shadow: 0 0 0 2px var(--nw-selected-strong);
+}
+
+.whiteboard-item[data-kind='sticky'][aria-pressed='true'] {
+  box-shadow: var(--nw-shadow-sm), 0 0 0 2px var(--nw-selected-strong);
+}
+
+.whiteboard-item:focus-visible {
+  box-shadow: var(--nw-focus-ring);
+}
+
+.whiteboard-item-dragging {
+  opacity: 0.92;
+  box-shadow: var(--nw-shadow-lg), 0 0 0 2px var(--nw-selected-strong);
+}
+
+.whiteboard-item-target {
+  box-shadow: 0 0 0 2px var(--nw-selected-strong), 0 0 0 6px var(--nw-selected-soft);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .whiteboard-item:hover:not([aria-pressed='true']):not(:focus-visible) {
+    box-shadow: 0 0 0 1.5px var(--nw-line-strong);
+  }
+
+  .whiteboard-item[data-kind='sticky']:hover:not([aria-pressed='true']):not(:focus-visible) {
+    box-shadow: var(--nw-shadow-md);
+  }
+}
+
+.whiteboard-viewport:not([data-tool='select']) .whiteboard-item {
+  cursor: inherit;
+}
+
+/* 글 고치기 — 개체 칸을 그대로 채운다 */
+.whiteboard-edit {
+  width: 100%;
+  height: 100%;
+  min-height: 1lh;
+  padding: 0;
+  resize: none;
+  font: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  text-align: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  outline: none;
+  cursor: text;
+  user-select: text;
+}
+
+.whiteboard-item:has(.whiteboard-edit) {
+  cursor: text;
+  box-shadow: 0 0 0 2px var(--nw-selected-strong), 0 0 0 6px var(--nw-selected-soft);
+}
+
+/* 크기 손잡이(오른쪽 아래) */
+.whiteboard-handle {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  width: 12px;
+  height: 12px;
+  background: var(--nw-card);
+  border: 2px solid var(--nw-selected-strong);
+  border-radius: var(--nw-radius-xs);
+  cursor: nwse-resize;
+  transition: scale calc(var(--nw-duration-base) * var(--nw-motion)) var(--nw-spring-pop);
+
+  @starting-style {
+    scale: calc(1 - 0.6 * var(--nw-motion));
+  }
+}
+
+/* 그리는 중인 도형 · 범위 선택 */
+.whiteboard-ghost {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1.5px dashed var(--nw-selected-strong);
+  background: color-mix(in srgb, var(--nw-selected) 8%, transparent);
+  border-radius: var(--nw-radius-md);
+  pointer-events: none;
+}
+
+.whiteboard-ghost:is([data-kind='ellipse']) {
+  border-radius: 50%;
+}
+
+.whiteboard-marquee {
+  position: absolute;
+  border: 1px solid var(--nw-selected-strong);
+  background: color-mix(in srgb, var(--nw-selected) 10%, transparent);
+  border-radius: var(--nw-radius-xs);
+  pointer-events: none;
+}
+
+/* ---- 함께 보는 사람 커서(장식) ---------------------------------------------- */
+.whiteboard-peer {
+  --_peer: var(--nw-ink);
+
+  position: absolute;
+  display: flex;
+  align-items: flex-start;
+  gap: 2px;
+  pointer-events: none;
+  animation: whiteboard-peer-drift 7s var(--nw-ease-in-out) infinite alternate;
+}
+
+.whiteboard-peer svg {
+  fill: var(--_peer);
+  stroke: var(--nw-card);
+  stroke-width: 1;
+}
+
+.whiteboard-peer span {
+  margin-top: 12px;
+  padding: 1px 8px;
+  font-size: var(--nw-text-xs);
+  line-height: var(--nw-text-xs-leading);
+  font-weight: var(--nw-weight-medium);
+  color: var(--nw-card);
+  background: var(--_peer);
+  border-radius: var(--nw-radius-pill);
+  white-space: nowrap;
+}
+
+.whiteboard-peer-1 {
+  left: 600px;
+  top: 236px;
+}
+
+.whiteboard-peer-2 {
+  --_peer: var(--nw-ink-muted);
+
+  left: 300px;
+  top: 600px;
+  animation-duration: 9s;
+  animation-delay: -3s;
+}
+
+@keyframes whiteboard-peer-drift {
+  from {
+    translate: 0 0;
+  }
+
+  45% {
+    translate: calc(56px * var(--nw-motion)) calc(-18px * var(--nw-motion));
+  }
+
+  to {
+    translate: calc(18px * var(--nw-motion)) calc(34px * var(--nw-motion));
+  }
+}
+
+/* ---- 떠 있는 막대 ------------------------------------------------------- */
+.whiteboard-toolbar,
+.whiteboard-zoom,
+.whiteboard-selection-bar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  background: var(--nw-card);
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-lg);
+  box-shadow: var(--nw-shadow-md);
+}
+
+.whiteboard-toolbar {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  z-index: 2;
+  translate: -50% 0;
+}
+
+.whiteboard-toolbar-split {
+  position: relative;
+  margin-inline-start: 9px;
+}
+
+.whiteboard-toolbar-split::before {
+  position: absolute;
+  inset: 6px auto 6px -6px;
+  width: 1px;
+  content: '';
+  background: var(--nw-line);
+}
+
+.whiteboard-zoom {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  z-index: 2;
+}
+
+.whiteboard-zoom-value {
+  min-width: 3.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.whiteboard-status {
+  position: absolute;
+  left: 16px;
+  bottom: 24px;
+  z-index: 1;
+  margin: 0;
+  font-size: var(--nw-text-xs);
+  line-height: var(--nw-text-xs-leading);
+  color: var(--nw-ink-subtle);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+/* 선택 막대 — 고른 것 위(위에 자리가 없으면 아래) 가운데 */
+.whiteboard-selection-anchor {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.whiteboard-selection-bar {
+  position: absolute;
+  left: var(--whiteboard-bar-x);
+  top: var(--whiteboard-bar-y);
+  width: max-content;
+  gap: 4px;
+  padding: 4px 6px;
+  translate: -50% -100%;
+  pointer-events: auto;
+  transition:
+    opacity var(--nw-duration-base) var(--nw-ease-out),
+    scale calc(var(--nw-duration-base) * var(--nw-motion)) var(--nw-ease-out);
+
+  @starting-style {
+    opacity: 0;
+    scale: calc(1 - 0.06 * var(--nw-motion));
+  }
+}
+
+.whiteboard-selection-anchor[data-below] .whiteboard-selection-bar {
+  translate: -50% 0;
+}
+
+.whiteboard-selection-count {
+  margin-inline-end: 2px;
+}
+
+.whiteboard-selection-divider {
+  width: 1px;
+  height: 20px;
+  margin-inline: 2px;
+  background: var(--nw-line);
+}
+
+/* 빈 보드 */
+.whiteboard-empty {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  padding: 24px 24px 88px;
+  pointer-events: none;
+}
+
+.whiteboard-empty > * {
+  max-width: 360px;
+  padding: 24px;
+  background: var(--nw-card);
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-box);
+  box-shadow: var(--nw-shadow-md);
+  pointer-events: auto;
+  animation: nw-rise-in var(--nw-duration-slow) var(--nw-ease-out) both;
+}
+
+/* ---- 개체 목록(옆 칸) ---------------------------------------------------- */
+.whiteboard-side {
+  flex: 0 0 var(--_side-w);
+  min-width: 0;
+  overflow: auto;
+  background: var(--nw-surface);
+  border-inline-start: var(--nw-divider-width) solid var(--nw-divider-color);
+  transition:
+    opacity var(--nw-duration-base) var(--nw-ease-out),
+    translate calc(var(--nw-duration-base) * var(--nw-motion)) var(--nw-ease-out);
+
+  @starting-style {
+    opacity: 0;
+    translate: calc(16px * var(--nw-motion)) 0;
+  }
+}
+
+.whiteboard-layers {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding: 12px;
+}
+
+.whiteboard-layers-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 4px 8px;
+  font-size: var(--nw-text-sm);
+  line-height: var(--nw-text-sm-leading);
+  font-weight: var(--nw-weight-strong);
+}
+
+.whiteboard-layers-count {
+  font-size: var(--nw-text-xs);
+  font-weight: var(--nw-weight-body);
+  color: var(--nw-ink-subtle);
+  font-variant-numeric: tabular-nums;
+}
+
+.whiteboard-layers-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.whiteboard-layers-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  font: inherit;
+  font-size: var(--nw-text-sm);
+  line-height: var(--nw-text-sm-leading);
+  text-align: start;
+  color: var(--nw-ink-muted);
+  background: transparent;
+  border: 0;
+  border-radius: var(--nw-radius-item);
+  cursor: pointer;
+  transition: background-color calc(var(--nw-duration-base) * var(--nw-motion)) var(--nw-ease-out);
+}
+
+.whiteboard-layers-row:hover {
+  color: var(--nw-ink);
+  background: var(--nw-card-hover);
+}
+
+.whiteboard-layers-row[aria-current='true'] {
+  color: var(--nw-selected-content);
+  background: var(--nw-selected);
+}
+
+.whiteboard-layers-row:focus-visible {
+  outline: none;
+  box-shadow: var(--nw-focus-ring-inset);
+}
+
+.whiteboard-layers-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.whiteboard-note {
+  margin: 0;
+  font-size: var(--nw-text-sm);
+  line-height: var(--nw-text-sm-leading);
+  color: var(--nw-ink-muted);
+}
+
+/* ---- 좁을 때 ------------------------------------------------------------ */
+@container whiteboard (width <= 720px) {
+  /* 개체 목록은 캔버스 위에 겹쳐 연다 */
+  .whiteboard-side {
+    position: absolute;
+    inset: 0 0 0 auto;
+    z-index: 4;
+    width: min(var(--_side-w), 82%);
+    box-shadow: var(--nw-shadow-lg);
+  }
+
+  .whiteboard-status {
+    display: none;
+  }
+
+  .whiteboard-zoom {
+    right: 12px;
+    bottom: 72px;
+  }
+
+  .whiteboard-toolbar {
+    bottom: 12px;
+  }
+}
+
+@container whiteboard (width <= 560px) {
+  .whiteboard-bar {
+    gap: 4px;
+    padding-inline: 8px;
+  }
+
+  .whiteboard-name > :first-child,
+  .whiteboard-people {
+    display: none;
+  }
+
+  /* 링크 복사는 아이콘만 — 이름은 화면 낭독기에 남긴다 */
+  .whiteboard-share-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .whiteboard-toolbar {
+    left: 8px;
+    right: 8px;
+    justify-content: space-between;
+    translate: none;
+    overflow-x: auto;
+  }
+}

@@ -41,6 +41,7 @@ gallery toolbar and preview container. Without a page ID the first layout (the l
 | 도구 · 편집기 | `NW-L-CODE-EDITOR` | 코드 편집기 | `CodeEditorLayout.tsx`, `code-editor-*.ts(x)`, `code-editor.css` |
 | 도구 · 편집기 | `NW-L-CODE-START` | 코드 편집 시작 | `CodeStartLayout.tsx`, `code-start-*.ts(x)`, `code-start.css` |
 | 도구 · 작업 공간 | `NW-L-THREE-COLUMN` | 3단 레이아웃 | `ThreeColumnLayout.tsx`, `LayoutOptions.tsx`, `LayoutChat.tsx`, `ChatModelPicker.tsx`, `use*.ts`, `three-column.css`, `layout-chat.css`, `chat-model-picker.css` |
+| 도구 · 작업 공간 | `NW-L-WHITEBOARD` | 화이트보드 | `WhiteboardLayout.tsx`, `whiteboard-model.ts`, `whiteboard-canvas.tsx`, `whiteboard-panels.tsx`, `whiteboard.css` |
 | 도구 · 커뮤니케이션 | `NW-L-TEAM-CHAT` | 팀 메신저 | `TeamChatLayout.tsx`, `team-chat-*.ts(x)`, `team-chat.css` |
 | 도구 · 커뮤니케이션 | `NW-L-MAIL` | 메일 | `MailLayout.tsx`, `MailData.ts`, `mail.css` |
 | 도구 · 학습 | `NW-L-COURSE` | 온라인 강의 | `CourseLayout.tsx`, `course-data.ts`, `course-player.tsx`, `course.css` |
@@ -339,6 +340,16 @@ Every one keeps its data in memory for the mounted example and contacts no servi
   `code-start-model.ts` holds the pure session logic (tested by `code-start-model.test.mjs`),
   `code-start-sources.ts` the sample sources, `code-start-preview.tsx` the little apps.
   Below 900px the sidebar is a Drawer; below 760px ideas stack.
+- **화이트보드** (`WhiteboardLayout`, `whiteboard-model.ts` · `-canvas.tsx` · `-panels.tsx`): an infinite dot-grid
+  canvas. Sticky notes, text boxes, rectangles, ellipses and diamonds are placed with a tool (click for the
+  default size or drag a size), moved on an 8px grid, resized from the corner handle, recolored with the
+  gray tones (`--nw-tone-n-soft`) and joined with arrows (connector tool: drag item to item; or select two →
+  잇기). Marquee and Shift selection, duplicate, bring to front, delete, 100-step undo/redo (snapshots in
+  `whiteboard-model.ts`, pure). Pan with the hand tool, Space + drag, middle button or the wheel;
+  Ctrl/⌘ + wheel zooms at the cursor; + − 0 and Shift+1 (fit). Keyboard only: items are buttons in the
+  Tab order, arrows nudge, Enter/F2 edits, Delete removes, and a shape tool pressed with the keyboard
+  places the shape in the middle. A side list mirrors the board as text (picking one reveals and focuses
+  it). Collaborator cursors are decoration. Below 720px the list opens over the canvas.
 - **팀 메신저** (`TeamChatLayout`): workspace rail, channel and DM sidebar (unread, mentions,
   presence), grouped messages with markdown-style formatting, reactions, pins, search,
   a thread panel, a composer with formatting, @mention completion, attachments and

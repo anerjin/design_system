@@ -21,6 +21,7 @@ import { AdminUsersLayout } from '../layouts/AdminUsersLayout';
 import { AdminOrdersLayout } from '../layouts/AdminOrdersLayout';
 import { AdminLogsLayout } from '../layouts/AdminLogsLayout';
 import { InvoicesLayout } from '../layouts/InvoicesLayout';
+import { WhiteboardLayout } from '../layouts/WhiteboardLayout';
 import { ArticleLayout } from '../layouts/ArticleLayout';
 import { BoardListLayout } from '../layouts/BoardListLayout';
 import { BoardViewLayout } from '../layouts/BoardViewLayout';
@@ -56,6 +57,7 @@ const examples = {
   'password-reset': PasswordResetLayout,
   onboarding: OnboardingLayout,
   'three-column': ThreeColumnLayout,
+  'whiteboard': WhiteboardLayout,
   'dashboard-01': DashboardType01,
   'dashboard-02': DashboardType02,
   'dashboard-03': DashboardType03,

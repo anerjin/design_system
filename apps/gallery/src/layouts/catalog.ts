@@ -214,6 +214,14 @@ export const layoutCatalog = [
     source: 'ThreeColumnLayout.tsx',
   },
   {
+    id: 'whiteboard',
+    pageId: 'NW-L-WHITEBOARD',
+    title: '화이트보드',
+    tab: 'tool',
+    group: '작업 공간',
+    source: 'WhiteboardLayout.tsx',
+  },
+  {
     id: 'team-chat',
     pageId: 'NW-L-TEAM-CHAT',
     title: '팀 메신저',
