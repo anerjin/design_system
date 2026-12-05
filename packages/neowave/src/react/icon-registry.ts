@@ -231,6 +231,11 @@ import {
   Images,
   Dog,
   CigaretteOff,
+  Hand,
+  Circle,
+  Diamond,
+  Spline,
+  Maximize,
 } from 'lucide-react';
 
 export const ICONS = {
@@ -471,6 +476,11 @@ export const ICONS = {
   images: Images,
   dog: Dog,
   'cigarette-off': CigaretteOff,
+  hand: Hand,
+  circle: Circle,
+  diamond: Diamond,
+  spline: Spline,
+  maximize: Maximize,
 } as const;
 export type IconName = keyof typeof ICONS;
 export const ICON_NAMES = Object.keys(ICONS).sort() as IconName[];
