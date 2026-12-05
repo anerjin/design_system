@@ -31,7 +31,8 @@
 | 불러오는 중 | `Loading` · 자리 표시 `Skeleton` · "생각하는 중…" `ShimmeringText` |
 | 글자 효과 | `TypingText`, `RotatingText`, `Shine`, `Tilt`, 스크롤 진행 막대 `ScrollProgress` |
 | 폼 필드(라벨·설명·오류) | `Fieldset`(+ `nw-fieldset__field`), `Label`/`FloatingLabel`, `Validator` |
-| 입력 | `Input`, `Textarea`(`./Input`), `Select`, `Checkbox`, `Radio`, `Toggle`, `Range`, `Rating`, `FileInput`, `DatePicker`, 색 `Swatch`/`SwatchGroup`, 고르면 접히는 선택 `Filter` |
+| 수량·숫자 올리기/내리기 | `NumberInput` (`min`·`max`·`step`, −/+ 버튼, ↑↓·PageUp/Down·Home/End, 제어/비제어) |
+| 입력 | `Input`, `Textarea`(`./Input`), `NumberInput`, `Select`, `Checkbox`, `Radio`, `Toggle`, `Range`, `Rating`, `FileInput`, `DatePicker`, 색 `Swatch`/`SwatchGroup`, 고르면 접히는 선택 `Filter` |
 | 버튼 | `Button`(`color`, `variant`, `size`, `leftIcon`, square/circle), 떠 있는 버튼 `Fab`, 두 상태 바꾸기 `Swap` |
 | 테마 바꾸기 | `ThemeController axis="mode|theme|brand"`, `applyAppearance`, `useAppearance` |
 | 카드 | `Card`(`Card.Header/Body/Footer/Title`) · 겹친 카드 `Stack` · 구분선 `Divider` |

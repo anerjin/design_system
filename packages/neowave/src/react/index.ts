@@ -170,6 +170,9 @@ export type { FilterProps, FilterOption } from './Filter';
 export { Input, Textarea } from './Input';
 export type { InputProps, TextareaProps, FieldColor } from './Input';
 
+export { NumberInput } from './NumberInput';
+export type { NumberInputProps, NumberInputSize } from './NumberInput';
+
 export { Radio, RadioGroup } from './Radio';
 export type { RadioProps, RadioGroupProps } from './Radio';
 

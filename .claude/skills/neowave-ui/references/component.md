@@ -335,7 +335,7 @@ jsdom에는 `scrollIntoView`·레이아웃 크기가 없다(컴포넌트는 `?.(
 | 언마운트 전 퇴장 애니메이션 | `usePresence` | `presenceProps`를 루트에, `data-starting-style`/`data-ending-style` |
 | 우클릭 메뉴 | `ContextMenu`(Base UI) | 같은 작업을 버튼으로도 할 수 있게 둔다 |
 | 입력 필드 껍데기 | `Input`(`input.css`) | 위 §2의 필드형 규칙. 테두리·hover·`:focus-within`·disabled·`aria-invalid` 모양을 input.css에서 가져온다 |
-| 숫자 올리기·내리기(spinbutton) | — (WAI-ARIA spinbutton) | 필드에 `role="spinbutton"` `aria-valuenow/min/max`, ↑↓ step · PageUp/Down ×10 · Home/End, −/+ 버튼은 `tabIndex={-1}` + `aria-controls`(필드가 한 탭 정지), Enter는 폼 제출에 맡긴다. 입력 중인 글자는 따로 쥐었다가 Enter·blur에 범위로 맞춰 확정 |
+| 숫자 올리기·내리기(spinbutton) | `NumberInput` | 필드에 `role="spinbutton"` `aria-valuenow/min/max`, ↑↓ step · PageUp/Down ×10 · Home/End, −/+ 버튼은 `tabIndex={-1}` + `aria-controls`(필드가 한 탭 정지), Enter는 폼 제출에 맡긴다. 입력 중인 글자는 따로 쥐었다가 Enter·blur에 범위로 맞춰 확정 |
 
 키보드 처리에서 자주 틀리는 것:
 - **한글 조합 중**에는 Enter·화살표를 가로채지 않는다: `if (event.nativeEvent.isComposing || event.keyCode === 229) return;`
@@ -355,6 +355,6 @@ jsdom에는 `scrollIntoView`·레이아웃 크기가 없다(컴포넌트는 `?.(
 - 한 화면에서 이상해 보여도 그 화면 CSS로 덮지 않는다. **core에 prop/변형을 추가**(+ 스토리 + 테스트)하고 같은 패턴을 쓰는 모든 곳을 옮긴다.
   먼저 `grep -rn "nw-<kebab>\|<Name" apps/gallery/src`로 사용처를 찾는다.
 - 기본값은 지금 동작 그대로 둔다(기존 사용처가 바뀌지 않게). 바뀌는 것은 새 prop을 준 곳뿐.
-- 새 core 컴포넌트가 갤러리에서 손으로 만든 복사본을 대신할 수 있으면(`grep`으로 찾는다 — 예: 수량 스테퍼가 Cart·Product·Storefront에 따로 있다)
+- 새 core 컴포넌트가 갤러리에서 손으로 만든 복사본을 대신할 수 있으면(`grep`으로 찾는다 — 예: Cart·Product·Storefront에 따로 있던 수량 스테퍼를 `NumberInput`으로 옮겼다)
   **같은 작업 안에서** 옮긴다. 커밋은 나눈다: core 컴포넌트 먼저, 갤러리 이전은 다음 커밋. 범위가 너무 크면 사용자에게 알리고 후속으로 남긴다.
 - 공용 CSS·토큰을 바꾸면 영향 범위가 넓다 → `references/verification.md`의 "넓은 변경" 절차.

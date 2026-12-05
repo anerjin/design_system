@@ -1,0 +1,142 @@
+/* NEOWAVE NumberInput — − / + 버튼이 붙은 숫자 필드
+ *
+ *   .nw-number-input              루트 껍데기(테두리·배경). 비활성은 안쪽 input의 :disabled를 :has()로 본다
+ *     --sm | --md | --lg          크기 (--_h 높이, --_fs 글자)
+ *     .nw-number-input__step      − / + button; :disabled = 범위 끝이거나 비활성
+ *     .nw-number-input__control   <input role="spinbutton">, 가운데 정렬 고정폭 숫자
+ *
+ * 필드 모양은 nw-input과 같은 역할 토큰(--nw-radius-field, --nw-depth-field, --nw-field-focus)을 쓴다.
+ * Motion: 버튼 누름은 --nw-spring-press로 --nw-scale-press까지(reduced에서 1), 테두리·hover 배경·
+ * 범위 끝에서 흐려지는 버튼은 --nw-transition-fast 색·opacity 전환.
+ */
+@layer components {
+  .nw-number-input {
+    --_h: var(--nw-control-md);
+    --_fs: var(--nw-control-fs-md);
+    --_border: var(--nw-line-strong);
+
+    display: inline-flex;
+    align-items: stretch;
+    width: 8.5rem;
+    max-width: 100%;
+    height: var(--_h);
+    padding: 0.1875rem;
+    border: var(--nw-border-width) solid var(--_border);
+    border-radius: var(--nw-radius-field);
+    background: var(--nw-card);
+    color: var(--nw-ink);
+    font-size: var(--_fs);
+    box-shadow: var(--nw-depth-field);
+    vertical-align: middle;
+    transition:
+      border-color var(--nw-transition-fast),
+      background-color var(--nw-transition-fast);
+  }
+
+  .nw-number-input--sm {
+    --_h: var(--nw-control-sm);
+    --_fs: var(--nw-control-fs-sm);
+    width: 7rem;
+  }
+  .nw-number-input--md {
+    --_h: var(--nw-control-md);
+    --_fs: var(--nw-control-fs-md);
+  }
+  .nw-number-input--lg {
+    --_h: var(--nw-control-lg);
+    --_fs: var(--nw-control-fs-lg);
+    width: 10rem;
+  }
+
+  .nw-number-input:focus-within {
+    --_border: var(--nw-field-focus);
+    outline: var(--nw-focus-width) solid var(--nw-focus-color);
+    outline-offset: var(--nw-focus-offset);
+  }
+
+  .nw-number-input__control {
+    flex: 1 1 auto;
+    min-width: 2ch;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--nw-weight-medium);
+    text-align: center;
+  }
+  .nw-number-input__control:focus,
+  .nw-number-input__control:focus-visible {
+    outline: none;
+  }
+
+  .nw-number-input__step {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    aspect-ratio: 1;
+    padding: 0;
+    border: 0;
+    border-radius: var(--nw-radius-item);
+    background: transparent;
+    color: var(--nw-ink-muted);
+    cursor: pointer;
+    transition:
+      color var(--nw-transition-fast),
+      background-color var(--nw-transition-fast),
+      opacity var(--nw-transition-fast),
+      scale var(--nw-spring-press);
+  }
+
+  .nw-number-input__step:active:not(:disabled) {
+    scale: var(--nw-scale-press);
+    background: var(--nw-card-hover);
+    color: var(--nw-ink);
+  }
+
+  .nw-number-input__step:disabled {
+    color: var(--nw-ink-subtle);
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .nw-number-input:hover:not(:has(> .nw-number-input__control:disabled), :focus-within) {
+      --_border: color-mix(in srgb, var(--nw-field-focus) 45%, var(--nw-line-strong));
+    }
+    .nw-number-input__step:hover:not(:disabled) {
+      background: var(--nw-card-hover);
+      color: var(--nw-ink);
+    }
+  }
+
+  /* 비활성: nw-input과 같은 모양 */
+  .nw-number-input:has(> .nw-number-input__control:disabled) {
+    --_border: var(--nw-line);
+    background: var(--nw-surface);
+    color: var(--nw-ink-muted);
+    opacity: 0.6;
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+  .nw-number-input__control:disabled {
+    cursor: not-allowed;
+  }
+
+  .nw-number-input:has(> .nw-number-input__control[readonly]) {
+    background: var(--nw-elevated);
+    box-shadow: none;
+  }
+
+  .nw-number-input:has(> .nw-number-input__control[aria-invalid='true']) {
+    --_border: var(--nw-error);
+  }
+
+  @media (forced-colors: active) {
+    .nw-number-input__step:disabled {
+      color: GrayText;
+    }
+  }
+}
