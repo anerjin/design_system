@@ -1,5 +1,5 @@
 import './article.css';
-import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import {
   Avatar,
@@ -31,11 +31,6 @@ import { scrollBehavior } from '../shared/motion';
  */
 
 /** 좁은 화면의 아래 도구 막대를 가리지 않게 토스트는 위에 띄운다 */
-
-/** 처음 누른 뒤에만 pop 애니메이션을 허락한다 — 처음부터 눌려 있던 버튼이 로드 때 튀지 않게 */
-const markTouched = (event: MouseEvent<HTMLElement>) => {
-  event.currentTarget.dataset.touched = '';
-};
 
 /* ---- 목차 ---------------------------------------------------------------- */
 
@@ -280,16 +275,14 @@ export function ArticleLayout() {
     box.querySelector<HTMLElement>('.nw-collapse__trigger')?.focus({ preventScroll: true });
   };
 
-  const toggleBookmark = (event: MouseEvent<HTMLElement>) => {
-    markTouched(event);
+  const toggleBookmark = () => {
     const next = !bookmarked;
     setBookmarked(next);
     if (next) notify.success('북마크에 저장했어요. 내 서재에서 다시 볼 수 있어요.', { autoClose: 2500 });
     else notify.info('북마크에서 뺐어요.', { autoClose: 2000 });
   };
 
-  const toggleLike = (event: MouseEvent<HTMLElement>) => {
-    markTouched(event);
+  const toggleLike = () => {
     setLiked((value) => !value);
   };
 
@@ -310,38 +303,26 @@ export function ArticleLayout() {
   ];
 
   const likeButton = (
-    <button
-      type="button"
-      className="article-action article-like"
-      aria-pressed={liked}
-      aria-label={`좋아요 ${likeCount}개`}
-      onClick={toggleLike}
-    >
+    <Button variant="ghost" size="sm" className="article-action" pressed={liked} aria-label={`좋아요 ${likeCount}개`} onClick={toggleLike}>
       <Icon name="heart" size={20} />
       <SlidingNumber value={likeCount} className="article-action-count" />
-    </button>
+    </Button>
   );
   const commentButton = (
-    <button type="button" className="article-action" aria-label={`댓글 ${comments.length}개 보기`} onClick={goComments}>
+    <Button variant="ghost" size="sm" className="article-action" aria-label={`댓글 ${comments.length}개 보기`} onClick={goComments}>
       <Icon name="message-circle" size={20} />
       <SlidingNumber value={comments.length} className="article-action-count" />
-    </button>
+    </Button>
   );
   const bookmarkButton = (
-    <button
-      type="button"
-      className="article-action article-bookmark"
-      aria-pressed={bookmarked}
-      aria-label="북마크"
-      onClick={toggleBookmark}
-    >
+    <Button variant="ghost" size="sm" className="article-action" pressed={bookmarked} aria-label="북마크" onClick={toggleBookmark}>
       <Icon name="bookmark" size={20} />
-    </button>
+    </Button>
   );
   const shareTrigger = (
-    <button type="button" className="article-action" aria-label="공유하기">
+    <Button variant="ghost" size="sm" className="article-action" aria-label="공유하기">
       <Icon name="share-2" size={20} />
-    </button>
+    </Button>
   );
 
   return (
@@ -380,8 +361,7 @@ export function ArticleLayout() {
                 variant="ghost"
                 shape="circle"
                 size="sm"
-                className="article-bookmark"
-                aria-pressed={bookmarked}
+                pressed={bookmarked}
                 aria-label="북마크"
                 onClick={toggleBookmark}
               >

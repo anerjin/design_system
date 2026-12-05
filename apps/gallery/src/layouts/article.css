@@ -196,58 +196,14 @@
 }
 
 .article-action {
-  display: inline-flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
   gap: 3px;
   min-width: 44px;
   min-height: 44px;
   padding: 6px;
-  border: 0;
-  border-radius: var(--nw-radius-pill);
-  background: transparent;
-  color: var(--nw-ink-muted);
-  font: inherit;
-  font-size: var(--nw-text-xs);
-  font-weight: 600;
-  cursor: pointer;
-  transition:
-    background-color var(--nw-transition-fast),
-    color var(--nw-transition-fast),
-    scale var(--nw-spring-press);
-}
-.article-action:active {
-  scale: var(--nw-scale-press);
-}
-.article-action:focus-visible {
-  outline: none;
-  box-shadow: var(--nw-focus-ring);
-}
-.article-action[aria-pressed='true'] {
-  color: var(--nw-ink);
 }
 .article-action-count {
   line-height: 1;
-}
-
-/* Like / bookmark: the icon fills, and pops once the button has been pressed (not on load) */
-.article-like .nw-icon,
-.article-bookmark .nw-icon {
-  fill: currentColor;
-  fill-opacity: 0;
-  transition: fill-opacity var(--nw-transition-fast);
-}
-.article-like[aria-pressed='true'] .nw-icon,
-.article-bookmark[aria-pressed='true'] .nw-icon {
-  fill-opacity: 1;
-}
-.article-like[aria-pressed='true'][data-touched] .nw-icon,
-.article-bookmark[aria-pressed='true'][data-touched] .nw-icon {
-  animation: nw-pop var(--nw-spring-bounce);
-}
-.article-topbar .article-bookmark[aria-pressed='true'] {
-  color: var(--nw-ink);
 }
 
 /* ---- Article head ------------------------------------------------------------ */
@@ -1268,35 +1224,6 @@
   margin-top: 8px;
   margin-inline-start: -8px;
 }
-.article-comment-action {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  height: 30px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: var(--nw-radius-pill);
-  background: transparent;
-  color: var(--nw-ink-muted);
-  font: inherit;
-  font-size: var(--nw-text-xs);
-  font-weight: 600;
-  cursor: pointer;
-  transition:
-    background-color var(--nw-transition-fast),
-    color var(--nw-transition-fast),
-    scale var(--nw-spring-press);
-}
-.article-comment-action:active {
-  scale: var(--nw-scale-press);
-}
-.article-comment-action:focus-visible {
-  outline: none;
-  box-shadow: var(--nw-focus-ring);
-}
-.article-comment-action[aria-pressed='true'] {
-  color: var(--nw-ink);
-}
 .article-comments-empty {
   margin-top: 20px;
 }
@@ -1352,15 +1279,10 @@
   flex-direction: row;
   gap: 6px;
   padding: 0 12px;
-  font-size: var(--nw-text-sm);
 }
 
 /* ---- Hover (fine pointers only) -------------------------------------------------- */
 @media (hover: hover) and (pointer: fine) {
-  .article-action:hover {
-    background: var(--nw-elevated);
-    color: var(--nw-ink);
-  }
   .article-toc-link:hover {
     background: var(--nw-elevated);
     color: var(--nw-ink);
@@ -1371,13 +1293,6 @@
   }
   .article-related-card:hover .article-related-title {
     text-decoration-color: currentColor;
-  }
-  .article-comment-action:hover {
-    background: var(--nw-elevated);
-    color: var(--nw-ink);
-  }
-  .article-comment-action--danger:hover {
-    color: var(--nw-error-strong);
   }
 }
 

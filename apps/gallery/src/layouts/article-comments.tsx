@@ -217,29 +217,23 @@ export function ArticleComments({ comments, setComments, announce, reveal, secti
                   <CommentText text={comment.text} />
                 </p>
                 <div className="article-comment-actions">
-                  <button
-                    type="button"
-                    className="article-comment-action article-like"
-                    aria-pressed={comment.liked}
+                  <Button
+                    variant="ghost"
+                    size="xs"
+                    pressed={comment.liked}
                     aria-label={`${comment.name} 님 댓글 좋아요 ${comment.likes}개`}
                     onClick={() => toggleLike(comment.id)}
                   >
                     <Icon name="heart" size={14} />
                     <SlidingNumber value={comment.likes} />
-                  </button>
-                  <button type="button" className="article-comment-action" onClick={() => reply(comment.name)}>
-                    <Icon name="message-circle" size={14} />
+                  </Button>
+                  <Button variant="ghost" size="xs" leftIcon={<Icon name="message-circle" size={14} />} onClick={() => reply(comment.name)}>
                     답글
-                  </button>
+                  </Button>
                   {comment.mine && (
-                    <button
-                      type="button"
-                      className="article-comment-action article-comment-action--danger"
-                      onClick={() => remove(comment.id)}
-                    >
-                      <Icon name="trash-2" size={14} />
+                    <Button variant="ghost" size="xs" color="error" leftIcon={<Icon name="trash-2" size={14} />} onClick={() => remove(comment.id)}>
                       삭제
-                    </button>
+                    </Button>
                   )}
                 </div>
               </div>
