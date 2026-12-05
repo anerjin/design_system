@@ -205,49 +205,11 @@
 .module-inbox-log .nw-chat-bubble__message {
   font-size: 14px;
 }
+/* 답변 입력은 core Composer — 여기는 대화 열에서 줄지 않게, 숨긴 파일 입력만 */
 .module-reply-form {
   flex: none;
-  min-width: 0;
-  border: var(--nw-border-width) solid var(--nw-line);
-  border-radius: var(--nw-radius-lg);
-  background: var(--nw-card);
-  box-shadow: var(--nw-shadow-sm);
-  overflow: hidden;
 }
-.module-reply-form:focus-within {
-  border-color: var(--nw-ink-muted);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--nw-ink) 8%, transparent);
-}
-.module-reply-form > .nw-textarea {
-  display: block;
-  width: 100%;
-  min-width: 0;
-  min-height: 100px;
-  height: 100px;
-  padding: 12px 14px;
-  border: 0;
-  border-radius: 0;
-  outline: none;
-  box-shadow: none;
-  background: transparent;
-  resize: none;
-  font-size: 14px;
-  line-height: 1.6;
-}
-.module-reply-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 4px 10px 10px;
-  gap: 8px;
-}
-.module-reply-tools {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  color: var(--nw-ink-muted);
-}
-.module-reply-tools > [hidden] {
+.module-reply-form [hidden] {
   display: none;
 }
 .module-reply-attachments {

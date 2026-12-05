@@ -330,22 +330,10 @@
 }
 
 /* ---- Composer ---------------------------------------------------------- */
+/* 입력 상자는 core Composer — 여기는 대화 아래 여백과 숨긴 파일 입력만 */
 .chat-composer {
-  display: flex;
-  align-items: flex-end;
-  gap: 6px;
-  padding: 10px 12px;
-  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
+  padding: 4px 12px 12px;
 }
-.chat-composer > .nw-button {
-  margin-bottom: 2px;
-}
-.chat-input {
-  flex: 1;
-  min-width: 0;
-  min-height: 36px;
-  max-height: 112px;
-  padding-block: 7px;
-  line-height: 1.5;
-  resize: none;
+.chat-composer [hidden] {
+  display: none;
 }

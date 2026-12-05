@@ -1,22 +1,20 @@
 import './ai-chat.css';
 import {
   useEffect,
-  useId,
   useLayoutEffect,
   useRef,
   useState,
   type CSSProperties,
-  type FormEvent,
   type ReactNode,
 } from 'react';
 import {
   Badge,
   Button,
   ChatBubble,
+  Composer,
   Icon,
   Select,
   ShimmeringText,
-  Textarea,
   Tooltip,
   type IconName,
 } from '@neowave/core';
@@ -382,7 +380,6 @@ export function AiChatModule() {
   const failedOnce = useRef<Set<string>>(new Set());
   const stick = useRef(true);
   const count = useRef(0);
-  const hintId = useId();
 
   const [messages, setMessages] = useState<Message[]>([]);
   const [model, setModel] = useState<ModelId>('pro');
@@ -493,14 +490,6 @@ export function AiChatModule() {
     } else setBelow(true);
   }, [messages, generating]);
 
-  // Composer grows with its content up to five lines
-  useLayoutEffect(() => {
-    const node = inputRef.current;
-    if (!node) return;
-    node.style.height = 'auto';
-    node.style.height = `${Math.min(node.scrollHeight, 132)}px`;
-  }, [draft]);
-
   const onScroll = () => {
     const log = logRef.current;
     if (!log) return;
@@ -514,12 +503,6 @@ export function AiChatModule() {
     stick.current = true;
     setBelow(false);
     log.scrollTo({ top: log.scrollHeight, behavior: scrollBehavior() });
-  };
-
-  const submit = (event?: FormEvent) => {
-    event?.preventDefault();
-    if (generating) stop();
-    else ask(draft);
   };
 
   const spec = modelOf(model);
@@ -634,49 +617,21 @@ export function AiChatModule() {
       </div>
       <LiveRegion message={announcement} />
 
-      <form className="ai-chat-composer" onSubmit={submit}>
-        <Textarea
+      <div className="ai-chat-composer">
+        <Composer
           ref={inputRef}
-          rows={1}
-          size="sm"
-          className="ai-chat-input"
           aria-label="어시스턴트에게 질문"
-          aria-describedby={hintId}
           placeholder={`${spec.name}에게 무엇이든 물어보세요`}
           maxLength={2000}
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === 'Escape' && generating) {
-              event.preventDefault();
-              stop();
-            }
-            // Enter sends, Shift+Enter breaks the line; never mid-composition (Korean IME)
-            if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
-              event.preventDefault();
-              if (!generating) ask(draft);
-            }
-          }}
+          onSubmit={ask}
+          busy={generating}
+          onStop={stop}
+          stopLabel="답변 중지"
+          hint="Enter로 보내고 Shift+Enter로 줄을 바꿉니다. 답변을 작성하는 동안 Esc로 중지합니다."
         />
-        <span id={hintId} className="nw-sr-only">
-          Enter로 보내고 Shift+Enter로 줄을 바꿉니다. 답변을 작성하는 동안 Esc로 중지합니다.
-        </span>
-        <Button
-          type="submit"
-          size="sm"
-          color="primary"
-          className="ai-chat-send"
-          data-mode={generating ? 'stop' : 'send'}
-          aria-label={generating ? '답변 중지' : '보내기'}
-          disabled={!generating && !draft.trim()}
-        >
-          <span className="ai-chat-swap" aria-hidden="true">
-            <Icon name="send" size={16} className="ai-chat-swap-off" />
-            <span className="ai-chat-swap-on ai-chat-stop-glyph" />
-          </span>
-          <span className="ai-chat-send-label">{generating ? '중지' : '보내기'}</span>
-        </Button>
-      </form>
+      </div>
     </div>
   );
 }

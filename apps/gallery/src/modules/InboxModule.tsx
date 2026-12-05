@@ -6,9 +6,9 @@ import {
   Button,
   Card,
   ChatBubble,
+  Composer,
   FileInput,
   Icon,
-  Textarea,
   ResizableHandle,
   ResizablePanel,
   ResizablePanelGroup,
@@ -161,12 +161,21 @@ export function InboxModule() {
                     </ChatBubble>
                   ))}
                 </div>
-                <form
+                <Composer
+                  ref={textarea}
                   className="module-reply-form"
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    const text = draft.trim();
-                    if (!text && !pendingFiles.length) return;
+                  rows={3}
+                  maxRows={8}
+                  aria-label="문의 답변"
+                  placeholder="답변을 입력하세요"
+                  maxLength={500}
+                  value={draft}
+                  onChange={(event) =>
+                    setDrafts((current) => ({ ...current, [selected]: event.target.value }))
+                  }
+                  canSubmit={!!draft.trim() || pendingFiles.length > 0}
+                  submitLabel="답변 전송"
+                  onSubmit={(text) => {
                     setReplies((current) => ({
                       ...current,
                       [selected]: [
@@ -176,22 +185,9 @@ export function InboxModule() {
                     }));
                     setDrafts((current) => ({ ...current, [selected]: '' }));
                     setAttachments((current) => ({ ...current, [selected]: [] }));
-                    textarea.current?.focus();
                   }}
-                >
-                  <Textarea
-                    ref={textarea}
-                    size="sm"
-                    rows={4}
-                    aria-label="문의 답변"
-                    placeholder="답변을 입력하세요"
-                    maxLength={500}
-                    value={draft}
-                    onChange={(event) =>
-                      setDrafts((current) => ({ ...current, [selected]: event.target.value }))
-                    }
-                  />
-                  {pendingFiles.length > 0 && (
+                  attachments={
+                    pendingFiles.length > 0 && (
                     <ul className="module-reply-attachments" aria-label="첨부 대기 파일">
                       {pendingFiles.map((file) => (
                         <li key={file.id}>
@@ -204,21 +200,24 @@ export function InboxModule() {
                             shape="circle"
                             variant="ghost"
                             aria-label={`${file.name} 첨부 취소`}
-                            onClick={() =>
+                            onClick={() => {
                               setAttachments((current) => ({
                                 ...current,
                                 [selected]: (current[selected] ?? []).filter((item) => item.id !== file.id),
-                              }))
-                            }
+                              }));
+                              // 누른 버튼이 사라지므로 포커스를 글 칸으로
+                              textarea.current?.focus();
+                            }}
                           >
                             <Icon name="x" size={12} />
                           </Button>
                         </li>
                       ))}
                     </ul>
-                  )}
-                  <div className="module-reply-toolbar">
-                    <div className="module-reply-tools">
+                    )
+                  }
+                  tools={
+                    <>
                       <FileInput
                         ref={fileInput}
                         hidden
@@ -284,20 +283,9 @@ export function InboxModule() {
                           </Popover.Positioner>
                         </Popover.Portal>
                       </Popover.Root>
-                    </div>
-                    <Button
-                      type="submit"
-                      size="sm"
-                      shape="circle"
-                      color="primary"
-                      aria-label="답변 전송"
-                      title="답변 전송"
-                      disabled={!draft.trim() && !pendingFiles.length}
-                    >
-                      <Icon name="send" size={16} />
-                    </Button>
-                  </div>
-                </form>
+                    </>
+                  }
+                />
               </div>
             </ResizablePanel>
           </ResizablePanelGroup>

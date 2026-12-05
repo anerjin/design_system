@@ -439,7 +439,7 @@
   }
 }
 
-/* Copy ↔ check, send ↔ stop: two glyphs in one cell */
+/* Copy ↔ check: two glyphs in one cell (send ↔ stop lives in core Composer) */
 .ai-chat-swap {
   display: grid;
   place-items: center;
@@ -453,25 +453,17 @@
     filter var(--nw-transition-fast);
 }
 .ai-chat-swap-on,
-[data-copied] > .ai-chat-swap > .ai-chat-swap-off,
-[data-mode='stop'] > .ai-chat-swap > .ai-chat-swap-off {
+[data-copied] > .ai-chat-swap > .ai-chat-swap-off {
   opacity: 0;
   rotate: calc(var(--nw-motion) * -45deg);
   scale: calc(1 - var(--nw-motion) * 0.5);
   filter: blur(var(--nw-blur-sm));
 }
-[data-copied] > .ai-chat-swap > .ai-chat-swap-on,
-[data-mode='stop'] > .ai-chat-swap > .ai-chat-swap-on {
+[data-copied] > .ai-chat-swap > .ai-chat-swap-on {
   opacity: 1;
   rotate: 0deg;
   scale: 1;
   filter: none;
-}
-.ai-chat-stop-glyph {
-  width: 10px;
-  height: 10px;
-  border-radius: var(--nw-radius-mark);
-  background: currentColor;
 }
 
 /* Jump back to the streaming answer */
@@ -487,35 +479,11 @@
 }
 
 /* ---- Composer ---------------------------------------------------------- */
+/* 입력 상자는 core Composer — 여기는 대화 아래 여백만 */
 .ai-chat-composer {
-  display: flex;
-  align-items: flex-end;
-  gap: 8px;
-  padding: 10px 12px 12px;
-  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
-}
-.ai-chat-input {
-  flex: 1;
-  min-width: 0;
-  min-height: 36px;
-  max-height: 132px;
-  padding-block: 7px;
-  line-height: 1.5;
-  resize: none;
-}
-.ai-chat-send {
-  min-width: 6rem;
-  margin-bottom: 2px;
+  padding: 4px 12px 12px;
 }
 @container (max-width: 440px) {
-  .ai-chat-send {
-    min-width: 0;
-    width: var(--nw-control-sm);
-    padding-inline: 0;
-  }
-  .ai-chat-send-label {
-    display: none;
-  }
   .ai-chat-model {
     max-width: 8.5rem;
   }

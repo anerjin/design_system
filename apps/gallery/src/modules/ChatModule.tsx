@@ -1,15 +1,15 @@
 import './chat.css';
-import { useEffect, useLayoutEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ChangeEvent } from 'react';
 import {
   Avatar,
   Badge,
   Button,
   ChatBubble,
+  Composer,
   FileInput,
   Icon,
   Input,
   ShimmeringText,
-  Textarea,
   type Color,
 } from '@neowave/core';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
@@ -208,14 +208,6 @@ export function ChatModule() {
     log.scrollTo({ top: log.scrollHeight, behavior: switched ? 'auto' : scrollBehavior() });
   }, [activeId, active.messages.length, typing, pane]);
 
-  // Composer grows with its content up to four lines
-  useLayoutEffect(() => {
-    const node = textareaRef.current;
-    if (!node) return;
-    node.style.height = 'auto';
-    node.style.height = `${Math.min(node.scrollHeight, 112)}px`;
-  }, [draft, activeId]);
-
   const patch = (id: string, update: (item: Conversation) => Conversation) =>
     setConversations((current) => current.map((item) => (item.id === id ? update(item) : item)));
   const setMessageStatus = (id: string, messageId: string, next: Status) =>
@@ -295,10 +287,7 @@ export function ChatModule() {
     patch(activeId, (item) => ({ ...item, messages: [...item.messages, created] }));
     deliver(active, created.id);
   };
-  const submit = (event?: FormEvent) => {
-    event?.preventDefault();
-    const text = draft.trim();
-    if (!text) return;
+  const submit = (text: string) => {
     send({ text });
     setDrafts((current) => ({ ...current, [activeId]: '' }));
     announce('');
@@ -584,62 +573,43 @@ export function ChatModule() {
           </div>
           <LiveRegion message={typer ? `${typer}님이 입력 중입니다.` : announcement} />
 
-          <form className="chat-composer" onSubmit={submit}>
-            <FileInput
-              ref={fileRef}
-              hidden
-              aria-label="보낼 파일"
-              onChange={(event: ChangeEvent<HTMLInputElement>) => {
-                const file = event.target.files?.[0];
-                if (file) send({ file: { name: file.name, size: file.size } });
-                event.target.value = '';
-              }}
-            />
-            <Button
-              type="button"
-              size="sm"
-              shape="circle"
-              variant="ghost"
-              aria-label="파일 보내기"
-              title="파일 보내기"
-              onClick={() => fileRef.current?.click()}
-            >
-              <Icon name="paperclip" size={18} />
-            </Button>
-            <Textarea
+          <div className="chat-composer">
+            <Composer
               ref={textareaRef}
-              rows={1}
-              size="sm"
-              className="chat-input"
               aria-label={`${active.name}에게 메시지`}
-              aria-describedby={`chat-hint-${activeId}`}
               placeholder={`${active.name}에게 메시지 보내기`}
+              maxRows={4}
               maxLength={1000}
               value={draft}
               onChange={(event) => setDrafts((current) => ({ ...current, [activeId]: event.target.value }))}
-              onKeyDown={(event) => {
-                // Enter sends, Shift+Enter breaks the line; never send mid-composition (Korean IME)
-                if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
-                  event.preventDefault();
-                  submit();
-                }
-              }}
+              onSubmit={submit}
+              tools={
+                <>
+                  <FileInput
+                    ref={fileRef}
+                    hidden
+                    aria-label="보낼 파일"
+                    onChange={(event: ChangeEvent<HTMLInputElement>) => {
+                      const file = event.target.files?.[0];
+                      if (file) send({ file: { name: file.name, size: file.size } });
+                      event.target.value = '';
+                    }}
+                  />
+                  <Button
+                    type="button"
+                    size="sm"
+                    shape="circle"
+                    variant="ghost"
+                    aria-label="파일 보내기"
+                    title="파일 보내기"
+                    onClick={() => fileRef.current?.click()}
+                  >
+                    <Icon name="paperclip" size={18} />
+                  </Button>
+                </>
+              }
             />
-            <span id={`chat-hint-${activeId}`} className="nw-sr-only">
-              Enter로 보내고 Shift+Enter로 줄을 바꿉니다.
-            </span>
-            <Button
-              type="submit"
-              size="sm"
-              shape="circle"
-              color="primary"
-              aria-label="보내기"
-              title="보내기"
-              disabled={!draft.trim()}
-            >
-              <Icon name="send" size={16} />
-            </Button>
-          </form>
+          </div>
         </section>
       )}
     </div>
