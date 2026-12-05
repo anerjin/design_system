@@ -42,14 +42,16 @@ import { relativeTime } from '../shared/time';
 
 const SECTIONS = ['overview', 'projects', 'activity'] as const;
 
-/** Status → badge. Gray for work in progress; the status colors only where they mean something. */
+/** Status → badge: in progress info, review warning, done success (same tokens as the doughnut and its legend). */
 const STATUS_BADGE: Record<ProjectStatus, Pick<BadgeProps, 'variant' | 'color'>> = {
-  active: { variant: 'outline' },
+  active: { variant: 'soft', color: 'info' },
   review: { variant: 'soft', color: 'warning' },
   done: { variant: 'soft', color: 'success' },
 };
 /** Doughnut slices, same order as `projectStatuses` and the legend dots in dashboard.css. */
-const STATUS_TOKENS = ['--nw-accent', '--nw-warning', '--nw-success'] as const;
+const STATUS_TOKENS = ['--nw-info', '--nw-warning', '--nw-success'] as const;
+/** The previous period stays a quiet gray line; the selected period is the main series (cat-1, the Chart default). */
+const COMPARE_TOKENS = ['--nw-ink-subtle'] as const;
 
 /** Static chart options (inline objects would update every chart on each keystroke in the search box). */
 const TREND_OPTIONS: ChartProps['options'] = {
@@ -64,6 +66,7 @@ export function DashboardType01() {
   const nav = useSectionNav(SECTIONS);
   const statusChart = useRef<HTMLDivElement>(null);
   const statusColors = useTokenColors(statusChart, STATUS_TOKENS);
+  const [compareColor] = useTokenColors(statusChart, COMPARE_TOKENS);
   const [period, setPeriod] = useState<DashboardPeriod>('week');
   const [projects, setProjects] = useState(initialProjects);
   const [activity, setActivity] = useState(initialActivity);
@@ -102,9 +105,15 @@ export function DashboardType01() {
   const trendDatasets = useMemo(
     () => [
       { label: '선택 기간', data: report.current, fill: true },
-      { label: '이전 기간', data: report.previous, fill: false },
+      {
+        label: '이전 기간',
+        data: report.previous,
+        fill: false,
+        borderColor: compareColor || undefined,
+        backgroundColor: compareColor || undefined,
+      },
     ],
-    [report],
+    [report, compareColor],
   );
   const visibleProjects = projects.filter(
     (project) =>

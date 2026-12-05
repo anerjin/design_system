@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   Avatar,
   Badge,
@@ -32,18 +32,21 @@ import {
   type CommercePeriod,
 } from './dashboardCommerceData';
 import './dashboard-commerce.css';
-import { SectionMenu, stagger, useSectionNav } from './dashboardShared';
+import { SectionMenu, stagger, useSectionNav, useTokenColors } from './dashboardShared';
 import { MetricCards } from './MetricCards';
 import { formatNumber, signedPercent, won } from '../shared/format';
 
 const SECTIONS = ['overview', 'orders', 'campaigns'] as const;
 
-/** Paid orders wait for shipping (neutral); shipping is on its way (success); refunds are errors. */
+/** Order status: paid success, shipping on its way info, refunded error. */
 const ORDER_BADGE: Record<CommerceOrder['status'], Pick<BadgeProps, 'color'>> = {
-  paid: {},
-  shipping: { color: 'success' },
+  paid: { color: 'success' },
+  shipping: { color: 'info' },
   refunded: { color: 'error' },
 };
+/** Doughnut slices take each channel's category color; the previous period stays a quiet gray line. */
+const CHANNEL_TOKENS = commerceChannels.map((channel) => channel.token);
+const COMPARE_TOKENS = ['--nw-ink-subtle'] as const;
 
 /** Static chart options (inline objects would update the charts on every keystroke in the order search). */
 const REVENUE_OPTIONS: ChartProps['options'] = {
@@ -62,6 +65,9 @@ const CHANNEL_OPTIONS: ChartProps['options'] = {
 export function DashboardType02() {
   const id = useId();
   const nav = useSectionNav(SECTIONS);
+  const channelChart = useRef<HTMLDivElement>(null);
+  const channelColors = useTokenColors(channelChart, CHANNEL_TOKENS);
+  const [compareColor] = useTokenColors(channelChart, COMPARE_TOKENS);
   const [period, setPeriod] = useState<CommercePeriod>('week');
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('all');
@@ -87,13 +93,24 @@ export function DashboardType02() {
   const revenueDatasets = useMemo(
     () => [
       { label: '선택 기간', data: report.revenue, fill: true },
-      { label: '이전 기간', data: report.previous, fill: false },
+      {
+        label: '이전 기간',
+        data: report.previous,
+        fill: false,
+        borderColor: compareColor || undefined,
+        backgroundColor: compareColor || undefined,
+      },
     ],
-    [report],
+    [report, compareColor],
   );
   const channels = useMemo(
-    () => commerceChannels.map((channel, index) => ({ label: channel.name, value: report.channels[index] })),
-    [report],
+    () =>
+      commerceChannels.map((channel, index) => ({
+        label: channel.name,
+        value: report.channels[index],
+        color: channelColors[index] || undefined,
+      })),
+    [report, channelColors],
   );
   const topChannel = channels.reduce((top, channel) => (channel.value > top.value ? channel : top));
   const runningCampaigns = campaigns.filter((campaign) => campaign.active).length;
@@ -288,7 +305,7 @@ export function DashboardType02() {
               </Card.Header>
               <Card.Body className="commerce-channel-body">
                 <div className="commerce-channel">
-                  <div className="commerce-channel-chart">
+                  <div ref={channelChart} className="commerce-channel-chart">
                     <Chart
                       title="방문 채널 비중"
                       className="commerce-chart"

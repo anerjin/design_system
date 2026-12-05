@@ -23,13 +23,16 @@ export const commerceReports = {
   },
 };
 export type CommercePeriod = keyof typeof commerceReports;
-/** 범례 점 색. Chart의 기본 팔레트 순서(accent, tone-2, tone-4, tone-3)와 맞춘다 */
+/**
+ * 유입 채널 → 분류색. 유입 경로 모듈(TrafficSourcesModule)과 같은 번호 — 검색 1 · 직접 방문 2 · 소셜 3 · 추천 4 · 이메일 5.
+ * color는 범례 점(CSS), token은 도넛 조각(캔버스라 값으로 읽는다)
+ */
 export const commerceChannels = [
-  { name: '직접 방문', color: 'var(--nw-accent)' },
-  { name: '검색', color: 'var(--nw-tone-2)' },
-  { name: '소셜', color: 'var(--nw-tone-4)' },
-  { name: '이메일', color: 'var(--nw-tone-3)' },
-];
+  { name: '직접 방문', color: 'var(--nw-cat-2)', token: '--nw-cat-2' },
+  { name: '검색', color: 'var(--nw-cat-1)', token: '--nw-cat-1' },
+  { name: '소셜', color: 'var(--nw-cat-3)', token: '--nw-cat-3' },
+  { name: '이메일', color: 'var(--nw-cat-5)', token: '--nw-cat-5' },
+] as const;
 export const orderStatuses = { paid: '결제 완료', shipping: '배송 중', refunded: '환불' } as const;
 export type CommerceOrder = {
   id: string;

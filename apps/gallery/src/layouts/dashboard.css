@@ -298,7 +298,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--nw-accent);
+  background: var(--nw-info);
 }
 .dashboard-status-list i[data-status='review'] {
   background: var(--nw-warning);
