@@ -70,6 +70,7 @@ import { MusicPlayerModule } from '../modules/MusicPlayerModule';
 import { PhotoGalleryModule } from '../modules/PhotoGalleryModule';
 import { TodoModule } from '../modules/TodoModule';
 import { TimeTrackerModule } from '../modules/TimeTrackerModule';
+import { PomodoroModule } from '../modules/PomodoroModule';
 import { HeatmapModule } from '../modules/HeatmapModule';
 import '../../../../packages/neowave/src/styles/examples.css';
 import '../modules/modules.css';
@@ -110,6 +111,7 @@ const components: Record<string, ComponentType> = {
   'file-manager': FileManagerModule,
   'todo': TodoModule,
   'time-tracker': TimeTrackerModule,
+  'pomodoro': PomodoroModule,
   'chat': ChatModule,
   'comments': CommentsModule,
   'notification-center': NotificationCenterModule,

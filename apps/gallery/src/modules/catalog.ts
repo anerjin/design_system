@@ -373,6 +373,16 @@ export const moduleCatalog: ModuleDefinition[] = [
     source: 'TimeTrackerModule.tsx',
   },
   {
+    id: 'pomodoro',
+    pageId: 'NW-M-POMODORO',
+    title: '집중 타이머',
+    description: '집중과 휴식을 번갈아 재고 오늘 마친 집중을 확인하세요.',
+    category: '업무 관리',
+    icon: 'timer',
+    components: ['RadialProgress', 'SlidingNumber', 'Join', 'Progress', 'Input', 'Modal', 'SettingRow', 'NumberInput', 'Toggle', 'FieldsetHint', 'EmptyState', 'Toast', 'Button', 'Icon'],
+    source: 'PomodoroModule.tsx',
+  },
+  {
     id: 'chat',
     pageId: 'NW-M-CHAT',
     title: '메신저',

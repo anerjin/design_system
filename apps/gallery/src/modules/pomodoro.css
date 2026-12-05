@@ -1,0 +1,186 @@
+/* 집중 타이머 (PomodoroModule) — 모든 규칙은 .pomodoro… 클래스 아래, 토큰만.
+ * 단계 색은 core RadialProgress color(primary · success · info)가 정하고, 바깥 숨쉬는 테두리도 같은 색을 --_tone으로 받는다.
+ *
+ * Motion
+ * - 링이 지난 비율만큼 차고(core RadialProgress), 분 · 초 숫자가 굴러간다(core SlidingNumber).
+ * - 도는 동안 링 바깥 고리가 천천히 숨쉰다(nw-pulse). 일시정지면 멈추고 흐려진다.
+ * - 단계가 바뀌면 단계 글자가 다시 떠오른다(nw-rise-in, key로 다시 그림). 기록 줄은 차례로 떠오른다(nw-rise-in × --i).
+ * Reduced motion: 숨쉬기 대신 정지, 거리 × --nw-motion(0) — 페이드와 색만.
+ */
+.pomodoro {
+  --_tone: var(--nw-primary);
+
+  container: pomodoro / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  min-width: 0;
+}
+.pomodoro[data-phase='short'] {
+  --_tone: var(--nw-success);
+}
+.pomodoro[data-phase='long'] {
+  --_tone: var(--nw-info);
+}
+
+.pomodoro-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* ---- 링 ---------------------------------------------------------------- */
+.pomodoro-dial {
+  display: grid;
+  place-items: center;
+  padding: 6px 0 2px;
+}
+.pomodoro-ring {
+  position: relative;
+}
+/* 바깥 고리 — 도는 동안 숨쉰다 */
+.pomodoro-ring::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border: 2px solid color-mix(in srgb, var(--_tone) 30%, transparent);
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity var(--nw-transition-base);
+  pointer-events: none;
+}
+.pomodoro[data-status='running'] .pomodoro-ring::before {
+  opacity: 1;
+  animation: nw-pulse 4s var(--nw-ease-in-out) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pomodoro[data-status='running'] .pomodoro-ring::before {
+    animation: none;
+  }
+}
+
+.pomodoro-face {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+.pomodoro-phase {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-weight: var(--nw-weight-medium);
+  letter-spacing: 0;
+  animation: nw-rise-in var(--nw-transition-base) both;
+}
+.pomodoro-time {
+  display: inline-flex;
+  align-items: baseline;
+  font-size: var(--nw-text-3xl);
+  line-height: 1;
+  font-weight: var(--nw-weight-strong);
+  font-variant-numeric: tabular-nums;
+}
+.pomodoro-colon {
+  padding-inline: 1px;
+}
+.pomodoro[data-status='paused'] .pomodoro-time {
+  color: var(--nw-ink-muted);
+}
+.pomodoro-state {
+  color: var(--nw-ink-subtle);
+  font-size: var(--nw-text-xs);
+  font-weight: normal;
+  letter-spacing: 0;
+}
+
+.pomodoro-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.pomodoro-main {
+  min-width: 7.5rem;
+}
+
+.pomodoro-task {
+  width: 100%;
+}
+
+/* ---- 오늘 -------------------------------------------------------------- */
+.pomodoro-today {
+  display: grid;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: var(--nw-border-width) solid var(--nw-line);
+}
+.pomodoro-today-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.pomodoro-today-title {
+  margin: 0;
+  font-size: var(--nw-text-sm);
+  font-weight: var(--nw-weight-strong);
+}
+.pomodoro-log {
+  display: grid;
+  gap: 2px;
+  max-height: 9.5rem;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.pomodoro-log-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 4px;
+  border-radius: var(--nw-radius-field);
+  font-size: var(--nw-text-sm);
+  animation: nw-rise-in var(--nw-transition-base) both;
+  animation-delay: calc(min(var(--i, 0), 6) * 40ms);
+}
+.pomodoro-log-mark {
+  color: var(--nw-success-strong);
+}
+.pomodoro-log-task {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pomodoro-log-time {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 좁은 카드 — 단계 버튼이 한 줄을 다 쓰고, 기록 시각은 작업 아래로 */
+@container pomodoro (max-width: 300px) {
+  .pomodoro-bar {
+    flex-wrap: wrap;
+  }
+  .pomodoro-bar > :first-child {
+    flex: 1;
+  }
+  .pomodoro-log-row {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .pomodoro-log-time {
+    grid-column: 2;
+  }
+}
+
+/* ---- 설정 -------------------------------------------------------------- */
+.pomodoro-settings {
+  display: grid;
+  gap: 4px;
+}
