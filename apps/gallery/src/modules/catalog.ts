@@ -485,7 +485,7 @@ export const moduleCatalog: ModuleDefinition[] = [
     description: '생성 작업의 진행 상황을 보고 결과를 비교하세요.',
     category: 'AI 어시스턴트',
     icon: 'image',
-    components: ['Input', 'Radio', 'Join', 'Button', 'Badge', 'Progress', 'Skeleton', 'SlidingNumber', 'AutoHeight', 'Tooltip', 'Icon', 'EmptyState', 'Fieldset'],
+    components: ['Input', 'Radio', 'Join', 'Button', 'Badge', 'Progress', 'Skeleton', 'SlidingNumber', 'AutoHeight', 'Tooltip', 'Icon', 'EmptyState', 'Fieldset', 'Status'],
     source: 'AiGenerateModule.tsx',
     wide: true,
   },

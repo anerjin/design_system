@@ -14,6 +14,7 @@ import {
   RadioGroup,
   Skeleton,
   SlidingNumber,
+  Status as StatusDot,
   Tooltip,
   type Color,
 } from '@neowave/core';
@@ -414,7 +415,7 @@ export function AiGenerateModule() {
       <div className="ai-generate-summary" aria-label="작업 현황">
         {(['running', 'queued', 'done', 'failed'] as const).map((key) => (
           <span key={key} className="ai-generate-tally" data-status={key}>
-            <span className="ai-generate-tally-dot" aria-hidden="true" />
+            <StatusDot color={STATUS[key].color} pulse={key === 'running' && tally(key) > 0} aria-hidden="true" />
             {STATUS[key].label}
             <strong>
               <SlidingNumber value={tally(key)} />

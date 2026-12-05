@@ -91,21 +91,6 @@
   color: var(--nw-ink);
   font-variant-numeric: tabular-nums;
 }
-.ai-generate-tally-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: var(--nw-radius-pill);
-  background: var(--nw-ink-subtle);
-}
-.ai-generate-tally[data-status='running'] .ai-generate-tally-dot {
-  background: var(--nw-info);
-}
-.ai-generate-tally[data-status='done'] .ai-generate-tally-dot {
-  background: var(--nw-success);
-}
-.ai-generate-tally[data-status='failed'] .ai-generate-tally-dot {
-  background: var(--nw-error);
-}
 
 /* ---- Compare ----------------------------------------------------------- */
 /* The shell is always there (AutoHeight); a negative margin cancels the empty grid gap */
