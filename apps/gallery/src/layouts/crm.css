@@ -93,9 +93,6 @@
   margin-inline-start: auto;
 }
 
-.crm-drawer-panel {
-  width: min(400px, calc(100% - 32px));
-}
 .crm-drawer-panel .crm-detail {
   height: 100%;
   overflow-y: auto;

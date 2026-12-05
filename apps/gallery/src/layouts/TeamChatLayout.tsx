@@ -683,6 +683,7 @@ export function TeamChatLayout() {
         open={narrow && drawerOpen}
         onOpenChange={setDrawerOpen}
         sidebar={narrow ? navigation : null}
+        size="md"
         sidebarClassName="team-chat-drawer-panel"
         sidebarProps={{ 'aria-label': '워크스페이스와 채널' }}
       >

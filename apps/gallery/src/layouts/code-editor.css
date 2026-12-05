@@ -47,9 +47,6 @@
 }
 
 /* ---- Drawer (side view under 900px) --------------------------------------------- */
-.code-editor-drawer-panel {
-  width: min(320px, calc(100% - 48px));
-}
 .code-editor-drawer-body {
   display: flex;
   flex-direction: column;

@@ -1041,7 +1041,7 @@ export function CodeEditorLayout() {
         open={narrow && drawerOpen}
         onOpenChange={setDrawerOpen}
         sidebar={narrow ? drawerSide : null}
-        sidebarClassName="code-editor-drawer-panel"
+        size="md"
         sidebarProps={{ 'aria-label': VIEW_LABEL[view] }}
       >
         <div className="code-editor-shell">

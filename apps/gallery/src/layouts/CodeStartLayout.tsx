@@ -498,7 +498,6 @@ export function CodeStartLayout() {
         open={narrow && drawerOpen}
         onOpenChange={setDrawerOpen}
         sidebar={narrow ? sidebar(true) : null}
-        sidebarClassName="code-start-drawer-panel"
         sidebarProps={{ 'aria-label': '코드 메뉴' }}
       >
         <div className="code-start-app" data-side={narrow ? 'drawer' : sideHidden ? 'hidden' : 'open'}>

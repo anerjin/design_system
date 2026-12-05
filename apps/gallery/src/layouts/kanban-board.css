@@ -40,7 +40,6 @@
 }
 .kanban-board-drawer-panel.nw-drawer__panel {
   display: flex;
-  width: min(480px, 100%);
   max-width: 100%;
   border-left: var(--nw-border-width) solid var(--nw-line);
 }

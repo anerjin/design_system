@@ -33,10 +33,6 @@
   font-size: var(--nw-text-sm);
 }
 
-.code-start-drawer-panel {
-  width: min(300px, calc(100% - 48px));
-}
-
 .code-start-app {
   display: grid;
   grid-template-columns: var(--_side) minmax(0, 1fr);

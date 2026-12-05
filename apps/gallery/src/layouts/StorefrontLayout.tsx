@@ -262,7 +262,7 @@ export function StorefrontLayout() {
   );
 
   return (
-    <Drawer className="storefront-cart-drawer" side="end" open={cartOpen} onOpenChange={setCartOpen} sidebar={cartPanel} sidebarClassName="storefront-drawer-panel" sidebarProps={{ 'aria-labelledby': `${id}-cart-title` }}>
+    <Drawer className="storefront-cart-drawer" side="end" open={cartOpen} onOpenChange={setCartOpen} sidebar={cartPanel} size="lg" sidebarProps={{ 'aria-labelledby': `${id}-cart-title` }}>
         <SiteFrame
           brand={{ icon: 'shopping-bag', label: 'NEOWAVE STORE', href: '#/layout?layout=NW-L-STOREFRONT' }}
           search={{

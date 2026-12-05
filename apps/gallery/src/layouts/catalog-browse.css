@@ -148,9 +148,6 @@
 }
 
 /* ---- 서랍 --------------------------------------------------------------- */
-.catalog-browse-drawer-panel {
-  width: min(24rem, calc(100vw - 2rem));
-}
 .catalog-browse-drawer {
   display: grid;
   align-content: start;

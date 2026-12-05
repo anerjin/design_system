@@ -147,7 +147,7 @@ function MarketServicePage({ service }: { service: MarketService }) {
       open={drawerOpen}
       onOpenChange={setDrawerOpen}
       sidebar={drawer}
-      sidebarClassName="market-service-drawer-panel"
+      size="lg"
       sidebarProps={{ 'aria-labelledby': `${uid}-drawer-title` }}
     >
       <MarketSite current="service" bodyRef={bodyRef}>

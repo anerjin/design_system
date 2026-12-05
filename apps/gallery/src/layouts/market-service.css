@@ -397,9 +397,6 @@
 }
 
 /* ---- 서랍 · 창 ------------------------------------------------------------ */
-.market-service-drawer-panel {
-  width: min(24rem, calc(100vw - 2rem));
-}
 .market-service-drawer-body {
   display: grid;
   align-content: start;

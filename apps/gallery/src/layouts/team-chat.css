@@ -33,7 +33,6 @@
 
 /* Drawer (narrow only): the core's full-screen overlay — focus, Esc, inert and dialog role come from Drawer */
 .team-chat-drawer-panel {
-  width: min(328px, calc(100% - 48px));
   overflow: hidden;
 }
 

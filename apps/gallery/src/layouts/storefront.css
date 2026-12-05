@@ -82,9 +82,6 @@
 }
 
 /* ---- Drawers ----------------------------------------------------------- */
-.storefront-drawer-panel {
-  width: min(24rem, calc(100vw - 2rem));
-}
 .storefront-cart {
   display: grid;
   align-content: start;

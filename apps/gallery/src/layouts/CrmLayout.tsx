@@ -463,6 +463,7 @@ export function CrmLayout() {
         open={!sideInline && detailOpen}
         onOpenChange={setDetailOpen}
         sidebar={!sideInline ? detail : null}
+        size="lg"
         sidebarClassName="crm-drawer-panel"
         sidebarProps={{ 'aria-label': '거래 상세' }}
       >

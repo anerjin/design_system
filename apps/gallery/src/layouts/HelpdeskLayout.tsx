@@ -335,6 +335,7 @@ export function HelpdeskLayout() {
         open={!sideInline && customerOpen}
         onOpenChange={setCustomerOpen}
         sidebar={!sideInline ? customerPanel : null}
+        size="md"
         sidebarClassName="helpdesk-drawer-panel"
         sidebarProps={{ 'aria-label': '고객 정보' }}
       >

@@ -200,7 +200,7 @@ export function FoodOrderLayout() {
   );
 
   return (
-    <Drawer className="food-order-drawer" side="end" open={narrow && cartOpen} onOpenChange={setCartOpen} sidebar={narrow ? panel : null} sidebarClassName="food-order-drawer-panel">
+    <Drawer className="food-order-drawer" side="end" open={narrow && cartOpen} onOpenChange={setCartOpen} sidebar={narrow ? panel : null} size="lg" sidebarClassName="food-order-drawer-panel">
       <div ref={rootRef} className="food-order">
         <SiteFrame
           brand={{ icon: 'utensils', label: 'NEOWAVE 한끼', href: layoutPage(FOOD_ORDER_ID) }}

@@ -128,9 +128,6 @@
 }
 
 /* Drawer 안 예산 */
-.finance-drawer-panel {
-  width: min(380px, calc(100% - 32px));
-}
 .finance-drawer-budget {
   padding: 20px;
 }

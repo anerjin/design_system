@@ -115,7 +115,7 @@ export function CatalogBrowse<T, S extends string = string>({
       open={open}
       onOpenChange={setOpen}
       sidebar={drawer}
-      sidebarClassName="catalog-browse-drawer-panel"
+      size="lg"
       sidebarProps={{ 'aria-labelledby': `${uid}-drawer` }}
     >
       <div className="catalog-browse-body" style={minItemWidth ? ({ '--catalog-browse-min': minItemWidth } as CSSProperties) : undefined}>

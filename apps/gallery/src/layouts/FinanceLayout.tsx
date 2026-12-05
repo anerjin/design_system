@@ -153,7 +153,7 @@ export function FinanceLayout() {
         open={!side && budgetOpen}
         onOpenChange={setBudgetOpen}
         sidebar={!side ? <div className="finance-drawer-budget">{budget}</div> : null}
-        sidebarClassName="finance-drawer-panel"
+        size="lg"
         sidebarProps={{ 'aria-label': '예산' }}
       >
         <div className="finance-body" data-side={side || undefined}>

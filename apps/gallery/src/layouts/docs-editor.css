@@ -30,9 +30,6 @@
 
 /* The Drawer only carries the tree under 900px. It opens as the core's full-screen overlay
    (focus, Esc, inert and dialog role come from Drawer). */
-.docs-editor-drawer-panel {
-  width: min(300px, calc(100% - 56px));
-}
 .docs-editor-drawer-dialog {
   height: 100%;
 }

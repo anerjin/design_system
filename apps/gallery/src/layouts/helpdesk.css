@@ -60,9 +60,6 @@
   color: var(--nw-error-strong);
 }
 
-.helpdesk-drawer-panel {
-  width: min(320px, calc(100% - 48px));
-}
 .helpdesk-drawer-panel .helpdesk-customer {
   height: 100%;
   overflow-y: auto;

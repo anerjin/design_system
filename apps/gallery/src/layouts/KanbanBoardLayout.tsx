@@ -922,6 +922,7 @@ export function KanbanBoardLayout() {
           if (!open) closeDetail();
         }}
         className="kanban-board-drawer"
+        size="xl"
         sidebarClassName="kanban-board-drawer-panel"
         sidebarProps={{ 'aria-labelledby': `${uid}-detail-title` }}
         sidebar={

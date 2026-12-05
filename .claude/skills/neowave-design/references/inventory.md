@@ -18,7 +18,7 @@
 | 누른 것 옆에 붙는 작은 상자(일정 미리보기 · 빠른 만들기 · 이모지 고르기) | `Popover` / `PopoverTrigger` / `PopoverContent`(`title` 머리줄 + 닫기, `size` auto·sm·md·lg, `side`·`align`, 트리거 없이 `anchor` + `open`, `initialFocus`·`finalFocus`) · `PopoverDescription` · `PopoverClose` — base-ui Popover를 화면에서 직접 쓰고 상자를 그리지 않는다 |
 | 드롭다운 메뉴 | `Dropdown` · 사이드바/가로 메뉴 `Menu`(사이드바 안에서는 `variant="plain"` — 바탕·여백 없음) · 상단 바 `Navbar` |
 | 분할 패널, 접히는 패널 | `ResizablePanelGroup` / `ResizablePanel`(`collapsible`, `collapsed`, `onCollapsedChange`) / `ResizableHandle` |
-| 옆에서 나오는 패널(좁은 화면의 사이드바) | `Drawer` (`open`, `onOpenChange`, `side`, 칸마다 스크롤하는 앱 화면을 감싸면 `fill` — height·grid-template-rows를 덮어쓰지 않는다) · 좁을 때 서랍으로 바꾸기는 `shared/size`의 `useElementWidth` |
+| 옆에서 나오는 패널(좁은 화면의 사이드바) | `Drawer` (`open`, `onOpenChange`, `side`, 칸마다 스크롤하는 앱 화면을 감싸면 `fill` — height·grid-template-rows를 덮어쓰지 않는다, 패널 폭은 `size` sm·md·lg·xl = 18·20·24·30rem — sidebarClassName으로 width를 주지 않는다) · 좁을 때 서랍으로 바꾸기는 `shared/size`의 `useElementWidth` |
 | 대화상자, 확인 | `Modal` (네이티브 dialog) |
 | 알림 띠 | `Alert` · 잠깐 뜨는 알림 → 갤러리에서는 `notify`(shared/toast) |
 | 표(정렬·선택·고정 헤더) | `Table` — 카드 한 칸처럼 좁으면 `List` |
