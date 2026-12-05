@@ -76,8 +76,12 @@ const KNOWN = [
   },
   {
     name: '직접 짠 접기 머리(aria-expanded 버튼 + 셰브런)',
+    // 클래스와 aria-expanded가 같은 요소에 — 한 파일에 구역 머리글(landing-section-head)과 햄버거 버튼이 따로 있는 것은 아니다
     test: (f) =>
-      /\.tsx$/.test(f.name) && /className="[a-z0-9-]+-(section|group|folder)-(toggle|head)"/.test(f.src) && /aria-expanded=/.test(f.src),
+      /\.tsx$/.test(f.name) &&
+      /className="[a-z0-9-]+-(section|group|folder)-(toggle|head)"[^<>]*aria-expanded=|aria-expanded=[^<>]*className="[a-z0-9-]+-(section|group|folder)-(toggle|head)"/.test(
+        f.src,
+      ),
     answer: 'Collapse · Accordion · Menu children으로 되는지 먼저 본다',
   },
   {
@@ -130,7 +134,13 @@ const KNOWN = [
   },
   {
     name: '검색어를 <mark>로 쪼개 감쌈',
-    test: (f) => /\.tsx$/.test(f.name) && /<mark\b/.test(f.src) && !/HighlightText/.test(f.src),
+    // 검색어로 쪼갠 것만 — split(new RegExp(…)) 또는 toLowerCase().indexOf(…). 퍼지 색인(빠른 열기) · 정규식 찾기 결과 한 건 ·
+    // 채운 변수 값(프롬프트 미리보기)처럼 위치가 따로 정해진 <mark>는 HighlightText로 표현되지 않는다
+    test: (f) =>
+      /\.tsx$/.test(f.name) &&
+      /<mark\b/.test(f.src) &&
+      /\.split\(new RegExp\(|\.toLowerCase\(\)\.indexOf\(/.test(f.src) &&
+      !/HighlightText/.test(f.src),
     answer: 'core HighlightText (검색어 일치만 — 퍼지 색인·정규식 결과처럼 한 화면에만 있는 강조는 그 화면 클래스 하나로)',
   },
   {
