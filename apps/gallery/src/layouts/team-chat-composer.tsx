@@ -1,11 +1,11 @@
 import { forwardRef, useEffect, useId, useImperativeHandle, useRef, useState, type ChangeEvent, type KeyboardEvent } from 'react';
 import {
+  Attachment,
   AutoHeight,
   Checkbox,
   Composer,
   Dropdown,
   Icon,
-  Progress,
   Suggestions,
   suggestionId,
   suggestionsKeyDown,
@@ -13,7 +13,7 @@ import {
   type SuggestionItem,
 } from '@neowave/core';
 import { TC_MAX_UPLOAD, TC_ME, tcRecentFiles, tcUser, type TcFile } from './team-chat-data';
-import { TcAvatar, fileIcon, statusLabel } from './team-chat-message';
+import { TcAvatar, fileIcon, fileTone, statusLabel } from './team-chat-message';
 import { fileSize } from '../shared/format';
 import { newId } from '../shared/ids';
 
@@ -305,40 +305,23 @@ export const TcComposer = forwardRef<TcComposerHandle, TcComposerProps>(
           attachments={
             <AutoHeight>
               {attachment && (
-                <div className="team-chat-attachment" data-error={attachment.error ? true : undefined}>
-                  <span className="team-chat-file-icon" data-kind={attachment.kind} aria-hidden="true">
-                    <Icon name={attachment.error ? 'triangle-alert' : fileIcon(attachment.kind)} size={18} />
-                  </span>
-                  <span className="team-chat-attachment-meta">
-                    <strong>{attachment.name}</strong>
-                    {attachment.error ? (
-                      <small role="alert">{attachment.error}</small>
-                    ) : attachment.progress < 100 ? (
-                      <Progress
-                        size="xs"
-                        value={attachment.progress}
-                        max={100}
-                        color="accent"
-                        aria-label={`${attachment.name} 업로드 ${attachment.progress}%`}
-                      />
-                    ) : (
-                      <small>
-                        <Icon name="circle-check" size={12} aria-hidden="true" /> 업로드됨 · {attachment.size}
-                      </small>
-                    )}
-                  </span>
-                  <button
-                    type="button"
-                    className="team-chat-attachment-remove"
-                    aria-label={`${attachment.name} 첨부 취소`}
-                    onClick={() => {
-                      setAttachment(null);
-                      area.current?.focus();
-                    }}
-                  >
-                    <Icon name="x" size={14} aria-hidden="true" />
-                  </button>
-                </div>
+                <Attachment
+                  className="team-chat-attachment"
+                  name={attachment.name}
+                  icon={<Icon name={fileIcon(attachment.kind)} size={18} />}
+                  tone={fileTone(attachment.kind)}
+                  progress={attachment.progress}
+                  error={attachment.error}
+                  meta={
+                    <>
+                      <Icon name="circle-check" size={12} className="team-chat-uploaded" aria-hidden="true" /> 업로드됨 · {attachment.size}
+                    </>
+                  }
+                  onRemove={() => {
+                    setAttachment(null);
+                    area.current?.focus();
+                  }}
+                />
               )}
             </AutoHeight>
           }

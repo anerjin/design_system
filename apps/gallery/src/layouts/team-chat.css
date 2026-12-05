@@ -778,86 +778,9 @@
 .team-chat-link:hover {
   text-decoration-color: currentColor;
 }
-/* Files */
-.team-chat-file,
-.team-chat-attachment {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-  max-width: 360px;
-  padding: 8px 10px;
-  border: var(--nw-border-width) solid var(--nw-line);
-  border-radius: var(--nw-radius-md);
-  background: var(--nw-card);
-}
+/* Files (core Attachment): where they sit */
 .team-chat-file {
   margin-top: 6px;
-}
-.team-chat-file-icon {
-  display: grid;
-  flex-shrink: 0;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: var(--nw-radius-sm);
-  background: var(--nw-elevated);
-  color: var(--nw-ink);
-}
-.team-chat-file-icon[data-kind='pdf'] {
-  color: var(--nw-error-strong);
-}
-.team-chat-file-icon[data-kind='image'] {
-  color: var(--nw-info-strong);
-}
-.team-chat-file-icon[data-kind='doc'] {
-  color: var(--nw-success-strong);
-}
-.team-chat-file-meta,
-.team-chat-attachment-meta {
-  display: grid;
-  flex: 1;
-  gap: 3px;
-  min-width: 0;
-}
-.team-chat-file-meta strong,
-.team-chat-attachment-meta strong {
-  overflow: hidden;
-  font-size: var(--nw-text-xs);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.team-chat-file-meta small,
-.team-chat-attachment-meta small {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--nw-ink-muted);
-  font-size: 11px;
-}
-.team-chat-file-download,
-.team-chat-attachment-remove {
-  display: grid;
-  flex-shrink: 0;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  padding: 0;
-  border: 0;
-  border-radius: var(--nw-radius-sm);
-  background: transparent;
-  color: var(--nw-ink-muted);
-  cursor: pointer;
-}
-.team-chat-file-download:hover,
-.team-chat-attachment-remove:hover {
-  background: var(--nw-elevated);
-  color: var(--nw-ink);
-}
-.team-chat-file-download:focus-visible,
-.team-chat-attachment-remove:focus-visible {
-  outline: none;
-  box-shadow: var(--nw-focus-ring);
 }
 
 /* Reactions */
@@ -1073,25 +996,9 @@
 }
 .team-chat-attachment {
   margin: 4px 8px 0;
-  background: var(--nw-elevated);
-  animation: nw-rise-in var(--nw-duration-base) var(--nw-ease-out);
 }
-.team-chat-attachment[data-error] {
-  border-color: color-mix(in srgb, var(--nw-error) 40%, transparent);
-  background: color-mix(in srgb, var(--nw-error) 7%, var(--nw-card));
-}
-.team-chat-attachment[data-error] .team-chat-file-icon {
-  color: var(--nw-error-strong);
-}
-.team-chat-attachment[data-error] small {
-  color: var(--nw-error-strong);
-}
-.team-chat-attachment small > svg {
+.team-chat-uploaded {
   color: var(--nw-success-strong);
-}
-.team-chat-attachment-meta .nw-progress-field,
-.team-chat-attachment-meta progress {
-  width: 100%;
 }
 
 /* @mention suggestions (core Suggestions, placement top): where it sits above the box */

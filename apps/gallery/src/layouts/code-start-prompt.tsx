@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type Ref } from 'react';
-import { Button, Composer, Dropdown, FileInput, Icon, Tooltip, type DropdownItem } from '@neowave/core';
+import { Attachment, Button, Composer, Dropdown, FileInput, Icon, Tooltip, type DropdownItem } from '@neowave/core';
 import { fileSize } from '../shared/format';
 import { EFFORTS, MODELS, MODES, NEW_PROJECT } from './code-start-data';
 import type { CodeAttachment, CodeEffort, CodeMode } from './code-start-model';
@@ -212,22 +212,15 @@ export function CodeStartPrompt({
       <ul className="code-start-prompt-files" aria-label="첨부한 파일">
         {attachments.map((file) => (
           <li key={file.id}>
-            <Icon name="file" size={14} />
-            <span title={file.name}>{file.name}</span>
-            <small>{fileSize(file.size)}</small>
-            <Button
-              type="button"
-              size="xs"
-              shape="circle"
-              variant="ghost"
-              aria-label={`${file.name} 첨부 취소`}
-              onClick={() => {
+            <Attachment
+              size="sm"
+              name={file.name}
+              meta={fileSize(file.size)}
+              onRemove={() => {
                 onRemoveAttachment(file.id);
                 announce(`${file.name} 첨부를 취소했습니다.`);
               }}
-            >
-              <Icon name="x" size={12} />
-            </Button>
+            />
           </li>
         ))}
       </ul>

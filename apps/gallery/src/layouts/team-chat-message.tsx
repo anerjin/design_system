@@ -1,5 +1,16 @@
 import { Fragment, type ReactNode } from 'react';
-import { Avatar, AvatarGroup, Button, Dropdown, HighlightText, Icon, Tooltip, type IconName } from '@neowave/core';
+import {
+  Attachment,
+  Avatar,
+  AvatarGroup,
+  Button,
+  Dropdown,
+  HighlightText,
+  Icon,
+  Tooltip,
+  type AttachmentTone,
+  type IconName,
+} from '@neowave/core';
 import {
   TC_ME,
   tcReactionLabel,
@@ -97,6 +108,14 @@ const FILE_ICON: Record<TcFile['kind'], IconName> = {
   doc: 'table',
 };
 export const fileIcon = (kind: TcFile['kind']) => FILE_ICON[kind];
+const FILE_TONE: Record<TcFile['kind'], AttachmentTone> = {
+  pdf: 'error',
+  image: 'info',
+  zip: 'neutral',
+  fig: 'neutral',
+  doc: 'success',
+};
+export const fileTone = (kind: TcFile['kind']) => FILE_TONE[kind];
 
 /* ---- presence ----------------------------------------------------------------------- */
 
@@ -186,23 +205,26 @@ export function TcMessageRow({
         )}
         <div className="team-chat-msg-text">{formatMessage(message.text, query)}</div>
         {message.file && (
-          <div className="team-chat-file">
-            <span className="team-chat-file-icon" data-kind={message.file.kind} aria-hidden="true">
-              <Icon name={fileIcon(message.file.kind)} size={18} />
-            </span>
-            <span className="team-chat-file-meta">
-              <strong>{message.file.name}</strong>
-              <small>{message.file.size}</small>
-            </span>
-            <a
-              className="team-chat-file-download"
-              href={`data:text/plain;charset=utf-8,${encodeURIComponent(`${message.file.name} (예제 파일)`)}`}
-              download={`${message.file.name}.txt`}
-              aria-label={`${message.file.name} 내려받기`}
-            >
-              <Icon name="download" size={16} aria-hidden="true" />
-            </a>
-          </div>
+          <Attachment
+            className="team-chat-file"
+            name={message.file.name}
+            meta={message.file.size}
+            icon={<Icon name={fileIcon(message.file.kind)} size={18} />}
+            tone={fileTone(message.file.kind)}
+            action={
+              <Button
+                as="a"
+                size="xs"
+                variant="ghost"
+                shape="square"
+                href={`data:text/plain;charset=utf-8,${encodeURIComponent(`${message.file.name} (예제 파일)`)}`}
+                download={`${message.file.name}.txt`}
+                aria-label={`${message.file.name} 내려받기`}
+              >
+                <Icon name="download" size={16} />
+              </Button>
+            }
+          />
         )}
         {message.pending && <span className="team-chat-msg-sending">보내는 중…</span>}
         {message.reactions.length > 0 && (
