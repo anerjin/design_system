@@ -2,6 +2,7 @@ import './inbox.css';
 import { useEffect, useRef, useState } from 'react';
 import { Popover } from '@base-ui/react/popover';
 import {
+  Attachment,
   Avatar,
   AvatarLabel,
   Badge,
@@ -153,12 +154,7 @@ export function InboxModule() {
                     <ChatBubble key={reply.id} side="end" color="primary" size="sm" header="나" footer="전송됨">
                       {reply.text && <div>{reply.text}</div>}
                       {reply.attachments.map((file) => (
-                        <div key={file.id} className="inbox-sent-file">
-                          <Icon name="file" size={16} />
-                          <span>
-                            {file.name} <small>· {fileSize(file.size)}</small>
-                          </span>
-                        </div>
+                        <Attachment key={file.id} size="sm" className="inbox-sent-file" name={file.name} meta={fileSize(file.size)} />
                       ))}
                     </ChatBubble>
                   ))}
@@ -193,16 +189,11 @@ export function InboxModule() {
                     <ul className="inbox-attachments" aria-label="첨부 대기 파일">
                       {pendingFiles.map((file) => (
                         <li key={file.id}>
-                          <Icon name="file" size={14} />
-                          <span title={file.name}>{file.name}</span>
-                          <small>{fileSize(file.size)}</small>
-                          <Button
-                            type="button"
-                            size="xs"
-                            shape="circle"
-                            variant="ghost"
-                            aria-label={`${file.name} 첨부 취소`}
-                            onClick={() => {
+                          <Attachment
+                            size="sm"
+                            name={file.name}
+                            meta={fileSize(file.size)}
+                            onRemove={() => {
                               setAttachments((current) => ({
                                 ...current,
                                 [selected]: (current[selected] ?? []).filter((item) => item.id !== file.id),
@@ -210,9 +201,7 @@ export function InboxModule() {
                               // 누른 버튼이 사라지므로 포커스를 글 칸으로
                               textarea.current?.focus();
                             }}
-                          >
-                            <Icon name="x" size={12} />
-                          </Button>
+                          />
                         </li>
                       ))}
                     </ul>

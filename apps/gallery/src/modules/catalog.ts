@@ -130,7 +130,7 @@ export const moduleCatalog: ModuleDefinition[] = [
     description: '문의별로 답변하고 대화 영역의 크기를 조절하세요.',
     category: '업무 관리',
     icon: 'messages-square',
-    components: ['Card', 'Resizable', 'ChatBubble', 'Avatar', 'FileInput', 'Button', 'Badge', 'Composer'],
+    components: ['Card', 'Resizable', 'ChatBubble', 'Avatar', 'FileInput', 'Attachment', 'Button', 'Badge', 'Composer'],
     source: 'InboxModule.tsx',
     wide: true,
   },

@@ -54,43 +54,24 @@
 .inbox-reply-form [hidden] {
   display: none;
 }
+/* Pending files above the reply field: core Attachment pills that wrap, scrolling past two rows */
 .inbox-attachments {
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
   max-height: 76px;
   overflow-y: auto;
   list-style: none;
   margin: 0 12px 8px;
-  padding: 0;
-  gap: 4px;
-}
-.inbox-attachments li {
-  display: flex;
-  align-items: center;
-  min-width: 0;
-  padding: 3px 6px;
+  padding: 2px;
   gap: 6px;
-  border-radius: var(--nw-radius-sm);
-  background: var(--nw-elevated);
-  font-size: 12px;
 }
-.inbox-attachments li > span {
-  flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.inbox-attachments small {
-  flex-shrink: 0;
-  color: var(--nw-ink-muted);
-}
-.inbox-sent-file {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding-block: 4px;
-}
-.inbox-sent-file span {
+.inbox-attachments > li {
   min-width: 0;
+  max-width: 100%;
+}
+/* A sent file under the reply text in its bubble */
+.inbox-sent-file {
+  margin-top: 6px;
 }
 
 /* ---- Emoji popover ----------------------------------------------------- */
