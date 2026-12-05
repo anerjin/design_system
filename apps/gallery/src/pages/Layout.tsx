@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { Loading } from '@neowave/core';
+import { Loading, Tabs } from '@neowave/core';
 import { PageIdentity } from '../components/PageIdentity';
 import { ThreeColumnLayout } from '../layouts/ThreeColumnLayout';
 import { LoginType1 } from '../layouts/LoginType1';
@@ -20,7 +20,8 @@ import { DocsEditorLayout } from '../layouts/DocsEditorLayout';
 import { TeamChatLayout } from '../layouts/TeamChatLayout';
 import { CourseLayout } from '../layouts/CourseLayout';
 import { CodeStartLayout } from '../layouts/CodeStartLayout';
-import { findLayout } from '../layouts/catalog';
+import { findLayout, layoutTabs, layoutsInTab } from '../layouts/catalog';
+import { layoutHref } from '../router';
 import '../layouts/layouts.css';
 import '../layouts/login-layouts.css';
 
@@ -56,6 +57,26 @@ export function Layout({ layoutId }: { layoutId?: string }) {
   return (
     <section className="layout-page layout-library" aria-label="레이아웃">
       <header className="layout-page-toolbar">
+        {/* 탭을 바꾸면 그 탭의 첫 레이아웃으로 간다 — 주소가 곧 탭이다 */}
+        <Tabs
+          className="layout-page-tabs"
+          variant="box"
+          size="sm"
+          listLabel="레이아웃 분류"
+          panels={false}
+          controls={layout.pageId}
+          activeKey={layout.tab}
+          items={layoutTabs.map((tab) => ({
+            key: tab.id,
+            label: tab.label,
+            title: tab.description,
+            count: layoutsInTab(tab.id).length,
+          }))}
+          onChange={(key) => {
+            const first = layoutsInTab(key as typeof layout.tab)[0];
+            if (first) window.location.hash = `${layoutHref}?layout=${first.pageId}`;
+          }}
+        />
         <h1>{layout.title}</h1>
         <PageIdentity key={layout.pageId} pageId={layout.pageId} compact />
       </header>

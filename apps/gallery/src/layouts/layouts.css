@@ -22,10 +22,18 @@
   min-height: 72px;
   padding: 12px 24px;
 }
+/* [탭] [제목] ··· [PAGE ID] — 탭은 core Tabs(box), 제목은 남는 폭에서 말줄임 */
+.layout-page-tabs {
+  flex-shrink: 0;
+}
 .layout-page-toolbar h1 {
+  flex: 1;
+  min-width: 0;
   margin: 0;
+  overflow: hidden;
   font-size: 20px;
   font-weight: 600;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 .layout-page-toolbar .page-identity-compact {
@@ -46,6 +54,14 @@
   }
 }
 @media (max-width: 540px) {
+  /* 좁으면 탭이 한 줄을 다 쓰고 제목·ID가 그 아래로 */
+  .layout-page-toolbar {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+  .layout-page-tabs {
+    flex-basis: 100%;
+  }
   .layout-page-toolbar h1 {
     font-size: 18px;
   }

@@ -4,34 +4,40 @@ A layout is a whole screen (header, navigation, content, side panels), unlike a 
 module, which is one card. Each one works: state, interactions, empty and error states,
 keyboard access and responsive behavior.
 
-`catalog.ts` lists every layout (`id`, `pageId`, `title`, `group`, `source`) and the
-sidebar group order (`layoutGroups`). `pages/Layout.tsx` maps `id` to its component,
-resolves `#/layout?layout=PAGE-ID` and supplies the gallery toolbar and preview
-container. Without a page ID the first layout (login type 1) is shown and marked current.
+`catalog.ts` lists every layout (`id`, `pageId`, `title`, `tab`, `group`, `source`) and the four
+tabs (`layoutTabs`): **랜딩** (`landing`, website front pages by kind), **시스템** (`system`,
+dashboards and admin screens), **도구** (`tool`, editors, messengers and other apps) and **기타**
+(`etc`, sign-in, sign-up, errors and other pages every site, system or tool needs).
+The toolbar shows the tabs (core `Tabs`, strip only); choosing one opens that tab's first layout,
+so the URL alone decides the tab. The sidebar lists only the current tab, by `group` in catalog
+order (no separate order list). Keep a tab's entries together in `catalog.ts`.
+`pages/Layout.tsx` maps `id` to its component, resolves `#/layout?layout=PAGE-ID` and supplies the
+gallery toolbar and preview container. Without a page ID the first layout (the landing page) is shown.
 
-| Group | Page ID | Title | Files |
+| Tab · Group | Page ID | Title | Files |
 |---|---|---|---|
-| 인증 | `NW-L-LOGIN-1` · `-2` · `-3` | 로그인 타입 1~3 | `LoginType1~3.tsx`, `LoginForm.tsx`, `login-layouts.css` |
-| 대시보드 | `NW-L-DASHBOARD-01` | 대시보드 타입 01 | `DashboardType01.tsx`, `Dashboard*.tsx`, `dashboardData.ts`, `dashboardShared.tsx`, `dashboard.css` |
-| 대시보드 | `NW-L-DASHBOARD-02` | 대시보드 타입 02 | `DashboardType02.tsx`, `dashboardCommerceData.ts`, `dashboardShared.tsx`, `dashboard-commerce.css` |
-| 업무 앱 | `NW-L-THREE-COLUMN` | 3단 레이아웃 | `ThreeColumnLayout.tsx`, `LayoutOptions.tsx`, `LayoutChat.tsx`, `ChatModelPicker.tsx`, `use*.ts`, `three-column.css`, `layout-chat.css`, `chat-model-picker.css` |
-| 업무 앱 | `NW-L-MAIL` | 메일 | `MailLayout.tsx`, `MailData.ts`, `mail.css` |
-| 업무 앱 | `NW-L-SETTINGS` | 설정 | `SettingsLayout.tsx`, `settings.css` |
-| 업무 앱 | `NW-L-KANBAN-BOARD` | 프로젝트 보드 | `KanbanBoardLayout.tsx`, `kanban-board-*.ts(x)`, `kanban-board.css` |
-| 업무 앱 | `NW-L-TEAM-CHAT` | 팀 메신저 | `TeamChatLayout.tsx`, `team-chat-*.ts(x)`, `team-chat.css` |
-| 에디터 | `NW-L-VIDEO-EDITOR` | 비디오 에디터 | `VideoEditorLayout.tsx`, `video-editor-*.ts(x)`, `video-editor.css` |
-| 에디터 | `NW-L-DOCS-EDITOR` | 문서 편집기 | `DocsEditorLayout.tsx`, `docs-editor-*.ts(x)`, `docs-editor.css` |
-| 에디터 | `NW-L-CODE-EDITOR` | 코드 편집기 | `CodeEditorLayout.tsx`, `code-editor-*.ts(x)`, `code-editor.css` |
-| 에디터 | `NW-L-CODE-START` | 코드 편집 시작 | `CodeStartLayout.tsx`, `code-start-*.ts(x)`, `code-start.css` |
-| 콘텐츠 | `NW-L-ARTICLE` | 아티클 | `ArticleLayout.tsx`, `article-*.ts(x)`, `article.css` |
-| 콘텐츠 | `NW-L-LANDING` | 랜딩 페이지 | `LandingLayout.tsx`, `landing-*.ts(x)`, `landing.css` |
-| 콘텐츠 | `NW-L-COURSE` | 온라인 강의 | `CourseLayout.tsx`, `course-*.ts(x)`, `course.css` |
-| 커머스 | `NW-L-STOREFRONT` | 쇼핑몰 | `StorefrontLayout.tsx`, `StorefrontData.ts`, `storefront.css` |
-| 시스템 | `NW-L-ERROR-PAGES` | 오류 페이지 | `ErrorPagesLayout.tsx`, `error-pages.css` |
+| 랜딩 · 제품 | `NW-L-LANDING` | 랜딩 페이지 | `LandingLayout.tsx`, `landing-*.ts(x)`, `landing.css` |
+| 랜딩 · 커머스 | `NW-L-STOREFRONT` | 쇼핑몰 | `StorefrontLayout.tsx`, `StorefrontData.ts`, `storefront.css` |
+| 시스템 · 대시보드 | `NW-L-DASHBOARD-01` | 대시보드 타입 01 | `DashboardType01.tsx`, `Dashboard*.tsx`, `dashboardData.ts`, `dashboardShared.tsx`, `dashboard.css` |
+| 시스템 · 대시보드 | `NW-L-DASHBOARD-02` | 대시보드 타입 02 | `DashboardType02.tsx`, `dashboardCommerceData.ts`, `dashboardShared.tsx`, `dashboard-commerce.css` |
+| 시스템 · 대시보드 | `NW-L-DASHBOARD-03` | 대시보드 타입 03 | `DashboardType03.tsx`, `dashboard-03-*.ts(x)`, `dashboardShared.tsx`, `dashboard-03.css` |
+| 시스템 · 관리 | `NW-L-SETTINGS` | 설정 | `SettingsLayout.tsx`, `settings.css` |
+| 시스템 · 관리 | `NW-L-KANBAN-BOARD` | 프로젝트 보드 | `KanbanBoardLayout.tsx`, `kanban-board-*.ts(x)`, `kanban-board.css` |
+| 도구 · 편집기 | `NW-L-VIDEO-EDITOR` | 비디오 에디터 | `VideoEditorLayout.tsx`, `video-editor-*.ts(x)`, `video-editor.css` |
+| 도구 · 편집기 | `NW-L-DOCS-EDITOR` | 문서 편집기 | `DocsEditorLayout.tsx`, `docs-editor-*.ts(x)`, `docs-editor.css` |
+| 도구 · 편집기 | `NW-L-CODE-EDITOR` | 코드 편집기 | `CodeEditorLayout.tsx`, `code-editor-*.ts(x)`, `code-editor.css` |
+| 도구 · 편집기 | `NW-L-CODE-START` | 코드 편집 시작 | `CodeStartLayout.tsx`, `code-start-*.ts(x)`, `code-start.css` |
+| 도구 · 작업 공간 | `NW-L-THREE-COLUMN` | 3단 레이아웃 | `ThreeColumnLayout.tsx`, `LayoutOptions.tsx`, `LayoutChat.tsx`, `ChatModelPicker.tsx`, `use*.ts`, `three-column.css`, `layout-chat.css`, `chat-model-picker.css` |
+| 도구 · 커뮤니케이션 | `NW-L-TEAM-CHAT` | 팀 메신저 | `TeamChatLayout.tsx`, `team-chat-*.ts(x)`, `team-chat.css` |
+| 도구 · 커뮤니케이션 | `NW-L-MAIL` | 메일 | `MailLayout.tsx`, `MailData.ts`, `mail.css` |
+| 도구 · 학습 | `NW-L-COURSE` | 온라인 강의 | `CourseLayout.tsx`, `course-*.ts(x)`, `course.css` |
+| 기타 · 인증 | `NW-L-LOGIN-1` · `-2` · `-3` | 로그인 타입 1~3 | `LoginType1~3.tsx`, `LoginForm.tsx`, `login-layouts.css` |
+| 기타 · 오류·상태 | `NW-L-ERROR-PAGES` | 오류 페이지 | `ErrorPagesLayout.tsx`, `error-pages.css` |
+| 기타 · 콘텐츠 페이지 | `NW-L-ARTICLE` | 아티클 | `ArticleLayout.tsx`, `article-*.ts(x)`, `article.css` |
 
 ## Adding a layout
 
-1. Add the entry to `catalog.ts` (a `group` from `layoutGroups`) and the component to
+1. Add the entry to `catalog.ts` (a `tab` and a `group` inside it, next to that tab's entries) and the component to
    the `examples` map in `pages/Layout.tsx`.
 2. Put the component in `<Name>Layout.tsx`, its styles in `<id>.css` (imported by the
    component) and helpers in `<id>-*.ts(x)`. **Every class starts with `<id>-`.** Check the

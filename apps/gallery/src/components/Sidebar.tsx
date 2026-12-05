@@ -3,7 +3,7 @@ import { catalogHref, detailHref, docsHref, modulesHref, layoutHref } from '../r
 import { Glyph } from './Glyph';
 import { NavPill } from './NavPill';
 import { defaultModuleCategory, moduleCatalog, moduleCategories } from '../modules/catalog';
-import { layoutCatalog, layoutGroups } from '../layouts/catalog';
+import { findLayout, layoutGroupsIn, layoutsInTab } from '../layouts/catalog';
 export function Sidebar({
   entries,
   activeId,
@@ -82,13 +82,14 @@ export function Sidebar({
           ))}
         </div>
       ) : page === 'layout' ? (
-        // Layouts are listed by group; `#/layout` without an id shows the first layout, so it is current.
-        layoutGroups.map((group) => {
-          const current = activeLayoutId ?? layoutCatalog[0].pageId;
+        // Only the current layout's tab is listed, by group (the tabs above the layout switch tabs).
+        // `#/layout` without an id shows the first layout, so findLayout(undefined) is current.
+        layoutGroupsIn(findLayout(activeLayoutId).tab).map((group) => {
+          const { pageId: current, tab } = findLayout(activeLayoutId);
           return (
             <div className="sidebar-group" key={group}>
               <p className="sidebar-label">{group}</p>
-              {layoutCatalog
+              {layoutsInTab(tab)
                 .filter((layout) => layout.group === group)
                 .map((layout) => (
                   <a
