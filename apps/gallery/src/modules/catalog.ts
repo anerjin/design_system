@@ -528,7 +528,6 @@ export const moduleCatalog: ModuleDefinition[] = [
     source: 'SignInModule.tsx',
   },
   {
-  {
     id: 'seat-picker',
     pageId: 'NW-M-SEAT-PICKER',
     title: '좌석 선택',
@@ -539,6 +538,17 @@ export const moduleCatalog: ModuleDefinition[] = [
     source: 'SeatPickerModule.tsx',
     wide: true,
   },
+  {
+    id: 'menu-options',
+    pageId: 'NW-M-MENU-OPTIONS',
+    title: '메뉴 옵션',
+    description: '필수 · 추가 옵션과 수량을 고르면 가격이 바로 바뀌어요. 요청 사항을 적고 담으세요.',
+    category: '커머스',
+    icon: 'soup',
+    components: ['RadioGroup', 'Radio', 'CheckboxGroup', 'Checkbox', 'Textarea', 'NumberInput', 'SlidingNumber', 'Badge', 'Alert', 'Button', 'Icon'],
+    source: 'MenuOptionsModule.tsx',
+  },
+  {
     id: 'sign-up',
     pageId: 'NW-M-SIGN-UP',
     title: '회원가입',
