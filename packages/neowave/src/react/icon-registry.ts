@@ -247,6 +247,10 @@ import {
   PhoneOff,
   UserX,
   BookmarkCheck,
+  Wallet,
+  PiggyBank,
+  Landmark,
+  Calculator,
 } from 'lucide-react';
 
 export const ICONS = {
@@ -504,6 +508,11 @@ export const ICONS = {
   'phone-off': PhoneOff,
   'user-x': UserX,
   'bookmark-check': BookmarkCheck,
+  // 금융
+  wallet: Wallet,
+  'piggy-bank': PiggyBank,
+  landmark: Landmark,
+  calculator: Calculator,
 } as const;
 export type IconName = keyof typeof ICONS;
 export const ICON_NAMES = Object.keys(ICONS).sort() as IconName[];
