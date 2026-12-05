@@ -543,26 +543,6 @@
   color: var(--nw-ink-muted);
   font-size: var(--nw-text-xs);
 }
-.commerce-order-detail {
-  display: grid;
-  gap: 16px;
-  margin: 0;
-  font-size: var(--nw-text-sm);
-}
-.commerce-order-detail > div {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-}
-.commerce-order-detail dt {
-  color: var(--nw-ink-muted);
-}
-.commerce-order-detail dd {
-  margin: 0;
-  text-align: right;
-}
-
 /* ---- Responsive (container: .layout-example) ------------------------ */
 @container (max-width: 1150px) {
   .commerce-shell {

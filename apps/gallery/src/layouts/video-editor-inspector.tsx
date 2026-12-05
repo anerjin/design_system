@@ -3,7 +3,7 @@
  * 선택한 클립의 종류에 따라 변형·필터·전환·텍스트·오디오 속성을 보여 준다. 값은 즉시 미리보기에 반영된다.
  */
 import { useEffect, useId, useState, type ReactNode } from 'react';
-import { Badge, Button, Icon, Input, Join, Range, Select, type IconName } from '@neowave/core';
+import { Badge, Button, DescriptionList, Icon, Input, Join, Range, Select, type IconName } from '@neowave/core';
 import {
   ASPECTS,
   DEFAULT_FILTERS,
@@ -499,28 +499,21 @@ export function Inspector(props: InspectorProps) {
       </span>
       <p className="video-editor-insp__title">선택한 클립이 없습니다</p>
       <p className="video-editor-insp__sub">타임라인에서 클립을 누르거나, Tab으로 클립에 이동해 속성을 편집하세요.</p>
-      <dl className="video-editor-insp__summary">
-        <div>
-          <dt>전체 길이</dt>
-          <dd>{formatTimecode(end)}</dd>
-        </div>
-        <div>
-          <dt>화면</dt>
-          <dd>
-            {aspect} · {ASPECTS[aspect].w}×{ASPECTS[aspect].h}
-          </dd>
-        </div>
-        <div>
-          <dt>클립</dt>
-          <dd>
-            비디오 {counts.video} · 이미지 {counts.image} · 텍스트 {counts.text} · 오디오 {counts.audio}
-          </dd>
-        </div>
-        <div>
-          <dt>마커</dt>
-          <dd>{doc.markers.length}개</dd>
-        </div>
-      </dl>
+      <DescriptionList
+        size="sm"
+        divided
+        className="video-editor-insp__summary"
+        items={[
+          { key: 'length', label: '전체 길이', value: formatTimecode(end) },
+          { key: 'aspect', label: '화면', value: `${aspect} · ${ASPECTS[aspect].w}×${ASPECTS[aspect].h}` },
+          {
+            key: 'clips',
+            label: '클립',
+            value: `비디오 ${counts.video} · 이미지 ${counts.image} · 텍스트 ${counts.text} · 오디오 ${counts.audio}`,
+          },
+          { key: 'markers', label: '마커', value: `${doc.markers.length}개` },
+        ]}
+      />
     </div>
   );
 }

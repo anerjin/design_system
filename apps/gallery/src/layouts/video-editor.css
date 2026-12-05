@@ -1208,31 +1208,16 @@
 .video-editor-insp__empty .video-editor-insp__sub {
   max-width: 230px;
 }
+/* the summary is a core DescriptionList (sm, divided); this is only its box */
 .video-editor-insp__summary {
-  display: flex;
-  flex-direction: column;
   align-self: stretch;
-  gap: 1px;
-  overflow: hidden;
-  margin: 22px 0 0;
+  margin-top: 22px;
+  padding-inline: 12px;
+  border: var(--nw-border-width) solid var(--nw-line);
   border-radius: var(--nw-radius-md);
-  background: var(--nw-line);
-  text-align: left;
-}
-.video-editor-insp__summary > div {
-  display: grid;
-  grid-template-columns: 72px minmax(0, 1fr);
-  gap: 8px;
-  padding: 9px 12px;
   background: var(--nw-card);
-  font-size: var(--nw-text-xs);
-}
-.video-editor-insp__summary dt {
-  color: var(--nw-ink-muted);
-}
-.video-editor-insp__summary dd {
-  margin: 0;
   font-variant-numeric: tabular-nums;
+  text-align: start;
 }
 .video-editor-insp__empty-head {
   display: flex;

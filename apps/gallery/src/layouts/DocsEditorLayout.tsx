@@ -23,6 +23,7 @@ import {
   ContextMenuContent,
   ContextMenuItem,
   ContextMenuSeparator,
+  DescriptionList,
   Drawer,
   Dropdown,
   Highlight,
@@ -1603,39 +1604,28 @@ export function DocsEditorLayout() {
                   <h3 id={`${baseId}-info`} className="docs-editor-side-label">
                     페이지 정보
                   </h3>
-                  <dl>
-                    <div>
-                      <dt>작성자</dt>
-                      <dd className="docs-editor-info-author">
-                        <Avatar size="xs" initials={author.initials} color={author.color} aria-hidden="true" />
-                        {author.name}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>만든 날</dt>
-                      <dd>{page.createdAt}</dd>
-                    </div>
-                    <div>
-                      <dt>수정 시간</dt>
-                      <dd>{relativeTime(page.updatedAt, now)}</dd>
-                    </div>
-                    <div>
-                      <dt>단어 수</dt>
-                      <dd>
-                        <SlidingNumber value={wordCount} locale="ko-KR" />
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>글자 수</dt>
-                      <dd>
-                        <SlidingNumber value={charCount} locale="ko-KR" />
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>읽는 시간</dt>
-                      <dd>약 {readMinutes}분</dd>
-                    </div>
-                  </dl>
+                  <DescriptionList
+                    size="sm"
+                    layout="row"
+                    className="docs-editor-info-list"
+                    items={[
+                      {
+                        key: 'author',
+                        label: '작성자',
+                        value: (
+                          <span className="docs-editor-info-author">
+                            <Avatar size="xs" initials={author.initials} color={author.color} aria-hidden="true" />
+                            {author.name}
+                          </span>
+                        ),
+                      },
+                      { key: 'created', label: '만든 날', value: page.createdAt },
+                      { key: 'updated', label: '수정 시간', value: relativeTime(page.updatedAt, now) },
+                      { key: 'words', label: '단어 수', value: <SlidingNumber value={wordCount} locale="ko-KR" /> },
+                      { key: 'chars', label: '글자 수', value: <SlidingNumber value={charCount} locale="ko-KR" /> },
+                      { key: 'read', label: '읽는 시간', value: `약 ${readMinutes}분` },
+                    ]}
+                  />
                 </section>
                 <section aria-labelledby={`${baseId}-people`} className="docs-editor-people">
                   <h3 id={`${baseId}-people`} className="docs-editor-side-label">

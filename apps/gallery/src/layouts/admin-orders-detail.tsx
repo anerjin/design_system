@@ -82,7 +82,7 @@ export function OrderDetail({ order, onNote }: { order: Order; onNote: (text: st
             { key: 'subtotal', label: '상품 금액', value: won(subtotal(order)) },
             { key: 'shipping', label: '배송비', value: order.shipping ? won(order.shipping) : '무료' },
             ...(order.discount ? [{ key: 'discount', label: '쿠폰 할인', value: `−${won(order.discount)}` }] : []),
-            { key: 'total', label: <strong>결제 금액</strong>, value: <strong>{won(total(order))}</strong> },
+            { key: 'total', label: '결제 금액', value: won(total(order)), emphasis: true },
             { key: 'method', label: '결제 수단', value: PAYMENT[order.payment] },
             ...(order.refunded
               ? [{ key: 'refunded', label: '환불 금액', value: <span className="admin-orders-refunded">−{won(order.refunded)}</span> }]

@@ -1,6 +1,6 @@
 import './cart.css';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { Alert, Badge, Button, EmptyState, Icon, List, Modal, NumberInput, Progress, SlidingNumber } from '@neowave/core';
+import { Alert, Badge, Button, DescriptionList, EmptyState, Icon, List, Modal, NumberInput, Progress, SlidingNumber } from '@neowave/core';
 import { LiveRegion } from '../shared/announce';
 import { won } from '../shared/format';
 
@@ -175,22 +175,19 @@ export function CartModule({
           </div>
           {/* 수량을 바꾸면 합계와 무료 배송까지 남은 금액을 읽어 준다 */}
           <LiveRegion message={`합계 ${won(subtotal + shipping)}. ${toFree > 0 ? `무료 배송까지 ${won(toFree)} 남았습니다.` : '무료 배송입니다.'}`} />
-          <dl className="cart-totals">
-            <div>
-              <dt>상품 금액</dt>
-              <dd>{won(subtotal)}</dd>
-            </div>
-            <div>
-              <dt>배송비</dt>
-              <dd>{shipping ? won(shipping) : '무료'}</dd>
-            </div>
-            <div className="cart-total">
-              <dt>합계</dt>
-              <dd>
-                <SlidingNumber value={subtotal + shipping} locale="ko-KR" format={{ style: 'currency', currency: 'KRW' }} />
-              </dd>
-            </div>
-          </dl>
+          <DescriptionList
+            layout="row"
+            items={[
+              { key: 'subtotal', label: '상품 금액', value: won(subtotal) },
+              { key: 'shipping', label: '배송비', value: shipping ? won(shipping) : '무료' },
+              {
+                key: 'total',
+                label: '합계',
+                emphasis: true,
+                value: <SlidingNumber value={subtotal + shipping} locale="ko-KR" format={{ style: 'currency', currency: 'KRW' }} />,
+              },
+            ]}
+          />
           <Button color="primary" block disabled={demo && ordered} onClick={() => (onCheckout ? onCheckout() : setOpen(true))}>
             주문하기
           </Button>

@@ -834,27 +834,8 @@
   outline: none;
   box-shadow: var(--nw-focus-ring);
 }
-.docs-editor-info dl {
-  display: grid;
-  gap: 10px;
-  margin: 0;
+.docs-editor-info-list {
   padding-inline: 8px;
-}
-.docs-editor-info dl > div {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: var(--nw-text-xs);
-}
-.docs-editor-info dt {
-  color: var(--nw-ink-muted);
-}
-.docs-editor-info dd {
-  margin: 0;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  text-align: end;
 }
 .docs-editor-info-author {
   display: inline-flex;

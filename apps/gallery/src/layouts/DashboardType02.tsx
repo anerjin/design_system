@@ -6,6 +6,7 @@ import {
   Card,
   Chart,
   CountingNumber,
+  DescriptionList,
   Icon,
   Input,
   Modal,
@@ -523,28 +524,24 @@ export function DashboardType02() {
         }
       >
         {chosenOrder && (
-          <dl className="commerce-order-detail">
-            <div>
-              <dt>고객</dt>
-              <dd>{chosenOrder.name}</dd>
-            </div>
-            <div>
-              <dt>상품</dt>
-              <dd>{chosenOrder.product}</dd>
-            </div>
-            <div>
-              <dt>결제 금액</dt>
-              <dd>{won(chosenOrder.amount)}</dd>
-            </div>
-            <div>
-              <dt>주문 상태</dt>
-              <dd>
-                <Badge variant="soft" size="sm" {...ORDER_BADGE[chosenOrder.status]}>
-                  {orderStatuses[chosenOrder.status]}
-                </Badge>
-              </dd>
-            </div>
-          </dl>
+          <DescriptionList
+            layout="row"
+            divided
+            items={[
+              { key: 'name', label: '고객', value: chosenOrder.name },
+              { key: 'product', label: '상품', value: chosenOrder.product },
+              { key: 'amount', label: '결제 금액', value: won(chosenOrder.amount) },
+              {
+                key: 'status',
+                label: '주문 상태',
+                value: (
+                  <Badge variant="soft" size="sm" {...ORDER_BADGE[chosenOrder.status]}>
+                    {orderStatuses[chosenOrder.status]}
+                  </Badge>
+                ),
+              },
+            ]}
+          />
         )}
       </Modal>
     </div>
