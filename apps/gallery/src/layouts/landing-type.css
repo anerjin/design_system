@@ -1,6 +1,6 @@
 /* 랜딩 글자 체계 — 메인 · 앱 · 에이전시 · 행사 랜딩이 같이 쓴다(루트에 .landing-type). Scope: .landing-type. tokens only.
  *
- * 위계는 굵기 3개 × 글자색 2개 × 크기 7단계로만 만든다. 더 강조하고 싶으면 굵기를 한 단계 올리지 말고
+ * 위계는 굵기 3개 × 글자색 2개 × 크기 8단계로만 만든다. 더 강조하고 싶으면 굵기를 한 단계 올리지 말고
  * 크기를 한 단계 올리거나 색(진한 잉크 ↔ 흐린 잉크)으로 나눈다. 화면 CSS에 굵기 · 크기 숫자를 쓰지 않는다.
  *
  *   굵기  --landing-weight-body(400)     본문 · 설명 · 캡션 — 루트가 정해서 그냥 물려받는다
@@ -11,6 +11,7 @@
  *         어두운 띠는 data-nw-mode="dark"가 같은 두 토큰을 바꾼다.
  *   크기  --landing-text-hero     첫 화면 제목
  *         (섹션 제목)            core SectionHeading size="lg" — 직접 짜지 않는다
+ *         --landing-text-figure  큰 숫자(요금 · 지표 · LandingStats) — 섹션 제목과 비슷한 크기, 굵기는 display
  *         --landing-text-title   카드 · 단계 · 사람 이름 제목
  *         --landing-text-lead    히어로 · 섹션 머리의 설명 문장
  *         --landing-text-body    본문
@@ -29,6 +30,7 @@
   --landing-weight-display: var(--nw-display-weight);
 
   --landing-text-hero: clamp(2.5rem, 1.25rem + 5cqi, 4rem);
+  --landing-text-figure: clamp(2rem, 1.4rem + 2cqi, 2.75rem);
   --landing-text-title: var(--nw-text-lg);
   --landing-text-lead: var(--nw-text-lg);
   --landing-text-body: var(--nw-text-base);
