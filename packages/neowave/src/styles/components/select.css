@@ -62,11 +62,11 @@
     border-color: var(--_border-hover);
   }
 
-  /* :is() keeps the rule alive in browsers that don't know :open */
+  /* Like Input: the border alone shows focus, no outer ring.
+     :is() keeps the rule alive in browsers that don't know :open */
   .nw-select:is(:focus, :open) {
     border-color: var(--_border-focus);
-    outline: var(--nw-focus-width) solid var(--nw-focus-color);
-    outline-offset: var(--nw-focus-offset);
+    outline: none;
   }
 
   /* Placeholder option selected: read as a placeholder */

@@ -61,7 +61,7 @@ const COLOR: Record<ButtonColor, string> = {
 5. 크기 수정자(`--xs`…`--xl`)는 `--nw-control-*` 높이와 `--nw-control-fs-*` 글자 크기를 씁니다.
 6. 포커스는 `:focus-visible { outline: var(--nw-focus-width) solid var(--nw-focus-color); outline-offset: var(--nw-focus-offset); }`로 통일합니다.
    안쪽 링이 필요한 곳(잘리는 목록 항목 등)만 `box-shadow: var(--nw-focus-ring-inset)`.
-   **글자를 입력하는 필드(Input·Textarea·Composer·DatePicker·NumberInput)는 예외** — 바깥 링 없이 테두리 색(`--nw-field-focus`)만 바꾼다.
+   **필드(Input·Textarea·Composer·DatePicker·NumberInput·Select)는 예외** — 바깥 링 없이 테두리 색(`--nw-field-focus`)만 바꾼다.
    안쪽 `<input>`·`<textarea>`는 `outline: none`. 버튼·체크·라디오·탭 같은 나머지는 위 outline 그대로.
 7. 전환은 `transition: <props> var(--nw-transition-fast)`. `prefers-reduced-motion`은 `base.css`가 처리합니다.
 8. 다크 모드·스타일 테마·브랜드는 토큰이 처리합니다. 컴포넌트 CSS에 `[data-theme]`·`[data-nw-mode]`·`[data-nw-theme]`·`[data-nw-brand]` 분기를 쓰지 않습니다.
