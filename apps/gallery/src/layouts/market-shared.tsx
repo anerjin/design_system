@@ -20,8 +20,8 @@ import {
 } from './market-data';
 
 /*
- * 서비스 마켓 공용 — 마켓 홈(NW-L-MARKET-HOME)과 서비스 상세(NW-L-MARKET-SERVICE)가 같이 쓴다.
- *   MarketSite     머리줄(브랜드 · 메뉴 · 검색) + 안에서 스크롤하는 본문 — 틀은 site-frame(SiteFrame)
+ * 서비스 마켓 공용 — 마켓 홈(NW-L-MARKET-HOME) · 서비스 상세(NW-L-MARKET-SERVICE) · 주문 진행(NW-L-MARKET-ORDER)이 같이 쓴다.
+ *   MarketSite     머리줄(브랜드 · 메뉴: 서비스 찾기 · 찜한 서비스 · 주문 관리 · 검색) + 안에서 스크롤하는 본문 — 틀은 site-frame(SiteFrame)
  *   MarketCard     서비스 카드 — 목록 카드 틀(listing-card)에 썸네일 큰 글씨 · 판매자·등급 줄을 얹는다
  *   MarketLevel    판매자 등급 배지(Lv.1 새싹 → Lv.4 장인)
  *   MarketRating   ★ 4.9 (1,284) [· 판매 n건] — ListingRating에 서비스 값을 넘긴다
@@ -30,7 +30,7 @@ import {
 /* ---- 머리줄 + 본문 --------------------------------------------------------- */
 
 export interface MarketSiteProps {
-  /** 'order'는 주문 진행(fa) — 메뉴의 '주문 관리'는 그 페이지가 등록되면 붙인다 */
+  /** 'order'는 주문 진행(NW-L-MARKET-ORDER) — 메뉴의 '주문 관리' */
   current: 'home' | 'service' | 'wish' | 'order';
   /** 홈은 검색어를 직접 다룬다. 없으면 Enter로 홈에 검색어를 넘긴다 */
   search?: { value: string; onChange: (value: string) => void };
@@ -49,6 +49,7 @@ export function MarketSite({ current, search, bodyRef, children }: MarketSitePro
       nav={[
         { label: '서비스 찾기', href: marketHref.home(), current: current === 'home' },
         { label: '찜한 서비스', href: marketHref.home({ view: 'wish' }), current: current === 'wish', count: wishes.length },
+        { label: '주문 관리', href: marketHref.order(), current: current === 'order' },
       ]}
       search={{
         label: '서비스 검색',

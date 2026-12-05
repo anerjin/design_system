@@ -885,12 +885,18 @@ export function toggleWish(id: string): boolean {
 export const marketHref = {
   home: (params: { category?: CategoryId; q?: string; view?: 'wish' } = {}) => layoutPage(MARKET_HOME_ID, params),
   service: (id: string, pkg?: PackageKey) => layoutPage(MARKET_SERVICE_ID, { service: id, package: pkg }),
-  /** 결제를 마친 주문 — &service=id&package=deluxe&options=fast,source&qty=2 (옵션이 없으면 options를 뺀다) */
-  order: (order: { service: string; pkg: PackageKey; options?: readonly string[]; qty?: number }) =>
-    layoutPage(MARKET_ORDER_ID, {
-      service: order.service,
-      package: order.pkg,
-      options: order.options?.length ? order.options.join(',') : undefined,
-      qty: order.qty && order.qty > 1 ? order.qty : undefined,
-    }),
+  /** 결제를 마친 주문 — &service=id&package=deluxe&options=fast,source&qty=2 (옵션이 없으면 options를 뺀다).
+   *  인자 없이는 주문 관리(첫 납품이 도착한 데모 주문) */
+  order: (order?: { service: string; pkg: PackageKey; options?: readonly string[]; qty?: number }) =>
+    layoutPage(
+      MARKET_ORDER_ID,
+      order
+        ? {
+            service: order.service,
+            package: order.pkg,
+            options: order.options?.length ? order.options.join(',') : undefined,
+            qty: order.qty && order.qty > 1 ? order.qty : undefined,
+          }
+        : {},
+    ),
 };

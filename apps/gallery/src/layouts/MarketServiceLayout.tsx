@@ -304,8 +304,17 @@ function MarketServicePage({ service }: { service: MarketService }) {
               <Button variant="surface" size="sm" onClick={() => setCheckout(false)}>
                 닫기
               </Button>
-              <Button as="a" href={marketHref.home()} color="primary" size="sm" onClick={() => setCheckout(false)}>
+              <Button as="a" href={marketHref.home()} variant="outline" size="sm" onClick={() => setCheckout(false)}>
                 다른 서비스 둘러보기
+              </Button>
+              <Button
+                as="a"
+                href={marketHref.order({ service: service.id, pkg: order.pkg, options: order.options, qty: order.qty })}
+                color="primary"
+                size="sm"
+                onClick={() => setCheckout(false)}
+              >
+                주문 진행 보기
               </Button>
             </div>
           }
