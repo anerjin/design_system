@@ -746,7 +746,17 @@ export const moduleCatalog: ModuleDefinition[] = [
     source: 'PhotoGalleryModule.tsx',
     wide: true,
   },
+  {
+    id: 'transactions',
+    pageId: 'NW-M-TRANSACTIONS',
+    title: '거래 내역',
+    description: '기간 · 카테고리로 걸러 날짜별로 보고, 줄을 펼쳐 메모와 카테고리를 고치세요.',
+    category: '금융',
+    icon: 'receipt',
+    components: ['FilterBar', 'Input', 'Select', 'Join', 'CountingNumber', 'HighlightText', 'AutoHeight', 'DescriptionList', 'Alert', 'EmptyState', 'Button', 'Icon'],
+    source: 'TransactionsModule.tsx',
+  },
 ];
 /** 모듈 분류. 모듈 페이지는 항상 한 분류만 보여 준다(첫 분류가 기본). */
-export const moduleCategories = ['대시보드', '업무 관리', '폼 & 설정', '커머스', '커뮤니케이션', '콘텐츠', '인증 & 계정', '관리자', 'AI 어시스턴트', '마케팅', '소셜 & 미디어'];
+export const moduleCategories = ['대시보드', '업무 관리', '폼 & 설정', '커머스', '커뮤니케이션', '콘텐츠', '인증 & 계정', '관리자', 'AI 어시스턴트', '마케팅', '소셜 & 미디어', '금융'];
 export const defaultModuleCategory = moduleCategories[0];

@@ -1,0 +1,227 @@
+/* 거래 내역 (TransactionsModule) — 합계 줄, 거르기, 날짜별 묶음, 펼치는 줄.
+ *
+ * Motion
+ * - 거르기가 바뀌면 줄이 순서대로 떠오른다(nw-rise-in, --i × --nw-stagger). 새로 들어온 줄은 nw-flash.
+ * - 펼치기: core AutoHeight가 높이를 따라가고, 셰브런이 반 바퀴 돈다. 카테고리를 바꾸면 아이콘이 튄다(nw-pop).
+ * - 합계는 core CountingNumber가 세어 간다.
+ * Reduced motion: 거리 · scale은 × --nw-motion(0) — 페이드 · 색만 남는다.
+ */
+.transactions {
+  container: transactions / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+}
+
+/* ---- 합계 ---------------------------------------------------------------------------- */
+.transactions-totals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.transactions-total {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: var(--nw-radius-md);
+  background: var(--nw-elevated);
+}
+.transactions-total strong {
+  overflow: hidden;
+  font-size: var(--nw-text-base);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--nw-weight-strong);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.transactions-total[data-kind='in'] strong,
+.transactions-total[data-kind='plus'] strong {
+  color: var(--nw-success-strong);
+}
+
+.transactions-meta:empty {
+  display: none;
+}
+
+/* ---- 목록 ---------------------------------------------------------------------------- */
+.transactions-list {
+  display: grid;
+  gap: 14px;
+}
+.transactions-day {
+  display: grid;
+  gap: 4px;
+}
+.transactions-day-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  padding: 0 4px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-weight: var(--nw-weight-medium);
+}
+.transactions-day-sum {
+  font-variant-numeric: tabular-nums;
+}
+.transactions-rows {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.transactions-item {
+  border-radius: var(--nw-radius-md);
+  animation: nw-rise-in var(--nw-transition-base) backwards;
+  animation-delay: calc(var(--i, 0) * var(--nw-stagger));
+}
+.transactions-item[data-fresh] {
+  animation:
+    nw-rise-in var(--nw-transition-base) backwards,
+    nw-flash 1.6s var(--nw-ease-out);
+}
+.transactions-item[data-open] {
+  background: var(--nw-elevated);
+}
+.transactions-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px;
+  border: 0;
+  border-radius: var(--nw-radius-md);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color var(--nw-transition-fast);
+}
+.transactions-row:hover {
+  background: var(--nw-card-hover);
+}
+.transactions-row:focus-visible {
+  outline: none;
+  box-shadow: var(--nw-focus-ring);
+}
+.transactions-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--nw-radius-round);
+  background: var(--nw-elevated);
+  color: var(--nw-ink-muted);
+}
+.transactions-item[data-open] .transactions-icon {
+  background: var(--nw-card);
+}
+.transactions-icon[data-kind='in'] {
+  background: color-mix(in oklab, var(--nw-success) 14%, transparent);
+  color: var(--nw-success-strong);
+}
+.transactions-icon[data-changed] {
+  animation: nw-pop var(--nw-spring-bounce);
+}
+.transactions-main {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+.transactions-title,
+.transactions-sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.transactions-title {
+  font-size: var(--nw-text-sm);
+  font-weight: var(--nw-weight-medium);
+}
+.transactions-sub {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.transactions-amount {
+  font-size: var(--nw-text-sm);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--nw-weight-strong);
+  white-space: nowrap;
+}
+.transactions-amount[data-kind='in'] {
+  color: var(--nw-success-strong);
+}
+.transactions-amount[data-kind='transfer'] {
+  color: var(--nw-ink-muted);
+  font-weight: var(--nw-weight-medium);
+}
+.transactions-chevron {
+  color: var(--nw-ink-subtle);
+  transition: rotate var(--nw-transition-base);
+}
+.transactions-row[aria-expanded='true'] .transactions-chevron {
+  rotate: 180deg;
+}
+
+/* ---- 펼친 줄 -------------------------------------------------------------------------- */
+.transactions-detail {
+  display: grid;
+  gap: 12px;
+  padding: 4px 12px 12px 50px;
+}
+.transactions-detail-fields {
+  display: grid;
+  grid-template-columns: minmax(8rem, 12rem) minmax(0, 1fr);
+  gap: 10px;
+  align-items: end;
+}
+.transactions-field {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.transactions-same {
+  justify-self: start;
+}
+.transactions-more {
+  justify-self: center;
+}
+
+/* 카드 한 칸(좁음) */
+@container transactions (max-width: 420px) {
+  .transactions-totals {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding: 4px 0;
+    border-radius: var(--nw-radius-md);
+    background: var(--nw-elevated);
+  }
+  .transactions-total {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 4px 12px;
+    background: none;
+  }
+  .transactions-total strong {
+    font-size: var(--nw-text-sm);
+  }
+  .transactions-row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .transactions-chevron {
+    display: none;
+  }
+  .transactions-detail {
+    padding-inline-start: 12px;
+  }
+  .transactions-detail-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
