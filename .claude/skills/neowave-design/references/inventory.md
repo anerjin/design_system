@@ -26,6 +26,7 @@
 | 지표 숫자 | `Stat`(카드 안에서는 `bare`, 작은 카드 하나에 지표 하나면 `size="sm"` — 값이 카드 폭을 따라 줄고 설명이 줄바꿈, 증감 알약 `items[].delta` — `{ value, format, goodWhen }`) · KPI 카드 줄은 갤러리 `layouts/MetricCards.tsx` · 차트 `Chart`(Chart.js, 색은 토큰, 카드 제목과 겹치면 `hideTitle`) · 범례 `Legend`(색을 안 주면 Chart 계열 순서, `onToggle`이면 켜고 끄는 버튼) |
 | 진행률 | `Progress`(라벨·막대·값 한 줄 `layout="inline"`, 단계 폼의 "3 / 8"은 `layout="inline" showValue formatValue` — 막대 옆 글자를 화면 CSS로 만들지 않는다, 칸 나뉜 막대·비밀번호 강도 `segments`) · 원형 `RadialProgress` · 단계 `Steps` · 시간 흐름 `Timeline` |
 | 상태 점 / 글자 붙은 상태 / 안 읽은 수·개수 | `Status` / `Badge` / `Badge count={n} max={99}`(한 자리면 원, 넘으면 `99+`) |
+| 분류 태그(트랙·분야·종류·제품 — 상태가 아닌 구분) | `Badge category={1…6} variant="soft"`(분류색 `--nw-cat-N` 짝). 같은 종류는 늘 같은 번호. 직접 칠하면 `var(--nw-cat-N-soft)` 바탕 + `var(--nw-cat-N-strong)` 글자, 점·막대는 `var(--nw-cat-N)`(Status `fill`) |
 | 사람 | `Avatar`(`name`이면 이니셜 자동, `size` 2xs~xl — `--_size`를 덮지 않는다) · 겹친 줄 `AvatarGroup` · 아바타+이름+한 줄 `AvatarLabel` · 알림 수 `Indicator` |
 | 숫자가 세어 올라감 / 자리 굴림 / 카운트다운 | `CountingNumber` / `SlidingNumber` / `Countdown`(글자 사이에 끼우면 `variant="inline"`), 남은 시간 상자는 `CountdownTimer`(문장 옆 한 줄 "2일 03:12:09"는 `size="sm"` — 화면 CSS로 글자 크기를 줄이지 않는다) |
 | 높이가 부드럽게 바뀌는 상자, 접기 | `AutoHeight` · 하나 접기 `Collapse` · 여럿 `Accordion`(사이드바 목차는 `variant="flush"` + `headingLevel`, 열림 제어 `activeIds`/`onChange`) |
