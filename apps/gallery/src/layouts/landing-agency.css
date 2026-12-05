@@ -1,0 +1,684 @@
+/* 에이전시 랜딩 (LandingAgencyLayout) — owner: 31. Scope every rule under .landing-agency-… classes; tokens only.
+ *
+ * The site frame (sticky header, section bands, reveal, footer) is landing-site.css; this file only places
+ * this page's parts. The root is the landing-site container, so widths answer to @container landing-site.
+ *
+ * Motion
+ *  - Hero: each headline line rises out of its own mask (translate 105% × --nw-motion, staggered);
+ *    the numbers count up once visible (CountingNumber).
+ *  - Work: changing a filter remounts the grid — cards rise one after another (nw-rise-in, --nw-stagger).
+ *    Hover (fine pointers): the cover zooms inside its frame, the arrow slides up-right, the card lifts.
+ *  - Case dialog: moving to the previous/next case fades the new one in.
+ *  - Contact: the sent panel pops in (--nw-spring-pop); its check bounces.
+ * Reduced motion: every distance and starting scale is × --nw-motion (0) — things only fade.
+ */
+
+/* ---- Hero ---------------------------------------------------------------- */
+.landing-agency-hero {
+  padding-block: clamp(40px, 6cqi, 96px) clamp(48px, 6cqi, 88px);
+}
+.landing-agency-hero-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 28px;
+  padding: 6px 14px 6px 12px;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-pill);
+  font-size: var(--nw-text-sm);
+  font-weight: var(--nw-weight-medium);
+  animation: nw-fade-in var(--nw-duration-slow) var(--nw-ease-out) both;
+}
+.landing-agency-hero-title {
+  display: grid;
+  margin: 0;
+  font-family: var(--nw-font-heading);
+  font-size: clamp(2.75rem, 7.6cqi, 7.25rem);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: var(--nw-tracking-display);
+}
+.landing-agency-hero-title:focus {
+  outline: none;
+}
+.landing-agency-hero-line {
+  display: block;
+  padding-bottom: 0.06em;
+  overflow: hidden;
+}
+.landing-agency-hero-line > span {
+  display: inline-block;
+  animation: landing-agency-line calc(var(--nw-duration-slow) * 2) var(--nw-ease-out-expo) both;
+  animation-delay: calc(120ms + var(--i, 0) * 110ms);
+}
+.landing-agency-hero-line:last-child > span {
+  color: var(--nw-ink-muted);
+}
+@keyframes landing-agency-line {
+  from {
+    opacity: 0;
+    translate: 0 calc(var(--nw-motion) * 105%);
+  }
+}
+.landing-agency-hero-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px 48px;
+  margin-top: clamp(28px, 4cqi, 48px);
+  animation: nw-rise-in var(--nw-duration-slow) var(--nw-ease-out) 480ms both;
+}
+.landing-agency-hero-lead {
+  max-width: 36rem;
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-lg);
+  line-height: 1.65;
+}
+.landing-agency-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.landing-agency-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: clamp(40px, 6cqi, 80px) 0 0;
+  border-top: var(--nw-border-width) solid var(--nw-line);
+}
+.landing-agency-stats > div {
+  display: grid;
+  gap: 4px;
+  padding: 24px 24px 0 0;
+}
+.landing-agency-stats > div + div {
+  padding-inline-start: 24px;
+  border-inline-start: var(--nw-border-width) solid var(--nw-line);
+}
+.landing-agency-stats dt {
+  order: 1;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-sm);
+}
+.landing-agency-stats dd {
+  margin: 0;
+  font-family: var(--nw-font-heading);
+  font-size: clamp(2rem, 4cqi, 3.25rem);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--nw-tracking-tight);
+}
+.landing-agency-clients {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 12px 32px;
+  margin-top: clamp(40px, 5cqi, 64px);
+}
+.landing-agency-clients p {
+  margin: 0;
+  color: var(--nw-ink-subtle);
+  font-size: var(--nw-text-xs);
+  font-weight: var(--nw-weight-medium);
+}
+.landing-agency-clients ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 32px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.landing-agency-clients li {
+  color: var(--nw-ink-muted);
+  font-family: var(--nw-font-heading);
+  font-size: var(--nw-text-lg);
+  font-weight: 700;
+  letter-spacing: var(--nw-tracking-tight);
+}
+
+/* ---- Work: filters + grid ------------------------------------------------ */
+.landing-agency-work {
+  display: grid;
+  gap: 24px;
+}
+.landing-agency-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.landing-agency-industry {
+  width: min(100%, 180px);
+}
+.landing-agency-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-flow: dense;
+  gap: 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.landing-agency-grid > li {
+  display: grid;
+  min-width: 0;
+  animation: nw-rise-in var(--nw-duration-slow) var(--nw-ease-out) both;
+  animation-delay: calc(var(--i, 0) * var(--nw-stagger) * 2);
+}
+.landing-agency-grid > li[data-wide] {
+  grid-column: span 2;
+}
+.landing-agency-card {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  overflow: hidden;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-lg);
+  background: var(--nw-card);
+  transition:
+    translate var(--nw-transition-base),
+    box-shadow var(--nw-transition-base),
+    border-color var(--nw-transition-base);
+}
+.landing-agency-card:has(.landing-agency-card-button:focus-visible) {
+  box-shadow: var(--nw-focus-ring);
+}
+.landing-agency-card:has(.landing-agency-card-button:active) {
+  scale: var(--nw-scale-press);
+}
+.landing-agency-card-body {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: 18px 20px 20px;
+}
+.landing-agency-card-meta,
+.landing-agency-card-summary {
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-sm);
+}
+.landing-agency-card-title {
+  margin: 0;
+  font-size: var(--nw-text-xl);
+  letter-spacing: var(--nw-tracking-tight);
+}
+.landing-agency-card-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+/* The title button covers the whole card, so the card is one click target */
+.landing-agency-card-button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.landing-agency-card-button:focus-visible {
+  outline: none;
+}
+.landing-agency-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.landing-agency-card-arrow {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--nw-radius-round);
+  background: var(--nw-elevated);
+  color: var(--nw-ink);
+  box-shadow: var(--nw-shadow-sm);
+  transition: rotate var(--nw-spring-pop);
+}
+@media (hover: hover) and (pointer: fine) {
+  .landing-agency-card:hover {
+    border-color: var(--nw-line-strong);
+    box-shadow: var(--nw-shadow-hover);
+    translate: 0 calc(var(--nw-motion) * -4px);
+  }
+  .landing-agency-card:hover .landing-agency-cover {
+    scale: calc(1 + var(--nw-motion) * 0.04);
+  }
+  .landing-agency-card:hover .landing-agency-card-arrow {
+    rotate: calc(var(--nw-motion) * 45deg);
+  }
+}
+
+/* ---- Covers (grayscale patterns; flip with the theme) -------------------- */
+.landing-agency-cover {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  aspect-ratio: 16 / 10;
+  padding: 18px 20px;
+  background-color: var(--nw-elevated);
+  transition: scale calc(var(--nw-duration-slow) * 1.5) var(--nw-ease-out);
+}
+/* Twice as wide, same height as its neighbours' covers (plus the gap) */
+.landing-agency-grid > li[data-wide] .landing-agency-cover {
+  aspect-ratio: 33 / 10;
+}
+.landing-agency-cover[data-large] {
+  aspect-ratio: 21 / 8;
+  border-radius: var(--nw-radius-box);
+  animation: nw-fade-in var(--nw-duration-base) var(--nw-ease-out);
+}
+.landing-agency-cover-mark {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--nw-radius-tile);
+  background: var(--nw-ink);
+  color: var(--nw-canvas);
+  font-family: var(--nw-font-heading);
+  font-size: var(--nw-text-2xl);
+  font-weight: 800;
+  box-shadow: var(--nw-shadow-md);
+}
+.landing-agency-cover--rings {
+  background: repeating-radial-gradient(circle at 80% 120%, var(--nw-tone-4) 0 10px, var(--nw-elevated) 10px 26px);
+}
+.landing-agency-cover--grid {
+  background:
+    linear-gradient(var(--nw-line-strong) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(90deg, var(--nw-line-strong) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(160deg, var(--nw-elevated), var(--nw-surface));
+}
+.landing-agency-cover--stripes {
+  background: repeating-linear-gradient(135deg, var(--nw-surface) 0 14px, var(--nw-tone-4) 14px 28px);
+}
+.landing-agency-cover--arc {
+  background:
+    radial-gradient(circle at 70% 160%, transparent 0 44%, var(--nw-tone-3) 44.5% 52%, transparent 52.5%),
+    radial-gradient(circle at 70% 160%, transparent 0 60%, var(--nw-tone-4) 60.5% 66%, transparent 66.5%),
+    linear-gradient(var(--nw-elevated), var(--nw-surface));
+}
+.landing-agency-cover--dots {
+  background:
+    radial-gradient(circle, var(--nw-tone-3) 2px, transparent 2.5px) 0 0 / 18px 18px,
+    var(--nw-elevated);
+}
+.landing-agency-cover--blocks {
+  background: conic-gradient(var(--nw-tone-4) 25%, var(--nw-surface) 0 50%, var(--nw-elevated) 0 75%, var(--nw-tone-3) 0) 0 0 /
+    64px 64px;
+}
+
+/* ---- Case dialog ---------------------------------------------------------- */
+.landing-agency-case {
+  display: grid;
+  gap: 20px;
+}
+.landing-agency-case-facts {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.landing-agency-case-story {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.landing-agency-case-story h3 {
+  margin: 0 0 6px;
+  font-size: var(--nw-text-base);
+}
+.landing-agency-case-story p {
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-sm);
+  line-height: 1.7;
+}
+.landing-agency-case-results {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.landing-agency-case-results li {
+  display: grid;
+  gap: 2px;
+  padding: 16px;
+  border-radius: var(--nw-radius-box);
+  background: var(--nw-surface);
+}
+.landing-agency-case-results strong {
+  font-family: var(--nw-font-heading);
+  font-size: var(--nw-text-3xl);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--nw-tracking-tight);
+}
+.landing-agency-case-results span {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-sm);
+}
+.landing-agency-case-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+}
+.landing-agency-case-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.landing-agency-case-count {
+  min-width: 3.5em;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-sm);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+/* ---- Services (core Accordion on the dark band) -------------------------- */
+.landing-agency-service-title {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 20px;
+  font-size: clamp(var(--nw-text-xl), 2.6cqi, var(--nw-text-3xl));
+  letter-spacing: var(--nw-tracking-tight);
+}
+.landing-agency-service-num {
+  color: var(--nw-ink-subtle);
+  font-family: var(--nw-font-mono);
+  font-size: var(--nw-text-sm);
+  font-weight: var(--nw-weight-body);
+}
+.landing-agency-service {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 16px 40px;
+  padding: 4px 0 12px 44px;
+}
+.landing-agency-service-text {
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-base);
+  line-height: 1.7;
+}
+.landing-agency-service-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: 8px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--nw-text-sm);
+}
+.landing-agency-service-list li {
+  display: flex;
+  gap: 8px;
+}
+.landing-agency-service-list svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--nw-success-strong);
+}
+.landing-agency-service-foot {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 8px 20px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-sm);
+}
+.landing-agency-service-foot > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.landing-agency-service-foot > :last-child {
+  margin-inline-start: auto;
+}
+
+/* ---- Team ------------------------------------------------------------------ */
+.landing-agency-team {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.landing-agency-member {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+  padding: 28px 16px 24px;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-lg);
+  background: var(--nw-card);
+  text-align: center;
+}
+.landing-agency-member p {
+  margin: 0;
+}
+.landing-agency-member > :first-child {
+  margin-bottom: 12px;
+}
+.landing-agency-member-name {
+  font-weight: var(--nw-weight-strong);
+}
+.landing-agency-member-role {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-sm);
+}
+.landing-agency-member-line {
+  margin-top: 8px;
+  color: var(--nw-ink-subtle);
+  font-size: var(--nw-text-sm);
+}
+.landing-agency-hiring {
+  border-style: dashed;
+  background: transparent;
+}
+.landing-agency-hiring-icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: var(--nw-radius-tile);
+  background: var(--nw-surface);
+}
+.landing-agency-hiring > :last-child {
+  margin-top: 12px;
+}
+
+/* ---- Contact ---------------------------------------------------------------- */
+.landing-agency-contact {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
+  align-items: start;
+  gap: clamp(24px, 5cqi, 72px);
+}
+.landing-agency-contact-info {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+.landing-agency-contact-lead {
+  margin: 0 0 8px;
+  font-size: var(--nw-text-lg);
+  line-height: 1.6;
+}
+.landing-agency-contact-reply {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-sm);
+}
+.landing-agency-contact-list {
+  display: grid;
+  gap: 16px;
+  width: 100%;
+  margin: 16px 0 0;
+  padding-top: 20px;
+  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
+}
+.landing-agency-contact-list dt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.landing-agency-contact-list dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 0;
+  font-size: var(--nw-text-sm);
+  font-weight: var(--nw-weight-medium);
+}
+.landing-agency-contact-panel {
+  padding: clamp(20px, 3cqi, 36px);
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-xl);
+  background: var(--nw-card);
+  box-shadow: var(--nw-shadow-sm);
+}
+.landing-agency-form {
+  display: grid;
+  gap: 24px;
+}
+.landing-agency-fieldset > .nw-fieldset__content {
+  gap: 20px;
+}
+.landing-agency-form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 16px;
+}
+.landing-agency-field {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+}
+.landing-agency-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+}
+.landing-agency-form-note {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.landing-agency-sent {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding-block: 24px;
+  text-align: center;
+  animation: nw-pop var(--nw-spring-pop);
+}
+.landing-agency-sent h3 {
+  margin: 0;
+  font-size: var(--nw-text-2xl);
+}
+.landing-agency-sent h3:focus {
+  outline: none;
+}
+.landing-agency-sent p {
+  max-width: 28rem;
+  margin: 0;
+  color: var(--nw-ink-muted);
+}
+.landing-agency-sent-icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--nw-radius-round);
+  background: color-mix(in srgb, var(--nw-success) 16%, transparent);
+  color: var(--nw-success-strong);
+  animation: nw-pop var(--nw-spring-bounce) 120ms both;
+}
+.landing-agency-sent-summary {
+  width: min(100%, 360px);
+  margin-block: 8px;
+  text-align: start;
+}
+
+/* ---- Narrow ----------------------------------------------------------------- */
+@container landing-site (max-width: 960px) {
+  .landing-agency-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .landing-agency-contact {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .landing-agency-service {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container landing-site (max-width: 640px) {
+  .landing-agency-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .landing-agency-grid > li[data-wide] {
+    grid-column: auto;
+  }
+  .landing-agency-grid > li[data-wide] .landing-agency-cover {
+    aspect-ratio: 16 / 10;
+  }
+  .landing-agency-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .landing-agency-stats > div + div {
+    padding-inline-start: 0;
+    border-inline-start: 0;
+  }
+  .landing-agency-stats > div {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    padding: 14px 0;
+    border-bottom: var(--nw-border-width) solid var(--nw-line);
+  }
+  .landing-agency-stats dt {
+    order: 0;
+  }
+  .landing-agency-form-row,
+  .landing-agency-case-story,
+  .landing-agency-service-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .landing-agency-case-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .landing-agency-service {
+    padding-inline-start: 0;
+  }
+  .landing-agency-service-foot > :last-child {
+    margin-inline-start: 0;
+  }
+  .landing-agency-industry {
+    width: 100%;
+  }
+}

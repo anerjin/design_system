@@ -38,6 +38,14 @@ export const layoutCatalog = [
     source: 'LandingAppLayout.tsx',
   },
   {
+    id: 'landing-agency',
+    pageId: 'NW-L-LANDING-AGENCY',
+    title: '에이전시',
+    tab: 'landing',
+    group: '포트폴리오',
+    source: 'LandingAgencyLayout.tsx',
+  },
+  {
     id: 'dashboard-01',
     pageId: 'NW-L-DASHBOARD-01',
     title: '대시보드 타입 01',

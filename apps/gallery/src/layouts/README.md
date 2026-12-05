@@ -19,6 +19,7 @@ gallery toolbar and preview container. Without a page ID the first layout (the l
 | 랜딩 · 제품 | `NW-L-LANDING` | 랜딩 페이지 | `LandingLayout.tsx`, `landing-data.ts`, `landing-product.tsx`, `landing.css` |
 | 랜딩 · 커머스 | `NW-L-STOREFRONT` | 쇼핑몰 | `StorefrontLayout.tsx`, `StorefrontData.ts`, `storefront.css` |
 | 랜딩 · 제품 | `NW-L-LANDING-APP` | 앱 소개 | `LandingAppLayout.tsx`, `landing-app-*.ts(x)`, `landing-app.css`, 공용 틀 `landing-site.tsx`·`landing-site.css` |
+| 랜딩 · 포트폴리오 | `NW-L-LANDING-AGENCY` | 에이전시 | `LandingAgencyLayout.tsx`, `landing-agency-*.ts(x)`, `landing-agency.css`, 공용 틀 `landing-site.*` |
 | 시스템 · 대시보드 | `NW-L-DASHBOARD-01` | 대시보드 타입 01 | `DashboardType01.tsx`, `Dashboard*.tsx`, `dashboardData.ts`, `dashboardShared.tsx`, `dashboard.css` |
 | 시스템 · 대시보드 | `NW-L-DASHBOARD-02` | 대시보드 타입 02 | `DashboardType02.tsx`, `dashboardCommerceData.ts`, `dashboardShared.tsx`, `dashboard-commerce.css` |
 | 시스템 · 대시보드 | `NW-L-DASHBOARD-03` | 대시보드 타입 03 | `DashboardType03.tsx`, `dashboard-03-*.ts(x)`, `dashboardShared.tsx`, `dashboard-03.css` |
@@ -200,6 +201,11 @@ Every one keeps its data in memory for the mounted example and contacts no servi
   (MockupPhone) whose habit list really checks off, FeaturesModule, three-step how-to on core Tabs
   with a changing phone screen, reviews filtered by score bars (EmptyState when none), FaqModule,
   CtaBannerModule, and a download dialog (store choice, QR, text-me-a-link form with validation).
+- **에이전시** (`LandingAgencyLayout`): design studio ‘결’ — a headline that rises line by line, counted
+  stats and clients; work grid filtered by service chips and industry (EmptyState with reset) opening a
+  case dialog (previous/next, “ask about a similar project”); services on an Accordion in a dark band;
+  team cards with a hiring card; contact details with copy and an inquiry form (validation that focuses
+  the first error, sending, sent summary). Asking from a case or a service preselects it in the form.
 - **비디오 에디터** (`VideoEditorLayout`): top bar (rename, autosave, undo/redo history,
   aspect ratio, export Modal with progress), media bin (drag to a track or add at the
   playhead, simulated import, effect presets), preview (clip under the playhead with text,
