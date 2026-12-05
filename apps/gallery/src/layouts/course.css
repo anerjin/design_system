@@ -214,8 +214,9 @@
   width: calc(var(--size) * 0.26cqi);
   height: 9cqi;
   border-radius: 3px; /* art */
-  background: color-mix(in srgb, var(--nw-info) 55%, transparent);
-  box-shadow: inset 0 0 0 1px var(--nw-info);
+  /* 그림 속 '선택 · 강조'는 회색 강조색 — 상태색은 상태에만(색 강의의 견본 info만 예외: 그 토큰 자체를 보여 준다) */
+  background: color-mix(in srgb, var(--nw-accent) 55%, transparent);
+  box-shadow: inset 0 0 0 1px var(--nw-accent);
 }
 .course-art-spacing small,
 .course-art-type small,
@@ -314,8 +315,8 @@
   stroke-dasharray: 4 6;
 }
 .course-art-dot {
-  fill: var(--nw-info);
-  stroke: color-mix(in srgb, var(--nw-info) 30%, transparent);
+  fill: var(--nw-accent);
+  stroke: color-mix(in srgb, var(--nw-accent) 30%, transparent);
   stroke-width: 8;
   stroke-dasharray: none;
   offset-path: path('M10 110 C 70 110, 80 10, 230 10');
@@ -371,7 +372,7 @@
   background: var(--nw-tone-2);
 }
 .course-art-code > span:nth-child(3n + 1) {
-  background: color-mix(in srgb, var(--nw-info) 70%, transparent);
+  background: color-mix(in srgb, var(--nw-accent) 70%, transparent);
 }
 .course-art-intro {
   display: grid;
