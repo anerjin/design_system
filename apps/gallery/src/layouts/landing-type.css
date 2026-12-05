@@ -4,7 +4,8 @@
  * 크기를 한 단계 올리거나 색(진한 잉크 ↔ 흐린 잉크)으로 나눈다. 화면 CSS에 굵기 · 크기 숫자를 쓰지 않는다.
  *
  *   굵기  --landing-weight-body(400)     본문 · 설명 · 캡션 — 루트가 정해서 그냥 물려받는다
- *         --landing-weight-title(600)    카드 제목 · 작은 제목 · 이름 · 가격 같은 강조
+ *         --landing-weight-title(600)    카드 제목 · 작은 제목 · 이름 · 가격 같은 강조 (core 제목 — Card · Accordion · Modal … — 과
+ *                                        모듈 제목도 --nw-heading-weight로 이 값을 따른다)
  *         --landing-weight-display(700)  히어로 · 섹션 제목 · 큰 숫자 (core SectionHeading · Stat도 이 값)
  *         버튼 · 탭 · 배지 글자는 core가 정한다(--nw-weight-ui).
  *   색    --nw-ink(제목 · 강조) · --nw-ink-muted(본문 · 설명 · 캡션) 둘뿐. 회색을 더 만들거나 투명도로 흐리게 하지 않는다.
@@ -21,8 +22,10 @@
  *   자간  큰 제목 --nw-tracking-display(이 범위에서 -0.025em) · 제목 --nw-tracking-tight · 본문 0.
  */
 .landing-type {
-  /* core 역할 토큰 — SectionHeading 제목 · Stat 값이 이 범위에서 한 단계 가볍고 덜 좁아진다 */
+  /* core 역할 토큰 — SectionHeading 제목 · Stat 값이 이 범위에서 한 단계 가볍고 덜 좁아진다,
+   * core 컴포넌트 · 모듈의 제목은 title 굵기로 */
   --nw-display-weight: 700;
+  --nw-heading-weight: var(--landing-weight-title);
   --nw-tracking-display: -0.025em;
 
   --landing-weight-body: 400;
