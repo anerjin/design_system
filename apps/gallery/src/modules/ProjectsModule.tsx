@@ -10,9 +10,17 @@ export function ProjectsModule() {
         <Badge color="secondary" variant="soft">
           웹사이트 리뉴얼
         </Badge>
-        <span className="module-small">{count} / 4 완료</span>
       </div>
-      <Progress value={count} max={4} color="primary" size="sm" showValue aria-label="프로젝트 완료율" />
+      <Progress
+        value={count}
+        max={4}
+        color="primary"
+        size="sm"
+        layout="inline"
+        showValue
+        formatValue={(value, max) => `${value} / ${max} 완료`}
+        aria-label="프로젝트 완료율"
+      />
       <div className="module-stack">
         {tasks.map((task, index) => (
           <Checkbox

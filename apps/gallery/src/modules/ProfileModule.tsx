@@ -79,7 +79,7 @@ export function ProfileModule() {
             <Avatar
               src={draft.photo || undefined}
               alt="내 프로필"
-              initials={draft.name || '나'}
+              name={draft.name || '나'}
               size="sm"
               color="primary"
             />
