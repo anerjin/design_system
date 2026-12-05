@@ -13,6 +13,7 @@ const meta: Meta<typeof Countdown> = {
       props: [
         { name: 'value', type: 'number', description: '0~99만 표현할 수 있다' },
         { name: 'label', type: 'string', description: '스크린리더용 설명' },
+        { name: 'variant', type: 'default | inline', defaultValue: 'default', description: 'inline = 문장 속 숫자(재전송 대기 등)' },
         { name: 'target', type: 'Date', description: 'CountdownTimer가 세는 목표 시각' },
         { name: 'showDays', type: 'boolean', defaultValue: 'true', description: 'CountdownTimer 전용' },
       ],
@@ -30,6 +31,22 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   args: { value: 42 },
   render: (args) => <span className="ex-mono" style={{ fontSize: 'var(--nw-text-5xl)', lineHeight: 'var(--nw-text-5xl-leading)' }}><Countdown {...args} /></span>,
+};
+
+/** `variant="inline"` — 문장 속 숫자. 본문 크기 그대로, 고정폭·진한 글자로 둘레 글자와 구분한다 */
+export const Inline: Story = {
+  render: function InlineStory() {
+    const [wait, setWait] = useState(30);
+    useEffect(() => {
+      const timer = setInterval(() => setWait((n) => (n > 0 ? n - 1 : 30)), 1000);
+      return () => clearInterval(timer);
+    }, []);
+    return (
+      <p className="ex-caption" style={{ margin: 0 }}>
+        <Countdown variant="inline" value={wait} label={`${wait}초`} />초 뒤에 다시 보낼 수 있습니다
+      </p>
+    );
+  },
 };
 
 /** 숫자가 바뀔 때 굴러가는 애니메이션이 붙는다 */

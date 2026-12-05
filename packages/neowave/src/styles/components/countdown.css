@@ -7,6 +7,8 @@
  * Line height is pinned to 1em on the moving parts so text utilities such as
  * `text-4xl` on the wrapper cannot misalign the column.
  *
+ * .nw-countdown--inline: a number inside a sentence ("30초 뒤에 …") — body size, ink, mono, numeral weight.
+ *
  * Motion: the columns roll with `translate` (compositor only) on --nw-ease-in-out.
  * The roll time is multiplied by --nw-motion, so under reduced motion the digits
  * change in place.
@@ -15,6 +17,12 @@
   .nw-countdown {
     display: inline-flex;
     line-height: 1em;
+  }
+
+  .nw-countdown--inline {
+    color: var(--nw-ink);
+    font-family: var(--nw-font-mono);
+    font-weight: var(--nw-weight-numeral);
   }
 
   .nw-countdown > * {

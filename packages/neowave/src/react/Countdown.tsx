@@ -1,6 +1,13 @@
 import React, { forwardRef, useEffect, useRef, useState } from 'react';
 import { cx } from './utils';
 
+export type CountdownVariant = 'default' | 'inline';
+
+const VARIANT: Record<CountdownVariant, string | undefined> = {
+  default: undefined,
+  inline: 'nw-countdown--inline',
+};
+
 export interface CountdownProps extends React.HTMLAttributes<HTMLSpanElement> {
   /**
    * 표시할 숫자 (0~99). CSS가 `--value`로 숫자 열을 굴려서 보여준다.
@@ -9,6 +16,12 @@ export interface CountdownProps extends React.HTMLAttributes<HTMLSpanElement> {
 
   /** 스크린리더용 설명 */
   label?: string;
+  /**
+   * 모양. inline은 문장 속 숫자(“30초 뒤에 다시 보낼 수 있습니다”) — 본문 크기 그대로,
+   * 고정폭 글꼴·진한 글자로 둘레 글자와 구분한다.
+   * @default 'default'
+   */
+  variant?: CountdownVariant;
 }
 
 /**
@@ -20,11 +33,13 @@ export interface CountdownProps extends React.HTMLAttributes<HTMLSpanElement> {
  * @example
  * ```tsx
  * <Countdown value={42} label="42초 남음" />
+ * <Countdown variant="inline" value={wait} label={`${wait}초`} />초 뒤에 다시 보낼 수 있습니다
  * ```
  */
 export const Countdown = forwardRef<HTMLSpanElement, CountdownProps>(({
   value,
   label,
+  variant = 'default',
   className,
   style,
   ...props
@@ -32,7 +47,7 @@ export const Countdown = forwardRef<HTMLSpanElement, CountdownProps>(({
   const clamped = Math.min(Math.max(Math.trunc(value), 0), 99);
 
   return (
-    <span ref={ref} className={cx('nw-countdown', className)} {...props}>
+    <span ref={ref} className={cx('nw-countdown', VARIANT[variant], className)} {...props}>
       <span
         style={{ '--value': clamped, ...style } as React.CSSProperties}
         aria-live="polite"

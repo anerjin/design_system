@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useState } from 'react';
 import { act, render } from '@testing-library/react';
-import { CountdownTimer } from '../src/react/Countdown';
+import { Countdown, CountdownTimer } from '../src/react/Countdown';
 
 const START = new Date(2025, 0, 1, 12, 0, 0).getTime();
 
@@ -91,5 +91,14 @@ describe('CountdownTimer — onComplete와 target (audit #6)', () => {
 
     expect(first).not.toHaveBeenCalled();
     expect(second).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('Countdown variant', () => {
+  it('inline은 리터럴 클래스를, 기본은 아무것도 더하지 않는다', () => {
+    const { container, rerender } = render(<Countdown value={5} />);
+    expect(container.firstElementChild?.className).toBe('nw-countdown');
+    rerender(<Countdown value={5} variant="inline" className="x" />);
+    expect(container.firstElementChild?.className).toBe('nw-countdown nw-countdown--inline x');
   });
 });

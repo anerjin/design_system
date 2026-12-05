@@ -75,7 +75,7 @@ export { Collapse } from './Collapse';
 export type { CollapseProps, CollapseIcon, CollapseVariant } from './Collapse';
 
 export { Countdown, CountdownTimer } from './Countdown';
-export type { CountdownProps, CountdownTimerProps } from './Countdown';
+export type { CountdownProps, CountdownTimerProps, CountdownVariant } from './Countdown';
 
 export { Diff } from './Diff';
 export type { DiffProps } from './Diff';
