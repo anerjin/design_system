@@ -34,12 +34,12 @@
   overscroll-behavior: contain;
 }
 /* While the sidebar width animates, the scroller keeps its width (set inline) and reflows once at the end.
-   Growing past its track it is clipped by .dashboard-03 (overflow: hidden). */
+   Growing past its track it is clipped by .dashboard-03 (overflow: hidden).
+   The content uses the scroller's full width — no max-width, so wide screens get wider cards, not a gutter. */
 .dashboard-03-content {
   --dashboard-03-pad: 28px;
   display: grid;
   gap: 20px;
-  max-width: 1480px;
   padding: 24px var(--dashboard-03-pad) 40px;
 }
 
