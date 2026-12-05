@@ -152,32 +152,8 @@
   outline-offset: 4px;
   border-radius: var(--nw-radius-xs);
 }
-.commerce-heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-}
-.commerce-heading p {
-  margin: 0 0 8px;
-  color: var(--nw-secondary-strong);
-  font-size: var(--nw-text-xs);
-  font-weight: 600;
-  letter-spacing: calc(var(--nw-overline-tracking) * 1.75);
-}
-.commerce-heading h2 {
-  margin: 0 0 6px;
-  font-size: var(--nw-text-2xl);
-  font-weight: var(--nw-weight-strong);
-  letter-spacing: var(--nw-tracking-tight);
-  line-height: var(--nw-text-2xl-leading);
-}
-.commerce-heading span {
-  color: var(--nw-ink-muted);
-  font-size: var(--nw-control-fs-sm);
-}
-.commerce-heading > .nw-select {
+/* The head is SectionHeading variant="page"; only the period select's width is set here */
+.commerce-period {
   width: 140px;
 }
 
@@ -724,10 +700,11 @@
   }
 }
 @container commerce-main (max-width: 440px) {
-  .commerce-heading h2 {
-    font-size: var(--nw-text-xl);
-  }
-  .commerce-heading > .nw-select {
+  .commerce-heading > .nw-section-heading__actions {
     width: 100%;
+  }
+  .commerce-period {
+    flex: 1;
+    width: auto;
   }
 }

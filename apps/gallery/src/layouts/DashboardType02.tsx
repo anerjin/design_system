@@ -11,6 +11,7 @@ import {
   Modal,
   Progress,
   RadialProgress,
+  SectionHeading,
   Select,
   Stat,
   Table,
@@ -222,26 +223,28 @@ export function DashboardType02() {
 
       <div className="commerce-content">
         <section ref={nav.refs.overview} className="commerce-section" aria-labelledby={`${id}-overview`}>
-          <div className="commerce-heading">
-            <div>
-              <p>STORE ANALYTICS</p>
-              <h2 id={`${id}-overview`} tabIndex={-1} data-section-heading>
-                스토어의 성장을 한눈에.
-              </h2>
-              <span>매출부터 고객의 다음 구매까지, 오늘의 흐름을 확인하세요.</span>
-            </div>
-            <Select
-              size="sm"
-              aria-label="커머스 조회 기간"
-              value={period}
-              onChange={(event) => {
-                const next = event.target.value as CommercePeriod;
-                setPeriod(next);
-                setNotice(`${commerceReports[next].label} 기준으로 지표와 차트를 갱신했습니다.`);
-              }}
-              options={Object.entries(commerceReports).map(([value, item]) => ({ value, label: item.label }))}
-            />
-          </div>
+          <SectionHeading
+            variant="page"
+            className="commerce-heading"
+            eyebrow="STORE ANALYTICS"
+            title="스토어의 성장을 한눈에."
+            description="매출부터 고객의 다음 구매까지, 오늘의 흐름을 확인하세요."
+            titleProps={{ id: `${id}-overview`, tabIndex: -1, 'data-section-heading': true }}
+            actions={
+              <Select
+                className="commerce-period"
+                size="sm"
+                aria-label="커머스 조회 기간"
+                value={period}
+                onChange={(event) => {
+                  const next = event.target.value as CommercePeriod;
+                  setPeriod(next);
+                  setNotice(`${commerceReports[next].label} 기준으로 지표와 차트를 갱신했습니다.`);
+                }}
+                options={Object.entries(commerceReports).map(([value, item]) => ({ value, label: item.label }))}
+              />
+            }
+          />
           <div className="commerce-metrics">
             {metrics.map((metric, index) => (
               <Card key={metric.id} size="sm" className="commerce-metric" style={stagger(index)}>

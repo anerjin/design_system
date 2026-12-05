@@ -158,37 +158,8 @@
   gap: var(--dashboard-gap);
   padding: var(--dashboard-pad) var(--dashboard-pad) 0;
 }
-.dashboard-heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-}
-.dashboard-heading p {
-  margin: 0 0 8px;
-  color: var(--nw-ink-muted);
-  font-size: var(--nw-text-xs);
-  font-weight: 600;
-  letter-spacing: calc(var(--nw-overline-tracking) * 1.5);
-}
-.dashboard-heading h2 {
-  margin: 0 0 6px;
-  font-size: var(--nw-text-2xl);
-  font-weight: var(--nw-weight-strong);
-  letter-spacing: var(--nw-tracking-tight);
-  line-height: var(--nw-text-2xl-leading);
-}
-.dashboard-heading span {
-  color: var(--nw-ink-muted);
-  font-size: var(--nw-control-fs-sm);
-}
-.dashboard-heading-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.dashboard-heading-actions > .nw-select {
+/* The head is SectionHeading variant="page"; only the period select's width is set here */
+.dashboard-period {
   width: 128px;
 }
 
@@ -758,13 +729,10 @@
   .dashboard-primary-charts {
     grid-template-columns: minmax(0, 1fr);
   }
-  .dashboard-heading h2 {
-    font-size: var(--nw-text-xl);
-  }
-  .dashboard-heading-actions {
+  .dashboard-heading > .nw-section-heading__actions {
     width: 100%;
   }
-  .dashboard-heading-actions > .nw-select {
+  .dashboard-period {
     flex: 1;
     width: auto;
   }

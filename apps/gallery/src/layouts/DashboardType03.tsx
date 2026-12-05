@@ -11,7 +11,7 @@
  */
 import './dashboard-03.css';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { Badge, Button, Icon, Join, Legend as CoreLegend, Select, Toggle } from '@neowave/core';
+import { Badge, Button, Icon, Join, Legend as CoreLegend, SectionHeading, Select, Toggle } from '@neowave/core';
 import { notify } from '../shared/toast';
 import { WorkspaceSidebar } from './WorkspaceSidebar';
 import { WORKSPACE } from './workspace-sidebar-data';
@@ -78,7 +78,6 @@ export function DashboardType03() {
   const uid = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const mainRef = useRef<HTMLDivElement>(null);
-  const headingRef = useRef<HTMLHeadingElement>(null);
   const chipsRef = useRef<HTMLDivElement>(null);
   const [filters, setFilters] = useState<Filters>(INITIAL);
   const [applied, setApplied] = useState<Filters>(INITIAL);
@@ -168,7 +167,7 @@ export function DashboardType03() {
     requestAnimationFrame(() => {
       const chips = chipsRef.current?.querySelectorAll<HTMLElement>('.nw-badge__close');
       if (chips?.length) chips[Math.min(index, chips.length - 1)].focus();
-      else headingRef.current?.focus();
+      else document.getElementById(`${uid}-title`)?.focus();
     });
   };
 
@@ -244,16 +243,14 @@ export function DashboardType03() {
       <WorkspaceSidebar {...WORKSPACE} activeKey="analytics">
         <div ref={mainRef} className="dashboard-03-main" role="region" aria-labelledby={`${uid}-title`}>
           <div className="dashboard-03-content">
-            <header className="dashboard-03-head">
-              <p className="dashboard-03-eyebrow">
-                <Icon name="smartphone" size={14} aria-hidden="true" />
-                {WORKSPACE.projects.find((p) => p.key === WORKSPACE.activeProjectKey)?.label}
-              </p>
-              <h2 id={`${uid}-title`} ref={headingRef} tabIndex={-1} className="dashboard-03-title">
-                분석
-              </h2>
-              <p className="dashboard-03-lead">제품 사용과 팀 전달 지표를 한 화면에서 봅니다. 2026년 12월 4일 기준.</p>
-            </header>
+            <SectionHeading
+              variant="page"
+              eyebrow={WORKSPACE.projects.find((p) => p.key === WORKSPACE.activeProjectKey)?.label}
+              eyebrowIcon={<Icon name="smartphone" size={14} />}
+              title="분석"
+              description="제품 사용과 팀 전달 지표를 한 화면에서 봅니다. 2026년 12월 4일 기준."
+              titleProps={{ id: `${uid}-title`, tabIndex: -1, className: 'dashboard-03-title' }}
+            />
 
             <div className="dashboard-03-filters" role="group" aria-label="필터">
               <Join segmented role="group" aria-label="기간" className="dashboard-03-periods">

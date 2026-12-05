@@ -77,32 +77,13 @@
 }
 
 /* ---- Head & filters --------------------------------------------------------- */
-.dashboard-03-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0 0 6px;
-  color: var(--nw-ink-muted);
-  font-size: var(--nw-text-xs);
-  font-weight: 600;
-}
-.dashboard-03-title {
-  margin: 0;
-  font-size: var(--nw-text-2xl);
-  font-weight: var(--nw-weight-strong);
-  letter-spacing: var(--nw-tracking-tight);
-  line-height: var(--nw-text-2xl-leading);
-}
+/* The head is SectionHeading variant="page"; the title takes focus when the last filter chip goes */
 .dashboard-03-title:focus {
   outline: none;
 }
 .dashboard-03-title:focus-visible {
   border-radius: var(--nw-radius-xs);
   box-shadow: var(--nw-focus-ring);
-}
-.dashboard-03-lead {
-  margin: 4px 0 0;
-  color: var(--nw-ink-muted);
 }
 
 .dashboard-03-filters {

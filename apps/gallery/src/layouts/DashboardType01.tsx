@@ -12,6 +12,7 @@ import {
   Label,
   Modal,
   Progress,
+  SectionHeading,
   Select,
   SlidingNumber,
   Stat,
@@ -314,34 +315,36 @@ export function DashboardType01() {
           </Badge>
         </header>
         <section ref={nav.refs.overview} className="dashboard-section dashboard-overview" aria-labelledby={`${id}-overview`}>
-          <div className="dashboard-heading">
-            <div>
-              <p>OVERVIEW</p>
-              <h2 id={`${id}-overview`} tabIndex={-1} data-section-heading>
-                팀의 오늘을 한눈에.
-              </h2>
-              <span>프로젝트의 흐름을 확인하고, 다음 작업을 이어가세요.</span>
-            </div>
-            <div className="dashboard-heading-actions">
-              <Select
-                aria-label="대시보드 조회 기간"
-                size="sm"
-                value={period}
-                onChange={(event) => {
-                  const next = event.target.value as DashboardPeriod;
-                  setPeriod(next);
-                  setAnnouncement(`${dashboardPeriods[next].label} 기준으로 지표와 차트를 갱신했습니다.`);
-                }}
-                options={Object.entries(dashboardPeriods).map(([value, item]) => ({
-                  value,
-                  label: item.label,
-                }))}
-              />
-              <Button color="primary" size="sm" onClick={() => setCreateOpen(true)}>
-                <Icon name="plus" size={15} />새 프로젝트
-              </Button>
-            </div>
-          </div>
+          <SectionHeading
+            variant="page"
+            className="dashboard-heading"
+            eyebrow="OVERVIEW"
+            title="팀의 오늘을 한눈에."
+            description="프로젝트의 흐름을 확인하고, 다음 작업을 이어가세요."
+            titleProps={{ id: `${id}-overview`, tabIndex: -1, 'data-section-heading': true }}
+            actions={
+              <>
+                <Select
+                  className="dashboard-period"
+                  aria-label="대시보드 조회 기간"
+                  size="sm"
+                  value={period}
+                  onChange={(event) => {
+                    const next = event.target.value as DashboardPeriod;
+                    setPeriod(next);
+                    setAnnouncement(`${dashboardPeriods[next].label} 기준으로 지표와 차트를 갱신했습니다.`);
+                  }}
+                  options={Object.entries(dashboardPeriods).map(([value, item]) => ({
+                    value,
+                    label: item.label,
+                  }))}
+                />
+                <Button color="primary" size="sm" onClick={() => setCreateOpen(true)}>
+                  <Icon name="plus" size={15} />새 프로젝트
+                </Button>
+              </>
+            }
+          />
           <div className="dashboard-metrics">
             {metrics.map((item, index) => (
               <Card key={item.id} variant="border" size="sm" className="dashboard-metric" style={stagger(index)}>
