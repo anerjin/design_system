@@ -1,0 +1,266 @@
+/* 게시판 공용(board-shared.tsx) — owner: 54. Every class starts with board-; tokens only.
+ *
+ *   .board                 page frame (BoardFrame): head + main; inline-size container "board"
+ *   .board-head            board name (link to the list) · description | actions
+ *   .board-marks           after a title: [comments] · N · attachment · image · lock
+ *   .board-meta            author · date · views · recommends (· comments), muted, "·" between
+ *   .board-table           list (core Table wide, core List two-line cards below 640px)
+ *   .board-body            post body (simple markdown) — read at 16px
+ *
+ * Motion: rows and cards come from core Table/List. The new mark is a static pill.
+ */
+.board {
+  container: board / inline-size;
+  min-width: 0;
+  min-height: max(600px, calc(100dvh - var(--shell-header, 56px) - 72px));
+  background: var(--nw-card);
+  color: var(--nw-ink);
+  font-size: var(--nw-text-sm);
+}
+
+/* ---- Head ---------------------------------------------------------------------------- */
+.board-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding: 20px 24px 16px;
+  border-bottom: var(--nw-border-width) solid var(--nw-line);
+}
+.board-head-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.board-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  border-radius: var(--nw-radius-sm);
+  color: var(--nw-ink);
+  font-size: var(--nw-text-lg);
+  font-weight: var(--nw-weight-strong);
+  line-height: var(--nw-text-lg-leading);
+  text-decoration: none;
+}
+.board-name:focus-visible {
+  outline: none;
+  box-shadow: var(--nw-focus-ring);
+}
+.board-head-description {
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.board-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.board-main {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  padding: 16px 24px 32px;
+}
+
+/* ---- Title marks ---------------------------------------------------------------------- */
+.board-title {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  min-width: 0;
+}
+.board-title-link {
+  min-width: 0;
+  border-radius: var(--nw-radius-xs);
+  color: var(--nw-ink);
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+.board-title-link:visited:not([data-pinned]) {
+  color: var(--nw-ink-muted);
+}
+.board-title-link[aria-current='page'] {
+  font-weight: var(--nw-weight-strong);
+}
+.board-title-link[data-locked] {
+  color: var(--nw-ink-muted);
+}
+@media (hover: hover) and (pointer: fine) {
+  .board-title-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+.board-title-link:focus-visible {
+  outline: none;
+  box-shadow: var(--nw-focus-ring);
+}
+.board-marks {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--nw-ink-muted);
+}
+.board-marks:empty {
+  display: none;
+}
+.board-mark-comments {
+  color: var(--nw-info-strong);
+  font-size: var(--nw-text-xs);
+  font-weight: var(--nw-weight-strong);
+  font-variant-numeric: tabular-nums;
+}
+.board-mark-new {
+  display: inline-grid;
+  place-items: center;
+  width: 1rem;
+  height: 1rem;
+  border-radius: var(--nw-radius-xs);
+  background: var(--nw-error);
+  color: var(--nw-error-content);
+  font-size: 0.625rem;
+  font-weight: var(--nw-weight-strong);
+  line-height: 1;
+}
+.board-mark {
+  display: inline-flex;
+}
+
+/* ---- Meta ----------------------------------------------------------------------------- */
+.board-meta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 6px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+.board-meta > * + *::before {
+  content: '·';
+  margin-inline-end: 6px;
+  color: var(--nw-ink-subtle);
+}
+.board-meta-author {
+  color: var(--nw-ink);
+}
+
+/* ---- Table / cards -------------------------------------------------------------------- */
+.board-table {
+  min-width: 0;
+}
+.board-row-pinned {
+  background: color-mix(in srgb, var(--nw-ink) 4%, transparent);
+}
+.board-current {
+  display: inline-flex;
+  color: var(--nw-ink);
+}
+.board-card-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.board-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 6px;
+  font-size: var(--nw-text-xs);
+}
+.board-card-meta > .board-meta::before {
+  content: '·';
+  color: var(--nw-ink-subtle);
+}
+
+/* ---- Body ----------------------------------------------------------------------------- */
+.board-body {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  font-size: var(--nw-text-base);
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+.board-body > * {
+  margin: 0;
+}
+.board-body :is(h2, h3, h4, h5) {
+  margin-top: 8px;
+  font-size: var(--nw-text-lg);
+  font-weight: var(--nw-weight-strong);
+  line-height: var(--nw-text-lg-leading);
+}
+.board-body :is(h4, h5) {
+  font-size: var(--nw-text-base);
+}
+.board-body :is(ul, ol) {
+  display: grid;
+  gap: 4px;
+  padding-inline-start: 1.5em;
+}
+.board-body blockquote {
+  padding: 4px 0 4px 14px;
+  border-inline-start: 3px solid var(--nw-line-strong);
+  color: var(--nw-ink-muted);
+}
+.board-body code {
+  padding: 0.1em 0.35em;
+  border-radius: var(--nw-radius-xs);
+  background: color-mix(in srgb, var(--nw-ink) 8%, transparent);
+  font-family: var(--nw-font-mono);
+  font-size: 0.875em;
+}
+.board-body pre {
+  overflow-x: auto;
+  padding: 12px 14px;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-md);
+  background: var(--nw-elevated);
+  font-size: var(--nw-text-sm);
+  line-height: 1.6;
+}
+.board-body pre code {
+  padding: 0;
+  background: none;
+}
+.board-body-figure {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+}
+.board-body-figure img {
+  max-width: 100%;
+  max-height: 28rem;
+  border-radius: var(--nw-radius-md);
+  object-fit: contain;
+}
+.board-body-placeholder {
+  display: grid;
+  place-items: center;
+  width: min(100%, 32rem);
+  aspect-ratio: 16 / 9;
+  border: var(--nw-border-width) dashed var(--nw-line-strong);
+  border-radius: var(--nw-radius-md);
+  background: var(--nw-elevated);
+  color: var(--nw-ink-subtle);
+}
+.board-body-figure figcaption {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+
+@container board (max-width: 560px) {
+  .board-head {
+    padding: 16px 16px 12px;
+  }
+  .board-main {
+    padding: 12px 16px 24px;
+  }
+}
