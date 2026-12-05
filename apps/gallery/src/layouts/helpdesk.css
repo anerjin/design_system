@@ -114,12 +114,6 @@
 .helpdesk-queue-refresh {
   margin-inline-start: auto;
 }
-.helpdesk-views {
-  width: 100%;
-}
-.helpdesk-views > .nw-button {
-  flex: 1 1 0;
-}
 .helpdesk-views-count {
   margin-inline-start: 4px;
   font-variant-numeric: tabular-nums;

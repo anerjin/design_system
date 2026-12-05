@@ -115,7 +115,7 @@ export function HelpdeskQueue({
             {!refreshing && <Icon name="refresh-cw" size={16} />}
           </Button>
         </div>
-        <Join segmented role="group" aria-label="담당으로 거르기" className="helpdesk-views">
+        <Join segmented fill role="group" aria-label="담당으로 거르기">
           {VIEWS.map((view) => (
             <Button key={view.value} size="sm" aria-pressed={filter.view === view.value} onClick={() => set('view', view.value)}>
               {view.label}
