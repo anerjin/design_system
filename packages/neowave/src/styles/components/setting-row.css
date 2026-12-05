@@ -1,0 +1,75 @@
+/* NEOWAVE SettingRow — one setting: (icon) name + description | control
+ *
+ *   .nw-setting-row                  flex row; the control wraps below when the text needs the room
+ *     .nw-setting-row__icon          decorative tile (icon prop)
+ *     .nw-setting-row__text
+ *       .nw-setting-row__label       <label for> the control (or a span it is labelled by)
+ *       .nw-setting-row__desc        muted; the control's aria-describedby
+ *     .nw-setting-row__control       pushed to the end
+ *
+ * Spacing between rows and dividers belong to the screen. Motion: when the control is disabled the
+ * text dims (opacity, --nw-transition-fast); the control brings its own motion.
+ */
+@layer components {
+  .nw-setting-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.25rem;
+    min-width: 0;
+  }
+
+  .nw-setting-row__icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: var(--nw-radius-tile);
+    background: var(--nw-elevated);
+    color: var(--nw-ink);
+  }
+
+  .nw-setting-row__text {
+    display: grid;
+    flex: 1 1 12rem;
+    gap: 0.125rem;
+    min-width: 0;
+    transition: opacity var(--nw-transition-fast);
+  }
+
+  .nw-setting-row__label {
+    color: var(--nw-ink);
+    font-size: var(--nw-control-fs-sm);
+    font-weight: var(--nw-weight-ui);
+    line-height: 1.5;
+  }
+  label.nw-setting-row__label {
+    cursor: pointer;
+  }
+
+  .nw-setting-row__desc {
+    color: var(--nw-ink-muted);
+    font-size: var(--nw-control-fs-xs);
+    line-height: 1.5;
+  }
+
+  .nw-setting-row__control {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    min-width: 0;
+    max-width: 100%;
+    margin-inline-start: auto;
+  }
+
+  .nw-setting-row:has(> .nw-setting-row__control :disabled) > .nw-setting-row__text {
+    opacity: 0.5;
+  }
+  .nw-setting-row:has(> .nw-setting-row__control :disabled) label.nw-setting-row__label {
+    cursor: not-allowed;
+  }
+}
