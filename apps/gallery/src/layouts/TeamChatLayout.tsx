@@ -678,6 +678,7 @@ export function TeamChatLayout() {
   return (
     <div ref={root} className="team-chat" data-narrow={narrow || undefined} data-thread={thread ? true : undefined}>
       <Drawer
+        fill
         className="team-chat-drawer"
         open={narrow && drawerOpen}
         onOpenChange={setDrawerOpen}

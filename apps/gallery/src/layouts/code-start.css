@@ -33,12 +33,7 @@
   font-size: var(--nw-text-sm);
 }
 
-.code-start-drawer {
-  height: 100%;
-  grid-template-rows: minmax(0, 1fr);
-}
 .code-start-drawer-panel {
-  height: 100%;
   width: min(300px, calc(100% - 48px));
 }
 

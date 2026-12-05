@@ -47,12 +47,7 @@
 }
 
 /* ---- Drawer (side view under 900px) --------------------------------------------- */
-.code-editor-drawer {
-  height: 100%;
-  grid-template-rows: minmax(0, 1fr);
-}
 .code-editor-drawer-panel {
-  height: 100%;
   width: min(320px, calc(100% - 48px));
 }
 .code-editor-drawer-body {

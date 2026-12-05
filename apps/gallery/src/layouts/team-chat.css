@@ -32,12 +32,7 @@
 }
 
 /* Drawer (narrow only): the core's full-screen overlay — focus, Esc, inert and dialog role come from Drawer */
-.team-chat-drawer {
-  height: 100%;
-  grid-template-rows: minmax(0, 1fr);
-}
 .team-chat-drawer-panel {
-  height: 100%;
   width: min(328px, calc(100% - 48px));
   overflow: hidden;
 }

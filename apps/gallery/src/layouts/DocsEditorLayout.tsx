@@ -1337,6 +1337,7 @@ export function DocsEditorLayout() {
       }}
     >
       <Drawer
+        fill
         className="docs-editor-drawer"
         open={narrow && drawerOpen}
         onOpenChange={setDrawerOpen}

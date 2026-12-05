@@ -493,6 +493,7 @@ export function CodeStartLayout() {
   return (
     <div ref={root} className="code-start" data-narrow={narrow || undefined}>
       <Drawer
+        fill
         className="code-start-drawer"
         open={narrow && drawerOpen}
         onOpenChange={setDrawerOpen}

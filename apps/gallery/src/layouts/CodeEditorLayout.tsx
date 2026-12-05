@@ -1036,6 +1036,7 @@ export function CodeEditorLayout() {
   return (
     <div ref={root} className="code-editor" data-narrow={narrow || undefined} data-compact={compact || undefined}>
       <Drawer
+        fill
         className="code-editor-drawer"
         open={narrow && drawerOpen}
         onOpenChange={setDrawerOpen}
