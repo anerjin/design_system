@@ -39,6 +39,7 @@ export interface CartModuleProps {
   /**
    * 최소 주문 금액. 상품 금액이 이보다 적으면 진행 상자가 이 금액까지 남은 돈을 보여 주고
    * 주문하기가 막힌다(아래에 "₩15,000부터 주문할 수 있어요"). 채우면 무료 배송 진행으로 돌아간다.
+   * shippingFee가 0이고(포장 주문 등) 최소 금액도 채웠으면 진행 상자를 그리지 않는다.
    */
   minOrder?: number;
   /** 배송비 줄의 이름(배달팁 …). 주면 무료 배송 문장도 "<이름> 무료까지"로 바뀐다 @default '배송비' */
@@ -169,7 +170,8 @@ export function CartModule({
               };
             })}
           />
-          {/* 최소 주문 금액을 못 채웠으면 그것부터, 채웠으면 무료 배송까지 */}
+          {/* 최소 주문 금액을 못 채웠으면 그것부터, 채웠으면 무료 배송까지(배송비가 아예 없으면 상자 없음) */}
+          {(toMin > 0 || shippingFee > 0) && (
           <div className="cart-free">
             {toMin > 0 ? (
               <p className="cart-free-text">
@@ -197,6 +199,7 @@ export function CartModule({
               aria-label={toMin > 0 ? '최소 주문 금액까지 담은 금액' : `${freeName}까지 담은 금액`}
             />
           </div>
+          )}
           {/* 수량을 바꾸면 합계와 최소 주문 · 무료 배송까지 남은 금액을 읽어 준다 */}
           <LiveRegion
             message={`합계 ${won(subtotal + shipping)}. ${
