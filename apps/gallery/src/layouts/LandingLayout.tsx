@@ -1,4 +1,5 @@
 import './landing.css';
+import './landing-type.css';
 import {
   useCallback,
   useEffect,
@@ -334,7 +335,7 @@ export function LandingLayout() {
   return (
     <div
       ref={rootRef}
-      className="landing"
+      className="landing landing-type"
       data-scrolled={scrolled || undefined}
       // CSS may hide unrevealed elements only when the observer can show them again. Set from the first
       // render so elements start hidden instead of fading out after a visible first paint.

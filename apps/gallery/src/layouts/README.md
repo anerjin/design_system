@@ -380,6 +380,10 @@ Every one keeps its data in memory for the mounted example and contacts no servi
   (ghost at the top, glass once scrolled, current section from scrolling, ☰ when narrow), section bands
   on core SectionHeading, scroll reveal (`[data-reveal]`), `&section=` deep links and core Footer.
   A landing page passes its brand, sections and footer columns; it never copies the header or footer.
+- **랜딩 글자 체계** (`landing-type.css`, `.landing-type` on every landing root incl. `LandingLayout`): three weights
+  (body 400 · title 600 · display 700 — core SectionHeading and Stat follow via `--nw-display-weight`), two text
+  colours (`--nw-ink`, `--nw-ink-muted`) and a seven-step size scale (`--landing-text-*`, section titles = SectionHeading lg).
+  Landing CSS uses these roles, never a raw font-weight or px size; poster-style display type may differ in size only.
 - **앱 소개** (`LandingAppLayout`): habit app ‘루티’ — hero with store buttons and a phone
   (MockupPhone) whose habit list really checks off, FeaturesModule, three-step how-to on core Tabs
   with a changing phone screen, reviews filtered by score bars (EmptyState when none), FaqModule,

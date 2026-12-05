@@ -1,4 +1,5 @@
 import './landing-site.css';
+import './landing-type.css';
 import {
   createContext,
   useCallback,
@@ -224,7 +225,7 @@ export function LandingSite({ pageId, className, brand, sections, actions, foote
     <LandingSiteContext.Provider value={context}>
       <div
         ref={rootRef}
-        className={join('landing-site', className)}
+        className={join('landing-site landing-type', className)}
         // CSS hides unrevealed elements only when the observer can show them again
         data-reveal-ready={canObserve || undefined}
       >
