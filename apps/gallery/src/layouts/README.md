@@ -36,6 +36,7 @@ gallery toolbar and preview container. Without a page ID the first layout (the l
 | 시스템 · 관리 | `NW-L-ADMIN-ORDERS` | 주문 관리 | `AdminOrdersLayout.tsx`, `admin-orders-*.ts(x)`, `admin-orders.css` (+ AdminConsole, MetricCards) |
 | 시스템 · 관리 | `NW-L-INVOICES` | 청구 | `InvoicesLayout.tsx`, `invoices-*.ts(x)`, `invoices.css`, 모듈 `InvoiceModule`(작성·`InvoicePaper`) (+ AdminConsole, MetricCards) |
 | 시스템 · 관리 | `NW-L-ADMIN-LOGS` | 로그 탐색 | `AdminLogsLayout.tsx`, `admin-logs-*.ts(x)`, `admin-logs.css` (+ AdminConsole) |
+| 시스템 · 고객 지원 | `NW-L-HELPDESK` | 고객 지원 | `HelpdeskLayout.tsx`, `helpdesk-data.ts`, `helpdesk-queue.tsx`, `helpdesk-thread.tsx`, `helpdesk-customer.tsx`, `helpdesk.css` |
 | 도구 · 편집기 | `NW-L-VIDEO-EDITOR` | 비디오 에디터 | `VideoEditorLayout.tsx`, `video-editor-*.ts(x)`, `video-editor.css` |
 | 도구 · 편집기 | `NW-L-DOCS-EDITOR` | 문서 편집기 | `DocsEditorLayout.tsx`, `docs-editor-*.ts(x)`, `docs-editor.css` |
 | 도구 · 편집기 | `NW-L-CODE-EDITOR` | 코드 편집기 | `CodeEditorLayout.tsx`, `code-editor-*.ts(x)`, `code-editor.css` |
@@ -264,6 +265,15 @@ Every one keeps its data in memory for the mounted example and contacts no servi
   service Select, 15m/1h/24h range (skeleton while it "loads"), level chips with counts and a
   stacked histogram whose bars narrow the time window. Rows expand to attributes with "same
   trace only" and JSON copy. Live tail appends every 2.5s; `/` search, `L` live, `?` shortcuts.
+- **고객 지원** (`HelpdeskLayout`, `helpdesk-data.ts` · `-queue` · `-thread` · `-customer`): a ticket queue
+  (내 티켓 / 미배정 / 전체 with counts, search by number, subject or customer, status and priority Selects, rows
+  sorted by the SLA clock with remaining or overdue time) → the conversation (customer messages, replies, dashed
+  internal notes with @mentions from `shared/mention`, status/assignment records) with status, priority and
+  assignee Selects (saving spinner, a record line, the changed ticket stays listed until you pick another) →
+  customer info (contact, plan, tags, other tickets that open in place). The composer toggles 공개 답변 ↔ 내부 메모,
+  inserts canned replies, and sets the status after sending; the first reply fails once (다시 보내기). 새 티켓
+  확인 brings one ticket in. J/K next/previous, R reply, N note, A take, / search, ? shortcuts. Below 1180px the
+  customer panel opens in a Drawer; below 760px queue and conversation swap (Escape goes back).
 - **아티클** (`ArticleLayout`): reading progress on the inner scroller, a top bar that swaps
   to the title, a table of contents that follows the section, a reaction rail, article
   body (figure, table, code with copy, quote), related posts and comments. Up to 979px the

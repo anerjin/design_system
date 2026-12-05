@@ -1,0 +1,623 @@
+/* 고객 지원 (HelpdeskLayout) — 모든 규칙은 .helpdesk… 아래, 토큰만.
+ *
+ * 세 칸: 티켓 목록 | 대화 | 고객 정보. 각 칸이 스스로 스크롤한다. 폭 1180 아래면 고객 칸이 Drawer(core, fill)로,
+ * 760 아래면 목록 ↔ 대화가 한 칸에서 바뀐다(data-view, JS로 잰 폭). 필드 · 배지 · 말풍선 · 작성기 · 빈 상태는 core.
+ *
+ * Motion
+ * - 고른 줄 뒤의 배경이 줄 사이를 미끄러진다(core Highlight). 새로 들어온 티켓은 떠오르고 잠깐 밝았다 가라앉는다.
+ * - 새 글 · 메모 · 기록 줄은 떠오르며 들어온다(nw-rise-in). 한 칸 화면에서 대화가 열릴 때도 떠오른다.
+ * - 내부 메모로 바꾸면 작성 칸의 바탕색이 바뀐다(색만).
+ * Reduced motion: 이동 거리 × --nw-motion(0) — 페이드만 남는다.
+ */
+.helpdesk {
+  container: helpdesk / inline-size;
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: max(600px, calc(100dvh - var(--shell-header, 56px) - 72px));
+  min-width: 0;
+  overflow: hidden;
+  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
+  background: var(--nw-card);
+  color: var(--nw-ink);
+  font-size: var(--nw-text-sm);
+}
+
+/* ---- 윗줄 ---------------------------------------------------------------- */
+.helpdesk-top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  padding: 8px 12px 8px 16px;
+  border-bottom: var(--nw-divider-width) solid var(--nw-divider-color);
+}
+.helpdesk-top h1 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: var(--nw-text-base);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.helpdesk-stats {
+  display: flex;
+  gap: 16px;
+  margin: 0 0 0 auto;
+  padding: 0;
+  list-style: none;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  white-space: nowrap;
+}
+.helpdesk-stats strong {
+  margin-inline-start: 4px;
+  color: var(--nw-ink);
+  font-variant-numeric: tabular-nums;
+}
+.helpdesk-stats [data-tone='error'] strong {
+  color: var(--nw-error-strong);
+}
+
+.helpdesk-drawer-panel {
+  width: min(320px, calc(100% - 48px));
+}
+.helpdesk-drawer-panel .helpdesk-customer {
+  height: 100%;
+  overflow-y: auto;
+}
+
+.helpdesk-body {
+  display: grid;
+  grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
+  height: 100%;
+  min-height: 0;
+}
+.helpdesk-body[data-side] {
+  grid-template-columns: minmax(300px, 360px) minmax(0, 1fr) 300px;
+}
+
+/* ---- 티켓 목록 -------------------------------------------------------------- */
+.helpdesk-queue {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+  border-inline-end: var(--nw-divider-width) solid var(--nw-divider-color);
+}
+.helpdesk-queue-head {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border-bottom: var(--nw-divider-width) solid var(--nw-divider-color);
+}
+.helpdesk-queue-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.helpdesk-queue-title h2,
+.helpdesk-thread-title h2 {
+  margin: 0;
+  border-radius: var(--nw-radius-xs);
+  font-weight: 700;
+}
+.helpdesk-queue-title h2 {
+  font-size: var(--nw-text-base);
+}
+.helpdesk-queue-title h2:focus-visible,
+.helpdesk-thread-title h2:focus-visible {
+  outline: var(--nw-focus-width) solid var(--nw-focus-color);
+  outline-offset: var(--nw-focus-offset);
+}
+.helpdesk-queue-refresh {
+  margin-inline-start: auto;
+}
+.helpdesk-views {
+  width: 100%;
+}
+.helpdesk-views > .nw-button {
+  flex: 1 1 0;
+}
+.helpdesk-views-count {
+  margin-inline-start: 4px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+.helpdesk-queue-filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.helpdesk-queue-scroll {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.helpdesk-queue-scroll > .nw-empty-state {
+  padding-block: 40px;
+}
+.helpdesk-rows {
+  --_radius: 0;
+}
+.helpdesk-rows-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.helpdesk-row {
+  position: relative;
+  border-bottom: var(--nw-divider-width) solid var(--nw-divider-color);
+  animation: nw-rise-in var(--nw-transition-base) backwards;
+}
+/* 고른 줄의 왼쪽 막대 */
+.helpdesk-row::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 3px;
+  background: var(--nw-selected);
+  opacity: 0;
+  transition: opacity var(--nw-transition-instant);
+}
+.helpdesk-row[data-active]::before {
+  opacity: 1;
+  transition-duration: var(--nw-duration-base);
+}
+.helpdesk-row[data-fresh] {
+  animation:
+    nw-rise-in var(--nw-transition-base) backwards,
+    helpdesk-fresh 1.6s var(--nw-ease-out);
+}
+@keyframes helpdesk-fresh {
+  from {
+    background: color-mix(in oklab, var(--nw-info) 18%, transparent);
+  }
+}
+.helpdesk-row-open {
+  display: grid;
+  gap: 3px;
+  width: 100%;
+  min-width: 0;
+  padding: 11px 14px 12px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.helpdesk-row-open:focus-visible {
+  outline: var(--nw-focus-width) solid var(--nw-focus-color);
+  outline-offset: calc(var(--nw-focus-width) * -1);
+}
+.helpdesk-row-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.helpdesk-row-unread {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--nw-radius-round);
+  background: var(--nw-info);
+}
+.helpdesk-row-id {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.helpdesk-row-customer {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--nw-ink);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.helpdesk-row-time {
+  flex: none;
+  margin-inline-start: auto;
+}
+.helpdesk-row-subject,
+.helpdesk-row-preview {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.helpdesk-row-subject {
+  font-weight: 600;
+}
+.helpdesk-row-preview {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.helpdesk-row-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 3px;
+}
+.helpdesk-row-channel {
+  display: inline-flex;
+  color: var(--nw-ink-muted);
+}
+.helpdesk-sla {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: auto;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+.helpdesk-sla[data-tone] {
+  font-weight: 600;
+}
+.helpdesk-sla[data-tone='warning'] {
+  color: var(--nw-warning-strong);
+}
+.helpdesk-sla[data-tone='error'] {
+  color: var(--nw-error-strong);
+}
+.helpdesk-row-unassigned {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+
+/* ---- 대화 ---------------------------------------------------------------- */
+.helpdesk-thread {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-width: 0;
+  min-height: 0;
+}
+.helpdesk-thread--empty {
+  grid-template-rows: minmax(0, 1fr);
+  place-items: center;
+}
+.helpdesk-thread-head {
+  display: grid;
+  gap: 8px;
+  padding: 12px 16px;
+  border-bottom: var(--nw-divider-width) solid var(--nw-divider-color);
+}
+.helpdesk-thread-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.helpdesk-thread-title h2 {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--nw-text-lg);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.helpdesk-thread-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.helpdesk-thread-channel {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.helpdesk-props {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px 12px;
+}
+.helpdesk-prop {
+  display: grid;
+  flex: 1 1 0;
+  gap: 4px;
+  min-width: 7.5rem;
+  max-width: 12rem;
+}
+.helpdesk-prop-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 1rem;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-weight: 600;
+}
+.helpdesk-thread-scroll {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 16px;
+}
+.helpdesk-msgs {
+  display: grid;
+  gap: 14px;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+.helpdesk-msg[data-fresh] {
+  animation: nw-rise-in var(--nw-transition-base) backwards;
+}
+.helpdesk-msg-author {
+  font-weight: 600;
+}
+.helpdesk-msg-time {
+  margin-inline-start: 6px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-weight: 400;
+}
+.helpdesk-msg-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.helpdesk-msg-failed {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--nw-error-strong);
+}
+.helpdesk-event {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  text-align: center;
+}
+.helpdesk-event strong {
+  color: var(--nw-ink);
+}
+.helpdesk-event .helpdesk-msg-time {
+  margin: 0;
+}
+.helpdesk-note {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  padding: 10px 12px;
+  border: var(--nw-divider-width) dashed color-mix(in oklab, var(--nw-warning) 55%, transparent);
+  border-radius: var(--nw-radius-box);
+  background: color-mix(in oklab, var(--nw-warning) 9%, var(--nw-card));
+}
+.helpdesk-note-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-size: var(--nw-text-xs);
+}
+.helpdesk-note-head .helpdesk-msg-time {
+  margin: 0;
+}
+.helpdesk-note-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--nw-warning-strong);
+  font-weight: 600;
+}
+.helpdesk-note p {
+  margin: 4px 0 0;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ---- 작성 ---------------------------------------------------------------- */
+.helpdesk-compose {
+  display: grid;
+  gap: 8px;
+  padding: 10px 16px 14px;
+  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
+  transition: background-color var(--nw-transition-base);
+}
+.helpdesk-compose--note {
+  background: color-mix(in oklab, var(--nw-warning) 8%, var(--nw-card));
+}
+.helpdesk-compose-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+.helpdesk-compose-who {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.helpdesk-compose--note .helpdesk-compose-who {
+  color: var(--nw-warning-strong);
+  font-weight: 600;
+}
+.helpdesk-compose-box {
+  position: relative;
+}
+/* 작성 칸은 화면 아래에 있으니 목록은 위로 연다 */
+.helpdesk-mentions {
+  top: auto;
+  bottom: calc(100% + 4px);
+  inset-inline-start: 0;
+}
+.helpdesk-after {
+  width: auto;
+}
+
+/* ---- 고객 ---------------------------------------------------------------- */
+.helpdesk-side {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-inline-start: var(--nw-divider-width) solid var(--nw-divider-color);
+}
+.helpdesk-customer {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  padding: 16px;
+}
+.helpdesk-customer-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  animation: nw-rise-in var(--nw-transition-base) backwards;
+}
+.helpdesk-customer-head h3 {
+  margin: 0;
+  font-size: var(--nw-text-base);
+  font-weight: 700;
+}
+.helpdesk-customer-head p {
+  margin: 2px 0 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.helpdesk-customer-plan {
+  justify-self: start;
+}
+.helpdesk-customer-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+}
+.helpdesk-customer-email {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.helpdesk-customer-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.helpdesk-customer-history h4 {
+  margin: 0 0 8px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-weight: 700;
+}
+.helpdesk-customer-count {
+  font-variant-numeric: tabular-nums;
+}
+.helpdesk-customer-history ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.helpdesk-customer-ticket {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border: var(--nw-divider-width) solid var(--nw-divider-color);
+  border-radius: var(--nw-radius-item);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+}
+button.helpdesk-customer-ticket {
+  cursor: pointer;
+  transition: background-color var(--nw-transition-instant);
+}
+button.helpdesk-customer-ticket:hover {
+  background: var(--nw-card-hover);
+}
+button.helpdesk-customer-ticket:focus-visible {
+  outline: var(--nw-focus-width) solid var(--nw-focus-color);
+  outline-offset: var(--nw-focus-offset);
+}
+.helpdesk-customer-ticket-subject,
+.helpdesk-customer-ticket-meta {
+  grid-column: 1;
+}
+.helpdesk-customer-ticket-subject {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.helpdesk-customer-ticket-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.helpdesk-customer-ticket-go {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  color: var(--nw-ink-muted);
+}
+.helpdesk-customer-none {
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+
+/* ---- 한 칸 화면(JS가 data-view를 단다) ------------------------------------------ */
+.helpdesk[data-view] .helpdesk-body {
+  grid-template-columns: minmax(0, 1fr);
+}
+.helpdesk[data-view] .helpdesk-queue {
+  border-inline-end: 0;
+}
+.helpdesk[data-view='list'] .helpdesk-thread,
+.helpdesk[data-view='thread'] .helpdesk-queue {
+  display: none;
+}
+.helpdesk[data-view='thread'] .helpdesk-thread {
+  animation: nw-rise-in var(--nw-transition-base) backwards;
+}
+
+@container helpdesk (max-width: 560px) {
+  .helpdesk-stats [data-key='open'],
+  .helpdesk-stats [data-key='mine'] {
+    display: none;
+  }
+  .helpdesk-thread-head,
+  .helpdesk-thread-scroll,
+  .helpdesk-compose {
+    padding-inline: 12px;
+  }
+  .helpdesk-prop {
+    flex: 1 1 7rem;
+    min-width: 0;
+    max-width: none;
+  }
+  .helpdesk-take {
+    flex: 1 1 100%;
+  }
+}

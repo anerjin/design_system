@@ -174,6 +174,14 @@ export const layoutCatalog = [
     source: 'AdminLogsLayout.tsx',
   },
   {
+    id: 'helpdesk',
+    pageId: 'NW-L-HELPDESK',
+    title: '고객 지원',
+    tab: 'system',
+    group: '고객 지원',
+    source: 'HelpdeskLayout.tsx',
+  },
+  {
     id: 'video-editor',
     pageId: 'NW-L-VIDEO-EDITOR',
     title: '비디오 에디터',

@@ -20,6 +20,7 @@ import { KanbanBoardLayout } from '../layouts/KanbanBoardLayout';
 import { AdminUsersLayout } from '../layouts/AdminUsersLayout';
 import { AdminOrdersLayout } from '../layouts/AdminOrdersLayout';
 import { AdminLogsLayout } from '../layouts/AdminLogsLayout';
+import { HelpdeskLayout } from '../layouts/HelpdeskLayout';
 import { InvoicesLayout } from '../layouts/InvoicesLayout';
 import { WhiteboardLayout } from '../layouts/WhiteboardLayout';
 import { ArticleLayout } from '../layouts/ArticleLayout';
@@ -70,6 +71,7 @@ const examples = {
   'admin-users': AdminUsersLayout,
   'admin-orders': AdminOrdersLayout,
   'admin-logs': AdminLogsLayout,
+  helpdesk: HelpdeskLayout,
   'invoices': InvoicesLayout,
   'article': ArticleLayout,
   'board-list': BoardListLayout,
