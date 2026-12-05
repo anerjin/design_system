@@ -17,13 +17,13 @@ gallery toolbar and preview container. Without a page ID the first layout (the l
 | Tab · Group | Page ID | Title | Files |
 |---|---|---|---|
 | 랜딩 · 제품 | `NW-L-LANDING` | 랜딩 페이지 | `LandingLayout.tsx`, `landing-data.ts`, `landing-product.tsx`, `landing.css` |
-| 랜딩 · 커머스 | `NW-L-STOREFRONT` | 쇼핑몰 | `StorefrontLayout.tsx`, `StorefrontData.ts`, `storefront.css`, 공용 틀 `site-frame.*`·`catalog-browse.*`·`thumb-art.*` |
+| 랜딩 · 커머스 | `NW-L-STOREFRONT` | 쇼핑몰 | `StorefrontLayout.tsx`, `StorefrontData.ts`, `storefront.css`, 공용 틀 `site-frame.*`·`catalog-browse.*`·`thumb-art.*`·`listing-card.*` |
 | 랜딩 · 제품 | `NW-L-LANDING-APP` | 앱 소개 | `LandingAppLayout.tsx`, `landing-app-*.ts(x)`, `landing-app.css`, 공용 틀 `landing-site.tsx`·`landing-site.css` |
 | 랜딩 · 포트폴리오 | `NW-L-LANDING-AGENCY` | 에이전시 | `LandingAgencyLayout.tsx`, `landing-agency-*.ts(x)`, `landing-agency.css`, 공용 틀 `landing-site.*` |
-| 랜딩 · 온라인 강의 | `NW-L-COURSE-CATALOG` | 강의 목록 | `CourseCatalogLayout.tsx`, `course-catalog.css`, 강의 사이트 공용 `course-site.*`·`course-catalog-data.ts` (+ site-frame, catalog-browse, thumb-art) |
+| 랜딩 · 온라인 강의 | `NW-L-COURSE-CATALOG` | 강의 목록 | `CourseCatalogLayout.tsx`, `course-catalog.css`, 강의 사이트 공용 `course-site.*`·`course-catalog-data.ts` (+ site-frame, catalog-browse, thumb-art, listing-card) |
 | 랜딩 · 온라인 강의 | `NW-L-COURSE-DETAIL` | 강의 상세 | `CourseDetailLayout.tsx`, `course-detail-sections.tsx`, `course-detail.css` (+ course-site, `section-nav.*`, CheckoutModule·FaqModule) |
 | 랜딩 · 온라인 강의 | `NW-L-MY-LEARNING` | 내 학습 | `MyLearningLayout.tsx`, `my-learning-sections.tsx`, `my-learning-dialogs.tsx`, `my-learning-data.ts`, `my-learning-certificate.ts`, `my-learning.css` (+ course-site, thumb-art) |
-| 랜딩 · 마켓플레이스 | `NW-L-MARKET-HOME` | 마켓 홈 | `MarketHomeLayout.tsx`, `market-home.css`, 마켓 공용 `market-shared.*`·`market-data.ts` (+ site-frame, catalog-browse, thumb-art) |
+| 랜딩 · 마켓플레이스 | `NW-L-MARKET-HOME` | 마켓 홈 | `MarketHomeLayout.tsx`, `market-home.css`, 마켓 공용 `market-shared.*`·`market-data.ts` (+ site-frame, catalog-browse, thumb-art, listing-card) |
 | 랜딩 · 마켓플레이스 | `NW-L-MARKET-SERVICE` | 서비스 상세 | `MarketServiceLayout.tsx`, `market-service-buy.tsx`, `market-service-sections.tsx`, `market-service.css` (+ market-shared, `section-nav.*`, CheckoutModule) |
 | 랜딩 · 행사 | `NW-L-LANDING-EVENT` | 행사·컨퍼런스 | `LandingEventLayout.tsx`, `landing-event-*.ts(x)`, `landing-event.css`, 공용 틀 `landing-site.*`(QR은 `landing-site-qr.tsx`) |
 | 시스템 · 대시보드 | `NW-L-DASHBOARD-01` | 대시보드 타입 01 | `DashboardType01.tsx`, `Dashboard*.tsx`, `dashboardData.ts`, `dashboardShared.tsx`, `dashboard.css` |
@@ -168,6 +168,8 @@ Every one keeps its data in memory for the mounted example and contacts no servi
   a cart Drawer with free-shipping Progress and a rolling total. Below 1024px the filters
   move into a Drawer. Header and scroll box are the shared `site-frame`, the list is the shared
   `catalog-browse`, product pictures are `thumb-art`.
+  Product, course and service cards share `listing-card` (border, hover, wish, title link, rating and
+  price lines; each screen adds its own slots), and the course and market home hero band is `SiteHero` in `site-frame`.
 - **강의 목록** (`CourseCatalogLayout`): online course site front — hero, field Tabs with counts,
   `catalog-browse` with level/price/length checks and a rating Radio, sort, a "찜한 강의" toggle,
   course cards (title links to the detail, wish, "수강 중"), empty states for no result and no wish.

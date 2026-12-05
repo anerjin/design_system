@@ -70,7 +70,7 @@
   align-items: center;
   gap: 6px 16px;
 }
-.course-detail-facts .course-rating {
+.course-detail-facts .listing-rating {
   font-size: var(--nw-text-sm);
 }
 
@@ -497,7 +497,7 @@
       translate var(--nw-transition-base),
       opacity var(--nw-transition-base);
   }
-  .course-detail-bar .course-price {
+  .course-detail-bar .listing-price {
     flex-wrap: nowrap;
     white-space: nowrap;
   }
@@ -526,7 +526,7 @@
     aspect-ratio: 21 / 9;
   }
   /* 아래 줄에는 할인가만 — 원가는 카드에 */
-  .course-detail-bar .course-price s {
+  .course-detail-bar .listing-price s {
     display: none;
   }
   .course-detail-instructor {

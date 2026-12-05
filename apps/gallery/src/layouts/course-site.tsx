@@ -1,18 +1,20 @@
 import './course-site.css';
 import { useState, useSyncExternalStore, type ReactNode, type Ref } from 'react';
-import { Avatar, Badge, Button, Icon } from '@neowave/core';
-import { won, formatNumber } from '../shared/format';
+import { Avatar, Badge, Icon } from '@neowave/core';
+import { formatNumber } from '../shared/format';
 import { durationText } from '../shared/time';
 import { layoutPage } from '../shared/hash';
+import { ListingCard, ListingPrice, ListingRating } from './listing-card';
 import { ThumbArt } from './thumb-art';
 import { SiteFrame } from './site-frame';
-import { discountRate, isFree, levelLabel, type CatalogCourse } from './course-catalog-data';
+import { isFree, levelLabel, type CatalogCourse } from './course-catalog-data';
 
 /*
  * 온라인 강의 사이트 공용 — 강의 목록(NW-L-COURSE-CATALOG) · 강의 상세(NW-L-COURSE-DETAIL) · 내 학습(NW-L-MY-LEARNING)이 같이 쓴다.
  *   CourseSite        사이트 틀(site-frame) — 브랜드 · 메뉴(강의 둘러보기 · 내 학습) · 검색 · 찜
- *   CourseCard        강의 카드(썸네일 · 배지 · 찜 · 제목 링크 · 강사 · 평점 · 난이도·시간 · 가격)
- *   CoursePrice       가격(무료 / 할인가 · 원가 · 할인율)
+ *   CourseCard        강의 카드 — 목록 카드 틀(listing-card)에 배지 · 강사 · 난이도·시간 · 수강 중/가격을 얹는다
+ *   CoursePrice       가격(무료 / 할인율 · 할인가 · 원가) — ListingPrice에 강의 값을 넘긴다. lg는 상세 신청 카드
+ *   CourseRating      ★ 4.8 (1,284) [· 수강생 n명] — ListingRating
  *   useCourseStore    찜·수강 신청·수강 취소 — 세 페이지가 같은 값을 본다(예제가 열려 있는 동안만)
  */
 
@@ -97,25 +99,7 @@ export function CourseSite({ search, bodyRef, current, children }: CourseSitePro
 /* ---- 가격 ---------------------------------------------------------------- */
 
 export function CoursePrice({ course, size = 'md' }: { course: CatalogCourse; size?: 'md' | 'lg' }) {
-  const rate = discountRate(course);
-  return (
-    <span className="course-price" data-size={size}>
-      {isFree(course) ? (
-        <strong>무료</strong>
-      ) : (
-        <>
-          {rate > 0 && <span className="course-price-rate">{rate}%</span>}
-          <strong>{won(course.price)}</strong>
-          {course.listPrice && (
-            <s>
-              <span className="nw-sr-only">원래 가격 </span>
-              {won(course.listPrice)}
-            </s>
-          )}
-        </>
-      )}
-    </span>
-  );
+  return <ListingPrice price={course.price} listPrice={course.listPrice} rate free={isFree(course)} size={size === 'lg' ? 'xl' : 'md'} />;
 }
 
 /** 난이도 · 전체 시간 · 수업 수 */
@@ -123,75 +107,55 @@ export const courseMeta = (course: CatalogCourse) => `${levelLabel(course.level)
 
 /** ★ 4.8 (1,284) */
 export function CourseRating({ course, students = false }: { course: CatalogCourse; students?: boolean }) {
-  return (
-    <span className="course-rating">
-      <Icon name="star" size={12} fill="currentColor" />
-      <strong>{course.rating.toFixed(1)}</strong>
-      <span className="course-muted">({formatNumber(course.reviews)})</span>
-      {students && <span className="course-muted">· 수강생 {formatNumber(course.students)}명</span>}
-    </span>
-  );
+  return <ListingRating value={course.rating} count={course.reviews} extra={students ? `· 수강생 ${formatNumber(course.students)}명` : undefined} />;
 }
 
 /* ---- 카드 ---------------------------------------------------------------- */
 
 export function CourseCard({ course, headingLevel = 'h3' }: { course: CatalogCourse; headingLevel?: 'h2' | 'h3' }) {
   const { wish, enrolled, toggleWish } = useCourseStore();
-  const wished = wish.includes(course.id);
-  const Heading = headingLevel;
+  const badges = [
+    course.badge === 'best' && (
+      <Badge key="best" size="sm">
+        BEST
+      </Badge>
+    ),
+    course.badge === 'new' && (
+      <Badge key="new" size="sm" color="info" variant="soft">
+        NEW
+      </Badge>
+    ),
+    isFree(course) && (
+      <Badge key="free" size="sm" color="success" variant="soft">
+        무료
+      </Badge>
+    ),
+  ].filter(Boolean);
   return (
-    <article className="course-card">
-      <div className="course-card-media">
-        <ThumbArt tone={course.tone} icon={course.icon} ratio="wide" iconSize={34} />
-        <div className="course-card-badges">
-          {course.badge === 'best' && <Badge size="sm">BEST</Badge>}
-          {course.badge === 'new' && (
-            <Badge size="sm" color="info" variant="soft">
-              NEW
-            </Badge>
-          )}
-          {isFree(course) && (
-            <Badge size="sm" color="success" variant="soft">
-              무료
-            </Badge>
-          )}
-        </div>
-        <Button
-          size="sm"
-          variant="surface"
-          shape="circle"
-          color="error"
-          className="course-card-wish"
-          pressed={wished}
-          aria-label={`${course.title} 찜하기`}
-          onClick={() => toggleWish(course.id)}
-        >
-          <Icon name="heart" size={16} />
-        </Button>
-      </div>
-      <div className="course-card-body">
-        <Heading className="course-card-title">
-          <a href={courseHref.detail(course.id)} className="course-card-link">
-            {course.title}
-          </a>
-        </Heading>
-        <span className="course-card-instructor">
-          <Avatar size="xs" initials={course.instructor.initials} alt="" />
-          {course.instructor.name}
-        </span>
-        <CourseRating course={course} />
-        <span className="course-muted course-card-meta">{courseMeta(course)}</span>
-        <div className="course-card-foot">
-          {enrolled.includes(course.id) ? (
-            <Badge size="sm" variant="outline" color="success">
-              <Icon name="circle-check" size={12} />
-              수강 중
-            </Badge>
-          ) : (
-            <CoursePrice course={course} />
-          )}
-        </div>
-      </div>
-    </article>
+    <ListingCard
+      media={<ThumbArt tone={course.tone} icon={course.icon} ratio="wide" iconSize={34} />}
+      badges={badges.length ? badges : undefined}
+      wish={{ pressed: wish.includes(course.id), label: `${course.title} 찜하기`, onToggle: () => toggleWish(course.id) }}
+      title={course.title}
+      href={courseHref.detail(course.id)}
+      headingLevel={headingLevel}
+      foot={
+        enrolled.includes(course.id) ? (
+          <Badge size="sm" variant="outline" color="success">
+            <Icon name="circle-check" size={12} />
+            수강 중
+          </Badge>
+        ) : (
+          <CoursePrice course={course} />
+        )
+      }
+    >
+      <span className="course-card-instructor">
+        <Avatar size="xs" initials={course.instructor.initials} alt="" />
+        {course.instructor.name}
+      </span>
+      <CourseRating course={course} />
+      <span className="course-muted course-card-meta">{courseMeta(course)}</span>
+    </ListingCard>
   );
 }

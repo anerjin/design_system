@@ -19,6 +19,7 @@
   display: grid;
   grid-template-rows: auto 1fr;
   min-width: 0;
+  min-height: 100%; /* 목록 칸(li) 높이를 채운다 — 한 줄 제목 카드도 같은 높이 */
   overflow: hidden;
   border: var(--nw-border-width) solid var(--nw-line);
   border-radius: var(--nw-radius-lg);
