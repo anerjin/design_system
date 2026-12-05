@@ -1,16 +1,18 @@
-/* 설정 (SettingsLayout) — owner: b5. Scope every rule under .settings-… classes; tokens only.
+/* 설정 (SettingsLayout) — Scope every rule under .settings-… classes; tokens only.
  *
- * Section nav | scrolling settings. The nav follows the section being read
- * (IntersectionObserver) with one background gliding between items (Highlight,
- * .3s ease-out x --nw-motion). Search jumps to a setting and flashes its row. Any change
- * marks its row and raises a sticky save bar from the bottom (spring-pop; leaves
- * instantly) that walks through saving → saved. Under 760px of layout width the nav
- * becomes a sticky Select above the content.
- * Reduced motion: the bar and highlight appear in place; the flash stays (color only).
+ * Grouped menu (개인 · 워크스페이스) | one section at a time, picked by the address (&section=).
+ * A section is SectionHeading variant="page" over a column of cards (Card + SectionHeading sm); the
+ * cards hold modules or a two-column form with the label above each field. The content column sits
+ * right against the menu, at most 880px wide. Narrow (≤ 760px): the menu fills the screen, a section
+ * opens over it with a back button (data-view list | page).
+ *
+ * Motion: the section rises in when it opens (cards one after another, 40ms apart × --nw-motion);
+ * a search hit outlines its row in the selected color and fades (color only, so it stays under
+ * reduced motion); the save bar is core ActionBar (rises on change, leaves instantly).
  */
 .settings-layout {
-  display: grid;
-  grid-template-columns: 248px minmax(0, 1fr);
+  container: settings / inline-size;
+  position: relative;
   height: max(600px, calc(100dvh - var(--shell-header, 56px) - 72px));
   min-width: 0;
   overflow: hidden;
@@ -19,21 +21,42 @@
   color: var(--nw-ink);
   font-size: var(--nw-text-sm);
 }
+.settings-shell {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  height: 100%;
+  min-height: 0;
+}
 
-/* ---- Nav --------------------------------------------------------------- */
+/* ---- Menu --------------------------------------------------------------- */
 .settings-nav {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
   min-width: 0;
-  padding: 18px 14px;
+  min-height: 0;
+  padding: 20px 12px 12px;
   overflow-y: auto;
   border-inline-end: var(--nw-border-width) solid var(--nw-line);
-  background: var(--nw-card);
+  background: var(--nw-elevated);
 }
-/* Sections and search results are core Menu (variant="plain"); the unsaved mark is Status. */
-.settings-nav-list > li:has(.settings-nav-danger) {
-  margin-top: 8px;
+.settings-nav-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding-inline: 4px;
+}
+.settings-nav-title {
+  margin: 0;
+  font-family: var(--nw-font-heading);
+  font-size: var(--nw-text-lg);
+  font-weight: var(--nw-heading-weight);
+}
+/* Sections and search results are core Menu (plain); group names are its title items */
+.settings-nav-menu,
+.settings-results {
+  flex: 1;
+  min-height: 0;
 }
 .settings-nav-danger {
   color: var(--nw-error-strong);
@@ -42,182 +65,262 @@
   color: var(--nw-ink-muted);
   font-size: var(--nw-text-xs);
 }
+.settings-nav-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: auto;
+  padding: 12px 6px 2px;
+  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
+}
+.settings-nav-user-text {
+  display: grid;
+  min-width: 0;
+  line-height: 1.35;
+}
+.settings-nav-user-text > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.settings-nav-user-text > span {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
 
-/* ---- Main -------------------------------------------------------------- */
+/* ---- Section ------------------------------------------------------------- */
 .settings-main {
   position: relative;
   min-width: 0;
+  min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
-.settings-mobile-nav {
+.settings-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 24px;
+  max-width: 880px;
+  padding: 28px 32px 32px;
+}
+.settings-page[hidden] {
   display: none;
 }
-.settings-content {
-  display: grid;
-  gap: 36px;
-  max-width: 760px;
-  margin: 0 auto;
-  padding: 28px clamp(16px, 4cqi, 40px) 24px;
+.settings-page-title:focus-visible {
+  outline: none; /* the title takes focus when the section opens from the menu; it is not a control */
 }
-.settings-section {
-  display: grid;
-  gap: 12px;
-  scroll-margin-top: 16px;
-}
-/* Section heads are SectionHeading size="sm"; the title takes focus after a jump */
-.settings-section-title:focus-visible {
-  outline: none;
-  border-radius: var(--nw-radius-xs);
-  box-shadow: var(--nw-focus-ring);
-}
-.settings-card {
-  display: grid;
-  border: var(--nw-border-width) solid var(--nw-line);
-  border-radius: var(--nw-radius-lg);
-  background: var(--nw-card);
-}
-.settings-section[data-danger] .settings-card {
-  border-color: color-mix(in srgb, var(--nw-error) 40%, var(--nw-line));
-}
-.settings-section[data-danger] .settings-section-title {
+.settings-page[data-danger] .settings-page-title {
   color: var(--nw-error-strong);
 }
-
-/* Rows are core SettingRow; the card sets their padding, dividers, the changed mark and the flash */
-.settings-row {
-  padding: 14px 18px;
-  scroll-margin-block: 80px;
-  transition: box-shadow var(--nw-transition-fast);
+.settings-back {
+  display: none;
 }
-.settings-card > * + * {
+.settings-cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.settings-cards > * {
+  animation: nw-rise-in var(--nw-spring-pop) both;
+}
+.settings-cards > :nth-child(2) {
+  animation-delay: calc(40ms * var(--nw-motion));
+}
+.settings-cards > :nth-child(3) {
+  animation-delay: calc(80ms * var(--nw-motion));
+}
+.settings-cards > :nth-child(n + 4) {
+  animation-delay: calc(120ms * var(--nw-motion));
+}
+
+/* ---- Card contents --------------------------------------------------------- */
+.settings-card-body {
+  display: grid;
+  gap: 18px;
+}
+/* label above the field; two columns at most — a column keeps 15rem and at least half the row */
+.settings-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(15rem, (100% - 20px) / 2)), 1fr));
+  align-items: start;
+  gap: 16px 20px;
+}
+.settings-field-wide {
+  grid-column: 1 / -1;
+}
+.settings-segmented {
+  justify-self: start;
+}
+/* SettingRow lists inside a card: rows divided, flush with the card padding */
+.settings-rows {
+  display: grid;
+}
+.settings-rows > * + * {
   border-top: var(--nw-divider-width) solid var(--nw-divider-color);
 }
-.settings-row[data-dirty] {
-  box-shadow: inset 3px 0 0 var(--nw-primary);
+.settings-rows .nw-setting-row {
+  padding-block: 14px;
 }
-.settings-row[data-flash] {
-  animation: settings-flash 1.4s var(--nw-ease-out);
+.settings-rows > :first-child .nw-setting-row,
+.settings-rows > .nw-setting-row:first-child {
+  padding-top: 0;
+}
+.settings-rows > :last-child .nw-setting-row:last-child,
+.settings-rows > .nw-setting-row:last-child {
+  padding-bottom: 0;
+}
+.settings-row-select {
+  width: 9rem;
+}
+.settings-subrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 14px;
+}
+.settings-subrow.settings-form {
+  display: grid;
+}
+.settings-range {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.settings-range > .nw-select {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+}
+.settings-code {
+  padding: 2px 8px;
+  border-radius: var(--nw-radius-field);
+  background: var(--nw-elevated);
+  font-family: var(--nw-font-mono);
+  font-size: var(--nw-text-xs);
+  overflow-wrap: anywhere;
+}
+.settings-num {
+  font-variant-numeric: tabular-nums;
+}
+.settings-inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.settings-inline-form > .nw-select {
+  width: min(100%, 14rem);
+}
+
+/* status line: icon tile · what it is · state · action (2-step verification) */
+.settings-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.settings-status-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--nw-radius-field);
+  background: var(--nw-elevated);
+  color: var(--nw-ink-muted);
+  transition:
+    background-color var(--nw-transition-base),
+    color var(--nw-transition-base);
+}
+.settings-status[data-on] .settings-status-icon {
+  background: var(--nw-selected);
+  color: var(--nw-selected-content);
+}
+.settings-status-icon > .nw-icon {
+  animation: nw-pop var(--nw-spring-bounce);
+}
+.settings-status-text {
+  display: grid;
+  flex: 1 1 12rem;
+  gap: 2px;
+  min-width: 0;
+}
+.settings-status-text > strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.settings-setup {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  color: var(--nw-ink-muted);
+}
+.settings-secret {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.settings-secret > code {
+  padding: 4px 8px;
+  border-radius: var(--nw-radius-field);
+  background: var(--nw-elevated);
+  color: var(--nw-ink);
+  font-family: var(--nw-font-mono);
+  letter-spacing: 0.04em;
+}
+
+/* ---- Search hit ------------------------------------------------------------ */
+.settings-layout [data-settings-flash] {
+  outline: 2px solid transparent;
+  outline-offset: 4px;
+  animation: settings-flash 1.6s var(--nw-ease-out);
 }
 @keyframes settings-flash {
   0%,
   35% {
-    background-color: color-mix(in srgb, var(--nw-info) 14%, transparent);
+    outline-color: var(--nw-selected);
   }
 }
-/* Text outside a SettingRow (profile, plan, the delete confirmation) uses the same two styles */
-.settings-row-label {
-  color: var(--nw-ink);
-  font-weight: 600;
-}
-.settings-row-desc {
-  color: var(--nw-ink-muted);
-  font-size: var(--nw-text-xs);
-  line-height: 1.5;
-}
-.settings-row > .nw-setting-row__control > :is(.nw-input, .nw-select, label.nw-input) {
-  width: min(16rem, 100%);
-}
-.settings-inline {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-}
-.settings-inline > .nw-select {
-  width: 6.5rem;
-}
-.settings-at {
-  color: var(--nw-ink-muted);
-}
-.settings-profile {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 16px 18px;
-}
-.settings-profile > div {
-  display: grid;
-}
-.settings-plan {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 16px 18px;
-  background: var(--nw-elevated);
-  border-radius: var(--nw-radius-lg) var(--nw-radius-lg) 0 0;
-}
-.settings-plan > div {
-  display: grid;
-}
-.settings-plan-name {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: var(--nw-text-lg);
-}
-.settings-plan-price {
-  text-align: end;
-}
-.settings-plan-price strong {
-  font-size: var(--nw-text-xl);
-  font-variant-numeric: tabular-nums;
-}
-.settings-code {
-  padding: 1px 6px;
-  border-radius: var(--nw-radius-xs);
-  background: var(--nw-elevated);
-  font-family: var(--nw-font-mono);
-}
 
-/* ---- Save bar ---------------------------------------------------------- */
-/* core ActionBar (sticky-bottom, saved); only its place in the column */
+/* ---- Save bar --------------------------------------------------------------- */
+/* core ActionBar (sticky-bottom, saved); only its place under the content column */
 .settings-savebar {
-  /* the content column: 760px less its side padding */
-  width: calc(100% - 2 * clamp(16px, 4cqi, 40px));
-  max-width: calc(760px - 2 * clamp(16px, 4cqi, 40px));
-  margin-inline: auto;
+  width: min(880px - 64px, 100% - 64px);
+  margin-inline-start: 32px;
 }
 
-/* ---- Responsive -------------------------------------------------------- */
-@container (max-width: 759px) {
-  .settings-layout {
+/* ---- Narrow: menu → section ------------------------------------------------ */
+@container settings (max-width: 760px) {
+  .settings-shell {
     grid-template-columns: minmax(0, 1fr);
   }
-  .settings-nav {
+  .settings-layout[data-view='list'] .settings-main,
+  .settings-layout[data-view='page'] .settings-nav {
     display: none;
   }
-  .settings-mobile-nav {
-    position: sticky;
-    top: 0;
-    z-index: 2;
-    display: block;
-    padding: 10px 16px;
-    border-bottom: var(--nw-border-width) solid var(--nw-line);
-    background: color-mix(in srgb, var(--nw-canvas) 92%, transparent);
-    backdrop-filter: blur(8px);
+  .settings-nav {
+    padding: 16px;
+    border-inline-end: 0;
+    background: var(--nw-canvas);
   }
-  .settings-mobile-nav .nw-select {
-    width: 100%;
+  .settings-layout[data-view='list'] .settings-nav-menu {
+    animation: nw-fade-in var(--nw-transition-base);
   }
-  .settings-section {
-    scroll-margin-top: 64px;
+  .settings-page {
+    gap: 16px;
+    padding: 12px 16px 24px;
   }
-}
-@container (max-width: 479px) {
-  /* Narrow: the control takes its own full line */
-  .settings-row > .nw-setting-row__control {
-    flex: 1 1 100%;
-    justify-content: flex-start;
-    margin-inline-start: 0;
+  .settings-back {
+    display: inline-flex;
+    justify-self: start;
+    margin-inline-start: -8px;
   }
-  .settings-inline {
-    justify-content: flex-start;
-  }
-  .settings-row > .nw-setting-row__control > :is(.nw-input, .nw-select, label.nw-input) {
-    width: 100%;
+  .settings-savebar {
+    width: calc(100% - 32px);
+    margin-inline-start: 16px;
   }
 }

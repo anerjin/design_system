@@ -145,10 +145,17 @@ Every one keeps its data in memory for the mounted example and contacts no servi
   reply/forward, and a docked compose window that minimizes. Keys `j`/`k` move, `e`
   archives, `r` replies, `c` composes, `/` searches; they are ignored while typing.
   Below 900px the list and reader alternate; below 560px a folder Select replaces the rail.
-- **설정** (`SettingsLayout`): section navigation that follows scrolling, seven form
-  sections, a sticky save bar that rises when something changes (save → saved, revert),
-  settings search that scrolls to and focuses the control, and a danger zone confirmed
-  by typing the workspace name. Below 760px the navigation becomes a Select.
+- **설정** (`SettingsLayout`, `settings-sections.tsx`, `settings-data.ts`): a grouped menu
+  (개인: 프로필 · 화면 · 알림 · 보안 / 워크스페이스: 일반 · 멤버 · 결제·사용량 · API 키 · 위험 구역)
+  and one section at a time, picked by the address (`&section=`). Sections are cards built from
+  modules — Profile (two columns), Appearance (mode, style theme, brand color), Notifications
+  (event × channel matrix), PasswordChange, TwoFactor (enable in a dialog), Sessions, UsersAdmin,
+  RolesMatrix, UsageQuota, ApiKeys, DangerZone (workspace) — plus label-above two-column forms,
+  SettingRow lists and an invoice Table. Values that need saving go through one save bar
+  (core ActionBar: count, revert, save → saved; changed sections get a dot in the menu, invalid
+  fields send you to the field). Search lists matching settings; choosing one opens the section,
+  centers the field, outlines it briefly and focuses it. Below 760px the menu is the first screen
+  and a section opens over it with a back button.
 - **쇼핑몰** (`StorefrontLayout`): filter sidebar (categories, price Range, removable chips),
   sort, product grid with wishlist and quick-view Modal, load-more, no-result state, and
   a cart Drawer with free-shipping Progress and a rolling total. Below 1024px the filters
