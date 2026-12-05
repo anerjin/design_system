@@ -1,0 +1,39 @@
+/* 썸네일 그림 (thumb-art.tsx) — 쇼핑몰·강의·서비스 마켓 공용. tokens only.
+ * 톤(--nw-tone-1~4) 그라디언트 위에 흐린 아이콘. 비율은 변형 클래스, 톤은 data-tone.
+ * 움직임 없음 — 카드가 들리고 그림자가 바뀌는 건 카드 쪽 일이다.
+ */
+.thumb-art {
+  --_tone: var(--nw-tone-1);
+
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background:
+    radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--nw-card) 55%, transparent), transparent 60%),
+    linear-gradient(150deg, color-mix(in srgb, var(--_tone) 38%, var(--nw-elevated)), color-mix(in srgb, var(--_tone) 18%, var(--nw-elevated)));
+  color: color-mix(in srgb, var(--nw-ink) 55%, transparent);
+}
+.thumb-art > * {
+  grid-area: 1 / 1;
+}
+.thumb-art[data-tone='2'] {
+  --_tone: var(--nw-tone-2);
+}
+.thumb-art[data-tone='3'] {
+  --_tone: var(--nw-tone-3);
+}
+.thumb-art[data-tone='4'] {
+  --_tone: var(--nw-tone-4);
+}
+.thumb-art--wide {
+  aspect-ratio: 16 / 9;
+}
+.thumb-art--square {
+  aspect-ratio: 1;
+}
+.thumb-art--rounded {
+  overflow: hidden;
+  border-radius: var(--nw-radius-lg);
+}
