@@ -1,6 +1,7 @@
 import './settings.css';
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
+  ActionBar,
   Avatar,
   Badge,
   Button,
@@ -11,7 +12,9 @@ import {
   Modal,
   Radio,
   RadioGroup,
+  SectionHeading,
   Select,
+  SettingRow,
   Status,
   Toggle,
   type IconName,
@@ -90,11 +93,6 @@ const INDEX: { key: Key; label: string; section: SectionId; keywords?: string }[
 /** 한 줄에 컨트롤이 둘인 설정 — 둘째 값은 첫째 값의 줄(변경 표시)과 섹션(내비 점)을 따른다 */
 const ROW_OF: Partial<Record<Key, Key>> = { quietTo: 'quietFrom' };
 
-/** React 18·19 어느 쪽에서도 inert가 걸리도록 속성 문자열 대신 DOM 프로퍼티로 건다 */
-const inertWhen = (on: boolean) => (node: HTMLElement | null) => {
-  if (node) node.inert = on;
-};
-
 const HOURS = Array.from({ length: 24 }, (_, h) => ({ value: String(h).padStart(2, '0'), label: `${String(h).padStart(2, '0')}:00` }));
 const WORKSPACE = 'neowave-design';
 
@@ -113,6 +111,7 @@ export function SettingsLayout() {
 
   const dirty = (Object.keys(values) as Key[]).filter((key) => values[key] !== saved[key]);
   const showBar = dirty.length > 0 || saving !== 'idle';
+  const barText = saving === 'done' ? '저장했습니다' : saving === 'saving' ? '저장하는 중…' : `저장하지 않은 변경 ${dirty.length}개`;
 
   const set = <K extends Key>(key: K, value: Values[K]) => {
     setValues((current) => ({ ...current, [key]: value }));
@@ -194,28 +193,24 @@ export function SettingsLayout() {
     }, 900);
   };
 
-  /** 라벨·설명과 컨트롤 한 줄 */
+  /**
+   * 라벨·설명과 컨트롤 한 줄(core SettingRow). 이름은 `${id}-${key}` 컨트롤에 잇는다 —
+   * `labelFor`를 끄면 SettingRow가 묶음(RadioGroup)에 aria-labelledby로 잇는다. 변경 표시·깜빡임·간격은 이 화면 몫
+   */
   const row = (key: Key, label: string, description: string | null, control: ReactNode, labelFor = true, icon?: IconName) => (
-    <div key={key} id={`${id}-field-${key}`} className="settings-row" data-flash={flash === key || undefined} data-dirty={dirty.some((changed) => (ROW_OF[changed] ?? changed) === key) || undefined}>
-      {icon && (
-        <span className="settings-row-icon" aria-hidden="true">
-          <Icon name={icon} size={18} />
-        </span>
-      )}
-      <div className="settings-row-text">
-        {labelFor ? (
-          <label htmlFor={`${id}-${key}`} className="settings-row-label">
-            {label}
-          </label>
-        ) : (
-          <span className="settings-row-label" id={`${id}-${key}-label`}>
-            {label}
-          </span>
-        )}
-        {description && <span className="settings-row-desc">{description}</span>}
-      </div>
-      <div className="settings-row-control">{control}</div>
-    </div>
+    <SettingRow
+      key={key}
+      id={`${id}-field-${key}`}
+      className="settings-row"
+      data-flash={flash === key || undefined}
+      data-dirty={dirty.some((changed) => (ROW_OF[changed] ?? changed) === key) || undefined}
+      label={label}
+      description={description ?? undefined}
+      icon={icon && <Icon name={icon} size={18} />}
+      htmlFor={labelFor ? `${id}-${key}` : undefined}
+    >
+      {control}
+    </SettingRow>
   );
 
   const toggle = (key: Key, label: string, description: string | null) =>
@@ -230,12 +225,12 @@ export function SettingsLayout() {
     const meta = SECTIONS.find((s) => s.id === sectionId)!;
     return (
       <section id={`${id}-${sectionId}`} className="settings-section" data-danger={sectionId === 'danger' || undefined} aria-labelledby={`${id}-${sectionId}-title`}>
-        <header className="settings-section-head">
-          <h2 id={`${id}-${sectionId}-title`} tabIndex={-1} className="settings-section-title">
-            {meta.label}
-          </h2>
-          <p className="settings-section-desc">{meta.description}</p>
-        </header>
+        <SectionHeading
+          size="sm"
+          title={meta.label}
+          description={meta.description}
+          titleProps={{ id: `${id}-${sectionId}-title`, tabIndex: -1, className: 'settings-section-title' }}
+        />
         <div className="settings-card">{children}</div>
       </section>
     );
@@ -353,7 +348,7 @@ export function SettingsLayout() {
                 'push',
                 '푸시 알림',
                 '모바일 앱으로 받을 알림입니다.',
-                <RadioGroup name={`${id}-push`} value={values.push} onChange={(e) => set('push', e.target.value)} inline aria-labelledby={`${id}-push-label`}>
+                <RadioGroup name={`${id}-push`} value={values.push} onChange={(e) => set('push', e.target.value)} inline>
                   <Radio value="all" label="모두" />
                   <Radio value="mentions" label="멘션만" />
                   <Radio value="off" label="끄기" />
@@ -394,15 +389,11 @@ export function SettingsLayout() {
                 '이 기간 동안 활동이 없으면 로그아웃합니다.',
                 <Select id={`${id}-sessionTimeout`} size="sm" value={values.sessionTimeout} onChange={(e) => set('sessionTimeout', e.target.value)} options={[{ value: '1d', label: '1일' }, { value: '7d', label: '7일' }, { value: '30d', label: '30일' }, { value: 'never', label: '안 함' }]} />,
               )}
-              <div className="settings-row">
-                <div className="settings-row-text">
-                  <span className="settings-row-label">비밀번호</span>
-                  <span className="settings-row-desc">마지막 변경: 3개월 전</span>
-                </div>
+              <SettingRow className="settings-row" label="비밀번호" description="마지막 변경: 3개월 전">
                 <Button size="sm" variant="surface" onClick={() => notify.info('비밀번호 재설정 메일을 보냈습니다. (데모)', { autoClose: 2500 })}>
                   비밀번호 변경
                 </Button>
-              </div>
+              </SettingRow>
             </>,
           )}
 
@@ -421,15 +412,11 @@ export function SettingsLayout() {
                   <span className="settings-row-desc">/ 월{values.yearly ? ' · 연간 결제' : ''}</span>
                 </div>
               </div>
-              <div className="settings-row">
-                <div className="settings-row-text">
-                  <span className="settings-row-label">결제 수단</span>
-                  <span className="settings-row-desc">신용카드 •••• 4242 · 만료 08/28</span>
-                </div>
+              <SettingRow className="settings-row" label="결제 수단" description="신용카드 •••• 4242 · 만료 08/28">
                 <Button size="sm" variant="surface" onClick={() => notify.info('결제 수단 변경 창을 엽니다. (데모)', { autoClose: 2500 })}>
                   변경
                 </Button>
-              </div>
+              </SettingRow>
               {row('billingEmail', '청구서 받을 이메일', null, <Input id={`${id}-billingEmail`} size="sm" type="email" value={values.billingEmail} onChange={(e) => set('billingEmail', e.target.value)} />)}
               {toggle('yearly', '연간 결제', '1년치를 한 번에 내면 두 달이 무료입니다.')}
             </>,
@@ -456,7 +443,7 @@ export function SettingsLayout() {
                     )}
                     <Toggle id={`${id}-${key}`} checked={values[key] as boolean} onChange={(e) => set(key, e.target.checked as never)} aria-label={`${label} 연결`} />
                   </div>,
-                  false,
+                  true,
                   icon,
                 ),
               )}
@@ -480,20 +467,12 @@ export function SettingsLayout() {
           {section(
             'danger',
             <>
-              <div className="settings-row">
-                <div className="settings-row-text">
-                  <span className="settings-row-label">워크스페이스 소유권 이전</span>
-                  <span className="settings-row-desc">다른 관리자에게 소유권을 넘깁니다.</span>
-                </div>
+              <SettingRow className="settings-row" label="워크스페이스 소유권 이전" description="다른 관리자에게 소유권을 넘깁니다.">
                 <Button size="sm" variant="outline" onClick={() => notify.info('소유권 이전 창을 엽니다. (데모)', { autoClose: 2500 })}>
                   이전
                 </Button>
-              </div>
-              <div className="settings-row">
-                <div className="settings-row-text">
-                  <span className="settings-row-label">워크스페이스 삭제</span>
-                  <span className="settings-row-desc">모든 프로젝트와 파일이 지워집니다. 되돌릴 수 없습니다.</span>
-                </div>
+              </SettingRow>
+              <SettingRow className="settings-row" label="워크스페이스 삭제" description="모든 프로젝트와 파일이 지워집니다. 되돌릴 수 없습니다.">
                 <Button
                   size="sm"
                   color="error"
@@ -505,33 +484,36 @@ export function SettingsLayout() {
                 >
                   삭제…
                 </Button>
-              </div>
+              </SettingRow>
             </>,
           )}
         </div>
 
-        {/* 변경이 생기면 아래에서 올라오는 저장 바 */}
-        <div className="settings-savebar" data-show={showBar || undefined} aria-hidden={!showBar || undefined} ref={inertWhen(!showBar)}>
-          <div className="settings-savebar-inner" role="region" aria-label="저장하지 않은 변경">
-            <span className="settings-savebar-text" aria-live="polite">
-              {saving === 'done' ? (
-                <>
-                  <Icon name="circle-check" size={16} /> 저장했습니다
-                </>
-              ) : saving === 'saving' ? (
-                '저장하는 중…'
-              ) : (
-                `저장하지 않은 변경 ${dirty.length}개`
-              )}
-            </span>
-            <Button size="sm" variant="ghost" disabled={saving !== 'idle'} onClick={revert}>
-              되돌리기
-            </Button>
-            <Button size="sm" color="primary" loading={saving === 'saving'} disabled={saving === 'done'} onClick={save}>
-              저장
-            </Button>
-          </div>
-        </div>
+        {/* 변경이 생기면 아래에서 떠오르는 저장 바(core ActionBar) — 닫히면 포커스·보조기기에서도 빠진다. 진행은 LiveRegion으로 알린다 */}
+        <ActionBar
+          open={showBar}
+          className="settings-savebar"
+          label={
+            saving === 'done' ? (
+              <span className="settings-savebar-done">
+                <Icon name="circle-check" size={16} /> 저장했습니다
+              </span>
+            ) : (
+              barText
+            )
+          }
+          actions={
+            <>
+              <Button size="sm" variant="ghost" disabled={saving !== 'idle'} onClick={revert}>
+                되돌리기
+              </Button>
+              <Button size="sm" color="primary" loading={saving === 'saving'} disabled={saving === 'done'} onClick={save}>
+                저장
+              </Button>
+            </>
+          }
+        />
+        <LiveRegion message={showBar ? barText : ''} />
       </main>
 
       <Modal
