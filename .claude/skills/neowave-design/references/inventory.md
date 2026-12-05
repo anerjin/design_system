@@ -23,7 +23,7 @@
 | 표(정렬·선택·고정 헤더) | `Table` — 카드 한 칸처럼 좁으면 `List` |
 | 한 줄에 여러 칸인 목록(이름·설명·버튼) | `List` (`items` 모드, 행마다 클래스·애니메이션이 필요하면 children 모드 + `nw-list__row`/`nw-list__grow`) |
 | 지표 숫자 | `Stat`(카드 안에서는 `bare`, 작은 카드 하나에 지표 하나면 `size="sm"` — 값이 카드 폭을 따라 줄고 설명이 줄바꿈, 증감 알약 `items[].delta` — `{ value, format, goodWhen }`) · KPI 카드 줄은 갤러리 `layouts/MetricCards.tsx` · 차트 `Chart`(Chart.js, 색은 토큰, 카드 제목과 겹치면 `hideTitle`) · 범례 `Legend`(색을 안 주면 Chart 계열 순서, `onToggle`이면 켜고 끄는 버튼) |
-| 진행률 | `Progress`(라벨·막대·값 한 줄 `layout="inline"`, 칸 나뉜 막대·비밀번호 강도 `segments`) · 원형 `RadialProgress` · 단계 `Steps` · 시간 흐름 `Timeline` |
+| 진행률 | `Progress`(라벨·막대·값 한 줄 `layout="inline"`, 단계 폼의 "3 / 8"은 `layout="inline" showValue formatValue` — 막대 옆 글자를 화면 CSS로 만들지 않는다, 칸 나뉜 막대·비밀번호 강도 `segments`) · 원형 `RadialProgress` · 단계 `Steps` · 시간 흐름 `Timeline` |
 | 상태 점 / 글자 붙은 상태 / 안 읽은 수·개수 | `Status` / `Badge` / `Badge count={n} max={99}`(한 자리면 원, 넘으면 `99+`) |
 | 사람 | `Avatar`(`name`이면 이니셜 자동, `size` 2xs~xl — `--_size`를 덮지 않는다) · 겹친 줄 `AvatarGroup` · 아바타+이름+한 줄 `AvatarLabel` · 알림 수 `Indicator` |
 | 숫자가 세어 올라감 / 자리 굴림 / 카운트다운 | `CountingNumber` / `SlidingNumber` / `Countdown`(글자 사이에 끼우면 `variant="inline"`), 남은 시간 상자는 `CountdownTimer`(문장 옆 한 줄 "2일 03:12:09"는 `size="sm"` — 화면 CSS로 글자 크기를 줄이지 않는다) |
@@ -32,8 +32,8 @@
 | 비었음·결과 없음·완료/실패 결과 화면 | `EmptyState` (`icon`·`title`·`description`·`actions`, `variant` plain·dashed·soft, `size`, `align`, 결과 화면 `color`) |
 | 글자 효과 | `TypingText`, `RotatingText`, `Shine`, `Tilt`, 스크롤 진행 막대 `ScrollProgress` · 검색어 표시 `HighlightText`(`<mark>` 쪼개기 대신) |
 | 폼 필드(라벨·설명·오류) | `Fieldset`(+ `nw-fieldset__field`), `Label`/`FloatingLabel`, `Validator` · 상태색 도움말 `FieldsetHint color icon`(key로 다시 떠오름) |
-| 수량·숫자 올리기/내리기 | `NumberInput` (`min`·`max`·`step`, −/+ 버튼, ↑↓·PageUp/Down·Home/End, 제어/비제어) |
-| 입력 | `Input`(지우기 ✕ `clearable`, 비밀번호 보기 `revealable`, 제목 칸 글자 수 `showCount` — 필드 안 오른쪽), 글자 수 `Textarea showCount`, `Textarea`(`./Input`), `NumberInput`, `Select`, `Checkbox`, `Radio`, `Toggle`, `Range`, `Rating`, `FileInput`, `DatePicker`, 색 `Swatch`/`SwatchGroup`, 고르면 접히는 선택 `Filter` |
+| 수량·숫자 올리기/내리기 | `NumberInput` (`min`·`max`·`step`, −/+ 버튼, ↑↓·PageUp/Down·Home/End, 제어/비제어, 돈·큰 수는 천 단위 쉼표 `grouping`) |
+| 입력 | `Input`(지우기 ✕ `clearable`, 비밀번호 보기 `revealable`, 제목 칸 글자 수 `showCount` — 필드 안 오른쪽), 글자 수 `Textarea showCount`, `Textarea`(`./Input`), `NumberInput`, `Select`, `Checkbox`, `Radio`, `Toggle`, `Range`, `Rating`, `FileInput`, `DatePicker`(`id`·`aria-label`·`aria-describedby`는 안쪽 input으로, `errorMessage`는 자동 연결), 색 `Swatch`/`SwatchGroup`, 고르면 접히는 선택 `Filter` |
 | 버튼 | `Button`(`color`, `variant`, `size`, `leftIcon`, square/circle), 켜짐/꺼짐(좋아요·북마크·반응) `pressed`, 글 사이 링크 버튼 `variant="link" inline`, 떠 있는 버튼 `Fab`, 두 상태 바꾸기 `Swap` |
 | 복사 버튼(복사 → 복사됨 → 돌아옴) | `CopyButton value`(`iconOnly`+`label`, `copiedLabel`, 실패 알림 내장) · 버튼 없이 복사만 `copyToClipboard`(갤러리는 `shared/clipboard`의 `copyText`·`copyWithToast`) |
 | 테마 바꾸기 | `ThemeController axis="mode|theme|brand"`, `applyAppearance`, `useAppearance` |
@@ -44,6 +44,8 @@
 | 카드 | `Card`(`Card.Header/Body/Footer/Title`) · 겹친 카드 `Stack` · 구분선 `Divider` |
 | 인증 코드(OTP) 칸 | `CodeInput` (자리 수 `length`, 붙여넣기·자동 완성, 틀리면 흔들림) — 칸을 직접 늘어놓지 않는다 |
 | 단계 폼 본문(다음·이전으로 미끄러짐, 높이 따라감) | `StepPanel` (`step` 키, 방향 추론, 바뀐 단계의 제목으로 포커스) — 모듈마다 방향 상태를 만들지 않는다 |
+| 고르는 카드(퀴즈 보기처럼 줄 전체가 누르는 자리) | 이름표 없는 `Radio`/`Checkbox`(맨 input)를 화면의 `<label>` 카드가 감싼다 — core 안쪽 클래스(`.nw-radio-label`)를 덮어쓰지 않는다(`QuizModule`) |
+| 설문 · 퀴즈 · 청구서 | 모듈 `SurveyModule`(문항 `questions` — single·multi·matrix·scale·text, `when` 조건) · `QuizModule`(`questions`, `passRate`, `onComplete`) · `InvoiceModule`(작성) + `InvoicePaper`(청구서 한 장, 미리보기·상세 공용) |
 | 대기 후 다시 보내기(코드·링크 재전송) | `ResendButton` (`seconds`, `onResend`, 대기 문장 `waitText`) — 숫자는 매초 읽지 않는다 |
 | 이름–값 목록(상세 정보, 요약·합계) | `DescriptionList items layout`(side 이름 열 맞춤 · row 값 끝 · stack 위아래), `divided`, 좁은 곳 `size="sm"`, 합계 줄 `items[].emphasis` — `<dl>`를 손으로 쓰지 않는다 |
 | 목록·표 위 검색·거르기 줄 | `FilterBar search actions` + 자식에 Select·Join·Toggle — 검색이 남는 폭, Select 10rem부터, 좁으면 줄바꿈. 화면 CSS로 `-toolbar`·`-search` 폭을 만들지 않는다 |
@@ -78,8 +80,14 @@
 | `motion.ts` | `prefersReducedMotion()`, `scrollBehavior()` | 로컬 `matchMedia` |
 | `keyboard.ts` | `isTypingTarget(target, { except })` — 전역 단축키가 입력칸을 비켜설 때 | 화면마다 다른 `isTyping` 복사 |
 | `hash.ts` | `layoutPage(pageId, params)` 레이아웃 주소, `hashParam(name)`, `useHashParam(name)`(hashchange를 따라간다) | 화면마다 `location.hash.split('?')` |
+| `size.ts` | `useElementWidth(ref)` 요소 폭 — 좁을 때 다른 것을 그릴 때만(패널 → Drawer) · `useElementSize(ref)` 폭·높이(캔버스 맞춤) | 화면마다 `new ResizeObserver`. 배치만 바뀌면 `@container` |
+| `upload.ts` | `useUploads({ max, maxBytes, … })` → `files`·`add`·`remove`·`uploading` — 진행 막대와 함께 올라가는 가짜 올리기 | 화면마다 타이머로 진행률 |
+| `reorder.ts` | `useReorder({ ids, onMove, … })` → `rowProps`·`handleProps`(끌기 + ↑↓·Home/End), `moveWithin` — 세로 목록 순서 바꾸기 | 화면마다 드래그 계산 |
+| `mention.ts` | `useMentions({ candidates, value, onChange, fieldRef, listId })` — @로 사람 고르기(core Suggestions), 본문은 core `MentionText` | 화면마다 @ 정규식·캐럿 계산 |
+| `textFormat.ts` | `applyTextFormat`·`insertTextBlock` — 글 칸 마크다운 서식(굵게·목록·인용 …) | 작성기마다 다른 서식 함수 |
+| `lanes.ts` | `layoutLanes(items)` — 시간이 겹치는 일정을 나란히 놓을 줄 | 일정 화면마다 겹침 계산 |
 
-여러 레이아웃이 함께 쓰는 부품: `layouts/WorkspaceSidebar.tsx`, `layouts/dashboardShared.tsx`(카드 순차 진입 `stagger(i)`, `useSectionNav`/`SectionMenu`, `useTokenColors`), `layouts/MetricCards.tsx`(지표 카드 줄 — Card + Stat sm, N → 2 → 1, `figurePosition`·`variant`), `layouts/AdminConsole.tsx`(관리 콘솔 틀 — 사이드바 + 페이지 제목, 사용자·주문·로그 화면), `layouts/EntryFrame.tsx`(로그인·가입·재설정 틀 — center · split · showcase), `layouts/landing-site.tsx`(랜딩 공용 틀 — Navbar 머리·섹션 띠·드러남·Footer, `LandingStats` 숫자 줄, `LandingSiteDetails` 이름–값).
+여러 레이아웃이 함께 쓰는 부품: `layouts/WorkspaceSidebar.tsx`, `layouts/dashboardShared.tsx`(카드 순차 진입 `stagger(i)`, `useSectionNav`/`SectionMenu`, `useTokenColors`), `layouts/MetricCards.tsx`(지표 카드 줄 — Card + Stat sm, N → 2 → 1, `figurePosition`·`variant`), `layouts/AdminConsole.tsx`(관리 콘솔 틀 — 사이드바 + 페이지 제목, 사용자·주문·청구·로그 화면. 표 카드·결과 줄·금액 칸·표 아래 줄·상세 시트 클래스는 `admin-console.css`의 `admin-console-card-body`·`-results`·`-money`·`-table-foot`·`-sheet`…), `layouts/EntryFrame.tsx`(로그인·가입·재설정 틀 — center · split · showcase), `layouts/landing-site.tsx`(랜딩 공용 틀 — Navbar 머리·섹션 띠·드러남·Footer, `LandingStats` 숫자 줄, `LandingSiteDetails` 이름–값).
 사이트형 앱 화면(쇼핑몰·강의·마켓): `layouts/site-frame.tsx`(`SiteFrame` — 브랜드·메뉴·검색·동작 머리줄 + 안에서 스크롤하는 본문, `SiteHero` — 목록 첫 화면 소개 띠), `layouts/listing-card.tsx`(`ListingCard` — 상품·강의·서비스 카드 틀: 그림·뱃지·찜·제목 링크·본문, `ListingRating` ★ 평점 (n), `ListingPrice` 할인율·가격·정가/무료/~부터), `layouts/catalog-browse.tsx`(`CatalogBrowse` — 필터 옆 칸/서랍·개수·정렬·칩·카드 격자·더 보기, 조각 `CatalogFilterChecks`·`CatalogFilterRange`·`CatalogFilterGroup`), `layouts/thumb-art.tsx`(`ThumbArt` — 사진 대신 회색조 톤 그림), `layouts/section-nav.tsx`(`useSectionSpy` + `SectionNav` — 스크롤 상자 안 가로 구역 목차, &section= 딥 링크. 문서 스크롤 + 사이드 메뉴는 dashboardShared의 `useSectionNav`/`SectionMenu`), `layouts/course-site.tsx`(강의 사이트 머리줄·`CourseCard`·`CoursePrice`·찜/수강 상태). 모듈 쪽 공용: `modules/VerifyCode.tsx`(코드 확인 블록).
 모듈 틀: `modules/ModuleFrame.tsx`. 모듈 공용 배치 클래스: `modules/modules.css`의 `module-row`·`module-stack`·`module-form`·`module-field`·`module-fill`·`module-muted`·`module-small`·`module-note`(module.md §3). 빈 상태는 `module-empty`가 아니라 core `EmptyState`. 예제 배치 클래스: `packages/neowave/src/styles/examples.css`(`ex-*`).
 
