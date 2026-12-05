@@ -14,7 +14,7 @@ import {
 } from '@neowave/core';
 import { copyWithToast } from '../shared/clipboard';
 import { downloadFile } from '../shared/download';
-import { FILES_DONE, STEPS, sessionOutput, sessionStatus, type CodeSession } from './code-start-model';
+import { FILES_DONE, STEPS, filesFor, lastTurn, sessionOutput, sessionStatus, type CodeSession } from './code-start-model';
 import { CodeStartPreview } from './code-start-preview';
 import { mimeFor, sourceFor } from './code-start-sources';
 
@@ -82,13 +82,17 @@ export function CodeStartPanel({ id, session, tab, onTab, file, onFile, onClose,
   const source = current ? sourceFor(current, output.kind, session.title) : '';
 
   let body: React.ReactNode;
+  const last = lastTurn(session);
+  const building = status === 'running' || status === 'waiting';
+  const hasApp = output.files.length > 0;
+
   if (tab === 'preview') {
-    if (output.ready) {
+    if (hasApp) {
       body = (
         <div className="code-start-panel-preview">
-          {status === 'running' && (
-            <Badge size="sm" variant="soft" color="info" className="code-start-panel-updating">
-              새 변경 반영 중…
+          {building && (
+            <Badge size="sm" variant="soft" color={status === 'running' ? 'info' : 'warning'} className="code-start-panel-updating">
+              {status === 'running' ? (last && last.done < STEPS.length ? `${STEPS[last.done]} 중…` : '새 변경 반영 중…') : '계획 확인을 기다리는 중'}
             </Badge>
           )}
           <MockupBrowser url="localhost:5173" bordered className="code-start-panel-browser" data-device={device}>
@@ -98,11 +102,36 @@ export function CodeStartPanel({ id, session, tab, onTab, file, onFile, onClose,
           </MockupBrowser>
         </div>
       );
-    } else if (status === 'running' || status === 'waiting') {
+    } else if (building && last) {
+      // 아직 파일이 없다: 같은 브라우저 틀 안에 앱 자리를 그리고, 지금 단계와 만들 파일을 보여 준다
+      const planned = filesFor(last.prompt);
       body = (
-        <div className="code-start-panel-wait">
-          <Skeleton className="code-start-panel-skeleton" />
-          {status === 'running' ? <ShimmeringText>결과물을 만드는 중…</ShimmeringText> : <span>계획을 확인하면 만들기 시작합니다.</span>}
+        <div className="code-start-panel-preview">
+          <MockupBrowser url="localhost:5173" bordered className="code-start-panel-browser" data-device={device}>
+            <div className="code-start-panel-building" aria-busy={status === 'running'}>
+              <Skeleton className="code-start-panel-sk-title" />
+              <Skeleton className="code-start-panel-sk-block" />
+              <div className="code-start-panel-sk-row">
+                <Skeleton className="code-start-panel-sk-chip" />
+                <Skeleton className="code-start-panel-sk-chip" />
+              </div>
+              <p className="code-start-panel-building-step">
+                {status === 'running' ? (
+                  <ShimmeringText>{`${STEPS[Math.min(last.done, STEPS.length - 1)]} 중…`}</ShimmeringText>
+                ) : (
+                  '계획을 확인하면 만들기 시작합니다.'
+                )}
+              </p>
+              <ul className="code-start-panel-planned" aria-label="만들 파일">
+                {planned.map((name, index) => (
+                  <li key={name} style={{ '--i': index } as React.CSSProperties}>
+                    <Icon name="file-code" size={13} />
+                    <code>{name}</code>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </MockupBrowser>
         </div>
       );
     } else {
@@ -189,7 +218,7 @@ export function CodeStartPanel({ id, session, tab, onTab, file, onFile, onClose,
           className="code-start-panel-tabs"
         />
         <div className="code-start-panel-tools">
-          {tab === 'preview' && output.ready && (
+          {tab === 'preview' && (hasApp || building) && (
             <>
               <Join segmented role="group" aria-label="미리 보기 폭">
                 <Button size="xs" shape="square" aria-pressed={device === 'desktop'} aria-label="데스크톱" onClick={() => setDevice('desktop')}>

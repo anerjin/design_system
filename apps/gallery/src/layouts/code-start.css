@@ -928,18 +928,51 @@
   padding: 1.5rem;
   animation: nw-rise-in var(--nw-transition-base) both;
 }
-.code-start-panel-wait {
+.code-start-panel-building {
   display: grid;
-  align-content: start;
-  justify-items: center;
   gap: 0.75rem;
-  padding: 1rem;
-  color: var(--nw-ink-muted);
+  padding: 1.5rem;
 }
-.code-start-panel-skeleton {
-  width: 100%;
-  height: 16rem;
+.code-start-panel-sk-title {
+  width: 45%;
+  height: 1.5rem;
+}
+.code-start-panel-sk-block {
+  height: 9rem;
   border-radius: var(--nw-radius-box);
+}
+.code-start-panel-sk-row {
+  display: flex;
+  gap: 0.5rem;
+}
+.code-start-panel-sk-chip {
+  width: 6rem;
+  height: var(--nw-control-sm);
+  border-radius: var(--nw-radius-button);
+}
+.code-start-panel-building-step {
+  margin: 0.5rem 0 0;
+  color: var(--nw-ink-muted);
+  font-weight: var(--nw-weight-ui);
+}
+.code-start-panel-planned {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  color: var(--nw-ink-subtle);
+  list-style: none;
+}
+.code-start-panel-planned li {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  animation: nw-rise-in var(--nw-transition-base) both;
+  animation-delay: calc(var(--i, 0) * var(--nw-stagger));
+}
+.code-start-panel-planned code {
+  font-family: var(--nw-font-mono);
+  font-size: var(--nw-text-xs);
 }
 .code-start-panel-empty {
   margin: 1rem;

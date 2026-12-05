@@ -184,8 +184,10 @@ Every one keeps its data in memory for the mounted example and contacts no servi
   drag to resize, drag shut to close) with three tabs: 미리 보기 — the "built" app running inside
   MockupBrowser (timer, list, landing site, time zones or counter by the first request; desktop/mobile
   width, reload), 코드 — file list + MockupCode source with copy and download, 터미널 — the run log
-  that grows with the steps. It opens by itself when the session you are viewing finishes, from the
-  header toggle, 결과 미리 보기, or any created file (opens that file). When the main column is
+  that grows with the steps. It opens by itself as soon as the session you are viewing starts building
+  (after the plan; once per request — closing it keeps it closed), showing the app frame with
+  skeletons, the current step and the files to be written, then the running app with a step badge
+  until it finishes. Also opens from the header toggle, 결과 미리 보기, or any created file. When the main column is
   narrower than 760px the panel covers the conversation (conversation inert, Esc closes).
   `code-start-model.ts` holds the pure session logic (tested by `code-start-model.test.mjs`),
   `code-start-sources.ts` the sample sources, `code-start-preview.tsx` the little apps.

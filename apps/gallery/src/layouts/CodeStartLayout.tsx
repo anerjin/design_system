@@ -30,7 +30,9 @@ import { NEW_PROJECT, PROMPT_EXAMPLE, initialSessions } from './code-start-data'
 import {
   advanceSessions,
   approveTurn,
+  PLAN_DONE,
   isActive,
+  lastTurn,
   projectsOf,
   retryTurn,
   sessionOutput,
@@ -179,16 +181,22 @@ export function CodeStartLayout() {
       if (status === 'done' && before === 'running') {
         const text = `‘${session.title}’ 세션을 마쳤습니다. 파일 ${last?.files.length ?? 0}개를 만들었습니다.`;
         announce(text);
-        const viewing = view === 'session' && activeId === session.id;
-        if (!viewing) notify.success(text);
-        // 보고 있는 세션이 끝나면 미리 보기를 옆에 연다(덮여 뜨는 좁은 화면에서는 열지 않는다)
-        else if (!overlay) {
-          setPanelTab('preview');
-          setPanelOpen(true);
-        }
+        if (!(view === 'session' && activeId === session.id)) notify.success(text);
       }
     }
-  }, [sessions, view, activeId, announce, overlay]);
+  }, [sessions, view, activeId, announce]);
+
+  // 보고 있는 세션이 파일을 만들기 시작하면(계획 뒤) 미리 보기를 옆에 연다 — 만드는 과정이 패널에 보인다.
+  // 요청마다 한 번만: 사용자가 닫으면 그 요청 동안 다시 열지 않는다. 덮여 뜨는 좁은 화면에서는 열지 않는다.
+  const autoOpened = useRef(new Set<string>());
+  const building = active ? lastTurn(active) : undefined;
+  const buildingId = building && building.status === 'running' && building.done >= PLAN_DONE ? building.id : null;
+  useEffect(() => {
+    if (!buildingId || overlay || autoOpened.current.has(buildingId)) return;
+    autoOpened.current.add(buildingId);
+    setPanelTab('preview');
+    setPanelOpen(true);
+  }, [buildingId, overlay]);
 
   // 화면이 바뀐 뒤 포커스: 제목(목록에서 열 때) 또는 입력칸(새로 보냈을 때·새 세션)
   useEffect(() => {
