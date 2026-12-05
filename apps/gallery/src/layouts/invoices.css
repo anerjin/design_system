@@ -1,0 +1,12 @@
+/* 청구 (InvoicesLayout, NW-L-INVOICES) — Scope: .invoices-…. tokens only.
+ * 틀·사이드바·머리는 AdminConsole, 지표 카드는 MetricCards, 표 칸·표 아래 줄·폼·상세 시트는 admin-console.css,
+ * 청구서 종이와 작성은 청구서 모듈(modules/invoice.css). 여기에는 이 화면 고유의 것만: 연체 글자색.
+ * Motion은 부품이 갖는다: 탭 표시, 정렬(animateSort), ActionBar, 시트 미끄러짐, 종이 도장(invoice-paper-stamp).
+ */
+.invoices-card {
+  min-width: 0;
+}
+.invoices-late {
+  color: var(--nw-error-strong);
+  font-weight: var(--nw-weight-medium);
+}

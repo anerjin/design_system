@@ -34,6 +34,7 @@ gallery toolbar and preview container. Without a page ID the first layout (the l
 | 시스템 · 관리 | `NW-L-KANBAN-BOARD` | 프로젝트 보드 | `KanbanBoardLayout.tsx`, `kanban-board-*.ts(x)`, `kanban-board.css` |
 | 시스템 · 관리 | `NW-L-ADMIN-USERS` | 사용자 관리 | `AdminUsersLayout.tsx`, `admin-users.css`, 공용 틀 `AdminConsole.tsx`·`admin-console.css`, `MetricCards.tsx`·`metric-cards.css` |
 | 시스템 · 관리 | `NW-L-ADMIN-ORDERS` | 주문 관리 | `AdminOrdersLayout.tsx`, `admin-orders-*.ts(x)`, `admin-orders.css` (+ AdminConsole, MetricCards) |
+| 시스템 · 관리 | `NW-L-INVOICES` | 청구 | `InvoicesLayout.tsx`, `invoices-*.ts(x)`, `invoices.css`, 모듈 `InvoiceModule`(작성·`InvoicePaper`) (+ AdminConsole, MetricCards) |
 | 시스템 · 관리 | `NW-L-ADMIN-LOGS` | 로그 탐색 | `AdminLogsLayout.tsx`, `admin-logs-*.ts(x)`, `admin-logs.css` (+ AdminConsole) |
 | 도구 · 편집기 | `NW-L-VIDEO-EDITOR` | 비디오 에디터 | `VideoEditorLayout.tsx`, `video-editor-*.ts(x)`, `video-editor.css` |
 | 도구 · 편집기 | `NW-L-DOCS-EDITOR` | 문서 편집기 | `DocsEditorLayout.tsx`, `docs-editor-*.ts(x)`, `docs-editor.css` |
@@ -250,6 +251,14 @@ Every one keeps its data in memory for the mounted example and contacts no servi
   export, cancel). The order number opens a side sheet: progress Steps, items, payment summary,
   customer and shipping (copy tracking), history and an internal memo; the next step (prepare →
   ship with carrier and a validated tracking number → delivered), cancel and partial refund.
+- **청구** (`InvoicesLayout`, `invoices-data.ts`, `invoices-detail.tsx`): the same console frame and table parts
+  (admin-console.css). Metric cards (to collect, overdue, received this month, average days to pay), status Tabs
+  (draft · waiting · overdue · paid · void; paid, partial and overdue follow from payments and today), search ·
+  client · period, a sortable selectable table and a bulk ActionBar (payment reminder, export, void). The number
+  opens a side sheet with the invoice paper (InvoicePaper from the invoice module, stamped when paid or void),
+  received-amount Progress, payments and history. Drafts are edited and sent through `InvoiceModule` in a dialog;
+  open invoices take payments (partial allowed, NumberInput `grouping`), a once-a-day reminder and void; closed ones
+  are duplicated into a new draft. Narrow widths follow the console (bottom tab bar, scrolling table).
 - **로그 탐색** (`AdminLogsLayout`): search over message, trace id and `key:value` attributes,
   service Select, 15m/1h/24h range (skeleton while it "loads"), level chips with counts and a
   stacked histogram whose bars narrow the time window. Rows expand to attributes with "same

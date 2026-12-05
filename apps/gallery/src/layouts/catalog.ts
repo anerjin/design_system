@@ -158,6 +158,14 @@ export const layoutCatalog = [
     source: 'AdminOrdersLayout.tsx',
   },
   {
+    id: 'invoices',
+    pageId: 'NW-L-INVOICES',
+    title: '청구',
+    tab: 'system',
+    group: '관리',
+    source: 'InvoicesLayout.tsx',
+  },
+  {
     id: 'admin-logs',
     pageId: 'NW-L-ADMIN-LOGS',
     title: '로그 탐색',
