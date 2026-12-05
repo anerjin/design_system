@@ -1,0 +1,152 @@
+# 스타일·토큰·모션·테마
+
+core 컴포넌트, 모듈, 레이아웃 CSS 모두에 적용된다. 원문은 `packages/neowave/src/styles/README.md`(규칙 1~11)와
+`src/styles/themes/README.md`. 여기는 고를 때 필요한 것만 모았다. 값은 `tokens.css`에서 확인한다.
+
+## 목차
+1. 바탕 규칙
+2. 토큰 고르기 (역할별)
+3. 모션 규칙과 조리법
+4. 테마·모드·브랜드
+5. 반응형
+
+---
+
+## 1. 바탕 규칙
+
+- **순수 CSS.** Tailwind·daisyUI·유틸리티 클래스가 없다. `className="flex gap-2"`는 아무 일도 하지 않는다.
+- **값은 `--nw-*` 토큰만.** hex/rgb를 직접 쓰지 않는다. 투명도는 `color-mix(in srgb, var(--nw-error) 14%, transparent)`.
+  이유: 스타일 테마 5종 × 라이트/다크 × 브랜드 색에서 모두 맞아야 한다. 하드코딩한 값은 어느 하나에서 반드시 깨진다.
+- **팔레트**: neowave 테마는 흰색~검은색 사이 순수 회색뿐이고, 유채색은 상태 4색(info·success·warning·error)뿐이다.
+  상태색은 상태를 나타낼 때만 쓴다(장식·강조로 쓰지 않는다). 강조·선택에는 ink가 아니라 primary·selected 토큰.
+- **테마 분기 금지**: 컴포넌트·모듈·레이아웃 CSS에 `[data-theme]`·`[data-nw-mode]`·`[data-nw-theme]`·`[data-nw-brand]` 셀렉터를 쓰지 않는다.
+  테마마다 달라야 하면 `tokens.css`에 역할 토큰을 추가(기본값 = 지금 값)하고 테마 파일이 그 값을 정한다.
+- **core CSS는 `@layer components` 안.** 소비자가 레이어 없이 쓴 CSS가 항상 이긴다. 갤러리 모듈·레이아웃 CSS는 레이어 없이 쓴다.
+- **클래스**: core는 BEM + `nw-` 접두사(`nw-card__body`, `nw-button--outline`). 갤러리 모듈·레이아웃은 자기 id 접두사(`faq-…`, `team-chat-…`).
+  상태는 ARIA/네이티브 속성 우선, 다음 `is-*`.
+- **색 × 변형**은 로컬 변수로: 색 수정자는 `--_tone`/`--_on-tone`만 바꾸고 변형(outline·soft·ghost)이 그 값을 소비한다(`components/button.css`가 기준).
+- **포커스**: `:focus-visible { outline: var(--nw-focus-width) solid var(--nw-focus-color); outline-offset: var(--nw-focus-offset); }`.
+  잘리는 목록 항목만 `box-shadow: var(--nw-focus-ring-inset)`.
+- **글자 크기**: 16px rem 기준. UI 본문 `--nw-text-sm`(14px), 캡션 `--nw-text-xs`(12px). 12px 밑으로 내리지 않는다.
+
+## 2. 토큰 고르기
+
+| 하려는 것 | 토큰 |
+|---|---|
+| 페이지 바탕 → 카드 | `--nw-canvas` → `--nw-elevated` → `--nw-surface` → `--nw-card` (`--nw-card-hover`) |
+| 글자 | `--nw-ink` 본문, `--nw-ink-muted` 보조, `--nw-ink-subtle` 플레이스홀더·비활성 |
+| 선 | `--nw-line`, `--nw-line-strong`, 구분선 `--nw-divider-color` + `--nw-divider-width`, 테두리 두께 `--nw-border-width`(`-strong`) |
+| 주요 버튼(CTA) | `--nw-primary`, `-content`(위 글자), `-hover`, `-strong`(밝은 바탕 위 글자·아이콘) |
+| 선택·활성·체크 | `--nw-selected`, `-content`, `-hover`, `-soft`(옅은 배경), `-strong`(글자) — 브랜드 색이 바꾼다 |
+| 짙은 회색 강조 | `--nw-accent` (`-content`, `-hover`, `-soft`, `-strong`) |
+| 보조·무채 | `--nw-secondary`, `--nw-neutral` (각각 `-content`, `-hover`, `-strong`) |
+| 상태 | `--nw-info`·`--nw-success`·`--nw-warning`·`--nw-error` (+ `-content`, `-hover`, `-strong` = 밝은 바탕 위 글자 AA) |
+| 차트·아바타·태그 장식 | `--nw-tone-1…4`(+`-soft`), 범주색 `--nw-cat-1…6` |
+| 반전 | `--nw-inverse`, `--nw-inverse-content` |
+| 오버레이 | `--nw-overlay`, `--nw-backdrop-overlay` |
+| 진행선·연결선 | `--nw-track`, 탭 바닥선 `--nw-tab-rail` |
+| **팝업 표면**(드롭다운·메뉴·제안 목록) | `padding: var(--nw-popup-pad)`, `border-radius: var(--nw-radius-popup)`, `background: var(--nw-sheen-popup) var(--nw-popup-fill)`, `backdrop-filter: var(--nw-backdrop-popup)`, `box-shadow: var(--nw-depth-popup)`, `z-index: var(--nw-z-dropdown)` |
+| 라운드 (역할 우선) | `--nw-radius-button` `-button-square` `-field` `-box` `-popup` `-item` `-selector` `-badge` `-tile` `-tooltip` `-track` `-indicator` `-inline` `-mark` `-round` / 단계 `-xs…xl` `-pill` |
+| 깊이 | 역할 `--nw-depth-box` `-button` `-field` `-popup` `-overlay` `-tooltip` `-bar` `-fab` `-thumb` `-hover` `-pressed`, 단계 `--nw-shadow-sm/md/lg/hover/glow`, `--nw-lift-hover`, `--nw-press-shift` |
+| 표면 질감 | `--nw-sheen-box/button/popup`, `--nw-glass`, `--nw-canvas-image` |
+| 컨트롤 높이·글자 | `--nw-control-xs…xl`(24/32/36/40/48px), `--nw-control-fs-xs…xl` |
+| 글자 | `--nw-text-xs…7xl`(+`-leading`), `--nw-font-sans` `-heading` `-display` `-mono` `-hand`, `--nw-weight-body` `-ui` `-medium` `-strong` `-numeral`, `--nw-heading-weight/-tracking/-transform`, `--nw-label-transform/-tracking` |
+| z 순서 | `--nw-z-sticky` `-dropdown` `-overlay` `-modal` `-toast` `-tooltip` |
+| 간격 | `--nw-space-gutter`, `--nw-space-section`, `--nw-density`, `--nw-container` |
+| 아이콘·선 | `--nw-icon-stroke`, `--nw-stroke`, `--nw-indicator-width`, `--nw-ring-selected`, `--nw-ring-cutout`, `--nw-halo` |
+| 포커스 | `--nw-focus-color` `--nw-focus-width` `--nw-focus-offset` `--nw-focus-ring` `--nw-focus-ring-inset`, 필드 포커스 테두리 `--nw-field-focus` |
+| 모션 | 아래 3절 (`--nw-duration-*`, `--nw-ease-*`, `--nw-spring-*`, `--nw-transition-*`, `--nw-shift-*`, `--nw-scale-*`, `--nw-motion`) |
+
+이 표는 자주 고르는 것을 모은 것이다. 표에 없으면 `grep -n "\-\-nw-이름" packages/neowave/src/styles/tokens.css`로 확인한다 — 이름을 지어내지 않는다(check.mjs가 없는 토큰을 ✗로 잡는다).
+
+## 3. 모션
+
+모든 컴포넌트에 모션이 있다 — 이것이 NEOWAVE의 특징이다. 모션 라이브러리(Motion, framer 등)는 쓰지 않는다. CSS로 그리고 CSS로 안 되는 것만 내부 훅.
+
+### 토큰
+
+| 토큰 | 값 | 용도 |
+|---|---|---|
+| `--nw-transition-instant/fast/base/slow` | .12/.2/.3/.45s + ease-out | `transition: opacity var(--nw-transition-fast)` — 퇴장 / hover·press·메뉴 진입 / popover·체크·하이라이트 / modal·drawer·toast 진입 |
+| `--nw-ease-out` | 진입·상태 변화 기본. **UI에 ease-in을 쓰지 않는다** | |
+| `--nw-ease-in-out`, `--nw-ease-drawer` | 두 위치 사이 이동 / 패널 진입(살짝 넘침) | |
+| `--nw-spring-press` | 버튼 누름, 손잡이 늘어남 | transform만 |
+| `--nw-spring-pop` | 팝오버·툴팁 scale, 토스트 진입, 화살표 회전 | transform만 |
+| `--nw-spring-bounce` | 라디오 점, 체크·별·배지 pop | transform만 |
+| `--nw-shift-sm/md/lg` | 6/12/24px 진입 이동 거리 | × `--nw-motion` |
+| `--nw-scale-press/menu/popover/tooltip` | .97/.9/.8/.7 시작 scale (reduced에서 1) | |
+| `--nw-blur-sm/md` | 교체·표면 진입 blur | |
+| `--nw-stagger` | 30ms 형제 순차 지연 `calc(var(--i) * var(--nw-stagger))` | |
+| `--nw-motion` | 1, reduced에서 0 | 모든 이동 거리·scale 차이에 곱한다 |
+| `--nw-transition-height` | 높이 변화(reduced에서 0s) | |
+| keyframes (`base.css`) | `nw-pop` `nw-fade-in` `nw-rise-in` `nw-shake` `nw-pulse` | |
+
+### 규칙
+1. 진입은 `--nw-ease-out`, 퇴장은 더 빠르게(instant) — 퇴장은 진입을 되감는 모양.
+2. 스프링은 transform(scale·rotate·translate)에만. width·height·fr에는 `--nw-transition-base`.
+3. 이동 거리와 시작 scale에는 `--nw-motion`을 곱한다: `translate: 0 calc(var(--nw-motion) * var(--nw-shift-md));`
+4. reduced motion: 이동은 사라지고 opacity·색은 남는다. 무한 반복(스피너·shimmer)은 `@media (prefers-reduced-motion: reduce)`에서 `nw-pulse` 같은 느린 대체로(멈추지 않게).
+   scroll-driven·View Transition은 `(prefers-reduced-motion: no-preference)` 안에서만.
+5. 진입은 `@starting-style`. 닫히며 사라지는 요소(dialog·popover·`hidden`)는 `transition`에 `display … allow-discrete, overlay … allow-discrete`.
+   React에서 언마운트되는 요소는 `usePresence`.
+6. transform·opacity 위주. top/left/margin을 애니메이션하지 않는다. **움직임이 있는 hover**(scale·translate·들림 그림자)는 `@media (hover: hover) and (pointer: fine)` 안 — 터치에서 눌린 채 남지 않게. 색·배경만 바꾸는 hover는 밖에 둬도 된다(core 관례).
+7. 눌린 요소는 hover로 scale하지 않는다. 자주 쓰는 것(press·tooltip·menu·tabs·toggle)은 빠르게.
+8. 재트리거는 목표만 바꾼다(transition). 상태를 keyframe으로 그리지 않는다.
+9. 미끄러지는 하이라이트: `transition: translate calc(var(--nw-duration-base) * var(--nw-motion)) var(--nw-ease-out), width …` — reduced에서 즉시 이동.
+10. 높이 변화(grid-template-rows 0fr→1fr, `::details-content`, AutoHeight)는 `var(--nw-transition-height)`.
+11. `@property` 이름은 문서 전체에서 하나 → 컴포넌트 접두사(`--_radial-v`).
+
+### 조리법
+
+팝업 진입(아래로 열림, 퇴장은 언마운트라 즉시):
+```css
+.x-popup {
+  transform-origin: top left;
+  transition: opacity var(--nw-transition-fast), translate var(--nw-transition-fast), scale var(--nw-spring-pop);
+}
+@starting-style {
+  .x-popup {
+    opacity: 0;
+    scale: var(--nw-scale-menu);
+    translate: 0 calc(var(--nw-motion) * var(--nw-shift-sm) * -0.5);
+  }
+}
+```
+
+목록 순차 진입:
+```css
+.x-row { animation: nw-rise-in var(--nw-transition-base) both; animation-delay: calc(var(--i) * var(--nw-stagger)); }
+```
+(TSX: `style={{ '--i': index } as React.CSSProperties}`)
+
+접고 펴기:
+```css
+.x-collapse { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--nw-transition-height); }
+.x-collapse[data-open='true'] { grid-template-rows: 1fr; }
+.x-collapse > * { min-height: 0; overflow: hidden; }
+```
+(이미 있는 것: `Collapse`, `Accordion`, `AutoHeight` — 직접 짜기 전에 그것을 쓴다)
+
+눌림: `.x:active { scale: var(--nw-scale-press); transition: scale var(--nw-spring-press); }`
+
+작은 성공 표시: `.x-check { animation: nw-pop var(--nw-spring-bounce); }`
+
+## 4. 테마·모드·브랜드
+
+세 축이 모두 HTML 속성이고 어느 요소에서든 범위를 연다.
+- 스타일 `data-nw-theme="neowave|swiss|brutalism|aero|luxury"` — 팔레트 성격·모양·선·그림자·글꼴·모션 곡선
+- 모드 `data-nw-mode="light|dark|system"` (예전 `data-theme="neowave-light|dark"`는 별칭)
+- 브랜드 `data-nw-brand="<프리셋>|custom"` + `--nw-brand` — primary와 selected만 바꾼다
+- `data-nw-palette="neutral"` — 사진·로고 같은 콘텐츠 범위에서 색만 neowave 회색으로
+
+컴포넌트가 할 일은 **역할 토큰을 쓰는 것뿐**이다. 그러면 테마가 저절로 따라온다.
+JS로 색을 읽어야 하면(차트 등) `getPropertyValue` 대신 `resolveColor(el, '--nw-x')` — 토큰 값이 `light-dark(…)` 원문이라서.
+테마 변경은 `observeTheme(el, callback)`으로 듣는다. 앱 쪽 API: `applyAppearance`, `useAppearance`, `themeScript`, `ThemeController axis="theme|mode|brand"`.
+새 스타일 테마를 만드는 일은 `src/styles/themes/README.md`를 따른다(`node scripts/check-themes.js --verbose`).
+
+## 5. 반응형
+
+- 화면 폭이 아니라 **자기 폭**에 반응한다: 루트에 `container: <name> / inline-size;`, 규칙은 `@container <name> (max-width: 560px) { … }`.
+  갤러리 미리보기·모듈 카드·레이아웃 예제가 모두 좁은 컨테이너 안에 그려지기 때문이다.
+- 갤러리에서 쓰는 관례적 경계: 약 1024px(사이드 필터 → Drawer), 900px(두 칸 → 한 칸, 사이드 패널 → Drawer), 760px, 560px(모바일 바), 320px까지 깨지지 않게.
+- 터치 대상은 최소 32px(`--nw-control-sm`), 주요 동작은 36px 이상.

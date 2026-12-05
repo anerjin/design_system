@@ -1,0 +1,73 @@
+# 이미 있는 것 — 만들기 전에 여기서 찾는다
+
+새로 만들기 전에 이 표에서 찾고, 이름으로 `packages/neowave/src/react/<Name>.tsx`의 props를 연다.
+최신 목록: `grep -n "^export" packages/neowave/src/react/index.ts` · 아이콘 이름: `packages/neowave/src/react/icon-registry.ts`.
+
+## 필요 → 쓸 것
+
+| 필요 | 쓸 것 |
+|---|---|
+| 하나 고르는 토글 묶음, 기간 선택(일/주/월) | `<Join segmented>` (+ `fill`로 꽉 채움) |
+| 여러 컨트롤을 한 덩어리로 붙이기 | `Join` / `JoinItem` |
+| 직접 만든 목록·메뉴에 미끄러지는 선택 배경 | `Highlight mode="active"`(선택 따라감) / `"hover"` |
+| 탭, 닫기·재정렬되는 편집기 탭 | `Tabs` (`variant`, `items[].closable/dirty`, `onClose`, `onReorder`, `listLabel`, `panels={false}` + `controls`) |
+| 파일·페이지 트리 | `Tree` (items 데이터, 로빙 포커스, `renderLabel`·`actions`·`contextMenu` 슬롯) |
+| 명령 팔레트, 빠른 열기 | `Command` / `CommandDialog` |
+| @멘션, /명령, 입력 중 자동완성 | `Suggestions` + `suggestionsKeyDown` + `suggestionId` |
+| 우클릭 메뉴 | `ContextMenu`, `ContextMenuTrigger`, `ContextMenuContent`, `ContextMenuItem` … |
+| 드롭다운 메뉴 | `Dropdown` · 사이드바/가로 메뉴 `Menu` · 상단 바 `Navbar` |
+| 분할 패널, 접히는 패널 | `ResizablePanelGroup` / `ResizablePanel`(`collapsible`, `collapsed`, `onCollapsedChange`) / `ResizableHandle` |
+| 옆에서 나오는 패널(좁은 화면의 사이드바) | `Drawer` (`open`, `onOpenChange`, `side`) |
+| 대화상자, 확인 | `Modal` (네이티브 dialog) |
+| 알림 띠 | `Alert` · 잠깐 뜨는 알림 → 갤러리에서는 `notify`(shared/toast) |
+| 표(정렬·선택·고정 헤더) | `Table` — 카드 한 칸처럼 좁으면 `List` |
+| 한 줄에 여러 칸인 목록(이름·설명·버튼) | `List` (`items` 모드, 행마다 클래스·애니메이션이 필요하면 children 모드 + `nw-list__row`/`nw-list__grow`) |
+| 지표 숫자 | `Stat` · 차트 `Chart`(Chart.js, 색은 토큰) |
+| 진행률 | `Progress` · 원형 `RadialProgress` · 단계 `Steps` · 시간 흐름 `Timeline` |
+| 상태 점 / 글자 붙은 상태 | `Status` / `Badge` |
+| 사람 | `Avatar`(`initials`, 그룹) · 알림 수 `Indicator` |
+| 숫자가 세어 올라감 / 자리 굴림 / 카운트다운 | `CountingNumber` / `SlidingNumber` / `Countdown` |
+| 높이가 부드럽게 바뀌는 상자, 접기 | `AutoHeight` · 하나 접기 `Collapse` · 여럿 `Accordion` |
+| 불러오는 중 | `Loading` · 자리 표시 `Skeleton` · "생각하는 중…" `ShimmeringText` |
+| 글자 효과 | `TypingText`, `RotatingText`, `Shine`, `Tilt`, 스크롤 진행 막대 `ScrollProgress` |
+| 폼 필드(라벨·설명·오류) | `Fieldset`(+ `nw-fieldset__field`), `Label`/`FloatingLabel`, `Validator` |
+| 입력 | `Input`, `Textarea`(`./Input`), `Select`, `Checkbox`, `Radio`, `Toggle`, `Range`, `Rating`, `FileInput`, `DatePicker`, 색 `Swatch`/`SwatchGroup`, 고르면 접히는 선택 `Filter` |
+| 버튼 | `Button`(`color`, `variant`, `size`, `leftIcon`, square/circle), 떠 있는 버튼 `Fab`, 두 상태 바꾸기 `Swap` |
+| 테마 바꾸기 | `ThemeController axis="mode|theme|brand"`, `applyAppearance`, `useAppearance` |
+| 카드 | `Card`(`Card.Header/Body/Footer/Title`) · 겹친 카드 `Stack` · 구분선 `Divider` |
+| 키 표시 | `Kbd`, `KbdGroup` |
+| 링크·경로 | `Link`(`as`로 라우터 Link), `Breadcrumb`, `Pagination` |
+| 모바일 하단 탭 | `Dock` |
+| 말풍선 | `ChatBubble` |
+| 슬라이드 | `Carousel` · 겹쳐 비교 `Diff` · 모양 자르기 `Mask` |
+| 페이지 첫 화면 / 하단 | `Hero` / `Footer` |
+| 기기·창 틀 | `MockupBrowser`, `MockupWindow`, `MockupPhone`, `MockupCode` |
+| 아이콘 | `Icon name="…"` (Lucide, 레지스트리에 있는 이름만) |
+| 글자 스타일(제목·본문 크기) | `Typography` 또는 `--nw-text-*` 토큰 |
+| 스크린리더 전용 글자 | 클래스 `nw-sr-only` |
+
+## 갤러리 공용 (`apps/gallery/src/shared`)
+
+| 파일 | 쓸 때 | 대신하지 말 것 |
+|---|---|---|
+| `ids.ts` | `newId(prefix)` 데모가 만드는 객체 id | `crypto.randomUUID()`(LAN의 http 주소에서 던진다) |
+| `toast.ts` | `notify.success/info/warning/error/show` — 위치를 화면 폭에 맞춰 정한다 | core `toast`에 화면마다 `placement` |
+| `clipboard.ts` | `copyText(text)` → boolean, `copyWithToast(text, { ok, fail })` | `navigator.clipboard.writeText` 뒤 무조건 성공 메시지 |
+| `download.ts` | `downloadFile`, `downloadCsv`, `toCsv`, `csvCell`(수식 주입 방지) | 손으로 만든 링크·CSV |
+| `validate.ts` | `isEmail`, `emailError`, `PASSWORD_RULES`, `passwordScore`, `PASSWORD_STRENGTH` | 화면마다 다른 정규식 |
+| `time.ts` | `relativeTime`(**지난 시각만** — 미래는 "방금 전"), `clock`, `shortDate`, `longDate`, `dateTime`, `dayLabel`, `duration`, `durationText`, `useNow` | 로컬 "n분 전" |
+| `format.ts` | `formatNumber`, `won`, `compactNumber`, `signedNumber`, `signedPercent`, `fileSize` | `₩`/`원` 섞기, 1000/1024 섞기 |
+| `announce.tsx` | `useAnnouncer()` + `<LiveRegion message />` | 화면마다 `aria-live` 문단 |
+| `motion.ts` | `prefersReducedMotion()`, `scrollBehavior()` | 로컬 `matchMedia` |
+
+여러 레이아웃이 함께 쓰는 부품: `layouts/WorkspaceSidebar.tsx`, `layouts/dashboardShared.tsx`(카드 순차 진입 `stagger(i)`, `useSectionNav`/`SectionMenu`, `useTokenColors`).
+모듈 틀: `modules/ModuleFrame.tsx`. 모듈 공용 배치 클래스: `modules/modules.css`의 `module-row`·`module-stack`·`module-form`·`module-field`·`module-fill`·`module-muted`·`module-small`·`module-note`·`module-empty`(module.md §3). 예제 배치 클래스: `packages/neowave/src/styles/examples.css`(`ex-*`).
+
+## PAGE ID로 위치 찾기
+
+사용자가 `NW-C-BUTTON`, `NW-M-FAQ`, `NW-L-TEAM-CHAT` 같은 ID를 주면:
+```sh
+node apps/gallery/scripts/locate-page.mjs NW-C-BUTTON   # URL, 컴포넌트 소스, 스토리 소스
+node apps/gallery/scripts/locate-page.mjs --list
+```
+접두사: `NW-C-` 컴포넌트(`#/c/<kebab>`), `NW-M-` 모듈(`#/modules?module=NW-M-…`), `NW-L-` 레이아웃(`#/layout?layout=NW-L-…`).
