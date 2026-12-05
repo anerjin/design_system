@@ -294,6 +294,7 @@ export function SettingsLayout() {
                     <Status color="warning" size="xs" label="저장하지 않은 변경" />
                   ) : undefined,
                   active: active === item.id,
+                  current: 'true' as const,
                   onClick: () => goTo(item.id),
                 };
               })}

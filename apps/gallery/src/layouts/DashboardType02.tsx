@@ -118,7 +118,7 @@ export function DashboardType02() {
         <div className="commerce-order-name">
           <Button
             variant="link"
-            size="sm"
+            inline
             onClick={() => {
               setSelected(order.id);
               setDetailOpen(true);
@@ -244,23 +244,21 @@ export function DashboardType02() {
           </div>
           <div className="commerce-metrics">
             {metrics.map((metric, index) => (
-              <Card
-                key={metric.id}
-                className="commerce-metric"
-                style={stagger(index)}
-              >
-                <Stat
-                  shadow={false}
-                  countUp
-                  figurePosition="top"
-                  items={[
-                    {
-                      ...metric,
-                      figure: <Icon name={metric.icon} size={20} />,
-                      figureTile: index === 0 ? 'solid' : 'soft',
-                    },
-                  ]}
-                />
+              <Card key={metric.id} size="sm" className="commerce-metric" style={stagger(index)}>
+                <Card.Body>
+                  <Stat
+                    bare
+                    countUp
+                    figurePosition="top"
+                    items={[
+                      {
+                        ...metric,
+                        figure: <Icon name={metric.icon} size={20} />,
+                        figureTile: index === 0 ? 'solid' : 'soft',
+                      },
+                    ]}
+                  />
+                </Card.Body>
               </Card>
             ))}
           </div>
@@ -283,6 +281,7 @@ export function DashboardType02() {
                 <Chart
                   title="기간별 매출 흐름"
                   className="commerce-chart"
+                  hideTitle
                   type="area"
                   labels={report.labels}
                   datasets={revenueDatasets}
@@ -302,6 +301,7 @@ export function DashboardType02() {
                     <Chart
                       title="방문 채널 비중"
                       className="commerce-chart"
+                      hideTitle
                       type="doughnut"
                       data={channels}
                       height={184}

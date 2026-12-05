@@ -113,10 +113,6 @@
   font-weight: 600;
   letter-spacing: calc(var(--nw-overline-tracking) * 1.5);
 }
-.commerce-sidebar .nw-menu {
-  padding: 0;
-  background: transparent;
-}
 /* The sliding highlight is a raised pill here (edge + lift); its fill stays the Menu's own */
 .commerce-sidebar .nw-menu[data-indicator]::before {
   box-shadow:
@@ -203,20 +199,8 @@
   min-width: 0;
   overflow: hidden;
 }
-.commerce-metric .nw-stat {
-  width: 100%;
-  border: 0;
-  border-radius: inherit;
-  background: transparent;
-}
-/* The icon tile and its place above the title come from Stat (figurePosition="top", figureTile). */
-.commerce-metric .nw-stat__item {
-  row-gap: 6px;
-  padding: 20px;
-}
-.commerce-metric .nw-stat__title {
-  font-size: var(--nw-control-fs-sm);
-}
+/* Stat bare in a small Card. The icon tile and its place above the title come from Stat
+   (figurePosition="top", figureTile); only the value's size follows the card here. */
 .commerce-metric .nw-stat__value {
   font-size: clamp(1.125rem, 12cqi, var(--nw-text-3xl));
   font-weight: var(--nw-weight-strong);
@@ -244,21 +228,10 @@
 }
 .commerce-panel > .nw-card__body {
   gap: 16px;
-  padding: 24px;
 }
 
 /* ---- Charts --------------------------------------------------------- */
-/* Card titles already name the charts: keep the chart title for the canvas label and data table only */
-.commerce-chart > .nw-chart__title {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
+/* Card titles already name the charts: Chart hideTitle keeps the title for the canvas label and data table */
 .commerce-chart-summary {
   display: flex;
   flex-wrap: wrap;
@@ -399,23 +372,13 @@
 }
 .commerce-order-name {
   display: grid;
+  justify-items: start;
   gap: 4px;
 }
+/* Button link inline: the row title reads as ink, not the link tone */
 .commerce-order-name .nw-button {
-  justify-content: flex-start;
-  height: auto;
-  min-height: 0;
-  padding: 0;
   color: var(--nw-ink);
-  font-size: var(--nw-control-fs-sm);
   font-weight: 600;
-  text-decoration: none;
-}
-@media (hover: hover) and (pointer: fine) {
-  .commerce-order-name .nw-button:hover {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
 }
 .commerce-order-name > span {
   color: var(--nw-ink-muted);
@@ -767,8 +730,5 @@
   }
   .commerce-heading > .nw-select {
     width: 100%;
-  }
-  .commerce-metric .nw-stat__item {
-    padding: 16px 14px;
   }
 }

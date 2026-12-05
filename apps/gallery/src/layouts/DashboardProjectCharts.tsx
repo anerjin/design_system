@@ -71,6 +71,7 @@ export function DashboardCumulativeChart({ period, order }: { period: DashboardP
           type="line"
           title="누적 작업 완료"
           className="dashboard-chart"
+          hideTitle
           data={cumulative}
           height={164}
           showLegend={false}
@@ -125,6 +126,7 @@ export function DashboardProjectCharts({ projects, order }: { projects: Dashboar
             type="radar"
             title="주요 프로젝트 진행률"
             className="dashboard-chart"
+            hideTitle
             data={progress}
             height={240}
             showLegend={false}
@@ -145,6 +147,7 @@ export function DashboardProjectCharts({ projects, order }: { projects: Dashboar
             type="polarArea"
             title="담당자별 진행 프로젝트"
             className="dashboard-chart"
+            hideTitle
             data={workload}
             height={240}
             options={WORKLOAD_OPTIONS}

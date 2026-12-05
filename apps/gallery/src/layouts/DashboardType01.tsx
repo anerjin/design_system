@@ -189,7 +189,7 @@ export function DashboardType01() {
         <div className="dashboard-project-name">
           <Button
             variant="link"
-            size="sm"
+            inline
             onClick={() => {
               setSelectedId(project.id);
               setDetailOpen(true);
@@ -223,8 +223,7 @@ export function DashboardType01() {
       sortable: true,
       render: (_, project) => (
         <div className="dashboard-project-progress">
-          <Progress size="xs" color="primary" value={project.progress} aria-label={`${project.name} 진행률`} />
-          <span>{project.progress}%</span>
+          <Progress layout="inline" showValue size="xs" color="primary" value={project.progress} aria-label={`${project.name} 진행률`} />
         </div>
       ),
     },
@@ -345,8 +344,10 @@ export function DashboardType01() {
           </div>
           <div className="dashboard-metrics">
             {metrics.map((item, index) => (
-              <Card key={item.id} variant="border" className="dashboard-metric" style={stagger(index)}>
-                <Stat shadow={false} countUp items={[{ ...item, figure: <Icon name={item.icon} size={17} /> }]} />
+              <Card key={item.id} variant="border" size="sm" className="dashboard-metric" style={stagger(index)}>
+                <Card.Body>
+                  <Stat bare countUp items={[{ ...item, figure: <Icon name={item.icon} size={17} /> }]} />
+                </Card.Body>
               </Card>
             ))}
           </div>
@@ -370,6 +371,7 @@ export function DashboardType01() {
                   type="area"
                   title="작업 완료 추이"
                   className="dashboard-chart"
+                  hideTitle
                   labels={report.labels}
                   datasets={trendDatasets}
                   height={236}
@@ -389,6 +391,7 @@ export function DashboardType01() {
                       type="doughnut"
                       title="프로젝트 상태 분포"
                       className="dashboard-chart"
+                      hideTitle
                       data={statusData}
                       height={180}
                       showLegend={false}

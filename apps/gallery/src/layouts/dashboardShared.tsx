@@ -110,8 +110,8 @@ export interface SectionNavItem<K extends string> {
 }
 
 /**
- * Sidebar navigation on the core Menu: one highlight slides between the current and hovered item.
- * The sections live on this page, so the current item is `aria-current="true"` (not "page").
+ * Sidebar navigation on the core Menu (variant="plain": the sidebar has its own surface). One highlight slides
+ * between the current and hovered item; counts slide digit by digit (SlidingNumber in the Menu count pill).
  */
 export function SectionMenu<K extends string>({
   label,
@@ -126,33 +126,24 @@ export function SectionMenu<K extends string>({
 }) {
   return (
     <nav aria-label={label}>
-      <Menu size="sm">
-        {items.map((item) => {
-          const current = item.key === active;
-          return (
-            <li key={item.key}>
-              <button
-                type="button"
-                className={current ? 'nw-menu__item is-active' : 'nw-menu__item'}
-                aria-current={current ? 'true' : undefined}
-                onClick={() => onSelect(item.key)}
-              >
-                <span className="nw-menu__icon" aria-hidden="true">
-                  <Icon name={item.icon} size={16} />
-                </span>
-                <span className="nw-menu__label">{item.label}</span>
-                {item.count !== undefined && (
-                  <span className="nw-menu__trailing">
-                    <span className="nw-menu__count">
-                      <SlidingNumber value={item.count} />
-                    </span>
-                  </span>
-                )}
-              </button>
-            </li>
-          );
-        })}
-      </Menu>
+      <Menu
+        variant="plain"
+        size="sm"
+        items={items.map((item) => ({
+          id: item.key,
+          icon: <Icon name={item.icon} size={16} />,
+          label: item.label,
+          trailing:
+            item.count !== undefined ? (
+              <span className="nw-menu__count">
+                <SlidingNumber value={item.count} />
+              </span>
+            ) : undefined,
+          active: item.key === active,
+          current: 'true',
+          onClick: () => onSelect(item.key),
+        }))}
+      />
     </nav>
   );
 }
