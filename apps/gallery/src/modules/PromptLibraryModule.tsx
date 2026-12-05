@@ -5,6 +5,8 @@ import {
   Badge,
   Button,
   Card,
+  EmptyState,
+  FieldsetHint,
   Icon,
   Input,
   Label,
@@ -263,23 +265,7 @@ export function PromptLibraryModule() {
           aria-label="프롬프트 검색"
           placeholder="제목·내용 검색"
           leftIcon={<Icon name="search" size={14} />}
-          rightIcon={
-            query && (
-              <Button
-                size="xs"
-                shape="circle"
-                variant="ghost"
-                className="prompt-library-clear"
-                aria-label="검색어 지우기"
-                onClick={() => {
-                  setQuery('');
-                  searchRef.current?.focus();
-                }}
-              >
-                <Icon name="x" size={12} />
-              </Button>
-            )
-          }
+          clearable
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           onKeyDown={(event) => {
@@ -333,25 +319,27 @@ export function PromptLibraryModule() {
       </p>
 
       {visible.length === 0 ? (
-        <div className="prompt-library-empty">
-          <span className="prompt-library-empty-icon" aria-hidden="true">
-            <Icon name={favoritesOnly && !term ? 'star' : 'search'} size={20} />
-          </span>
-          {favoritesOnly && !term ? (
-            <>
-              <strong>즐겨찾기한 프롬프트가 없습니다</strong>
-              <span className="module-small">카드의 별을 눌러 자주 쓰는 프롬프트를 모아 보세요.</span>
-            </>
-          ) : (
-            <>
-              <strong>{term ? `‘${query.trim()}’와(과) 일치하는 프롬프트가 없습니다` : '이 분류에 프롬프트가 없습니다'}</strong>
-              <span className="module-small">다른 검색어를 쓰거나 새 프롬프트를 만들어 보세요.</span>
-            </>
-          )}
-          <Button size="sm" variant="surface" onClick={resetFilters}>
-            필터 초기화
-          </Button>
-        </div>
+        <EmptyState
+          variant="dashed"
+          icon={<Icon name={favoritesOnly && !term ? 'star' : 'search'} />}
+          title={
+            favoritesOnly && !term
+              ? '즐겨찾기한 프롬프트가 없습니다'
+              : term
+                ? `‘${query.trim()}’와(과) 일치하는 프롬프트가 없습니다`
+                : '이 분류에 프롬프트가 없습니다'
+          }
+          description={
+            favoritesOnly && !term
+              ? '카드의 별을 눌러 자주 쓰는 프롬프트를 모아 보세요.'
+              : '다른 검색어를 쓰거나 새 프롬프트를 만들어 보세요.'
+          }
+          actions={
+            <Button size="sm" variant="surface" onClick={resetFilters}>
+              필터 초기화
+            </Button>
+          }
+        />
       ) : (
         <ul key={`${tag}|${favoritesOnly}`} className="prompt-library-list" aria-label="프롬프트 목록">
           {visible.map((item, index) => {
@@ -377,15 +365,17 @@ export function PromptLibraryModule() {
                       >
                         {item.title}
                       </button>
-                      <button
-                        type="button"
+                      <Button
+                        variant="ghost"
+                        size="xs"
+                        shape="circle"
                         className="prompt-library-star"
-                        aria-pressed={item.favorite}
+                        pressed={item.favorite}
                         aria-label={`${item.title} 즐겨찾기`}
                         onClick={() => toggleFavorite(item)}
                       >
                         <Icon name="star" size={16} />
-                      </button>
+                      </Button>
                     </div>
                     <p className="prompt-library-preview">
                       {pieces(item.body).map((piece, pieceIndex) =>
@@ -449,18 +439,16 @@ export function PromptLibraryModule() {
           <div className="prompt-library-use">
             {openVars.length > 0 ? (
               <section className="prompt-library-fields" aria-labelledby={`${uid}-vars`}>
-                <div className="prompt-library-fields-head">
-                  <h3 id={`${uid}-vars`} className="prompt-library-section-title">
-                    변수 입력
-                  </h3>
-                  <span className="module-small">
-                    {openVars.length - missing.length} / {openVars.length}
-                  </span>
-                </div>
+                <h3 id={`${uid}-vars`} className="prompt-library-section-title">
+                  변수 입력
+                </h3>
                 <Progress
                   size="xs"
+                  layout="inline"
                   value={openVars.length - missing.length}
                   max={openVars.length}
+                  showValue
+                  formatValue={(value, max) => `${value} / ${max}`}
                   aria-label="입력한 변수"
                 />
                 {openVars.map((name, index) => {
@@ -501,10 +489,9 @@ export function PromptLibraryModule() {
                   );
                 })}
                 {showMissing && missing.length > 0 && (
-                  <p id={`${uid}-missing`} className="prompt-library-missing" role="alert">
-                    <Icon name="triangle-alert" size={14} />
+                  <FieldsetHint id={`${uid}-missing`} color="error" icon role="alert">
                     채우지 않은 변수가 {missing.length}개 있습니다: {missing.join(', ')}
-                  </p>
+                  </FieldsetHint>
                 )}
               </section>
             ) : (
@@ -533,7 +520,7 @@ export function PromptLibraryModule() {
                   );
                 })}
               </p>
-              <span className="module-small">{formatNumber(fill(open.body, openValues).length)}자</span>
+              <span className="module-small prompt-library-length">{formatNumber(fill(open.body, openValues).length)}자</span>
             </section>
           </div>
         )}

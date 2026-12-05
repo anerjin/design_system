@@ -3,8 +3,8 @@
  * Motion
  *  - list: cards rise in turn (stagger) whenever the tag / favorite filter changes; a hovered card
  *    lifts (fine pointers); a newly saved card rises in and its background fades from a soft highlight.
- *  - star: turning it on fills the star and pops it with a small twist (spring-bounce); the pressed
- *    filter badge pops the same way.
+ *  - star: Button pressed fills the star and pops it (core); the pressed filter badge pops
+ *    (spring-bounce).
  *  - dialog (Modal's own entry): the progress bar fills as variables are entered; a filled value
  *    fades into the preview; missing variables shake once when copying is refused.
  * Reduced motion: no lift, twist, shake or rise — fades and color changes only (× --nw-motion).
@@ -26,14 +26,6 @@
 .prompt-library-search {
   flex: 1 1 180px;
   min-width: 0;
-}
-/* Our own clear button replaces the browser's (which ignores the theme) */
-.prompt-library-search input::-webkit-search-cancel-button {
-  appearance: none;
-}
-.prompt-library-clear {
-  animation: nw-pop var(--nw-spring-pop);
-  margin-inline-end: -6px;
 }
 .prompt-library-filters {
   display: flex;
@@ -176,50 +168,12 @@
   scale: var(--nw-scale-press);
 }
 
+/* Button pressed (ghost circle xs): sits above the card-wide open button */
 .prompt-library-star {
   position: relative;
   z-index: 1;
-  display: grid;
   flex: none;
-  place-items: center;
-  width: 28px;
-  height: 28px;
   margin: -4px -6px 0 0;
-  padding: 0;
-  border: 0;
-  border-radius: var(--nw-radius-pill);
-  background: none;
-  color: var(--nw-ink-subtle);
-  cursor: pointer;
-  transition:
-    color var(--nw-transition-fast),
-    background-color var(--nw-transition-fast);
-}
-.prompt-library-star > svg {
-  transition: fill var(--nw-transition-fast);
-}
-.prompt-library-star[aria-pressed='true'] {
-  color: var(--nw-ink);
-}
-.prompt-library-star[aria-pressed='true'] > svg {
-  fill: currentColor;
-  animation: prompt-library-star-pop var(--nw-spring-bounce);
-}
-@keyframes prompt-library-star-pop {
-  from {
-    scale: calc(1 - var(--nw-motion) * 0.5);
-    rotate: calc(var(--nw-motion) * -40deg);
-  }
-}
-.prompt-library-star:focus-visible {
-  outline: none;
-  box-shadow: var(--nw-focus-ring);
-}
-@media (hover: hover) and (pointer: fine) {
-  .prompt-library-star:hover {
-    background: var(--nw-elevated);
-    color: var(--nw-ink);
-  }
 }
 
 .prompt-library-preview {
@@ -265,31 +219,6 @@
   margin-inline-end: 2px;
 }
 
-/* ---- Empty ------------------------------------------------------------- */
-.prompt-library-empty {
-  display: grid;
-  justify-items: center;
-  gap: 6px;
-  padding: 40px 16px;
-  border: var(--nw-border-width) dashed var(--nw-line-strong);
-  border-radius: var(--nw-radius-lg);
-  text-align: center;
-  animation: nw-rise-in var(--nw-duration-slow) var(--nw-ease-out);
-}
-.prompt-library-empty-icon {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  margin-bottom: 4px;
-  border-radius: var(--nw-radius-pill);
-  background: var(--nw-elevated);
-  color: var(--nw-ink-muted);
-}
-.prompt-library-empty > .nw-button {
-  margin-top: 8px;
-}
-
 /* ---- Use dialog -------------------------------------------------------- */
 .prompt-library-dialog-title {
   display: inline-flex;
@@ -305,38 +234,16 @@
   display: grid;
   gap: 12px;
 }
-.prompt-library-fields-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-}
-.prompt-library-fields-head > .module-small {
-  font-variant-numeric: tabular-nums;
-}
 .prompt-library-section-title {
   margin: 0;
   font-size: var(--nw-text-sm);
   line-height: var(--nw-text-sm-leading);
 }
-.prompt-library-missing {
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
-  margin: 0;
-  color: var(--nw-error-strong);
-  font-size: 13px;
-  animation: nw-rise-in var(--nw-duration-base) var(--nw-ease-out);
-}
-.prompt-library-missing > svg {
-  flex: none;
-  margin-top: 2px;
-}
 .prompt-library-result {
   display: grid;
   gap: 8px;
 }
-.prompt-library-result > .module-small {
+.prompt-library-length {
   justify-self: end;
   font-variant-numeric: tabular-nums;
 }
