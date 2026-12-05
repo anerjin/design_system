@@ -5,9 +5,9 @@
  *  - topic chips: the chip border/fill eases in, the check mark is drawn (Checkbox).
  *  - invalid / duplicate e-mail: the field shakes once and the hint slides in (Validator).
  *  - sending: the envelope mark turns into a paper plane that lifts off and comes back.
- *  - success: AutoHeight eases the height; the ring is drawn, then the check, then the mark pops;
- *    the chosen topics rise in one after another. No confetti.
- * Reduced motion: no lift or pop, ring and check appear whole (fade only), the sending mark pulses,
+ *  - success: AutoHeight eases the height; EmptyState rises in and its check tile pops, then the
+ *    mark pops and the chosen topics rise in one after another. No confetti.
+ * Reduced motion: no lift or pop, the sending mark pulses,
  * heights snap, the counter shows its final value.
  */
 .newsletter {
@@ -73,13 +73,6 @@
   .newsletter-mark[data-state='sending'] > .nw-icon {
     animation: nw-pulse 1.4s var(--nw-ease-in-out) infinite;
   }
-}
-.newsletter-eyebrow {
-  margin: 0;
-  color: var(--nw-ink-muted);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: var(--nw-label-tracking);
 }
 .newsletter-title {
   margin: 0;
@@ -185,14 +178,11 @@
   animation: nw-rise-in var(--nw-duration-base) var(--nw-ease-out);
 }
 
-.newsletter-privacy,
-.newsletter-demo {
+.newsletter-privacy {
   margin: 0;
   color: var(--nw-ink-muted);
   font-size: 12px;
   line-height: 1.6;
-}
-.newsletter-privacy {
   display: flex;
   align-items: flex-start;
   gap: 6px;
@@ -201,96 +191,26 @@
   flex: none;
   margin-top: 2px;
 }
-.newsletter-demo {
-  padding: 8px 12px;
-  border: var(--nw-border-width) dashed var(--nw-line-strong);
-  border-radius: var(--nw-radius-md);
-}
 .newsletter-demo code {
   font-family: var(--nw-font-mono);
   font-size: 11px;
   word-break: break-all;
 }
-.newsletter-demo .nw-button {
-  height: auto;
-  padding: 0 2px;
-}
 
-/* ---- Success ------------------------------------------------------------ */
-.newsletter-done {
-  display: grid;
-  justify-items: center;
-  gap: 10px;
-  padding: 20px 16px;
-  border: var(--nw-border-width) solid var(--nw-line);
-  border-radius: var(--nw-radius-lg);
-  background: color-mix(in srgb, var(--nw-success) 8%, var(--nw-card));
-  text-align: center;
-  animation: nw-rise-in var(--nw-duration-slow) var(--nw-ease-out);
-}
-.newsletter-check {
-  width: 56px;
-  height: 56px;
-  overflow: visible;
-  animation: nw-pop var(--nw-spring-bounce) 0.6s both;
-}
-.newsletter-check-ring,
-.newsletter-check-mark {
-  fill: none;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-dasharray: 1;
-}
-.newsletter-check-ring {
-  stroke: var(--nw-success);
-  stroke-width: 3;
-  animation: newsletter-draw var(--nw-duration-slow) var(--nw-ease-out) both;
-}
-.newsletter-check-mark {
-  stroke: var(--nw-success-strong);
-  stroke-width: 4;
-  animation: newsletter-draw var(--nw-duration-base) var(--nw-ease-out) 0.35s both;
-}
-@keyframes newsletter-draw {
-  from {
-    /* Reduced motion: offset 0 — the stroke is whole and only fades */
-    stroke-dashoffset: calc(var(--nw-motion) * 1);
-    opacity: 0;
-  }
-  to {
-    stroke-dashoffset: 0;
-    opacity: 1;
-  }
-}
+/* ---- Success (EmptyState color="success") ----------------------------- */
+/* The title takes focus after subscribing; the heading itself is not a control */
 .newsletter-done-title {
-  margin: 4px 0 0;
-  font-size: var(--nw-text-lg);
-  font-weight: 800;
   outline: none;
-}
-.newsletter-done-text {
-  max-width: 360px;
-  margin: 0;
-  color: var(--nw-ink-muted);
-  font-size: var(--nw-text-sm);
-  line-height: var(--nw-text-sm-leading);
-  word-break: keep-all;
-}
-.newsletter-done-text strong {
-  color: var(--nw-ink);
 }
 .newsletter-chosen {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 6px;
-  margin: 2px 0 6px;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 .newsletter-chosen > li {
   animation: nw-rise-in var(--nw-duration-base) var(--nw-ease-out) both;
-}
-.newsletter-chosen .nw-badge {
-  gap: 4px;
 }

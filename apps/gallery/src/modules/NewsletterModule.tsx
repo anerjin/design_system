@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { EMAIL_PATTERN, emailError } from '../shared/validate';
 import {
+  Alert,
   AutoHeight,
   Avatar,
   AvatarGroup,
@@ -11,8 +12,10 @@ import {
   Checkbox,
   CheckboxGroup,
   CountingNumber,
+  EmptyState,
   Icon,
   Input,
+  Typography,
   Validator,
 } from '@neowave/core';
 
@@ -36,7 +39,7 @@ const readers = ['윤서', '도현', '하린', '지호'];
 export function NewsletterModule() {
   const uid = useId();
   const inputRef = useRef<HTMLInputElement>(null);
-  const doneRef = useRef<HTMLHeadingElement>(null);
+  const doneRef = useRef<HTMLSpanElement>(null);
   const timer = useRef(0);
   const [email, setEmail] = useState('');
   const [chosen, setChosen] = useState<TopicId[]>(['product', 'design']);
@@ -100,7 +103,9 @@ export function NewsletterModule() {
         <span className="newsletter-mark" data-state={step} aria-hidden="true">
           <Icon name={step === 'done' ? 'mail-check' : step === 'sending' ? 'send' : 'mail'} size={22} />
         </span>
-        <p className="newsletter-eyebrow">NEOWAVE 위클리 · 매주 화요일</p>
+        <Typography as="p" variant="overline" color="muted">
+          NEOWAVE 위클리 · 매주 화요일
+        </Typography>
         <h3 id={`${uid}-title`} className="newsletter-title">
           5분이면 읽는 디자인 시스템 소식
         </h3>
@@ -110,7 +115,7 @@ export function NewsletterModule() {
         <div className="newsletter-readers">
           <AvatarGroup max={4} size="xs" aria-hidden="true">
             {readers.map((name, index) => (
-              <Avatar key={name} initials={name.slice(0, 1)} color={index % 2 ? 'secondary' : 'neutral'} />
+              <Avatar key={name} name={name} color={index % 2 ? 'secondary' : 'neutral'} />
             ))}
           </AvatarGroup>
           <span>
@@ -124,18 +129,24 @@ export function NewsletterModule() {
 
       <AutoHeight className="newsletter-body">
         {step === 'done' ? (
-          <div key="done" className="newsletter-done">
-            <svg className="newsletter-check" viewBox="0 0 52 52" aria-hidden="true" focusable="false">
-              <circle className="newsletter-check-ring" cx="26" cy="26" r="23" pathLength={1} />
-              <path className="newsletter-check-mark" d="M15 27l7.5 7.5L37 19.5" pathLength={1} />
-            </svg>
-            <h4 ref={doneRef} tabIndex={-1} className="newsletter-done-title">
-              구독을 완료했어요
-            </h4>
-            <p className="newsletter-done-text">
-              <strong className="module-break">{value}</strong> 주소로 확인 메일을 보냈어요. 첫 소식은{' '}
-              <strong>12월 8일(화) 오전 8시</strong>에 도착해요.
-            </p>
+          <EmptyState
+            key="done"
+            color="success"
+            variant="soft"
+            titleAs="h4"
+            icon={<Icon name="check" />}
+            title={
+              <span ref={doneRef} tabIndex={-1} className="newsletter-done-title">
+                구독을 완료했어요
+              </span>
+            }
+            description={
+              <>
+                <strong className="module-break">{value}</strong> 주소로 확인 메일을 보냈어요. 첫 소식은{' '}
+                <strong>12월 8일(화) 오전 8시</strong>에 도착해요.
+              </>
+            }
+          >
             <ul className="newsletter-chosen" aria-label="받을 소식">
               {topics
                 .filter((topic) => chosen.includes(topic.id))
@@ -151,7 +162,7 @@ export function NewsletterModule() {
             <Button size="sm" variant="outline" onClick={restart}>
               다른 이메일로 구독하기
             </Button>
-          </div>
+          </EmptyState>
         ) : (
           <form
             key="form"
@@ -240,12 +251,12 @@ export function NewsletterModule() {
                 </a>
               </span>
             </p>
-            <p className="newsletter-demo">
+            <Alert variant="dash" role="note" className="newsletter-demo">
               데모: <code>{DEMO_DUPLICATE}</code>은 이미 구독 중인 주소예요.{' '}
               <Button
                 type="button"
-                size="xs"
                 variant="link"
+                inline
                 disabled={busy}
                 onClick={() => {
                   const input = inputRef.current;
@@ -258,7 +269,7 @@ export function NewsletterModule() {
               >
                 넣어 보기
               </Button>
-            </p>
+            </Alert>
           </form>
         )}
       </AutoHeight>
