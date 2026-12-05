@@ -1,6 +1,5 @@
 import './inbox.css';
 import { useEffect, useRef, useState } from 'react';
-import { Popover } from '@base-ui/react/popover';
 import {
   Attachment,
   Avatar,
@@ -12,6 +11,9 @@ import {
   Composer,
   FileInput,
   Icon,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
   ResizableHandle,
   ResizablePanel,
   ResizablePanelGroup,
@@ -233,42 +235,32 @@ export function InboxModule() {
                       >
                         <Icon name="paperclip" size={18} />
                       </Button>
-                      <Popover.Root open={emojiOpen} onOpenChange={setEmojiOpen}>
-                        <Popover.Trigger
+                      <Popover open={emojiOpen} onOpenChange={setEmojiOpen}>
+                        <PopoverTrigger
                           render={<Button type="button" size="sm" shape="circle" variant="ghost" />}
                           aria-label="이모지 선택"
                           title="이모지 선택"
                         >
                           <Icon name="smile" size={18} />
-                        </Popover.Trigger>
-                        <Popover.Portal>
-                          <Popover.Positioner
-                            side="top"
-                            align="start"
-                            sideOffset={8}
-                            className="inbox-emoji-positioner"
-                          >
-                            <Popover.Popup className="inbox-emoji-picker" finalFocus={textarea}>
-                              <Popover.Title className="inbox-emoji-title">이모지</Popover.Title>
-                              <div className="inbox-emoji-grid">
-                                {emojis.map((emoji) => (
-                                  <Button
-                                    key={emoji.label}
-                                    type="button"
-                                    size="sm"
-                                    shape="circle"
-                                    variant="ghost"
-                                    aria-label={emoji.label}
-                                    onClick={() => insertEmoji(emoji.value)}
-                                  >
-                                    <span className="inbox-emoji-symbol">{emoji.value}</span>
-                                  </Button>
-                                ))}
-                              </div>
-                            </Popover.Popup>
-                          </Popover.Positioner>
-                        </Popover.Portal>
-                      </Popover.Root>
+                        </PopoverTrigger>
+                        <PopoverContent size="auto" side="top" align="start" finalFocus={textarea} title="이모지" closeLabel={false}>
+                          <div className="inbox-emoji-grid">
+                            {emojis.map((emoji) => (
+                              <Button
+                                key={emoji.label}
+                                type="button"
+                                size="sm"
+                                shape="circle"
+                                variant="ghost"
+                                aria-label={emoji.label}
+                                onClick={() => insertEmoji(emoji.value)}
+                              >
+                                <span className="inbox-emoji-symbol">{emoji.value}</span>
+                              </Button>
+                            ))}
+                          </div>
+                        </PopoverContent>
+                      </Popover>
                     </>
                   }
                 />

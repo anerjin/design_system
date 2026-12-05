@@ -75,23 +75,6 @@
 }
 
 /* ---- Emoji popover ----------------------------------------------------- */
-.inbox-emoji-positioner {
-  z-index: 100;
-}
-.inbox-emoji-picker {
-  padding: 12px;
-  border: var(--nw-border-width) solid var(--nw-line);
-  border-radius: var(--nw-radius-md);
-  background: var(--nw-card);
-  color: var(--nw-ink);
-  box-shadow: var(--nw-shadow-lg);
-}
-.inbox-emoji-title {
-  margin: 0 0 8px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--nw-ink-muted);
-}
 .inbox-emoji-grid {
   display: grid;
   grid-template-columns: repeat(4, 32px);
