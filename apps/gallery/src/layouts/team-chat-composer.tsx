@@ -93,7 +93,7 @@ export const TcComposer = forwardRef<TcComposerHandle, TcComposerProps>(
             key: user.id,
             label: user.name,
             description: `${user.title} · ${statusLabel(user.status)}`,
-            icon: <TcAvatar userId={user.id} className="team-chat-mini-avatar team-chat-mention-avatar" />,
+            icon: <TcAvatar userId={user.id} size="2xs" />,
           }
         : {
             key: 'here',

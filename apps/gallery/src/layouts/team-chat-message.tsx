@@ -1,5 +1,5 @@
 import { Fragment, type ReactNode } from 'react';
-import { Avatar, Dropdown, Icon, Tooltip, type IconName } from '@neowave/core';
+import { Avatar, AvatarGroup, Dropdown, HighlightText, Icon, Tooltip, type IconName } from '@neowave/core';
 import {
   TC_ME,
   tcReactionLabel,
@@ -16,18 +16,7 @@ import { clock, relativeTime } from '../shared/time';
 
 /** 검색어를 <mark>로 감싼다 */
 function marked(text: string, query: string, key: string): ReactNode {
-  const needle = query.trim();
-  if (!needle) return text;
-  const parts = text.split(new RegExp(`(${needle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi'));
-  return parts.map((part, index) =>
-    index % 2 === 1 ? (
-      <mark key={`${key}-m${index}`} className="team-chat-mark">
-        {part}
-      </mark>
-    ) : (
-      <Fragment key={`${key}-t${index}`}>{part}</Fragment>
-    ),
-  );
+  return query.trim() ? <HighlightText key={key} text={text} query={query.trim()} /> : text;
 }
 
 const INLINE = /(`[^`\n]+`)|(\*\*[^*\n]+\*\*)|(_[^_\n]+_)|(~[^~\n]+~)|(@[가-힣A-Za-z0-9]+)|(https?:\/\/[^\s)]+)/g;
@@ -114,7 +103,7 @@ export const fileIcon = (kind: TcFile['kind']) => FILE_ICON[kind];
 const STATUS_LABEL: Record<TcStatus, string> = { online: '온라인', away: '자리 비움', offline: '오프라인' };
 export const statusLabel = (status: TcStatus) => STATUS_LABEL[status];
 
-export function TcAvatar({ userId, className, size = 'xs' }: { userId: string; className?: string; size?: 'xs' | 'sm' }) {
+export function TcAvatar({ userId, className, size = 'xs' }: { userId: string; className?: string; size?: '2xs' | 'xs' | 'sm' }) {
   const user = tcUser(userId);
   return (
     <Avatar
@@ -246,11 +235,12 @@ export function TcMessageRow({
             className="team-chat-thread-link"
             onClick={(event) => onOpenThread(message, event.currentTarget)}
           >
-            <span className="team-chat-thread-avatars" aria-hidden="true">
-              {replyAuthors.map((id) => (
-                <TcAvatar key={id} userId={id} className="team-chat-mini-avatar" />
-              ))}
-            </span>
+            <AvatarGroup size="2xs" max={3} className="team-chat-thread-avatars" aria-hidden="true">
+              {replyAuthors.map((id) => {
+                const user = tcUser(id);
+                return <Avatar key={id} initials={user.initials} color={user.color} />;
+              })}
+            </AvatarGroup>
             <strong>답글 {message.replies.length}개</strong>
             {lastReply && <span>마지막 답글 {relativeTime(lastReply.at, now)}</span>}
             <Icon name="chevron-right" size={14} aria-hidden="true" />

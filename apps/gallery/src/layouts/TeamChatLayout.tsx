@@ -9,6 +9,9 @@ import {
   type CSSProperties,
 } from 'react';
 import {
+  Loading,
+  EmptyState,
+  Badge,
   Avatar,
   AvatarGroup,
   Button,
@@ -19,7 +22,6 @@ import {
   Input,
   Modal,
   ShimmeringText,
-  SlidingNumber,
   Toggle,
   Tooltip,
   type IconName,
@@ -456,7 +458,7 @@ export function TeamChatLayout() {
           onClick={() => openChannel(item.id)}
         >
           {item.kind === 'dm' && user ? (
-            <TcAvatar userId={user.id} className="team-chat-mini-avatar team-chat-nav-avatar" />
+            <TcAvatar userId={user.id} size="2xs" className="team-chat-nav-avatar" />
           ) : (
             <span className="team-chat-nav-glyph" aria-hidden="true">
               <Icon name={item.isPrivate ? 'lock' : 'hash'} size={14} />
@@ -464,13 +466,11 @@ export function TeamChatLayout() {
           )}
           <span className="team-chat-nav-name">{item.name}</span>
           {item.mentions > 0 ? (
-            <span key={`m${item.mentions}`} className="team-chat-nav-badge" data-kind="mention" aria-hidden="true">
-              @{item.mentions}
-            </span>
+            <Badge size="sm" color="error" className="team-chat-nav-badge" aria-hidden="true">
+              {`@${item.mentions}`}
+            </Badge>
           ) : item.unread > 0 && !item.muted ? (
-            <span className="team-chat-nav-badge" aria-hidden="true">
-              <SlidingNumber value={item.unread} />
-            </span>
+            <Badge count={item.unread} size="sm" color="primary" className="team-chat-nav-badge" aria-hidden="true" />
           ) : null}
         </button>
       </li>
@@ -506,7 +506,7 @@ export function TeamChatLayout() {
             <ul className="team-chat-nav-list">{shown.map(channelItem)}</ul>
           </Highlight>
         ) : filterText ? (
-          <p className="team-chat-nav-empty">일치하는 항목이 없습니다</p>
+          <EmptyState size="sm" align="start" className="team-chat-nav-empty" description="일치하는 항목이 없습니다" />
         ) : null}
       </section>
     );
@@ -664,11 +664,7 @@ export function TeamChatLayout() {
       <div className="team-chat-typing" aria-hidden={!typingThread}>
         {typingThread && (
           <>
-            <span className="team-chat-typing-dots" aria-hidden="true">
-              <i />
-              <i />
-              <i />
-            </span>
+            <Loading variant="dots" size="xs" aria-hidden="true" />
             <ShimmeringText>{typingThread.name} 님이 입력 중</ShimmeringText>
           </>
         )}
@@ -726,7 +722,7 @@ export function TeamChatLayout() {
                 <div className="team-chat-title">
                   <h2 id={`${baseId}-title`}>
                     {dmUser ? (
-                      <TcAvatar userId={dmUser.id} className="team-chat-mini-avatar" />
+                      <TcAvatar userId={dmUser.id} size="2xs" />
                     ) : (
                       <span className="team-chat-title-glyph" aria-hidden="true">
                         <Icon name={channel.isPrivate ? 'lock' : 'hash'} size={16} />
@@ -752,7 +748,7 @@ export function TeamChatLayout() {
                           aria-haspopup="menu"
                           aria-label={`멤버 ${members.length}명, ${onlineCount}명 접속 중`}
                         >
-                          <AvatarGroup size="xs" max={3}>
+                          <AvatarGroup size="2xs" max={3}>
                             {members.map((user) => (
                               <Avatar key={user.id} initials={user.initials} color={user.color} />
                             ))}
@@ -795,7 +791,7 @@ export function TeamChatLayout() {
                         title="고정된 메시지"
                       >
                         <Icon name="bookmark" size={16} aria-hidden="true" />
-                        {pinned.length > 0 && <span className="team-chat-icon-count">{pinned.length}</span>}
+                        {pinned.length > 0 && <Badge count={pinned.length} size="xs" color="primary" className="team-chat-icon-count" />}
                       </span>
                     }
                     items={
@@ -898,32 +894,36 @@ export function TeamChatLayout() {
                         </>
                       )}
                       {list.length === 0 && (
-                        <div className="team-chat-empty">
-                          <p>아직 메시지가 없습니다. 첫 인사를 남겨 보세요.</p>
-                          <div>
-                            {['안녕하세요! 오늘부터 함께해요.', '질문이 있어요.'].map((text) => (
-                              <Button
-                                key={text}
-                                size="xs"
-                                variant="outline"
-                                onClick={() => {
-                                  setDrafts((current) => ({ ...current, [activeId]: text }));
-                                  composer.current?.focus();
-                                }}
-                              >
-                                {text}
-                              </Button>
-                            ))}
-                          </div>
-                        </div>
+                        <EmptyState
+                          size="sm"
+                          align="start"
+                          variant="dashed"
+                          className="team-chat-empty"
+                          description="아직 메시지가 없습니다. 첫 인사를 남겨 보세요."
+                          actions={['안녕하세요! 오늘부터 함께해요.', '질문이 있어요.'].map((text) => (
+                            <Button
+                              key={text}
+                              size="xs"
+                              variant="outline"
+                              onClick={() => {
+                                setDrafts((current) => ({ ...current, [activeId]: text }));
+                                composer.current?.focus();
+                              }}
+                            >
+                              {text}
+                            </Button>
+                          ))}
+                        />
                       )}
                     </div>
                   )}
                   {needle && visible.length === 0 && (
-                    <div className="team-chat-empty team-chat-empty-search">
-                      <Icon name="search" size={22} aria-hidden="true" />
-                      <p>‘{query.trim()}’와 일치하는 메시지가 없습니다.</p>
-                    </div>
+                    <EmptyState
+                      role="status"
+                      className="team-chat-empty-search"
+                      icon={<Icon name="search" />}
+                      description={`‘${query.trim()}’와 일치하는 메시지가 없습니다.`}
+                    />
                   )}
                   {groups.map((group) => (
                     <section key={group.key} className="team-chat-day-group" aria-label={group.label}>
@@ -973,11 +973,7 @@ export function TeamChatLayout() {
               <div className="team-chat-typing" aria-hidden={!typingHere}>
                 {typingHere && (
                   <>
-                    <span className="team-chat-typing-dots" aria-hidden="true">
-                      <i />
-                      <i />
-                      <i />
-                    </span>
+                    <Loading variant="dots" size="xs" aria-hidden="true" />
                     <ShimmeringText>{typingHere.name} 님이 입력 중</ShimmeringText>
                   </>
                 )}
