@@ -18,22 +18,97 @@ import {
   StepPanel,
   Steps,
   Validator,
+  type IconName,
 } from '@neowave/core';
 
-const ITEMS = [
+export interface CheckoutItem {
+  id: string;
+  name: string;
+  /** 옵션·수량 한 줄 */
+  detail?: string;
+  price: number;
+  /** @default 'package' */
+  icon?: IconName;
+}
+
+export interface CheckoutShippingOption {
+  id: string;
+  label: string;
+  fee: number;
+}
+
+export type CheckoutPaymentMethod = 'card' | 'transfer' | 'easy';
+
+export interface CheckoutAddress {
+  name: string;
+  phone: string;
+  address: string;
+  detail: string;
+  /** 배송 방법(shippingOptions의 id) */
+  method: string;
+  /** 요청사항 */
+  note: string;
+}
+
+export interface CheckoutOrder {
+  orderId: string;
+  items: CheckoutItem[];
+  address: CheckoutAddress;
+  payment: CheckoutPaymentMethod;
+  /** 카드 결제일 때 끝 네 자리와 할부 개월(0 = 일시불) */
+  card?: { last4: string; months: number };
+  coupon: string | null;
+  subtotal: number;
+  discount: number;
+  fee: number;
+  total: number;
+}
+
+export interface CheckoutModuleProps {
+  /** 주문 상품 */
+  items?: CheckoutItem[];
+  /** 배송 방법 — 첫 항목이 기본 */
+  shippingOptions?: CheckoutShippingOption[];
+  /** 배송지 처음 값 */
+  address?: Partial<CheckoutAddress>;
+  /** 요청사항 고르기 */
+  deliveryNotes?: string[];
+  /**
+   * 보일 결제 방법(순서대로)
+   * @default ['card', 'transfer', 'easy']
+   */
+  paymentMethods?: CheckoutPaymentMethod[];
+  /** 쿠폰 코드 → 할인율(0–1). 빈 객체면 쿠폰 칸을 숨긴다 */
+  coupons?: Record<string, number>;
+  /** 쿠폰 칸 placeholder 괄호 속 예시(데모 코드). 빈 문자열이면 괄호 없이 */
+  couponHint?: string;
+  /** 결제를 마쳤을 때 — 주문 내용과 주문 번호 */
+  onComplete?: (order: CheckoutOrder) => void;
+}
+
+const DEFAULT_ITEMS: CheckoutItem[] = [
   { id: 'lamp', name: '데스크 램프', detail: '샌드 · 1개', price: 59000 },
   { id: 'mat', name: '울 데스크 매트', detail: '차콜 · 1개', price: 34000 },
 ];
-const SHIPPING: Record<string, { label: string; fee: number }> = {
-  standard: { label: '일반 배송 (2~3일)', fee: 0 },
-  express: { label: '빠른 배송 (내일 도착)', fee: 3000 },
+const DEFAULT_SHIPPING: CheckoutShippingOption[] = [
+  { id: 'standard', label: '일반 배송 (2~3일)', fee: 0 },
+  { id: 'express', label: '빠른 배송 (내일 도착)', fee: 3000 },
+];
+const DEFAULT_ADDRESS: CheckoutAddress = {
+  name: '김서준',
+  phone: '010-2468-1357',
+  address: '서울시 성동구 성수이로 113',
+  detail: '',
+  method: 'standard',
+  note: '문 앞에 놓아 주세요',
 };
-const COUPON = 'NEOWAVE10';
+const DEFAULT_NOTES = ['문 앞에 놓아 주세요', '경비실에 맡겨 주세요', '배송 전에 연락해 주세요'];
+const DEFAULT_COUPONS: Record<string, number> = { NEOWAVE10: 0.1 };
 /** SlidingNumber가 받는 서식(합계가 자리마다 굴러간다) — 글자는 shared won과 같다 */
 const WON_FORMAT = { style: 'currency', currency: 'KRW', maximumFractionDigits: 0 } as const;
 
-type Pay = 'card' | 'transfer' | 'easy';
-const PAY_LABEL: Record<Pay, string> = { card: '신용·체크카드', transfer: '계좌이체', easy: '간편결제' };
+const PAY_LABEL: Record<CheckoutPaymentMethod, string> = { card: '신용·체크카드', transfer: '계좌이체', easy: '간편결제' };
+const ALL_PAYMENTS: CheckoutPaymentMethod[] = ['card', 'transfer', 'easy'];
 
 /** 1234567812345678 → 1234-5678-1234-5678 */
 const formatCard = (value: string) =>
@@ -47,22 +122,39 @@ const formatExpiry = (value: string) => {
   return digits.length > 2 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits;
 };
 
-export function CheckoutModule() {
+/** 배송 → 결제 → 확인 → 완료. 기본값은 데모(상품 2개, 쿠폰 NEOWAVE10) */
+export function CheckoutModule({
+  items = DEFAULT_ITEMS,
+  shippingOptions = DEFAULT_SHIPPING,
+  address: initialAddress,
+  deliveryNotes = DEFAULT_NOTES,
+  paymentMethods = ALL_PAYMENTS,
+  coupons = DEFAULT_COUPONS,
+  couponHint = 'NEOWAVE10',
+  onComplete,
+}: CheckoutModuleProps = {}) {
   const id = useId();
   const [step, setStep] = useState(0);
   const [done, setDone] = useState<string | null>(null);
   const [paying, setPaying] = useState(false);
-  const [ship, setShip] = useState({ name: '김서준', phone: '010-2468-1357', address: '서울시 성동구 성수이로 113', detail: '', method: 'standard', note: '문 앞에 놓아 주세요' });
-  const [pay, setPay] = useState<Pay>('card');
+  const [ship, setShip] = useState<CheckoutAddress>(() => ({
+    ...DEFAULT_ADDRESS,
+    method: shippingOptions[0]?.id ?? DEFAULT_ADDRESS.method,
+    note: deliveryNotes[0] ?? '',
+    ...initialAddress,
+  }));
+  const [pay, setPay] = useState<CheckoutPaymentMethod>(paymentMethods[0] ?? 'card');
   const [card, setCard] = useState({ number: '', expiry: '', cvc: '', plan: '0' });
   const [couponInput, setCouponInput] = useState('');
   const [coupon, setCoupon] = useState<string | null>(null);
   const [couponError, setCouponError] = useState('');
   const [agree, setAgree] = useState(false);
 
-  const subtotal = ITEMS.reduce((sum, item) => sum + item.price, 0);
-  const discount = coupon ? Math.round(subtotal * 0.1) : 0;
-  const fee = SHIPPING[ship.method].fee;
+  const hasCoupons = Object.keys(coupons).length > 0;
+  const shipping = shippingOptions.find((option) => option.id === ship.method) ?? shippingOptions[0] ?? DEFAULT_SHIPPING[0];
+  const subtotal = items.reduce((sum, item) => sum + item.price, 0);
+  const discount = coupon ? Math.round(subtotal * (coupons[coupon] ?? 0)) : 0;
+  const fee = shipping.fee;
   const total = subtotal - discount + fee;
 
   // 단계가 바뀌면 StepPanel이 새 단계 제목으로 포커스를 옮겨 스크린리더가 알게 한다
@@ -102,7 +194,7 @@ export function CheckoutModule() {
           주문번호 {done} · {won(total)}
         </span>
         <span className="module-small">
-          {SHIPPING[ship.method].label} · {ship.address}
+          {shipping.label} · {ship.address}
         </span>
         <Button size="sm" variant="surface" onClick={reset}>
           처음으로
@@ -170,8 +262,8 @@ export function CheckoutModule() {
                         id={`${id}-method`}
                         value={ship.method}
                         onChange={(e) => setShip({ ...ship, method: e.target.value })}
-                        options={Object.entries(SHIPPING).map(([value, option]) => ({
-                          value,
+                        options={shippingOptions.map((option) => ({
+                          value: option.id,
                           label: `${option.label}${option.fee ? ` +${won(option.fee)}` : ' 무료'}`,
                         }))}
                       />
@@ -182,7 +274,7 @@ export function CheckoutModule() {
                         id={`${id}-note`}
                         value={ship.note}
                         onChange={(e) => setShip({ ...ship, note: e.target.value })}
-                        options={['문 앞에 놓아 주세요', '경비실에 맡겨 주세요', '배송 전에 연락해 주세요'].map((v) => ({ value: v, label: v }))}
+                        options={deliveryNotes.map((v) => ({ value: v, label: v }))}
                       />
                     </div>
                   </div>
@@ -200,8 +292,8 @@ export function CheckoutModule() {
             panel(
               '결제 수단',
               <form className="module-form" {...formProps(() => go(2))}>
-                <RadioGroup label="결제 방법" name={`${id}-pay`} value={pay} onChange={(e) => setPay(e.target.value as Pay)} inline>
-                  {(Object.keys(PAY_LABEL) as Pay[]).map((value) => (
+                <RadioGroup label="결제 방법" name={`${id}-pay`} value={pay} onChange={(e) => setPay(e.target.value as CheckoutPaymentMethod)} inline>
+                  {paymentMethods.map((value) => (
                     <Radio key={value} value={value} label={PAY_LABEL[value]} />
                   ))}
                 </RadioGroup>
@@ -303,8 +395,21 @@ export function CheckoutModule() {
                 {...formProps(() => {
                   setPaying(true);
                   window.setTimeout(() => {
+                    const orderId = `NW-${new Date().getFullYear()}-${String(Math.floor(10000 + Math.random() * 89999))}`;
                     setPaying(false);
-                    setDone(`NW-${new Date().getFullYear()}-${String(Math.floor(10000 + Math.random() * 89999))}`);
+                    setDone(orderId);
+                    onComplete?.({
+                      orderId,
+                      items,
+                      address: ship,
+                      payment: pay,
+                      card: pay === 'card' ? { last4: card.number.replace(/D/g, '').slice(-4), months: Number(card.plan) } : undefined,
+                      coupon,
+                      subtotal,
+                      discount,
+                      fee,
+                      total,
+                    });
                   }, 1200);
                 })}
               >
@@ -323,7 +428,7 @@ export function CheckoutModule() {
                             {ship.address} {ship.detail}
                             <br />
                             <span className="module-small">
-                              {SHIPPING[ship.method].label} · {ship.note}
+                              {shipping.label} · {ship.note}
                             </span>
                           </span>
                           <Button size="xs" variant="ghost" aria-label="배송지 변경" onClick={() => go(0)}>
@@ -368,10 +473,10 @@ export function CheckoutModule() {
         <aside className="checkout-summary" aria-label="주문 요약">
           <h3 className="checkout-title">주문 요약</h3>
           <ul className="checkout-items">
-            {ITEMS.map((item) => (
+            {items.map((item) => (
               <li key={item.id}>
                 <span className="checkout-item-icon">
-                  <Icon name="package" size={18} />
+                  <Icon name={item.icon ?? 'package'} size={18} />
                 </span>
                 <span className="checkout-item-text">
                   <strong>{item.name}</strong>
@@ -381,51 +486,56 @@ export function CheckoutModule() {
               </li>
             ))}
           </ul>
-          <form
-            className="checkout-coupon"
-            onSubmit={(event) => {
-              event.preventDefault();
-              if (couponInput.trim().toUpperCase() === COUPON) {
-                setCoupon(COUPON);
-                setCouponError('');
-              } else {
-                setCouponError('사용할 수 없는 쿠폰입니다.');
-              }
-            }}
-          >
-            <Input
-              size="sm"
-              aria-label="쿠폰 코드"
-              placeholder={`쿠폰 코드 (${COUPON})`}
-              value={couponInput}
-              disabled={!!coupon}
-              aria-invalid={couponError ? true : undefined}
-              onChange={(e) => {
-                setCouponInput(e.target.value);
-                setCouponError('');
-              }}
-            />
-            {coupon ? (
-              <Button
-                size="sm"
-                variant="ghost"
-                type="button"
-                onClick={() => {
-                  setCoupon(null);
-                  setCouponInput('');
+          {hasCoupons && (
+            <>
+              <form
+                className="checkout-coupon"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  const entered = couponInput.trim().toUpperCase();
+                  if (Object.prototype.hasOwnProperty.call(coupons, entered)) {
+                    setCoupon(entered);
+                    setCouponError('');
+                  } else {
+                    setCouponError('사용할 수 없는 쿠폰입니다.');
+                  }
                 }}
               >
-                취소
-              </Button>
-            ) : (
-              <Button size="sm" variant="surface" type="submit">
-                적용
-              </Button>
-            )}
-          </form>
-          <FieldsetHint key={couponError} color="error" className="checkout-coupon-error" role="alert">
-            {couponError}
-          </FieldsetHint>
+                <Input
+                  size="sm"
+                  aria-label="쿠폰 코드"
+                  placeholder={couponHint ? `쿠폰 코드 (${couponHint})` : '쿠폰 코드'}
+                  value={couponInput}
+                  disabled={!!coupon}
+                  aria-invalid={couponError ? true : undefined}
+                  onChange={(e) => {
+                    setCouponInput(e.target.value);
+                    setCouponError('');
+                  }}
+                />
+                {coupon ? (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    type="button"
+                    onClick={() => {
+                      setCoupon(null);
+                      setCouponInput('');
+                    }}
+                  >
+                    취소
+                  </Button>
+                ) : (
+                  <Button size="sm" variant="surface" type="submit">
+                    적용
+                  </Button>
+                )}
+              </form>
+              <FieldsetHint key={couponError} color="error" className="checkout-coupon-error" role="alert">
+                {couponError}
+              </FieldsetHint>
+            </>
+          )}
           <DescriptionList
             className="checkout-totals"
             layout="row"
