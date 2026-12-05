@@ -68,3 +68,13 @@ describe('Stat — bare / delta', () => {
     expect(deltas[0].parentElement?.textContent).toContain('설명');
   });
 });
+
+describe('Stat — size', () => {
+  it('기본(md)은 크기 클래스가 없고, size="sm"이면 nw-stat--sm이 붙는다', () => {
+    const items = [{ id: 'a', title: '매출', value: '₩12,480,000' }];
+    const { container, rerender } = render(<Stat bare items={items} />);
+    expect(container.querySelector('.nw-stat')!.className).toBe('nw-stat nw-stat--horizontal nw-stat--bare');
+    rerender(<Stat bare size="sm" items={items} />);
+    expect(container.querySelector('.nw-stat')!.className).toBe('nw-stat nw-stat--horizontal nw-stat--sm nw-stat--bare');
+  });
+});

@@ -17,6 +17,13 @@ const FIGURE_POSITION: Record<StatFigurePosition, string | undefined> = {
   top: 'nw-stat--figure-top',
 };
 
+export type StatSize = 'sm' | 'md';
+
+const SIZE: Record<StatSize, string | undefined> = {
+  sm: 'nw-stat--sm',
+  md: undefined,
+};
+
 export type StatFigureTile = 'soft' | 'solid';
 
 const FIGURE_TILE: Record<StatFigureTile, string> = {
@@ -161,6 +168,13 @@ export interface StatProps extends React.HTMLAttributes<HTMLDivElement> {
    * @default false
    */
   countUp?: boolean;
+
+  /**
+   * 크기. `sm` = 작은 카드 하나에 지표 하나(KPI 카드 줄) — 상자 폭을 다 채우고, 값은 그 폭에 맞춰
+   * 줄어들며(xl~3xl, ₩ 금액도 잘리지 않게) 설명은 줄을 바꾸고 아이콘은 위에 붙는다.
+   * @default 'md'
+   */
+  size?: StatSize;
 }
 
 /** 셀 때 쓰는 로캘 — 아래 검사로 원래 표기(쉼표 묶음, 점 소수)와 같은지 확인한다 */
@@ -243,6 +257,7 @@ export const Stat = forwardRef<HTMLDivElement, StatProps>(({
   bare = false,
   countUp = false,
   figurePosition = 'end',
+  size = 'md',
   className,
   ...props
 }, ref) => (
@@ -252,6 +267,7 @@ export const Stat = forwardRef<HTMLDivElement, StatProps>(({
       'nw-stat',
       DIRECTION[direction],
       FIGURE_POSITION[figurePosition],
+      SIZE[size],
       shadow && !bare && 'nw-stat--shadow',
       bare && 'nw-stat--bare',
       className,

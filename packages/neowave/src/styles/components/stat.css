@@ -7,6 +7,9 @@
  *     --shadow                     neutral card shadow
  *     --figure-top                 figure above the title, one column (figurePosition="top")
  *     --bare                       no frame, fill or shadow; no outer padding (inside a card)
+ *     --sm                         one metric in a small card: fills the box (inline-size container), the value
+ *                                  follows that width (xl → 3xl, so ₩ amounts never clip), the description wraps,
+ *                                  the figure sits at the top
  *   .nw-stat__item                 one metric (grid: text column + figure column)
  *   .nw-stat__figure               icon / chart on the trailing side
  *     --tile --soft | --solid      icon centered in a rounded square (item.figureTile)
@@ -205,5 +208,22 @@
   .nw-stat__actions {
     margin-top: 0.75rem;
     white-space: nowrap;
+  }
+
+  /* ---- Small: a metric in a small card ---------------------------------- */
+  .nw-stat--sm {
+    display: grid;
+    container-type: inline-size;
+  }
+  .nw-stat--sm .nw-stat__value {
+    font-size: clamp(var(--nw-text-xl), 14cqi, var(--nw-text-3xl));
+    font-weight: var(--nw-weight-strong);
+    line-height: 1.2;
+  }
+  .nw-stat--sm .nw-stat__desc {
+    white-space: normal;
+  }
+  .nw-stat--sm:not(.nw-stat--figure-top) .nw-stat__figure {
+    align-self: start;
   }
 }

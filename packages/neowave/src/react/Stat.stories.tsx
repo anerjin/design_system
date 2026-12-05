@@ -3,6 +3,7 @@ import { Icon } from './Icon';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Stat } from './Stat';
 import { Button } from './Button';
+import { Card } from './Card';
 import { RadialProgress } from './RadialProgress';
 
 const meta: Meta<typeof Stat> = {
@@ -24,6 +25,12 @@ const meta: Meta<typeof Stat> = {
           description: '보이면 숫자 값을 세어 올린다 (항목별 item.countUp으로 덮어쓴다)',
         },
         { name: 'bare', type: 'boolean', defaultValue: 'false', description: '테두리·바탕·그림자 없이 — 카드 안에 넣을 때' },
+        {
+          name: 'size',
+          type: "'sm' | 'md'",
+          defaultValue: "'md'",
+          description: 'sm = 작은 카드 하나에 지표 하나. 값이 상자 폭을 따라 줄고(₩ 금액도 잘리지 않게) 설명은 줄을 바꾼다',
+        },
         {
           name: 'items[].delta',
           type: "{ value, format?: 'percent' | 'point' | 'number', digits?, goodWhen?: 'up' | 'down', label? }",
@@ -224,4 +231,23 @@ export const CountUp: Story = {
       </div>
     );
   },
+};
+
+/** 작은 카드 — 값이 카드 폭을 따라 줄어 긴 금액도 잘리지 않는다(카드 폭을 바꿔 보세요) */
+export const SmallCards: Story = {
+  render: () => (
+    <div className="ex-grid" style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', maxWidth: 720 }}>
+      {[
+        { id: 'revenue', title: '총 매출', value: '₩12,480,000', description: '이전 기간 대비 +8.2%' },
+        { id: 'orders', title: '주문 수', value: '1,284', description: '선택 기간 접수 주문' },
+        { id: 'conversion', title: '구매 전환율', value: '3.4%', description: '방문 대비 결제를 마친 비율' },
+      ].map((item) => (
+        <Card key={item.id} variant="border" size="sm">
+          <Card.Body>
+            <Stat bare size="sm" items={[{ ...item, figure: <Icon name="chart-column" size={17} /> }]} />
+          </Card.Body>
+        </Card>
+      ))}
+    </div>
+  ),
 };
