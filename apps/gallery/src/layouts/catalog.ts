@@ -190,6 +190,14 @@ export const layoutCatalog = [
     source: 'HelpdeskLayout.tsx',
   },
   {
+    id: 'crm',
+    pageId: 'NW-L-CRM',
+    title: '고객 관리',
+    tab: 'system',
+    group: '영업',
+    source: 'CrmLayout.tsx',
+  },
+  {
     id: 'video-editor',
     pageId: 'NW-L-VIDEO-EDITOR',
     title: '비디오 에디터',

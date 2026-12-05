@@ -1,0 +1,592 @@
+/* 고객 관리 (CrmLayout) — 모든 규칙은 .crm… 아래, 토큰만.
+ *
+ * 윗줄(요약) · 도구 줄 · 본문: 가로로 스크롤하는 단계 열 보드 | 거래 상세(1200 이상이면 옆, 아래면 core Drawer fill).
+ * 끌기 · 키보드 옮기기는 shared/board-drag, 자리 이동 애니메이션은 shared/flip(FLIP). 필드 · 배지 · 타임라인 · 메모는 core와 모듈.
+ *
+ * Motion
+ * - 카드가 자리를 바꾸면 옛 자리에서 스프링으로 미끄러진다(FLIP, translate에 --nw-spring-pop).
+ * - 끄는 사본은 커지고 살짝 기울며 떠오른다(@starting-style), 놓으면 자리에 내려앉고 잠깐 반짝인다.
+ * - 키보드로 들면 카드가 커지고 선택 색 테두리. 열 합계 · 요약 숫자는 CountingNumber로 굴러간다.
+ * - 포인터가 지나가는 열은 바탕이 옅게 바뀐다(색만). 새 거래 카드는 떠오른다. 상세는 떠오르며 바뀐다.
+ * Reduced motion: --nw-motion(0) — 커짐 · 기울기 · 이동 없음, FLIP도 하지 않는다(shared/flip).
+ */
+.crm {
+  container: crm / inline-size;
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  height: max(620px, calc(100dvh - var(--shell-header, 56px) - 72px));
+  min-width: 0;
+  overflow: hidden;
+  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
+  background: var(--nw-surface);
+  color: var(--nw-ink);
+  font-size: var(--nw-text-sm);
+}
+.crm[data-dragging] {
+  user-select: none;
+  -webkit-user-select: none;
+}
+.crm[data-dragging],
+.crm[data-dragging] * {
+  cursor: grabbing;
+}
+
+/* ---- 윗줄 · 도구 줄 ---------------------------------------------------------- */
+.crm-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  padding: 10px 12px 10px 16px;
+  border-bottom: var(--nw-divider-width) solid var(--nw-divider-color);
+  background: var(--nw-card);
+}
+.crm-top h1 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: var(--nw-text-base);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.crm-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 0 0 0 auto;
+}
+.crm-summary > div {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.crm-summary dt {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.crm-summary dd {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.crm-summary [data-key='won'] dd {
+  color: var(--nw-success-strong);
+}
+.crm-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 16px;
+}
+.crm-search {
+  flex: 0 1 18rem;
+  min-width: 10rem;
+}
+.crm-noresult {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.crm-new {
+  margin-inline-start: auto;
+}
+
+.crm-drawer-panel {
+  width: min(400px, calc(100% - 32px));
+}
+.crm-drawer-panel .crm-detail {
+  height: 100%;
+  overflow-y: auto;
+}
+.crm-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  height: 100%;
+  min-height: 0;
+}
+.crm-body[data-detail] {
+  grid-template-columns: minmax(0, 1fr) 380px;
+}
+
+/* ---- 보드 ---------------------------------------------------------------- */
+.crm-board {
+  display: grid;
+  grid-auto-columns: minmax(236px, 1fr);
+  grid-auto-flow: column;
+  gap: 10px;
+  min-height: 0;
+  padding: 0 16px 16px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: 16px;
+}
+.crm-column {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+  border-radius: var(--nw-radius-box);
+  background: color-mix(in oklab, var(--nw-ink) 3%, transparent);
+  transition: background-color var(--nw-transition-instant);
+}
+.crm-column[data-over] {
+  background: color-mix(in oklab, var(--nw-selected) 10%, transparent);
+  transition-duration: var(--nw-duration-fast);
+}
+.crm-column-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 8px;
+  padding: 10px 12px 8px;
+}
+.crm-column[data-stage='won'] .crm-column-total {
+  color: var(--nw-success-strong);
+}
+.crm-column[data-stage='lost'] .crm-column-total {
+  color: var(--nw-ink-muted);
+}
+.crm-column-head h3 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: var(--nw-text-sm);
+  font-weight: 700;
+}
+.crm-column-count {
+  color: var(--nw-ink-muted);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.crm-column-total {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.crm-column-chance {
+  grid-column: 1 / -1;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.crm-list {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  margin: 0;
+  padding: 2px 8px 10px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+.crm-item {
+  flex: none;
+  /* FLIP: shared/flip가 준 translate가 스프링으로 0이 된다 */
+  transition: translate var(--nw-spring-pop);
+}
+.crm-empty {
+  flex: none;
+}
+
+/* ---- 카드 ---------------------------------------------------------------- */
+.crm-card {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-md);
+  background: var(--nw-card);
+  box-shadow: var(--nw-shadow-sm);
+  color: var(--nw-ink);
+  text-align: start;
+  cursor: grab;
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition:
+    scale var(--nw-spring-pop),
+    box-shadow var(--nw-transition-fast),
+    border-color var(--nw-transition-fast);
+}
+.crm-card:focus-visible {
+  box-shadow: var(--nw-focus-ring);
+}
+.crm-card[data-selected] {
+  border-color: var(--nw-selected);
+}
+.crm-card[data-lifted] {
+  z-index: 1;
+  border-color: var(--nw-selected);
+  box-shadow:
+    var(--nw-shadow-lg),
+    0 0 0 1px var(--nw-selected);
+  scale: calc(1 + 0.03 * var(--nw-motion));
+  cursor: grabbing;
+}
+.crm-card[data-lifted]:focus-visible {
+  box-shadow:
+    var(--nw-shadow-lg),
+    var(--nw-focus-ring);
+}
+.crm-card[data-moved] {
+  animation: crm-flash 1.2s var(--nw-ease-out);
+}
+.crm-card[data-fresh] {
+  animation: nw-rise-in var(--nw-transition-base) backwards;
+}
+@keyframes crm-flash {
+  from {
+    background: color-mix(in oklab, var(--nw-selected) 16%, var(--nw-card));
+  }
+}
+.crm-column--closed .crm-card {
+  box-shadow: none;
+}
+.crm-column[data-stage='lost'] .crm-card:not([data-lifted]) {
+  background: transparent;
+  color: var(--nw-ink-muted);
+}
+.crm-item[data-placeholder] > .crm-card {
+  border-style: dashed;
+  border-color: var(--nw-line-strong);
+  background: color-mix(in oklab, var(--nw-ink) 5%, transparent);
+  box-shadow: none;
+}
+.crm-item[data-placeholder] > .crm-card > * {
+  opacity: 0;
+}
+.crm-card-company {
+  overflow: hidden;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.crm-card-title {
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.crm-card-amount {
+  font-size: var(--nw-text-base);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.crm-card-won {
+  margin-inline-start: 1px;
+  font-size: 0.8em;
+  font-weight: 600;
+}
+.crm-card-next {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.crm-card-next > svg {
+  flex: none;
+}
+.crm-card-next[data-due='overdue'] {
+  color: var(--nw-error-strong);
+}
+.crm-card-next[data-due='today'] {
+  color: var(--nw-warning-strong);
+}
+.crm-card-next-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.crm-card-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.crm-card-contact {
+  margin-inline-start: auto;
+}
+@media (hover: hover) and (pointer: fine) {
+  .crm:not([data-dragging]) .crm-item:not([data-placeholder]) > .crm-card:not([data-lifted]):hover {
+    border-color: var(--nw-line-strong);
+    box-shadow: var(--nw-shadow-md);
+  }
+}
+
+/* 끄는 사본(body에 portal) */
+.crm-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: var(--nw-z-overlay);
+  pointer-events: none;
+  will-change: translate;
+  font-size: var(--nw-text-sm);
+}
+.crm-overlay > .crm-card {
+  border-color: var(--nw-line-strong);
+  box-shadow: var(--nw-shadow-lg);
+  scale: calc(1 + 0.04 * var(--nw-motion));
+  rotate: calc(var(--nw-motion) * 2deg);
+  cursor: grabbing;
+  transition:
+    scale var(--nw-spring-pop),
+    rotate var(--nw-spring-pop),
+    box-shadow var(--nw-transition-fast);
+}
+@starting-style {
+  .crm-overlay > .crm-card {
+    box-shadow: var(--nw-shadow-sm);
+    scale: 1;
+    rotate: 0deg;
+  }
+}
+
+/* ---- 거래 상세 -------------------------------------------------------------- */
+.crm-side {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-inline-start: var(--nw-divider-width) solid var(--nw-divider-color);
+  background: var(--nw-card);
+}
+.crm-detail {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  padding: 16px;
+  animation: nw-rise-in var(--nw-transition-base) backwards;
+}
+.crm-detail-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.crm-detail-title {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+.crm-detail-company {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.crm-detail-title h2 {
+  margin: 0;
+  border-radius: var(--nw-radius-xs);
+  font-size: var(--nw-text-lg);
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.crm-detail-title h2:focus-visible {
+  outline: var(--nw-focus-width) solid var(--nw-focus-color);
+  outline-offset: var(--nw-focus-offset);
+}
+.crm-detail-amount {
+  display: grid;
+  gap: 2px;
+}
+.crm-detail-amount strong {
+  font-size: var(--nw-text-2xl);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+.crm-detail-amount span {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.crm-detail-props {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.crm-detail-prop {
+  display: grid;
+  gap: 4px;
+}
+.crm-detail-prop > span {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-weight: 600;
+}
+.crm-detail-lost {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--nw-ink-muted);
+}
+.crm-detail-section {
+  display: grid;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
+}
+.crm-detail-section h3 {
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-weight: 700;
+}
+.crm-contact {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.crm-contact-body {
+  display: grid;
+  min-width: 0;
+}
+.crm-contact-body span {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.crm-contact-lines {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.crm-contact-lines li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--nw-ink-muted);
+}
+.crm-contact-text {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--nw-ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.crm-next {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-md);
+  animation: nw-rise-in var(--nw-transition-base) backwards;
+}
+.crm-next[data-due='overdue'] {
+  border-color: color-mix(in oklab, var(--nw-error) 45%, var(--nw-line));
+}
+.crm-next-body {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.crm-next-body span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.crm-log-form > .nw-join {
+  justify-self: start;
+}
+.crm-next-form,
+.crm-log-form {
+  display: grid;
+  gap: 8px;
+  animation: nw-rise-in var(--nw-transition-base) backwards;
+}
+.crm-next-lead {
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.crm-next-fields,
+.crm-log-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.crm-next-fields > :first-child,
+.crm-log-fields > :first-child {
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+.crm-next-fields > .nw-select {
+  flex: 0 0 6.5rem;
+}
+.crm-timeline-time {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  white-space: nowrap;
+}
+.crm-timeline-text {
+  display: block;
+  line-height: 1.5;
+}
+.crm-timeline-text[data-fresh] {
+  animation: nw-rise-in var(--nw-transition-base) backwards;
+}
+.crm-timeline-kind {
+  margin-inline-end: 6px;
+  font-weight: 600;
+}
+.crm-timeline-rep {
+  margin-inline-start: 6px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.crm-notes {
+  padding-top: 14px;
+  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
+}
+
+/* ---- 대화상자 ---------------------------------------------------------------- */
+.crm-form {
+  display: grid;
+  gap: 14px;
+}
+.crm-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.crm-form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 12px;
+}
+.crm-lost-lead {
+  margin: 0 0 14px;
+  line-height: 1.6;
+}
+
+/* ---- 좁은 화면 -------------------------------------------------------------- */
+@container crm (max-width: 720px) {
+  .crm-summary > div:not([data-key='won']):not(:first-child) {
+    display: none;
+  }
+  .crm-board {
+    grid-auto-columns: minmax(78%, 1fr);
+    scroll-snap-type: x mandatory;
+  }
+  .crm:not([data-dragging]) .crm-column {
+    scroll-snap-align: start;
+  }
+  .crm-search {
+    flex: 1 1 100%;
+    order: 3;
+  }
+}

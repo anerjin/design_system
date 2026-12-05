@@ -38,6 +38,7 @@ gallery toolbar and preview container. Without a page ID the first layout (the l
 | 시스템 · 관리 | `NW-L-INVOICES` | 청구 | `InvoicesLayout.tsx`, `invoices-*.ts(x)`, `invoices.css`, 모듈 `InvoiceModule`(작성·`InvoicePaper`) (+ AdminConsole, MetricCards) |
 | 시스템 · 관리 | `NW-L-ADMIN-LOGS` | 로그 탐색 | `AdminLogsLayout.tsx`, `admin-logs-*.ts(x)`, `admin-logs.css` (+ AdminConsole) |
 | 시스템 · 고객 지원 | `NW-L-HELPDESK` | 고객 지원 | `HelpdeskLayout.tsx`, `helpdesk-data.ts`, `helpdesk-queue.tsx`, `helpdesk-thread.tsx`, `helpdesk-customer.tsx`, `helpdesk.css` |
+| 시스템 · 영업 | `NW-L-CRM` | 고객 관리 | `CrmLayout.tsx`, `crm-data.ts`, `crm-board.tsx`, `crm-detail.tsx`, `crm-dialogs.tsx`, `crm.css` (+ `shared/board-drag` · `shared/flip`, 모듈 `CommentsModule`) |
 | 도구 · 편집기 | `NW-L-VIDEO-EDITOR` | 비디오 에디터 | `VideoEditorLayout.tsx`, `video-editor-*.ts(x)`, `video-editor.css` |
 | 도구 · 편집기 | `NW-L-DOCS-EDITOR` | 문서 편집기 | `DocsEditorLayout.tsx`, `docs-editor-*.ts(x)`, `docs-editor.css` |
 | 도구 · 편집기 | `NW-L-CODE-EDITOR` | 코드 편집기 | `CodeEditorLayout.tsx`, `code-editor-*.ts(x)`, `code-editor.css` |
@@ -289,6 +290,15 @@ Every one keeps its data in memory for the mounted example and contacts no servi
   inserts canned replies, and sets the status after sending; the first reply fails once (다시 보내기). 새 티켓
   확인 brings one ticket in. J/K next/previous, R reply, N note, A take, / search, ? shortcuts. Below 1180px the
   customer panel opens in a Drawer; below 760px queue and conversation swap (Escape goes back).
+- **고객 관리** (`CrmLayout`, `crm-data.ts` · `-board` · `-detail` · `-dialogs`): a deal pipeline in six stage columns
+  (리드 → 요구 확인 → 제안 → 협상 → 성사 · 무산) with count, total and chance per stage (totals roll with CountingNumber),
+  plus a summary strip (open deals, pipeline, weighted forecast, won). Cards drag between stages with `shared/board-drag`
+  (floating copy, cards make room as you pass, edge scroll, long-press on touch, Esc cancels) and slide with `shared/flip`;
+  from the keyboard, arrows move focus, Space lifts, arrows move the lifted card, Space/Enter drops, Esc puts it back.
+  Dropping on 무산 asks for a reason (cancel returns the card). The deal detail (beside the board from 1200px, a Drawer below)
+  has stage and owner Selects, contact lines with copy, the next action (완료 → record → set a new one with a due Select),
+  an activity log (통화/메일/미팅) on a Timeline, and notes from `CommentsModule` (size sm). 새 거래 (C) opens a validated
+  form. 내 거래 / 전체 and search filter the board; / search, ? shortcuts. Below 720px columns snap one at a time.
 - **아티클** (`ArticleLayout`): reading progress on the inner scroller, a top bar that swaps
   to the title, a table of contents that follows the section, a reaction rail, article
   body (figure, table, code with copy, quote), related posts and comments. Up to 979px the
