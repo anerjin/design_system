@@ -1,0 +1,189 @@
+/* 알림 센터 (NotificationCenterModule) — 모든 규칙은 .notification-center… 아래, 토큰만.
+ * 탭은 core Tabs, 사람은 Avatar, 언급은 MentionText, 빈 상태는 EmptyState. 여기는 줄의 자리와 읽음 표시.
+ *
+ * Motion
+ * - 새로 들어온 알림은 떠오르며 들어온다(nw-rise-in), 안 읽음 점은 튀어 나온다(nw-pop, --nw-spring-pop).
+ * - 읽으면 바탕이 --nw-transition-base로 빠진다. 지운 알림은 바로 사라지고 자리가 --nw-transition-height로 접힌다.
+ * - core에서 오는 것: Tabs 밑줄 이동·개수, Button loading, FieldsetHint 오류 흔들림.
+ * Reduced motion: 이동 거리·scale × --nw-motion(0) — 페이드와 높이 접힘만 남는다.
+ */
+.notification-center {
+  container: notification-center / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+}
+.notification-center-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.notification-center-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.notification-center-panel {
+  display: grid;
+  gap: 14px;
+  padding-top: 12px;
+}
+.notification-center-group {
+  display: grid;
+  gap: 4px;
+}
+.notification-center-day {
+  margin: 0;
+  padding-inline: 10px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-weight: var(--nw-weight-ui);
+}
+.notification-center-list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 한 줄: 아바타 | 내용 | 도구, 안 읽음 점은 오른쪽 위 */
+.notification-center-item {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition:
+    grid-template-rows var(--nw-transition-height),
+    opacity var(--nw-transition-instant);
+}
+.notification-center-item[data-fresh] {
+  animation: nw-rise-in var(--nw-transition-base) backwards;
+}
+.notification-center-item[data-leaving] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  pointer-events: none;
+}
+.notification-center-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 10px;
+  min-height: 0;
+  padding: 10px;
+  overflow: hidden;
+  border-radius: var(--nw-radius-md);
+  transition: background-color var(--nw-transition-base);
+}
+.notification-center-item[data-unread] > .notification-center-row {
+  background: color-mix(in srgb, var(--nw-selected-soft) 70%, transparent);
+}
+.notification-center-lead {
+  position: relative;
+  display: inline-grid;
+}
+.notification-center-system {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--nw-elevated);
+  color: var(--nw-ink-muted);
+}
+/* 사람 알림의 종류 아이콘 — 아바타 오른쪽 아래 */
+.notification-center-kind {
+  position: absolute;
+  inset: auto -3px -3px auto;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--nw-card);
+  border-radius: 50%;
+  background: var(--nw-ink);
+  color: var(--nw-card);
+}
+.notification-center-body {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  padding-inline-end: 8px;
+}
+.notification-center-open {
+  padding: 0;
+  border: 0;
+  border-radius: var(--nw-radius-xs);
+  background: none;
+  color: var(--nw-ink);
+  font: inherit;
+  font-size: var(--nw-text-sm);
+  line-height: var(--nw-text-sm-leading);
+  text-align: start;
+  cursor: pointer;
+}
+.notification-center-open:focus-visible {
+  outline: var(--nw-focus-width) solid var(--nw-focus-color);
+  outline-offset: var(--nw-focus-offset);
+}
+.notification-center-open > strong {
+  font-weight: var(--nw-weight-strong);
+}
+.notification-center-target {
+  color: var(--nw-ink-muted);
+}
+@media (hover: hover) and (pointer: fine) {
+  .notification-center-open:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+.notification-center-quote {
+  display: -webkit-box;
+  margin: 0;
+  padding-inline-start: 10px;
+  overflow: hidden;
+  border-inline-start: 2px solid var(--nw-line);
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-sm);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.notification-center-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+.notification-center-error {
+  flex-basis: 100%;
+}
+.notification-center-time {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.notification-center-tools {
+  display: flex;
+  gap: 2px;
+}
+.notification-center-dot {
+  position: absolute;
+  inset-block-start: 14px;
+  inset-inline-start: 4px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--nw-selected);
+  animation: nw-pop var(--nw-spring-pop) backwards;
+}
+
+/* 카드 한 칸이 좁을 때: 도구를 세로로 */
+@container notification-center (max-width: 340px) {
+  .notification-center-tools {
+    flex-direction: column;
+  }
+}

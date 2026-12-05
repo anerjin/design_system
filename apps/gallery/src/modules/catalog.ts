@@ -343,6 +343,16 @@ export const moduleCatalog: ModuleDefinition[] = [
     source: 'CommentsModule.tsx',
   },
   {
+    id: 'notification-center',
+    pageId: 'NW-M-NOTIFICATION-CENTER',
+    title: '알림 센터',
+    description: '나를 부른 소식과 읽지 않은 알림을 날짜별로 모아 확인하세요.',
+    category: '커뮤니케이션',
+    icon: 'bell',
+    components: ['Tabs', 'Avatar', 'Mention', 'Badge', 'FieldsetHint', 'EmptyState', 'Button', 'Toast', 'Icon'],
+    source: 'NotificationCenterModule.tsx',
+  },
+  {
     id: 'product',
     pageId: 'NW-M-PRODUCT',
     title: '상품 상세',
