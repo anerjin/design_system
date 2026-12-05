@@ -181,7 +181,7 @@ export { Composer } from './Composer';
 export type { ComposerProps, ComposerLayout, ComposerSubmitKey } from './Composer';
 
 export { Fieldset, FieldsetHint, Label, FloatingLabel } from './Fieldset';
-export type { FieldsetProps, FieldsetComponent, LabelProps, FloatingLabelProps } from './Fieldset';
+export type { FieldsetProps, FieldsetComponent, FieldsetHintProps, FieldsetHintColor, LabelProps, FloatingLabelProps } from './Fieldset';
 
 export { FileInput } from './FileInput';
 export type { FileInputProps } from './FileInput';

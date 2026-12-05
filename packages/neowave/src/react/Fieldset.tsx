@@ -1,4 +1,5 @@
 import React, { forwardRef } from 'react';
+import { Icon, type IconName } from './Icon';
 import { cx } from './utils';
 
 export interface FieldsetProps extends React.FieldsetHTMLAttributes<HTMLFieldSetElement> {
@@ -69,13 +70,62 @@ const Fieldset = forwardRef<HTMLFieldSetElement, FieldsetProps>(
 
 Fieldset.displayName = 'Fieldset';
 
-/** Fieldset.Hint — 입력 아래 보조 설명 */
-export const FieldsetHint = forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLParagraphElement>>(
-  ({ className, children, ...props }, ref) => (
-    <p ref={ref} className={cx('nw-fieldset__hint', className)} {...props}>
-      {children}
-    </p>
-  ),
+/** 입력 아래 글자의 상태 색 — 오류·주의(Caps Lock 등)·확인·안내 */
+export type FieldsetHintColor = 'info' | 'success' | 'warning' | 'error';
+
+const HINT_COLOR: Record<FieldsetHintColor, string> = {
+  info: 'nw-fieldset__hint--info',
+  success: 'nw-fieldset__hint--success',
+  warning: 'nw-fieldset__hint--warning',
+  error: 'nw-fieldset__hint--error',
+};
+
+const HINT_ICON: Record<FieldsetHintColor, IconName> = {
+  info: 'info',
+  success: 'circle-check',
+  warning: 'triangle-alert',
+  error: 'circle-x',
+};
+
+export interface FieldsetHintProps extends React.HTMLAttributes<HTMLParagraphElement> {
+  /**
+   * 글자 색(역할색의 진한 글자, AA). 색이 있는 안내는 나타날 때 살짝 떠오른다 —
+   * 글이 바뀔 때마다 다시 떠오르게 하려면 `key={message}`를 준다.
+   */
+  color?: FieldsetHintColor;
+
+  /**
+   * 앞에 붙일 아이콘. `true`면 색에 맞는 기본 아이콘(오류 circle-x, 주의 triangle-alert, 확인 circle-check, 안내 info)
+   * @default false
+   */
+  icon?: boolean | React.ReactNode;
+}
+
+/**
+ * Fieldset.Hint — 입력 아래 보조 설명. `color`로 오류·주의·확인 글자가 된다.
+ *
+ * 필드와는 `aria-describedby`로 잇는다(오류면 필드에 `aria-invalid`도). 바로 읽혀야 하면 `role="alert"`.
+ *
+ * @example
+ * ```tsx
+ * <Input id="email" aria-invalid aria-describedby="email-error" />
+ * <FieldsetHint id="email-error" color="error" icon key={error}>{error}</FieldsetHint>
+ * ```
+ */
+export const FieldsetHint = forwardRef<HTMLParagraphElement, FieldsetHintProps>(
+  ({ color, icon = false, className, children, ...props }, ref) => {
+    const mark = icon === true ? color && <Icon name={HINT_ICON[color]} size="1.15em" /> : icon || null;
+    return (
+      <p
+        ref={ref}
+        className={cx('nw-fieldset__hint', color && HINT_COLOR[color], mark && 'nw-fieldset__hint--icon', className)}
+        {...props}
+      >
+        {mark}
+        {children}
+      </p>
+    );
+  },
 );
 
 FieldsetHint.displayName = 'FieldsetHint';

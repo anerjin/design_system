@@ -1,6 +1,6 @@
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Fieldset, Label } from './Fieldset';
+import { Fieldset, FieldsetHint, Label } from './Fieldset';
 import { Input, Textarea } from './Input';
 import { Select } from './Select';
 import { Checkbox } from './Checkbox';
@@ -17,6 +17,8 @@ const meta: Meta<typeof Fieldset> = {
         { name: 'legend', type: 'ReactNode', description: '묶음 제목' },
         { name: 'hint', type: 'ReactNode', description: '아래쪽 보조 설명' },
         { name: 'bordered', type: 'boolean', defaultValue: 'false', description: '테두리와 배경' },
+        { name: 'FieldsetHint color', type: 'info | success | warning | error', description: '오류·주의·확인 글자(역할색 -strong), 나타날 때 떠오름' },
+        { name: 'FieldsetHint icon', type: 'boolean | ReactNode', defaultValue: 'false', description: 'true면 색에 맞는 기본 아이콘' },
       ],
     },
   },
@@ -147,6 +149,41 @@ export const WithoutLegend: Story = {
       <Fieldset className="ex-max-lg">
         <Label htmlFor={id}>검색어</Label>
         <Input id={id} name="query" type="search" placeholder="무엇을 찾으시나요?" />
+      </Fieldset>
+    );
+  },
+};
+
+/** 입력 아래 상태 글자 — FieldsetHint color(+ icon). 오류는 aria-invalid·aria-describedby와 함께 */
+export const HintColors: Story = {
+  name: '상태 글자',
+  render: function HintColorsStory() {
+    const id = useId();
+    const [email, setEmail] = useState('neowave@');
+    const error = email && !/^[^@s]+@[^@s]+.[^@s]+$/.test(email) ? '이메일 형식이 아닙니다. 예: name@example.com' : '';
+    return (
+      <Fieldset className="ex-max-lg">
+        <Label htmlFor={id}>이메일</Label>
+        <Input
+          id={id}
+          type="email"
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={`${id}-hint`}
+        />
+        {error ? (
+          <FieldsetHint key="error" id={`${id}-hint`} color="error" icon>
+            {error}
+          </FieldsetHint>
+        ) : (
+          <FieldsetHint key="ok" id={`${id}-hint`} color="success" icon>
+            사용할 수 있는 이메일입니다.
+          </FieldsetHint>
+        )}
+        <FieldsetHint color="warning" icon>Caps Lock이 켜져 있습니다.</FieldsetHint>
+        <FieldsetHint color="info" icon>인증 메일은 5분 안에 도착합니다.</FieldsetHint>
+        <FieldsetHint>아이콘·색 없는 기본 설명</FieldsetHint>
       </Fieldset>
     );
   },
