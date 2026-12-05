@@ -29,8 +29,8 @@ export interface ActionBarProps extends Omit<React.HTMLAttributes<HTMLDivElement
   label?: React.ReactNode;
 
   /**
-   * 저장을 마친 상태(저장 바). 개수·label 대신 성공 아이콘과 `savedLabel`을 보이고, 그 글이 막대 이름이 된다.
-   * 버튼(actions)은 그대로이니 숨기거나 끄는 것은 화면이 정한다
+   * 저장을 마친 상태(저장 바). 개수·label 대신 성공 아이콘과 `savedLabel`을 보이고 그 글을 화면 낭독기에 알린다(aria-live).
+   * 버튼(actions)은 비켜나니 그 안에 있던 포커스는 화면이 옮긴다
    */
   saved?: boolean;
 
@@ -96,11 +96,16 @@ export const ActionBar = forwardRef<HTMLDivElement, ActionBarProps>(({
   ...props
 }, ref) => {
   const summaryId = useId();
-  // 닫히는 순간 개수가 0이 되어도 알약은 마지막 개수를 보인다
+  // 닫히는 동안에는 열려 있던 마지막 모습(개수 또는 저장 완료)을 보인다 — 닫는 순간 개수가 0이 되어도
   const lastCount = useRef(count);
-  if (open && count !== undefined) lastCount.current = count;
-  const shownCount = saved ? undefined : open ? count : lastCount.current;
-  const hasSummary = saved || shownCount !== undefined || label !== undefined;
+  const lastSaved = useRef(saved);
+  if (open) {
+    lastSaved.current = saved;
+    if (!saved && count !== undefined) lastCount.current = count;
+  }
+  const shownSaved = open ? saved : lastSaved.current;
+  const shownCount = shownSaved ? undefined : open ? count : lastCount.current;
+  const hasSummary = shownSaved || shownCount !== undefined || label !== undefined;
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(event);
@@ -142,7 +147,7 @@ export const ActionBar = forwardRef<HTMLDivElement, ActionBarProps>(({
         >
           {hasSummary && (
             <span id={summaryId} className="nw-action-bar__summary">
-              {saved ? (
+              {shownSaved ? (
                 <span className="nw-action-bar__saved">
                   <Icon name="circle-check" size={16} className="nw-action-bar__saved-icon" />
                   {savedLabel}
@@ -159,7 +164,7 @@ export const ActionBar = forwardRef<HTMLDivElement, ActionBarProps>(({
               )}
             </span>
           )}
-          {actions && <div className="nw-action-bar__actions">{actions}</div>}
+          {actions && !shownSaved && <div className="nw-action-bar__actions">{actions}</div>}
           {onClear && (
             <Button
               size="sm"
@@ -175,6 +180,9 @@ export const ActionBar = forwardRef<HTMLDivElement, ActionBarProps>(({
           )}
         </div>
       </div>
+      <span className="nw-sr-only" aria-live="polite">
+        {open && saved ? savedLabel : ''}
+      </span>
     </div>
   );
 });

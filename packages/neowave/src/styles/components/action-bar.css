@@ -14,7 +14,8 @@
  *
  * Motion: opening rises in (sticky: from below with --nw-spring-pop; inline: the height opens with
  * --nw-transition-height while the bar drops in from above). Closing is instant. Distances × --nw-motion.
- * Saved: the text fades in and the tick pops (nw-pop on --nw-spring-bounce, scale × --nw-motion).
+ * Saved: the actions step aside at once, the text fades in and the tick pops (nw-pop on --nw-spring-bounce,
+ * scale × --nw-motion — under reduced motion only the short fade is left).
  */
 @layer components {
   .nw-action-bar {

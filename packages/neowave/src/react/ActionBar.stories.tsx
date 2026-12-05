@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { ActionBar } from './ActionBar';
 import { Button } from './Button';
@@ -22,7 +22,7 @@ const meta: Meta<typeof ActionBar> = {
         { name: 'label', type: 'ReactNode', description: '개수 뒤의 글. 개수와 함께 막대 이름이 된다' },
         { name: 'actions', type: 'ReactNode', description: '끝으로 밀린 버튼들' },
         { name: 'onClear / clearLabel', type: '() => void / string', defaultValue: "'선택 해제'", description: '✕ 버튼과 Escape' },
-        { name: 'saved / savedLabel', type: 'boolean / ReactNode', defaultValue: "'저장했습니다'", description: '저장 바의 저장 완료 — 성공 아이콘과 글(버튼은 화면이 정한다)' },
+        { name: 'saved / savedLabel', type: 'boolean / ReactNode', defaultValue: "'저장했습니다'", description: '저장 바의 저장 완료 — 버튼이 비켜나고 성공 아이콘과 글, aria-live로 알림' },
         { name: 'position', type: "'sticky-bottom' | 'inline'", defaultValue: "'sticky-bottom'" },
       ],
     },
@@ -119,7 +119,9 @@ export const SaveBar: Story = {
   render: () => {
     const [dirty, setDirty] = useState(2);
     const [saved, setSaved] = useState(false);
+    const changeRef = useRef<HTMLButtonElement>(null);
     const save = () => {
+      changeRef.current?.focus(); // 버튼이 비켜나니 포커스를 막대 밖으로
       setDirty(0);
       setSaved(true);
       window.setTimeout(() => setSaved(false), 1600);
@@ -127,6 +129,7 @@ export const SaveBar: Story = {
     return (
       <div className="ex-stack" style={{ maxWidth: 480 }}>
         <Button
+          ref={changeRef}
           size="sm"
           variant="outline"
           onClick={() => {
@@ -141,16 +144,14 @@ export const SaveBar: Story = {
           saved={saved}
           label={`저장하지 않은 변경 ${dirty}개`}
           actions={
-            saved ? undefined : (
-              <>
-                <Button size="sm" variant="ghost" onClick={() => setDirty(0)}>
-                  되돌리기
-                </Button>
-                <Button size="sm" color="primary" onClick={save}>
-                  저장
-                </Button>
-              </>
-            )
+            <>
+              <Button size="sm" variant="ghost" onClick={() => setDirty(0)}>
+                되돌리기
+              </Button>
+              <Button size="sm" color="primary" onClick={save}>
+                저장
+              </Button>
+            </>
           }
         />
       </div>
