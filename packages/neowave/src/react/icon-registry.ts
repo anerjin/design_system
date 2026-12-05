@@ -251,6 +251,23 @@ import {
   PiggyBank,
   Landmark,
   Calculator,
+  ShoppingCart,
+  Armchair,
+  Bike,
+  Tag,
+  Soup,
+  Pizza,
+  ChefHat,
+  Hourglass,
+  BellRing,
+  HeartOff,
+  Drama,
+  Crown,
+  Salad,
+  Drumstick,
+  CupSoda,
+  Sandwich,
+  Popcorn,
 } from 'lucide-react';
 
 export const ICONS = {
@@ -513,6 +530,24 @@ export const ICONS = {
   'piggy-bank': PiggyBank,
   landmark: Landmark,
   calculator: Calculator,
+  // 좌석 예매 · 메뉴 주문 · 찜 목록
+  'shopping-cart': ShoppingCart,
+  armchair: Armchair,
+  bike: Bike,
+  tag: Tag,
+  soup: Soup,
+  pizza: Pizza,
+  'chef-hat': ChefHat,
+  hourglass: Hourglass,
+  'bell-ring': BellRing,
+  'heart-off': HeartOff,
+  drama: Drama,
+  crown: Crown,
+  salad: Salad,
+  drumstick: Drumstick,
+  'cup-soda': CupSoda,
+  sandwich: Sandwich,
+  popcorn: Popcorn,
 } as const;
 export type IconName = keyof typeof ICONS;
 export const ICON_NAMES = Object.keys(ICONS).sort() as IconName[];
