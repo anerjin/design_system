@@ -9,6 +9,8 @@ export interface DangerZoneModuleProps {
   subject?: string;
   /** 확인할 때 그대로 입력해야 하는 이름 */
   confirmName?: string;
+  /** 위험 카드의 제목 — 페이지 제목이 이미 '위험 구역'이면 '워크스페이스 삭제'처럼 하는 일로. 기본 '위험 구역' */
+  title?: string;
   /** 위험 카드의 설명 — 지우면 무엇이 사라지는지 한 줄 */
   description?: string;
   /** 확인 창의 목록 — 지우면 일어나는 일. 유예 기간 안내는 뒤에 붙는다 */
@@ -31,6 +33,7 @@ const CONSEQUENCES = ['프로젝트 32개와 파일 1,284개가 지워집니다.
 export function DangerZoneModule({
   subject = '계정',
   confirmName = 'seojun-kim',
+  title = '위험 구역',
   description = '계정을 지우면 모든 프로젝트와 파일이 함께 사라지고, 팀에서도 빠집니다.',
   consequences = CONSEQUENCES,
   exportDescription = '프로필, 프로젝트, 파일, 활동 기록을 ZIP 파일 하나로 받습니다.',
@@ -131,7 +134,7 @@ export function DangerZoneModule({
           </span>
           <div>
             <h3 id={`${id}-danger`} className="danger-zone-title">
-              위험 구역
+              {title}
             </h3>
             <p className="module-small">{description}</p>
           </div>

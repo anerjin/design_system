@@ -640,6 +640,7 @@ function DangerSection({ base, values }: SettingsSectionProps) {
       <div id={`${base}-card-danger`} className="settings-danger">
         <DangerZoneModule
           subject="워크스페이스"
+          title="워크스페이스 삭제"
           confirmName={values.workspaceSlug}
           description="워크스페이스를 지우면 모든 프로젝트와 파일, 멤버의 접근 권한이 함께 사라집니다."
           consequences={['프로젝트 48개와 파일 3,912개가 지워집니다.', '멤버 12명이 더 이상 들어올 수 없습니다.', 'API 키 3개와 연동이 모두 멈춥니다.']}
