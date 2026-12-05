@@ -1594,10 +1594,6 @@
   position: relative;
   color: var(--nw-ink-muted);
 }
-.video-editor-track-toggle[data-on].nw-button {
-  background: color-mix(in srgb, var(--nw-warning) 18%, transparent);
-  color: var(--nw-warning-strong);
-}
 .video-editor-track-toggle[data-off].nw-button {
   color: var(--nw-ink-subtle);
 }

@@ -945,10 +945,10 @@ export function Timeline(props: TimelineProps) {
                           size="xs"
                           variant="ghost"
                           shape="square"
+                          color="warning"
                           className="video-editor-track-toggle"
-                          data-on={track.locked || undefined}
+                          pressed={track.locked}
                           aria-label={`${track.id} ${track.name} 트랙 잠금`}
-                          aria-pressed={track.locked}
                           onClick={() => onTrack(track.id, 'locked')}
                         >
                           <Icon name="lock" size={13} />
