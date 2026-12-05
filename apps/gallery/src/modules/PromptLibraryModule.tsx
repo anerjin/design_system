@@ -5,6 +5,7 @@ import {
   Badge,
   Button,
   Card,
+  Checkbox,
   EmptyState,
   FieldsetHint,
   Icon,
@@ -12,6 +13,8 @@ import {
   Label,
   Modal,
   Progress,
+  Radio,
+  RadioGroup,
   Select,
   Textarea,
 } from '@neowave/core';
@@ -280,39 +283,41 @@ export function PromptLibraryModule() {
         </Button>
       </div>
 
-      <div className="prompt-library-filters" role="group" aria-label="분류 필터">
-        {[null, ...TAGS].map((item) => {
-          const count = item ? searched.filter((entry) => entry.tag === item).length : searched.length;
-          const pressed = tag === item;
-          return (
-            <button
-              key={item ?? 'all'}
-              type="button"
-              className="prompt-library-filter"
-              aria-pressed={pressed}
-              aria-label={`${item ?? '전체'} ${count}개`}
-              onClick={() => setTag(item)}
-            >
-              <Badge variant={pressed ? 'solid' : 'outline'} color={pressed ? 'primary' : undefined}>
+      {/* 분류(하나만)와 즐겨찾기(켜고 끔)를 한 묶음에 두어 좁은 카드에서도 같은 줄로 흐른다 */}
+      <RadioGroup
+        className="prompt-library-filters"
+        aria-label="필터"
+        name={`${uid}-tag`}
+        value={tag ?? 'all'}
+        onChange={(event) => setTag(event.target.value === 'all' ? null : (event.target.value as Tag))}
+      >
+        {[null, ...TAGS].map((item) => (
+          <Radio
+            key={item ?? 'all'}
+            variant="chip"
+            value={item ?? 'all'}
+            label={
+              <>
                 {item ?? '전체'}
-                <span className="prompt-library-filter-count">{count}</span>
-              </Badge>
-            </button>
-          );
-        })}
-        <button
-          type="button"
-          className="prompt-library-filter prompt-library-filter-fav"
-          aria-pressed={favoritesOnly}
-          aria-label={`즐겨찾기만 ${favoriteCount}개`}
-          onClick={() => setFavoritesOnly((value) => !value)}
-        >
-          <Badge variant={favoritesOnly ? 'solid' : 'outline'} color={favoritesOnly ? 'primary' : undefined}>
-            <Icon name="star" size={12} />
-            즐겨찾기
-          </Badge>
-        </button>
-      </div>
+                <Badge size="sm" count={item ? searched.filter((entry) => entry.tag === item).length : searched.length} />
+              </>
+            }
+          />
+        ))}
+        <Checkbox
+          variant="chip"
+          className="prompt-library-fav"
+          checked={favoritesOnly}
+          onChange={(event) => setFavoritesOnly(event.target.checked)}
+          label={
+            <>
+              <Icon name="star" size={14} />
+              즐겨찾기
+              <Badge size="sm" count={favoriteCount} />
+            </>
+          }
+        />
+      </RadioGroup>
 
       <p className="module-small prompt-library-summary" role="status">
         {summary}
