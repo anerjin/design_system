@@ -788,6 +788,17 @@ export const moduleCatalog: ModuleDefinition[] = [
     components: ['Progress', 'Badge', 'NumberInput', 'CountingNumber', 'AutoHeight', 'FieldsetHint', 'EmptyState', 'Button', 'Icon'],
     source: 'BudgetModule.tsx',
   },
+  {
+    id: 'loan-calculator',
+    pageId: 'NW-M-LOAN-CALCULATOR',
+    title: '대출 계산기',
+    description: '금액 · 금리 · 기간과 갚는 방법을 바꿔 매달 갚을 돈과 이자를 비교하세요.',
+    category: '금융',
+    icon: 'calculator',
+    components: ['NumberInput', 'Range', 'Join', 'CountingNumber', 'DescriptionList', 'Progress', 'Table', 'AutoHeight', 'FieldsetHint', 'EmptyState', 'Button', 'Icon'],
+    source: 'LoanCalculatorModule.tsx',
+    wide: true,
+  },
 ];
 /** 모듈 분류. 모듈 페이지는 항상 한 분류만 보여 준다(첫 분류가 기본). */
 export const moduleCategories = ['대시보드', '업무 관리', '폼 & 설정', '커머스', '커뮤니케이션', '콘텐츠', '인증 & 계정', '관리자', 'AI 어시스턴트', '마케팅', '소셜 & 미디어', '금융'];

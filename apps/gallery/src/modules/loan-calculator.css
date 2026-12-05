@@ -1,0 +1,157 @@
+/* 대출 계산기 (LoanCalculatorModule) — 조건 칸(숫자 + 막대), 결과, 비교할 조건, 상환표.
+ *
+ * Motion
+ * - 결과 숫자는 core CountingNumber가 세어 가고, 원금 · 이자 막대는 core Progress가 따라간다.
+ * - 저장한 조건은 떠오르며 들어와 nw-flash. 상환표를 펼치면 core AutoHeight, 셰브런이 반 바퀴.
+ * Reduced motion: 거리는 × --nw-motion(0) — 페이드 · 색만 남는다.
+ */
+.loan-calculator {
+  container: loan-calculator / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  min-width: 0;
+}
+.loan-calculator-inputs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 20px;
+}
+.loan-calculator-field {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+}
+.loan-calculator-field-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 8px;
+}
+.loan-calculator-field-head label,
+.loan-calculator-label {
+  font-size: var(--nw-text-sm);
+  font-weight: var(--nw-weight-medium);
+}
+.loan-calculator-number {
+  width: 100%;
+}
+
+/* ---- 결과 ---------------------------------------------------------------------------- */
+.loan-calculator-result {
+  display: grid;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--nw-radius-md);
+  background: var(--nw-elevated);
+}
+.loan-calculator-headline {
+  display: grid;
+  gap: 2px;
+}
+.loan-calculator-monthly {
+  font-size: var(--nw-text-2xl);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--nw-weight-numeral);
+  line-height: 1.2;
+}
+.loan-calculator-tip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--nw-ink-muted);
+}
+.loan-calculator-tip[data-better] {
+  color: var(--nw-info-strong);
+}
+
+/* ---- 비교할 조건 · 상환표 ----------------------------------------------------------------- */
+.loan-calculator-saved,
+.loan-calculator-schedule {
+  display: grid;
+  gap: 10px;
+}
+.loan-calculator-saved-head,
+.loan-calculator-schedule-head {
+  justify-content: space-between;
+}
+.loan-calculator-heading {
+  margin: 0;
+  font-size: var(--nw-text-sm);
+  font-weight: var(--nw-weight-strong);
+}
+.loan-calculator-saved-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.loan-calculator-saved-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px;
+  padding-inline-end: 6px;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-md);
+  transition: border-color var(--nw-transition-fast);
+}
+.loan-calculator-saved-item[data-fresh] {
+  animation:
+    nw-rise-in var(--nw-transition-base) backwards,
+    nw-flash 1.6s var(--nw-ease-out);
+}
+.loan-calculator-saved-item[data-current] {
+  border-color: var(--nw-selected);
+}
+.loan-calculator-saved-load {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: var(--nw-radius-md);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.loan-calculator-saved-load:focus-visible {
+  outline: none;
+  box-shadow: var(--nw-focus-ring);
+}
+.loan-calculator-saved-terms {
+  overflow: hidden;
+  font-size: var(--nw-text-sm);
+  font-weight: var(--nw-weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.loan-calculator-table {
+  min-width: 0;
+  overflow-x: auto;
+  font-variant-numeric: tabular-nums;
+}
+.loan-calculator-more {
+  justify-self: center;
+}
+.loan-calculator-more-icon {
+  transition: rotate var(--nw-transition-base);
+}
+.loan-calculator-more[aria-expanded='true'] .loan-calculator-more-icon {
+  rotate: 180deg;
+}
+
+@container loan-calculator (max-width: 480px) {
+  .loan-calculator-inputs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .loan-calculator-monthly {
+    font-size: var(--nw-text-xl);
+  }
+}

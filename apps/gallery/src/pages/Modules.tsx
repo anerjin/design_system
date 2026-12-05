@@ -72,6 +72,7 @@ import { MusicPlayerModule } from '../modules/MusicPlayerModule';
 import { PhotoGalleryModule } from '../modules/PhotoGalleryModule';
 import { TransactionsModule } from '../modules/TransactionsModule';
 import { BudgetModule } from '../modules/BudgetModule';
+import { LoanCalculatorModule } from '../modules/LoanCalculatorModule';
 import { TodoModule } from '../modules/TodoModule';
 import { TimeTrackerModule } from '../modules/TimeTrackerModule';
 import { PomodoroModule } from '../modules/PomodoroModule';
@@ -156,6 +157,7 @@ const components: Record<string, ComponentType> = {
   'photo-gallery': PhotoGalleryModule,
   'transactions': TransactionsModule,
   'budget': BudgetModule,
+  'loan-calculator': LoanCalculatorModule,
 };
 export function Modules({
   category,
