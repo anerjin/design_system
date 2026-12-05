@@ -549,6 +549,16 @@ export const moduleCatalog: ModuleDefinition[] = [
     source: 'MenuOptionsModule.tsx',
   },
   {
+    id: 'wishlist',
+    pageId: 'NW-M-WISHLIST',
+    title: '찜 목록',
+    description: '찜한 상품의 가격 내림 · 품절을 보고 장바구니로 옮기거나 찜을 풀어요. 실수해도 되돌릴 수 있어요.',
+    category: '커머스',
+    icon: 'heart',
+    components: ['List', 'Checkbox', 'Radio', 'Select', 'Badge', 'Button', 'ActionBar', 'Skeleton', 'EmptyState', 'Icon'],
+    source: 'WishlistModule.tsx',
+  },
+  {
     id: 'sign-up',
     pageId: 'NW-M-SIGN-UP',
     title: '회원가입',

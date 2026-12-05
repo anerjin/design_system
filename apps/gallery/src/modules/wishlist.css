@@ -1,0 +1,180 @@
+/* 찜 목록 (WishlistModule) — 모든 규칙은 .wishlist… 아래, 토큰만.
+ *
+ *   머리(찜 n · 장바구니 n · 가격 확인) / 거르기 알약 + 정렬 / 전체 선택 / 상품 List(선택 + 그림 | 상표 · 이름 · 옵션 · 뱃지 |
+ *   가격 · 찜 해제 하트, 아래 줄에 옮기기 · 재입고 알림) / ActionBar(여럿 골랐을 때)
+ *   컨테이너 420px 이하: 가격이 이름 아래로, 그림이 작아진다.
+ *
+ * Motion
+ * - 상품 줄 내용이 차례로 떠오른다(nw-rise-in, --nw-stagger × --_i). 가격 확인으로 바뀐 줄의 뱃지는 튄다(nw-pop).
+ * - 장바구니 개수 배지는 바뀔 때마다 튄다(key). 품절 그림은 흐려진다.
+ * - core에서 오는 것: List 줄, 알약 · 체크 전환, 버튼 pressed · loading, ActionBar 미끄러짐, Skeleton, EmptyState, 알림.
+ * Reduced motion: 거리 · scale × --nw-motion(0) — 페이드만.
+ */
+.wishlist {
+  container: wishlist / inline-size;
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.wishlist-muted {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+
+/* ---- 머리 · 거르기 ---------------------------------------------------------------- */
+.wishlist-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+.wishlist-title {
+  display: inline-flex;
+  flex: 1;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0;
+  font-size: var(--nw-text-base);
+}
+.wishlist-title:focus {
+  outline: none;
+}
+.wishlist-num {
+  color: var(--nw-ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+.wishlist-cart {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-sm);
+}
+.wishlist-cart-count {
+  animation: nw-pop var(--nw-spring-bounce) both;
+}
+.wishlist-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.wishlist-sort {
+  width: 10rem;
+}
+
+/* ---- 줄 ---------------------------------------------------------------------- */
+.wishlist-lead {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.wishlist-art {
+  --_bg: var(--nw-tone-2-soft);
+
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 56px;
+  aspect-ratio: 1;
+  border-radius: var(--nw-radius-md);
+  background: var(--_bg);
+  color: var(--nw-ink-muted);
+  transition: opacity var(--nw-transition-base);
+}
+.wishlist-art[data-tone='1'] {
+  --_bg: var(--nw-tone-1-soft);
+}
+.wishlist-art[data-tone='3'] {
+  --_bg: var(--nw-tone-3-soft);
+}
+.wishlist-art[data-tone='4'] {
+  --_bg: var(--nw-tone-4-soft);
+}
+.wishlist-art[data-soldout] {
+  opacity: 0.45;
+}
+.wishlist-item {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  min-width: 0;
+  animation: nw-rise-in var(--nw-spring-pop) calc(var(--_i, 0) * var(--nw-stagger)) both;
+}
+.wishlist-brand {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.wishlist-name {
+  font-size: var(--nw-text-sm);
+}
+.wishlist-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+.wishlist-badges:empty {
+  display: none;
+}
+.wishlist-badges[data-changed] {
+  animation: nw-pop var(--nw-spring-bounce) both;
+}
+.wishlist-side {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 4px;
+}
+.wishlist-price {
+  display: grid;
+  justify-items: end;
+  font-size: var(--nw-text-sm);
+  font-variant-numeric: tabular-nums;
+}
+.wishlist-pct {
+  color: var(--nw-success-strong);
+  font-size: var(--nw-text-xs);
+  font-weight: 700;
+}
+.wishlist-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* ---- 불러오는 중 ----------------------------------------------------------------- */
+.wishlist-loading {
+  display: grid;
+  gap: 14px;
+}
+.wishlist-skeleton-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.wishlist-skeleton-art {
+  flex: none;
+  width: 56px;
+  height: 56px;
+}
+.wishlist-skeleton-lines {
+  display: grid;
+  flex: 1;
+  gap: 8px;
+}
+.wishlist-skeleton-line {
+  height: 12px;
+}
+.wishlist-skeleton-line[data-short] {
+  width: 40%;
+}
+
+@container wishlist (max-width: 420px) {
+  .wishlist-art {
+    width: 44px;
+  }
+  .wishlist-pct {
+    display: none;
+  }
+}
