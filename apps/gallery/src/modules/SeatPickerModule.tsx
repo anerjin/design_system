@@ -301,7 +301,7 @@ export function SeatPickerModule({
     setOwn([]);
     setBooked({ count: picked.length, total });
     setFocusId(null);
-    notify.success(`${picked.length}석을 예매했어요`, { description: '예제라서 실제로 예매되지는 않아요.' });
+    notify.success('예제라서 실제로 예매되지는 않아요.', { title: `${picked.length}석을 예매했어요` });
   };
 
   return (
