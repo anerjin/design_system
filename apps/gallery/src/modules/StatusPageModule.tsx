@@ -454,11 +454,8 @@ export function StatusPageModule() {
             {days.map((day, index) => (
               <Tooltip
                 key={day.daysAgo}
-                className={cx(
-                  'status-page-tip',
-                  index < days.length / 3 && 'status-page-tip--start',
-                  index >= (days.length * 2) / 3 && 'status-page-tip--end',
-                )}
+                className="status-page-tip"
+                align={index < days.length / 3 ? 'start' : index >= (days.length * 2) / 3 ? 'end' : 'center'}
                 style={{ '--i': index, '--n': days.length } as CSSProperties}
                 open={tipOpen && index === cursorIndex}
                 content={

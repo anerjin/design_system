@@ -239,22 +239,6 @@
     opacity: 0;
   }
 }
-/* Near the ends the bubble lines up with the cell instead of centering, so it stays in the card */
-.status-page-tip--start {
-  --_origin: 0 100%;
-}
-.status-page-tip--start > .nw-tooltip__content {
-  left: 0;
-  translate: 0 0;
-}
-.status-page-tip--end {
-  --_origin: 100% 100%;
-}
-.status-page-tip--end > .nw-tooltip__content {
-  left: auto;
-  right: 0;
-  translate: 0 0;
-}
 .status-page-tip-body {
   display: grid;
   gap: 1px;
