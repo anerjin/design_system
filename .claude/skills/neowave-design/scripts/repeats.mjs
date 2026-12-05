@@ -104,6 +104,12 @@ const KNOWN = [
     answer: 'core Status (color · size xs–xl · pulse, 나타날 때 팝)',
   },
   {
+    name: '새로 더한 · 바뀐 줄 반짝임 keyframes를 직접 짬',
+    // 바탕색(또는 테두리 · 외곽선)이 물들었다가 돌아오는 화면별 keyframes
+    test: (f) => /\.css$/.test(f.name) && /@keyframes [a-z0-9-]+-(flash|fresh)(-[a-z])?\s*\{/.test(f.src),
+    answer: 'core keyframes nw-flash (animation: nw-flash 1.6s var(--nw-ease-out), 색은 --nw-flash)',
+  },
+  {
     name: '섹션 머리글(eyebrow·kicker)을 직접 짬',
     test: (f) => /\.css$/.test(f.name) && /^\.[a-z0-9-]+-(eyebrow|kicker)\s*\{/m.test(f.src),
     answer: 'core SectionHeading (제목·설명까지 한 묶음) · 한 줄만이면 Typography variant=overline. 히어로 디스플레이(cta-banner·landing-hero)·기사·강의 머리는 한 화면짜리 제목이라 둔다',

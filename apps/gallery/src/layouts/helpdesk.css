@@ -163,12 +163,8 @@
 .helpdesk-row[data-fresh] {
   animation:
     nw-rise-in var(--nw-transition-base) backwards,
-    helpdesk-fresh 1.6s var(--nw-ease-out);
-}
-@keyframes helpdesk-fresh {
-  from {
-    background: color-mix(in oklab, var(--nw-info) 18%, transparent);
-  }
+    nw-flash 1.6s var(--nw-ease-out);
+  --nw-flash: color-mix(in oklab, var(--nw-info) 18%, transparent);
 }
 .helpdesk-row-open {
   display: grid;

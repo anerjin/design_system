@@ -233,15 +233,11 @@
     var(--nw-focus-ring);
 }
 .crm-card[data-moved] {
-  animation: crm-flash 1.2s var(--nw-ease-out);
+  --nw-flash: color-mix(in oklab, var(--nw-selected) 16%, var(--nw-card));
+  animation: nw-flash 1.2s var(--nw-ease-out);
 }
 .crm-card[data-fresh] {
   animation: nw-rise-in var(--nw-transition-base) backwards;
-}
-@keyframes crm-flash {
-  from {
-    background: color-mix(in oklab, var(--nw-selected) 16%, var(--nw-card));
-  }
 }
 .crm-column--closed .crm-card {
   box-shadow: none;

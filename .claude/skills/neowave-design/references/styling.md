@@ -80,7 +80,7 @@ core 컴포넌트, 모듈, 레이아웃 CSS 모두에 적용된다. 원문은 `p
 | `--nw-stagger` | 30ms 형제 순차 지연 `calc(var(--i) * var(--nw-stagger))` | |
 | `--nw-motion` | 1, reduced에서 0 | 모든 이동 거리·scale 차이에 곱한다 |
 | `--nw-transition-height` | 높이 변화(reduced에서 0s) | |
-| keyframes (`base.css`) | `nw-pop` `nw-fade-in` `nw-rise-in` `nw-shake` `nw-pulse` | |
+| keyframes (`base.css`) | `nw-pop` `nw-fade-in` `nw-rise-in` `nw-shake` `nw-pulse` `nw-flash` | 새로 더한 · 바뀐 줄 반짝임은 `nw-flash`(색 `--nw-flash`) — 화면마다 `-flash` keyframes를 만들지 않는다 |
 
 ### 규칙
 1. 진입은 `--nw-ease-out`, 퇴장은 더 빠르게(instant) — 퇴장은 진입을 되감는 모양.
