@@ -320,11 +320,6 @@
 .docs-editor-share-menu {
   min-width: 248px;
 }
-.docs-editor-star[aria-pressed='true'] svg {
-  fill: currentColor;
-  animation: nw-pop var(--nw-spring-bounce);
-}
-
 /* ---- Body ---------------------------------------------------------------------------- */
 .docs-editor-body {
   position: relative;

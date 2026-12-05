@@ -608,16 +608,17 @@ export function CourseLayout() {
             const instructorAnswered = question.answers.some((item) => item.instructor);
             return (
               <li key={question.id} className="course-question">
-                <button
-                  type="button"
+                <Button
+                  variant="surface"
+                  size="sm"
                   className="course-vote"
-                  aria-pressed={question.voted}
+                  pressed={question.voted}
                   aria-label={`추천 ${question.votes}개${question.voted ? ', 내가 추천함' : ''}`}
                   onClick={() => vote(question.id)}
                 >
                   <Icon name="thumbs-up" size={16} aria-hidden="true" />
                   <SlidingNumber value={question.votes} />
-                </button>
+                </Button>
                 <div className="course-question-body">
                   <button
                     type="button"

@@ -879,45 +879,7 @@
   margin-top: 6px;
 }
 .team-chat-reaction {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  height: 24px;
-  padding: 0 8px;
-  border: var(--nw-border-width) solid var(--nw-line);
-  border-radius: var(--nw-radius-pill);
-  background: var(--nw-card);
-  color: var(--nw-ink-muted);
-  font: inherit;
-  font-size: var(--nw-text-xs);
-  font-weight: 600;
-  cursor: pointer;
   animation: nw-pop var(--nw-spring-pop);
-  transition:
-    background-color var(--nw-transition-fast),
-    border-color var(--nw-transition-fast),
-    color var(--nw-transition-fast);
-}
-.team-chat-reaction:hover {
-  border-color: var(--nw-line-strong);
-  color: var(--nw-ink);
-}
-.team-chat-reaction:focus-visible {
-  outline: none;
-  box-shadow: var(--nw-focus-ring);
-}
-.team-chat-reaction[aria-pressed='true'] {
-  border-color: color-mix(in srgb, var(--nw-info) 45%, transparent);
-  background: color-mix(in srgb, var(--nw-info) 10%, var(--nw-card));
-  color: var(--nw-info-strong);
-}
-.team-chat-reaction[aria-pressed='true'] svg {
-  animation: team-chat-react-pop var(--nw-spring-bounce);
-}
-@keyframes team-chat-react-pop {
-  from {
-    scale: calc(1 - var(--nw-motion) * 0.5);
-  }
 }
 .team-chat-reaction-count {
   display: inline-block;
@@ -997,30 +959,6 @@
 }
 .team-chat-msg:first-child .team-chat-msg-actions {
   top: 2px;
-}
-.team-chat-action {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  border: 0;
-  border-radius: var(--nw-radius-xs);
-  background: transparent;
-  color: var(--nw-ink-muted);
-  cursor: pointer;
-  outline: none;
-  transition:
-    background-color var(--nw-transition-fast),
-    color var(--nw-transition-fast);
-}
-.team-chat-action:hover,
-.team-chat-action[aria-pressed='true'] {
-  background: var(--nw-elevated);
-  color: var(--nw-ink);
-}
-.team-chat-action:focus-visible {
-  box-shadow: var(--nw-focus-ring);
 }
 .team-chat-picker {
   display: grid;

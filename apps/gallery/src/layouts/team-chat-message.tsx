@@ -1,5 +1,5 @@
 import { Fragment, type ReactNode } from 'react';
-import { Avatar, AvatarGroup, Dropdown, HighlightText, Icon, Tooltip, type IconName } from '@neowave/core';
+import { Avatar, AvatarGroup, Button, Dropdown, HighlightText, Icon, Tooltip, type IconName } from '@neowave/core';
 import {
   TC_ME,
   tcReactionLabel,
@@ -212,10 +212,12 @@ export function TcMessageRow({
               const names = reaction.users.map((id) => (id === TC_ME ? '나' : tcUser(id).name)).join(', ');
               return (
                 <Tooltip key={reaction.icon} content={`${names} · ${tcReactionLabel(reaction.icon)}`} placement="top">
-                  <button
-                    type="button"
+                  <Button
+                    variant="surface"
+                    size="xs"
+                    color="info"
                     className="team-chat-reaction"
-                    aria-pressed={mine}
+                    pressed={mine}
                     aria-label={`${tcReactionLabel(reaction.icon)} ${reaction.users.length}명${mine ? ', 내 반응 포함' : ''}`}
                     onClick={() => onReact(message, reaction.icon)}
                   >
@@ -223,7 +225,7 @@ export function TcMessageRow({
                     <span key={reaction.users.length} className="team-chat-reaction-count">
                       {reaction.users.length}
                     </span>
-                  </button>
+                  </Button>
                 </Tooltip>
               );
             })}
@@ -253,9 +255,9 @@ export function TcMessageRow({
           size="sm"
           menuClassName="team-chat-picker"
           trigger={
-            <span role="button" tabIndex={0} className="team-chat-action" aria-label="반응 추가" aria-haspopup="menu" title="반응 추가">
+            <Button variant="ghost" size="xs" shape="square" aria-label="반응 추가" title="반응 추가">
               <Icon name="smile-plus" size={16} aria-hidden="true" />
-            </span>
+            </Button>
           }
           items={tcReactionSet.map((reaction) => ({
             key: reaction.icon,
@@ -266,27 +268,29 @@ export function TcMessageRow({
           }))}
         />
         {onOpenThread && (
-          <button
-            type="button"
-            className="team-chat-action"
+          <Button
+            variant="ghost"
+            size="xs"
+            shape="square"
             aria-label="스레드에서 답장"
             title="스레드에서 답장"
             onClick={(event) => onOpenThread(message, event.currentTarget)}
           >
             <Icon name="message-square-more" size={16} aria-hidden="true" />
-          </button>
+          </Button>
         )}
         {onTogglePin && (
-          <button
-            type="button"
-            className="team-chat-action"
-            aria-pressed={Boolean(message.pinned)}
+          <Button
+            variant="ghost"
+            size="xs"
+            shape="square"
+            pressed={Boolean(message.pinned)}
             aria-label={message.pinned ? '고정 해제' : '채널에 고정'}
             title={message.pinned ? '고정 해제' : '채널에 고정'}
             onClick={() => onTogglePin(message)}
           >
             <Icon name="bookmark" size={16} aria-hidden="true" />
-          </button>
+          </Button>
         )}
       </div>
     </article>

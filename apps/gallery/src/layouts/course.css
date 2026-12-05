@@ -1228,40 +1228,12 @@
   animation: nw-rise-in var(--nw-duration-base) var(--nw-ease-out);
 }
 .course-vote {
-  display: grid;
-  justify-items: center;
-  align-content: start;
+  flex-direction: column;
+  align-self: start;
   gap: 2px;
   min-width: 44px;
+  height: auto;
   padding: 6px 4px;
-  border: var(--nw-border-width) solid var(--nw-line);
-  border-radius: var(--nw-radius-sm);
-  background: var(--nw-card);
-  color: var(--nw-ink-muted);
-  font: inherit;
-  font-size: var(--nw-text-xs);
-  font-weight: 700;
-  cursor: pointer;
-  transition:
-    color var(--nw-transition-fast),
-    border-color var(--nw-transition-fast),
-    background-color var(--nw-transition-fast);
-}
-.course-vote:hover {
-  border-color: var(--nw-line-strong);
-  color: var(--nw-ink);
-}
-.course-vote:focus-visible {
-  outline: none;
-  box-shadow: var(--nw-focus-ring);
-}
-.course-vote[aria-pressed='true'] {
-  border-color: var(--nw-selected);
-  background: var(--nw-selected);
-  color: var(--nw-selected-content);
-}
-.course-vote[aria-pressed='true'] svg {
-  animation: course-check-pop var(--nw-spring-bounce);
 }
 .course-question-body {
   display: grid;
@@ -1756,7 +1728,7 @@
     gap: 10px;
   }
   .course-vote {
-    display: inline-flex;
+    flex-direction: row;
     justify-self: start;
     gap: 6px;
     min-width: 0;

@@ -1441,8 +1441,7 @@ export function DocsEditorLayout() {
                   variant="ghost"
                   size="sm"
                   shape="square"
-                  className="docs-editor-star"
-                  aria-pressed={page.favorite}
+                  pressed={page.favorite}
                   aria-label={page.favorite ? '즐겨찾기에서 빼기' : '즐겨찾기에 추가'}
                   onClick={() => toggleFavorite(page.id)}
                 >
