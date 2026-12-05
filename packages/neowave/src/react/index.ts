@@ -314,6 +314,7 @@ export type {
 export { Chart } from './Chart';
 export type { ChartProps, ChartDataPoint, ChartDataset, ChartKind } from './Chart';
 export * from './ContextMenu';
+export * from './Popover';
 export * from './Resizable';
 
 export { DatePicker } from './DatePicker';

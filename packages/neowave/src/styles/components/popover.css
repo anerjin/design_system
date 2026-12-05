@@ -1,0 +1,107 @@
+/*
+ * NEOWAVE Popover — 누른 것 옆에 붙어 뜨는 작은 상자(Base UI Popover)
+ *
+ *   .nw-popover__positioner     위치(Base UI가 --available-height · --transform-origin을 준다)
+ *   .nw-popover                 상자 — 바탕 · 테두리 · 그림자는 팝업 역할 토큰(--nw-popup-fill · --nw-depth-popup …)
+ *   .nw-popover--auto/sm/md/lg  폭
+ *   .nw-popover__head           제목 + 닫기
+ *   .nw-popover__title          제목
+ *   .nw-popover__description    보조 줄
+ *
+ * 모션: 붙은 곳(--transform-origin)에서 커지며(--nw-scale-popover, 스프링) 나타나고, 닫힘은 즉시.
+ * reduced: --nw-scale-popover가 1이 되어 불투명도만.
+ */
+@layer components {
+  .nw-popover__positioner {
+    z-index: var(--nw-z-dropdown);
+  }
+
+  .nw-popover {
+    --_width: 17.5rem;
+
+    box-sizing: border-box;
+    display: grid;
+    gap: 8px;
+    width: min(var(--_width), calc(100vw - 2rem));
+    max-height: var(--available-height);
+    overflow: auto;
+    padding: 12px;
+    border: var(--nw-border-width) solid var(--nw-line);
+    border-radius: var(--nw-radius-popup);
+    background: var(--nw-sheen-popup) var(--nw-popup-fill);
+    -webkit-backdrop-filter: var(--nw-backdrop-popup);
+    backdrop-filter: var(--nw-backdrop-popup);
+    color: var(--nw-ink);
+    box-shadow: var(--nw-depth-popup);
+    font-family: var(--nw-font-sans);
+    font-size: var(--nw-text-sm);
+    line-height: var(--nw-text-sm-leading);
+    outline: none;
+    transform-origin: var(--transform-origin);
+    transition:
+      opacity var(--nw-transition-fast),
+      scale var(--nw-spring-pop);
+  }
+
+  .nw-popover--auto {
+    width: max-content;
+    max-width: calc(100vw - 2rem);
+  }
+
+  .nw-popover--sm {
+    --_width: 14rem;
+  }
+
+  .nw-popover--md {
+    --_width: 17.5rem;
+  }
+
+  .nw-popover--lg {
+    --_width: 22.5rem;
+  }
+
+  .nw-popover[data-starting-style] {
+    opacity: 0;
+    scale: var(--nw-scale-popover);
+  }
+
+  .nw-popover[data-ending-style] {
+    opacity: 0;
+    transition:
+      opacity var(--nw-transition-instant),
+      scale var(--nw-transition-instant);
+  }
+
+  .nw-popover__head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .nw-popover__title {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    font-size: var(--nw-text-sm);
+    line-height: var(--nw-text-sm-leading);
+    font-weight: var(--nw-weight-strong);
+    overflow-wrap: anywhere;
+  }
+
+  .nw-popover__close {
+    flex-shrink: 0;
+    margin: -4px -4px -4px 0;
+  }
+
+  .nw-popover__description {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    font-size: var(--nw-text-xs);
+    line-height: var(--nw-text-xs-leading);
+    color: var(--nw-ink-muted);
+  }
+}
