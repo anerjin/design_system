@@ -344,6 +344,17 @@ export const moduleCatalog: ModuleDefinition[] = [
     wide: true,
   },
   {
+    id: 'invoice',
+    pageId: 'NW-M-INVOICE',
+    title: '청구서 작성',
+    description: '항목과 할인·부가세를 넣고 미리 본 뒤 거래처에 청구서를 보내세요.',
+    category: '커머스',
+    icon: 'receipt',
+    components: ['Select', 'DatePicker', 'Input', 'NumberInput', 'Toggle', 'DescriptionList', 'Table', 'Join', 'Textarea', 'EmptyState', 'Button'],
+    source: 'InvoiceModule.tsx',
+    wide: true,
+  },
+  {
     id: 'landing-hero',
     pageId: 'NW-M-LANDING-HERO',
     title: '랜딩 히어로',

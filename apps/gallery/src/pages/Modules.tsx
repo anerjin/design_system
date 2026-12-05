@@ -34,6 +34,7 @@ import { FileManagerModule } from '../modules/FileManagerModule';
 import { ChatModule } from '../modules/ChatModule';
 import { ProductModule } from '../modules/ProductModule';
 import { PricingModule } from '../modules/PricingModule';
+import { InvoiceModule } from '../modules/InvoiceModule';
 import { LandingHeroModule } from '../modules/LandingHeroModule';
 import { SignInModule } from '../modules/SignInModule';
 import { SignUpModule } from '../modules/SignUpModule';
@@ -95,6 +96,7 @@ const components: Record<string, ComponentType> = {
   'chat': ChatModule,
   'product': ProductModule,
   'pricing': PricingModule,
+  'invoice': InvoiceModule,
   'landing-hero': LandingHeroModule,
   'sign-in': SignInModule,
   'sign-up': SignUpModule,

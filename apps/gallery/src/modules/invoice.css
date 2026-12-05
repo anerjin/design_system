@@ -1,0 +1,280 @@
+/* 청구서 (InvoiceModule · InvoicePaper) — Scope: .invoice…. tokens only.
+ *
+ *   작성: 머리(번호 | 작성·미리보기) · 받는 곳/발행일/기한 · 항목 줄(이름 | 수량 | 단가 | 금액 | 빼기) · 할인·부가세 · 합계 · 메모 · 버튼 줄
+ *   종이: 머리(청구서·번호 | 상태) · 보내는 곳/받는 곳 · 날짜 · 항목 표 · 합계 · 메모 · 도장
+ *   컨테이너 560px 이하: 항목 줄이 두 줄(이름 + 빼기 / 수량 · 단가 · 금액), 머리 칸 이름 줄은 숨긴다. 400px 이하: 금액이 셋째 줄.
+ *
+ * Motion: 새 항목 줄과 작성 ↔ 미리보기가 떠오르며 들어온다(nw-rise-in). 도장은 크게 찍혔다가 자리를 잡는다
+ * (invoice-paper-stamp, 스프링 — scale은 × --nw-motion). core에서 오는 것: Join 선택, NumberInput, Toggle.
+ * Reduced motion: 거리·scale이 0 — 페이드만.
+ */
+.invoice {
+  container: invoice / inline-size;
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.invoice-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+.invoice-number {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--nw-weight-medium);
+}
+.invoice-edit,
+.invoice .invoice-paper {
+  animation: nw-rise-in var(--nw-transition-base) both;
+}
+.invoice-edit {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.invoice-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: 12px;
+}
+
+/* ---- 항목 줄 ---------------------------------------------------------------- */
+.invoice-lines-set {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.invoice-legend {
+  margin-bottom: 4px;
+  padding: 0;
+  font-weight: var(--nw-weight-strong);
+}
+.invoice-lines-head,
+.invoice-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 6.5rem 9.5rem 7rem 2rem;
+  grid-template-areas: 'name qty price amount remove';
+  align-items: center;
+  gap: 8px;
+}
+.invoice-lines-head {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.invoice-lines-head span:nth-child(n + 2) {
+  text-align: end;
+}
+.invoice-lines {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.invoice-line {
+  animation: nw-rise-in var(--nw-transition-base) both;
+}
+.invoice-line-name {
+  grid-area: name;
+}
+.invoice-line-qty {
+  grid-area: qty;
+}
+.invoice-line-price {
+  grid-area: price;
+}
+.invoice-line-name,
+.invoice-line-qty,
+.invoice-line-price {
+  width: 100%;
+}
+.invoice-line-amount {
+  grid-area: amount;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  white-space: nowrap;
+}
+.invoice-line-remove {
+  grid-area: remove;
+}
+.invoice-line-error {
+  grid-column: 1 / -1;
+}
+.invoice-add {
+  justify-self: start;
+}
+
+.invoice-adjust {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px 24px;
+}
+.invoice-discount {
+  width: 8rem;
+}
+.invoice-totals {
+  justify-self: end;
+  width: min(100%, 20rem);
+}
+.invoice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: var(--nw-border-width) solid var(--nw-line);
+}
+.invoice-sum {
+  margin: 0 auto 0 0;
+  color: var(--nw-ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+.invoice-sum strong {
+  color: var(--nw-ink);
+}
+.invoice-done {
+  outline: none;
+}
+
+@container invoice (max-width: 560px) {
+  .invoice-lines-head {
+    display: none;
+  }
+  .invoice-line {
+    grid-template-columns: minmax(0, 6rem) minmax(0, 1fr) auto;
+    grid-template-areas:
+      'name name remove'
+      'qty price amount';
+    padding-bottom: 8px;
+    border-bottom: var(--nw-border-width) dashed var(--nw-line);
+  }
+  .invoice-totals {
+    width: 100%;
+  }
+}
+/* 아주 좁으면(카드 한 칸) 금액이 셋째 줄로 — 단가 칸이 1,800,000을 다 보여 줄 폭을 갖게 */
+@container invoice (max-width: 400px) {
+  .invoice-line {
+    grid-template-columns: minmax(0, 6rem) minmax(0, 1fr) auto;
+    grid-template-areas:
+      'name name remove'
+      'qty price price'
+      'amount amount amount';
+  }
+}
+
+/* ---- 종이 --------------------------------------------------------------------- */
+.invoice-paper {
+  container: invoice-paper / inline-size;
+  position: relative;
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  padding: clamp(16px, 5cqi, 32px);
+  overflow: hidden;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-lg);
+  background: var(--nw-card);
+  box-shadow: var(--nw-shadow-sm);
+}
+.invoice-paper :where(p) {
+  margin: 0;
+}
+.invoice-paper-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--nw-ink);
+}
+.invoice-paper-kind {
+  font-family: var(--nw-font-heading);
+  font-size: var(--nw-text-2xl);
+  font-weight: 800;
+  letter-spacing: var(--nw-tracking-display);
+}
+.invoice-paper-number {
+  color: var(--nw-ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+.invoice-paper-parties {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.invoice-paper-label {
+  margin-bottom: 4px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-weight: var(--nw-weight-strong);
+}
+.invoice-paper-name {
+  font-weight: var(--nw-weight-strong);
+}
+.invoice-paper-sub {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  overflow-wrap: anywhere;
+}
+.invoice-paper-totals {
+  justify-self: end;
+  width: min(100%, 20rem);
+}
+.invoice-paper-memo {
+  padding-top: 12px;
+  border-top: var(--nw-border-width) dashed var(--nw-line);
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  white-space: pre-line;
+}
+.invoice-paper-stamp {
+  --_tone: var(--nw-success-strong);
+  position: absolute;
+  top: 18%;
+  right: 8%;
+  padding: 4px 14px;
+  border: 3px double var(--_tone);
+  border-radius: var(--nw-radius-sm);
+  color: var(--_tone);
+  font-family: var(--nw-font-heading);
+  font-size: var(--nw-text-xl);
+  font-weight: 800;
+  letter-spacing: 0.08em; /* art */
+  opacity: 0.85;
+  pointer-events: none;
+  transform: rotate(-12deg);
+  animation: invoice-paper-stamp var(--nw-spring-pop) both;
+}
+.invoice-paper-stamp[data-tone='error'] {
+  --_tone: var(--nw-error-strong);
+}
+@keyframes invoice-paper-stamp {
+  from {
+    opacity: 0;
+    transform: rotate(-12deg) scale(calc(1 + 0.8 * var(--nw-motion)));
+  }
+}
+@container invoice-paper (max-width: 420px) {
+  .invoice-paper-parties {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .invoice-paper-stamp {
+    top: 12px;
+    right: 12px;
+    font-size: var(--nw-text-base);
+  }
+}
