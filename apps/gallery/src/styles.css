@@ -1787,8 +1787,10 @@ dialog.mobile-dialog[open] {
 
 /* Named only while a route change runs (viewTransition.ts sets .vt-page before the snapshot).
  * A permanent view-transition-name makes <main> a stacking context, which traps every
- * Drawer/overlay inside it below the sticky site header (z 40) whatever its own z-index. */
-.vt-page main {
+ * Drawer/overlay inside it below the sticky site header (z 40) whatever its own z-index.
+ * Only the shell's own <main>: layouts have their own <main> elements, and a second element
+ * with the same name aborts the whole transition ("duplicate view-transition-name"). */
+.vt-page #main-content {
   view-transition-name: page;
 }
 

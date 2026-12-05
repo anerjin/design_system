@@ -10,17 +10,22 @@ type ViewTransitionDocument = Document & {
  * Falls back to a plain update when the browser lacks View Transitions or the user prefers
  * reduced motion. `className` is set on <html> for the duration so CSS can pick the effect.
  */
+let running = false;
+
 export function withViewTransition(update: () => void, className?: string) {
   const doc = document as ViewTransitionDocument;
   const reduced = prefersReducedMotion();
-  if (!doc.startViewTransition || reduced) {
+  // A second transition would abort the one in flight (and its class would linger): update in place
+  if (!doc.startViewTransition || reduced || running) {
     update();
     return;
   }
   const root = document.documentElement;
   if (className) root.classList.add(className);
+  running = true;
   const transition = doc.startViewTransition(() => flushSync(update));
-  if (className) {
-    transition.finished.finally(() => root.classList.remove(className));
-  }
+  transition.finished.finally(() => {
+    running = false;
+    if (className) root.classList.remove(className);
+  });
 }

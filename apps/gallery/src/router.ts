@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from 'react';
+﻿import { useEffect, useRef, useState } from 'react';
 import { withViewTransition } from './viewTransition';
 
 export type Route =
@@ -22,13 +22,20 @@ function parse(hash: string): Route {
 }
 export function useRoute(): Route {
   const [route, setRoute] = useState<Route>(() => parse(window.location.hash));
+  const current = useRef(route);
   useEffect(() => {
     const onChange = () => {
-      // The page cross-fades and the active nav pills glide to their new item.
-      withViewTransition(() => {
-        setRoute(parse(window.location.hash));
+      const next = parse(window.location.hash);
+      // Same layout, other query (&section=, &course=, &post=): the layout reads the value itself — no page change
+      const samePage = current.current.name === 'layout' && next.name === 'layout' && current.current.id === next.id;
+      current.current = next;
+      const update = () => {
+        setRoute(next);
         window.scrollTo({ top: 0 });
-      }, 'vt-page');
+      };
+      if (samePage) update();
+      // The page cross-fades and the active nav pills glide to their new item.
+      else withViewTransition(update, 'vt-page');
     };
     window.addEventListener('hashchange', onChange);
     return () => window.removeEventListener('hashchange', onChange);
