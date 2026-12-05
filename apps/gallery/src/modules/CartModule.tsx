@@ -1,158 +1,244 @@
 import './cart.css';
-import { useState } from 'react';
-import { Alert, Badge, Button, Divider, EmptyState, Icon, List, Modal, NumberInput, Progress } from '@neowave/core';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { Alert, Badge, Button, EmptyState, Icon, List, Modal, NumberInput, Progress, SlidingNumber } from '@neowave/core';
+import { LiveRegion } from '../shared/announce';
 import { won } from '../shared/format';
-const initial = [
-  { id: 'notebook', name: '그리드 노트', detail: 'A5 · 차콜', price: 18000, quantity: 2 },
-  { id: 'pouch', name: '데스크 파우치', detail: '미디엄 · 샌드', price: 32000, quantity: 1 },
+
+/** 장바구니 한 줄 */
+export interface CartModuleLine {
+  /** 줄 키 — 같은 상품이라도 옵션이 다르면 다른 줄 */
+  id: string;
+  name: string;
+  /** 옵션(크기·색). 이름 아래에 쓰고, 수량·빼기 버튼 이름에도 붙는다 */
+  option?: string;
+  /** 하나 값 */
+  price: number;
+  quantity: number;
+  /** 왼쪽 그림. 없으면 상자 아이콘 */
+  art?: ReactNode;
+}
+
+export interface CartModuleProps {
+  /**
+   * 담긴 상품. 주면 페이지가 상태를 쥐고 `onQuantityChange`·`onRemove`로 바꾼다.
+   * 없으면 데모 상품으로 혼자 동작한다(상품 수 뱃지·초기화·주문 확인 Modal).
+   */
+  items?: CartModuleLine[];
+  onQuantityChange?: (id: string, quantity: number) => void;
+  onRemove?: (id: string) => void;
+  /** 이 금액부터 배송비가 무료 @default 100000 */
+  freeShipping?: number;
+  /** @default 3000 */
+  shippingFee?: number;
+  /** 한 줄에 담을 수 있는 수량 @default 9 */
+  maxQuantity?: number;
+  /** 주면 '주문하기'가 이걸 부른다. 없으면 주문 내용 확인 Modal(데모) */
+  onCheckout?: () => void;
+  /** 빈 장바구니의 버튼. 없으면 '상품 다시 담기'(데모) */
+  emptyAction?: ReactNode;
+}
+
+const DEMO: CartModuleLine[] = [
+  { id: 'notebook', name: '그리드 노트', option: 'A5 · 차콜', price: 18000, quantity: 2 },
+  { id: 'pouch', name: '데스크 파우치', option: '미디엄 · 샌드', price: 32000, quantity: 1 },
 ];
-export function CartModule() {
-  const [items, setItems] = useState(initial);
+
+/**
+ * 장바구니(NW-M-CART). 상품 줄(수량·빼기) → 무료 배송까지 남은 금액 → 합계 → 주문하기.
+ * 쇼핑몰 레이아웃의 장바구니 서랍도 이 모듈이다 — 페이지가 줄을 쥐고 결제로 넘긴다.
+ */
+export function CartModule({
+  items,
+  onQuantityChange,
+  onRemove,
+  freeShipping = 100000,
+  shippingFee = 3000,
+  maxQuantity = 9,
+  onCheckout,
+  emptyAction,
+}: CartModuleProps = {}) {
+  const uid = useId();
+  const demo = items === undefined;
+  const [own, setOwn] = useState(DEMO);
   const [open, setOpen] = useState(false);
   const [ordered, setOrdered] = useState(false);
-  const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
-  const shipping = subtotal > 0 && subtotal < 100000 ? 3000 : 0;
-  // NumberInput이 1~9 범위로 맞춘 값을 준다
+  const lines = items ?? own;
+  const emptyRef = useRef<HTMLDivElement>(null);
+  /** 뺀 줄의 자리 — 다음 렌더에서 그 자리(없으면 위) 줄의 빼기 버튼으로, 다 비면 빈 상태의 버튼으로 포커스를 옮긴다 */
+  const refocus = useRef<number | null>(null);
+
+  const count = lines.reduce((sum, line) => sum + line.quantity, 0);
+  const subtotal = lines.reduce((sum, line) => sum + line.price * line.quantity, 0);
+  const shipping = subtotal > 0 && subtotal < freeShipping ? shippingFee : 0;
+  const toFree = Math.max(0, freeShipping - subtotal);
+
+  useEffect(() => {
+    const index = refocus.current;
+    if (index === null) return;
+    refocus.current = null;
+    const target = lines.length
+      ? document.getElementById(`${uid}-remove-${Math.min(index, lines.length - 1)}`)
+      : emptyRef.current?.querySelector<HTMLElement>('button, a');
+    target?.focus();
+  }, [lines, uid]);
+
+  // NumberInput이 1~maxQuantity 범위로 맞춘 값을 준다
   const setQuantity = (id: string, quantity: number) => {
-    setItems((current) => current.map((item) => (item.id === id ? { ...item, quantity } : item)));
+    if (onQuantityChange) onQuantityChange(id, quantity);
+    if (demo) setOwn((current) => current.map((line) => (line.id === id ? { ...line, quantity } : line)));
     setOrdered(false);
   };
+  const remove = (id: string, index: number) => {
+    refocus.current = index;
+    if (onRemove) onRemove(id);
+    if (demo) setOwn((current) => current.filter((line) => line.id !== id));
+    setOrdered(false);
+  };
+  const reset = () => {
+    setOwn(DEMO);
+    setOrdered(false);
+  };
+
   return (
     <>
-      <div className="module-row">
-        <Badge variant="outline">상품 {items.reduce((sum, item) => sum + item.quantity, 0)}개</Badge>
-        <Button
-          size="xs"
-          variant="ghost"
-          onClick={() => {
-            setItems(initial);
-            setOrdered(false);
-          }}
-        >
-          초기화
-        </Button>
-      </div>
-      {items.length ? (
+      {demo && (
+        <div className="module-row">
+          <Badge variant="outline">상품 {count}개</Badge>
+          <Button size="xs" variant="ghost" onClick={reset}>
+            초기화
+          </Button>
+        </div>
+      )}
+      {lines.length ? (
         <>
           <List
             aria-label="장바구니 상품"
-            items={items.map((item) => ({
-              id: item.id,
-              leading: (
-                <span className="cart-product-icon">
-                  <Icon name="package" size={24} />
-                </span>
-              ),
-              content: (
-                <div className="module-member">
-                  <strong>{item.name}</strong>
-                  <span className="module-small">{item.detail}</span>
-                  <span className="cart-price">{won(item.price)}</span>
-                </div>
-              ),
-              trailing: (
-                <Button
-                  variant="ghost"
-                  shape="circle"
-                  size="xs"
-                  aria-label={`${item.name} 삭제`}
-                  onClick={() => {
-                    setItems((current) => current.filter((entry) => entry.id !== item.id));
-                    setOrdered(false);
-                  }}
-                >
-                  <Icon name="x" size={14} />
-                </Button>
-              ),
-              wrapped: (
-                <div className="module-row">
-                  <NumberInput
-                    size="sm"
-                    min={1}
-                    max={9}
-                    value={item.quantity}
-                    onChange={(quantity) => setQuantity(item.id, quantity)}
-                    aria-label={`${item.name} 수량`}
-                    decrementLabel={`${item.name} 수량 줄이기`}
-                    incrementLabel={`${item.name} 수량 늘리기`}
-                  />
-                  <strong>{won(item.price * item.quantity)}</strong>
-                </div>
-              ),
-            }))}
+            items={lines.map((line, index) => {
+              const label = line.option ? `${line.name} ${line.option}` : line.name;
+              return {
+                id: line.id,
+                leading: (
+                  <span className="cart-art" aria-hidden="true">
+                    {line.art ?? <Icon name="package" size={24} />}
+                  </span>
+                ),
+                content: (
+                  <div className="module-member">
+                    <strong>{line.name}</strong>
+                    {line.option && <span className="module-small">{line.option}</span>}
+                    <span className="cart-price">{won(line.price)}</span>
+                  </div>
+                ),
+                trailing: (
+                  <Button id={`${uid}-remove-${index}`} variant="ghost" shape="circle" size="xs" aria-label={`${label} 빼기`} onClick={() => remove(line.id, index)}>
+                    <Icon name="trash-2" size={14} />
+                  </Button>
+                ),
+                wrapped: (
+                  <div className="module-row">
+                    {/* 1 밑으로는 내려가지 않는다 — 빼기는 옆의 휴지통 버튼(필드가 키 입력 중에 사라지지 않게) */}
+                    <NumberInput
+                      size="sm"
+                      min={1}
+                      max={maxQuantity}
+                      value={line.quantity}
+                      onChange={(quantity) => setQuantity(line.id, quantity)}
+                      aria-label={`${label} 수량`}
+                      decrementLabel={`${label} 수량 줄이기`}
+                      incrementLabel={`${label} 수량 늘리기`}
+                    />
+                    <strong>{won(line.price * line.quantity)}</strong>
+                  </div>
+                ),
+              };
+            })}
           />
-          <div className="module-stack">
-            <p className="module-small">
-              {subtotal >= 100000
-                ? '무료 배송이 적용되었습니다.'
-                : `${won(100000 - subtotal)} 더 담으면 무료 배송`}
+          <div className="cart-free">
+            <p className="cart-free-text">
+              {toFree > 0 ? (
+                <>
+                  무료 배송까지 <strong>{won(toFree)}</strong> 남았어요
+                </>
+              ) : (
+                <>
+                  <Icon name="circle-check" size={14} /> 무료 배송 조건을 채웠어요
+                </>
+              )}
             </p>
             <Progress
               size="sm"
-              color="primary"
-              value={Math.min(subtotal, 100000)}
-              max={100000}
+              color={toFree > 0 ? 'neutral' : 'success'}
+              value={Math.min(subtotal, freeShipping)}
+              max={freeShipping}
               aria-label="무료 배송까지 담은 금액"
             />
           </div>
-          <div className="module-stack">
-            <div className="module-row">
-              <span className="module-muted">상품 금액</span>
-              <span>{won(subtotal)}</span>
+          {/* 수량을 바꾸면 합계와 무료 배송까지 남은 금액을 읽어 준다 */}
+          <LiveRegion message={`합계 ${won(subtotal + shipping)}. ${toFree > 0 ? `무료 배송까지 ${won(toFree)} 남았습니다.` : '무료 배송입니다.'}`} />
+          <dl className="cart-totals">
+            <div>
+              <dt>상품 금액</dt>
+              <dd>{won(subtotal)}</dd>
             </div>
-            <div className="module-row">
-              <span className="module-muted">배송비</span>
-              <span>{shipping ? won(shipping) : '무료'}</span>
+            <div>
+              <dt>배송비</dt>
+              <dd>{shipping ? won(shipping) : '무료'}</dd>
             </div>
-            <Divider />
-            <div className="module-row">
-              <strong>총 금액</strong>
-              <strong aria-live="polite">{won(subtotal + shipping)}</strong>
+            <div className="cart-total">
+              <dt>합계</dt>
+              <dd>
+                <SlidingNumber value={subtotal + shipping} locale="ko-KR" format={{ style: 'currency', currency: 'KRW' }} />
+              </dd>
             </div>
-          </div>
-          <Button size="sm" color="primary" disabled={ordered} onClick={() => setOpen(true)}>
-            주문 내용 확인
+          </dl>
+          <Button color="primary" block disabled={demo && ordered} onClick={() => (onCheckout ? onCheckout() : setOpen(true))}>
+            주문하기
           </Button>
           {ordered && <Alert color="success" description="예제 주문을 완료했습니다." />}
         </>
       ) : (
         <EmptyState
+          ref={emptyRef}
           size="sm"
           icon={<Icon name="shopping-bag" size={20} />}
           description="장바구니가 비어 있습니다."
           actions={
-            <Button size="sm" variant="surface" onClick={() => setItems(initial)}>
-              상품 다시 담기
-            </Button>
+            emptyAction ?? (
+              <Button size="sm" variant="surface" onClick={reset}>
+                상품 다시 담기
+              </Button>
+            )
           }
         />
       )}
-      <Modal
-        open={open}
-        onClose={() => setOpen(false)}
-        title="주문 내용 확인"
-        footer={
-          <>
-            <Button variant="surface" onClick={() => setOpen(false)}>
-              취소
-            </Button>
-            <Button
-              color="primary"
-              onClick={() => {
-                setOrdered(true);
-                setOpen(false);
-              }}
-            >
-              확인
-            </Button>
-          </>
-        }
-      >
-        <p>
-          상품 {items.reduce((sum, item) => sum + item.quantity, 0)}개 · 총 {won(subtotal + shipping)}
-        </p>
-        <p className="module-note">장바구니 예제입니다. 실제 결제나 배송은 진행되지 않습니다.</p>
-      </Modal>
+      {demo && (
+        <Modal
+          open={open}
+          onClose={() => setOpen(false)}
+          title="주문 내용 확인"
+          footer={
+            <>
+              <Button variant="surface" onClick={() => setOpen(false)}>
+                취소
+              </Button>
+              <Button
+                color="primary"
+                onClick={() => {
+                  setOrdered(true);
+                  setOpen(false);
+                }}
+              >
+                확인
+              </Button>
+            </>
+          }
+        >
+          <p>
+            상품 {count}개 · 총 {won(subtotal + shipping)}
+          </p>
+          <p className="module-note">장바구니 예제입니다. 실제 결제나 배송은 진행되지 않습니다.</p>
+        </Modal>
+      )}
     </>
   );
 }

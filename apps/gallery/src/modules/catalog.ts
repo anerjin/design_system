@@ -151,7 +151,7 @@ export const moduleCatalog: ModuleDefinition[] = [
     description: '상품 수량과 배송비를 확인하고 주문 내용을 검토하세요.',
     category: '커머스',
     icon: 'shopping-bag',
-    components: ['List', 'NumberInput', 'Button', 'Badge', 'Progress', 'Divider', 'Modal', 'Alert', 'EmptyState'],
+    components: ['List', 'NumberInput', 'Button', 'Badge', 'Progress', 'SlidingNumber', 'Modal', 'Alert', 'EmptyState'],
     source: 'CartModule.tsx',
   },
   {

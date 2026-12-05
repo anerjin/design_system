@@ -1,10 +1,12 @@
-/* 장바구니 (CartModule) — owner: 31. Scope every rule under .cart-… classes; tokens only.
+/* 장바구니 (CartModule) — owner: 54. Scope every rule under .cart-… classes; tokens only.
+ * The storefront layout's cart drawer is this module too (items, checkout and the empty action come from the page).
  *
- * Motion: rows, the free-shipping Progress and the empty cart (EmptyState) use core motion.
+ * Motion: rows, the free-shipping Progress, the total (SlidingNumber) and the empty cart (EmptyState) use core motion.
  */
-.cart-product-icon {
+.cart-art {
   display: grid;
   place-items: center;
+  overflow: hidden;
   width: 44px;
   height: 44px;
   border-radius: var(--nw-radius-sm);
@@ -13,4 +15,47 @@
 .cart-price {
   font-size: var(--nw-text-sm);
   line-height: var(--nw-text-sm-leading);
+}
+.cart-free {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border-radius: var(--nw-radius-md);
+  background: var(--nw-elevated);
+}
+.cart-free-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: var(--nw-text-xs);
+}
+.cart-free-text > svg {
+  color: var(--nw-success-strong);
+}
+.cart-totals {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+.cart-totals > div {
+  display: flex;
+  justify-content: space-between;
+}
+.cart-totals dt {
+  color: var(--nw-ink-muted);
+}
+.cart-totals dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.cart-total {
+  padding-top: 10px;
+  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
+  font-size: var(--nw-text-lg);
+  font-weight: 700;
+}
+.cart-total dt {
+  color: var(--nw-ink);
+  font-size: var(--nw-text-sm);
 }

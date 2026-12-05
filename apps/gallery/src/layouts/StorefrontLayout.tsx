@@ -10,13 +10,12 @@ import {
   Input,
   Modal,
   NumberInput,
-  Progress,
   Range,
   Rating,
   Select,
-  SlidingNumber,
 } from '@neowave/core';
 import { notify } from '../shared/toast';
+import { CartModule } from '../modules/CartModule';
 import { CATEGORIES, FREE_SHIPPING, PRODUCTS, SHIPPING_FEE, type Category, type Product } from './StorefrontData';
 
 import { won } from '../shared/format';
@@ -76,8 +75,7 @@ export function StorefrontLayout() {
   const [quickColor, setQuickColor] = useState('');
   const [quickQty, setQuickQty] = useState(1);
   const gridRef = useRef<HTMLUListElement>(null);
-  // 서랍을 열고 닫을 때의 포커스·Esc·뒤쪽 inert는 Drawer가 맡는다. 줄을 지운 뒤에만 닫기 버튼으로 옮긴다.
-  const cartCloseRef = useRef<HTMLElement>(null);
+  // 서랍을 열고 닫을 때의 포커스·Esc·뒤쪽 inert는 Drawer가 맡는다
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -102,9 +100,6 @@ export function StorefrontLayout() {
   const visible = results.slice(0, shown);
   const cartItems = cart.map((line) => ({ ...line, product: PRODUCTS.find((p) => p.id === line.id)! }));
   const count = cart.reduce((sum, line) => sum + line.qty, 0);
-  const subtotal = cartItems.reduce((sum, line) => sum + line.product.price * line.qty, 0);
-  const shipping = subtotal === 0 || subtotal >= FREE_SHIPPING ? 0 : SHIPPING_FEE;
-  const toFree = Math.max(0, FREE_SHIPPING - subtotal);
 
   const chips: { key: string; label: string; clear: () => void }[] = [
     ...filters.categories.map((category) => ({
@@ -143,9 +138,8 @@ export function StorefrontLayout() {
   };
 
   const setQty = (key: string, qty: number) => {
+    // 줄을 뺀 뒤의 포커스는 CartModule이 다음 줄(다 비면 '쇼핑 계속하기')로 옮긴다
     setCart((list) => (qty <= 0 ? list.filter((line) => lineKey(line) !== key) : list.map((line) => (lineKey(line) === key ? { ...line, qty: Math.min(MAX_QTY, qty) } : line))));
-    // 누른 버튼이 줄과 함께 사라지므로 포커스를 서랍 안에 남긴다
-    if (qty <= 0) requestAnimationFrame(() => cartCloseRef.current?.focus());
   };
 
   const toggleWish = (productId: string) => setWish((list) => (list.includes(productId) ? list.filter((x) => x !== productId) : [...list, productId]));
@@ -224,74 +218,31 @@ export function StorefrontLayout() {
     >
       <header className="storefront-cart-head">
         <h2 id={`${id}-cart-title`}>장바구니 {count > 0 && <span className="storefront-muted">({count})</span>}</h2>
-        <Button ref={cartCloseRef} size="sm" variant="ghost" shape="circle" aria-label="장바구니 닫기" onClick={() => setCartOpen(false)}>
+        <Button size="sm" variant="ghost" shape="circle" aria-label="장바구니 닫기" onClick={() => setCartOpen(false)}>
           <Icon name="x" size={16} />
         </Button>
       </header>
-      {cartItems.length ? (
-        <>
-          <div className="storefront-free" aria-live="polite">
-            <span>{toFree > 0 ? <>무료배송까지 <strong>{won(toFree)}</strong> 남았어요</> : <><Icon name="circle-check" size={14} /> 무료배송 조건을 채웠어요</>}</span>
-            <Progress value={Math.min(100, (subtotal / FREE_SHIPPING) * 100)} size="sm" color={toFree > 0 ? 'neutral' : 'success'} aria-label="무료배송까지 진행률" />
-          </div>
-          <ul className="storefront-cart-list">
-            {cartItems.map(({ product, qty, color }) => (
-              <li key={lineKey({ id: product.id, color })} className="storefront-cart-line">
-                <ProductArt product={product} />
-                <div className="storefront-cart-info">
-                  <strong>{product.name}</strong>
-                  <span className="storefront-muted">
-                    {color} · {won(product.price)}
-                  </span>
-                  {/* 1 밑으로는 내려가지 않는다 — 빼기는 옆의 휴지통 버튼(필드가 키 입력 중에 사라지지 않게) */}
-                  <NumberInput
-                    size="sm"
-                    min={1}
-                    max={MAX_QTY}
-                    value={qty}
-                    onChange={(next) => setQty(lineKey({ id: product.id, color }), next)}
-                    aria-label={`${product.name} ${color} 수량`}
-                    decrementLabel={`${product.name} ${color} 수량 줄이기`}
-                    incrementLabel={`${product.name} ${color} 수량 늘리기`}
-                  />
-                </div>
-                <Button size="xs" variant="ghost" shape="circle" aria-label={`${product.name} ${color} 빼기`} onClick={() => setQty(lineKey({ id: product.id, color }), 0)}>
-                  <Icon name="trash-2" size={14} />
-                </Button>
-              </li>
-            ))}
-          </ul>
-          <dl className="storefront-totals">
-            <div>
-              <dt>상품 금액</dt>
-              <dd>{won(subtotal)}</dd>
-            </div>
-            <div>
-              <dt>배송비</dt>
-              <dd>{shipping ? won(shipping) : '무료'}</dd>
-            </div>
-            <div className="storefront-total">
-              <dt>합계</dt>
-              <dd>
-                <SlidingNumber value={subtotal + shipping} locale="ko-KR" format={{ style: 'currency', currency: 'KRW' }} />
-              </dd>
-            </div>
-          </dl>
-          <Button color="primary" className="module-fill" onClick={() => notify.info('결제 단계로 넘어갑니다. (데모)', { autoClose: 2200 })}>
-            주문하기
+      <CartModule
+        items={cartItems.map(({ product, qty, color }) => ({
+          id: lineKey({ id: product.id, color }),
+          name: product.name,
+          option: color,
+          price: product.price,
+          quantity: qty,
+          art: <ProductArt product={product} />,
+        }))}
+        freeShipping={FREE_SHIPPING}
+        shippingFee={SHIPPING_FEE}
+        maxQuantity={MAX_QTY}
+        onQuantityChange={setQty}
+        onRemove={(key) => setQty(key, 0)}
+        onCheckout={() => notify.info('결제 단계로 넘어갑니다. (데모)', { autoClose: 2200 })}
+        emptyAction={
+          <Button size="sm" variant="surface" onClick={() => setCartOpen(false)}>
+            쇼핑 계속하기
           </Button>
-        </>
-      ) : (
-        <EmptyState
-          icon={<Icon name="shopping-bag" />}
-          title="장바구니가 비었습니다"
-          actions={
-            <Button size="sm" variant="surface" onClick={() => setCartOpen(false)}>
-              쇼핑 계속하기
-            </Button>
-          }
-        />
-      )}
+        }
+      />
     </section>
   );
 
