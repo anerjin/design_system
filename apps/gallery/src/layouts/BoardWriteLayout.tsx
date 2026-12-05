@@ -8,7 +8,7 @@
  * 등록하면 그 글의 보기로. 고칠 글이 없거나 남의 글이면 안내 화면.
  */
 import './board-write.css';
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react';
 import {
   Alert,
   Attachment,
@@ -23,8 +23,8 @@ import {
   Modal,
   Select,
 } from '@neowave/core';
-import { newId } from '../shared/ids';
 import { notify } from '../shared/toast';
+import { useUploads, type Upload } from '../shared/upload';
 import { clock } from '../shared/time';
 import { fileSize } from '../shared/format';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
@@ -43,7 +43,6 @@ import {
   updatePost,
   useBoard,
   useBoardParam,
-  type BoardAttachment,
   type BoardDraft,
   type BoardPost,
 } from './board-data';
@@ -53,8 +52,6 @@ import { BoardEditor, type BoardEditorHandle } from './board-write-editor';
 const MAX_TITLE = 100;
 const MAX_FILES = 5;
 const MAX_BYTES = 10 * 1024 * 1024;
-
-type Upload = BoardAttachment & { progress: number; error?: string };
 
 interface Form {
   categoryId: string;
@@ -67,6 +64,10 @@ interface Form {
 }
 
 type Field = 'category' | 'title' | 'body' | 'files';
+
+/** 첨부를 뺀 칸들 — 첨부는 useUploads가 갖는다 */
+type Fields = Omit<Form, 'attachments'>;
+const withoutFiles = ({ attachments: _files, ...fields }: Form): Fields => fields;
 
 const fromPost = (post: BoardPost): Form => ({
   categoryId: post.categoryId,
@@ -151,7 +152,7 @@ function BoardWriteForm({ post, initial }: { post?: BoardPost; initial: Form }) 
   const id = useId();
   const board = useBoard();
   const [base] = useState(initial);
-  const [form, setForm] = useState(initial);
+  const [fields, setFields] = useState(() => withoutFiles(initial));
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   const [submitting, setSubmitting] = useState(false);
   const [savedAt, setSavedAt] = useState<number | null>(null);
@@ -161,18 +162,21 @@ function BoardWriteForm({ post, initial }: { post?: BoardPost; initial: Form }) 
   });
   const [leaveTo, setLeaveTo] = useState<string | null>(null);
   const [message, announce] = useAnnouncer();
+  // 가짜 올리기 — 그림은 미리보기 주소를 만들어 본문 미리보기·보기 페이지에 바로 보인다
+  const uploads = useUploads({ max: MAX_FILES, maxBytes: MAX_BYTES, preview: true, initial: initial.attachments, onAnnounce: announce });
+  // 비교·자동 저장의 의존값 — 칸이나 첨부가 바뀔 때만 새로
+  const form = useMemo<Form>(() => ({ ...fields, attachments: uploads.files }), [fields, uploads.files]);
   const editor = useRef<BoardEditorHandle>(null);
   const files = useRef<HTMLInputElement | null>(null);
   const imagePicker = useRef<HTMLInputElement>(null);
   const fieldRefs = useRef<Partial<Record<Field, HTMLElement | null>>>({});
-  const timers = useRef(new Map<string, number>());
   const leaving = useRef(false);
   const editing = !!post;
   const dirty = !sameForm(form, base) && !leaving.current;
-  const uploading = form.attachments.some((file) => file.progress < 100 && !file.error);
+  const uploading = uploads.uploading;
   const cancelHref = post ? boardHref.view(post.id) : boardHref.list(form.categoryId || undefined);
 
-  const patch = (next: Partial<Form>) => setForm((current) => ({ ...current, ...next }));
+  const patch = (next: Partial<Fields>) => setFields((current) => ({ ...current, ...next }));
 
   /* ---- 임시 저장 -------------------------------------------------------------------- */
 
@@ -193,7 +197,9 @@ function BoardWriteForm({ post, initial }: { post?: BoardPost; initial: Form }) 
 
   const loadDraft = () => {
     if (!offer) return;
-    setForm(fromDraft(offer));
+    const loaded = fromDraft(offer);
+    setFields(withoutFiles(loaded));
+    uploads.reset(loaded.attachments);
     setSavedAt(offer.savedAt);
     setOffer(null);
     announce('임시 저장된 글을 불러왔습니다.');
@@ -244,76 +250,22 @@ function BoardWriteForm({ post, initial }: { post?: BoardPost; initial: Form }) 
 
   /* ---- 첨부 ------------------------------------------------------------------------- */
 
-  useEffect(() => {
-    const running = timers.current;
-    return () => running.forEach((timer) => window.clearInterval(timer));
-  }, []);
-
+  /** 그림 버튼으로 고른 그림은 본문 커서 자리에도 넣는다 */
   const upload = (picked: FileList | null, insert = false) => {
-    if (!picked?.length) return;
-    const room = MAX_FILES - form.attachments.length;
-    const list = Array.from(picked);
-    if (list.length > room) notify.warning(`파일은 ${MAX_FILES}개까지 올릴 수 있어요. ${room > 0 ? `${room}개만 올렸어요.` : ''}`.trim());
-    const added: Upload[] = list.slice(0, Math.max(0, room)).map((file) => {
-      const tooBig = file.size > MAX_BYTES;
-      return {
-        id: newId('file'),
-        name: file.name,
-        size: file.size,
-        type: file.type || 'application/octet-stream',
-        url: tooBig ? undefined : URL.createObjectURL(file),
-        progress: 0,
-        error: tooBig ? '10MB를 넘는 파일은 올릴 수 없어요' : undefined,
-      };
-    });
+    const added = uploads.add(picked);
     if (!added.length) return;
-    setForm((current) => ({ ...current, attachments: [...current.attachments, ...added] }));
     setErrors((current) => ({ ...current, files: undefined }));
-    for (const file of added) {
-      if (file.error) continue;
-      // 가짜 업로드 — 조금씩 오른다
-      const timer = window.setInterval(() => {
-        setForm((current) => ({
-          ...current,
-          attachments: current.attachments.map((item) =>
-            item.id === file.id ? { ...item, progress: Math.min(100, item.progress + 14 + Math.round(Math.random() * 18)) } : item,
-          ),
-        }));
-      }, 160);
-      timers.current.set(file.id, timer);
-    }
-    const ok = added.filter((file) => !file.error);
-    announce(ok.length ? `파일 ${ok.length}개를 올리는 중입니다.` : '올릴 수 없는 파일입니다.');
     if (insert) {
-      const image = ok.find((file) => file.type.startsWith('image/'));
+      const image = added.find((file) => !file.error && file.type.startsWith('image/'));
       if (image) editor.current?.insertBlock(`![${image.name.replace(/\.[^.]+$/, '')}](attachment:${image.id})`);
     }
   };
 
-  // 다 오른 파일의 타이머를 멈춘다
-  useEffect(() => {
-    for (const file of form.attachments) {
-      const timer = timers.current.get(file.id);
-      if (timer !== undefined && file.progress >= 100) {
-        window.clearInterval(timer);
-        timers.current.delete(file.id);
-        announce(`${file.name} 올리기를 마쳤습니다.`);
-      }
-    }
-  }, [form.attachments, announce]);
-
   const removeFile = (file: Upload) => {
-    const timer = timers.current.get(file.id);
-    if (timer !== undefined) window.clearInterval(timer);
-    timers.current.delete(file.id);
-    // 이 글에 원래 있던 파일이 아니면 미리보기 주소를 돌려준다
-    if (file.url && !post?.attachments.some((item) => item.id === file.id)) URL.revokeObjectURL(file.url);
+    // 오르던 것은 멈추고, 이번에 만든 미리보기 주소는 돌려준다(고치는 글에 원래 있던 파일은 그대로)
+    uploads.remove(file.id);
     const reference = new RegExp(`\\n*!\\[[^\\]]*\\]\\(attachment:${file.id}\\)\\n*`, 'g');
-    setForm((current) => ({
-      ...current,
-      attachments: current.attachments.filter((item) => item.id !== file.id),
-      body: current.body.replace(reference, '\n\n').replace(/^\n+/, ''),
-    }));
+    setFields((current) => ({ ...current, body: current.body.replace(reference, '\n\n').replace(/^\n+/, '') }));
     announce(`${file.name}을(를) 뺐습니다.`);
     files.current?.focus();
   };
