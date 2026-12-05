@@ -86,6 +86,11 @@ const KNOWN = [
     answer: 'AvatarGroup',
   },
   {
+    name: 'Drawer가 부모 높이를 채우게 덮어씀',
+    test: (f) => /\.css$/.test(f.name) && /-drawer\s*\{[^}]*grid-template-rows:\s*minmax\(0,\s*1fr\)/.test(f.src),
+    answer: 'Drawer fill',
+  },
+  {
     name: '상태 점(작은 원 + 배경색)을 직접 짬',
     // 6–10px 원에 배경색 — 차트·SVG 점(fill)과 캐러셀 점 버튼은 빠진다
     test: (f) =>
@@ -101,7 +106,7 @@ const KNOWN = [
   {
     name: '섹션 머리글(eyebrow·kicker)을 직접 짬',
     test: (f) => /\.css$/.test(f.name) && /^\.[a-z0-9-]+-(eyebrow|kicker)\s*\{/m.test(f.src),
-    answer: 'core SectionHeading (제목·설명까지 한 묶음) · 한 줄만이면 Typography variant=overline',
+    answer: 'core SectionHeading (제목·설명까지 한 묶음) · 한 줄만이면 Typography variant=overline. 히어로 디스플레이(cta-banner·landing-hero)·기사·강의 머리는 한 화면짜리 제목이라 둔다',
   },
   {
     name: '복사 버튼의 복사됨 상태를 직접 짬',
