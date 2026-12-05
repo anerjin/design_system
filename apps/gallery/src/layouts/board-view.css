@@ -1,0 +1,241 @@
+/* NW-L-BOARD-VIEW — 게시판 글 보기. Shared frame, badge, meta, body and list table: board-shared.css (owner 54).
+ * Only this page's shape and placement here; one comment is core Comment, the fields core Composer.
+ *
+ *   .board-view                    column; its own inline-size container (narrow rules below)
+ *     .board-view-post             title block, files, body, reactions
+ *     .board-view-adjacent         다음 글 / 이전 글 rows
+ *     .board-view-comments         count + order, thread, composer
+ *     .board-view-actions          목록 · 수정 · 삭제 · 글쓰기
+ *     .board-view-list             the board's list table under the post
+ *
+ * Motion: the post rises in once (nw-rise-in × --nw-motion); the recommend count rolls (SlidingNumber);
+ * a new comment pops (Comment fresh); the reply form fades in. Reduced motion keeps the fades only.
+ */
+.board-view {
+  container: board-view / inline-size;
+  display: grid;
+  gap: 28px;
+  min-width: 0;
+}
+
+/* ---- Post --------------------------------------------------------------- */
+.board-view-post {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+  animation: nw-rise-in var(--nw-duration-slow) var(--nw-ease-out) backwards;
+}
+.board-view-head {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding-bottom: 20px;
+  border-bottom: var(--nw-divider-width) solid var(--nw-divider-color);
+}
+.board-view-title {
+  margin: 0;
+  font-size: clamp(var(--nw-text-xl), 1.1rem + 1.4cqi, var(--nw-text-3xl));
+  font-weight: var(--nw-heading-weight);
+  line-height: 1.3;
+  letter-spacing: var(--nw-tracking-tight);
+  overflow-wrap: anywhere;
+  outline: none;
+}
+.board-view-title-lock {
+  margin-inline-end: 8px;
+  color: var(--nw-ink-muted);
+  vertical-align: -0.1em;
+}
+.board-view-byline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.board-view-files ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.board-view-reactions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  padding-block: 8px 4px;
+}
+.board-view-recommend {
+  min-width: 7.5rem;
+}
+
+/* ---- 다음 글 / 이전 글 --------------------------------------------------- */
+.board-view-adjacent ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block: var(--nw-border-width) solid var(--nw-line);
+}
+.board-view-adjacent-row {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding-inline: 4px;
+  font-size: var(--nw-text-sm);
+}
+.board-view-adjacent-row + .board-view-adjacent-row {
+  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
+}
+.board-view-adjacent-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--nw-ink-muted);
+}
+.board-view-adjacent-link {
+  overflow: hidden;
+  color: var(--nw-ink);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-radius: var(--nw-radius-xs);
+}
+.board-view-adjacent-link:focus-visible {
+  outline: var(--nw-focus-width) solid var(--nw-focus-color);
+  outline-offset: var(--nw-focus-offset);
+}
+@media (hover: hover) and (pointer: fine) {
+  .board-view-adjacent-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+.board-view-adjacent-none {
+  color: var(--nw-ink-subtle);
+}
+
+/* ---- Comments ----------------------------------------------------------- */
+.board-view-comments {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.board-view-comments-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.board-view-comments-title {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0;
+  font-size: var(--nw-text-lg);
+  font-weight: var(--nw-heading-weight);
+  outline: none;
+}
+.board-view-comments-count {
+  color: var(--nw-selected-strong);
+}
+.board-view-order {
+  display: flex;
+  gap: 2px;
+}
+
+.board-view-comment-list {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* Top level: a hairline between threads */
+.board-view-comment-list--top {
+  gap: 0;
+  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
+}
+.board-view-comment-list--top > .board-view-comment-item {
+  padding-block: 18px;
+  border-bottom: var(--nw-divider-width) solid var(--nw-divider-color);
+}
+.board-view-mention {
+  color: var(--nw-selected-strong);
+  font-weight: var(--nw-weight-medium);
+}
+.board-view-comment-locked {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.board-view-reply-form {
+  margin-top: 12px;
+  animation: nw-fade-in var(--nw-duration-base) var(--nw-ease-out);
+}
+.board-view-edit {
+  margin-top: 4px;
+}
+.board-view-comments-closed {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: var(--nw-radius-md);
+  background: var(--nw-surface);
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-sm);
+}
+
+/* ---- Bottom actions ------------------------------------------------------ */
+.board-view-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 20px;
+  border-top: var(--nw-border-width) solid var(--nw-line);
+}
+.board-view-actions-spacer {
+  flex: 1;
+}
+
+.board-view-list {
+  margin-top: 12px;
+}
+
+.board-view-confirm-text {
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-sm);
+}
+
+.board-view-missing {
+  margin-block: 48px;
+}
+
+/* ---- Narrow ------------------------------------------------------------- */
+@container board-view (max-width: 520px) {
+  .board-view {
+    gap: 22px;
+  }
+  .board-view-adjacent-row {
+    grid-template-columns: 5rem minmax(0, 1fr);
+    gap: 8px;
+  }
+  .board-view-actions-spacer {
+    display: none;
+  }
+  .board-view-actions > :first-child {
+    margin-inline-end: auto;
+  }
+}
