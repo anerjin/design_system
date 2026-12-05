@@ -10,37 +10,37 @@
 | 하나 고르는 토글 묶음, 기간 선택(일/주/월) | `<Join segmented>` (+ `fill`로 꽉 채움) |
 | 여러 컨트롤을 한 덩어리로 붙이기 | `Join` / `JoinItem` |
 | 직접 만든 목록·메뉴에 미끄러지는 선택 배경 | `Highlight mode="active"`(선택 따라감) / `"hover"` |
-| 탭, 닫기·재정렬되는 편집기 탭 | `Tabs` (`variant`, `items[].closable/dirty`, `onClose`, `onReorder`, `listLabel`, `panels={false}` + `controls`) |
+| 탭, 닫기·재정렬되는 편집기 탭 | `Tabs` (`variant`, `items[].closable/dirty`, `onClose`, `onReorder`, `listLabel`, `panels={false}` + `controls`) · 탭 옆 개수 `items[].count` · 패널 위 여백 `panelSpacing` none·sm·md·lg(`.nw-tabs__panels`를 덮지 않는다) |
 | 파일·페이지 트리 | `Tree` (items 데이터, 로빙 포커스, `renderLabel`·`actions`·`contextMenu` 슬롯) |
 | 명령 팔레트, 빠른 열기 | `Command` / `CommandDialog` |
 | @멘션, /명령, 입력 중 자동완성 | `Suggestions` + `suggestionsKeyDown` + `suggestionId` |
 | 우클릭 메뉴 | `ContextMenu`, `ContextMenuTrigger`, `ContextMenuContent`, `ContextMenuItem` … |
-| 드롭다운 메뉴 | `Dropdown` · 사이드바/가로 메뉴 `Menu` · 상단 바 `Navbar` |
+| 드롭다운 메뉴 | `Dropdown` · 사이드바/가로 메뉴 `Menu`(사이드바 안에서는 `variant="plain"` — 바탕·여백 없음) · 상단 바 `Navbar` |
 | 분할 패널, 접히는 패널 | `ResizablePanelGroup` / `ResizablePanel`(`collapsible`, `collapsed`, `onCollapsedChange`) / `ResizableHandle` |
 | 옆에서 나오는 패널(좁은 화면의 사이드바) | `Drawer` (`open`, `onOpenChange`, `side`) |
 | 대화상자, 확인 | `Modal` (네이티브 dialog) |
 | 알림 띠 | `Alert` · 잠깐 뜨는 알림 → 갤러리에서는 `notify`(shared/toast) |
 | 표(정렬·선택·고정 헤더) | `Table` — 카드 한 칸처럼 좁으면 `List` |
 | 한 줄에 여러 칸인 목록(이름·설명·버튼) | `List` (`items` 모드, 행마다 클래스·애니메이션이 필요하면 children 모드 + `nw-list__row`/`nw-list__grow`) |
-| 지표 숫자 | `Stat` · 차트 `Chart`(Chart.js, 색은 토큰) |
-| 진행률 | `Progress` · 원형 `RadialProgress` · 단계 `Steps` · 시간 흐름 `Timeline` |
-| 상태 점 / 글자 붙은 상태 | `Status` / `Badge` |
-| 사람 | `Avatar`(`initials`, 그룹) · 알림 수 `Indicator` |
-| 숫자가 세어 올라감 / 자리 굴림 / 카운트다운 | `CountingNumber` / `SlidingNumber` / `Countdown` |
+| 지표 숫자 | `Stat`(카드 안에서는 `bare`, 증감 알약 `items[].delta` — `{ value, format, goodWhen }`) · 차트 `Chart`(Chart.js, 색은 토큰, 카드 제목과 겹치면 `hideTitle`) · 범례 `Legend`(색을 안 주면 Chart 계열 순서, `onToggle`이면 켜고 끄는 버튼) |
+| 진행률 | `Progress`(라벨·막대·값 한 줄 `layout="inline"`, 칸 나뉜 막대·비밀번호 강도 `segments`) · 원형 `RadialProgress` · 단계 `Steps` · 시간 흐름 `Timeline` |
+| 상태 점 / 글자 붙은 상태 / 안 읽은 수·개수 | `Status` / `Badge` / `Badge count={n} max={99}`(한 자리면 원, 넘으면 `99+`) |
+| 사람 | `Avatar`(`name`이면 이니셜 자동, `size` 2xs~xl — `--_size`를 덮지 않는다) · 겹친 줄 `AvatarGroup` · 아바타+이름+한 줄 `AvatarLabel` · 알림 수 `Indicator` |
+| 숫자가 세어 올라감 / 자리 굴림 / 카운트다운 | `CountingNumber` / `SlidingNumber` / `Countdown`(글자 사이에 끼우면 `variant="inline"`) |
 | 높이가 부드럽게 바뀌는 상자, 접기 | `AutoHeight` · 하나 접기 `Collapse` · 여럿 `Accordion` |
 | 불러오는 중 | `Loading` · 자리 표시 `Skeleton` · "생각하는 중…" `ShimmeringText` · 입력 중 점 3개 `Loading variant="dots"` |
 | 비었음·결과 없음·완료/실패 결과 화면 | `EmptyState` (`icon`·`title`·`description`·`actions`, `variant` plain·dashed·soft, `size`, `align`, 결과 화면 `color`) |
-| 글자 효과 | `TypingText`, `RotatingText`, `Shine`, `Tilt`, 스크롤 진행 막대 `ScrollProgress` |
+| 글자 효과 | `TypingText`, `RotatingText`, `Shine`, `Tilt`, 스크롤 진행 막대 `ScrollProgress` · 검색어 표시 `HighlightText`(`<mark>` 쪼개기 대신) |
 | 폼 필드(라벨·설명·오류) | `Fieldset`(+ `nw-fieldset__field`), `Label`/`FloatingLabel`, `Validator` |
 | 수량·숫자 올리기/내리기 | `NumberInput` (`min`·`max`·`step`, −/+ 버튼, ↑↓·PageUp/Down·Home/End, 제어/비제어) |
 | 입력 | `Input`, `Textarea`(`./Input`), `NumberInput`, `Select`, `Checkbox`, `Radio`, `Toggle`, `Range`, `Rating`, `FileInput`, `DatePicker`, 색 `Swatch`/`SwatchGroup`, 고르면 접히는 선택 `Filter` |
-| 버튼 | `Button`(`color`, `variant`, `size`, `leftIcon`, square/circle), 떠 있는 버튼 `Fab`, 두 상태 바꾸기 `Swap` |
+| 버튼 | `Button`(`color`, `variant`, `size`, `leftIcon`, square/circle), 켜짐/꺼짐(좋아요·북마크·반응) `pressed`, 글 사이 링크 버튼 `variant="link" inline`, 떠 있는 버튼 `Fab`, 두 상태 바꾸기 `Swap` |
 | 테마 바꾸기 | `ThemeController axis="mode|theme|brand"`, `applyAppearance`, `useAppearance` |
 | 카드 | `Card`(`Card.Header/Body/Footer/Title`) · 겹친 카드 `Stack` · 구분선 `Divider` |
 | 키 표시 | `Kbd`, `KbdGroup` · 단축키 안내 목록(? 대화상자) `ShortcutList` (`items`/`groups`, 대안·조합·`between`) |
 | 링크·경로 | `Link`(`as`로 라우터 Link), `Breadcrumb`, `Pagination` |
 | 모바일 하단 탭 | `Dock` |
-| 말풍선 | `ChatBubble` |
+| 말풍선 | `ChatBubble`(`size="sm"`, AI 답변 `variant="plain"`, 연속 메시지 `position` first·middle·last, `status` sending·failed) |
 | 슬라이드 | `Carousel` · 겹쳐 비교 `Diff` · 모양 자르기 `Mask` |
 | 페이지 첫 화면 / 하단 | `Hero` / `Footer` |
 | 기기·창 틀 | `MockupBrowser`, `MockupWindow`, `MockupPhone`, `MockupCode` |

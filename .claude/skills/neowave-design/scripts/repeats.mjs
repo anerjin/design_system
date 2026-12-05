@@ -86,6 +86,35 @@ const KNOWN = [
     answer: 'AvatarGroup',
   },
   {
+    name: '검색어를 <mark>로 쪼개 감쌈',
+    test: (f) => /\.tsx$/.test(f.name) && /<mark\b/.test(f.src) && !/HighlightText/.test(f.src),
+    answer: 'core HighlightText',
+  },
+  {
+    name: '입력 중 점 세 개 애니메이션을 직접 짬',
+    test: (f) => /\.css$/.test(f.name) && /@keyframes [a-z0-9-]*(dot|typing|bounce-dot)/.test(f.src),
+    answer: 'core Loading variant="dots"',
+  },
+  {
+    name: '아바타 크기를 --_size로 덮어씀',
+    test: (f) => /\.css$/.test(f.name) && /avatar[^{]*\{[^}]*--_size\s*:/.test(f.src),
+    answer: 'Avatar size(2xs·xs·sm…) — 사이 크기가 여러 곳이면 core에 크기 추가',
+  },
+  {
+    name: '개수 알약(안 읽은 수·탭 옆 숫자)을 직접 짬',
+    test: (f) =>
+      /\.css$/.test(f.name) &&
+      [...f.src.matchAll(/^\.[a-z0-9-]+-(count|badge|unread)\s*\{([^}]*)\}/gm)].some(
+        (m) => /border-radius:\s*var\(--nw-radius-pill\)/.test(m[2]) && /background\s*:/.test(m[2]),
+      ),
+    answer: 'Badge count (탭이면 Tabs items[].count, 메뉴면 Menu 개수)',
+  },
+  {
+    name: 'Tabs 패널 여백을 덮어씀(.nw-tabs__panels)',
+    test: (f) => /\.css$/.test(f.name) && /\.nw-tabs__panels\s*\{[^}]*padding/.test(f.src),
+    answer: 'Tabs panelSpacing',
+  },
+  {
     name: 'core 컴포넌트 모양을 화면 CSS로 덮어씀',
     test: (f) =>
       /\.css$/.test(f.name) &&
