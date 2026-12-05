@@ -56,6 +56,7 @@
 | 기기·창 틀 | `MockupBrowser`, `MockupWindow`, `MockupPhone`, `MockupCode` |
 | 아이콘 | `Icon name="…"` (Lucide, 레지스트리에 있는 이름만) |
 | 평균 점수 + 별 + 점수별 분포 막대(누르면 그 점수만) | `RatingSummary counts={[5점…1점]} selected onSelect` (`layout` stack/side, `size` sm/md, `allLabel`, `countLabel`). 리뷰·수강평·후기 화면에서 막대를 손으로 그리지 않는다 |
+| 새 비밀번호 입력(강도 막대 + 확인 칸 + 규칙 목록) | `modules/NewPasswordFields` (`rules`, `revealable`, `columns={2}`, `showMismatch`) + `newPasswordState(password, confirm)` — 가입·재설정·변경이 같이 쓴다 |
 | 디지털 상품 결제(강의·서비스 — 배송 없음) | `CheckoutModule shipping={false}` (+ `subtotalLabel`·`doneTitle`·`doneActions`)를 Modal 안에. 결제 수단·쿠폰·확인·완료 화면을 다시 만들지 않는다 |
 | 색 고르기(hex 칸 + 채도·밝기 면 + 색상 막대 + 추천 색) | `ColorPicker` (`presets`, `size` sm/md/lg, 폼에는 `name`). 브라우저 `<input type="color">`를 쓰지 않는다 |
 | 섹션 머리(머리글 → 제목 → 설명 → 버튼), 앱 화면 페이지 머리 | `SectionHeading` (`size` sm 설정 구역·md 카드 섹션·lg 랜딩, 대시보드·관리 화면 머리는 `variant="page"`(고정 24px, strong), `align`, `eyebrow`(문자열=오버라인, 요소=그대로)·`eyebrowIcon`, `titleProps`로 id·tabIndex) |
