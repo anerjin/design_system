@@ -126,7 +126,7 @@ export { ShortcutList } from './ShortcutList';
 export type { ShortcutListProps, ShortcutItem, ShortcutGroup, ShortcutCombo, ShortcutListSize, ShortcutListTitleTag } from './ShortcutList';
 
 export { Stat, describeStatDelta } from './Stat';
-export type { StatProps, StatItem, StatsDirection, StatFigurePosition, StatFigureTile, StatDelta, StatDeltaFormat } from './Stat';
+export type { StatProps, StatItem, StatsDirection, StatFigurePosition, StatFigureTile, StatDelta, StatDeltaFormat, StatSize } from './Stat';
 
 export { Status } from './Status';
 export type { StatusProps } from './Status';
@@ -137,7 +137,7 @@ export type { TableProps, TableColumn, TableAlign, SortConfig, SortDirection } f
 export { Timeline } from './Timeline';
 export type { TimelineProps, TimelineItem, TimelineDirection } from './Timeline';
 export { DescriptionList } from './DescriptionList';
-export type { DescriptionListProps, DescriptionListItem, DescriptionListLayout } from './DescriptionList';
+export type { DescriptionListProps, DescriptionListItem, DescriptionListLayout, DescriptionListSize } from './DescriptionList';
 
 /* ------------------------------------------------------------------ */
 /* Navigation                                                         */
