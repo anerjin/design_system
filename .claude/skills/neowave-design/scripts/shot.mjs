@@ -15,7 +15,8 @@
  *   --full                 페이지 전체 길이
  *   --wait 800             화면이 다 뜬 뒤 더 기다릴 ms — 진입 애니메이션이 자리 잡는 시간 (차트는 2500)
  *   --timeout 20000        화면이 다 뜨기를 기다리는 최대 ms. 넘기면 경고하고 그대로 찍는다
- *   --eval "js"            찍기 전에 페이지에서 실행할 식(async 가능). 결과를 출력한다 — 클릭·입력 시나리오용
+ *   --eval "js"            찍기 전에 페이지에서 실행할 식(async 가능). 결과를 출력한다 — 클릭·입력 시나리오용.
+ *                          `a; b`처럼 문장이면 함수 본문으로 돌린다 — 값은 `return x`로
  *
  * "다 떴다" = 모든 같은 출처 iframe(컴포넌트 예제 미리보기)의 문서가 불러와졌고, React가 #root를 그렸고,
  * 지연 로딩 대기 화면(Preview의 "미리보기를 불러오는 중", Layout의 "레이아웃을 불러오는 중")이 없고, 글꼴이 준비됐다.
@@ -222,7 +223,15 @@ await sleep(wait);
 const script = opt('eval');
 if (script) {
   try {
-    const value = await evaluate(`(async () => (${script}))()`);
+    // 식이면 그 값을, 문장(`a; b`)이라 식으로 읽히지 않으면 함수 본문으로 돌린다(값은 return으로).
+    // 구문 오류는 아무것도 실행하지 않은 상태라 두 번째 시도가 부작용을 겹치지 않는다.
+    let value;
+    try {
+      value = await evaluate(`(async () => (${script}))()`);
+    } catch (error) {
+      if (!/SyntaxError/.test(error.message)) throw error;
+      value = await evaluate(`(async () => {\n${script}\n})()`);
+    }
     console.log('eval →', typeof value === 'string' ? value : JSON.stringify(value));
   } catch (error) {
     console.log('eval 실패:', error.message);
