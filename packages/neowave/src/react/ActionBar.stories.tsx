@@ -22,6 +22,7 @@ const meta: Meta<typeof ActionBar> = {
         { name: 'label', type: 'ReactNode', description: '개수 뒤의 글. 개수와 함께 막대 이름이 된다' },
         { name: 'actions', type: 'ReactNode', description: '끝으로 밀린 버튼들' },
         { name: 'onClear / clearLabel', type: '() => void / string', defaultValue: "'선택 해제'", description: '✕ 버튼과 Escape' },
+        { name: 'saved / savedLabel', type: 'boolean / ReactNode', defaultValue: "'저장했습니다'", description: '저장 바의 저장 완료 — 성공 아이콘과 글(버튼은 화면이 정한다)' },
         { name: 'position', type: "'sticky-bottom' | 'inline'", defaultValue: "'sticky-bottom'" },
       ],
     },
@@ -113,27 +114,43 @@ export const Inline: Story = {
   },
 };
 
-/** 저장 바 — 개수 없이 요약 글과 되돌리기·저장 */
+/** 저장 바 — 개수 없이 요약 글과 되돌리기·저장. 저장하면 `saved`로 성공 글을 잠깐 보이고 닫힌다 */
 export const SaveBar: Story = {
   render: () => {
     const [dirty, setDirty] = useState(2);
+    const [saved, setSaved] = useState(false);
+    const save = () => {
+      setDirty(0);
+      setSaved(true);
+      window.setTimeout(() => setSaved(false), 1600);
+    };
     return (
       <div className="ex-stack" style={{ maxWidth: 480 }}>
-        <Button size="sm" variant="outline" onClick={() => setDirty((n) => n + 1)}>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => {
+            setSaved(false);
+            setDirty((n) => n + 1);
+          }}
+        >
           설정 바꾸기
         </Button>
         <ActionBar
-          open={dirty > 0}
+          open={dirty > 0 || saved}
+          saved={saved}
           label={`저장하지 않은 변경 ${dirty}개`}
           actions={
-            <>
-              <Button size="sm" variant="ghost" onClick={() => setDirty(0)}>
-                되돌리기
-              </Button>
-              <Button size="sm" color="primary" onClick={() => setDirty(0)}>
-                저장
-              </Button>
-            </>
+            saved ? undefined : (
+              <>
+                <Button size="sm" variant="ghost" onClick={() => setDirty(0)}>
+                  되돌리기
+                </Button>
+                <Button size="sm" color="primary" onClick={save}>
+                  저장
+                </Button>
+              </>
+            )
           }
         />
       </div>

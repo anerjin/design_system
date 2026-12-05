@@ -36,6 +36,16 @@ describe('ActionBar', () => {
     expect(onClear).toHaveBeenCalledTimes(2);
   });
 
+  it('saved면 개수·label 대신 savedLabel이 막대 이름이다', () => {
+    const { container, rerender } = render(<ActionBar open count={2} label="개 변경됨" saved />);
+    expect(container.querySelector('.nw-action-bar__count')).toBeNull();
+    expect(container.querySelector('.nw-action-bar__saved-icon')).not.toBeNull();
+    expect(screen.getByRole('toolbar', { name: '저장했습니다' })).toBeTruthy();
+
+    rerender(<ActionBar open count={2} label="개 변경됨" saved savedLabel="변경 사항을 저장했습니다" />);
+    expect(screen.getByRole('toolbar', { name: '변경 사항을 저장했습니다' })).toBeTruthy();
+  });
+
   it('←→·Home·End로 버튼 사이를 오간다(입력 칸 안에서는 가로채지 않는다)', () => {
     render(
       <ActionBar

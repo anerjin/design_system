@@ -28,6 +28,18 @@ export interface ActionBarProps extends Omit<React.HTMLAttributes<HTMLDivElement
   /** 개수 뒤의 글(“명 선택됨”), 개수가 없으면 막대의 요약 글 */
   label?: React.ReactNode;
 
+  /**
+   * 저장을 마친 상태(저장 바). 개수·label 대신 성공 아이콘과 `savedLabel`을 보이고, 그 글이 막대 이름이 된다.
+   * 버튼(actions)은 그대로이니 숨기거나 끄는 것은 화면이 정한다
+   */
+  saved?: boolean;
+
+  /**
+   * `saved`일 때의 글
+   * @default '저장했습니다'
+   */
+  savedLabel?: React.ReactNode;
+
   /** 오른쪽 버튼들 */
   actions?: React.ReactNode;
 
@@ -65,13 +77,15 @@ export interface ActionBarProps extends Omit<React.HTMLAttributes<HTMLDivElement
  *   onClear={() => setSelected([])}
  *   actions={<Button size="sm" variant="soft" color="error">삭제</Button>}
  * />
- * <ActionBar open={dirty > 0} label={`저장하지 않은 변경 ${dirty}개`} actions={<Button size="sm" color="primary">저장</Button>} />
+ * <ActionBar open={dirty > 0 || saved} saved={saved} label={`저장하지 않은 변경 ${dirty}개`} actions={<Button size="sm" color="primary">저장</Button>} />
  * ```
  */
 export const ActionBar = forwardRef<HTMLDivElement, ActionBarProps>(({
   open,
   count,
   label,
+  saved = false,
+  savedLabel = '저장했습니다',
   actions,
   onClear,
   clearLabel = '선택 해제',
@@ -85,8 +99,8 @@ export const ActionBar = forwardRef<HTMLDivElement, ActionBarProps>(({
   // 닫히는 순간 개수가 0이 되어도 알약은 마지막 개수를 보인다
   const lastCount = useRef(count);
   if (open && count !== undefined) lastCount.current = count;
-  const shownCount = open ? count : lastCount.current;
-  const hasSummary = shownCount !== undefined || label !== undefined;
+  const shownCount = saved ? undefined : open ? count : lastCount.current;
+  const hasSummary = saved || shownCount !== undefined || label !== undefined;
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(event);
@@ -128,12 +142,21 @@ export const ActionBar = forwardRef<HTMLDivElement, ActionBarProps>(({
         >
           {hasSummary && (
             <span id={summaryId} className="nw-action-bar__summary">
-              {shownCount !== undefined && (
-                <span className="nw-action-bar__count">
-                  <SlidingNumber value={shownCount} />
+              {saved ? (
+                <span className="nw-action-bar__saved">
+                  <Icon name="circle-check" size={16} className="nw-action-bar__saved-icon" />
+                  {savedLabel}
                 </span>
+              ) : (
+                <>
+                  {shownCount !== undefined && (
+                    <span className="nw-action-bar__count">
+                      <SlidingNumber value={shownCount} />
+                    </span>
+                  )}
+                  {label}
+                </>
               )}
-              {label}
             </span>
           )}
           {actions && <div className="nw-action-bar__actions">{actions}</div>}

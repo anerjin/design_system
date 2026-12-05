@@ -7,11 +7,14 @@
  *       .nw-action-bar__bar             role="toolbar" (ref, aria-*)
  *         .nw-action-bar__summary       count + label — the toolbar's name
  *           .nw-action-bar__count       number pill (SlidingNumber)
+ *           .nw-action-bar__saved       saved: success tick + savedLabel in place of count + label
+ *             .nw-action-bar__saved-icon
  *         .nw-action-bar__actions       buttons, pushed to the end
  *         .nw-action-bar__clear         ✕ (onClear; Escape does the same)
  *
  * Motion: opening rises in (sticky: from below with --nw-spring-pop; inline: the height opens with
  * --nw-transition-height while the bar drops in from above). Closing is instant. Distances × --nw-motion.
+ * Saved: the text fades in and the tick pops (nw-pop on --nw-spring-bounce, scale × --nw-motion).
  */
 @layer components {
   .nw-action-bar {
@@ -115,6 +118,18 @@
     background: var(--nw-selected);
     color: var(--nw-selected-content);
     font-variant-numeric: tabular-nums;
+  }
+
+  .nw-action-bar__saved {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    animation: nw-fade-in var(--nw-transition-base);
+  }
+  .nw-action-bar__saved-icon {
+    flex: none;
+    color: var(--nw-success-strong);
+    animation: nw-pop var(--nw-spring-bounce);
   }
 
   .nw-action-bar__actions {
