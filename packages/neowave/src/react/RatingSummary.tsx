@@ -133,7 +133,7 @@ export const RatingSummary = forwardRef<HTMLDivElement, RatingSummaryProps>(
               <>
                 <span className="nw-rating-summary__label" aria-hidden="true">
                   {score}
-                  <Icon name="star" size="0.85em" />
+                  <Icon name="star" size="0.85em" fill="currentColor" />
                 </span>
                 <span className="nw-rating-summary__track" aria-hidden="true">
                   <span className="nw-rating-summary__fill" />
