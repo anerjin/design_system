@@ -718,15 +718,16 @@ function AnswerBubble({
                   <span className="module-small">의견을 보내 주셔서 고맙습니다.</span>
                 ) : (
                   REASONS.map((reason, index) => (
-                    <button
+                    <Button
                       key={reason}
-                      type="button"
+                      size="xs"
+                      variant="surface"
                       className="ai-chat-reason"
                       style={{ '--i': index } as CSSProperties}
                       onClick={() => onReason(reason)}
                     >
                       {reason}
-                    </button>
+                    </Button>
                   ))
                 )}
               </div>

@@ -324,35 +324,10 @@
 .ai-chat-reasons > .module-small {
   animation: nw-fade-in var(--nw-duration-base) var(--nw-ease-out);
 }
+/* Reason buttons (core Button surface xs) rise in one after another */
 .ai-chat-reason {
-  height: 28px;
-  padding: 0 12px;
-  border: var(--nw-border-width) solid var(--nw-line);
-  border-radius: var(--nw-radius-pill);
-  background: var(--nw-card);
-  color: var(--nw-ink);
-  font: inherit;
-  font-size: 12px;
-  cursor: pointer;
   animation: nw-rise-in var(--nw-duration-base) var(--nw-ease-out) both;
   animation-delay: calc(var(--i) * var(--nw-stagger) * 2);
-  transition:
-    border-color var(--nw-transition-fast),
-    background-color var(--nw-transition-fast),
-    scale var(--nw-spring-press);
-}
-.ai-chat-reason:active {
-  scale: var(--nw-scale-press);
-}
-.ai-chat-reason:focus-visible {
-  outline: none;
-  box-shadow: var(--nw-focus-ring);
-}
-@media (hover: hover) and (pointer: fine) {
-  .ai-chat-reason:hover {
-    border-color: var(--nw-line-strong);
-    background: var(--nw-elevated);
-  }
 }
 
 /* Jump back to the streaming answer */
