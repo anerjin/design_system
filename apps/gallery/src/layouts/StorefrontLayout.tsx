@@ -1,22 +1,10 @@
 import './storefront.css';
-import { useId, useMemo, useRef, useState, type ReactNode } from 'react';
-import {
-  Badge,
-  Button,
-  Checkbox,
-  Drawer,
-  EmptyState,
-  Icon,
-  Input,
-  Modal,
-  NumberInput,
-  Range,
-  Rating,
-  Select,
-} from '@neowave/core';
+import { useId, useMemo, useState } from 'react';
+import { Badge, Button, Drawer, EmptyState, Icon, Input, Modal, NumberInput, Rating, Select } from '@neowave/core';
 import { notify } from '../shared/toast';
 import { CartModule } from '../modules/CartModule';
 import { CATEGORIES, FREE_SHIPPING, PRODUCTS, SHIPPING_FEE, type Category, type Product } from './StorefrontData';
+import { CatalogBrowse, CatalogFilterChecks, CatalogFilterRange, CatalogFilters, type CatalogChip } from './catalog-browse';
 
 import { won } from '../shared/format';
 
@@ -66,15 +54,11 @@ export function StorefrontLayout() {
   const [wish, setWish] = useState<string[]>(['p6']);
   const [cart, setCart] = useState<CartLine[]>(() => [{ id: 'p2', color: PRODUCTS.find((p) => p.id === 'p2')!.colors[0], qty: 1 }]);
   const [cartOpen, setCartOpen] = useState(false);
-  const [filtersOpen, setFiltersOpen] = useState(false);
   // 빠른 보기는 닫히는 동안에도 내용을 보여 주도록 열림과 상품을 따로 둔다
   const [quick, setQuick] = useState<Product | null>(null);
   const [quickOpen, setQuickOpen] = useState(false);
-  const countRef = useRef<HTMLParagraphElement>(null);
-  const chipsRef = useRef<HTMLUListElement>(null);
   const [quickColor, setQuickColor] = useState('');
   const [quickQty, setQuickQty] = useState(1);
-  const gridRef = useRef<HTMLUListElement>(null);
   // 서랍을 열고 닫을 때의 포커스·Esc·뒤쪽 inert는 Drawer가 맡는다
 
   const results = useMemo(() => {
@@ -101,7 +85,7 @@ export function StorefrontLayout() {
   const cartItems = cart.map((line) => ({ ...line, product: PRODUCTS.find((p) => p.id === line.id)! }));
   const count = cart.reduce((sum, line) => sum + line.qty, 0);
 
-  const chips: { key: string; label: string; clear: () => void }[] = [
+  const chips: CatalogChip[] = [
     ...filters.categories.map((category) => ({
       key: category,
       label: CATEGORIES.find((c) => c.id === category)!.label,
@@ -144,18 +128,6 @@ export function StorefrontLayout() {
 
   const toggleWish = (productId: string) => setWish((list) => (list.includes(productId) ? list.filter((x) => x !== productId) : [...list, productId]));
 
-  /** 필터 칩을 뺀 뒤 — 같은 자리의 칩, 없으면 결과 개수로 포커스를 옮긴다(누른 칩이 사라지므로) */
-  const refocusChips = (index: number) =>
-    requestAnimationFrame(() => {
-      const chipsLeft = chipsRef.current?.querySelectorAll<HTMLElement>('.nw-badge__close');
-      if (chipsLeft?.length) chipsLeft[Math.min(index, chipsLeft.length - 1)].focus();
-      else countRef.current?.focus();
-    });
-  const clearFilters = () => {
-    update(NO_FILTERS);
-    requestAnimationFrame(() => countRef.current?.focus());
-  };
-
   const openQuick = (product: Product) => {
     setQuick(product);
     setQuickOpen(true);
@@ -163,53 +135,101 @@ export function StorefrontLayout() {
     setQuickQty(1);
   };
 
-  const filterPanel = (where: 'side' | 'drawer'): ReactNode => (
-    <div className="storefront-filter-panel">
-      <fieldset className="storefront-group">
-        <legend className="storefront-group-title">카테고리</legend>
-        {CATEGORIES.map((category) => (
-          <Checkbox
-            key={category.id}
-            label={
-              <span className="storefront-check-label">
-                {category.label}
-                <span className="storefront-check-count">{PRODUCTS.filter((p) => p.category === category.id).length}</span>
-              </span>
-            }
-            checked={filters.categories.includes(category.id)}
-            onChange={(event) =>
-              update({ categories: event.target.checked ? [...filters.categories, category.id] : filters.categories.filter((c) => c !== category.id) })
-            }
-          />
-        ))}
-      </fieldset>
-      <div className="storefront-group">
-        <label className="storefront-group-title" htmlFor={`${id}-${where}-price`}>
-          가격 <span className="storefront-price-value">{filters.maxPrice >= MAX_PRICE ? '전체' : `${won(filters.maxPrice)} 이하`}</span>
-        </label>
-        <Range
-          id={`${id}-${where}-price`}
-          size="sm"
-          min={10000}
-          max={MAX_PRICE}
-          step={10000}
-          value={filters.maxPrice}
-          aria-valuetext={filters.maxPrice >= MAX_PRICE ? '가격 제한 없음' : `${won(filters.maxPrice)} 이하`}
-          onChange={(event) => update({ maxPrice: Number(event.target.value) })}
-        />
-        <div className="storefront-range-ends" aria-hidden="true">
-          <span>₩1만</span>
-          <span>₩20만</span>
-        </div>
-      </div>
-      <fieldset className="storefront-group">
-        <legend className="storefront-group-title">옵션</legend>
-        <Checkbox label="무료배송" checked={filters.freeShipping} onChange={(e) => update({ freeShipping: e.target.checked })} />
-        <Checkbox label="재고 있음" checked={filters.inStock} onChange={(e) => update({ inStock: e.target.checked })} />
-        <Checkbox label="할인 중" checked={filters.onSale} onChange={(e) => update({ onSale: e.target.checked })} />
-      </fieldset>
-    </div>
+  type Option = 'free' | 'stock' | 'sale';
+  const options: Option[] = [...(filters.freeShipping ? (['free'] as const) : []), ...(filters.inStock ? (['stock'] as const) : []), ...(filters.onSale ? (['sale'] as const) : [])];
+  const filterPanel = (where: 'side' | 'drawer') => (
+    <CatalogFilters>
+      <CatalogFilterChecks
+        legend="카테고리"
+        options={CATEGORIES.map((category) => ({ value: category.id, label: category.label, count: PRODUCTS.filter((p) => p.category === category.id).length }))}
+        value={filters.categories}
+        onChange={(categories) => update({ categories })}
+      />
+      <CatalogFilterRange
+        id={`${id}-${where}-price`}
+        label="가격"
+        valueText={filters.maxPrice >= MAX_PRICE ? '전체' : `${won(filters.maxPrice)} 이하`}
+        ends={['₩1만', '₩20만']}
+        min={10000}
+        max={MAX_PRICE}
+        step={10000}
+        value={filters.maxPrice}
+        onChange={(maxPrice) => update({ maxPrice })}
+      />
+      <CatalogFilterChecks<Option>
+        legend="옵션"
+        options={[
+          { value: 'free', label: '무료배송' },
+          { value: 'stock', label: '재고 있음' },
+          { value: 'sale', label: '할인 중' },
+        ]}
+        value={options}
+        onChange={(next) => update({ freeShipping: next.includes('free'), inStock: next.includes('stock'), onSale: next.includes('sale') })}
+      />
+    </CatalogFilters>
   );
+
+  const renderCard = (product: Product) => {
+    const wished = wish.includes(product.id);
+    const sale = product.listPrice ? Math.round((1 - product.price / product.listPrice) * 100) : 0;
+    return (
+      <article className="storefront-card">
+        <div className="storefront-card-media">
+          <ProductArt product={product} />
+          <div className="storefront-card-badges">
+            {product.isNew && <Badge size="sm">NEW</Badge>}
+            {sale > 0 && (
+              <Badge size="sm" color="error" variant="soft">
+                -{sale}%
+              </Badge>
+            )}
+            {!product.inStock && (
+              <Badge size="sm" variant="soft">
+                품절
+              </Badge>
+            )}
+          </div>
+          <Button
+            size="sm"
+            variant="surface"
+            shape="circle"
+            color="error"
+            className="storefront-wish"
+            pressed={wished}
+            aria-label={`${product.name} 찜하기`}
+            onClick={() => toggleWish(product.id)}
+          >
+            <Icon name="heart" size={16} />
+          </Button>
+          <Button size="xs" variant="surface" className="storefront-quick" onClick={() => openQuick(product)}>
+            빠르게 보기
+          </Button>
+        </div>
+        <div className="storefront-card-body">
+          <h3 className="storefront-card-name">
+            <button type="button" onClick={() => openQuick(product)}>
+              {product.name}
+            </button>
+          </h3>
+          <div className="storefront-rating">
+            <Icon name="star" size={12} fill="currentColor" />
+            {product.rating.toFixed(1)}
+            <span className="storefront-muted">({product.reviews})</span>
+          </div>
+          <div className="storefront-price">
+            <strong>{won(product.price)}</strong>
+            {product.listPrice && <s className="storefront-muted">{won(product.listPrice)}</s>}
+          </div>
+          <div className="storefront-card-foot">
+            {product.freeShipping && <span className="storefront-muted">무료배송</span>}
+            <Button size="xs" variant={product.inStock ? 'outline' : 'ghost'} disabled={!product.inStock} aria-label={product.inStock ? `${product.name} 담기` : `${product.name} 품절`} onClick={() => addToCart(product)}>
+              {product.inStock ? '담기' : '품절'}
+            </Button>
+          </div>
+        </div>
+      </article>
+    );
+  };
 
   const cartPanel = (
     <section
@@ -248,20 +268,6 @@ export function StorefrontLayout() {
 
   return (
     <Drawer className="storefront-cart-drawer" side="end" open={cartOpen} onOpenChange={setCartOpen} sidebar={cartPanel} sidebarClassName="storefront-drawer-panel" sidebarProps={{ 'aria-labelledby': `${id}-cart-title` }}>
-      <Drawer open={filtersOpen} onOpenChange={setFiltersOpen} sidebarClassName="storefront-drawer-panel" sidebarProps={{ 'aria-label': '필터' }} sidebar={
-        <div className="storefront-filter-drawer">
-          <header className="storefront-cart-head">
-            <h2>필터</h2>
-            <Button size="sm" variant="ghost" shape="circle" aria-label="필터 닫기" onClick={() => setFiltersOpen(false)}>
-              <Icon name="x" size={16} />
-            </Button>
-          </header>
-          {filterPanel('drawer')}
-          <Button color="primary" className="module-fill" onClick={() => setFiltersOpen(false)}>
-            {results.length}개 상품 보기
-          </Button>
-        </div>
-      }>
         <div className="storefront">
           <header className="storefront-header">
             <a href="#/layout?layout=NW-L-STOREFRONT" className="storefront-brand" aria-label="NEOWAVE 스토어 홈">
@@ -289,130 +295,25 @@ export function StorefrontLayout() {
           </header>
 
           <div className="storefront-body">
-            <aside className="storefront-sidebar" aria-label="필터">
-              <div className="storefront-sidebar-head">
-                <h2>필터</h2>
-                {chips.length > 0 && (
-                  <Button size="xs" variant="ghost" onClick={clearFilters}>
-                    초기화
-                  </Button>
-                )}
-              </div>
-              {filterPanel('side')}
-            </aside>
-
-            <main className="storefront-main" aria-label="상품 목록">
-              <div className="storefront-toolbar">
-                <Button size="sm" variant="surface" className="storefront-filter-button" leftIcon={<Icon name="sliders-horizontal" size={14} />} onClick={() => setFiltersOpen(true)}>
-                  필터{chips.length > 0 && ` ${chips.length}`}
-                </Button>
-                <p ref={countRef} tabIndex={-1} className="storefront-count" aria-live="polite">
-                  상품 <strong>{results.length}</strong>개
-                </p>
-                <Select size="sm" className="storefront-sort" aria-label="정렬" value={sort} onChange={(event) => setSort(event.target.value as Sort)} options={SORTS} />
-              </div>
-              {chips.length > 0 && (
-                <ul ref={chipsRef} className="storefront-chips" aria-label="적용한 필터">
-                  {chips.map((chip, index) => (
-                    <li key={chip.key}>
-                      <Badge
-                        variant="outline"
-                        closable
-                        closeLabel={`${chip.label} 필터 빼기`}
-                        onClose={() => {
-                          chip.clear();
-                          refocusChips(index);
-                        }}
-                      >
-                        {chip.label}
-                      </Badge>
-                    </li>
-                  ))}
-                  <li>
-                    <Button variant="link" inline onClick={clearFilters}>
-                      모두 지우기
-                    </Button>
-                  </li>
-                </ul>
-              )}
-
-              {visible.length ? (
+            <CatalogBrowse
+              label="상품 목록"
+              filters={filterPanel}
+              chips={chips}
+              onClearFilters={() => update(NO_FILTERS)}
+              total={results.length}
+              countLabel={(n) => (
                 <>
-                  <ul ref={gridRef} className="storefront-grid">
-                    {visible.map((product, index) => {
-                      const wished = wish.includes(product.id);
-                      const sale = product.listPrice ? Math.round((1 - product.price / product.listPrice) * 100) : 0;
-                      return (
-                        <li key={product.id} className="storefront-card" style={{ '--_i': index % PAGE } as React.CSSProperties}>
-                          <div className="storefront-card-media">
-                            <ProductArt product={product} />
-                            <div className="storefront-card-badges">
-                              {product.isNew && <Badge size="sm">NEW</Badge>}
-                              {sale > 0 && (
-                                <Badge size="sm" color="error" variant="soft">
-                                  -{sale}%
-                                </Badge>
-                              )}
-                              {!product.inStock && (
-                                <Badge size="sm" variant="soft">
-                                  품절
-                                </Badge>
-                              )}
-                            </div>
-                            <Button
-                              size="sm"
-                              variant="surface"
-                              shape="circle"
-                              color="error"
-                              className="storefront-wish"
-                              pressed={wished}
-                              aria-label={`${product.name} 찜하기`}
-                              onClick={() => toggleWish(product.id)}
-                            >
-                              <Icon name="heart" size={16} />
-                            </Button>
-                            <Button size="xs" variant="surface" className="storefront-quick" onClick={() => openQuick(product)}>
-                              빠르게 보기
-                            </Button>
-                          </div>
-                          <div className="storefront-card-body">
-                            <h3 className="storefront-card-name">
-                              <button type="button" onClick={() => openQuick(product)}>
-                                {product.name}
-                              </button>
-                            </h3>
-                            <div className="storefront-rating">
-                              <Icon name="star" size={12} fill="currentColor" />
-                              {product.rating.toFixed(1)}
-                              <span className="storefront-muted">({product.reviews})</span>
-                            </div>
-                            <div className="storefront-price">
-                              <strong>{won(product.price)}</strong>
-                              {product.listPrice && <s className="storefront-muted">{won(product.listPrice)}</s>}
-                            </div>
-                            <div className="storefront-card-foot">
-                              {product.freeShipping && <span className="storefront-muted">무료배송</span>}
-                              <Button size="xs" variant={product.inStock ? 'outline' : 'ghost'} disabled={!product.inStock} aria-label={product.inStock ? `${product.name} 담기` : `${product.name} 품절`} onClick={() => addToCart(product)}>
-                                {product.inStock ? '담기' : '품절'}
-                              </Button>
-                            </div>
-                          </div>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                  <div className="storefront-more">
-                    <span className="storefront-muted">
-                      {results.length}개 중 {visible.length}개
-                    </span>
-                    {visible.length < results.length && (
-                      <Button variant="surface" onClick={() => setShown((n) => n + PAGE)}>
-                        더 보기
-                      </Button>
-                    )}
-                  </div>
+                  상품 <strong>{n}</strong>개
                 </>
-              ) : (
+              )}
+              showLabel={(n) => `${n}개 상품 보기`}
+              sort={{ value: sort, options: SORTS, onChange: setSort }}
+              items={visible}
+              getKey={(product) => product.id}
+              renderItem={renderCard}
+              pageSize={PAGE}
+              onMore={() => setShown((n) => n + PAGE)}
+              empty={(clearAll) => (
                 <EmptyState
                   size="lg"
                   role="status"
@@ -425,7 +326,7 @@ export function StorefrontLayout() {
                       variant="surface"
                       onClick={() => {
                         setQuery('');
-                        clearFilters();
+                        clearAll();
                       }}
                     >
                       필터와 검색 지우기
@@ -433,7 +334,7 @@ export function StorefrontLayout() {
                   }
                 />
               )}
-            </main>
+            />
           </div>
         </div>
 
@@ -492,7 +393,6 @@ export function StorefrontLayout() {
             </div>
           )}
         </Modal>
-      </Drawer>
     </Drawer>
   );
 }

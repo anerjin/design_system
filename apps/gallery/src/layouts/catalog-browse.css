@@ -1,0 +1,183 @@
+/* 목록 둘러보기 틀 (catalog-browse.tsx) — 쇼핑몰·강의 목록·서비스 마켓 공용. tokens only.
+ *
+ * 필터 옆 칸 | 도구줄 · 칩 · 카드 격자 · 더 보기. 컨테이너 1023px 이하에서 옆 칸을 숨기고
+ * "필터" 버튼이 시작 쪽 Drawer를 연다. 스크롤 상자는 화면이 감싼다(옆 칸은 그 안에서 sticky).
+ * 카드 모양은 화면 것이고, 틀은 칸(li)의 등장 시차와 hover 들림만 준다.
+ *
+ * Motion: 카드가 차례로 올라오며 나타나고(nw-rise-in, --nw-stagger × --_i), 고운 포인터 hover에서
+ * 칸이 3px 들린다(× --nw-motion, 스프링). 칩은 Badge가 pop, 서랍은 Drawer가 민다. reduced: 페이드만.
+ */
+.catalog-browse {
+  min-width: 0;
+}
+.catalog-browse-body {
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr);
+  align-items: start;
+  gap: 28px;
+  min-width: 0;
+}
+.catalog-browse-side {
+  position: sticky;
+  top: 0;
+  display: grid;
+  gap: 14px;
+}
+.catalog-browse-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.catalog-browse-head h2 {
+  margin: 0;
+  font-size: var(--nw-text-base);
+}
+
+/* ---- 필터 칸 ------------------------------------------------------------ */
+.catalog-browse-filters {
+  display: grid;
+  gap: 20px;
+}
+.catalog-browse-group {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.catalog-browse-group-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0;
+  color: var(--nw-ink);
+  font-size: var(--nw-text-sm);
+  font-weight: 600;
+}
+.catalog-browse-check {
+  display: inline-flex;
+  gap: 6px;
+}
+.catalog-browse-check-count,
+.catalog-browse-range-value,
+.catalog-browse-range-ends {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+.catalog-browse-range-value {
+  font-weight: 500;
+}
+.catalog-browse-range-ends {
+  display: flex;
+  justify-content: space-between;
+}
+
+/* ---- 도구줄 · 칩 -------------------------------------------------------- */
+.catalog-browse-main {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.catalog-browse-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.catalog-browse-filter-button {
+  display: none;
+}
+.catalog-browse-count {
+  flex: 1;
+  margin: 0;
+  border-radius: var(--nw-radius-xs);
+  color: var(--nw-ink-muted);
+}
+.catalog-browse-count strong {
+  color: var(--nw-ink);
+}
+.catalog-browse-count:focus-visible {
+  outline: none;
+  box-shadow: var(--nw-focus-ring);
+}
+.catalog-browse-sort {
+  width: auto;
+}
+.catalog-browse-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin: 0;
+  padding: 0;
+  font-size: var(--nw-text-xs);
+  list-style: none;
+}
+
+/* ---- 격자 --------------------------------------------------------------- */
+.catalog-browse-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--catalog-browse-min, 196px), 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* 칸 하나 — 안의 카드가 칸 높이를 채운다 */
+.catalog-browse-item {
+  display: grid;
+  min-width: 0;
+  animation: nw-rise-in var(--nw-spring-pop) calc(var(--_i, 0) * var(--nw-stagger)) both;
+  transition: translate var(--nw-spring-pop);
+}
+@media (hover: hover) and (pointer: fine) {
+  .catalog-browse-item:hover {
+    translate: 0 calc(var(--nw-motion) * -3px);
+  }
+}
+.catalog-browse-more {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding-top: 8px;
+  color: var(--nw-ink-muted);
+}
+
+/* ---- 서랍 --------------------------------------------------------------- */
+.catalog-browse-drawer-panel {
+  width: min(24rem, calc(100vw - 2rem));
+}
+.catalog-browse-drawer {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  min-height: 100%;
+  padding: 18px;
+}
+
+/* ---- 좁을 때 ------------------------------------------------------------ */
+@container (max-width: 1023px) {
+  .catalog-browse-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .catalog-browse-side {
+    display: none;
+  }
+  .catalog-browse-filter-button {
+    display: inline-flex;
+  }
+}
+@container (max-width: 599px) {
+  .catalog-browse-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .catalog-browse-count {
+    flex-basis: 100%;
+    order: -1;
+  }
+}
