@@ -2,6 +2,7 @@ import React, { forwardRef } from 'react';
 import { cx } from './utils';
 
 export type DescriptionListLayout = 'side' | 'row' | 'stack';
+export type DescriptionListSize = 'sm' | 'md';
 
 const LAYOUT: Record<DescriptionListLayout, string> = {
   side: 'nw-description-list--side',
@@ -16,6 +17,8 @@ export interface DescriptionListItem {
   label: React.ReactNode;
   /** 값 (`<dd>`) — 글자, 배지, 작은 버튼이나 선택 상자도 된다 */
   value: React.ReactNode;
+  /** 강조 줄 — 합계처럼 이름·값을 굵고 크게. 구분선 없는 목록에서는 위에 선이 생긴다 */
+  emphasis?: boolean;
 }
 
 export interface DescriptionListProps extends React.HTMLAttributes<HTMLDListElement> {
@@ -34,6 +37,12 @@ export interface DescriptionListProps extends React.HTMLAttributes<HTMLDListElem
    * @default false
    */
   divided?: boolean;
+
+  /**
+   * 글자 크기. `md` = 본문(14px), `sm` = 캡션(12px) — 사이드바·인스펙터처럼 좁은 곳
+   * @default 'md'
+   */
+  size?: DescriptionListSize;
 }
 
 /**
@@ -50,25 +59,33 @@ export interface DescriptionListProps extends React.HTMLAttributes<HTMLDListElem
  *     { label: '가입일', value: '2024년 3월 2일' },
  *   ]}
  * />
- * <DescriptionList layout="row" divided items={[{ label: '상품 금액', value: '₩59,000' }, { label: '배송비', value: '무료' }]} />
+ * <DescriptionList layout="row" divided items={[{ label: '상품 금액', value: '₩59,000' }, { label: '합계', value: '₩59,000', emphasis: true }]} />
+ * <DescriptionList size="sm" layout="row" items={[{ label: '만든 날', value: '3월 2일' }]} />
  * ```
  */
 export const DescriptionList = forwardRef<HTMLDListElement, DescriptionListProps>(({
   items,
   layout = 'side',
   divided = false,
+  size = 'md',
   className,
   ...props
 }, ref) => (
   <dl
     ref={ref}
-    className={cx('nw-description-list', LAYOUT[layout], divided && 'nw-description-list--divided', className)}
+    className={cx(
+      'nw-description-list',
+      LAYOUT[layout],
+      divided && 'nw-description-list--divided',
+      size === 'sm' && 'nw-description-list--sm',
+      className,
+    )}
     {...props}
   >
     {items.map((item, index) => (
       <div
         key={item.key ?? index}
-        className="nw-description-list__item"
+        className={cx('nw-description-list__item', item.emphasis && 'nw-description-list__item--emphasis')}
         style={{ '--_i': index } as React.CSSProperties}
       >
         <dt className="nw-description-list__label">{item.label}</dt>

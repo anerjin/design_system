@@ -18,4 +18,18 @@ describe('DescriptionList', () => {
       'nw-description-list nw-description-list--row nw-description-list--divided',
     );
   });
+
+  it('size="sm"은 작은 크기 클래스를, emphasis 줄은 강조 클래스를 붙인다', () => {
+    const { container } = render(
+      <DescriptionList
+        size="sm"
+        layout="row"
+        items={[{ label: '배송비', value: '무료' }, { label: '합계', value: '₩1,000', emphasis: true }]}
+      />,
+    );
+    const list = container.querySelector('dl')!;
+    expect(list.className).toBe('nw-description-list nw-description-list--row nw-description-list--sm');
+    expect(list.children[0].className).toBe('nw-description-list__item');
+    expect(list.children[1].className).toBe('nw-description-list__item nw-description-list__item--emphasis');
+  });
 });

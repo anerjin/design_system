@@ -5,7 +5,9 @@
  *     --row                            name at the start, value at the end (tabular numbers) — summaries, totals
  *     --stack                          name above value — narrow boxes, long values
  *     --divided                        a line between items
+ *     --sm                             caption text (12px) and tighter gaps — sidebars, inspectors
  *     .nw-description-list__item       one name + value (--_i: its index, set inline)
+ *       --emphasis                     a total line: strong, one step larger, a line above it
  *       .nw-description-list__label    dt, muted
  *       .nw-description-list__value    dd
  *
@@ -14,12 +16,27 @@
  */
 @layer components {
   .nw-description-list {
+    --_gap: 0.625rem;
+    --_col-gap: 1.5rem;
+    --_fs: var(--nw-text-sm);
+    --_lh: var(--nw-text-sm-leading);
+    --_fs-emphasis: var(--nw-text-lg);
+    --_lh-emphasis: var(--nw-text-lg-leading);
+
     display: grid;
-    gap: 0.625rem;
+    gap: var(--_gap);
     min-width: 0;
     margin: 0;
-    font-size: var(--nw-text-sm);
-    line-height: var(--nw-text-sm-leading);
+    font-size: var(--_fs);
+    line-height: var(--_lh);
+  }
+  .nw-description-list--sm {
+    --_gap: 0.5rem;
+    --_col-gap: 1rem;
+    --_fs: var(--nw-text-xs);
+    --_lh: var(--nw-text-xs-leading);
+    --_fs-emphasis: var(--nw-text-sm);
+    --_lh-emphasis: var(--nw-text-sm-leading);
   }
 
   .nw-description-list__item {
@@ -41,7 +58,7 @@
   /* ---- Side: names line up in one column ------------------------------- */
   .nw-description-list--side {
     grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
-    column-gap: 1.5rem;
+    column-gap: var(--_col-gap);
   }
   .nw-description-list--side > .nw-description-list__item {
     display: grid;
@@ -83,9 +100,23 @@
     row-gap: 0;
   }
   .nw-description-list--divided > .nw-description-list__item {
-    padding-block: 0.625rem;
+    padding-block: var(--_gap);
   }
   .nw-description-list--divided > .nw-description-list__item + .nw-description-list__item {
+    border-top: var(--nw-divider-width) solid var(--nw-divider-color);
+  }
+
+  /* ---- Emphasis: a total line ------------------------------------------ */
+  .nw-description-list__item--emphasis {
+    font-size: var(--_fs-emphasis);
+    font-weight: var(--nw-weight-strong);
+    line-height: var(--_lh-emphasis);
+  }
+  .nw-description-list__item--emphasis > .nw-description-list__label {
+    color: var(--nw-ink);
+  }
+  .nw-description-list:not(.nw-description-list--divided) > .nw-description-list__item--emphasis:not(:first-child) {
+    padding-top: var(--_gap);
     border-top: var(--nw-divider-width) solid var(--nw-divider-color);
   }
 }
