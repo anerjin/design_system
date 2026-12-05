@@ -1,17 +1,17 @@
+import type { BadgeCategory } from '@neowave/core';
+
 /*
  * 좌석 배치도 데이터 — 좌석 선택 모듈(NW-M-SEAT-PICKER)과 좌석 예매 레이아웃(NW-L-EVENT-SEATS)이 함께 쓴다.
  * 공연장 = 등급 + 구역(층). 구역은 줄(A열 …)마다 블록(통로로 나뉜 좌석 묶음) 폭으로 만든다.
  * 팔린 좌석은 회차 번호(seed)로 정해지는 가짜 값이다 — 같은 회차면 늘 같은 좌석이 팔려 있다.
  */
 
-export type SeatTone = 1 | 2 | 3 | 4;
-
 export interface SeatGrade {
   id: string;
   name: string;
   price: number;
-  /** 배치도 색 — --nw-tone-N */
-  tone: SeatTone;
+  /** 등급은 종류 — 분류색 번호(--nw-cat-N). 배치도 · 범례 · 목록이 같은 색 */
+  category: BadgeCategory;
 }
 
 export interface Seat {
@@ -101,10 +101,10 @@ const ROWS = (from: string, count: number) => Array.from({ length: count }, (_, 
 export const DEMO_HALL: SeatHall = {
   name: '네오웨이브 아트홀 대극장',
   grades: [
-    { id: 'vip', name: 'VIP석', price: 154000, tone: 1 },
-    { id: 'r', name: 'R석', price: 132000, tone: 2 },
-    { id: 's', name: 'S석', price: 99000, tone: 3 },
-    { id: 'a', name: 'A석', price: 66000, tone: 4 },
+    { id: 'vip', name: 'VIP석', price: 154000, category: 2 },
+    { id: 'r', name: 'R석', price: 132000, category: 1 },
+    { id: 's', name: 'S석', price: 99000, category: 3 },
+    { id: 'a', name: 'A석', price: 66000, category: 4 },
   ],
   sections: [
     buildSection({

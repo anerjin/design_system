@@ -343,7 +343,7 @@ export function SeatPickerModule({
               aria-pressed={grade === item.id}
               onClick={() => setGrade((current) => (current === item.id ? null : item.id))}
             >
-              <span className="seat-picker-swatch" data-tone={item.tone} aria-hidden="true" />
+              <span className="seat-picker-swatch" data-cat={item.category} aria-hidden="true" />
               <strong>{item.name}</strong>
               <span>{won(item.price)}</span>
               <span className="seat-picker-left">{left.get(item.id) ? `${left.get(item.id)}석 남음` : '매진'}</span>
@@ -414,7 +414,7 @@ export function SeatPickerModule({
                               id={seatDom(seat.id)}
                               data-seat={seat.id}
                               className="seat-picker-seat"
-                              data-tone={item.tone}
+                              data-cat={item.category}
                               data-sold={isSold || undefined}
                               data-dim={(grade && grade !== seat.grade) || undefined}
                               aria-pressed={on}
@@ -445,7 +445,7 @@ export function SeatPickerModule({
           <p className="seat-picker-info" aria-hidden="true">
             {infoSeat ? (
               <>
-                <span className="seat-picker-swatch" data-tone={gradeOf(hall, infoSeat.grade).tone} />
+                <span className="seat-picker-swatch" data-cat={gradeOf(hall, infoSeat.grade).category} />
                 <strong>{seatName(hall, infoSeat)}</strong>
                 <span>
                   {gradeOf(hall, infoSeat.grade).name} {won(gradeOf(hall, infoSeat.grade).price)}
@@ -486,7 +486,7 @@ export function SeatPickerModule({
                 const name = seatName(hall, seat);
                 return {
                   id: seat.id,
-                  leading: <span className="seat-picker-swatch" data-tone={item.tone} aria-hidden="true" />,
+                  leading: <span className="seat-picker-swatch" data-cat={item.category} aria-hidden="true" />,
                   content: (
                     <span className="seat-picker-pick">
                       <Button variant="link" inline size="sm" onClick={() => reveal(seat)} aria-label={`${name} 배치도에서 보기`}>
