@@ -53,6 +53,7 @@ import { FoodOrderLayout } from '../layouts/FoodOrderLayout';
 import { JobsLayout } from '../layouts/JobsLayout';
 import { CodeStartLayout } from '../layouts/CodeStartLayout';
 import { SpreadsheetLayout } from '../layouts/SpreadsheetLayout';
+import { FormBuilderLayout } from '../layouts/FormBuilderLayout';
 import { findLayout, layoutTabs, layoutsInTab } from '../layouts/catalog';
 import { layoutHref } from '../router';
 import '../layouts/layouts.css';
@@ -103,6 +104,7 @@ const examples = {
   'code-editor': CodeEditorLayout,
   'code-start': CodeStartLayout,
   'spreadsheet': SpreadsheetLayout,
+  'form-builder': FormBuilderLayout,
   'team-chat': TeamChatLayout,
   'course': CourseLayout,
   'course-catalog': CourseCatalogLayout,

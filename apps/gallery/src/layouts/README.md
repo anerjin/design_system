@@ -49,6 +49,7 @@ gallery toolbar and preview container. Without a page ID the first layout (the l
 | 도구 · 편집기 | `NW-L-CODE-EDITOR` | 코드 편집기 | `CodeEditorLayout.tsx`, `code-editor-*.ts(x)`, `code-editor.css` |
 | 도구 · 편집기 | `NW-L-CODE-START` | 코드 편집 시작 | `CodeStartLayout.tsx`, `code-start-*.ts(x)`, `code-start.css` |
 | 도구 · 편집기 | `NW-L-SPREADSHEET` | 스프레드시트 | `SpreadsheetLayout.tsx`, `spreadsheet-model.ts`, `spreadsheet-grid.tsx`, `spreadsheet.css` |
+| 도구 · 편집기 | `NW-L-FORM-BUILDER` | 폼 빌더 | `FormBuilderLayout.tsx`, `form-builder-model.ts`, `form-builder-panel.tsx`, `form-builder.css` |
 | 도구 · 작업 공간 | `NW-L-THREE-COLUMN` | 3단 레이아웃 | `ThreeColumnLayout.tsx`, `LayoutOptions.tsx`, `LayoutChat.tsx`, `ChatModelPicker.tsx`, `use*.ts`, `three-column.css`, `layout-chat.css`, `chat-model-picker.css` |
 | 도구 · 작업 공간 | `NW-L-WHITEBOARD` | 화이트보드 | `WhiteboardLayout.tsx`, `whiteboard-model.ts`, `whiteboard-canvas.tsx`, `whiteboard-panels.tsx`, `whiteboard.css` |
 | 도구 · 작업 공간 | `NW-L-NOTES` | 메모 | `NotesLayout.tsx`, `notes-data.ts`, `notes-editor.tsx`, `notes.css` |
@@ -479,6 +480,18 @@ Every one keeps its data in memory for the mounted example and contacts no servi
   inside the block (formulas move with their rows), copy/cut/paste as TSV (internal copies shift relative references; a single
   value fills a range; the sheet grows to fit), 100-step undo/redo, CSV download, a blank sheet with an empty state, and a
   "저장 중… / 저장됨" indicator. Ctrl+/ lists the keys. Below 720px the tool labels hide; the grid scrolls both ways.
+- **폼 빌더** (`FormBuilderLayout`, `form-builder-model.ts` · `form-builder-panel.tsx`): a type palette (하나 · 여러 개 고르기, 짧은 ·
+  긴 글, 이메일, 점수, 표로 평가) adds below the selected question; cards reorder by dragging the grip or ↑↓ on it
+  (`shared/reorder`), ↑↓ on a card moves the selection, Delete removes (undo toast), Ctrl+D duplicates. The property panel edits
+  type (title, required and choices survive a change), question, hint, required, choices (reorderable, Enter adds the next,
+  Backspace on an empty one removes, 기타 = free text), multi max, scale range and end labels, matrix rows and steps, text length
+  limits, and a visibility condition on an earlier choice/score question (is / is not / includes / ≥ / ≤). Drafts are plain
+  data; `toSurvey` turns them into `SurveyQuestion[]` with `when`, so 미리보기 is NW-M-SURVEY as it is (wide or 375px phone
+  width, restart, the submitted answers listed). `problems` (pure, `form-builder-model.test.mjs`) lists what blocks publishing —
+  empty titles, fewer than two choices, duplicates, max out of range, bad score range, conditions on a deleted, later or
+  changed question — shown on cards and fields; 게시하기 jumps to the first one. Publishing (settings → in progress → share link +
+  embed code with copy) marks 게시됨; later edits show 게시 안 한 변경 → 변경 게시. Below 1080px the panel opens in a Drawer,
+  below 720px the palette becomes the 문항 추가 menu.
   Below 900px the left column is a Drawer; below 640px the week scrolls sideways and month chips become color bars.
 - **팀 메신저** (`TeamChatLayout`): workspace rail, channel and DM sidebar (unread, mentions,
   presence), grouped messages with markdown-style formatting, reactions, pins, search,

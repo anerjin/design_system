@@ -278,6 +278,14 @@ export const layoutCatalog = [
     source: 'SpreadsheetLayout.tsx',
   },
   {
+    id: 'form-builder',
+    pageId: 'NW-L-FORM-BUILDER',
+    title: '폼 빌더',
+    tab: 'tool',
+    group: '편집기',
+    source: 'FormBuilderLayout.tsx',
+  },
+  {
     id: 'three-column',
     pageId: 'NW-L-THREE-COLUMN',
     title: '3단 레이아웃',

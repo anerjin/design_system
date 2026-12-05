@@ -1,0 +1,689 @@
+/* 폼 빌더 (FormBuilderLayout) — 모든 규칙은 .form-builder… 클래스 아래, 토큰만. owner: 54
+ *
+ * 화면: 머리(폼 이름 · 상태 · 편집/미리보기 · 고칠 곳 · 게시) / 몸(종류 고르기 | 문항 목록 | 속성 패널).
+ * 1080px보다 좁으면 속성은 Drawer, 720px보다 좁으면 종류 고르기는 머리의 메뉴로(data-compact · data-narrow, 레이아웃 폭 기준).
+ * 미리보기는 NW-M-SURVEY를 그대로 싣고, 휴대폰 폭(375px)으로 줄여 볼 수 있다.
+ *
+ * Motion
+ * - 문항 카드가 차례로 떠오르고(nw-rise-in · stagger), 새로 넣은 카드는 튀어나온다(nw-pop, spring).
+ * - 끄는 카드는 살짝 커지고 그림자, 사이 카드는 translate로 비켜선다(shared/reorder).
+ * - 고른 카드의 테두리 · 바탕이 옮겨 가고, 속성 패널 내용은 문항이 바뀔 때 떠오른다.
+ * - 게시 완료 표시가 튀어나온다. 미리보기 폭은 width transition.
+ * Reduced motion: 거리 · scale × --nw-motion(0), 색 바뀜만.
+ */
+.form-builder {
+  container: form-builder / inline-size;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: max(640px, calc(100dvh - var(--shell-header, 56px) - 72px));
+  min-width: 0;
+  overflow: hidden;
+  background: var(--nw-surface);
+  color: var(--nw-ink);
+  font-size: var(--nw-text-sm);
+}
+
+/* ---- 머리 ---------------------------------------------------------------- */
+.form-builder-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px 16px;
+  padding: 10px 16px;
+  border-bottom: var(--nw-border-width) solid var(--nw-line);
+  background: var(--nw-card);
+}
+.form-builder-crumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.form-builder-crumb-icon {
+  flex: none;
+  color: var(--nw-ink-muted);
+}
+.form-builder-crumb-name {
+  overflow: hidden;
+  font-weight: var(--nw-weight-strong);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.form-builder-status {
+  flex: none;
+}
+.form-builder-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+/* ---- 몸 ----------------------------------------------------------------- */
+.form-builder-drawer {
+  min-height: 0;
+}
+.form-builder-body {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr) 21rem;
+  height: 100%;
+  min-height: 0;
+}
+.form-builder[data-compact] .form-builder-body {
+  grid-template-columns: 14rem minmax(0, 1fr);
+}
+.form-builder[data-narrow] .form-builder-body {
+  grid-template-columns: minmax(0, 1fr);
+}
+.form-builder-preview-body {
+  display: grid;
+  height: 100%;
+  min-height: 0;
+}
+
+.form-builder-side-title {
+  margin: 0;
+  font-size: var(--nw-text-sm);
+  font-weight: var(--nw-weight-strong);
+}
+.form-builder-muted {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  line-height: 1.5;
+}
+
+/* 종류 고르기 */
+.form-builder-palette {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-height: 0;
+  padding: 16px 12px;
+  overflow: auto;
+  border-right: var(--nw-border-width) solid var(--nw-line);
+  background: var(--nw-card);
+}
+.form-builder-types {
+  display: grid;
+  gap: 4px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.form-builder-type {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px;
+  border: var(--nw-border-width) solid transparent;
+  border-radius: var(--nw-radius-field);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    background-color var(--nw-transition-fast),
+    border-color var(--nw-transition-fast);
+}
+.form-builder-type:hover {
+  background: var(--nw-elevated);
+}
+.form-builder-type:focus-visible {
+  outline: var(--nw-focus-width) solid var(--nw-focus-color);
+  outline-offset: var(--nw-focus-offset);
+}
+.form-builder-type-icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-field);
+  background: var(--nw-surface);
+  color: var(--nw-ink-muted);
+  transition:
+    color var(--nw-transition-fast),
+    border-color var(--nw-transition-fast);
+}
+.form-builder-type:hover .form-builder-type-icon {
+  border-color: var(--nw-line-strong);
+  color: var(--nw-ink);
+}
+.form-builder-type-text {
+  display: grid;
+  min-width: 0;
+}
+.form-builder-type-label {
+  font-weight: var(--nw-weight-medium);
+}
+.form-builder-type-hint {
+  overflow: hidden;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.form-builder-type-plus {
+  color: var(--nw-ink-subtle);
+  opacity: 0;
+  transition: opacity var(--nw-transition-fast);
+}
+.form-builder-type:hover .form-builder-type-plus,
+.form-builder-type:focus-visible .form-builder-type-plus {
+  opacity: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .form-builder-type:hover .form-builder-type-plus {
+    translate: calc(2px * var(--nw-motion)) 0;
+  }
+}
+
+/* 문항 목록 */
+.form-builder-canvas {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-height: 0;
+  padding: 20px clamp(12px, 3cqi, 32px) 48px;
+  overflow: auto;
+}
+.form-builder-intro {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-top: 4px solid var(--nw-primary);
+  border-radius: var(--nw-radius-box);
+  background: var(--nw-card);
+}
+.form-builder-form-title {
+  font-size: var(--nw-text-lg);
+  font-weight: var(--nw-weight-strong);
+}
+.form-builder-form-desc {
+  resize: vertical;
+}
+
+.form-builder-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  outline: none;
+}
+.form-builder-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-box);
+  background: var(--nw-card);
+  transition:
+    translate var(--nw-transition-base) var(--nw-ease-out),
+    border-color var(--nw-transition-fast),
+    background-color var(--nw-transition-fast),
+    box-shadow var(--nw-transition-fast);
+  animation: nw-rise-in var(--nw-transition-base) backwards;
+  animation-delay: calc(min(var(--i, 0), 8) * var(--nw-stagger));
+}
+.form-builder-card[data-selected] {
+  border-color: var(--nw-selected);
+  box-shadow: 0 0 0 1px var(--nw-selected);
+}
+.form-builder-card[data-invalid]:not([data-selected]) {
+  border-color: color-mix(in srgb, var(--nw-warning) 60%, var(--nw-line));
+}
+.form-builder-card[data-fresh] {
+  animation:
+    nw-rise-in var(--nw-transition-base) backwards,
+    nw-pop var(--nw-duration-slow) var(--nw-spring-bounce) backwards;
+}
+.form-builder-card[data-dragging] {
+  z-index: 2;
+  scale: calc(1 + var(--nw-motion) * 0.015);
+  box-shadow: var(--nw-depth-popup);
+  transition:
+    scale var(--nw-spring-pop),
+    box-shadow var(--nw-transition-fast);
+}
+.form-builder-card[data-settling] {
+  transition: none;
+}
+
+.form-builder-grip {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  width: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--nw-radius-item);
+  background: none;
+  color: var(--nw-ink-subtle);
+  cursor: grab;
+  touch-action: none;
+  transition: color var(--nw-transition-fast);
+}
+.form-builder-grip:hover,
+.form-builder-card[data-selected] .form-builder-grip {
+  color: var(--nw-ink-muted);
+}
+[data-dragging] > .form-builder-grip {
+  cursor: grabbing;
+}
+.form-builder-grip:focus-visible {
+  outline: var(--nw-focus-width) solid var(--nw-focus-color);
+  outline-offset: -2px;
+}
+
+.form-builder-card-main {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  padding: 12px 4px 12px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.form-builder-card-main:focus-visible {
+  border-radius: var(--nw-radius-item);
+  outline: var(--nw-focus-width) solid var(--nw-focus-color);
+  outline-offset: 2px;
+}
+.form-builder-card-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.form-builder-card-index {
+  color: var(--nw-ink);
+  font-weight: var(--nw-weight-strong);
+  font-variant-numeric: tabular-nums;
+}
+.form-builder-card-type {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.form-builder-card-title {
+  font-weight: var(--nw-weight-medium);
+  overflow-wrap: anywhere;
+}
+.form-builder-card-title[data-empty] {
+  color: var(--nw-ink-subtle);
+  font-style: italic;
+}
+.form-builder-card-options {
+  overflow: hidden;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.form-builder-card-rule,
+.form-builder-card-problem {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  justify-self: start;
+  max-width: 100%;
+  padding: 2px 8px;
+  border-radius: var(--nw-radius-badge);
+  font-size: var(--nw-text-xs);
+}
+.form-builder-card-rule {
+  background: color-mix(in srgb, var(--nw-info) 10%, transparent);
+  color: var(--nw-info-strong);
+}
+.form-builder-card-problem {
+  background: color-mix(in srgb, var(--nw-warning) 14%, transparent);
+  color: var(--nw-warning-strong);
+  animation: nw-fade-in var(--nw-transition-base) both;
+}
+.form-builder-card-actions {
+  display: flex;
+  gap: 2px;
+  padding: 8px 8px 0 0;
+  opacity: 0;
+  transition: opacity var(--nw-transition-fast);
+}
+.form-builder-card:hover .form-builder-card-actions,
+.form-builder-card:focus-within .form-builder-card-actions,
+.form-builder-card[data-selected] .form-builder-card-actions {
+  opacity: 1;
+}
+@media (hover: none) {
+  .form-builder-card-actions {
+    opacity: 1;
+  }
+}
+.form-builder-list-foot {
+  display: flex;
+  justify-content: center;
+}
+
+/* 속성 패널 */
+.form-builder-panel {
+  min-height: 0;
+  overflow: auto;
+  border-left: var(--nw-border-width) solid var(--nw-line);
+  background: var(--nw-card);
+}
+.form-builder-panel--drawer {
+  height: 100%;
+  border-left: 0;
+}
+.form-builder-drawer-panel {
+  width: min(24rem, 92vw);
+}
+.form-builder-panel-empty {
+  padding: 48px 16px;
+}
+.form-builder-panel-body {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  padding: 16px;
+  animation: nw-rise-in var(--nw-transition-base) both;
+}
+.form-builder-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.form-builder-panel-index {
+  display: grid;
+  place-items: center;
+  min-width: 28px;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: var(--nw-radius-field);
+  background: var(--nw-selected);
+  color: var(--nw-selected-content);
+  font-size: var(--nw-text-xs);
+  font-weight: var(--nw-weight-strong);
+  font-variant-numeric: tabular-nums;
+}
+.form-builder-panel-title {
+  flex: 1;
+  margin: 0;
+  font-size: var(--nw-text-sm);
+  font-weight: var(--nw-weight-strong);
+}
+
+.form-builder-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.form-builder-field > label,
+.form-builder-group > legend {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-weight: var(--nw-weight-medium);
+}
+.form-builder-group {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 12px 0 0;
+  border: 0;
+  border-top: var(--nw-border-width) solid var(--nw-line);
+}
+.form-builder-group > legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  float: left;
+  width: 100%;
+  margin-bottom: 4px;
+  padding: 0;
+}
+.form-builder-group > legend + * {
+  clear: both;
+}
+.form-builder-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.form-builder-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.form-builder-mini {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  white-space: nowrap;
+}
+/* 점수 시작(0 · 1) — 폭만 */
+.form-builder-from {
+  width: 4.5rem;
+}
+
+.form-builder-options {
+  display: grid;
+  gap: 4px;
+}
+.form-builder-option-list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.form-builder-option {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 4px;
+  border-radius: var(--nw-radius-field);
+  background: var(--nw-card);
+  transition: translate var(--nw-transition-base) var(--nw-ease-out);
+  animation: nw-rise-in var(--nw-transition-fast) backwards;
+}
+.form-builder-option .form-builder-grip {
+  width: 22px;
+  height: 30px;
+}
+.form-builder-option[data-dragging] {
+  z-index: 1;
+  box-shadow: var(--nw-depth-popup);
+  transition: box-shadow var(--nw-transition-fast);
+}
+.form-builder-option[data-settling] {
+  transition: none;
+}
+.form-builder-option-tag {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  white-space: nowrap;
+}
+.form-builder-option:not([data-other]) .form-builder-option-tag {
+  display: none;
+}
+.form-builder-option-add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.form-builder-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.form-builder-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  width: 7.5rem;
+}
+.form-builder-rule-body {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border-radius: var(--nw-radius-field);
+  background: color-mix(in srgb, var(--nw-info) 7%, transparent);
+  animation: nw-rise-in var(--nw-transition-fast) both;
+}
+
+/* 미리보기 */
+.form-builder-preview {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 16px;
+  min-height: 0;
+  padding: 20px 16px 48px;
+  overflow: auto;
+}
+.form-builder-preview-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 12px;
+  width: min(100%, 40rem);
+}
+.form-builder-preview-bar > .form-builder-muted {
+  flex: 1 1 16rem;
+}
+.form-builder-preview-frame {
+  box-sizing: border-box;
+  width: min(100%, 40rem);
+  padding: 24px;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-box);
+  background: var(--nw-card);
+  box-shadow: var(--nw-shadow-sm);
+  transition: width var(--nw-transition-base) var(--nw-ease-in-out);
+  animation: nw-rise-in var(--nw-transition-base) both;
+}
+.form-builder-preview-frame[data-phone] {
+  width: min(100%, 375px);
+  padding: 16px;
+}
+.form-builder-answers {
+  display: grid;
+  gap: 12px;
+}
+.form-builder-answers-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--nw-success-strong);
+  font-weight: var(--nw-weight-strong);
+}
+.form-builder-answers dl {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+.form-builder-answers dl > div {
+  display: grid;
+  gap: 2px;
+  padding-bottom: 8px;
+  border-bottom: var(--nw-border-width) solid var(--nw-line);
+}
+.form-builder-answers dt {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.form-builder-answers dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* 게시 · 공유 */
+.form-builder-publish,
+.form-builder-share {
+  display: grid;
+  gap: 14px;
+}
+.form-builder-share-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.form-builder-share-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--nw-success) 16%, transparent);
+  color: var(--nw-success-strong);
+  animation: nw-pop var(--nw-duration-slow) var(--nw-spring-bounce) both;
+}
+.form-builder-share-title {
+  margin: 0;
+  font-weight: var(--nw-weight-strong);
+}
+.form-builder-copy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+.form-builder-copy--block {
+  align-items: start;
+}
+.form-builder-code {
+  font-family: var(--nw-font-mono);
+  font-size: var(--nw-text-xs);
+  resize: none;
+}
+
+/* 좁을 때 — 머리를 두 줄로 */
+@container form-builder (max-width: 720px) {
+  .form-builder-top {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .form-builder-mode {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+  .form-builder-actions {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  .form-builder-canvas {
+    padding-inline: 12px;
+  }
+}
+@container form-builder (max-width: 460px) {
+  .form-builder-status {
+    display: none;
+  }
+  .form-builder-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .form-builder-preview-frame {
+    padding: 14px;
+  }
+}
