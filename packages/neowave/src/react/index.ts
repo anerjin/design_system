@@ -15,6 +15,9 @@ export type { Color, Size, StatusColor } from './utils';
 export { Button } from './Button';
 export type { ButtonProps, ButtonColor, ButtonVariant, ButtonSize, ButtonShape } from './Button';
 
+export { CopyButton, copyToClipboard } from './CopyButton';
+export type { CopyButtonProps, CopyButtonStatus } from './CopyButton';
+
 export { Dropdown } from './Dropdown';
 export type { DropdownProps, DropdownItem, DropdownPlacement, DropdownAlign } from './Dropdown';
 

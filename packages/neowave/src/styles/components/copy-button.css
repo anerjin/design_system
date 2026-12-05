@@ -1,0 +1,65 @@
+/* NEOWAVE CopyButton — copy text, show "copied" for a moment
+ *
+ *   .nw-copy-button                 the Button (any variant/size) + [data-status=idle|copied|failed]
+ *     --icon                        icon only (square)
+ *     .nw-copy-button__icon         copy / check / x glyphs stacked in one cell
+ *     .nw-copy-button__labels       copy / copied stacked in one cell, so the width never jumps (a
+ *                                   failure label takes their place)
+ *       .nw-copy-button__label[data-for]
+ *
+ * Motion: the outgoing glyph and label fade out fast; the incoming check pops on
+ * --nw-spring-bounce from a smaller scale (× --nw-motion, so it only fades under reduced
+ * motion). Success tints the check --nw-success-strong, failure the x --nw-error-strong.
+ */
+@layer components {
+  .nw-copy-button__icon,
+  .nw-copy-button__labels {
+    display: inline-grid;
+  }
+  .nw-copy-button__labels {
+    justify-items: start;
+  }
+  .nw-copy-button__icon > *,
+  .nw-copy-button__labels > * {
+    grid-area: 1 / 1;
+  }
+
+  /* ---- Glyphs --------------------------------------------------------- */
+  .nw-copy-button__glyph {
+    opacity: 0;
+    scale: calc(1 - var(--nw-motion) * 0.5);
+    transition:
+      opacity var(--nw-transition-fast),
+      scale var(--nw-transition-fast);
+  }
+  .nw-copy-button[data-status='idle'] .nw-copy-button__glyph[data-for='idle'],
+  .nw-copy-button[data-status='copied'] .nw-copy-button__glyph[data-for='copied'],
+  .nw-copy-button[data-status='failed'] .nw-copy-button__glyph[data-for='failed'] {
+    opacity: 1;
+    scale: 1;
+    transition:
+      opacity var(--nw-transition-fast),
+      scale var(--nw-spring-bounce);
+  }
+  .nw-copy-button__glyph[data-for='copied'] {
+    color: var(--nw-success-strong);
+  }
+  .nw-copy-button__glyph[data-for='failed'] {
+    color: var(--nw-error-strong);
+  }
+
+  /* ---- Labels --------------------------------------------------------- */
+  .nw-copy-button__label {
+    visibility: hidden;
+    opacity: 0;
+    transition:
+      opacity var(--nw-transition-fast),
+      visibility var(--nw-transition-fast);
+  }
+  .nw-copy-button[data-status='idle'] .nw-copy-button__label[data-for='idle'],
+  .nw-copy-button[data-status='copied'] .nw-copy-button__label[data-for='copied'],
+  .nw-copy-button[data-status='failed'] .nw-copy-button__label[data-for='failed'] {
+    visibility: visible;
+    opacity: 1;
+  }
+}
