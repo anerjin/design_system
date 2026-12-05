@@ -33,3 +33,10 @@
 .cart-free-text > svg {
   color: var(--nw-success-strong);
 }
+/* 최소 주문 금액을 못 채웠을 때 주문하기 아래 한 줄 */
+.cart-min-hint {
+  margin: -4px 0 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  text-align: center;
+}

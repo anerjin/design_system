@@ -36,6 +36,15 @@ export interface CartModuleProps {
   onCheckout?: () => void;
   /** 빈 장바구니의 버튼. 없으면 '상품 다시 담기'(데모) */
   emptyAction?: ReactNode;
+  /**
+   * 최소 주문 금액. 상품 금액이 이보다 적으면 진행 상자가 이 금액까지 남은 돈을 보여 주고
+   * 주문하기가 막힌다(아래에 "₩15,000부터 주문할 수 있어요"). 채우면 무료 배송 진행으로 돌아간다.
+   */
+  minOrder?: number;
+  /** 배송비 줄의 이름(배달팁 …). 주면 무료 배송 문장도 "<이름> 무료까지"로 바뀐다 @default '배송비' */
+  shippingLabel?: string;
+  /** @default '주문하기' */
+  checkoutLabel?: ReactNode;
 }
 
 const DEMO: CartModuleLine[] = [
@@ -56,6 +65,9 @@ export function CartModule({
   maxQuantity = 9,
   onCheckout,
   emptyAction,
+  minOrder,
+  shippingLabel,
+  checkoutLabel = '주문하기',
 }: CartModuleProps = {}) {
   const uid = useId();
   const demo = items === undefined;
@@ -71,6 +83,10 @@ export function CartModule({
   const subtotal = lines.reduce((sum, line) => sum + line.price * line.quantity, 0);
   const shipping = subtotal > 0 && subtotal < freeShipping ? shippingFee : 0;
   const toFree = Math.max(0, freeShipping - subtotal);
+  const toMin = minOrder === undefined ? 0 : Math.max(0, minOrder - subtotal);
+  const freeName = shippingLabel ? `${shippingLabel} 무료` : '무료 배송';
+  // 기본은 지금 문구 그대로: "무료 배송까지 …" · "무료 배송 조건을 채웠어요"
+  const freeText = `${freeName}까지`;
 
   useEffect(() => {
     const index = refocus.current;
@@ -153,33 +169,49 @@ export function CartModule({
               };
             })}
           />
+          {/* 최소 주문 금액을 못 채웠으면 그것부터, 채웠으면 무료 배송까지 */}
           <div className="cart-free">
-            <p className="cart-free-text">
-              {toFree > 0 ? (
-                <>
-                  무료 배송까지 <strong>{won(toFree)}</strong> 남았어요
-                </>
-              ) : (
-                <>
-                  <Icon name="circle-check" size={14} /> 무료 배송 조건을 채웠어요
-                </>
-              )}
-            </p>
+            {toMin > 0 ? (
+              <p className="cart-free-text">
+                최소 주문 금액까지 <strong>{won(toMin)}</strong> 남았어요
+              </p>
+            ) : (
+              <p className="cart-free-text">
+                {toFree > 0 ? (
+                  <>
+                    {freeText} <strong>{won(toFree)}</strong> 남았어요
+                  </>
+                ) : (
+                  <>
+                    <Icon name="circle-check" size={14} /> {freeName} 조건을 채웠어요
+                  </>
+                )}
+              </p>
+            )}
             <Progress
+              key={toMin > 0 ? 'min' : 'free'}
               size="sm"
-              color={toFree > 0 ? 'neutral' : 'success'}
-              value={Math.min(subtotal, freeShipping)}
-              max={freeShipping}
-              aria-label="무료 배송까지 담은 금액"
+              color={toMin > 0 || toFree > 0 ? 'neutral' : 'success'}
+              value={toMin > 0 ? subtotal : Math.min(subtotal, freeShipping)}
+              max={toMin > 0 ? minOrder : freeShipping}
+              aria-label={toMin > 0 ? '최소 주문 금액까지 담은 금액' : `${freeName}까지 담은 금액`}
             />
           </div>
-          {/* 수량을 바꾸면 합계와 무료 배송까지 남은 금액을 읽어 준다 */}
-          <LiveRegion message={`합계 ${won(subtotal + shipping)}. ${toFree > 0 ? `무료 배송까지 ${won(toFree)} 남았습니다.` : '무료 배송입니다.'}`} />
+          {/* 수량을 바꾸면 합계와 최소 주문 · 무료 배송까지 남은 금액을 읽어 준다 */}
+          <LiveRegion
+            message={`합계 ${won(subtotal + shipping)}. ${
+              toMin > 0
+                ? `최소 주문 금액까지 ${won(toMin)} 남았습니다.`
+                : toFree > 0
+                  ? `${freeText} ${won(toFree)} 남았습니다.`
+                  : `${freeName}입니다.`
+            }`}
+          />
           <DescriptionList
             layout="row"
             items={[
               { key: 'subtotal', label: '상품 금액', value: won(subtotal) },
-              { key: 'shipping', label: '배송비', value: shipping ? won(shipping) : '무료' },
+              { key: 'shipping', label: shippingLabel ?? '배송비', value: shipping ? won(shipping) : '무료' },
               {
                 key: 'total',
                 label: '합계',
@@ -188,9 +220,20 @@ export function CartModule({
               },
             ]}
           />
-          <Button color="primary" block disabled={demo && ordered} onClick={() => (onCheckout ? onCheckout() : setOpen(true))}>
-            주문하기
+          <Button
+            color="primary"
+            block
+            disabled={(demo && ordered) || toMin > 0}
+            aria-describedby={toMin > 0 ? `${uid}-min` : undefined}
+            onClick={() => (onCheckout ? onCheckout() : setOpen(true))}
+          >
+            {checkoutLabel}
           </Button>
+          {toMin > 0 && (
+            <p id={`${uid}-min`} className="cart-min-hint">
+              {won(minOrder ?? 0)}부터 주문할 수 있어요
+            </p>
+          )}
           {ordered && <Alert color="success" description="예제 주문을 완료했습니다." />}
         </>
       ) : (
