@@ -350,6 +350,27 @@ function checkModule(id) {
     warn('props가 없다 — 페이지가 이 모듈을 조립할 수 있게 데이터·핸들러·문구를 props로(기본값 = 지금 데모)');
 }
 
+/* 랜딩 글자 체계(layouts/landing-type.css) — 굵기 · 크기 · 자간 · 글자색은 역할 변수로만. 그림 글자는 같은 줄에 art 주석 */
+const LANDING_TYPE_RULES = [
+  [/font-weight:\s*(\d|var\(--nw-weight-)/, '굵기 숫자 · core 굵기 토큰 → --landing-weight-title|display (본문은 물려받음)'],
+  [/font-size:[^;]*\d(px|rem)\b/, '크기 숫자 → --landing-text-* (섹션 제목은 SectionHeading lg)'],
+  [/letter-spacing:\s*-?[\d.]+(px|em)/, '자간 숫자 → --nw-tracking-display|tight'],
+  [/(^|[\s;{])color:\s*(var\(--nw-ink-subtle\)|color-mix\()/, '글자색 → --nw-ink | --nw-ink-muted 둘뿐'],
+];
+function landingTypeCheck(file) {
+  const hits = [];
+  read(file)
+    .split(/\r?\n/)
+    .forEach((line, i) => {
+      if (/\/\*\s*art\b/.test(line)) return;
+      for (const [re, why] of LANDING_TYPE_RULES) if (re.test(line)) hits.push(`${i + 1}: ${line.trim()} — ${why}`);
+    });
+  if (!hits.length) return ok(`${rel(file)}: 랜딩 글자 체계(landing-type) 역할만 쓴다`);
+  bad(`${rel(file)}: 랜딩 글자 체계 밖의 값 ${hits.length}곳 — layouts/landing-type.css 머리 주석이 규칙, 그림 글자는 /* art */`);
+  for (const h of hits.slice(0, 10)) console.log(`      ${h}`);
+  if (hits.length > 10) console.log(`      … ${hits.length - 10}곳 더`);
+}
+
 function checkLayout(id) {
   console.log(`\n[layout] ${id}`);
   const entry = catalogEntry(path.join(GALLERY, 'layouts/catalog.ts'), id);
@@ -378,6 +399,8 @@ function checkLayout(id) {
     prefixCheck(css, cssFile, id);
     if (!/@container/.test(css)) warn(`${rel(cssFile)}: @container 없음 — .layout-example이 inline-size 컨테이너라 화면 폭은 @container로 맞춘다`);
   }
+  const usesLandingType = files.some((f) => /\.tsx$/.test(f) && /landing-type|<LandingSite\b/.test(read(path.join(dir, f))));
+  if (usesLandingType && css !== null) landingTypeCheck(cssFile);
   const moduleImports = files.some((f) => /\.tsx$/.test(f) && /from '\.\.\/modules\//.test(read(path.join(dir, f))));
   if (!moduleImports) warn('모듈을 하나도 쓰지 않는다 — 이미 있는 모듈이 다루는 구역이면 모듈을 조립한다(references/layout.md)');
 }

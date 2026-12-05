@@ -35,6 +35,11 @@
 
 `group`은 탭 안의 묶음(사이드바 라벨)이고 자유 이름이다. 순서는 카탈로그에 처음 나온 순서라 별도 목록이 없다.
 
+**랜딩 탭의 글자**는 `layouts/landing-type.css` 한 곳이 정한다 — 루트에 `.landing-type`(LandingSite는 이미 붙인다).
+굵기 3개(`--landing-weight-body` 400 · `-title` 600 · `-display` 700), 글자색 2개(`--nw-ink` · `--nw-ink-muted`),
+크기 `--landing-text-hero/-title/-lead/-body/-small/-caption` + 섹션 제목은 core SectionHeading lg. 더 강조하려고 굵기를 올리지 않고
+크기나 색으로 나눈다. 화면 CSS에 굵기 · 크기 · 자간 숫자를 쓰면 check.mjs가 ✗로 잡는다(포스터 같은 그림 글자는 그 줄에 `/* art */`).
+
 끝나면 `node .claude/skills/neowave-design/scripts/check.mjs layout <id>`.
 
 ## 2. 루트 크기와 반응형
