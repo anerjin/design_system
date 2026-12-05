@@ -11,6 +11,7 @@ import {
   type MouseEvent as ReactMouseEvent,
 } from 'react';
 import {
+  ActionBar,
   Alert,
   Breadcrumb,
   Button,
@@ -593,13 +594,18 @@ export function FileManagerModule() {
         </div>
       </div>
 
-      {/* Bulk actions slide down when something is selected */}
-      <div className="file-manager-bulk" data-open={selected.length > 0 || undefined}>
-        <div className="file-manager-bulk-inner">
-          <div className="file-manager-bulk-bar" role="toolbar" aria-label="선택한 항목 작업">
-            <strong className="file-manager-bulk-count">{selected.length}개 선택됨</strong>
+      {/* Bulk actions open in place when something is selected (Escape clears the selection) */}
+      <ActionBar
+        position="inline"
+        open={selected.length > 0}
+        count={selected.length}
+        label="개 선택됨"
+        onClear={() => setSelected([])}
+        actions={
+          <>
             <Select
               size="sm"
+              className="file-manager-bulk-move"
               aria-label="선택한 항목을 옮길 폴더"
               value=""
               placeholder="이동할 폴더…"
@@ -619,12 +625,9 @@ export function FileManagerModule() {
             >
               삭제
             </Button>
-            <Button size="sm" variant="ghost" onClick={() => setSelected([])}>
-              선택 해제
-            </Button>
-          </div>
-        </div>
-      </div>
+          </>
+        }
+      />
 
       {notice && (
         <div key={notice.text} className="file-manager-notice">

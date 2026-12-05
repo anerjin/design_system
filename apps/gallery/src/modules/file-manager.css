@@ -3,7 +3,7 @@
  * Motion
  *  - folder navigation: the folder contents slide in from the right when going deeper and from the
  *    left when going up (--nw-shift-md × --nw-motion) while fading in; the old folder leaves instantly.
- *  - bulk action bar: its row height opens (--nw-transition-height) while the bar slides down into place.
+ *  - bulk action bar: core ActionBar position="inline" (its height opens in place).
  *  - grid tiles rise in staggered; created / uploaded / restored items flash once; Table rows slide to
  *    their new place when sorted (Table animateSort, View Transition).
  * Reduced motion: no slide or rise (× --nw-motion = 0), the bar height snaps, fades and the flash stay.
@@ -36,52 +36,7 @@
 }
 
 /* ---- Bulk actions ------------------------------------------------------ */
-.file-manager-bulk {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows var(--nw-transition-height);
-}
-.file-manager-bulk[data-open] {
-  grid-template-rows: 1fr;
-}
-.file-manager-bulk-inner {
-  min-height: 0;
-  overflow: hidden;
-  /* Hidden from focus and screen readers once closed (after the bar has left) */
-  visibility: hidden;
-  transition: visibility 0s linear var(--nw-duration-instant);
-}
-.file-manager-bulk[data-open] .file-manager-bulk-inner {
-  visibility: visible;
-  transition-delay: 0s;
-}
-.file-manager-bulk-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 8px 8px 16px;
-  border: var(--nw-border-width) solid var(--nw-line);
-  border-radius: var(--nw-radius-md);
-  background: var(--nw-elevated);
-  opacity: 0;
-  translate: 0 calc(var(--nw-motion) * -1 * var(--nw-shift-md));
-  transition:
-    opacity var(--nw-transition-instant),
-    translate var(--nw-transition-instant);
-}
-.file-manager-bulk[data-open] .file-manager-bulk-bar {
-  opacity: 1;
-  translate: 0 0;
-  transition:
-    opacity var(--nw-transition-base),
-    translate var(--nw-spring-pop);
-}
-.file-manager-bulk-count {
-  margin-inline-end: auto;
-  font-size: var(--nw-text-sm);
-}
-.file-manager-bulk-bar .nw-select {
+.file-manager-bulk-move {
   width: auto;
   max-width: 220px;
 }

@@ -297,7 +297,7 @@ export const moduleCatalog: ModuleDefinition[] = [
     description: '폴더를 탐색하고 파일을 정렬, 이동, 업로드하세요.',
     category: '업무 관리',
     icon: 'folder',
-    components: ['Breadcrumb', 'Table', 'Checkbox', 'ContextMenu', 'Join', 'Button', 'Select', 'FileInput', 'Progress', 'Modal', 'Input', 'Alert', 'EmptyState'],
+    components: ['Breadcrumb', 'Table', 'Checkbox', 'ContextMenu', 'ActionBar', 'Join', 'Button', 'Select', 'FileInput', 'Progress', 'Modal', 'Input', 'Alert', 'EmptyState'],
     source: 'FileManagerModule.tsx',
     wide: true,
   },
