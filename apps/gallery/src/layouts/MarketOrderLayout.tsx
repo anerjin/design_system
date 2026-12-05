@@ -4,6 +4,7 @@ import { Badge, Button, Card, Icon, Join, Steps, type Color } from '@neowave/cor
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { layoutPage, useHashParam } from '../shared/hash';
 import { won } from '../shared/format';
+import { scrollBehavior } from '../shared/motion';
 import { longDate } from '../shared/time';
 import { notify } from '../shared/toast';
 import { MARKET_ORDER_ID, marketHref, sellerOf } from './market-data';
@@ -89,12 +90,25 @@ function MarketOrderPage({ params }: { params: OrderParams }) {
   const [focus, setFocus] = useState<{ tick: number; target: string | null }>({ tick: 0, target: null });
   const timers = useRef<number[]>([]);
   const replies = useRef(0);
+  const stepsRef = useRef<HTMLUListElement>(null);
+  const current = stepIndex(state);
   useEffect(() => () => timers.current.forEach((timer) => window.clearTimeout(timer)), []);
 
   const seller = sellerOf(service);
   const total = won(orderTotal(service, state.order));
   const stageTitleId = `${uid}-stage`;
   const bannersId = `${uid}-banners`;
+
+  // 좁으면 core Steps가 옆으로 스크롤된다 — 지금 단계를 가운데로(처음에는 바로, 그 뒤로는 미끄러지며)
+  const stepsMoved = useRef(false);
+  useEffect(() => {
+    const list = stepsRef.current;
+    const step = list?.querySelector<HTMLElement>('[aria-current="step"]') ?? list?.lastElementChild;
+    if (!list || !(step instanceof HTMLElement) || list.scrollWidth <= list.clientWidth) return;
+    const offset = step.getBoundingClientRect().left - list.getBoundingClientRect().left + list.scrollLeft;
+    list.scrollTo({ left: offset - (list.clientWidth - step.offsetWidth) / 2, behavior: stepsMoved.current ? scrollBehavior() : 'auto' });
+    stepsMoved.current = true;
+  }, [current]);
 
   // 단계가 바뀌면 그 카드 제목으로(누른 버튼이 사라지므로), 요청을 보내면 알림 줄로 포커스
   useEffect(() => {
@@ -191,10 +205,11 @@ function MarketOrderPage({ params }: { params: OrderParams }) {
         <Card variant="border" className="market-order-progress">
           <Card.Body className="market-order-progress-body">
             <Steps
+              ref={stepsRef}
               aria-label="주문 단계"
               className="market-order-steps"
               steps={ORDER_STEPS.map((step) => ({ label: step.label, content: <Icon name={step.icon} size={14} /> }))}
-              currentStep={stepIndex(state)}
+              currentStep={current}
               color={state.stage === 'cancelled' ? 'error' : undefined}
             />
             <p className="market-order-status">
