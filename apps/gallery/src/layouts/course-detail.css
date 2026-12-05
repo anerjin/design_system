@@ -152,18 +152,18 @@
   gap: 12px;
   padding: 18px;
 }
+/* 할인 마감 한 줄: 글 + core CountdownTimer size="sm" */
 .course-detail-sale {
-  display: grid;
-  gap: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 6px;
   padding: 10px 12px;
   border-radius: var(--nw-radius-md);
   background: color-mix(in srgb, var(--nw-error) 10%, transparent);
   color: var(--nw-error-strong);
-  font-size: var(--nw-text-xs);
-  font-weight: 600;
-}
-.course-detail-countdown {
   font-size: var(--nw-text-sm);
+  font-weight: 600;
 }
 .course-detail-cta {
   width: 100%;

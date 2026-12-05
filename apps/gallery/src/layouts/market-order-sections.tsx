@@ -201,25 +201,33 @@ function UploadField({
   );
 }
 
-/** 남은 시간 띠 — 왼쪽에 무엇까지인지, 오른쪽에 core CountdownTimer */
-function TimerStrip({ icon, title, hint, at, onComplete }: { icon: 'timer' | 'clock'; title: string; hint: string; at: number; onComplete?: () => void }) {
-  const late = at <= Date.now();
+/** 남은 시간 한 줄 — 글 사이에 core CountdownTimer size="sm" */
+function TimerLine({ icon, late = false, children }: { icon: 'timer' | 'clock'; late?: boolean; children: ReactNode }) {
   return (
     <div className="market-order-timer" data-late={late || undefined}>
-      <Icon name={late ? 'triangle-alert' : icon} size={20} />
-      <div className="market-order-timer-text">
-        <strong>{late ? `${title}이 지났어요` : title}</strong>
-        <span className="module-small">{hint}</span>
-      </div>
-      {!late && <CountdownTimer target={new Date(at)} onComplete={onComplete} className="market-order-countdown" />}
+      <Icon name={late ? 'triangle-alert' : icon} size={16} />
+      {children}
     </div>
   );
 }
 
-const DueLine = ({ dueAt }: { dueAt: number }) => <TimerStrip icon="timer" title="납품 마감" hint={`${dayLabel(dueAt)}까지 받기로 했어요`} at={dueAt} />;
+function DueLine({ dueAt }: { dueAt: number }) {
+  const late = dueAt <= Date.now();
+  return (
+    <TimerLine icon="timer" late={late}>
+      <strong>납품 마감 {dayLabel(dueAt)}</strong>
+      {late ? <span>· 마감이 지났어요</span> : <span>· 남은 시간</span>}
+      {!late && <CountdownTimer size="sm" target={new Date(dueAt)} />}
+    </TimerLine>
+  );
+}
 
 const AutoConfirmLine = ({ at, onComplete }: { at: number; onComplete?: () => void }) => (
-  <TimerStrip icon="clock" title="자동 구매 확정" hint={`${dayLabel(at)} — 그때까지 아무것도 하지 않으면 저절로 확정돼요`} at={at} onComplete={onComplete} />
+  <TimerLine icon="clock">
+    <span>아무것도 하지 않으면</span>
+    <CountdownTimer size="sm" target={new Date(at)} onComplete={onComplete} />
+    <span>뒤({dayLabel(at)}) 저절로 구매 확정돼요.</span>
+  </TimerLine>
 );
 
 export function BriefSummary({ service, brief, title }: { service: MarketService; brief: NonNullable<OrderState['brief']>; title: string }) {

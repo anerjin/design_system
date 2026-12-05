@@ -185,7 +185,7 @@ function CourseDetail({ course }: { course: CatalogCourse }) {
                 {!isEnrolled && rate > 0 && !saleOver && (
                   <div className="course-detail-sale">
                     <span>{rate}% 할인 마감까지</span>
-                    <CountdownTimer target={SALE_ENDS} onComplete={() => setSaleOver(true)} className="course-detail-countdown" />
+                    <CountdownTimer size="sm" target={SALE_ENDS} onComplete={() => setSaleOver(true)} />
                   </div>
                 )}
                 {cta('card')}
