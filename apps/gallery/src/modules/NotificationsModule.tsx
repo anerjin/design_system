@@ -1,5 +1,5 @@
 ﻿import { useState } from 'react';
-import { Alert, Button, Fieldset, Icon, Label, Select, Toggle } from '@neowave/core';
+import { Alert, Button, Fieldset, Icon, Label, Select, SettingRow, Toggle } from '@neowave/core';
 const defaults = { email: true, mentions: true, updates: false, frequency: 'daily' };
 export function NotificationsModule() {
   const [saved, setSaved] = useState(defaults);
@@ -15,11 +15,7 @@ export function NotificationsModule() {
           { key: 'updates', title: '제품 소식', hint: '새로운 기능과 개선 안내' },
         ] as const
       ).map((item) => (
-        <div className="module-settings-row" key={item.key}>
-          <div>
-            <Label htmlFor={`module-notice-${item.key}`}>{item.title}</Label>
-            <p className="module-small">{item.hint}</p>
-          </div>
+        <SettingRow key={item.key} label={item.title} description={item.hint}>
           <Toggle
             id={`module-notice-${item.key}`}
             size="sm"
@@ -30,7 +26,7 @@ export function NotificationsModule() {
               setMessage('');
             }}
           />
-        </div>
+        </SettingRow>
       ))}
       <Fieldset
         hint={
