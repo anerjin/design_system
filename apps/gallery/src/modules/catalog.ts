@@ -216,6 +216,16 @@ export const moduleCatalog: ModuleDefinition[] = [
     source: 'SurveyModule.tsx',
   },
   {
+    id: 'shortcuts-editor',
+    pageId: 'NW-M-SHORTCUTS-EDITOR',
+    title: '단축키 설정',
+    description: '동작마다 새 키 조합을 눌러 바꾸고 겹치는 조합은 경고로 확인하세요.',
+    category: '폼 & 설정',
+    icon: 'command',
+    components: ['Kbd', 'FilterBar', 'Input', 'Join', 'Badge', 'FieldsetHint', 'Modal', 'EmptyState', 'Button', 'Icon'],
+    source: 'ShortcutsEditorModule.tsx',
+  },
+  {
     id: 'checkout',
     pageId: 'NW-M-CHECKOUT',
     title: '결제하기',

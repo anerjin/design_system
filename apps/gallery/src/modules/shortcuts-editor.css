@@ -1,0 +1,141 @@
+/* 단축키 설정 (ShortcutsEditorModule) — 모든 규칙은 .shortcuts-editor… 클래스 아래, 토큰만.
+ * 줄: 이름(+ 바뀜) | 키 | 바꾸기 · 기본값. 기록 중인 줄은 키 칸이 입력칸 모양(테두리 색으로만 포커스)이 되고, 도움말 줄이 아래에 열린다.
+ *
+ * Motion
+ * - 줄이 차례로 떠오른다(nw-rise-in × --i). 기록 칸이 열릴 때 살짝 커지고(nw-pop), "키를 누르세요"가 숨쉰다(nw-pulse).
+ * - 바꾼 줄은 선택 색으로 한 번 물들었다가 돌아온다(core nw-flash). 오류 · 경고 글은 core FieldsetHint가 다시 떠오른다.
+ * Reduced motion: 거리 · scale × --nw-motion(0), 숨쉬기 정지 — 색만.
+ */
+.shortcuts-editor {
+  container: shortcuts-editor / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+}
+
+.shortcuts-editor-count {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.shortcuts-editor-group {
+  display: grid;
+  gap: 4px;
+}
+.shortcuts-editor-group-title {
+  margin: 0;
+  padding: 4px 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-weight: var(--nw-weight-strong);
+}
+.shortcuts-editor-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shortcuts-editor-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 6px 12px;
+  min-height: 40px;
+  padding: 4px 8px;
+  border-radius: var(--nw-radius-field);
+  animation: nw-rise-in var(--nw-transition-base) both;
+  animation-delay: calc(min(var(--i, 0), 8) * 25ms);
+}
+.shortcuts-editor-row + .shortcuts-editor-row {
+  border-top: var(--nw-border-width) solid var(--nw-line);
+}
+.shortcuts-editor-row[data-recording] {
+  background: var(--nw-elevated);
+}
+.shortcuts-editor-row[data-flash] {
+  animation: nw-flash 1.6s var(--nw-ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .shortcuts-editor-row:not([data-recording]):hover {
+    background: var(--nw-elevated);
+  }
+}
+
+.shortcuts-editor-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: var(--nw-text-sm);
+}
+.shortcuts-editor-keys {
+  display: inline-flex;
+  justify-content: flex-end;
+  min-width: 6rem;
+}
+.shortcuts-editor-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* 기록 칸 — 입력칸처럼 생기고, 포커스는 테두리 색으로만 */
+.shortcuts-editor-recorder {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 8rem;
+  min-height: 28px;
+  padding: 2px 10px;
+  border: var(--nw-border-width) solid var(--nw-line-strong);
+  border-radius: var(--nw-radius-field);
+  background: var(--nw-card);
+  outline: none;
+  cursor: text;
+  transition: border-color var(--nw-transition-fast);
+  animation: nw-pop var(--nw-transition-base) var(--nw-ease-out);
+}
+.shortcuts-editor-recorder:focus {
+  border-color: var(--nw-field-focus);
+}
+.shortcuts-editor-recorder[aria-invalid='true'] {
+  border-color: var(--nw-error);
+}
+.shortcuts-editor-prompt {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  animation: nw-pulse 1.6s var(--nw-ease-in-out) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .shortcuts-editor-prompt {
+    animation: none;
+  }
+}
+
+.shortcuts-editor-help {
+  grid-column: 1 / -1;
+}
+.shortcuts-editor-conflict {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 좁은 카드 — 키와 버튼이 이름 아래 줄로 */
+@container shortcuts-editor (max-width: 380px) {
+  .shortcuts-editor-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .shortcuts-editor-label {
+    grid-column: 1 / -1;
+  }
+  .shortcuts-editor-keys {
+    justify-content: flex-start;
+  }
+}

@@ -24,6 +24,7 @@ import { CheckoutModule } from '../modules/CheckoutModule';
 import { FeedbackModule } from '../modules/FeedbackModule';
 import { ContactFormModule } from '../modules/ContactFormModule';
 import { SurveyModule } from '../modules/SurveyModule';
+import { ShortcutsEditorModule } from '../modules/ShortcutsEditorModule';
 import { KpiOverviewModule } from '../modules/KpiOverviewModule';
 import { TrafficSourcesModule } from '../modules/TrafficSourcesModule';
 import { StatusPageModule } from '../modules/StatusPageModule';
@@ -104,6 +105,7 @@ const components: Record<string, ComponentType> = {
   'feedback': FeedbackModule,
   'contact-form': ContactFormModule,
   'survey': SurveyModule,
+  'shortcuts-editor': ShortcutsEditorModule,
   'kpi-overview': KpiOverviewModule,
   'traffic-sources': TrafficSourcesModule,
   'status-page': StatusPageModule,
