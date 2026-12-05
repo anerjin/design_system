@@ -189,6 +189,11 @@ import {
   Presentation,
   QrCode,
   Coffee,
+  ScrollText,
+  Truck,
+  Server,
+  Bug,
+  Phone,
 } from 'lucide-react';
 
 export const ICONS = {
@@ -383,6 +388,12 @@ export const ICONS = {
   presentation: Presentation,
   'qr-code': QrCode,
   coffee: Coffee,
+  // 관리 콘솔(사용자·주문·로그)
+  'scroll-text': ScrollText,
+  truck: Truck,
+  server: Server,
+  bug: Bug,
+  phone: Phone,
 } as const;
 export type IconName = keyof typeof ICONS;
 export const ICON_NAMES = Object.keys(ICONS).sort() as IconName[];
