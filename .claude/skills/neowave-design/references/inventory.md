@@ -55,6 +55,7 @@
 | 키 표시 | `Kbd`, `KbdGroup` · 단축키 안내 목록(? 대화상자) `ShortcutList` (`items`/`groups`, 대안·조합·`between`) |
 | 링크·경로 | `Link`(`as`로 라우터 Link), `Breadcrumb`, `Pagination` |
 | 모바일 하단 탭 · 위 머리 | `Dock`(items[].`badge` 수 · 점, `href`) · `AppBar`(`onBack`, `actions`, 큰 제목 `large`) + `AppBarAction icon label badge` · 그 아래 sticky top은 `--nw-app-bar-height`. 모바일 화면 틀은 `references/mobile.md` |
+| 모바일 본문 구성(구역 제목 + 카드 상자 · 강조 상자 · 아이콘 바로가기) | 갤러리 `mobile/mobile-app.tsx`의 `MobileBody` · `MobileSection`(`box` card · flush · none, `emphasis`, `action`) · `MobileTiles` — core 아님, NW-MB 화면 전용. `references/mobile.md` 3절 |
 | 말풍선 | `ChatBubble`(`size="sm"`, AI 답변 `variant="plain"`, 연속 메시지 `position` first·middle·last, `status` sending·failed) |
 | 슬라이드 | `Carousel`(지금 칸 `index` · `onIndexChange`) + 위치 점 `CarouselDots count index onSelect` · 겹쳐 비교 `Diff` · 모양 자르기 `Mask` |
 | 페이지 첫 화면 / 하단 | `Hero` / `Footer` |

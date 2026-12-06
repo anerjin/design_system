@@ -55,13 +55,13 @@ NEOWAVE는 React 디자인 시스템(`packages/neowave`, `@neowave/core`)과 그
    - core 컴포넌트 → `references/component.md` (TSX·CSS·스토리·테스트 틀, 아이콘, 키보드·ARIA 패턴)
    - 모듈 → `references/module.md`
    - 레이아웃 → `references/layout.md`
-   - 모바일 화면 → `references/mobile.md` (틀 MobileApp · 스택, 모바일 core, 모듈의 모바일 옵션)
+   - 모바일 화면 → `references/mobile.md` (틀 MobileApp · 스택, **카드 묶음 구성** MobileBody · MobileSection, 모바일 core, 모듈의 모바일 옵션)
    - CSS를 쓰는 모든 경우 → `references/styling.md` (토큰 고르기, 모션 조리법, 테마, 반응형)
 4. **등록** — 빠뜨리면 화면에 안 나오거나 번들에 안 실린다:
    - 컴포넌트: `src/react/index.ts` export(+ type), `components/index.css` @import, `build-css.js` REQUIRED, 스토리(`title: '분류/이름'`, `parameters.gallery`)
    - 모듈: `modules/catalog.ts` 항목 + `pages/Modules.tsx`의 import와 `components` 맵
    - 레이아웃: `layouts/catalog.ts` 항목 + `pages/Layout.tsx`의 `examples` 맵 + `layouts/README.md` 표·설명
-5. **검사** — `node .claude/skills/neowave-design/scripts/check.mjs <component|module|layout> <이름>`. ✗는 고치고 △는 읽어 본다.
+5. **검사** — `node .claude/skills/neowave-design/scripts/check.mjs <component|module|layout|mobile> <이름>`. ✗는 고치고 △는 읽어 본다.
    모듈·레이아웃은 `scripts/repeats.mjs <id>`도 — 그 화면이 걸린 반복 패턴이 남아 있으면 core로 옮긴다.
 6. **확인** — 타입 검사·테스트 후 화면 2~3장(`scripts/shot.mjs`). 범위별 절차는 `references/verification.md`.
    공용 틀 · core 배치를 바꿨으면 `scripts/sweep.mjs`로 전체를 한 번.
@@ -69,6 +69,7 @@ NEOWAVE는 React 디자인 시스템(`packages/neowave`, `@neowave/core`)과 그
 
 ## 4. 자주 틀리는 것
 
+- 모바일 화면에서 글 · 목록을 바탕에 맨몸으로 놓거나 구역 제목 · 상자를 화면 CSS로 짠다 → `MobileBody` · `MobileSection`(카드 상자, 대표 숫자 하나는 `emphasis`). 밋밋하다는 지적을 받은 뒤 정한 구성이다 — `mobile.md` 3절.
 - 일정 · 카드 · 줄 · 메시지의 한쪽 변에 색 띠를 두른다(`border-left` 3px, `border-top` 4px, `inset 3px 0 0`, 가장자리 `::before` 막대) → 쓰지 않는다.
   종류는 바탕 색 · 점 · Badge, 선택은 `--nw-selected-soft` 바탕. `styling.md` 1절, repeats.mjs가 잡는다.
 - 자리를 채워야 할 core 부품(Calendar · Progress · Table · 입력칸)을 `align-self: center` · `fit-content` 상자에 넣어 글자 폭으로 쪼그라뜨린다 → 늘인다. `styling.md` 5절.
@@ -104,10 +105,10 @@ NEOWAVE는 React 디자인 시스템(`packages/neowave`, `@neowave/core`)과 그
 | `references/component.md` | core 컴포넌트를 만들거나 고칠 때 |
 | `references/module.md` | 갤러리 모듈을 만들 때 |
 | `references/layout.md` | 레이아웃(페이지)을 만들 때 |
-| `references/mobile.md` | 모바일 화면(NW-MB-*)을 만들 때 |
+| `references/mobile.md` | 모바일 화면(NW-MB-*)을 만들 때 — 카드 묶음 구성(3절)은 반드시 |
 | `references/styling.md` | CSS를 쓸 때 — 토큰·모션·테마·반응형 |
 | `references/verification.md` | 검사 명령, 화면 확인, 커밋 규칙 |
-| `scripts/check.mjs` | 만든 뒤 등록·규칙 검사 |
+| `scripts/check.mjs` | 만든 뒤 등록·규칙 검사(component · module · layout · mobile) |
 | `scripts/repeats.mjs` | 같은 모양·동작을 여러 화면에서 다시 짠 곳 찾기(전체 또는 화면 하나) |
 | `scripts/shot.mjs` | 화면 한 장 찍기(+ 페이지 오류, 가로 넘침) |
 | `scripts/sweep.mjs` | 레이아웃 · 모듈 전체를 열어 쪼그라든 부품 · 꺾인 글 · 카드 밖으로 나온 내용 · 오류 찾기(백그라운드, 10분 남짓) |

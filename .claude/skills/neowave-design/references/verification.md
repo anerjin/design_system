@@ -15,7 +15,7 @@
 
 | 무엇 | 명령 |
 |---|---|
-| 규칙·등록 검사 | `node .claude/skills/neowave-design/scripts/check.mjs component <Name> \| module <id> \| layout <id>` |
+| 규칙·등록 검사 | `node .claude/skills/neowave-design/scripts/check.mjs component <Name> \| module <id> \| layout <id> \| mobile <id>` |
 | 패키지 타입 | `npm run typecheck` |
 | 갤러리 타입 | `npm run typecheck --workspace=apps/gallery` |
 | 패키지 테스트 | `npm test --workspace=packages/neowave` (한 파일: `packages/neowave`에서 `npx vitest run tests/<Name>.test.tsx`) |

@@ -5,6 +5,7 @@
  *   node .claude/skills/neowave-design/scripts/check.mjs component <PascalName>   (예: Suggestions)
  *   node .claude/skills/neowave-design/scripts/check.mjs module <id>              (예: faq)
  *   node .claude/skills/neowave-design/scripts/check.mjs layout <id>              (예: team-chat)
+ *   node .claude/skills/neowave-design/scripts/check.mjs mobile <id>              (예: bank-home)
  *
  * ✗ = 고쳐야 한다(종료 코드 1), △ = 확인해 볼 것. 타입 검사·테스트·빌드를 대신하지 않는다.
  */
@@ -17,8 +18,8 @@ const CORE = path.join(ROOT, 'packages/neowave');
 const GALLERY = path.join(ROOT, 'apps/gallery/src');
 
 const [kind, name] = process.argv.slice(2);
-if (!['component', 'module', 'layout'].includes(kind) || !name) {
-  console.log('사용법: check.mjs component <PascalName> | module <id> | layout <id>');
+if (!['component', 'module', 'layout', 'mobile'].includes(kind) || !name) {
+  console.log('사용법: check.mjs component <PascalName> | module <id> | layout <id> | mobile <id>');
   process.exit(2);
 }
 
@@ -405,9 +406,76 @@ function checkLayout(id) {
   if (!moduleImports) warn('모듈을 하나도 쓰지 않는다 — 이미 있는 모듈이 다루는 구역이면 모듈을 조립한다(references/layout.md)');
 }
 
+/** 모바일 화면(NW-MB-*) — 등록, 공통 규칙, 카드 묶음 구성(references/mobile.md 3절) */
+function checkMobile(id) {
+  console.log(`\n[mobile] ${id}`);
+  const dir = path.join(GALLERY, 'mobile');
+  const entry = catalogEntry(path.join(dir, 'catalog.ts'), id);
+  if (!entry) return bad(`mobile/catalog.ts에 id: '${id}' 항목이 없다`);
+  ok(`catalog 항목 ${entry.pageId} (${entry.tab} · ${entry.group})`);
+  if (!['commerce', 'finance', 'social', 'life', 'common'].includes(entry.tab ?? '')) bad(`tab "${entry.tab}" — commerce · finance · social · life · common 중 하나`);
+  if (!/^NW-MB-[A-Z0-9-]+$/.test(entry.pageId ?? '')) bad(`pageId "${entry.pageId}" — NW-MB-<ID> 형식`);
+  if (new RegExp(`['"]?${id}['"]?:\\s*lazy\\(`).test(read(path.join(dir, 'screens.ts')))) ok('screens.ts 화면 지도에 등록');
+  else bad(`screens.ts에 '${id}': lazy(...) 줄이 없다`);
+  if (!entry.source || !fs.existsSync(path.join(dir, entry.source))) return bad(`mobile/${entry.source}이 없다`);
+
+  // 화면 파일에서 시작해 ./mb-* 조각을 따라간다(한 앱을 여러 PAGE ID가 나눠 쓰면 접두사는 앱 이름 — mb-shop-)
+  const files = new Set();
+  const css = new Set();
+  const visit = (name) => {
+    const file = [name, `${name}.tsx`, `${name}.ts`].map((n) => path.join(dir, n)).find((f) => /\.tsx?$/.test(f) && fs.existsSync(f));
+    if (!file || files.has(file)) return;
+    files.add(file);
+    for (const m of read(file).matchAll(/(?:from|import) '\.\/(mb-[\w-]+?)(\.css)?'/g)) {
+      if (m[2]) css.add(`${m[1]}.css`);
+      else visit(m[1]);
+    }
+  };
+  visit(entry.source);
+  const sources = [...files].map((file) => lintTsx(file, { gallery: true }) ?? '').join('\n');
+
+  // 카드 묶음: 바탕에 글 · 목록을 맨몸으로 두지 않고, 구역 제목 · 상자는 공용 MobileSection
+  const sections = (sources.match(/<MobileSection\b/g) ?? []).length;
+  if (sections) ok(`카드 묶음 — MobileSection ${sections}곳`);
+  else warn('MobileSection이 없다 — 내용 묶음을 상자에 넣는다(mobile.md 3절). 대화방 · 온보딩처럼 바탕을 그대로 쓰는 화면, 모듈이 grouped로 상자를 그리면 괜찮다');
+  if (/<section\b/.test(sources)) warn('<section>을 직접 그린다 — 구역 제목 + 상자는 MobileSection');
+
+  if (!css.size) warn('화면 CSS(./mb-<id>.css)를 import하지 않는다');
+  for (const name of css) {
+    const file = path.join(dir, name);
+    const text = lintCss(file, { requireLayer: false });
+    if (text === null) {
+      bad(`${rel(file)}이 없다`);
+      continue;
+    }
+    const prefix = name.replace(/\.css$/, '');
+    prefixCheck(text, file, prefix);
+    const boxes = [];
+    const headings = [];
+    const media = [];
+    let pageBg = false;
+    walkRules(text, (selector, body, outer) => {
+      if (selector.startsWith('@')) {
+        if (/^@media\b.*\b(min|max)-(width|height)\b/.test(selector)) media.push(selector);
+        return;
+      }
+      if (outer.some((p) => p.startsWith('@keyframes'))) return;
+      // 카드색 바탕 + 둥근 모서리 + 테두리/그림자 = 화면이 따로 짠 상자
+      if (/background(-color)?:\s*var\(--nw-card\)/.test(body) && /border-radius:/.test(body) && /(box-shadow|border):/.test(body)) boxes.push(selector);
+      if (/-(heading|section-title|section-head)\b/.test(selector) && /font-(size|weight):/.test(body)) headings.push(selector);
+      if (selector === `.${prefix}` && /background(-color)?:\s*var\(--nw-(canvas|card|elevated)\)/.test(body)) pageBg = true;
+    });
+    if (boxes.length) warn(`${rel(file)}: 화면이 짠 카드 상자 ${boxes.slice(0, 3).join(' · ')} — 구역 상자는 MobileSection(box card · flush). 상자 안의 칸이면 괜찮다`);
+    if (headings.length) warn(`${rel(file)}: 구역 제목을 CSS로 ${headings.slice(0, 3).join(' · ')} — MobileSection title · description`);
+    if (media.length) bad(`${rel(file)}: 폭 @media "${media[0]}" — iframe이 휴대폰 폭이다. 360 · 390 · 430에 모두 맞게(필요하면 @container)`);
+    if (pageBg) warn(`${rel(file)}: .${prefix}에 바탕색 — 바탕은 틀이 깐다(--nw-canvas-grouped). 페이지 색이 필요하면 var(--mb-page-bg)`);
+  }
+}
+
 if (kind === 'component') checkComponent(name);
 if (kind === 'module') checkModule(name);
 if (kind === 'layout') checkLayout(name);
+if (kind === 'mobile') checkMobile(name);
 
 console.log(`\n${errors ? `✗ ${errors}개 고칠 것` : '✓ 막는 문제 없음'}${warnings ? `, △ ${warnings}개 확인` : ''}`);
 process.exit(errors ? 1 : 0);

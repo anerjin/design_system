@@ -48,6 +48,7 @@ core 컴포넌트, 모듈, 레이아웃 CSS 모두에 적용된다. 원문은 `p
 | 하려는 것 | 토큰 |
 |---|---|
 | 페이지 바탕 → 카드 | `--nw-canvas` → `--nw-elevated` → `--nw-surface` → `--nw-card` (`--nw-card-hover`) |
+| 카드 묶음 바탕(카드보다 한 단계 어둡게 — 모바일) | `--nw-canvas-grouped`(라이트 elevated · 다크 canvas). AppBar를 같은 색으로: `--nw-app-bar-bg` |
 | 글자 | `--nw-ink` 본문, `--nw-ink-muted` 보조, `--nw-ink-subtle` 플레이스홀더·비활성 |
 | 개수 · 숫자 표시 | 바탕 위는 `--nw-ink-muted`(subtle 금지 — 라이트에서 2.0~2.5로 안 읽힌다). 꽉 찬 선택 바탕(`--nw-selected`) 위는 글자 `--nw-selected-content` + 바탕 그 색 20% (core Tabs box · Menu가 기준) |
 | 선 | `--nw-line`, `--nw-line-strong`, 구분선 `--nw-divider-color` + `--nw-divider-width`, 테두리 두께 `--nw-border-width`(`-strong`) |
