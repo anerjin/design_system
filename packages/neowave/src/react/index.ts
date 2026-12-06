@@ -91,8 +91,8 @@ export type {
 export { Comment } from './Comment';
 export type { CommentProps, CommentSize } from './Comment';
 
-export { Carousel } from './Carousel';
-export type { CarouselProps, CarouselItem, CarouselDirection, CarouselSnap, CarouselEffect } from './Carousel';
+export { Carousel, CarouselDots } from './Carousel';
+export type { CarouselProps, CarouselItem, CarouselDirection, CarouselSnap, CarouselEffect, CarouselDotsProps } from './Carousel';
 
 export { ChatBubble } from './ChatBubble';
 export type {

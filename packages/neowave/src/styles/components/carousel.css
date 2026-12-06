@@ -10,12 +10,14 @@
  *   .nw-carousel__control                          placement for the composed Buttons
  *   .nw-carousel--focus                            opt-in (effect="focus"): slides shrink to .8 and
  *                                                  fade to .5 as they leave the center
+ *   .nw-carousel-dots / __dot                      position dots (CarouselDots); [aria-current] = the
+ *                                                  current slide, stretched into a short bar
  *
  * Motion: smooth scrolling only with (prefers-reduced-motion: no-preference) — the arrows pass
  * behavior 'auto' under reduced motion, which would otherwise still pick up scroll-behavior: smooth.
  * --focus is a scroll-driven animation on each slide's view timeline (inline axis; block for
  * --vertical), behind no-preference and @supports (animation-timeline: view()). Firefox and
- * reduced motion show plain slides.
+ * reduced motion show plain slides. Dots: the current one stretches (width, --nw-duration-base ease-out).
  */
 @layer components {
   .nw-carousel {
@@ -125,5 +127,45 @@
         animation-timeline: view(block);
       }
     }
+  }
+
+  /* ---- Dots (CarouselDots) -------------------------------------------- */
+  .nw-carousel-dots {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+  }
+  .nw-carousel-dots__dot {
+    display: grid;
+    place-items: center;
+    min-width: 14px;
+    height: 20px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+  }
+  button.nw-carousel-dots__dot {
+    cursor: pointer;
+  }
+  .nw-carousel-dots__dot::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: var(--nw-radius-pill);
+    background: color-mix(in srgb, var(--nw-ink) 22%, transparent);
+    transition:
+      width calc(var(--nw-duration-base) * var(--nw-motion)) var(--nw-ease-out),
+      background-color var(--nw-transition-fast);
+  }
+  .nw-carousel-dots__dot[aria-current="true"]::before {
+    width: 18px;
+    background: var(--nw-primary);
+  }
+  button.nw-carousel-dots__dot:focus-visible {
+    border-radius: var(--nw-radius-pill);
+    outline: var(--nw-focus-width) solid var(--nw-focus-color);
+    outline-offset: 0;
   }
 }

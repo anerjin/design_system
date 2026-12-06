@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import type { CSSProperties } from 'react';
-import { Carousel } from './Carousel';
+import { useState, type CSSProperties } from 'react';
+import { Button } from './Button';
+import { Carousel, CarouselDots } from './Carousel';
 
 /**
  * 데모용 슬라이드.
@@ -60,6 +61,8 @@ const meta: Meta<typeof Carousel> = {
           description: 'focus: 가운데에서 멀어지는 슬라이드를 줄이고 흐리게 한다',
         },
         { name: 'itemClassName', type: 'string', description: '각 슬라이드의 폭 지정' },
+        { name: 'index', type: 'number', description: '보여 줄 슬라이드 — 바뀌면 그리로 스크롤' },
+        { name: 'onIndexChange', type: '(index) => void', description: '넘겨서 멈춘 슬라이드가 바뀔 때' },
       ],
     },
   },
@@ -102,6 +105,31 @@ export const WithControls: Story = {
       }))}
     />
   ),
+};
+
+/** 위치 점(CarouselDots)과 "다음" 버튼 — 손으로 넘겨도, 점이나 버튼을 눌러도 같은 번호를 따라간다(온보딩 · 상품 사진) */
+export const WithDots: Story = {
+  render: function WithDotsStory() {
+    const [index, setIndex] = useState(0);
+    const last = index === slides.length - 1;
+    return (
+      <div className="ex-stack ex-gap-3 ex-max-xl">
+        <Carousel
+          style={{ borderRadius: 'var(--nw-radius-lg)' }}
+          itemClassName="ex-w-full"
+          index={index}
+          onIndexChange={setIndex}
+          items={slides.map((s) => ({ id: `dots-${s.id}`, content: <Slide color={s.color} label={s.label} /> }))}
+        />
+        <div className="ex-row ex-items-center ex-justify-between">
+          <CarouselDots count={slides.length} index={index} onSelect={setIndex} />
+          <Button color="primary" size="sm" onClick={() => setIndex(last ? 0 : index + 1)}>
+            {last ? '처음으로' : '다음'}
+          </Button>
+        </div>
+      </div>
+    );
+  },
 };
 
 /** 여러 장을 한 화면에 늘어놓는다 */
