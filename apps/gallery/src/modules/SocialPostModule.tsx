@@ -12,97 +12,92 @@ import {
   Dropdown,
   Icon,
   SlidingNumber,
+  cx,
 } from '@neowave/core';
 import { notify } from '../shared/toast';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { copyText } from '../shared/clipboard';
 import { formatNumber } from '../shared/format';
+import { newId } from '../shared/ids';
+import { relativeTime } from '../shared/time';
+import { SocialArt } from './social-art';
+import { SOCIAL_ME, demoPost, type SocialPerson, type SocialPost } from './socialData';
 
-/* ---- Data ------------------------------------------------------------ */
+export type { SocialComment, SocialPerson, SocialPost } from './socialData';
 
-type PostComment = {
-  id: string;
-  name: string;
-  initials: string;
-  text: string;
-  time: string;
-  likes: number;
-  liked: boolean;
-  mine?: boolean;
-  /** Just posted: plays the enter highlight once */
-  fresh?: boolean;
+export type SocialPostVariant = 'card' | 'flush';
+
+const VARIANT: Record<SocialPostVariant, string> = {
+  card: 'social-post--card',
+  flush: 'social-post--flush',
 };
 
-const AUTHOR = { name: '한서연', handle: '@seoyeon.walks', initials: '서연', place: '제주 서귀포시 성산읍' };
-const ME = { name: '정우진', initials: '우진' };
-const POST_URL = 'https://neowave.social/p/C7xK2mQ';
-const CAPTION =
-  '바람이 정말 많이 불던 날, 성산 일출봉 앞에서 해가 바다로 넘어가는 걸 끝까지 보고 왔어요. 사진으로는 반도 안 담기네요. #제주 #성산일출봉 #노을맛집 #주말산책';
-const BASE_LIKES = 1284;
-const LIKERS = [
-  { name: '김민준', initials: '민준' },
-  { name: '이지은', initials: '지은' },
-  { name: '박도윤', initials: '도윤' },
-];
-const SEED: PostComment[] = [
-  {
-    id: 'c1',
-    name: '김민준',
-    initials: '민준',
-    text: '하늘 색 진짜 말도 안 된다… 광치기 해변 쪽에서 찍은 거예요?',
-    time: '1시간',
-    likes: 4,
-    liked: false,
-  },
-  {
-    id: 'c2',
-    name: '이지은',
-    initials: '지은',
-    text: '다음 달에 제주 가는데 산책 코스 공유해 주실 수 있나요?',
-    time: '48분',
-    likes: 2,
-    liked: false,
-  },
-  {
-    id: 'c3',
-    name: '박도윤',
-    initials: '도윤',
-    text: '바람 부는 날 노을이 제일 예쁘더라고요. 잘 보고 갑니다!',
-    time: '12분',
-    likes: 0,
-    liked: false,
-  },
-];
+export interface SocialPostModuleProps {
+  /** 게시물. `onPostChange`와 함께 주면 제어 — 좋아요 · 저장 · 댓글이 바뀔 때마다 부른다. 없으면 성산 일출봉 데모 */
+  post?: SocialPost;
+  onPostChange?: (next: SocialPost) => void;
+  /** 나 — 새 댓글의 글쓴이, 좋아요한 사람 맨 앞 */
+  me?: SocialPerson;
+  /** card: 테두리 카드(기본) · flush: 휴대폰 피드처럼 테두리 없이, 사진이 화면 끝까지 */
+  variant?: SocialPostVariant;
+  /** 댓글 단추 · "모두 보기"가 댓글 화면을 연다(피드). 주면 글 칸을 그리지 않는다 */
+  onOpenComments?: () => void;
+  /** 글쓴이 이름을 누르면(프로필 열기) */
+  onOpenAuthor?: () => void;
+  /** 댓글을 처음부터 모두 펼친다(상세 화면) */
+  defaultExpanded?: boolean;
+  /** 처음 그릴 때 댓글 칸에 포커스(댓글 단추로 연 상세 화면) */
+  autoFocusComment?: boolean;
+  className?: string;
+}
+
 const MAX_COMMENT = 200;
 
-/** Splits the caption so hashtags can be styled */
-const captionParts = CAPTION.split(/(#[^\s#]+)/g).filter(Boolean);
+/** 본문을 나눠 #태그에 색을 입힌다 */
+const captionParts = (caption: string) => caption.split(/(#[^\s#]+)/g).filter(Boolean);
 
 /* ---- Module ---------------------------------------------------------- */
 
-export function SocialPostModule() {
+export function SocialPostModule({
+  post,
+  onPostChange,
+  me = SOCIAL_ME,
+  variant = 'card',
+  onOpenComments,
+  onOpenAuthor,
+  defaultExpanded = false,
+  autoFocusComment = false,
+  className,
+}: SocialPostModuleProps) {
   const uid = useId();
   const commentsId = `${uid}-comments`;
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const lastTap = useRef(0);
-  const [liked, setLiked] = useState(false);
-  const [saved, setSaved] = useState(false);
+  const [inner, setInner] = useState<SocialPost>(() => post ?? demoPost());
+  const current = post && onPostChange ? post : inner;
   const [burst, setBurst] = useState<{ id: number; x: number; y: number } | null>(null);
-  const [comments, setComments] = useState<PostComment[]>(SEED);
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(defaultExpanded);
   const [draft, setDraft] = useState('');
   const [announcement, announce] = useAnnouncer();
-  const counter = useRef(0);
 
-  const likes = BASE_LIKES + (liked ? 1 : 0);
+  const update = (change: (value: SocialPost) => SocialPost) => {
+    const next = change(current);
+    setInner(next);
+    onPostChange?.(next);
+  };
+
+  const { author, liked, saved, comments } = current;
+  const likes = current.likes + (liked ? 1 : 0);
   const visible = expanded ? comments : comments.slice(-1);
+  const likers = current.likers.filter((person) => person.id !== me.id);
+  const firstLiker = likers[0];
 
   const toggleLike = () => {
-    setLiked((value) => !value);
+    update((value) => ({ ...value, liked: !value.liked }));
     announce(liked ? '좋아요를 취소했어요' : '좋아요를 눌렀어요');
   };
 
-  /** Double tap (mouse or touch) on the photo likes it — never unlikes, like most feeds */
+  /** 사진을 두 번 누르면(마우스 · 터치) 좋아요 — 피드가 흔히 그렇듯 취소는 하지 않는다 */
   const onPhotoTap = (event: MouseEvent<HTMLDivElement>) => {
     const now = event.timeStamp;
     if (now - lastTap.current > 320) {
@@ -117,68 +112,81 @@ export function SocialPostModule() {
       y: ((event.clientY - rect.top) / rect.height) * 100,
     });
     if (!liked) {
-      setLiked(true);
+      update((value) => ({ ...value, liked: true }));
       announce('좋아요를 눌렀어요');
     }
   };
 
   const copyLink = async () => {
-    if (await copyText(POST_URL)) notify.success('링크를 복사했어요', { title: '공유 준비 완료' });
-    else notify.error(`클립보드에 접근할 수 없어요. 주소를 직접 복사해 주세요: ${POST_URL}`);
+    if (await copyText(current.url)) notify.success('링크를 복사했어요', { title: '공유 준비 완료' });
+    else notify.error(`클립보드에 접근할 수 없어요. 주소를 직접 복사해 주세요: ${current.url}`);
   };
 
   const submit = (text: string) => {
-    counter.current += 1;
-    setComments((list) => [
-      ...list,
-      {
-        id: `mine-${counter.current}`,
-        name: ME.name,
-        initials: ME.initials,
-        text,
-        time: '방금',
-        likes: 0,
-        liked: false,
-        mine: true,
-        fresh: true,
-      },
-    ]);
+    update((value) => ({
+      ...value,
+      comments: [
+        ...value.comments,
+        { id: newId('comment'), name: me.name, initials: me.initials, text, time: '방금', likes: 0, liked: false, mine: true, fresh: true },
+      ],
+    }));
     setDraft('');
     announce('댓글을 남겼어요');
   };
 
   const toggleCommentLike = (id: string) =>
-    setComments((list) =>
-      list.map((comment) =>
-        comment.id === id
-          ? { ...comment, liked: !comment.liked, likes: comment.likes + (comment.liked ? -1 : 1) }
-          : comment,
-      ),
-    );
+    update((value) => ({
+      ...value,
+      comments: value.comments.map((item) => (item.id === id ? { ...item, liked: !item.liked, likes: item.likes + (item.liked ? -1 : 1) } : item)),
+    }));
 
   const removeComment = (id: string) => {
-    setComments((list) => list.filter((comment) => comment.id !== id));
+    update((value) => ({ ...value, comments: value.comments.filter((item) => item.id !== id) }));
     announce('댓글을 삭제했어요');
     inputRef.current?.focus();
   };
 
+  const openComments = () => {
+    if (onOpenComments) {
+      onOpenComments();
+      return;
+    }
+    setExpanded(true);
+    inputRef.current?.focus();
+  };
+
+  const authorName = <span id={`${uid}-author`}>{author.name}</span>;
+
   return (
-    <Card variant="border" size="sm" className="social-post" aria-labelledby={`${uid}-author`}>
+    <Card
+      variant={variant === 'flush' ? 'ghost' : 'border'}
+      size="sm"
+      className={cx('social-post', VARIANT[variant], className)}
+      aria-labelledby={`${uid}-author`}
+    >
       <Card.Body>
         <header className="social-post-header">
           <AvatarLabel
             className="social-post-author"
-            avatar={<Avatar size="xs" name={AUTHOR.name} color="neutral" />}
-            title={<span id={`${uid}-author`}>{AUTHOR.name}</span>}
-            description={`${AUTHOR.handle} · ${AUTHOR.place}`}
+            avatar={<Avatar size="xs" name={author.name} color="neutral" />}
+            title={
+              onOpenAuthor ? (
+                <Button variant="link" inline color="neutral" className="social-post-author-link" onClick={onOpenAuthor}>
+                  {authorName}
+                </Button>
+              ) : (
+                authorName
+              )
+            }
+            description={current.place ? `${author.handle} · ${current.place}` : author.handle}
           />
-          <time className="module-small" dateTime="PT2H">
-            2시간 전
+          <time className="module-small" dateTime={new Date(current.at).toISOString()}>
+            {relativeTime(current.at)}
           </time>
         </header>
 
         <p className="social-post-caption">
-          {captionParts.map((part, index) =>
+          {captionParts(current.caption).map((part, index) =>
             part.startsWith('#') ? (
               <span key={index} className="social-post-tag">
                 {part}
@@ -194,13 +202,11 @@ export function SocialPostModule() {
           data-nw-palette="neutral"
           data-nw-mode="light"
           role="img"
-          aria-label="성산 일출봉 앞바다 위로 해가 지는 풍경"
+          aria-label={current.alt}
           title="두 번 눌러 좋아요"
           onClick={onPhotoTap}
         >
-          <span className="social-post-sun" />
-          <span className="social-post-sea" />
-          <span className="social-post-peak" />
+          <SocialArt art={current.art} />
           {burst && (
             <span
               key={burst.id}
@@ -235,10 +241,7 @@ export function SocialPostModule() {
             size="sm"
             className="social-post-action"
             aria-label={`댓글 ${comments.length}개, 댓글 달기`}
-            onClick={() => {
-              setExpanded(true);
-              inputRef.current?.focus();
-            }}
+            onClick={openComments}
           >
             <Icon name="message-circle" size={18} />
             <SlidingNumber value={comments.length} aria-hidden="true" />
@@ -256,7 +259,7 @@ export function SocialPostModule() {
                 key: 'mail',
                 label: '이메일로 보내기',
                 icon: <Icon name="mail" size={16} />,
-                href: `mailto:?subject=${encodeURIComponent(`${AUTHOR.name}님의 게시물`)}&body=${encodeURIComponent(POST_URL)}`,
+                href: `mailto:?subject=${encodeURIComponent(`${author.name}님의 게시물`)}&body=${encodeURIComponent(current.url)}`,
               },
               { key: 'divider', type: 'divider' },
               {
@@ -275,7 +278,7 @@ export function SocialPostModule() {
             pressed={saved}
             aria-label="게시물 저장"
             onClick={() => {
-              setSaved((value) => !value);
+              update((value) => ({ ...value, saved: !value.saved }));
               announce(saved ? '저장을 취소했어요' : '컬렉션에 저장했어요');
             }}
           >
@@ -283,25 +286,21 @@ export function SocialPostModule() {
           </Button>
         </div>
 
-        <div className="social-post-likers">
-          <AvatarGroup size="2xs" max={3}>
-            {[...(liked ? [ME] : []), ...LIKERS].slice(0, 3).map((person) => (
-              <Avatar key={person.name} initials={person.initials.slice(0, 1)} />
-            ))}
-          </AvatarGroup>
-          <span className="module-small">
-            {liked ? (
-              <>
-                <strong className="social-post-strong">회원님</strong>, <strong className="social-post-strong">{LIKERS[0].name}</strong>님 외
-                여러 명이 좋아합니다
-              </>
-            ) : (
-              <>
-                <strong className="social-post-strong">{LIKERS[0].name}</strong>님 외 여러 명이 좋아합니다
-              </>
-            )}
-          </span>
-        </div>
+        {(liked || firstLiker) && (
+          <div className="social-post-likers">
+            <AvatarGroup size="2xs" max={3}>
+              {[...(liked ? [me] : []), ...likers].slice(0, 3).map((person) => (
+                <Avatar key={person.id} initials={person.initials.slice(0, 1)} />
+              ))}
+            </AvatarGroup>
+            <span className="module-small">
+              {liked && <strong className="social-post-strong">회원님</strong>}
+              {liked && firstLiker && ', '}
+              {firstLiker && <strong className="social-post-strong">{firstLiker.name}</strong>}
+              {firstLiker ? '님 외 여러 명이 좋아합니다' : '이 좋아합니다'}
+            </span>
+          </div>
+        )}
 
         <section className="social-post-thread" aria-label="댓글">
           {comments.length > 1 && (
@@ -310,9 +309,9 @@ export function SocialPostModule() {
               inline
               color="neutral"
               className="social-post-toggle"
-              aria-expanded={expanded}
-              aria-controls={commentsId}
-              onClick={() => setExpanded((value) => !value)}
+              aria-expanded={onOpenComments ? undefined : expanded}
+              aria-controls={onOpenComments ? undefined : commentsId}
+              onClick={() => (onOpenComments ? onOpenComments() : setExpanded((value) => !value))}
             >
               {expanded ? '댓글 접기' : `댓글 ${comments.length}개 모두 보기`}
             </Button>
@@ -322,50 +321,51 @@ export function SocialPostModule() {
               <p className="module-small social-post-empty">아직 댓글이 없어요. 첫 댓글을 남겨 보세요.</p>
             ) : (
               <ul id={commentsId} className="social-post-comments">
-                {visible.map((comment, index) => (
+                {visible.map((item, index) => (
                   <li
-                    key={comment.id}
+                    key={item.id}
                     className="social-post-comment"
-                    data-reveal={expanded && index < visible.length - 1 && !comment.fresh ? '' : undefined}
+                    data-reveal={expanded && !defaultExpanded && index < visible.length - 1 && !item.fresh ? '' : undefined}
                     style={{ '--i': index } as CSSProperties}
                     onAnimationEnd={(event) => {
-                      // the core Comment's fresh glow is the last of its entry animations
-                      if (event.animationName !== 'nw-comment-glow' || !comment.fresh) return;
-                      setComments((list) =>
-                        list.map((item) => (item.id === comment.id ? { ...item, fresh: false } : item)),
-                      );
+                      // core Comment의 fresh 빛남이 진입 애니메이션의 마지막이다
+                      if (event.animationName !== 'nw-comment-glow' || !item.fresh) return;
+                      update((value) => ({
+                        ...value,
+                        comments: value.comments.map((entry) => (entry.id === item.id ? { ...entry, fresh: false } : entry)),
+                      }));
                     }}
                   >
                     <Comment
                       size="sm"
-                      fresh={comment.fresh}
-                      avatar={<Avatar size="2xs" initials={comment.initials} color={comment.mine ? 'primary' : 'neutral'} />}
-                      author={comment.name}
-                      time={comment.time}
+                      fresh={item.fresh}
+                      avatar={<Avatar size="2xs" initials={item.initials} color={item.mine ? 'primary' : 'neutral'} />}
+                      author={item.name}
+                      time={item.time}
                       extra={
                         <Button
                           variant="ghost"
                           size="xs"
                           shape="circle"
                           color="error"
-                          pressed={comment.liked}
-                          aria-label={`${comment.name}님의 댓글 좋아요`}
-                          onClick={() => toggleCommentLike(comment.id)}
+                          pressed={item.liked}
+                          aria-label={`${item.name}님의 댓글 좋아요`}
+                          onClick={() => toggleCommentLike(item.id)}
                         >
                           <Icon name="heart" size={12} />
                         </Button>
                       }
                       actions={
-                        (comment.likes > 0 || comment.mine) && (
+                        (item.likes > 0 || item.mine) && (
                           <>
-                            {comment.likes > 0 && <span className="social-post-comment-likes">좋아요 {comment.likes}개</span>}
-                            {comment.mine && (
+                            {item.likes > 0 && <span className="social-post-comment-likes">좋아요 {item.likes}개</span>}
+                            {item.mine && (
                               <Button
                                 variant="link"
                                 inline
                                 color="neutral"
-                                aria-label={`내 댓글 "${comment.text.slice(0, 20)}" 삭제`}
-                                onClick={() => removeComment(comment.id)}
+                                aria-label={`내 댓글 "${item.text.slice(0, 20)}" 삭제`}
+                                onClick={() => removeComment(item.id)}
                               >
                                 삭제
                               </Button>
@@ -374,7 +374,7 @@ export function SocialPostModule() {
                         )
                       }
                     >
-                      {comment.text}
+                      {item.text}
                     </Comment>
                   </li>
                 ))}
@@ -382,28 +382,33 @@ export function SocialPostModule() {
             )}
           </AutoHeight>
 
-          <div className="social-post-composer">
-            <Avatar size="2xs" initials={ME.initials} color="primary" />
-            <Composer
-              ref={inputRef}
-              layout="inline"
-              submitKey="mod-enter"
-              showSubmitLabel
-              submitLabel="게시"
-              maxRows={4}
-              className="social-post-input"
-              placeholder="댓글 달기 · Ctrl+Enter로 게시"
-              aria-label="댓글 입력"
-              value={draft}
-              maxLength={MAX_COMMENT}
-              onChange={(event) => setDraft(event.target.value)}
-              onSubmit={submit}
-            />
-          </div>
-          {draft.length > MAX_COMMENT - 40 && (
-            <p className="module-small social-post-count" aria-live="polite">
-              {draft.length} / {MAX_COMMENT}자
-            </p>
+          {!onOpenComments && (
+            <>
+              <div className="social-post-composer">
+                <Avatar size="2xs" initials={me.initials} color="primary" />
+                <Composer
+                  ref={inputRef}
+                  layout="inline"
+                  submitKey="mod-enter"
+                  showSubmitLabel
+                  submitLabel="게시"
+                  maxRows={4}
+                  className="social-post-input"
+                  placeholder="댓글 달기 · Ctrl+Enter로 게시"
+                  aria-label="댓글 입력"
+                  autoFocus={autoFocusComment}
+                  value={draft}
+                  maxLength={MAX_COMMENT}
+                  onChange={(event) => setDraft(event.target.value)}
+                  onSubmit={submit}
+                />
+              </div>
+              {draft.length > MAX_COMMENT - 40 && (
+                <p className="module-small social-post-count" aria-live="polite">
+                  {draft.length} / {MAX_COMMENT}자
+                </p>
+              )}
+            </>
           )}
         </section>
 

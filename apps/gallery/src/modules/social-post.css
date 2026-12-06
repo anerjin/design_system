@@ -13,6 +13,12 @@
 .social-post {
   min-width: 0;
 }
+/* flush — a phone feed: ghost Card (no border, no fill), the photo runs to the screen edges.
+ * -1rem = Card size="sm" padding */
+.social-post--flush .social-post-photo {
+  margin-inline: -1rem;
+  border-radius: 0;
+}
 
 /* ---- Header ------------------------------------------------------------- */
 .social-post-header {
@@ -26,6 +32,9 @@
 }
 .social-post-header > time {
   flex-shrink: 0;
+}
+.social-post-author-link {
+  font-weight: inherit;
 }
 .social-post-strong {
   font-weight: 600;
@@ -46,43 +55,17 @@
   white-space: nowrap;
 }
 
-/* ---- Photo (drawn: Seongsan peak at sunset). Light-scoped so it looks the same in both themes ---- */
+/* ---- Photo frame — the picture inside is the shared SocialArt (social-art.css). Light-scoped like the art ---- */
 .social-post-photo {
   position: relative;
   aspect-ratio: 4 / 3;
   overflow: hidden;
   border-radius: var(--nw-radius-md);
-  background:
-    radial-gradient(circle at 64% 58%, var(--nw-card) 0 5%, color-mix(in srgb, var(--nw-card) 55%, transparent) 7%, transparent 22%),
-    linear-gradient(180deg, var(--nw-tone-2) 0%, var(--nw-tone-3) 34%, var(--nw-surface) 60%);
+  background: var(--nw-surface);
   cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
   touch-action: manipulation; /* no double-tap zoom delay on phones */
-}
-.social-post-sun {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse 30% 9% at 64% 62%, color-mix(in srgb, var(--nw-card) 70%, transparent), transparent);
-}
-/* Sea: dark water, glittering lines and the sun's reflection */
-.social-post-sea {
-  position: absolute;
-  inset: 62% 0 0;
-  background:
-    radial-gradient(ellipse 7% 70% at 64% 0%, color-mix(in srgb, var(--nw-card) 70%, transparent), transparent),
-    repeating-linear-gradient(180deg, transparent 0 7px, color-mix(in srgb, var(--nw-card) 18%, transparent) 7px 8px),
-    linear-gradient(180deg, var(--nw-tone-1), var(--nw-ink));
-}
-/* The flat-topped peak on the horizon */
-.social-post-peak {
-  position: absolute;
-  left: 6%;
-  bottom: 38%;
-  width: 40%;
-  height: 22%;
-  background: linear-gradient(180deg, var(--nw-accent-strong), var(--nw-ink));
-  clip-path: polygon(0 100%, 18% 46%, 30% 14%, 58% 8%, 72% 30%, 86% 70%, 100% 100%);
 }
 
 /* Big heart dropped at the tap point */

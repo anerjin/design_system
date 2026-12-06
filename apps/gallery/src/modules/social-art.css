@@ -1,0 +1,86 @@
+/* 소셜 게시물 그림 (social-art.tsx) — 피드 사진 칸과 프로필 격자 칸이 같이 쓴다. 토큰만, 부모를 꽉 채운다.
+ * Motion: 없음(부모가 확대 · 진입을 맡는다). */
+.social-art {
+  position: absolute;
+  inset: 0;
+  display: block;
+  background-color: var(--nw-surface);
+}
+
+/* ---- 노을 바다(성산 일출봉) ---- */
+.social-art--sunset {
+  background:
+    radial-gradient(circle at 64% 58%, var(--nw-card) 0 5%, color-mix(in srgb, var(--nw-card) 55%, transparent) 7%, transparent 22%),
+    linear-gradient(180deg, var(--nw-tone-2) 0%, var(--nw-tone-3) 34%, var(--nw-surface) 60%);
+}
+.social-art-sun {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 30% 9% at 64% 62%, color-mix(in srgb, var(--nw-card) 70%, transparent), transparent);
+}
+/* 바다: 어두운 물, 반짝이는 줄, 해 그림자 */
+.social-art-sea {
+  position: absolute;
+  inset: 62% 0 0;
+  background:
+    radial-gradient(ellipse 7% 70% at 64% 0%, color-mix(in srgb, var(--nw-card) 70%, transparent), transparent),
+    repeating-linear-gradient(180deg, transparent 0 7px, color-mix(in srgb, var(--nw-card) 18%, transparent) 7px 8px),
+    linear-gradient(180deg, var(--nw-tone-1), var(--nw-ink));
+}
+/* 수평선 위 평평한 봉우리 */
+.social-art-peak {
+  position: absolute;
+  left: 6%;
+  bottom: 38%;
+  width: 40%;
+  height: 22%;
+  background: linear-gradient(180deg, var(--nw-accent-strong), var(--nw-ink));
+  clip-path: polygon(0 100%, 18% 46%, 30% 14%, 58% 8%, 72% 30%, 86% 70%, 100% 100%);
+}
+
+/* ---- 무늬 ---- */
+.social-art--arch {
+  background:
+    radial-gradient(circle at 50% 100%, var(--nw-tone-2) 0 34%, transparent 34.5%),
+    radial-gradient(circle at 50% 100%, var(--nw-tone-3) 0 46%, transparent 46.5%),
+    linear-gradient(180deg, var(--nw-tone-4), var(--nw-elevated));
+}
+.social-art--grid {
+  background:
+    radial-gradient(circle at 50% 50%, transparent 0 26%, var(--nw-tone-1) 26.5% 28.5%, transparent 29%),
+    linear-gradient(var(--nw-line-strong) 1px, transparent 1px) 0 0 / 14px 14px,
+    linear-gradient(90deg, var(--nw-line-strong) 1px, transparent 1px) 0 0 / 14px 14px,
+    var(--nw-card);
+}
+.social-art--night {
+  background:
+    radial-gradient(circle at 22% 24%, var(--nw-card) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 70% 18%, var(--nw-card) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 48% 36%, var(--nw-tone-4) 0 1px, transparent 1.5px),
+    linear-gradient(180deg, transparent 62%, var(--nw-tone-3) 62% 64%, transparent 64%),
+    repeating-linear-gradient(90deg, var(--nw-tone-2) 0 2px, transparent 2px 18px) 0 62% / 100% 14% no-repeat,
+    linear-gradient(180deg, var(--nw-ink), var(--nw-accent) 62%, var(--nw-tone-1));
+}
+.social-art--type {
+  background:
+    linear-gradient(90deg, var(--nw-ink) 0 62%, transparent 62%) 12% 22% / 80% 12% no-repeat,
+    linear-gradient(90deg, var(--nw-ink) 0 40%, transparent 40%) 12% 40% / 80% 12% no-repeat,
+    repeating-linear-gradient(180deg, var(--nw-tone-3) 0 2px, transparent 2px 7px) 12% 82% / 76% 26% no-repeat,
+    var(--nw-tone-4);
+}
+.social-art--dots {
+  background:
+    radial-gradient(circle, var(--nw-tone-2) 0 3px, transparent 3.5px) 0 0 / 14px 14px,
+    var(--nw-elevated);
+}
+.social-art--rain {
+  background:
+    repeating-linear-gradient(105deg, transparent 0 9px, color-mix(in srgb, var(--nw-card) 45%, transparent) 9px 10px),
+    linear-gradient(180deg, var(--nw-tone-2), var(--nw-tone-1));
+}
+.social-art--rings {
+  background: repeating-radial-gradient(circle at 50% 50%, var(--nw-tone-1) 0 2px, var(--nw-tone-4) 2px 9px);
+}
+.social-art--stripes {
+  background: repeating-linear-gradient(135deg, var(--nw-tone-3) 0 10px, var(--nw-tone-4) 10px 20px);
+}
