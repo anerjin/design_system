@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { render } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { Stat } from '../src/react/Stat';
 
 describe('Stat — figurePosition / figureTile', () => {
@@ -76,5 +76,34 @@ describe('Stat — size', () => {
     expect(container.querySelector('.nw-stat')!.className).toBe('nw-stat nw-stat--horizontal nw-stat--bare');
     rerender(<Stat bare size="sm" items={items} />);
     expect(container.querySelector('.nw-stat')!.className).toBe('nw-stat nw-stat--horizontal nw-stat--sm nw-stat--bare');
+  });
+});
+
+describe('Stat — 누르는 칸', () => {
+  it('onClick이면 칸이 버튼이 되고 안쪽은 span, actions는 그리지 않는다', () => {
+    let clicked = 0;
+    const { container } = render(
+      <Stat
+        items={[
+          { id: 'a', title: '팔로워', value: '864', label: '팔로워 864명 보기', onClick: () => (clicked += 1), actions: <button type="button">x</button> },
+          { id: 'b', title: '게시물', value: '37' },
+        ]}
+      />,
+    );
+    const button = screen.getByRole('button', { name: '팔로워 864명 보기' });
+    expect(button.classList.contains('nw-stat__item')).toBe(true);
+    expect(button.classList.contains('nw-stat__item--action')).toBe(true);
+    expect(button.querySelector('div')).toBeNull();
+    expect(button.querySelector('.nw-stat__actions')).toBeNull();
+    fireEvent.click(button);
+    expect(clicked).toBe(1);
+    expect(container.querySelectorAll('div.nw-stat__item')).toHaveLength(1);
+  });
+
+  it('href면 링크가 된다', () => {
+    render(<Stat items={[{ id: 'r', title: '매출', value: '₩128M', href: '#report' }]} />);
+    const link = screen.getByRole('link');
+    expect(link.getAttribute('href')).toBe('#report');
+    expect(link.classList.contains('nw-stat__item--action')).toBe(true);
   });
 });

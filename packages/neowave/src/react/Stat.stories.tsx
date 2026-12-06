@@ -15,7 +15,7 @@ const meta: Meta<typeof Stat> = {
       description: '숫자 지표를 나란히 보여준다. 아이콘과 액션을 곁들일 수 있다.',
       cssClass: 'nw-stat',
       props: [
-        { name: 'items', type: 'StatItem[]', description: 'title · value · description · figure · actions' },
+        { name: 'items', type: 'StatItem[]', description: 'title · value · description · figure · actions · onClick · href · label(누르는 칸)' },
         { name: 'direction', type: 'horizontal | vertical', defaultValue: 'horizontal' },
         { name: 'shadow', type: 'boolean', defaultValue: 'true' },
         {
@@ -186,6 +186,32 @@ export const WithActions: Story = {
       ]}
     />
   ),
+};
+
+/** 칸 전체를 누르기 — 항목에 `onClick`(버튼)이나 `href`(링크). 팔로워 수 → 팔로워 목록처럼 넘어갈 때. */
+export const Pressable: Story = {
+  render: function Render() {
+    const [opened, setOpened] = useState('아직 누르지 않았어요');
+    return (
+      <div className="ex-stack">
+        <Stat
+          bare
+          items={[
+            { id: 'posts', title: '게시물', value: '248' },
+            { id: 'followers', title: '팔로워', value: '12,480', label: '팔로워 12,480명 보기', onClick: () => setOpened('팔로워 목록을 열었어요') },
+            { id: 'following', title: '팔로잉', value: '312', label: '팔로잉 312명 보기', onClick: () => setOpened('팔로잉 목록을 열었어요') },
+          ]}
+        />
+        <Stat
+          items={[
+            { id: 'sales', title: '이번 달 매출', value: '₩128M', delta: { value: 12.4 }, description: '지난달 대비', href: '#report' },
+            { id: 'orders', title: '주문', value: '4,200', description: '오늘 +38', href: '#orders' },
+          ]}
+        />
+        <p className="ex-caption" aria-live="polite">{opened}</p>
+      </div>
+    );
+  },
 };
 
 export const SingleValue: Story = {

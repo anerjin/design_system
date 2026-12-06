@@ -21,6 +21,8 @@
  *     .nw-stat__delta              change vs. before (item.delta): icon + signed text + sr sentence
  *       --good | --bad | --flat    success / error / muted (goodWhen decides good)
  *   .nw-stat__actions
+ *   .nw-stat__item--action         the item as a button / link (item onClick / href): hover (fine pointer) ·
+ *                                  pressed surface · inset focus ring on an ::after, dividers untouched
  */
 @layer components {
   .nw-stat {
@@ -89,6 +91,44 @@
 
   .nw-stat__item > :not(.nw-stat__figure) {
     grid-column: 1;
+  }
+
+  /* ---- Pressable item (item onClick / href) --------------------------- */
+  /* The surface is an ::after under the text so the dividers (item + item borders) stay. */
+  .nw-stat__item--action {
+    position: relative;
+    isolation: isolate;
+    margin: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .nw-stat__item--action::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: var(--nw-radius-md);
+    transition: background-color var(--nw-transition-fast);
+  }
+  .nw-stat__item--action:active::after {
+    background: var(--nw-elevated);
+  }
+  .nw-stat__item--action:focus-visible {
+    outline: none;
+  }
+  .nw-stat__item--action:focus-visible::after {
+    box-shadow: var(--nw-focus-ring-inset);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .nw-stat__item--action:hover::after {
+      background: var(--nw-card-hover);
+    }
   }
 
   /* ---- Parts ---------------------------------------------------------- */

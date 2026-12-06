@@ -130,6 +130,18 @@ export interface StatItem {
 
   /** 이 항목만 카운트업을 켜거나 끈다. 생략하면 Stat의 `countUp`을 따른다 */
   countUp?: boolean;
+
+  /**
+   * 칸 전체를 누르는 버튼으로 만든다(팔로워 목록 · 상세 보고서로 넘어가기).
+   * `actions`와 함께 쓰지 않는다 — 버튼 안에 버튼을 둘 수 없어 actions는 그리지 않는다.
+   */
+  onClick?: React.MouseEventHandler<HTMLButtonElement | HTMLAnchorElement>;
+
+  /** 칸 전체를 링크로 만든다(onClick과 함께 주면 링크 + 클릭 핸들러) */
+  href?: string;
+
+  /** 누르는 칸의 접근성 이름. 주지 않으면 칸의 글자 전체(제목 · 값 · 설명) */
+  label?: string;
 }
 
 export interface StatProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -237,6 +249,7 @@ function StatCount({ text, prefix, suffix, value, format }: Countable) {
  * NEOWAVE Stat — `nw-stat`
  *
  * 지표 여러 개를 한 카드 안에 구분선으로 나눠 놓는다. `countUp`이면 숫자 값이 보일 때 세어 올라간다.
+ * 항목에 `onClick`이나 `href`를 주면 칸 전체가 버튼 · 링크가 된다(팔로워 수 → 팔로워 목록).
  *
  * @example
  * ```tsx
@@ -276,10 +289,13 @@ export const Stat = forwardRef<HTMLDivElement, StatProps>(({
   >
     {items.map((item) => {
       const count = (item.countUp ?? countUp) ? toCountable(item.value) : null;
-      return (
-        <div key={item.id} className="nw-stat__item">
+      // 누르는 칸은 button · a — 안쪽은 span(버튼 안에는 구문 요소만)
+      const pressable = item.onClick !== undefined || item.href !== undefined;
+      const Part = pressable ? 'span' : 'div';
+      const parts = (
+        <>
           {item.figure && (
-            <div
+            <Part
               className={cx(
                 'nw-stat__figure',
                 item.figureTile && 'nw-stat__figure--tile',
@@ -287,16 +303,35 @@ export const Stat = forwardRef<HTMLDivElement, StatProps>(({
               )}
             >
               {item.figure}
-            </div>
+            </Part>
           )}
-          <div className="nw-stat__title">{item.title}</div>
-          <div className="nw-stat__value">{count ? <StatCount {...count} /> : item.value}</div>
+          <Part className="nw-stat__title">{item.title}</Part>
+          <Part className="nw-stat__value">{count ? <StatCount {...count} /> : item.value}</Part>
           {(item.description || item.delta) && (
-            <div className="nw-stat__desc">
+            <Part className="nw-stat__desc">
               {item.delta && <StatDeltaBadge delta={item.delta} />}
               {item.description}
-            </div>
+            </Part>
           )}
+        </>
+      );
+      if (item.href !== undefined) {
+        return (
+          <a key={item.id} href={item.href} className="nw-stat__item nw-stat__item--action" aria-label={item.label} onClick={item.onClick}>
+            {parts}
+          </a>
+        );
+      }
+      if (item.onClick) {
+        return (
+          <button key={item.id} type="button" className="nw-stat__item nw-stat__item--action" aria-label={item.label} onClick={item.onClick}>
+            {parts}
+          </button>
+        );
+      }
+      return (
+        <div key={item.id} className="nw-stat__item">
+          {parts}
           {item.actions && <div className="nw-stat__actions">{item.actions}</div>}
         </div>
       );
