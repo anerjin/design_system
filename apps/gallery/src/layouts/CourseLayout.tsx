@@ -736,7 +736,7 @@ export function CourseLayout() {
             <span className="course-resource-meta">
               <strong>{resource.name}</strong>
               {entry?.state === 'loading' ? (
-                <Progress size="xs" value={entry.progress} max={100} color="accent" aria-label={`${resource.name} ${entry.progress}%`} />
+                <Progress size="xs" value={entry.progress} max={100} color="primary" aria-label={`${resource.name} ${entry.progress}%`} />
               ) : entry?.state === 'error' ? (
                 <small role="alert">연결하지 못했습니다. 잠시 후 다시 시도하세요.</small>
               ) : (
@@ -781,7 +781,7 @@ export function CourseLayout() {
           <h2>{courseInfo.title}</h2>
         </div>
         <div className="course-top-progress">
-          <RadialProgress value={percent} size="2.75rem" thickness="4px" color="accent" aria-label={`전체 진도 ${percent}%`}>
+          <RadialProgress value={percent} size="2.75rem" thickness="4px" color="primary" aria-label={`전체 진도 ${percent}%`}>
             <span className="course-top-percent">
               <SlidingNumber value={percent} />%
             </span>
@@ -842,7 +842,7 @@ export function CourseLayout() {
               <h2 id={`${baseId}-curriculum`}>강의 목차</h2>
               <Toggle size="xs" label="자동 재생" checked={autoplay} onChange={(event) => setAutoplay(event.target.checked)} />
             </div>
-            <Progress value={done} max={total} size="sm" color="accent" aria-label={`전체 진도 ${percent}%`} />
+            <Progress value={done} max={total} size="sm" color="primary" aria-label={`전체 진도 ${percent}%`} />
             <p>
               {total}개 중 <strong>{done}개</strong> 완료 · {durationText(totalTime)}
             </p>
