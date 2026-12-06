@@ -1,0 +1,105 @@
+/* NW-MB-SETTINGS — SettingsScreen.tsx. 모든 클래스는 mb-settings- 접두사.
+ * 행 · 눌림 · 꺾쇠는 core List(plain), 큰 제목 접힘은 core AppBar, 페이지 이동은 MobilePage가 맡는다.
+ */
+.mb-settings-root {
+  gap: 8px;
+  padding-bottom: 32px;
+}
+.mb-settings-sub {
+  gap: 16px;
+  padding: 8px 16px 32px;
+}
+.mb-settings-sub > .nw-list--plain {
+  margin-inline: -16px;
+}
+
+/* 행 앞 아이콘 칸 */
+.mb-settings-lead {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 32px;
+  aspect-ratio: 1;
+  border-radius: var(--nw-radius-sm);
+  background: var(--nw-surface);
+  color: var(--nw-ink);
+}
+.mb-settings-value {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-sm);
+  white-space: nowrap;
+}
+.mb-settings-check {
+  color: var(--nw-primary);
+}
+
+.mb-settings-profile-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.mb-settings-profile-text strong {
+  font-size: var(--nw-text-lg);
+  font-weight: 600;
+}
+.mb-settings-hint {
+  display: block;
+  overflow: hidden;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* 글자를 눌러도 토글이 바뀌게 — 행의 남은 폭 전체가 라벨 */
+.mb-settings-toggle-label {
+  display: block;
+  cursor: pointer;
+}
+
+.mb-settings-note {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--nw-radius-md);
+  background: var(--nw-surface);
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-sm);
+}
+
+.mb-settings-section-title {
+  margin: 0 0 12px;
+  font-size: var(--nw-text-sm);
+  font-weight: 600;
+}
+.mb-settings-text-size {
+  padding: 8px 0 0;
+}
+.mb-settings-sample {
+  margin: 16px 0 0;
+  padding: 16px;
+  border-radius: var(--nw-radius-md);
+  background: var(--nw-surface);
+  transition: font-size var(--nw-transition-fast);
+}
+
+.mb-settings-sheet-actions {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+}
+.mb-settings-sheet-text {
+  margin: 0;
+  color: var(--nw-ink-muted);
+}
+
+.mb-settings-signed-out {
+  display: grid;
+  flex: 1;
+  align-content: center;
+  justify-items: center;
+  gap: 16px;
+  padding: 24px;
+  color: var(--nw-ink-muted);
+}
+.mb-settings-signed-out p {
+  margin: 0;
+}
