@@ -1,6 +1,6 @@
 import './notification-center.css';
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
-import { Avatar, Badge, Button, EmptyState, FieldsetHint, Icon, MentionText, Status, Tabs } from '@neowave/core';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactElement } from 'react';
+import { Avatar, Badge, Button, EmptyState, FieldsetHint, Icon, MentionText, Status, SwipeActions, Tabs } from '@neowave/core';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { dayLabel, relativeTime, useNow } from '../shared/time';
 import { notify } from '../shared/toast';
@@ -17,6 +17,10 @@ export interface NotificationCenterModuleProps {
   settingsHref?: string;
   /** 알림을 열었을 때(읽음으로 바뀐 뒤) — 페이지가 그 화면으로 옮긴다 */
   onOpen?: (item: Notice) => void;
+  /** 알림 설정 버튼. 주면 링크(settingsHref) 대신 이걸 부른다 — 모바일 화면이 설정 페이지를 밀어 넣을 때 */
+  onSettings?: () => void;
+  /** 행을 옆으로 밀어 읽음(오른쪽으로) · 지우기(왼쪽으로) — 모바일. 행의 도구 버튼도 그대로 둔다 */
+  swipe?: boolean;
 }
 
 type Tab = 'all' | 'mentions' | 'unread';
@@ -51,6 +55,8 @@ export function NotificationCenterModule({
   me = NOTICE_ME,
   settingsHref = '#/modules?module=NW-M-NOTIFICATIONS',
   onOpen,
+  onSettings,
+  swipe = false,
 }: NotificationCenterModuleProps) {
   const now = useNow();
   const [items, setItems] = useState<Notice[]>(() => initialItems ?? demoNotices(Date.now()));
@@ -170,6 +176,28 @@ export function NotificationCenterModule({
     buttons[next]?.focus();
   };
 
+  // 모바일: 오른쪽으로 밀면 읽음 표시, 왼쪽으로 밀면 지우기(끝까지 밀면 바로)
+  const wrapRow = (item: Notice, row: ReactElement) =>
+    swipe ? (
+      <SwipeActions
+        className="notification-center-swipe"
+        startActions={[
+          {
+            id: 'read',
+            label: item.read ? '안 읽음' : '읽음',
+            icon: <Icon name={item.read ? 'eye-off' : 'eye'} size={18} />,
+            color: 'primary',
+            onAction: () => toggleRead(item),
+          },
+        ]}
+        actions={[{ id: 'remove', label: '지우기', icon: <Icon name="trash-2" size={18} />, color: 'error', onAction: () => remove(item) }]}
+      >
+        {row}
+      </SwipeActions>
+    ) : (
+      row
+    );
+
   const renderItem = (item: Notice) => {
     const errorId = `${item.id}-error`;
     return (
@@ -183,6 +211,7 @@ export function NotificationCenterModule({
           if (event.target === event.currentTarget && item.fresh) patch(item.id, { fresh: false });
         }}
       >
+        {wrapRow(item,
         <div className="notification-center-row">
           <span className="notification-center-lead" aria-hidden="true">
             {item.actor ? (
@@ -266,7 +295,7 @@ export function NotificationCenterModule({
             </Button>
           </div>
           {!item.read && <Status color="primary" size="sm" aria-hidden="true" className="notification-center-dot" />}
-        </div>
+        </div>)}
       </li>
     );
   };
@@ -303,9 +332,15 @@ export function NotificationCenterModule({
           <Button size="sm" variant="ghost" shape="square" aria-label="새 알림 확인" title="새 알림 확인" loading={checking} onClick={check}>
             {!checking && <Icon name="refresh-cw" size={16} />}
           </Button>
-          <Button size="sm" variant="ghost" shape="square" as="a" href={settingsHref} aria-label="알림 설정" title="알림 설정">
-            <Icon name="settings" size={16} />
-          </Button>
+          {onSettings ? (
+            <Button size="sm" variant="ghost" shape="square" aria-label="알림 설정" title="알림 설정" onClick={onSettings}>
+              <Icon name="settings" size={16} />
+            </Button>
+          ) : (
+            <Button size="sm" variant="ghost" shape="square" as="a" href={settingsHref} aria-label="알림 설정" title="알림 설정">
+              <Icon name="settings" size={16} />
+            </Button>
+          )}
           <Button size="sm" variant="surface" disabled={!unread} onClick={readAll}>
             모두 읽음
           </Button>

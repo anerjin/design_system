@@ -182,3 +182,8 @@
     flex-direction: column;
   }
 }
+
+/* 모바일 밀기(swipe) — 행의 둥근 모서리를 따라 자른다 */
+.notification-center-swipe {
+  border-radius: var(--nw-radius-md);
+}

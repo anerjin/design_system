@@ -1,0 +1,65 @@
+/* NW-MB-NOTIFICATIONS — NotificationsScreen.tsx. 모든 클래스는 mb-notifications- 접두사.
+ * 목록 · 밀기 · 탭은 알림 센터 모듈(notification-center.css)과 core SwipeActions가 맡는다.
+ */
+.mb-notifications-list {
+  padding: 4px 12px 24px;
+}
+.mb-notifications-list[hidden] {
+  display: none;
+}
+
+/* 상세 */
+.mb-notifications-detail {
+  gap: 16px;
+  padding: 16px 20px 32px;
+}
+.mb-notifications-who {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+.mb-notifications-system {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 48px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--nw-surface);
+  color: var(--nw-ink-muted);
+}
+.mb-notifications-title {
+  margin: 0;
+  font-size: var(--nw-text-lg);
+  line-height: 1.45;
+}
+.mb-notifications-title strong {
+  font-weight: 700;
+}
+.mb-notifications-time {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.mb-notifications-target {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: var(--nw-radius-md);
+  background: var(--nw-surface);
+  font-size: var(--nw-text-sm);
+  font-weight: 600;
+}
+.mb-notifications-quote {
+  margin: 0;
+  padding: 14px 16px;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-md);
+  color: var(--nw-ink);
+  font-size: var(--nw-text-sm);
+}
+
+.mb-notifications-settings {
+  padding: 8px 16px 32px;
+}
