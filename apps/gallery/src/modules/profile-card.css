@@ -16,11 +16,12 @@
   gap: 14px;
   min-width: 0;
 }
-/* page — a whole phone screen: the cover runs edge to edge, everything else sits 16px in */
-.profile-card--page > * {
+/* page — a whole phone screen: the cover runs edge to edge, everything else sits 16px in.
+ * Two classes so the parts' own `margin: 0` (bio, facts …) cannot undo the inset. */
+.profile-card.profile-card--page > * {
   margin-inline: 16px;
 }
-.profile-card--page > .profile-card-cover {
+.profile-card.profile-card--page > .profile-card-cover {
   margin-inline: 0;
   border-radius: 0;
 }
