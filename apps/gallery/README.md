@@ -102,6 +102,7 @@ Indicator 예제는 프라임 숫자 배지, 9방향 배치 비교, 무채색 �
 - 목록 `src/mobile/catalog.ts`(`mobileTabs` · `mobileCatalog`), 화면 지도 `src/mobile/screens.ts`(지연 로딩)
 - 화면 `src/mobile/<Name>Screen.tsx` + `mb-<id>.css`(클래스는 `mb-<id>-` 접두사)
 - 공용 틀 `src/mobile/mobile-app.tsx` — `MobileApp`(AppBar · 아래 탭바 Dock · FAB · 아래 막대), `useMobileStack`(화면 안 push/pop · Escape 뒤로 · 스크롤 복원), `MobilePage`
+- 본문은 카드 묶음: 바탕 `--nw-canvas-grouped` 위에 `MobileBody` · `MobileSection`(제목 + 카드 상자, 대표 숫자 하나는 `emphasis` — 반대 모드 상자) · `MobileTiles`(아이콘 바로가기). 바탕에 내용이 맨몸으로 놓이지 않게 한다
 - 페이지 `src/pages/Mobile.tsx`(종류 탭 · 기기 폭 · 휴대폰 틀) · `src/pages/MobileScreen.tsx`(틀 없는 화면, 부모 테마 따라가기)
 
 화면은 데스크톱 모듈을 그대로 쓰고, 휴대폰에서 다르게 동작할 것은 모듈 옵션으로 둡니다(알림 센터 · 할 일의 `swipe`,

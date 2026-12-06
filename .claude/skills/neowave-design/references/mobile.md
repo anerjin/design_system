@@ -40,7 +40,38 @@ const stack = useMobileStack<Page>({ kind: 'list' });   // { top, pages, depth, 
 - 아래에서 올라오는 것은 core `BottomSheet`(`height` auto · half · full, 끌어내려 닫기). 토스트는 `shared/toast`의 `notify`.
 - 화면 모드를 화면 안에서 바꾸면 `applyAppearance({ mode }, { storageKey: null })` — 갤러리 저장소를 건드리지 않는다.
 
-## 3. 모바일에서 쓰는 core
+## 3. 본문 구성 — 카드 묶음 (사용자 지시: 화면이 작으니 주요 부분과 구성을 상자로 정리한다)
+
+바탕은 `--nw-canvas-grouped`(카드보다 한 단계 어둡다 — 틀이 깔고, AppBar도 같은 색). 화면 CSS에서 페이지 색이 필요하면 `var(--mb-page-bg)`.
+**모든 내용 묶음은 상자 하나에** — 바탕에 글 · 목록이 맨몸으로 놓이지 않는다. 구역 제목 · 상자 · 바깥 여백을 화면 CSS로 짜지 않는다.
+
+```tsx
+<MobilePage stack={stack}>
+  <MobileBody>                                                  {/* 좌우 16 · 구역 사이 24 */}
+    <MobileSection emphasis title="내 자산">₩12,788,150 …</MobileSection>   {/* 대표 숫자 하나 — 반대 모드 상자 */}
+    <MobileSection><MobileTiles items={[{ id, label, icon, onClick }]} /></MobileSection>
+    <MobileSection title="최근 거래" action={{ label: '전체 보기', onClick }} box="flush">
+      <List variant="plain" items={…} />
+    </MobileSection>
+    <MobileSection title="추천" box="none"><Carousel … /></MobileSection>
+  </MobileBody>
+</MobilePage>
+```
+
+| MobileSection | 쓸 때 |
+|---|---|
+| `box="card"`(기본) | 차트 · 폼 · 모듈 하나 · 소개 — 안쪽 여백 16 |
+| `box="flush"` | 줄 목록(`List variant="plain"`) · 표 · Stat — 여백 없이 상자만 |
+| `box="none"` | 안쪽이 이미 카드인 것(가로 선반 · 상품 격자 · 글 카드 · 배너) |
+| `emphasis` | 화면의 대표 숫자 · 요약 **하나**(잔액, 오늘 기록, 지출 합계, 할 일 진행). 페이지와 반대 모드(`data-nw-mode`)라 안의 core 부품도 그 모드로 그려진다 |
+| `action` | 제목 오른쪽 작은 링크(`{ label, onClick | href, icon }`) — 이동이 아닌 동작은 `icon: false` |
+| 제목 없음 | `<div>`로 그린다. 낭독기 이름이 필요하면 `aria-label` |
+
+모듈이 휴대폰에서 상자 안에 들어가야 하면 모듈 옵션을 더한다 — 줄을 상자 하나에 모으기 `grouped`(TodoModule · NotificationCenterModule),
+요약을 화면이 그리기 `renderSummary`(TodoModule), 제목 · 상자 끄기 `title={null}` · `variant="plain"`(MusicTrackList).
+로그인 · 온보딩처럼 한 가지만 하는 흐름도 버튼 묶음 · 폼은 카드 상자에 넣는다(로그인). 대화방 말풍선 화면은 바탕 그대로.
+
+## 4. 모바일에서 쓰는 core
 
 | 필요 | 쓸 것 |
 |---|---|
@@ -53,14 +84,15 @@ const stack = useMobileStack<Page>({ kind: 'list' });   // { top, pages, depth, 
 | 휴대폰 폭을 채우는 입력 칸 | `Input` · `Textarea` · `Select`의 `block` — 화면 CSS로 width를 덮지 않는다 |
 | 원형 진행 · 활동 링 | `RadialProgress fill="var(--nw-cat-N)" size thickness` |
 
-## 4. 데스크톱 모듈을 휴대폰에 — 모듈 옵션으로
+## 5. 데스크톱 모듈을 휴대폰에 — 모듈 옵션으로
 
 화면에서 모듈을 다시 짜지 않는다. 모듈이 휴대폰에서 안 맞으면 **모듈에 옵션을 더한다**(기본값 = 데스크톱 그대로).
 
 | 모듈 | 모바일 옵션 |
 |---|---|
-| `NotificationCenterModule` | `swipe`(밀어 읽음 · 지우기) · `onSettings`(링크 대신 화면 push) · `onOpen` |
-| `TodoModule` | `swipe`(밀어 완료 · 지우기) · `addIn="sheet"` + `addOpen` · `onAddOpenChange`(+ 버튼 → 시트) |
+| `NotificationCenterModule` | `swipe`(밀어 읽음 · 지우기) · `grouped` · `onSettings`(링크 대신 화면 push) · `onOpen` |
+| `TodoModule` | `swipe`(밀어 완료 · 지우기) · `grouped` · `renderSummary` · `addIn="sheet"` + `addOpen` · `onAddOpenChange`(+ 버튼 → 시트) |
+| `ProfileCardModule` | `layout`(parts: header · stats · tabs를 따로 상자에) |
 | `TransactionsModule` | `compact` |
 | 음악 플레이어 | `modules/music-player-parts` — `useMusicPlayer()` 훅 + 조각(MusicArt · MusicCover · MusicSeek · MusicControls · MusicVolume · MusicTrackList). 모듈과 화면이 같은 부품을 다르게 놓는다 |
 | 메신저 · 소셜 | `modules/chat-parts` · `chatData`, `socialData` · `social-art` |
@@ -69,7 +101,7 @@ const stack = useMobileStack<Page>({ kind: 'list' });   // { top, pages, depth, 
 
 부품이 여러 개이고 상태를 나눠 써야 하면(미니 플레이어 + 전체 화면 플레이어) 모듈을 **상태 훅 + 조각**으로 나누고 모듈은 조립만 한다.
 
-## 5. 규칙
+## 6. 규칙
 
 - 터치 우선: 누르는 곳 44px 이상, 움직이는 hover는 `(hover: hover) and (pointer: fine)` 안, 길게 누르기 · 밀기에는 키보드 대안.
 - 폭에 `@media`를 쓰지 않는다 — iframe이 휴대폰 폭이다. 360 · 390 · 430 모두 맞아야 한다.
