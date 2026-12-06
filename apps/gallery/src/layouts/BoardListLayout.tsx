@@ -1,14 +1,15 @@
 /**
  * 게시판 목록(NW-L-BOARD-LIST) — owner: 54
  *
- * 분류 탭(글 수) → 검색 줄(core FilterBar: 검색 범위 + 검색어, 정렬, 쪽당 글 수) → 고정 공지 줄 + 글 표
+ * 분류 탭(글 수) → 목록 줄(core FilterBar: 글 수 · 쪽, 정렬, 쪽당 글 수, 검색 버튼) → 고정 공지 줄 + 글 표
  * (번호 · 제목[댓글] N 첨부 그림 자물쇠 · 글쓴이 · 작성일 · 조회 · 추천) → 쪽 번호(core Pagination).
+ * 검색은 버튼이 여는 대화상자(core Modal: 검색 범위 + 검색어)에서 정하고 [검색]으로 적용한다 — 목록 줄에 결과 수와 지우기.
  * 좁으면 표가 두 줄 카드로(BoardPostTable). 운영자는 분류 관리 대화상자. 글쓰기는 링크(분류를 실어 간다).
  * 주소 &category=로 분류를 열고, 탭을 바꾸면 주소도 조용히 바꾼다(뒤로 가기·보기에서 돌아올 때 그 분류).
  */
 import './board-list.css';
-import { useDeferredValue, useEffect, useRef, useState } from 'react';
-import { Button, EmptyState, FilterBar, Icon, Input, Join, Pagination, Select } from '@neowave/core';
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { Button, EmptyState, FilterBar, Icon, Input, Join, Modal, Pagination, Select } from '@neowave/core';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { formatNumber } from '../shared/format';
 import {
@@ -44,13 +45,18 @@ export function BoardListLayout() {
   const [category, setCategory] = useState(param ?? BOARD_ALL);
   const [field, setField] = useState<BoardSearchField>('titleBody');
   const [query, setQuery] = useState('');
-  const deferred = useDeferredValue(query);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [draftField, setDraftField] = useState<BoardSearchField>('titleBody');
+  const [draftQuery, setDraftQuery] = useState('');
+  const searchFormId = useId();
+  const searchButton = useRef<HTMLElement>(null);
+  const queryInput = useRef<HTMLInputElement>(null);
   const [sort, setSort] = useState<BoardSort>('latest');
   const [perPage, setPerPage] = useState(15);
   const [page, setPage] = useState(1);
   const [managing, setManaging] = useState(false);
   const [message, announce] = useAnnouncer();
-  const tableTop = useRef<HTMLDivElement>(null);
+  const listTop = useRef<HTMLDivElement>(null);
 
   // 주소가 바뀌면(사이드바·보기의 분류 링크) 그 분류로
   useEffect(() => {
@@ -60,8 +66,8 @@ export function BoardListLayout() {
 
   // 지운 분류를 보고 있었으면 전체로
   const active = category === BOARD_ALL || board.categories.some((item) => item.id === category) ? category : BOARD_ALL;
-  const searching = deferred.trim() !== '';
-  const results = filterPosts(board.posts, { categoryId: active, field, query: deferred, sort });
+  const searching = query !== '';
+  const results = filterPosts(board.posts, { categoryId: active, field, query, sort });
   // 검색하지 않을 때는 고정 공지를 맨 위에 따로(모든 쪽), 일반 줄에서는 뺀다
   const pinned = searching ? [] : board.posts.filter((post) => post.pinned).sort((a, b) => b.id - a.id);
   const rows = searching ? results : results.filter((post) => !post.pinned);
@@ -69,11 +75,11 @@ export function BoardListLayout() {
   const current = Math.min(page, totalPages);
   const shown = rows.slice((current - 1) * perPage, current * perPage);
 
-  // 검색 결과 수를 알린다(입력이 멈춘 뒤의 값)
+  // 검색을 적용하면 결과 수를 알린다
   useEffect(() => {
     if (searching) announce(rows.length ? `검색 결과 ${rows.length}개` : '검색 결과가 없습니다');
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [deferred, field, active]);
+  }, [query, field, active]);
 
   const pick = (next: string) => {
     setCategory(next);
@@ -83,7 +89,26 @@ export function BoardListLayout() {
   };
   const turn = (next: number) => {
     setPage(next);
-    tableTop.current?.scrollIntoView({ block: 'nearest' });
+    listTop.current?.scrollIntoView({ block: 'nearest' });
+  };
+  // 대화상자는 지금 적용된 검색에서 시작한다
+  const openSearch = () => {
+    setDraftField(field);
+    setDraftQuery(query);
+    setSearchOpen(true);
+  };
+  const applySearch = (event: FormEvent) => {
+    event.preventDefault();
+    setField(draftField);
+    setQuery(draftQuery.trim());
+    setPage(1);
+    setSearchOpen(false);
+  };
+  // 지우기 버튼이 사라지므로 포커스는 검색 버튼으로
+  const clearSearch = () => {
+    setQuery('');
+    setPage(1);
+    searchButton.current?.focus();
   };
 
   return (
@@ -106,36 +131,41 @@ export function BoardListLayout() {
       <BoardCategoryTabs value={active} onChange={pick} />
 
       <FilterBar
-        role="search"
-        aria-label="글 검색"
+        ref={listTop}
+        className="board-list-bar"
+        aria-label="글 목록 보기"
         search={
-          <Join className="board-list-search">
-            <Select
-              className="board-list-field"
-              size="sm"
-              aria-label="검색 범위"
-              value={field}
-              onChange={(event) => {
-                setField(event.target.value as BoardSearchField);
-                setPage(1);
-              }}
-              options={FIELDS}
-            />
-            <Input
-              className="board-list-query"
-              type="search"
-              size="sm"
-              aria-label="검색어"
-              placeholder="검색어를 입력하세요"
-              leftIcon={<Icon name="search" size={16} />}
-              clearable
-              value={query}
-              onChange={(event) => {
-                setQuery(event.target.value);
-                setPage(1);
-              }}
-            />
-          </Join>
+          <div className="board-list-summary">
+            {searching ? (
+              <span>
+                <strong>‘{query}’</strong> 검색 결과 {formatNumber(rows.length)}개
+              </span>
+            ) : (
+              <span>
+                {active === BOARD_ALL ? '전체' : categoryName(active, board)} 글 {formatNumber(rows.length)}개
+              </span>
+            )}
+            <span className="board-list-page">
+              {current} / {totalPages}쪽
+            </span>
+            {searching && (
+              <Button size="xs" variant="ghost" leftIcon={<Icon name="x" size={14} />} onClick={clearSearch}>
+                검색 지우기
+              </Button>
+            )}
+          </div>
+        }
+        actions={
+          <Button
+            ref={searchButton}
+            size="sm"
+            variant="outline"
+            leftIcon={<Icon name="search" size={16} />}
+            aria-haspopup="dialog"
+            onClick={openSearch}
+          >
+            검색
+          </Button>
         }
       >
         <Select size="sm" aria-label="정렬" value={sort} onChange={(event) => setSort(event.target.value as BoardSort)} options={SORTS} />
@@ -151,26 +181,11 @@ export function BoardListLayout() {
         />
       </FilterBar>
 
-      <div ref={tableTop} className="board-list-summary">
-        {searching ? (
-          <span>
-            <strong>‘{deferred.trim()}’</strong> 검색 결과 {formatNumber(rows.length)}개
-          </span>
-        ) : (
-          <span>
-            {active === BOARD_ALL ? '전체' : categoryName(active, board)} 글 {formatNumber(rows.length)}개
-          </span>
-        )}
-        <span className="board-list-page">
-          {current} / {totalPages}쪽
-        </span>
-      </div>
-
       {(pinned.length > 0 || shown.length > 0) && (
         <BoardPostTable
           posts={shown}
           pinned={pinned}
-          query={deferred}
+          query={query}
           field={field}
           category={active}
           caption={`${active === BOARD_ALL ? '전체' : categoryName(active, board)} 글 목록, ${current}쪽`}
@@ -184,9 +199,9 @@ export function BoardListLayout() {
             size="sm"
             icon={<Icon name="search" />}
             title="찾는 글이 없어요"
-            description={`‘${deferred.trim()}’에 맞는 글이 없습니다. 검색 범위(${FIELDS.find((item) => item.value === field)?.label})나 분류를 바꿔 보세요.`}
+            description={`‘${query}’에 맞는 글이 없습니다. 검색 범위(${FIELDS.find((item) => item.value === field)?.label})나 분류를 바꿔 보세요.`}
             actions={
-              <Button size="sm" variant="surface" onClick={() => setQuery('')}>
+              <Button size="sm" variant="surface" onClick={clearSearch}>
                 검색어 지우기
               </Button>
             }
@@ -220,6 +235,47 @@ export function BoardListLayout() {
         />
       )}
 
+      <Modal
+        open={searchOpen}
+        onClose={() => setSearchOpen(false)}
+        onOpen={() => queryInput.current?.select()}
+        title="글 검색"
+        size="sm"
+        placement="top"
+        footer={
+          <>
+            <Button variant="surface" onClick={() => setSearchOpen(false)}>
+              취소
+            </Button>
+            <Button type="submit" form={searchFormId} color="primary" leftIcon={<Icon name="search" size={16} />}>
+              검색
+            </Button>
+          </>
+        }
+      >
+        <form id={searchFormId} role="search" aria-label="글 검색" onSubmit={applySearch}>
+          <Join className="board-list-search">
+            <Select
+              className="board-list-field"
+              aria-label="검색 범위"
+              value={draftField}
+              onChange={(event) => setDraftField(event.target.value as BoardSearchField)}
+              options={FIELDS}
+            />
+            <Input
+              ref={queryInput}
+              className="board-list-query"
+              type="search"
+              aria-label="검색어"
+              placeholder="검색어를 입력하세요"
+              leftIcon={<Icon name="search" size={16} />}
+              clearable
+              value={draftQuery}
+              onChange={(event) => setDraftQuery(event.target.value)}
+            />
+          </Join>
+        </form>
+      </Modal>
       <BoardCategoryManager open={managing} onClose={() => setManaging(false)} />
       <LiveRegion message={message} />
     </BoardFrame>

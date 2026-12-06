@@ -1,10 +1,15 @@
 /* 게시판 목록(BoardListLayout) + 분류 관리(board-list-categories) — owner: 54. Classes start with board-list-; tokens only.
  * Frame, table, marks and meta are board-shared.css.
  *
- * Motion: rows rise in from core Table/List, the dialog is core Modal, Pagination slides its highlight.
+ * Motion: rows rise in from core Table/List, the search and manager dialogs are core Modal, Pagination slides its highlight.
  */
 
-/* Search: the range Select keeps its width, the query takes the rest (FilterBar gives the Join the spare room) */
+/* List bar (core FilterBar): the count takes the spare room on the left, sort · per page · search button sit at the end */
+.board-list-bar {
+  scroll-margin-top: 16px;
+}
+
+/* Search dialog: the range Select keeps its width, the query takes the rest */
 .board-list-search {
   display: flex;
   width: 100%;
@@ -22,17 +27,17 @@
 .board-list-summary {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
+  align-items: center;
   gap: 4px 12px;
-  margin-bottom: -6px;
   color: var(--nw-ink-muted);
-  font-size: var(--nw-text-xs);
+  font-size: var(--nw-text-sm);
   font-variant-numeric: tabular-nums;
-  scroll-margin-top: 16px;
 }
 .board-list-summary strong {
   color: var(--nw-ink);
+}
+.board-list-page {
+  font-size: var(--nw-text-xs);
 }
 
 .board-list-pages {
