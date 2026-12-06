@@ -11,31 +11,27 @@ body.mb-screen-body {
 
 .mb-app {
   --mb-tab-bar: 0px;
-  --mb-bottom-bar: 0px;
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
+  /* 탭바(fixed) 자리 */
+  padding-bottom: var(--mb-tab-bar);
 }
 .mb-app--tabbed {
   --mb-tab-bar: calc(4rem + env(safe-area-inset-bottom));
-}
-.mb-app--bottom-bar {
-  --mb-bottom-bar: calc(4.5rem + env(safe-area-inset-bottom));
 }
 .mb-app-body {
   display: flex;
   flex: 1;
   flex-direction: column;
   min-width: 0;
-  padding-bottom: calc(var(--mb-tab-bar) + var(--mb-bottom-bar));
 }
 
-/* 화면 하단 고정 막대(구매 버튼, 입력창 …) — 탭바가 있으면 그 위 */
+/* 화면 하단 막대(구매 버튼, 입력창 …). 내용이 짧으면 맨 아래, 길면 화면 아래에 붙는다(sticky — 높이를 몰라도 본문을 가리지 않음).
+   탭바가 있으면 그 위 */
 .mb-app-bottom-bar {
-  position: fixed;
-  right: 0;
+  position: sticky;
   bottom: var(--mb-tab-bar);
-  left: 0;
   z-index: var(--nw-z-sticky);
   display: flex;
   align-items: center;
@@ -53,7 +49,7 @@ body.mb-screen-body {
 .mb-app-fab {
   position: fixed;
   right: 16px;
-  bottom: calc(var(--mb-tab-bar) + var(--mb-bottom-bar) + 16px);
+  bottom: calc(var(--mb-tab-bar) + 16px);
   z-index: var(--nw-z-sticky);
 }
 
