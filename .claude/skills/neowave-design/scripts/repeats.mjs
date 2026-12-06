@@ -119,6 +119,17 @@ const KNOWN = [
       '분류색 --nw-cat-1…6 — 번호를 데이터에 고정, 태그는 Badge category, 점 · 막대는 var(--nw-cat-N), 바탕은 -soft + 글자 -strong. 상태면 상태색, 뜻 없는 장식만 tone',
   },
   {
+    name: '항목 한쪽 변에만 색 띠(border-left · border-top · inset 그림자 · 가장자리 막대)',
+    // 색 있는 한 변 border(2px 이상), inset Npx 0 0 그림자, 가장자리에 붙인 가는 ::before 막대 — 회색 선(--nw-line) · currentColor(화살표) · 점선(지도 경로) · 장식 회색 tone(인용)은 뺀다
+    test: (f) =>
+      /\.css$/.test(f.name) &&
+      (/border-(left|inline-start|right|inline-end|top|block-start)\s*:\s*[2-6]px solid var\(--(nw-(cat|primary|accent|selected|info|success|warning|error|brand)|_tone\)|[a-z]+(-[a-z]+)*-tone\))/.test(f.src) ||
+        /box-shadow\s*:\s*inset (-?[2-6]px 0|0 -?[2-6]px) 0 var\(--(nw-(cat|primary|accent|selected|info|success|warning|error)|_tone\)|[a-z]+(-[a-z]+)*-tone\))/.test(f.src) ||
+        /::before\s*\{[^}]*inset-block:\s*0;[^}]*width:\s*[2-5]px;[^}]*background:\s*var\(--nw-(selected|primary|accent|cat)/.test(f.src)),
+    answer:
+      '띠를 빼고 바탕으로 — 종류는 color-mix(var(--nw-cat-N) 20%, var(--nw-card)) · Status · Badge, 선택은 --nw-selected-soft 바탕(core 메뉴), 멘션 · 경고는 상태색 옅은 바탕',
+  },
+  {
     name: '사이트 틀 화면이 본문 최대 폭 · 양옆 여백 식을 따로 짬',
     // (100cqi - 1200px) / 2 같은 가운데 여백 식, 또는 site-frame 화면의 width: min(100%, …) + margin auto 페이지 상자
     test: (f) =>

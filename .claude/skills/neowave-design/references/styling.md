@@ -28,6 +28,10 @@ core 컴포넌트, 모듈, 레이아웃 CSS 모두에 적용된다. 원문은 `p
   - 회색으로 두는 것: 6개를 넘는 종류(아이콘으로 구분), 사용자가 쓰는 자유 태그, 순서(입문 · 중급 · 심화), 문서 제목, 큰 성과 숫자, 사진 · 커버 · 썸네일 그림(`data-tone` 변주).
   - 상태와 종류를 가른다: 버그 · 환불 · 매진 · 마감 임박은 상태(error · warning · neutral), PDF · 회의 · 트랙은 종류. 상태색을 그림 장식에 쓰지 않는다.
   - 점 · 링 · 진행처럼 `color`(역할)만 받는 core 부품은 `fill="var(--nw-cat-N)"`(Status · RadialProgress), 태그는 Badge `category`.
+- **한쪽 변 색 띠 금지.** 카드 · 줄 · 일정 · 메시지 같은 항목의 한 변에만 색을 두르지 않는다 — `border-left`/`border-inline-start`/`border-top`(2px 이상 색),
+  `box-shadow: inset 3px 0 0 …`, 가장자리에 붙인 3px `::before` 막대 모두. 종류는 바탕(`color-mix(… 20%, var(--nw-card))` 또는 `-soft`) · 점(Status) · Badge로,
+  선택 · 지금 항목은 core 메뉴처럼 `--nw-selected-soft` 바탕(+ `--nw-selected-strong` 글자), 멘션 · 경고 줄은 상태색 옅은 바탕만.
+  띠가 아닌 것은 그대로: 인용(blockquote)의 회색 세로줄, 타임라인 · 트리의 연결선(`--nw-line`), 차트 범례의 선 견본, 재생 위치선.
 - **테마 분기 금지**: 컴포넌트·모듈·레이아웃 CSS에 `[data-theme]`·`[data-nw-mode]`·`[data-nw-theme]`·`[data-nw-brand]` 셀렉터를 쓰지 않는다.
   테마마다 달라야 하면 `tokens.css`에 역할 토큰을 추가(기본값 = 지금 값)하고 테마 파일이 그 값을 정한다.
 - **core CSS는 `@layer components` 안.** 소비자가 레이어 없이 쓴 CSS가 항상 이긴다. 갤러리 모듈·레이아웃 CSS는 레이어 없이 쓴다.
@@ -163,6 +167,10 @@ JS로 색을 읽어야 하면(차트 등) `getPropertyValue` 대신 `resolveColo
   갤러리 미리보기·모듈 카드·레이아웃 예제가 모두 좁은 컨테이너 안에 그려지기 때문이다.
 - 갤러리에서 쓰는 관례적 경계: 약 1024px(사이드 필터 → Drawer), 900px(두 칸 → 한 칸, 사이드 패널 → Drawer), 760px, 560px(모바일 바), 320px까지 깨지지 않게.
 - 터치 대상은 최소 32px(`--nw-control-sm`), 주요 동작은 36px 이상.
+- **자리를 채우는 core 부품(달력 · 진행 막대 · 표 · 입력칸)은 늘이고, 내용 폭으로 줄이지 않는다.** flex 세로 줄의 `align-self: center`·
+  `align-items: center`, `width: fit-content`, `inline-block` 안에 두면 스스로 정한 폭이 없는 부품이 글자 폭으로 쪼그라든다
+  (캘린더 옆 칸의 작은 달력이 256px 칸 안에서 129px가 됐다). 가운데 두고 싶으면 부품 대신 감싼 상자에 `max-width` + `margin-inline: auto`.
+  core 쪽은 그런 자리에서도 무너지지 않게 최소 폭을 둔다(Calendar `min-width: min(100%, 한 달 폭)`).
 - **화면 내용을 감싸는 core 컴포넌트에 `container-type`을 주지 않는다.** 화면의 이름 없는 `@container (max-width…)`가
   화면 대신 그 컴포넌트를 재게 된다(FilterBar를 컨테이너로 만들었더니 1440px에서 칸반이 좁은 배치로 바뀌었다).
   감싸는 컴포넌트는 줄바꿈(`flex-wrap` + `flex-basis`)으로 좁아진다. 화면 쪽 `@container`에는 이름을 붙인다.
