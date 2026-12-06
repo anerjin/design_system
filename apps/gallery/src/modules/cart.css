@@ -40,3 +40,10 @@
   font-size: var(--nw-text-xs);
   text-align: center;
 }
+
+/* plain — 모바일 flush 구역 안: 줄 아래 내용에 상자 안쪽 여백 */
+.cart-plain-foot {
+  display: grid;
+  gap: 12px;
+  padding: 4px 16px 16px;
+}

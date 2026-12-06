@@ -5,10 +5,11 @@ import { ReviewWriteModule } from '../modules/ReviewWriteModule';
 import { won } from '../shared/format';
 import { clock, dateTime, shortDate } from '../shared/time';
 import { notify } from '../shared/toast';
+import { MobileBody, MobileSection } from './mobile-app';
 import { RIDER, TRACK_STEPS, isDone, orderCount, orderTitle, storeById, type FoodOrder } from './mb-food-delivery-data';
 
 /*
- * 주문 — 주문 내역(List: 가게 · 메뉴 · 상태 배지)과 주문 하나(지금 단계 · Steps · 도착 시각 · 라이더 · 메뉴 · 금액).
+ * 주문 — 주문 내역(flush 구역 + List: 가게 · 메뉴 · 상태 배지)과 주문 하나(강조 상자: 지금 단계 · Steps · 도착 시각 / 라이더 / 메뉴 · 금액).
  * 접수 단계에서만 취소(Modal 확인), 받은 뒤에는 리뷰 쓰기(BottomSheet + ReviewWriteModule) · 같은 메뉴 다시 담기.
  */
 
@@ -27,7 +28,8 @@ function StoreThumb({ order, size = 20 }: { order: FoodOrder; size?: number }) {
 export function DeliveryOrders({ orders, onOpenOrder, onBrowse }: { orders: FoodOrder[]; onOpenOrder: (id: string) => void; onBrowse: () => void }) {
   if (!orders.length)
     return (
-      <div className="mb-food-delivery-page">
+      <MobileBody>
+        <MobileSection>
         <EmptyState
           icon={<Icon name="receipt" size={24} />}
           title="주문 내역이 없어요"
@@ -38,10 +40,12 @@ export function DeliveryOrders({ orders, onOpenOrder, onBrowse }: { orders: Food
             </Button>
           }
         />
-      </div>
+        </MobileSection>
+      </MobileBody>
     );
   return (
-    <div className="mb-food-delivery-page">
+    <MobileBody>
+      <MobileSection box="flush">
       <List
         variant="plain"
         aria-label="주문 내역"
@@ -71,7 +75,8 @@ export function DeliveryOrders({ orders, onOpenOrder, onBrowse }: { orders: Food
           };
         })}
       />
-    </div>
+      </MobileSection>
+    </MobileBody>
   );
 }
 
@@ -101,40 +106,30 @@ export function DeliveryOrder({ order, address, onCancel, onReviewed, onReorder,
       : `${clock(etaOf(order))}쯤 ${delivery ? '도착해요' : '준비돼요'}`;
 
   return (
-    <div className="mb-food-delivery-page">
-      <section className="mb-food-delivery-status" aria-labelledby="mb-food-delivery-status">
+    <MobileBody>
+      <MobileSection emphasis boxClassName="mb-food-delivery-status">
         <StoreThumb order={order} size={28} />
-        <h2 id="mb-food-delivery-status" key={`${order.stage}-${!!order.cancelled}`} className="mb-food-delivery-status-now">
+        <h2 key={`${order.stage}-${!!order.cancelled}`} className="mb-food-delivery-status-now" aria-live="polite">
           {headline}
         </h2>
         <p className="mb-food-delivery-muted">{when}</p>
         {!order.cancelled && <Steps steps={steps} currentStep={order.stage} color={arrived ? 'success' : 'primary'} className="mb-food-delivery-steps" />}
-      </section>
+      </MobileSection>
 
       {delivery && !done && order.stage >= 2 && (
-        <div className="mb-food-delivery-rider">
+        <MobileSection title="라이더" boxClassName="mb-food-delivery-rider">
           <Avatar name={RIDER.name} size="md" />
           <div className="mb-food-delivery-line">
-            <strong>라이더 {RIDER.name} 님</strong>
+            <strong>{RIDER.name} 님</strong>
             <span className="mb-food-delivery-muted">{RIDER.vehicle}로 오고 있어요</span>
           </div>
           <Button variant="surface" shape="circle" size="lg" aria-label="라이더에게 전화" onClick={() => notify.info('데모에서는 전화를 걸지 않아요.', { autoClose: 2200 })}>
             <Icon name="phone" size={18} />
           </Button>
-        </div>
+        </MobileSection>
       )}
 
-      <section className="mb-food-delivery-section" aria-labelledby="mb-food-delivery-receipt">
-        <div className="mb-food-delivery-receipt-head">
-          <h2 id="mb-food-delivery-receipt" className="mb-food-delivery-h2">
-            주문 내역
-          </h2>
-          {store && (
-            <Button size="sm" variant="ghost" rightIcon={<Icon name="chevron-right" size={14} />} onClick={onOpenStore}>
-              {store.name}
-            </Button>
-          )}
-        </div>
+      <MobileSection title="주문 내역" action={store ? { label: store.name, onClick: onOpenStore } : undefined} boxClassName="mb-food-delivery-receipt-box">
         <ul className="mb-food-delivery-receipt">
           {order.lines.map((line) => (
             <li key={line.key}>
@@ -160,7 +155,7 @@ export function DeliveryOrder({ order, address, onCancel, onReviewed, onReorder,
             { key: 'to', label: delivery ? '받는 곳' : '받는 방법', value: delivery ? address : `포장 · ${store?.address ?? ''}` },
           ]}
         />
-      </section>
+      </MobileSection>
 
       <div className="mb-food-delivery-actions">
         {!order.cancelled && order.stage === 0 && (
@@ -220,6 +215,6 @@ export function DeliveryOrder({ order, address, onCancel, onReviewed, onReorder,
           />
         )}
       </BottomSheet>
-    </div>
+    </MobileBody>
   );
 }

@@ -26,7 +26,7 @@ import {
 } from './mb-food-delivery-data';
 import { DeliveryOrder, DeliveryOrders } from './mb-food-delivery-orders';
 import { DeliveryStore, MAX_QTY, MenuSheet } from './mb-food-delivery-store';
-import { MobileApp, MobilePage, useMobileStack } from './mobile-app';
+import { MobileApp, MobileBody, MobilePage, MobileSection, useMobileStack } from './mobile-app';
 
 /*
  * NW-MB-FOOD-DELIVERY — 배달 주문. 동네 가게 여섯 곳에서 골라 배달 · 포장으로 주문한다.
@@ -260,14 +260,13 @@ export function FoodDeliveryScreen() {
     case 'cart': {
       const toMin = cartStore && cartMode === 'delivery' ? Math.max(0, cartStore.minOrder - subtotal) : 0;
       showTabs = false;
-      appBar = <AppBar large title="장바구니" subtitle={cartStore && count ? cartStore.name : undefined} onBack={back} />;
+      appBar = <AppBar large title="장바구니" onBack={back} />;
       body = (
-        <div className="mb-food-delivery-page">
+        <MobileBody>
           {cartStore && count > 0 && (
-            <>
+            <MobileSection title="가게" box="flush">
               <List
                 variant="plain"
-                aria-label="담은 가게"
                 items={[
                   {
                     id: 'store',
@@ -284,40 +283,47 @@ export function FoodDeliveryScreen() {
                   },
                 ]}
               />
-              {cartStore.pickupTime && <ModeToggle mode={cartMode} onMode={changeMode} store={cartStore} />}
-            </>
+            </MobileSection>
           )}
-          <CartModule
-            items={cart.lines.map((line) => {
-              const item = menuOf(cartStore, line.itemId);
-              return {
-                id: line.key,
-                name: line.name,
-                option: line.optionText || undefined,
-                price: line.unitPrice,
-                quantity: line.quantity,
-                art: <ThumbArt tone={item?.tone ?? 2} icon={item?.icon ?? 'utensils'} ratio="square" iconSize={20} />,
-              };
-            })}
-            maxQuantity={MAX_QTY}
-            minOrder={cartStore && cartMode === 'delivery' ? cartStore.minOrder : undefined}
-            shippingFee={cartStore && cartMode === 'delivery' ? cartStore.tip : 0}
-            freeShipping={cartStore && cartMode === 'delivery' && cartStore.tip > 0 ? cartStore.freeTipFrom : undefined}
-            shippingLabel="배달팁"
-            checkoutLabel={toMin > 0 ? `${won(toMin)} 더 담으면 배달돼요` : `${won(subtotal + tip)} ${cartMode === 'delivery' ? '배달' : '포장'} 주문하기`}
-            onQuantityChange={setQuantity}
-            onRemove={remove}
-            onCheckout={() => {
-              setCheckoutKey((key) => key + 1);
-              stack.push({ kind: 'checkout' });
-            }}
-            emptyAction={
-              <Button size="sm" variant="surface" onClick={() => goTab('home')}>
-                가게 둘러보기
-              </Button>
-            }
-          />
-        </div>
+          {cartStore && count > 0 && cartStore.pickupTime && (
+            <MobileSection title="받는 방법">
+              <ModeToggle mode={cartMode} onMode={changeMode} store={cartStore} />
+            </MobileSection>
+          )}
+          <MobileSection title={count ? `담은 메뉴 ${count}개` : undefined} box="flush">
+            <CartModule
+              plain
+              items={cart.lines.map((line) => {
+                const item = menuOf(cartStore, line.itemId);
+                return {
+                  id: line.key,
+                  name: line.name,
+                  option: line.optionText || undefined,
+                  price: line.unitPrice,
+                  quantity: line.quantity,
+                  art: <ThumbArt tone={item?.tone ?? 2} icon={item?.icon ?? 'utensils'} ratio="square" iconSize={20} />,
+                };
+              })}
+              maxQuantity={MAX_QTY}
+              minOrder={cartStore && cartMode === 'delivery' ? cartStore.minOrder : undefined}
+              shippingFee={cartStore && cartMode === 'delivery' ? cartStore.tip : 0}
+              freeShipping={cartStore && cartMode === 'delivery' && cartStore.tip > 0 ? cartStore.freeTipFrom : undefined}
+              shippingLabel="배달팁"
+              checkoutLabel={toMin > 0 ? `${won(toMin)} 더 담으면 배달돼요` : `${won(subtotal + tip)} ${cartMode === 'delivery' ? '배달' : '포장'} 주문하기`}
+              onQuantityChange={setQuantity}
+              onRemove={remove}
+              onCheckout={() => {
+                setCheckoutKey((key) => key + 1);
+                stack.push({ kind: 'checkout' });
+              }}
+              emptyAction={
+                <Button size="sm" variant="surface" onClick={() => goTab('home')}>
+                  가게 둘러보기
+                </Button>
+              }
+            />
+          </MobileSection>
+        </MobileBody>
       );
       break;
     }
@@ -326,7 +332,8 @@ export function FoodDeliveryScreen() {
       showTabs = false;
       appBar = <AppBar title={delivery ? '배달 주문' : '포장 주문'} onBack={back} divider="always" />;
       body = (
-        <div className="mb-food-delivery-page">
+        <MobileBody>
+          <MobileSection>
           <CheckoutModule
             key={checkoutKey}
             shipping={delivery}
@@ -366,7 +373,8 @@ export function FoodDeliveryScreen() {
             }
             onComplete={complete}
           />
-        </div>
+          </MobileSection>
+        </MobileBody>
       );
       break;
     }

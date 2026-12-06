@@ -29,7 +29,8 @@ import {
   reviewsFor,
   type Product,
 } from './mb-shop-data';
-import { ShopList, ShopSection } from './mb-shop-parts';
+import { ShopList } from './mb-shop-parts';
+import { MobileBody, MobileSection } from './mobile-app';
 
 /*
  * NEOWAVE 마켓 상품 상세 — 사진 넘기기(Carousel + 점), 이름 · 평점(누르면 리뷰로) · 가격 · 배송,
@@ -52,7 +53,7 @@ export interface ShopProductPageProps {
 
 export function ShopProductPage({ product, wish, onToggleWish, onOpenProduct }: ShopProductPageProps) {
   const uid = useId();
-  const reviewsRef = useRef<HTMLElement>(null);
+  const reviewsRef = useRef<HTMLDivElement>(null);
   const [slide, setSlide] = useState(0);
   const [score, setScore] = useState<number | null>(null);
   const reviews = reviewsFor(product);
@@ -60,8 +61,9 @@ export function ShopProductPage({ product, wish, onToggleWish, onOpenProduct }: 
   const related = PRODUCTS.filter((item) => item.category === product.category && item.id !== product.id);
   const free = product.freeShipping;
 
+  // 리뷰 구역(제목부터)으로 스크롤하고 리뷰 상자에 포커스
   const jumpToReviews = () => {
-    reviewsRef.current?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
+    reviewsRef.current?.closest('section')?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
     reviewsRef.current?.focus({ preventScroll: true });
   };
 
@@ -85,100 +87,97 @@ export function ShopProductPage({ product, wish, onToggleWish, onOpenProduct }: 
         <CarouselDots count={VIEWS.length} index={slide} onSelect={setSlide} itemLabel={(i) => `${VIEWS[i]} 사진`} className="mb-shop-pdp-dots" />
       </div>
 
-      <div className="mb-shop-pdp-info">
-        <p className="mb-shop-muted">{categoryLabel(product.category)} · NEOWAVE</p>
-        <h2 className="mb-shop-pdp-name">{product.name}</h2>
-        <button type="button" className="mb-shop-pdp-rating" onClick={jumpToReviews} aria-label={`평점 ${product.rating}, 리뷰 ${product.reviews}개 보기`}>
-          <ListingRating value={product.rating} count={product.reviews} />
-          <Icon name="chevron-right" size={14} aria-hidden="true" />
-        </button>
-        <ListingPrice price={product.price} listPrice={product.listPrice} rate size="xl" />
-        <DescriptionList
-          size="sm"
-          layout="side"
-          className="mb-shop-pdp-terms"
-          items={[
-            {
-              key: 'ship',
-              label: '배송',
-              value: free ? '무료배송' : `${won(SHIPPING_FEE)} · ${won(FREE_SHIPPING)} 이상 무료`,
-            },
-            {
-              key: 'eta',
-              label: '도착',
-              value: product.inStock ? `오늘 주문하면 내일(${tomorrow()}) 도착` : '재입고 날짜를 정하는 중이에요',
-            },
-            { key: 'colors', label: '색상', value: product.colors.join(' · ') },
-          ]}
-        />
-      </div>
+      <MobileBody>
+        <MobileSection boxClassName="mb-shop-pdp-info">
+          <p className="mb-shop-muted">{categoryLabel(product.category)} · NEOWAVE</p>
+          <h2 className="mb-shop-pdp-name">{product.name}</h2>
+          <button type="button" className="mb-shop-pdp-rating" onClick={jumpToReviews} aria-label={`평점 ${product.rating}, 리뷰 ${product.reviews}개 보기`}>
+            <ListingRating value={product.rating} count={product.reviews} />
+            <Icon name="chevron-right" size={14} aria-hidden="true" />
+          </button>
+          <ListingPrice price={product.price} listPrice={product.listPrice} rate size="xl" />
+        </MobileSection>
 
-      <ShopSection title="상품 정보">
-        <p className="mb-shop-pdp-desc">{product.description}</p>
-        <Accordion
-          variant="flush"
-          headingLevel={3}
-          items={[
-            {
-              id: 'ship',
-              title: '배송 안내',
-              content: `평일 오후 2시까지 주문하면 그날 보내요. ${won(FREE_SHIPPING)} 이상 무료배송, 제주 · 도서 산간은 3,000원이 더 들어요.`,
-            },
-            {
-              id: 'return',
-              title: '교환 · 반품',
-              content: '받은 날부터 7일 안에 내 정보 › 주문 내역에서 신청할 수 있어요. 단순 변심은 왕복 배송비 6,000원이 들어요.',
-            },
-          ]}
-        />
-      </ShopSection>
-
-      <section ref={reviewsRef} tabIndex={-1} className="mb-shop-section mb-shop-pdp-reviews" aria-labelledby={`${uid}-reviews`}>
-        <h2 id={`${uid}-reviews`} className="mb-shop-h2">
-          리뷰 <span className="mb-shop-muted">{product.reviews}</span>
-        </h2>
-        <RatingSummary
-          counts={reviewCounts(product)}
-          average={product.rating}
-          layout="side"
-          size="sm"
-          selected={score}
-          onSelect={setScore}
-        />
-        {shown.length ? (
-          <ul className="mb-shop-reviews">
-            {shown.map((review) => (
-              <li key={review.id} className="mb-shop-review">
-                <div className="mb-shop-review-head">
-                  <Rating value={review.score} readOnly size="xs" aria-label={`${review.score}점`} />
-                  <span className="mb-shop-muted">
-                    {review.name} · {review.daysAgo}일 전 · {review.option}
-                  </span>
-                </div>
-                <p>{review.text}</p>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <EmptyState
+        <MobileSection title="배송 · 옵션">
+          <DescriptionList
             size="sm"
-            variant="dashed"
-            icon={<Icon name="message-square-more" size={20} />}
-            title={`${score}점 리뷰가 아직 없어요`}
-            actions={
-              <Button size="sm" variant="surface" onClick={() => setScore(null)}>
-                전체 리뷰 보기
-              </Button>
-            }
+            layout="side"
+            items={[
+              {
+                key: 'ship',
+                label: '배송',
+                value: free ? '무료배송' : `${won(SHIPPING_FEE)} · ${won(FREE_SHIPPING)} 이상 무료`,
+              },
+              {
+                key: 'eta',
+                label: '도착',
+                value: product.inStock ? `오늘 주문하면 내일(${tomorrow()}) 도착` : '재입고 날짜를 정하는 중이에요',
+              },
+              { key: 'colors', label: '색상', value: product.colors.join(' · ') },
+            ]}
           />
-        )}
-      </section>
+        </MobileSection>
 
-      {related.length > 0 && (
-        <ShopSection title={`${categoryLabel(product.category)} 더 보기`}>
-          <ShopList layout="shelf" label={`${categoryLabel(product.category)} 상품`} products={related} wish={wish} onToggleWish={onToggleWish} onOpen={onOpenProduct} />
-        </ShopSection>
-      )}
+        <MobileSection title="상품 정보">
+          <p className="mb-shop-pdp-desc">{product.description}</p>
+          <Accordion
+            variant="flush"
+            headingLevel={3}
+            className="mb-shop-pdp-more"
+            items={[
+              {
+                id: 'ship',
+                title: '배송 안내',
+                content: `평일 오후 2시까지 주문하면 그날 보내요. ${won(FREE_SHIPPING)} 이상 무료배송, 제주 · 도서 산간은 3,000원이 더 들어요.`,
+              },
+              {
+                id: 'return',
+                title: '교환 · 반품',
+                content: '받은 날부터 7일 안에 내 정보 › 주문 내역에서 신청할 수 있어요. 단순 변심은 왕복 배송비 6,000원이 들어요.',
+              },
+            ]}
+          />
+        </MobileSection>
+
+        <MobileSection title={`리뷰 ${product.reviews}`} className="mb-shop-pdp-reviews">
+          <div ref={reviewsRef} tabIndex={-1} aria-label="리뷰" className="mb-shop-pdp-reviews-box">
+            <RatingSummary counts={reviewCounts(product)} average={product.rating} layout="side" size="sm" selected={score} onSelect={setScore} />
+            {shown.length ? (
+              <ul className="mb-shop-reviews">
+                {shown.map((review) => (
+                  <li key={review.id} className="mb-shop-review">
+                    <div className="mb-shop-review-head">
+                      <Rating value={review.score} readOnly size="xs" aria-label={`${review.score}점`} />
+                      <span className="mb-shop-muted">
+                        {review.name} · {review.daysAgo}일 전 · {review.option}
+                      </span>
+                    </div>
+                    <p>{review.text}</p>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <EmptyState
+                size="sm"
+                variant="dashed"
+                icon={<Icon name="message-square-more" size={20} />}
+                title={`${score}점 리뷰가 아직 없어요`}
+                actions={
+                  <Button size="sm" variant="surface" onClick={() => setScore(null)}>
+                    전체 리뷰 보기
+                  </Button>
+                }
+              />
+            )}
+          </div>
+        </MobileSection>
+
+        {related.length > 0 && (
+          <MobileSection title={`${categoryLabel(product.category)} 더 보기`} box="none">
+            <ShopList layout="shelf" label={`${categoryLabel(product.category)} 상품`} products={related} wish={wish} onToggleWish={onToggleWish} onOpen={onOpenProduct} />
+          </MobileSection>
+        )}
+      </MobileBody>
     </div>
   );
 }

@@ -8,7 +8,7 @@ import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { copyWithToast } from '../shared/clipboard';
 import { won } from '../shared/format';
 import { notify } from '../shared/toast';
-import { MobileApp, MobilePage, useMobileStack } from './mobile-app';
+import { MobileApp, MobileBody, MobilePage, MobileSection, useMobileStack } from './mobile-app';
 import { ShopMe, ShopOrderTracking, ShopOrders, ShopWish } from './mb-shop-account';
 import { ShopCategories, ShopHome, ShopProductList, ShopSearch, filterTitle, type ShopFilter } from './mb-shop-browse';
 import {
@@ -27,7 +27,7 @@ import {
   type ShopLine,
   type ShopOrder,
 } from './mb-shop-data';
-import { ShopList, ShopSection } from './mb-shop-parts';
+import { ShopList } from './mb-shop-parts';
 import { ShopBuyBar, ShopBuySheet, ShopProductPage, type BuyMode } from './mb-shop-product';
 
 /*
@@ -235,40 +235,43 @@ export function ShopApp({ start }: { start: ShopStart }) {
       const fillers = PRODUCTS.filter((p) => p.inStock && !lines.some((row) => row.productId === p.id) && p.price <= Math.max(toFree, 15000))
         .sort((a, b) => a.price - b.price)
         .slice(0, 6);
-      appBar = <AppBar large title="장바구니" subtitle={count ? `상품 ${count}개` : undefined} onBack={stack.depth > 1 ? back : undefined} />;
+      appBar = <AppBar large title="장바구니" onBack={stack.depth > 1 ? back : undefined} />;
       body = (
-        <div className="mb-shop-page">
-          <CartModule
-            items={lines.map((row) => {
-              const product = productById(row.productId) ?? PRODUCTS[0];
-              return {
-                id: row.key,
-                name: product.name,
-                option: row.color,
-                price: product.price,
-                quantity: row.quantity,
-                art: <ThumbArt tone={product.tone} icon={product.icon} ratio="square" iconSize={20} />,
-              };
-            })}
-            freeShipping={FREE_SHIPPING}
-            shippingFee={SHIPPING_FEE}
-            maxQuantity={MAX_QTY}
-            onQuantityChange={setQuantity}
-            onRemove={remove}
-            onCheckout={startCheckout}
-            checkoutLabel={count ? `${won(subtotal + (subtotal >= FREE_SHIPPING ? 0 : SHIPPING_FEE))} 주문하기` : '주문하기'}
-            emptyAction={
-              <Button size="sm" variant="surface" onClick={() => goTab('home')}>
-                쇼핑하러 가기
-              </Button>
-            }
-          />
+        <MobileBody>
+          <MobileSection title={count ? `담은 상품 ${count}개` : undefined} box="flush">
+            <CartModule
+              plain
+              items={lines.map((row) => {
+                const product = productById(row.productId) ?? PRODUCTS[0];
+                return {
+                  id: row.key,
+                  name: product.name,
+                  option: row.color,
+                  price: product.price,
+                  quantity: row.quantity,
+                  art: <ThumbArt tone={product.tone} icon={product.icon} ratio="square" iconSize={20} />,
+                };
+              })}
+              freeShipping={FREE_SHIPPING}
+              shippingFee={SHIPPING_FEE}
+              maxQuantity={MAX_QTY}
+              onQuantityChange={setQuantity}
+              onRemove={remove}
+              onCheckout={startCheckout}
+              checkoutLabel={count ? `${won(subtotal + (subtotal >= FREE_SHIPPING ? 0 : SHIPPING_FEE))} 주문하기` : '주문하기'}
+              emptyAction={
+                <Button size="sm" variant="surface" onClick={() => goTab('home')}>
+                  쇼핑하러 가기
+                </Button>
+              }
+            />
+          </MobileSection>
           {count > 0 && toFree > 0 && fillers.length > 0 && (
-            <ShopSection title="함께 담으면 무료배송" description={`${won(toFree)}만 더 담으면 배송비가 없어요`}>
+            <MobileSection title="함께 담으면 무료배송" description={`${won(toFree)}만 더 담으면 배송비가 없어요`} box="none">
               <ShopList layout="shelf" label="무료배송 채우기 상품" products={fillers} wish={wish} onToggleWish={toggleWish} onOpen={openProduct} />
-            </ShopSection>
+            </MobileSection>
           )}
-        </div>
+        </MobileBody>
       );
       break;
     }
@@ -276,7 +279,8 @@ export function ShopApp({ start }: { start: ShopStart }) {
       showTabs = false;
       appBar = <AppBar title={buyNow ? '바로 구매' : '주문 · 결제'} onBack={back} divider="always" />;
       body = (
-        <div className="mb-shop-page">
+        <MobileBody>
+          <MobileSection>
           <CheckoutModule
             key={checkoutKey}
             items={paying.map((row) => {
@@ -302,7 +306,8 @@ export function ShopApp({ start }: { start: ShopStart }) {
             }
             onComplete={complete}
           />
-        </div>
+          </MobileSection>
+        </MobileBody>
       );
       break;
     case 'me':
