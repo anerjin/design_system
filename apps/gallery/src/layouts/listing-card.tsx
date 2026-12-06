@@ -8,7 +8,7 @@ import { formatNumber, won } from '../shared/format';
  *
  *   <ListingCard media badges wish overlay before title href|onOpen headingLevel foot>{제목 아래 줄들}</ListingCard>
  *     media    썸네일(ThumbArt 등). badges는 왼쪽 위, wish는 오른쪽 위 하트(찜) · 책갈피(저장, kind) 버튼, overlay는 화면이 자리 잡는 것
- *     title    href면 카드 전체를 덮는 링크(포커스 고리는 카드에), onOpen이면 제목만 누르는 버튼
+ *     title    href면 카드 전체를 덮는 링크(포커스 고리는 카드에), onOpen이면 제목만 누르는 버튼(cover면 카드 전체)
  *     before   제목 위 줄(판매자 등), children은 제목 아래 줄, foot은 맨 아래 양 끝 줄
  *   <ListingRating value count extra />   ★ 4.8 (1,284) · extra
  *   <ListingPrice price listPrice rate free from size />   20% ₩39,000 ₩49,000 / 무료 / ₩120,000~
@@ -46,6 +46,11 @@ export interface ListingCardProps {
   href?: string;
   /** href가 없을 때 제목 버튼(빠르게 보기 등) */
   onOpen?: () => void;
+  /**
+   * onOpen 제목 버튼이 카드 전체를 덮는다(href 카드처럼) — 터치 화면에서 그림을 눌러도 열리게.
+   * 하트 · overlay는 그 위에 남는다
+   */
+  cover?: boolean;
   /** @default 'h3' */
   headingLevel?: 'h2' | 'h3';
   /** 맨 아래 줄 — 양 끝으로 벌어진다 */
@@ -55,10 +60,10 @@ export interface ListingCardProps {
   className?: string;
 }
 
-export function ListingCard({ media, badges, wish, overlay, before, title, href, onOpen, headingLevel = 'h3', foot, children, className }: ListingCardProps) {
+export function ListingCard({ media, badges, wish, overlay, before, title, href, onOpen, cover, headingLevel = 'h3', foot, children, className }: ListingCardProps) {
   const Heading = headingLevel;
   return (
-    <article className={cx('listing-card', !!href && 'listing-card--link', className)}>
+    <article className={cx('listing-card', !!href && 'listing-card--link', !href && cover && 'listing-card--cover', className)}>
       <div className="listing-card-media">
         {media}
         {badges && <div className="listing-card-badges">{badges}</div>}

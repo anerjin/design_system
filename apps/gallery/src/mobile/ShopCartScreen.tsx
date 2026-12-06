@@ -1,6 +1,6 @@
-import { MobilePlaceholder } from './mobile-app';
+import { ShopApp } from './mb-shop-app';
 
-/** NW-MB-SHOP-CART — 장바구니·주문 (담당: 4b). 자리표시 — 화면을 만들면 이 파일을 바꾼다. */
+/** NW-MB-SHOP-CART — 장바구니·주문: NEOWAVE 마켓을 장바구니 탭에서 시작한다 — 수량 · 무료배송 채우기 · 결제 · 주문 내역 · 배송 조회. */
 export function ShopCartScreen() {
-  return <MobilePlaceholder title="장바구니·주문" />;
+  return <ShopApp start="cart" />;
 }

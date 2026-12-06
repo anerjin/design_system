@@ -142,3 +142,8 @@
   color: var(--nw-success-strong);
   animation: nw-pop var(--nw-spring-bounce);
 }
+
+/* 배송 방법 · 요청사항 — 고르는 글이 길어 칸이 좁으면(휴대폰) 한 줄에 하나씩 */
+.module-inline-fields.checkout-select-row > * {
+  flex-basis: 13rem;
+}

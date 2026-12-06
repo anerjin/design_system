@@ -1,0 +1,450 @@
+/* NEOWAVE 마켓 (mb-shop-*.tsx) — 쇼핑 홈 · 상품 상세 · 장바구니·주문(NW-MB-SHOP-*) 공용. Scope: .mb-shop-…. tokens only.
+ *
+ *   .mb-shop-page                    한 페이지의 본문(문서가 스크롤 — 안쪽 세로 스크롤 상자 없음)
+ *   .mb-shop-section                 구역: SectionHeading + 내용
+ *   .mb-shop-grid / .mb-shop-shelf   상품 카드(공용 ListingCard) 2열 격자 / 가로로 넘기는 줄(scroll-snap)
+ *   .mb-shop-banners · -banner       홈 배너(Carousel + 점)
+ *   .mb-shop-tile                    분류 타일(홈 한 줄 · 카테고리 격자)
+ *   .mb-shop-pdp-*                   상품 상세: 사진 · 정보 · 리뷰
+ *   .mb-shop-sheet-*                 옵션 시트(BottomSheet) 안
+ *   .mb-shop-me-* · -coming · -order-*   내 정보 · 오고 있는 주문 · 주문 줄
+ *
+ * 폭은 문서 폭 그대로(iframe = 휴대폰) — 360~430px. 누르는 곳은 44px 이상.
+ * Motion: 카드가 차례로 떠오른다(--_i × 40ms, 거리 × --nw-motion), 타일 · 통계 버튼은 누르면 spring-press.
+ * hover 움직임 없음(터치 우선 — 색만).
+ */
+
+.mb-shop-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 28px;
+  padding: 12px 16px 32px;
+}
+
+.mb-shop-muted {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-weight: 400;
+}
+.mb-shop-free {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.mb-shop-end {
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  text-align: center;
+}
+.mb-shop-h2 {
+  margin: 0;
+  font-size: var(--nw-text-lg);
+  font-weight: var(--nw-weight-strong);
+  letter-spacing: var(--nw-tracking-tight);
+}
+.mb-shop-h3 {
+  margin: 0;
+  font-size: var(--nw-text-sm);
+  font-weight: var(--nw-weight-strong);
+}
+.mb-shop-grow {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.mb-shop-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+/* ---- 상품 격자 · 줄 ---------------------------------------------------------- */
+.mb-shop-grid,
+.mb-shop-shelf {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mb-shop-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.mb-shop-shelf {
+  display: grid;
+  grid-auto-columns: min(42%, 11rem);
+  grid-auto-flow: column;
+  gap: 10px;
+  margin-inline: -16px;
+  padding: 2px 16px 4px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: 16px;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.mb-shop-shelf::-webkit-scrollbar {
+  display: none;
+}
+.mb-shop-shelf > li {
+  scroll-snap-align: start;
+}
+.mb-shop-grid > li,
+.mb-shop-shelf > li {
+  min-width: 0;
+  animation: mb-shop-rise var(--nw-duration-base) var(--nw-ease-out) both;
+  animation-delay: calc(var(--_i, 0) * 40ms * var(--nw-motion));
+}
+@keyframes mb-shop-rise {
+  from {
+    opacity: 0;
+    translate: 0 calc(var(--nw-shift-md) * var(--nw-motion));
+  }
+}
+
+/* ---- 홈 ------------------------------------------------------------------- */
+.mb-shop-banners {
+  display: grid;
+  gap: 8px;
+}
+.mb-shop-banner-slide {
+  width: 100%;
+}
+.mb-shop-banner {
+  position: relative;
+  display: grid;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--nw-radius-lg);
+  background: none;
+  color: var(--nw-ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.mb-shop-banner:focus-visible {
+  outline: var(--nw-focus-width) solid var(--nw-focus-color);
+  outline-offset: calc(var(--nw-focus-width) * -1);
+}
+.mb-shop-banner-art {
+  aspect-ratio: 16 / 8;
+}
+.mb-shop-banner-art > svg {
+  translate: 30% -12%;
+}
+.mb-shop-banner-text {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  gap: 2px;
+  padding: 28px 16px 14px;
+  background: linear-gradient(to top, color-mix(in srgb, var(--nw-card) 92%, transparent) 55%, transparent);
+  font-size: var(--nw-text-xs);
+}
+.mb-shop-banner-text > strong {
+  font-size: var(--nw-text-lg);
+  line-height: 1.35;
+}
+.mb-shop-banner-eyebrow {
+  color: var(--nw-ink-muted);
+  font-weight: var(--nw-weight-ui);
+}
+.mb-shop-banner-dots {
+  justify-self: center;
+}
+
+/* 분류 타일 — 홈은 한 줄 다섯 칸, 카테고리는 세 칸 격자 */
+.mb-shop-tiles-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+}
+.mb-shop-tiles-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mb-shop-tile {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 6px;
+  width: 100%;
+  min-height: 44px;
+  padding: 4px 0;
+  border: 0;
+  border-radius: var(--nw-radius-md);
+  background: none;
+  color: var(--nw-ink);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background-color var(--nw-transition-fast),
+    scale var(--nw-spring-press);
+}
+.mb-shop-tile:active {
+  scale: var(--nw-scale-press);
+}
+.mb-shop-tile:focus-visible {
+  outline: var(--nw-focus-width) solid var(--nw-focus-color);
+  outline-offset: var(--nw-focus-offset);
+}
+.mb-shop-tile-art {
+  width: 52px;
+  border-radius: var(--nw-radius-lg);
+}
+.mb-shop-tile-label {
+  font-size: var(--nw-text-xs);
+  font-weight: var(--nw-weight-ui);
+}
+.mb-shop-tiles-grid .mb-shop-tile {
+  gap: 4px;
+  padding: 14px 6px 12px;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-lg);
+  background: var(--nw-card);
+}
+.mb-shop-tiles-grid .mb-shop-tile-label {
+  font-size: var(--nw-text-sm);
+}
+
+/* 목록 위 도구 줄 */
+.mb-shop-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.mb-shop-tools > :first-child {
+  flex: 1;
+}
+.mb-shop-sort {
+  width: auto;
+}
+.mb-shop-search-field {
+  width: 100%;
+}
+.mb-shop-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ---- 상품 상세 ---------------------------------------------------------------- */
+.mb-shop-pdp {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+  padding-bottom: 32px;
+}
+.mb-shop-pdp > :not(.mb-shop-pdp-gallery) {
+  margin-inline: 16px;
+}
+.mb-shop-pdp-gallery {
+  display: grid;
+  gap: 10px;
+}
+.mb-shop-pdp-slide {
+  width: 100%;
+}
+.mb-shop-pdp-figure {
+  width: 100%;
+  margin: 0;
+}
+.mb-shop-pdp-dots {
+  justify-self: center;
+}
+.mb-shop-pdp-info {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+}
+.mb-shop-pdp-info > p {
+  margin: 0;
+}
+.mb-shop-pdp-name {
+  margin: 0;
+  font-size: var(--nw-text-xl);
+  font-weight: var(--nw-weight-strong);
+  letter-spacing: var(--nw-tracking-tight);
+  line-height: 1.35;
+}
+.mb-shop-pdp-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 44px;
+  margin-block: -8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--nw-ink);
+  font: inherit;
+  cursor: pointer;
+}
+.mb-shop-pdp-rating:focus-visible {
+  border-radius: var(--nw-radius-xs);
+  outline: var(--nw-focus-width) solid var(--nw-focus-color);
+  outline-offset: var(--nw-focus-offset);
+}
+.mb-shop-pdp-terms {
+  justify-self: stretch;
+  margin-top: 10px;
+}
+.mb-shop-pdp-desc {
+  margin: 0;
+  font-size: var(--nw-text-sm);
+  line-height: 1.7;
+}
+.mb-shop-pdp-reviews {
+  scroll-margin-top: 72px;
+}
+.mb-shop-pdp-reviews:focus-visible {
+  border-radius: var(--nw-radius-sm);
+  outline: var(--nw-focus-width) solid var(--nw-focus-color);
+  outline-offset: 6px;
+}
+.mb-shop-reviews {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mb-shop-review {
+  padding: 14px 0;
+  border-bottom: var(--nw-divider-width) solid var(--nw-divider-color);
+}
+.mb-shop-review > p {
+  margin: 6px 0 0;
+  font-size: var(--nw-text-sm);
+  line-height: 1.65;
+}
+.mb-shop-review-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+/* ---- 옵션 시트 ---------------------------------------------------------------- */
+.mb-shop-sheet {
+  display: grid;
+  gap: 20px;
+}
+.mb-shop-sheet-field {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.mb-shop-sheet-label {
+  padding: 0;
+  font-size: var(--nw-text-sm);
+  font-weight: var(--nw-weight-ui);
+}
+.mb-shop-sheet-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.mb-shop-sheet-total {
+  padding-top: 14px;
+  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
+  font-size: var(--nw-text-sm);
+}
+.mb-shop-sheet-total > strong {
+  font-size: var(--nw-text-xl);
+  font-variant-numeric: tabular-nums;
+}
+.mb-shop-sheet-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+/* ---- 내 정보 ----------------------------------------------------------------- */
+.mb-shop-me-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.mb-shop-me-head p {
+  margin: 2px 0 0;
+}
+.mb-shop-me-name {
+  font-size: var(--nw-text-lg);
+}
+.mb-shop-me-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.mb-shop-me-stats > button {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-height: 44px;
+  padding: 12px 0;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-lg);
+  background: var(--nw-card);
+  color: var(--nw-ink);
+  font: inherit;
+  cursor: pointer;
+  transition: scale var(--nw-spring-press);
+}
+.mb-shop-me-stats > button:active {
+  scale: var(--nw-scale-press);
+}
+.mb-shop-me-stats > button:focus-visible {
+  outline: var(--nw-focus-width) solid var(--nw-focus-color);
+  outline-offset: var(--nw-focus-offset);
+}
+.mb-shop-me-stats strong {
+  font-size: var(--nw-text-xl);
+  font-variant-numeric: tabular-nums;
+}
+.mb-shop-me-stats span {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+
+.mb-shop-coming {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-lg);
+  background: var(--nw-card);
+}
+.mb-shop-coming-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.mb-shop-coming-head p {
+  margin: 2px 0 0;
+}
+.mb-shop-order-art {
+  flex-shrink: 0;
+  width: 44px;
+}
+.mb-shop-order-line {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.mb-shop-order-line > strong {
+  overflow: hidden;
+  font-size: var(--nw-text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

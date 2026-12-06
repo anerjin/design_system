@@ -1,6 +1,7 @@
 /* 목록 카드 (listing-card.tsx) — 쇼핑몰 · 강의 · 서비스 마켓 공용. Scope: .listing-…. tokens only.
  *
  *   .listing-card[.listing-card--link]   테두리 카드. --link면 제목 링크(::after)가 카드 전체를 덮는다
+ *     --cover                            onOpen 제목 버튼(::after)이 카드 전체를 덮는다(모바일 — 그림을 눌러도 열림)
  *     .listing-card-media                그림 + 왼쪽 위 배지 · 오른쪽 위 하트 · 화면의 overlay
  *     .listing-card-body                 before · 제목 · 줄들 · foot
  *   .listing-rating · .listing-price     평점 줄 · 가격 줄(카드 밖에서도 쓴다)
@@ -34,7 +35,8 @@
     box-shadow: var(--nw-shadow-md);
   }
 }
-.listing-card--link:has(.listing-card-link:focus-visible) {
+.listing-card--link:has(.listing-card-link:focus-visible),
+.listing-card--cover:has(.listing-card-open:focus-visible) {
   box-shadow: var(--nw-focus-ring);
 }
 .listing-card-media {
@@ -97,6 +99,21 @@
   outline: none;
   border-radius: var(--nw-radius-xs);
   box-shadow: var(--nw-focus-ring);
+}
+/* cover: 버튼이 카드 전체를 덮고, 포커스 고리는 카드에 */
+.listing-card--cover .listing-card-open::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.listing-card--cover .listing-card-open {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.listing-card--cover .listing-card-open:focus-visible {
+  box-shadow: none;
 }
 .listing-card-foot {
   display: flex;

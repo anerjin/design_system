@@ -1,6 +1,6 @@
-import { MobilePlaceholder } from './mobile-app';
+import { ShopApp } from './mb-shop-app';
 
-/** NW-MB-SHOP-HOME — 쇼핑 홈 (담당: 4b). 자리표시 — 화면을 만들면 이 파일을 바꾼다. */
+/** NW-MB-SHOP-HOME — 쇼핑 홈: NEOWAVE 마켓을 홈 탭에서 시작한다(찾기 · 배너 · 분류 · 특가 · 추천). 앱은 mb-shop-app. */
 export function ShopHomeScreen() {
-  return <MobilePlaceholder title="쇼핑 홈" />;
+  return <ShopApp start="home" />;
 }

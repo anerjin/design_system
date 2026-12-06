@@ -277,7 +277,7 @@ export function CheckoutModule({
                     <Input id={`${id}-address`} required autoComplete="street-address" value={ship.address} onChange={(e) => setShip({ ...ship, address: e.target.value })} />
                   </Validator>
                   <Input aria-label="상세 주소" placeholder="상세 주소 (선택)" value={ship.detail} onChange={(e) => setShip({ ...ship, detail: e.target.value })} />
-                  <div className="module-inline-fields">
+                  <div className="module-inline-fields checkout-select-row">
                     <div className="module-field">
                       <Label htmlFor={`${id}-method`}>배송 방법</Label>
                       <Select
