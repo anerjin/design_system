@@ -91,6 +91,7 @@ export interface ButtonProps extends ButtonBaseProps {
   /**
    * 버튼 스타일. `color`와 조합해서 쓴다 (예: variant="outline" color="primary").
    * `surface`는 취소·닫기에 사용하는 무채색 표면 버튼이며 `color`보다 우선한다.
+   * `outline`·`dash`는 `color`가 없으면 입력칸과 같은 연한 선(`--nw-line-strong`), 있으면 그 색 선이다.
    * @default 'solid'
    */
   variant?: ButtonVariant;

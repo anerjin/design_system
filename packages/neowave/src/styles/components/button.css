@@ -21,6 +21,10 @@
     --_tone: var(--nw-ink);
     --_on-tone: var(--nw-card);
     --_tone-text: var(--nw-ink);
+    /* Outline/dash frame. Without a color it is the field line (an ink frame stood out next to
+     * inputs); a color class frames in its tone. */
+    --_tone-line: var(--nw-line-strong);
+    --_tone-line-hover: var(--nw-ink-subtle);
 
     /* Painted values (set by color + variant) */
     --_bg: var(--nw-elevated);
@@ -161,6 +165,8 @@
     --_border: var(--_tone);
     --_bg-hover: var(--_tone-hover);
     --_border-hover: var(--_bg-hover);
+    --_tone-line: var(--_tone);
+    --_tone-line-hover: var(--_tone);
   }
 
   /* ---- Variants (declared after colors so they win) ------------------- */
@@ -179,10 +185,10 @@
     --_bg: transparent;
     --_sheen: none;
     --_fg: var(--_tone-text);
-    --_border: var(--_tone);
+    --_border: var(--_tone-line);
     --_bg-hover: color-mix(in srgb, var(--_tone) 10%, transparent);
     --_fg-hover: var(--_tone-text);
-    --_border-hover: var(--_tone);
+    --_border-hover: var(--_tone-line-hover);
   }
   .nw-button.nw-button--dash {
     border-style: dashed;
