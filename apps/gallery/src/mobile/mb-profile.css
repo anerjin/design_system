@@ -1,0 +1,120 @@
+/* 모바일 프로필 (NW-MB-PROFILE, ProfileScreen) — 배치만. 프로필 · 게시물 · 편집 폼 모양은 모듈(프로필 카드 · 소셜 피드 · 내 프로필)이 맡는다.
+ *
+ * Motion
+ * - 탭 · 화면 이동은 MobileApp(mb-page), 격자 칸 진입 · 팔로우 단추는 프로필 카드 모듈.
+ * - 목록 뼈대(Skeleton)가 반짝이다 사람 목록으로 바뀐다.
+ * Reduced motion: core Skeleton · 모듈이 맡는다.
+ */
+.mb-profile-page {
+  min-width: 0;
+  padding-bottom: 24px;
+}
+
+/* ---- 사람 목록 · 사람 찾기 ----------------------------------------------------------------- */
+.mb-profile-people,
+.mb-profile-find,
+.mb-profile-saved,
+.mb-profile-edit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px 16px 0;
+}
+.mb-profile-section {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.mb-profile-section-title {
+  margin: 4px 0 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-weight: var(--nw-weight-medium);
+}
+/* 이름 칸 — 프로필을 여는 단추(줄 안에 팔로우 단추가 있어 줄 전체는 누르지 않는다) */
+.mb-profile-person {
+  display: grid;
+  align-content: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--nw-radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.mb-profile-person:focus-visible {
+  outline: var(--nw-focus-width) solid var(--nw-focus-color);
+  outline-offset: var(--nw-focus-offset);
+}
+.mb-profile-person-name,
+.mb-profile-person-note {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mb-profile-person-name {
+  font-size: var(--nw-text-sm);
+  font-weight: var(--nw-weight-medium);
+}
+.mb-profile-person-note {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.mb-profile-follow {
+  min-width: 6.5rem;
+}
+.mb-profile-note {
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  text-align: center;
+}
+
+/* 목록 뼈대 */
+.mb-profile-skeleton {
+  display: grid;
+  gap: 14px;
+  padding-block: 8px;
+}
+.mb-profile-skeleton-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.mb-profile-skeleton-avatar {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--nw-radius-round);
+}
+.mb-profile-skeleton-line {
+  flex: 1;
+  height: 14px;
+  border-radius: var(--nw-radius-xs);
+}
+
+/* ---- 편집 ---------------------------------------------------------------------------------- */
+.mb-profile-edit-fields {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.mb-profile-edit-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.mb-profile-save {
+  flex: 1;
+}
+
+.mb-profile-gone {
+  margin: 48px 16px;
+}
