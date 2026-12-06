@@ -92,6 +92,22 @@ Menu의 공통 디자인은 `packages/neowave/src/styles/menu.css`에서 관리�
 Indicator 예제는 프라임 숫자 배지, 9방향 배치 비교, 무채색 아바타와 상태 점,
 버튼 배지로 구성합니다. 배지 경계와 아바타 위치 보정은 `styles/examples.css`에서 관리합니다.
 
+## 모바일 — `#/mobile`
+
+상단 **모바일** 탭은 휴대폰 앱 한 개 분량의 화면(`NW-MB-*`)을 종류별(커머스 · 금융 · 소셜 · 생활 · 공통)로 보여 줍니다.
+화면은 core `MockupPhone` 틀 안의 iframe(`#/mobile-screen/NW-MB-<ID>`)에서 돌기 때문에 고정 탭바 · 대화상자 · `100dvh` ·
+문서 스크롤이 휴대폰과 같게 동작합니다. 기기 폭(360 · 390 · 430)은 툴바에서 바꾸고, **새 탭**으로 열면 틀 없이 그대로 —
+휴대폰으로 https://ui.xplay.kr 에 들어가 열면 앱처럼 씁니다. 갤러리의 모드 · 스타일 · 브랜드가 iframe에 그대로 넘어갑니다.
+
+- 목록 `src/mobile/catalog.ts`(`mobileTabs` · `mobileCatalog`), 화면 지도 `src/mobile/screens.ts`(지연 로딩)
+- 화면 `src/mobile/<Name>Screen.tsx` + `mb-<id>.css`(클래스는 `mb-<id>-` 접두사)
+- 공용 틀 `src/mobile/mobile-app.tsx` — `MobileApp`(AppBar · 아래 탭바 Dock · FAB · 아래 막대), `useMobileStack`(화면 안 push/pop · Escape 뒤로 · 스크롤 복원), `MobilePage`
+- 페이지 `src/pages/Mobile.tsx`(종류 탭 · 기기 폭 · 휴대폰 틀) · `src/pages/MobileScreen.tsx`(틀 없는 화면, 부모 테마 따라가기)
+
+화면은 데스크톱 모듈을 그대로 쓰고, 휴대폰에서 다르게 동작할 것은 모듈 옵션으로 둡니다(알림 센터 · 할 일의 `swipe`,
+할 일의 `addIn="sheet"`, 음악 플레이어 부품 `modules/music-player-parts` …). 만드는 법은
+`.claude/skills/neowave-design/references/mobile.md`.
+
 ## 디자인
 
 - 테마: 스타일 5종(neowave·swiss·brutalism·aero·luxury) × 모드(light·dark·system) × 브랜드 색.

@@ -18,6 +18,7 @@ NEOWAVE는 React 디자인 시스템(`packages/neowave`, `@neowave/core`)과 그
 | 컴포넌트 | 재사용 부품(버튼, 탭, 트리, 제안 목록 …). 데이터·문구는 props | `packages/neowave/src/react/<Name>.tsx` + `src/styles/components/<kebab>.css` + 스토리 | `NW-C-<KEBAB>` · `#/c/<kebab>` |
 | 모듈 | 카드 한 장 크기의 동작하는 기능(FAQ, API 키, 로그인 폼 …) | `apps/gallery/src/modules/<Name>Module.tsx` + `<id>.css` | `NW-M-<ID>` · `#/modules?module=NW-M-<ID>` |
 | 레이아웃 | 화면 하나 전체(메일, 팀 메신저, 코드 편집기 …) | `apps/gallery/src/layouts/<Name>Layout.tsx` + `<id>.css` + `<id>-*.tsx` | `NW-L-<ID>` · `#/layout?layout=NW-L-<ID>` |
+| 모바일 화면 | 휴대폰 앱 한 개 분량(쇼핑, 송금, 채팅, 할 일 …) — 휴대폰 틀 iframe | `apps/gallery/src/mobile/<Name>Screen.tsx` + `mb-<id>.css` | `NW-MB-<ID>` · `#/mobile?screen=NW-MB-<ID>` |
 
 **형태·위치는 화면마다, 모양·동작은 한 번만.** 화면의 배치(어디에 몇 칸, 폭, 간격, 순서)는 그 모듈·레이아웃의 고유 CSS로 쓰는 게 맞다.
 그러나 **같은 모양·패턴을 두 번 쓰는 것은 잘못이다.** 빈 상태, 단축키 목록, 별표 토글, 숫자 뱃지, 검색 지우기 버튼처럼
@@ -54,6 +55,7 @@ NEOWAVE는 React 디자인 시스템(`packages/neowave`, `@neowave/core`)과 그
    - core 컴포넌트 → `references/component.md` (TSX·CSS·스토리·테스트 틀, 아이콘, 키보드·ARIA 패턴)
    - 모듈 → `references/module.md`
    - 레이아웃 → `references/layout.md`
+   - 모바일 화면 → `references/mobile.md` (틀 MobileApp · 스택, 모바일 core, 모듈의 모바일 옵션)
    - CSS를 쓰는 모든 경우 → `references/styling.md` (토큰 고르기, 모션 조리법, 테마, 반응형)
 4. **등록** — 빠뜨리면 화면에 안 나오거나 번들에 안 실린다:
    - 컴포넌트: `src/react/index.ts` export(+ type), `components/index.css` @import, `build-css.js` REQUIRED, 스토리(`title: '분류/이름'`, `parameters.gallery`)
@@ -102,6 +104,7 @@ NEOWAVE는 React 디자인 시스템(`packages/neowave`, `@neowave/core`)과 그
 | `references/component.md` | core 컴포넌트를 만들거나 고칠 때 |
 | `references/module.md` | 갤러리 모듈을 만들 때 |
 | `references/layout.md` | 레이아웃(페이지)을 만들 때 |
+| `references/mobile.md` | 모바일 화면(NW-MB-*)을 만들 때 |
 | `references/styling.md` | CSS를 쓸 때 — 토큰·모션·테마·반응형 |
 | `references/verification.md` | 검사 명령, 화면 확인, 커밋 규칙 |
 | `scripts/check.mjs` | 만든 뒤 등록·규칙 검사 |

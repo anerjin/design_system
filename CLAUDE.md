@@ -23,6 +23,7 @@ npm workspaces 모노레포입니다. UI(버튼·메뉴·제목·바탕)는 **�
   - `scripts/` — `build-css.js`(먼저 `check-themes.js`로 테마 계약·대비를 검사), `build-js.js`
   - `tests/` — Vitest + jsdom 단위 테스트(`npm test --workspace=packages/neowave`)
 - **`apps/gallery`** — 카탈로그·문서 Vite 앱(포트 5180). 구조는 `apps/gallery/README.md`
+  - 상단 **모바일** 탭(`#/mobile`, `NW-MB-*`) — 휴대폰 틀 iframe 안의 앱 화면. `src/mobile/`, 만드는 법은 스킬의 `references/mobile.md`
 - **`html_markup/`** — v1 정적 문서 사이트. **레거시이며 현재 패키지와 연결돼 있지 않다**
 - **`.github/workflows/ci.yml`** — 빌드 검증만. 자동 배포 없음. 갤러리는 `npm run deploy:gallery`로 직접
   NAS(https://ui.xplay.kr)에 올린다 — `apps/gallery/README.md`의 "배포"
