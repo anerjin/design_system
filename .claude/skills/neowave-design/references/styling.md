@@ -21,6 +21,13 @@ core 컴포넌트, 모듈, 레이아웃 CSS 모두에 적용된다. 원문은 `p
   콘텐츠에만 쓰는 분류색 `--nw-cat-1…6`뿐이다. 상태색은 상태를 나타낼 때만 쓴다(장식·강조로 쓰지 않는다).
   **콘텐츠가 뜻을 가지면 색으로 말한다**: 완료·진행·마감·증가 같은 상태 → 상태색(Badge `color` soft, Status), 종류·트랙·분야·제품·차트 계열 → 분류색
   (Badge `category={n}` soft, `var(--nw-cat-n)`, `-soft` 바탕 + `-strong` 글자). 같은 종류는 화면 어디서나 같은 번호. 장식 회색 `--nw-tone-*`로 분류를 칠하지 않는다. 강조·선택에는 ink가 아니라 primary·selected 토큰.
+- **데이터 색 정하는 법**(대시보드 · 랜딩 · 도구에서 정한 것):
+  - 번호는 **데이터에 고정**한다(`{ name: '검색', cat: 1 }` 같은 지도). 정렬 · 필터 · 팔레트 순서로 색이 바뀌면 범례와 그림이 어긋난다.
+  - 계열 하나뿐인 차트는 `cat-1`. 지난 기간 · 비교선 · 목표선은 회색 `--nw-ink-subtle`(점선). 지난 날 막대는 `-soft`, 오늘 · 선택은 꽉 찬 `cat-N`.
+  - 한 화면의 분류는 6개까지. 이웃한 번호가 비슷해 보이면(남색 · 보라) 번호를 바꾼다. 색만으로 구분하지 않게 이름 · 아이콘을 함께 둔다.
+  - 회색으로 두는 것: 6개를 넘는 종류(아이콘으로 구분), 사용자가 쓰는 자유 태그, 순서(입문 · 중급 · 심화), 문서 제목, 큰 성과 숫자, 사진 · 커버 · 썸네일 그림(`data-tone` 변주).
+  - 상태와 종류를 가른다: 버그 · 환불 · 매진 · 마감 임박은 상태(error · warning · neutral), PDF · 회의 · 트랙은 종류. 상태색을 그림 장식에 쓰지 않는다.
+  - 점 · 링 · 진행처럼 `color`(역할)만 받는 core 부품은 `fill="var(--nw-cat-N)"`(Status · RadialProgress), 태그는 Badge `category`.
 - **테마 분기 금지**: 컴포넌트·모듈·레이아웃 CSS에 `[data-theme]`·`[data-nw-mode]`·`[data-nw-theme]`·`[data-nw-brand]` 셀렉터를 쓰지 않는다.
   테마마다 달라야 하면 `tokens.css`에 역할 토큰을 추가(기본값 = 지금 값)하고 테마 파일이 그 값을 정한다.
 - **core CSS는 `@layer components` 안.** 소비자가 레이어 없이 쓴 CSS가 항상 이긴다. 갤러리 모듈·레이아웃 CSS는 레이어 없이 쓴다.
@@ -147,6 +154,8 @@ core 컴포넌트, 모듈, 레이아웃 CSS 모두에 적용된다. 원문은 `p
 JS로 색을 읽어야 하면(차트 등) `getPropertyValue` 대신 `resolveColor(el, '--nw-x')` — 토큰 값이 `light-dark(…)` 원문이라서.
 테마 변경은 `observeTheme(el, callback)`으로 듣는다. 앱 쪽 API: `applyAppearance`, `useAppearance`, `themeScript`, `ThemeController axis="theme|mode|brand"`.
 새 스타일 테마를 만드는 일은 `src/styles/themes/README.md`를 따른다(`node scripts/check-themes.js --verbose`).
+테마의 분류색 경고는 0개로 유지한다: 한 모드의 `cat-1…6`은 밝기를 한쪽에 모은다(라이트는 진하게 + 흰 글자, 다크는 밝게 + 검은 글자).
+밝은 원색을 살리는 테마는 `--nw-cat-content`를 검정으로 바꾼다(brutalism). 연회색 분류는 바탕에서 사라진다.
 
 ## 5. 반응형
 

@@ -81,6 +81,8 @@ NEOWAVE는 React 디자인 시스템(`packages/neowave`, `@neowave/core`)과 그
 - 스토리 `title`의 이름 부분에 공백을 넣는다 → 그 이름이 주소·PAGE ID가 된다(`'Data Input/NumberInput'`).
 - React `onSelect`가 Escape keydown 안에서 다시 불려 방금 닫은 목록을 연다 → "열려 있을 때만 갱신" 조건.
 - 스토리에서 존재하지 않는 파일·prop을 쓴다(`./Textarea` → 실제는 `./Input`의 `Textarea`, Avatar는 `initials`). import 전에 `index.ts`를 본다.
+- 종류 · 채널 · 트랙 · 라벨을 장식 회색 `--nw-tone-*`이나 상태색으로 칠한다 → 분류색 `--nw-cat-N`, 번호는 데이터에 고정(Badge `category`, Status · RadialProgress `fill`).
+  상태(완료 · 오류 · 마감)만 상태색, 뜻 없는 그림만 tone. 진행 막대는 기본 primary — `accent`(잉크) 아님. 자세히는 `styling.md`의 팔레트 · 데이터 색.
 - 확인을 너무 많이 한다. 같은 스크린샷 비교를 몇 번씩 돌리지 않는다 — 커밋 먼저, 확인은 한 번, 고칠 것은 다음 커밋.
 - 빈 상태·결과 화면(아이콘 원 + 제목 + 설명 + 버튼)을 화면 CSS로 짠다 → core `EmptyState`(`variant`·`size`·`align`, 결과 화면은 `color`).
 - 단축키 목록을 `<dl>` + `Kbd`로 짠다 → core `ShortcutList`(`groups`, 대안 키는 배열 항목, 조합은 배열 안 배열, 차례·다른 동작은 `between`).

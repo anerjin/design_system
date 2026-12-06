@@ -24,7 +24,7 @@
 | 표(정렬·선택·고정 헤더) | `Table` — 카드 한 칸처럼 좁으면 `List` |
 | 한 줄에 여러 칸인 목록(이름·설명·버튼) | `List` (`items` 모드, 행마다 클래스·애니메이션이 필요하면 children 모드 + `nw-list__row`/`nw-list__grow`) |
 | 지표 숫자 | `Stat`(카드 안에서는 `bare`, 작은 카드 하나에 지표 하나면 `size="sm"` — 값이 카드 폭을 따라 줄고 설명이 줄바꿈, 증감 알약 `items[].delta` — `{ value, format, goodWhen }`) · KPI 카드 줄은 갤러리 `layouts/MetricCards.tsx` · 차트 `Chart`(Chart.js, 색은 토큰, 카드 제목과 겹치면 `hideTitle`) · 범례 `Legend`(색을 안 주면 Chart 계열 순서, `onToggle`이면 켜고 끄는 버튼) |
-| 진행률 | `Progress`(라벨·막대·값 한 줄 `layout="inline"`, 단계 폼의 "3 / 8"은 `layout="inline" showValue formatValue` — 막대 옆 글자를 화면 CSS로 만들지 않는다, 칸 나뉜 막대·비밀번호 강도 `segments`) · 원형 `RadialProgress` · 단계 `Steps` · 시간 흐름 `Timeline` |
+| 진행률 | `Progress`(라벨·막대·값 한 줄 `layout="inline"`, 단계 폼의 "3 / 8"은 `layout="inline" showValue formatValue` — 막대 옆 글자를 화면 CSS로 만들지 않는다, 칸 나뉜 막대·비밀번호 강도 `segments`) · 원형 `RadialProgress`(종류를 칠하면 `fill="var(--nw-cat-N)"`) · 단계 `Steps` · 시간 흐름 `Timeline`. 목표까지의 진행은 기본(primary) 색 — `accent`(잉크)로 칠하지 않는다. 상태를 뜻할 때만 상태색 |
 | 상태 점 / 글자 붙은 상태 / 안 읽은 수·개수 | `Status` / `Badge` / `Badge count={n} max={99}`(한 자리면 원, 넘으면 `99+`) |
 | 분류 태그(트랙·분야·종류·제품 — 상태가 아닌 구분) | `Badge category={1…6} variant="soft"`(분류색 `--nw-cat-N` 짝). 같은 종류는 늘 같은 번호. 직접 칠하면 `var(--nw-cat-N-soft)` 바탕 + `var(--nw-cat-N-strong)` 글자, 점·막대는 `var(--nw-cat-N)`(Status `fill`) |
 | 사람 | `Avatar`(`name`이면 이니셜 자동, `size` 2xs~xl — `--_size`를 덮지 않는다) · 겹친 줄 `AvatarGroup` · 아바타+이름+한 줄 `AvatarLabel` · 알림 수 `Indicator` |
@@ -83,6 +83,7 @@
 | `keyboard.ts` | `isTypingTarget(target, { except })` — 전역 단축키가 입력칸을 비켜설 때 | 화면마다 다른 `isTyping` 복사 |
 | `hash.ts` | `layoutPage(pageId, params)` 레이아웃 주소, `hashParam(name)`, `useHashParam(name)`(hashchange를 따라간다) | 화면마다 `location.hash.split('?')` |
 | `size.ts` | `useElementWidth(ref)` 요소 폭 — 좁을 때 다른 것을 그릴 때만(패널 → Drawer) · `useElementSize(ref)` 폭·높이(캔버스 맞춤) | 화면마다 `new ResizeObserver`. 배치만 바뀌면 `@container` |
+| `tokens.ts` | `useTokenColors(ref, names)` — `--nw-*` 색을 캔버스 차트(chart.js)가 읽는 `rgb()`로, 모드 · 테마가 바뀌면 다시 읽는다. 계열 · 도넛 조각을 분류색으로 칠할 때 | 화면마다 `resolveColor` + `observeTheme` 복사본 |
 | `upload.ts` | `useUploads({ max, maxBytes, … })` → `files`·`add`·`remove`·`uploading` — 진행 막대와 함께 올라가는 가짜 올리기 | 화면마다 타이머로 진행률 |
 | `reorder.ts` | `useReorder({ ids, onMove, … })` → `rowProps`·`handleProps`(끌기 + ↑↓·Home/End), `moveWithin` — 세로 목록 순서 바꾸기 | 화면마다 드래그 계산 |
 | `mention.ts` | `useMentions({ candidates, value, onChange, fieldRef, listId })` — @로 사람 고르기(core Suggestions), 본문은 core `MentionText` | 화면마다 @ 정규식·캐럿 계산 |

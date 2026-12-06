@@ -39,6 +39,8 @@
 굵기 3개(`--landing-weight-body` 400 · `-title` 600 · `-display` 700), 글자색 2개(`--nw-ink` · `--nw-ink-muted`),
 크기 `--landing-text-hero/-figure/-title/-lead/-body/-small/-caption` + 섹션 제목은 core SectionHeading lg. 더 강조하려고 굵기를 올리지 않고
 크기나 색으로 나눈다. 화면 CSS에 굵기 · 크기 · 자간 숫자를 쓰면 check.mjs가 ✗로 잡는다(포스터 같은 그림 글자는 그 줄에 `/* art */`).
+이 범위가 core 역할 토큰도 잇는다 — `--nw-weight-body`(입력 · 설명 · AvatarLabel 설명), `--nw-heading-weight`(Card · Modal · 모듈 제목),
+`--nw-display-weight`(SectionHeading 제목 · Stat 값). 그래서 core 부품도 세 굵기 안에 들어온다. 모듈 CSS의 큰 숫자도 `var(--nw-display-weight)`로 쓴다(숫자 800 금지).
 
 끝나면 `node .claude/skills/neowave-design/scripts/check.mjs layout <id>`.
 

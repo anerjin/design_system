@@ -122,6 +122,8 @@ export default Thing;
 - `className`은 맨 뒤에 합치고 `...props`를 루트에 펼친다(소비자가 `id`, `aria-*`, `style`, 이벤트를 넘길 수 있게).
   루트에서 쓰는 이벤트(`onMouseDown` 등)는 꺼내서 **소비자 핸들러를 먼저 부르고** 자기 일을 한다.
 - 크기 단계는 `xs | sm | md | lg | xl`에서 고른다. 다섯 단계를 다 지원하면 `utils.ts`의 `Size`를, 일부만 지원하면 `<Name>Size = 'sm' | 'md' | 'lg'`를 export한다(Tree·Tabs가 그렇다). 색은 `Color`/`StatusColor` 타입을 재사용.
+  콘텐츠의 종류를 칠할 수 있어야 하는 표시 부품(점 · 링 · 막대)은 `fill?: string`(아무 CSS 색, 보통 `var(--nw-cat-N)`)을 더한다 —
+  인라인 `--_tone`으로 넘겨 `color`보다 이기게 하고 소비자 `style`은 합친다(Status · RadialProgress가 기준). 태그형은 `category?: 1…6` 리터럴 룩업(Badge).
 - **입력 필드형 컴포넌트**(텍스트·숫자·검색처럼 안에 네이티브 `<input>`이 있고 바깥 껍데기가 있는 것)는 `Input.tsx`·`input.css`를 기준으로 한다:
   `className`은 껍데기에, **`ref`와 나머지 props(`id`, `name`, `aria-*`, `onChange` …)는 안쪽 `<input>`에** 준다 — 그래야 `<label htmlFor>`·폼·접근성 이름이 필드에 닿는다.
   껍데기의 상태는 안쪽 컨트롤에서 읽는다: `:focus-within`(포커스 링), `:has(> input:disabled)`, `:has(> input[aria-invalid='true'])`. `is-*`·`data-*`로 따로 들지 않는다.
