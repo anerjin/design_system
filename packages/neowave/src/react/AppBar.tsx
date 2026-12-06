@@ -91,6 +91,7 @@ function scrollParent(node: HTMLElement): HTMLElement | null {
  * 모바일 화면 위의 머리(`<header>` 랜드마크): 뒤로 · 앞 버튼, 제목과 작은 글, 오른쪽 버튼.
  * 기본으로 화면 위에 붙어 있고(sticky) 본문이 밑으로 스크롤되면 아래선이 생긴다.
  * `large`면 큰 제목이 머리 아래에 있다가 스크롤하면 머리 밑으로 들어가고, 그때 머리에 작은 제목이 나타난다.
+ * 바탕은 페이지 색(`--nw-canvas`) — 카드 묶음 바탕(`--nw-canvas-grouped`) 화면이면 조상에 `--nw-app-bar-bg`를 준다.
  *
  * @example
  * ```tsx

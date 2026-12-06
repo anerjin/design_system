@@ -18,6 +18,9 @@
  * height animation, no layout shift. When the row is mostly hidden the bar's small title
  * fades up in and the divider appears.
  *
+ * Background: the page colour at 88% + blur, so content shows faintly as it scrolls under. The page colour is
+ * --nw-canvas; a screen on the grouped background sets --nw-app-bar-bg: var(--nw-canvas-grouped) on an ancestor.
+ *
  * Motion: the small title fades in and rises --nw-shift-sm (x --nw-motion), the large title
  * fades out, the divider fades — all --nw-transition-fast. Reduced motion keeps the fades.
  */
@@ -25,7 +28,8 @@
   .nw-app-bar {
     --_bar-h: var(--nw-app-bar-height);
     --_large-h: 3.25rem;
-    --_bg: color-mix(in srgb, var(--nw-canvas) 88%, transparent);
+    /* 페이지 바탕과 같은 색 — 카드 묶음 바탕(--nw-canvas-grouped) 위면 --nw-app-bar-bg로 맞춘다 */
+    --_bg: color-mix(in srgb, var(--nw-app-bar-bg, var(--nw-canvas)) 88%, transparent);
     --_divider: transparent;
 
     display: block;

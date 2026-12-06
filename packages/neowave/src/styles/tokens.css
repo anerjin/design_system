@@ -78,6 +78,9 @@
     --nw-elevated: light-dark(#f3f3f3, #262626); /* alternate sections, sidebars, hover fills, zebra rows */
     --nw-surface: light-dark(#e5e5e5, #303030); /* sunken fills: tracks, skeletons, inactive segments */
     --nw-card: light-dark(#ffffff, #171717); /* cards, popovers, inputs, menus */
+    /* page background where content is grouped into cards (mobile app screens, settings): a step darker than
+       --nw-card in both modes — the light alternate fill in light, the page canvas in dark. Themes follow their own. */
+    --nw-canvas-grouped: light-dark(var(--nw-elevated), var(--nw-canvas));
     --nw-card-hover: light-dark(#fafafa, #1f1f1f);
     --nw-overlay: light-dark(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.6)); /* modal / drawer backdrop */
 
