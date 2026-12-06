@@ -141,15 +141,13 @@ export function ProfileCardModule({
   };
 
   const followers = stats.followers + (following ? 1 : 0);
-  /** 팔로워 · 팔로잉 이름 — onOpenPeople이면 숫자 칸 전체를 덮는 단추(profile-card.css) */
-  const peopleTitle = (list: ProfilePeopleList, title: string, count: number) =>
-    onOpenPeople ? (
-      <button type="button" className="profile-card-stat-open" aria-label={`${title} ${count.toLocaleString('ko-KR')}명 보기`} onClick={() => onOpenPeople(list)}>
-        {title}
-      </button>
-    ) : (
-      title
-    );
+  /** 팔로워 · 팔로잉 칸 — onOpenPeople이면 칸 전체가 버튼(core Stat item onClick) */
+  const peopleItem = (list: ProfilePeopleList, title: string, count: number) => ({
+    id: list,
+    title,
+    value: count.toLocaleString('ko-KR'),
+    ...(onOpenPeople && { label: `${title} ${count.toLocaleString('ko-KR')}명 보기`, onClick: () => onOpenPeople(list) }),
+  });
 
   // 게시물이 없으면 빈 상태, 미디어가 없으면 그 탭을 뺀다
   const defaultTabs: TabItem[] = [
@@ -277,11 +275,11 @@ export function ProfileCardModule({
       <Stat
         bare
         countUp
-        className={cx('profile-card-stats', onOpenPeople && 'profile-card-stats--open')}
+        className="profile-card-stats"
         items={[
           { id: 'posts', title: '게시물', value: stats.posts.toLocaleString('ko-KR') },
-          { id: 'followers', title: peopleTitle('followers', '팔로워', followers), value: followers.toLocaleString('ko-KR') },
-          { id: 'following', title: peopleTitle('following', '팔로잉', stats.following), value: stats.following.toLocaleString('ko-KR') },
+          peopleItem('followers', '팔로워', followers),
+          peopleItem('following', '팔로잉', stats.following),
         ]}
       />
 

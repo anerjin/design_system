@@ -227,39 +227,6 @@
   display: grid;
   justify-content: space-between;
 }
-/* onOpenPeople: the 팔로워 · 팔로잉 titles are buttons whose ::after covers the whole figure (a 44px+ target) */
-.profile-card-stats--open .nw-stat__item {
-  position: relative;
-}
-.profile-card-stat-open {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-.profile-card-stat-open::after {
-  content: '';
-  position: absolute;
-  inset: -6px -10px;
-  border-radius: var(--nw-radius-md);
-  transition: background-color var(--nw-transition-fast);
-}
-.profile-card-stat-open:focus-visible {
-  outline: none;
-}
-.profile-card-stat-open:focus-visible::after {
-  box-shadow: var(--nw-focus-ring-inset);
-}
-.profile-card-stat-open:active::after {
-  background: var(--nw-card-hover);
-}
-@media (hover: hover) and (pointer: fine) {
-  .profile-card-stat-open:hover::after {
-    background: color-mix(in srgb, var(--nw-card-hover) 60%, transparent);
-  }
-}
 
 /* ---- Mutual followers -------------------------------------------------- */
 .profile-card-mutuals {

@@ -177,7 +177,7 @@ export function ProfileScreen() {
       ? undefined
       : [
           { id: 'profile', icon: <Icon name="user-round" size="1em" />, label: '프로필', active: tab === 'profile', onClick: () => switchTab('profile') },
-          { id: 'find', icon: <Icon name="user-round-plus" size="1em" />, label: '사람 찾기', active: tab === 'find', onClick: () => switchTab('find') },
+          { id: 'find', icon: <Icon name="user-plus" size="1em" />, label: '사람 찾기', active: tab === 'find', onClick: () => switchTab('find') },
           { id: 'saved', icon: <Icon name="bookmark" size="1em" />, label: '저장됨', active: tab === 'saved', onClick: () => switchTab('saved') },
         ];
 
