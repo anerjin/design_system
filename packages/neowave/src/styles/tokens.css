@@ -366,6 +366,8 @@
     --nw-space-section: clamp(80px, 12vh, 140px);
     --nw-space-gutter: clamp(20px, 5vw, 80px);
     --nw-container: min(1280px, 90vw);
+    /* AppBar 막대 높이(안전 영역 제외) — 그 아래에 붙는 sticky 요소의 top에 */
+    --nw-app-bar-height: 3.5rem;
 
     /* ---- Motion ----------------------------------------------------------------
      * Rules (styles/README.md "모션"):

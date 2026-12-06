@@ -23,7 +23,7 @@
  */
 @layer components {
   .nw-app-bar {
-    --_bar-h: 3.5rem;
+    --_bar-h: var(--nw-app-bar-height);
     --_large-h: 3.25rem;
     --_bg: color-mix(in srgb, var(--nw-canvas) 88%, transparent);
     --_divider: transparent;
