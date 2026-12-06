@@ -15,9 +15,9 @@
  * 대비 (neowave와 테마마다, 라이트·다크 각각):
  *   - 글자 4.5:1 — ink·ink-muted·역할 strong 글자를 canvas·elevated·card 위에, 역할 content를 채움·hover 채움 위에
  *   - 포커스 3:1 — focus-color를 canvas·card 위에
- *   - 범주색 3:1은 경고만(neowave의 회색 범주도 못 미친다)
+ *   - 범주색은 경고만 — cat-N 3:1(바탕 위), cat-N-strong 4.5:1(cat-N-soft 위), cat-content 4.5:1(cat-N 위). 모든 테마가 0개를 유지한다
  * 값은 tokens.css(neowave) 위에 테마 선언을 얹어 푼다. `light-dark(a, b)`는 모드에 따라 고르고, 반투명 색은 아래 표면에 합성한다.
- * 풀 수 없는 값(color-mix 등)은 건너뛰고 알린다.
+ * color-mix(in srgb, A p%, B)는 푼다. 그 밖에 풀 수 없는 값은 건너뛰고 알린다.
  */
 
 import fs from 'node:fs';

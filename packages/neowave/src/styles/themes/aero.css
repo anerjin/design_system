@@ -42,13 +42,13 @@
     --nw-style-selected-hover: light-dark(#0f68c4, #6cb5f7);
     --nw-style-selected-soft: light-dark(rgb(30 144 255 / 0.14), rgb(74 163 245 / 0.2));
 
-    /* Categories: sky, leaf, water, navy, lime, sun */
-    --nw-cat-1: light-dark(#1479e0, #4aa3f5);
-    --nw-cat-2: light-dark(#2e9e3e, #5fcf6a);
-    --nw-cat-3: light-dark(#0e8f9c, #3fd0dc);
+    /* Categories: sky, leaf, water, navy, lime, sun — deep enough for white type in light */
+    --nw-cat-1: light-dark(#126fce, #4aa3f5);
+    --nw-cat-2: light-dark(#23832f, #5fcf6a);
+    --nw-cat-3: light-dark(#0b7a85, #3fd0dc);
     --nw-cat-4: light-dark(#0b2540, #e8f4ff);
-    --nw-cat-5: light-dark(#5b8f1f, #a8d86b);
-    --nw-cat-6: light-dark(#c06500, #ffad4d);
+    --nw-cat-5: light-dark(#4a7a17, #a8d86b);
+    --nw-cat-6: light-dark(#a85800, #ffad4d);
 
     /* Shape: neowave is already round; boxes a little softer */
     --nw-radius-lg: 22px;

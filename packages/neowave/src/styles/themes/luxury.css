@@ -39,11 +39,11 @@
     --nw-style-selected-hover: light-dark(#7e6335, #cbb38b);
     --nw-style-selected-soft: light-dark(rgb(138 109 59 / 0.1), rgb(194 165 111 / 0.14));
 
-    /* Categories: bronze, ink, warm grays, a deep green */
+    /* Categories: bronze, ink, warm grays, a deep green, an oxblood */
     --nw-cat-1: light-dark(#8a6d3b, #c2a56f);
     --nw-cat-2: light-dark(#1b1b1b, #f2efe8);
     --nw-cat-3: light-dark(#7a746b, #8f897f);
-    --nw-cat-4: light-dark(#b8b1a5, #4a4640);
+    --nw-cat-4: light-dark(#7a2e3a, #c98a94);
     --nw-cat-5: light-dark(#2f4a3a, #8fb39c);
     --nw-cat-6: light-dark(#5c5852, #aaa49b);
 

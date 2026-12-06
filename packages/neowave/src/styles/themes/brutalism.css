@@ -39,13 +39,14 @@
     --nw-style-selected-hover: light-dark(#333333, #d4d4d4);
     --nw-style-selected-soft: light-dark(#fff2a8, rgb(255 222 3 / 0.18));
 
-    /* Categories: flat loud hues, each ≥ 3:1 on its canvas */
+    /* Categories: flat loud hues, each ≥ 3:1 on its canvas — black type on the solid fills */
     --nw-cat-1: light-dark(#2f6bff, #6b9bff);
     --nw-cat-2: light-dark(#ff4d4d, #ff6b6b);
-    --nw-cat-3: light-dark(#00a676, #2ed39a);
-    --nw-cat-4: light-dark(#000000, #fafafa);
+    --nw-cat-3: light-dark(#009e6f, #2ed39a);
+    --nw-cat-4: light-dark(#ff3d9e, #ff80bf);
     --nw-cat-5: light-dark(#9b5de5, #b388ff);
     --nw-cat-6: light-dark(#d46a00, #ffa94d);
+    --nw-cat-content: #000000;
 
     /* Shape: small radii, rectangular buttons; badges and tracks keep their pill */
     --nw-radius-xs: 2px;
