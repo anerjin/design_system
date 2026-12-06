@@ -33,7 +33,7 @@ export interface ProfileCardModuleProps {
   /** 팔로우 중인지. 주면 제어 — 바뀔 때 onFollowingChange */
   following?: boolean;
   onFollowingChange?: (next: boolean) => void;
-  /** 팔로우 단추 대신 놓을 단추(내 프로필의 "프로필 편집" …). 링크 복사 단추는 그대로 */
+  /** 팔로우 단추 대신 놓을 단추(내 프로필의 "프로필 편집" …). null이면 팔로우 단추 없이. 링크 복사 단추는 그대로 */
   actions?: ReactNode;
   /** 아래 탭 (기본: 게시물 · 미디어 · 좋아요(비공개)) — 격자는 `ProfileTileGrid`로 */
   tabs?: TabItem[];
@@ -151,19 +151,28 @@ export function ProfileCardModule({
       title
     );
 
+  // 게시물이 없으면 빈 상태, 미디어가 없으면 그 탭을 뺀다
   const defaultTabs: TabItem[] = [
     {
       key: 'posts',
       label: '게시물',
       icon: <Icon name="layout-grid" size={14} />,
-      content: <ProfileTileGrid tiles={profile.posts} onOpen={onOpenTile} />,
+      content: profile.posts.length ? (
+        <ProfileTileGrid tiles={profile.posts} onOpen={onOpenTile} />
+      ) : (
+        <EmptyState size="sm" icon={<Icon name="image" />} title="아직 게시물이 없어요" description={`${person.name}님이 사진을 올리면 여기에 보여요.`} />
+      ),
     },
-    {
-      key: 'media',
-      label: '미디어',
-      icon: <Icon name="play" size={14} />,
-      content: <ProfileTileGrid tiles={profile.media} onOpen={onOpenTile} />,
-    },
+    ...(profile.media.length
+      ? [
+          {
+            key: 'media',
+            label: '미디어',
+            icon: <Icon name="play" size={14} />,
+            content: <ProfileTileGrid tiles={profile.media} onOpen={onOpenTile} />,
+          },
+        ]
+      : []),
     {
       key: 'likes',
       label: '좋아요',
@@ -204,7 +213,7 @@ export function ProfileCardModule({
           >
             <Icon name="link" size={16} />
           </Button>
-          {actions ?? (
+          {actions !== undefined ? actions : (
             <Shine radius="pill" className="profile-card-shine">
               <Button
                 color={following ? undefined : 'primary'}

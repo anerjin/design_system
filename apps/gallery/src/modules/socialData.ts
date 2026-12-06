@@ -368,3 +368,32 @@ export function postOfTile(tile: ProfileTile, profile: SocialProfile, now: numbe
     url: `${profile.url}/${tile.id}`,
   };
 }
+
+/** 게시물을 프로필 격자 칸으로 */
+export const tileOfPost = (item: SocialPost): ProfileTile => ({
+  id: item.id,
+  title: item.alt,
+  art: item.art,
+  likes: item.likes + (item.liked ? 1 : 0),
+  comments: item.comments.length,
+});
+
+/** 사람의 프로필 — 정하윤 · 나는 준비된 프로필, 나머지는 그 사람이 올린 게시물로 만든다 */
+export function profileOf(person: SocialPerson, posts: readonly SocialPost[] = []): SocialProfile {
+  if (person.id === HAYOON_PROFILE.person.id) return HAYOON_PROFILE;
+  if (person.id === SOCIAL_ME.id) return MY_PROFILE;
+  const own = posts.filter((item) => item.author.id === person.id);
+  const seed = [...person.id].reduce((sum, char) => sum + char.charCodeAt(0), 0);
+  return {
+    person,
+    bio: person.bio ?? '',
+    site: `neowave.social/${person.handle}`,
+    joined: `${2018 + (seed % 6)}년 ${1 + (seed % 12)}월 가입`,
+    location: own.find((item) => item.place)?.place ?? '서울',
+    url: `https://neowave.social/${person.handle}`,
+    stats: { posts: own.length + (seed % 40), followers: 120 + seed * 3, following: 80 + (seed % 150) },
+    mutuals: [],
+    posts: own.map(tileOfPost),
+    media: [],
+  };
+}
