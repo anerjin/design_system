@@ -1,0 +1,106 @@
+/* 메뉴 한 줄 (food-menu-row.tsx) — 메뉴 주문 레이아웃 · 모바일 배달 주문 공용. Scope: .food-menu-row…. tokens only.
+ *
+ *   button.food-menu-row[aria-disabled]   두 칸: 글 | 정사각 그림(96px). 품절이면 흐리고 그림 위에 '품절'
+ *     --compact                           좁은 칸(한 칸 목록 · 휴대폰): 그림 80px, 여백 12px
+ *     .food-menu-row-text                 이름(+ 뱃지) · 설명(두 줄) · 가격(+ 담은 수 배지)
+ *     .food-menu-row-art                  ThumbArt + 품절 덮개
+ *
+ * Motion: 누르면 살짝 눌린다(× --nw-motion), 고운 포인터 hover에서 테두리 · 그림자, 그림이 살짝 커진다.
+ * 담은 수 배지는 바뀔 때마다 튄다(key → nw-pop). 줄의 등장(차례로 떠오름)은 목록을 가진 화면이 맡는다.
+ */
+.food-menu-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 96px;
+  align-items: start;
+  gap: 14px;
+  width: 100%;
+  padding: 14px;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-lg);
+  background: var(--nw-card);
+  color: var(--nw-ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    border-color var(--nw-transition-fast),
+    box-shadow var(--nw-transition-fast),
+    scale var(--nw-spring-press);
+}
+.food-menu-row:focus-visible {
+  outline: var(--nw-focus-width) solid var(--nw-focus-color);
+  outline-offset: var(--nw-focus-offset);
+}
+.food-menu-row:active:not([aria-disabled]) {
+  scale: calc(1 - 0.015 * var(--nw-motion));
+}
+.food-menu-row[aria-disabled] {
+  cursor: not-allowed;
+}
+.food-menu-row[aria-disabled] .food-menu-row-text {
+  opacity: 0.55;
+}
+@media (hover: hover) and (pointer: fine) {
+  .food-menu-row:not([aria-disabled]):hover {
+    border-color: var(--nw-line-strong);
+    box-shadow: var(--nw-shadow-hover);
+  }
+  .food-menu-row:not([aria-disabled]):hover .food-menu-row-thumb {
+    scale: calc(1 + 0.05 * var(--nw-motion));
+  }
+}
+.food-menu-row-text {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.food-menu-row-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  font-size: var(--nw-text-base);
+}
+.food-menu-row-desc {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-sm);
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.food-menu-row-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.food-menu-row-taken {
+  animation: nw-pop var(--nw-spring-bounce) both;
+}
+.food-menu-row-art {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--nw-radius-md);
+}
+.food-menu-row-thumb {
+  transition: scale var(--nw-spring-pop);
+}
+.food-menu-row-soldout {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--nw-canvas) 60%, transparent);
+  font-size: var(--nw-text-sm);
+  font-weight: 700;
+}
+
+.food-menu-row--compact {
+  grid-template-columns: minmax(0, 1fr) 80px;
+  gap: 12px;
+  padding: 12px;
+}

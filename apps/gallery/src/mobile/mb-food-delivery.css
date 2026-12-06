@@ -1,0 +1,301 @@
+/* 배달 주문 (FoodDeliveryScreen · mb-food-delivery-*.tsx) — NW-MB-FOOD-DELIVERY. Scope: .mb-food-delivery-…. tokens only.
+ *
+ *   .mb-food-delivery-page            한 페이지의 본문(문서가 스크롤 — 안쪽 세로 스크롤 상자 없음)
+ *   .mb-food-delivery-address         홈 AppBar 제목 자리의 배달 주소 버튼(누르면 주소 시트)
+ *   .mb-food-delivery-kinds           종류 칩 한 줄 — 가로로 넘긴다
+ *   .mb-food-delivery-stores · -card  가게 카드(공용 ListingCard cover) 한 칸 목록. --off = 준비 중 · 포장 안 됨(그림이 흐림)
+ *   .mb-food-delivery-store-*         가게: 표지 위로 겹치는 가게 카드, 메뉴 묶음 칩(AppBar 아래에 붙음), 묶음 · 메뉴 줄(공용 FoodMenuRow)
+ *   .mb-food-delivery-status · -rider · -receipt   주문 현황: 지금 단계(바뀔 때 떠오름) · Steps · 라이더 · 주문 내역
+ *
+ * 폭은 문서 폭 그대로(iframe = 휴대폰) — 360~430px. 누르는 곳은 44px 이상.
+ * Motion: 가게 카드 · 메뉴 줄이 차례로 떠오른다(nw-rise-in × --_i, 거리 × --nw-motion), 지금 단계 글자는 바뀔 때마다 떠오른다.
+ * hover 움직임 없음(터치 우선).
+ */
+
+.mb-food-delivery-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 20px;
+  padding: 12px 16px 32px;
+}
+
+.mb-food-delivery-muted {
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-weight: 400;
+}
+.mb-food-delivery-h2 {
+  margin: 0;
+  font-size: var(--nw-text-lg);
+  font-weight: var(--nw-weight-strong);
+  letter-spacing: var(--nw-tracking-tight);
+}
+.mb-food-delivery-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.mb-food-delivery-line {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.mb-food-delivery-line > strong {
+  overflow: hidden;
+  font-size: var(--nw-text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mb-food-delivery-thumb {
+  flex-shrink: 0;
+  width: 44px;
+}
+.mb-food-delivery-num {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.mb-food-delivery-grow {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.mb-food-delivery-chips {
+  display: flex;
+  gap: 8px;
+}
+.mb-food-delivery-chips:not(.mb-food-delivery-jump) {
+  flex-wrap: wrap;
+}
+
+/* ---- 홈 ------------------------------------------------------------------- */
+.mb-food-delivery-address {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--nw-radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.mb-food-delivery-address > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mb-food-delivery-address > svg {
+  flex-shrink: 0;
+}
+.mb-food-delivery-address:focus-visible {
+  outline: var(--nw-focus-width) solid var(--nw-focus-color);
+  outline-offset: var(--nw-focus-offset);
+}
+
+.mb-food-delivery-kinds {
+  display: flex;
+  gap: 8px;
+  margin-inline: -16px;
+  padding: 2px 16px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.mb-food-delivery-kinds::-webkit-scrollbar {
+  display: none;
+}
+.mb-food-delivery-kinds > * {
+  flex: none;
+}
+
+.mb-food-delivery-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.mb-food-delivery-sort {
+  width: auto;
+}
+
+.mb-food-delivery-stores,
+.mb-food-delivery-menu,
+.mb-food-delivery-receipt {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mb-food-delivery-stores {
+  display: grid;
+  gap: 16px;
+}
+.mb-food-delivery-menu {
+  display: grid;
+  gap: 10px;
+}
+.mb-food-delivery-stores > li,
+.mb-food-delivery-menu > li {
+  display: grid;
+  min-width: 0;
+  animation: nw-rise-in var(--nw-spring-pop) calc(var(--_i, 0) * var(--nw-stagger)) both;
+}
+.mb-food-delivery-terms {
+  margin: 0;
+  font-size: var(--nw-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+.mb-food-delivery-card-art {
+  transition: opacity var(--nw-transition-fast);
+}
+.mb-food-delivery-card--off .mb-food-delivery-card-art {
+  opacity: 0.45;
+}
+
+/* ---- 가게 ------------------------------------------------------------------ */
+.mb-food-delivery-store {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  padding: 0 16px 32px;
+}
+/* 표지 · 묶음 칩 줄은 화면 끝까지 */
+.mb-food-delivery-cover {
+  width: calc(100% + 32px);
+  margin-inline: -16px;
+  aspect-ratio: 16 / 7;
+}
+.mb-food-delivery-store-head {
+  position: relative;
+  display: grid;
+  gap: 14px;
+  margin-top: -56px;
+  padding: 16px;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-lg);
+  background: var(--nw-card);
+  box-shadow: var(--nw-shadow-sm);
+}
+.mb-food-delivery-store-title {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.mb-food-delivery-store-title > div {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.mb-food-delivery-store-name {
+  margin: 0;
+  font-size: var(--nw-text-xl);
+  font-weight: var(--nw-weight-strong);
+  letter-spacing: var(--nw-tracking-tight);
+  line-height: 1.35;
+}
+
+/* 메뉴 묶음 칩 — AppBar 아래에 붙어 따라온다. 묶음 제목은 칩 줄 아래에 멈춘다 */
+.mb-food-delivery-jump {
+  position: sticky;
+  top: var(--nw-app-bar-height);
+  z-index: calc(var(--nw-z-sticky) - 1);
+  margin-inline: -16px;
+  padding: 8px 16px;
+  overflow-x: auto;
+  background: color-mix(in srgb, var(--nw-canvas) 92%, transparent);
+  scrollbar-width: none;
+}
+.mb-food-delivery-jump::-webkit-scrollbar {
+  display: none;
+}
+.mb-food-delivery-jump > * {
+  flex: none;
+}
+.mb-food-delivery-anchor {
+  scroll-margin-top: calc(var(--nw-app-bar-height) + 64px);
+}
+.mb-food-delivery-anchor:focus-visible {
+  border-radius: var(--nw-radius-xs);
+  outline: var(--nw-focus-width) solid var(--nw-focus-color);
+  outline-offset: 4px;
+}
+.mb-food-delivery-sheet-note {
+  margin-bottom: 16px;
+}
+
+/* ---- 장바구니 · 주소 ---------------------------------------------------------- */
+.mb-food-delivery-addresses {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  margin: 0 0 20px;
+  padding: 0;
+  border: 0;
+}
+
+/* ---- 주문 현황 ---------------------------------------------------------------- */
+.mb-food-delivery-status {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding: 20px 16px;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-lg);
+  background: var(--nw-card);
+}
+.mb-food-delivery-status > .mb-food-delivery-thumb {
+  width: 52px;
+  margin-bottom: 4px;
+}
+.mb-food-delivery-status-now {
+  margin: 0;
+  font-size: var(--nw-text-2xl);
+  font-weight: var(--nw-weight-strong);
+  letter-spacing: var(--nw-tracking-tight);
+  animation: nw-rise-in var(--nw-spring-pop) both;
+}
+.mb-food-delivery-steps {
+  justify-self: stretch;
+  margin-top: 8px;
+}
+
+.mb-food-delivery-rider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 12px 12px 16px;
+  border-radius: var(--nw-radius-lg);
+  background: var(--nw-elevated);
+}
+.mb-food-delivery-rider > .mb-food-delivery-line {
+  flex: 1;
+}
+
+.mb-food-delivery-receipt-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.mb-food-delivery-receipt > li {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: var(--nw-divider-width) solid var(--nw-divider-color);
+  font-size: var(--nw-text-sm);
+}
+.mb-food-delivery-receipt .mb-food-delivery-line > strong {
+  white-space: normal;
+}
+.mb-food-delivery-actions {
+  display: grid;
+  gap: 8px;
+}
+.mb-food-delivery-actions:empty {
+  display: none;
+}

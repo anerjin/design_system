@@ -12,6 +12,7 @@ import { useElementWidth } from '../shared/size';
 import { notify } from '../shared/toast';
 import { DetailSection } from './detail-page';
 import { FoodCartPanel, type FoodOrderState } from './food-order-cart';
+import { FoodMenuRow } from './food-menu-row';
 import { CATEGORIES, FOOD_ORDER_ID, MENU, STORE, TRACK_STEPS, menuById, menuIn, type FoodCategory, type FoodMode } from './food-order-data';
 import { SectionNav, useSectionSpy } from './section-nav';
 import { SiteFrame } from './site-frame';
@@ -26,6 +27,8 @@ import { ThumbArt } from './thumb-art';
  */
 
 const NARROW = 960;
+/** 이 폭 이하: 메뉴 줄 한 칸 · 작은 그림 */
+const COMPACT = 560;
 const MAX_QTY = 20;
 
 const sectionId = (uid: string, id: FoodCategory) => `${uid}-sec-${id}`;
@@ -144,41 +147,16 @@ export function FoodOrderLayout() {
     const taken = inCart(entry.id);
     return (
       <li key={entry.id} className="food-order-item-wrap" style={{ '--_i': index } as CSSProperties}>
-        <button
-          type="button"
-          className="food-order-item"
-          aria-disabled={entry.soldOut || undefined}
-          aria-haspopup="dialog"
-          onClick={(event) => {
-            if (entry.soldOut) return announce(`${entry.name}은 지금 품절이에요.`);
+        <FoodMenuRow
+          item={entry}
+          taken={taken}
+          compact={width > 0 && width <= COMPACT}
+          onSoldOut={() => announce(`${entry.name}은 지금 품절이에요.`)}
+          onOpen={(event) => {
             openerRef.current = event.currentTarget;
             setItem(entry);
           }}
-        >
-          <span className="food-order-item-text">
-            <span className="food-order-item-name">
-              <strong>{entry.name}</strong>
-              {entry.badges?.map((badge) => (
-                <Badge key={badge} size="sm" variant={badge === '인기' ? 'solid' : 'outline'}>
-                  {badge}
-                </Badge>
-              ))}
-            </span>
-            {entry.description && <span className="food-order-item-desc">{entry.description}</span>}
-            <span className="food-order-item-price">
-              {won(entry.price)}
-              {taken > 0 && (
-                <Badge key={taken} size="sm" variant="soft" className="food-order-item-taken">
-                  {taken}개 담음
-                </Badge>
-              )}
-            </span>
-          </span>
-          <span className="food-order-item-art">
-            <ThumbArt tone={entry.tone ?? 2} icon={entry.icon} ratio="square" iconSize={30} className="food-order-item-thumb" />
-            {entry.soldOut && <span className="food-order-item-soldout">품절</span>}
-          </span>
-        </button>
+        />
       </li>
     );
   };
