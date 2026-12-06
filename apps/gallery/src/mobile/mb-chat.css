@@ -1,0 +1,116 @@
+/* 모바일 채팅 (NW-MB-CHAT) — 클래스는 모두 mb-chat- 접두사. 목록 줄 · 말풍선은 메신저 모듈(chat.css) 그대로.
+ *
+ * Motion
+ * - 탭을 바꾸면 본문이 살짝 떠오른다(nw-rise-in). 대화방은 MobilePage push(오른쪽에서), 뒤로는 즉시.
+ * - 친구 · 설정 동작 줄은 core List 누르는 행(바탕이 hover · 누름에 맞춰 바뀐다).
+ * - 말풍선 · 입력 중 점 · 안 읽음 수 튐은 core · 모듈이 맡는다.
+ * Reduced motion: 거리 · scale은 × --nw-motion(0) — 페이드만 남는다.
+ */
+
+/* ---- 탭 본문(채팅 · 친구 · 설정) ------------------------------------------------------- */
+.mb-chat-home {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 12px;
+  padding: 12px 12px 20px;
+  animation: nw-rise-in var(--nw-transition-base) backwards;
+}
+.mb-chat-meta {
+  margin: 0 4px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.mb-chat-list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 친구 한 줄 — core List(plain, 누르는 행) 안의 이름 · 상태 두 줄 */
+.mb-chat-person {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.mb-chat-person-name {
+  overflow: hidden;
+  font-size: var(--nw-text-base);
+  font-weight: var(--nw-weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mb-chat-person-sub {
+  overflow: hidden;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mb-chat-person-go {
+  color: var(--nw-ink-muted);
+}
+
+/* ---- 설정 ---------------------------------------------------------------------------- */
+.mb-chat-settings {
+  display: grid;
+  gap: 20px;
+  padding-top: 4px;
+}
+.mb-chat-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.mb-chat-group-title {
+  margin: 0 4px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-weight: var(--nw-weight-medium);
+}
+.mb-chat-sort {
+  display: grid;
+  gap: 8px;
+}
+.mb-chat-sort-label {
+  font-size: var(--nw-text-sm);
+  font-weight: var(--nw-weight-medium);
+}
+
+/* ---- 대화방 — 문서가 스크롤한다. 메시지가 적으면 아래(입력창 쪽)에 붙는다 ---------------- */
+.mb-chat-room {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 8px 12px 12px;
+  /* 이전 메시지를 앞에 붙일 때 보던 자리는 화면이 직접 맞춘다(브라우저 스크롤 고정과 겹치지 않게) */
+  overflow-anchor: none;
+}
+.mb-chat-older {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  padding-block: 4px 8px;
+}
+.mb-chat-older > .nw-alert {
+  justify-self: stretch;
+}
+.mb-chat-start {
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.mb-chat-log {
+  margin-top: auto;
+}
+
+/* 아래 입력창(MobileApp bottomBar) — core Composer 한 줄 배치가 막대 폭을 채운다 */
+.mb-chat-composer {
+  flex: 1;
+  min-width: 0;
+}
+.mb-chat-composer [hidden] {
+  display: none;
+}

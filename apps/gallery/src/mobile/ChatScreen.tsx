@@ -1,6 +1,412 @@
-import { MobilePlaceholder } from './mobile-app';
+import './mb-chat.css';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  Avatar,
+  Button,
+  EmptyState,
+  Icon,
+  Input,
+  Join,
+  List,
+  Modal,
+  SettingRow,
+  Toggle,
+  type DockItem,
+} from '@neowave/core';
+import { LiveRegion, useAnnouncer } from '../shared/announce';
+import { scrollBehavior } from '../shared/motion';
+import { notify } from '../shared/toast';
+import { ChatContactRow, useChatThreads } from '../modules/chat-parts';
+import { olderChatMessages, type ChatConversation } from '../modules/chatData';
+import { MobileApp, MobilePage, useMobileStack } from './mobile-app';
+import { ChatRoom, ChatRoomComposer, type OlderState } from './mb-chat-room';
 
-/** NW-MB-CHAT — 채팅 (담당: e4). 자리표시 — 화면을 만들면 이 파일을 바꾼다. */
+/**
+ * NW-MB-CHAT — 채팅. 탭바(채팅 · 친구 · 설정), 대화 목록 → 대화방(push), 보내는 중 → 전송됨 → 읽음,
+ * 불안정한 대화의 첫 전송 실패 → 다시 보내기, 입력 중 → 답장, 파일 보내기, 이전 메시지 불러오기(처음 한 번 실패하는 대화 있음).
+ * 대화 상태 · 목록 줄 · 말풍선은 메신저 모듈(NW-M-CHAT)과 같은 조각(modules/chat-parts).
+ */
+
+type Tab = 'chats' | 'friends' | 'settings';
+type Page = { kind: 'home' } | { kind: 'room'; id: string };
+type Sort = 'recent' | 'unread';
+
+/** 아직 대화가 없는 친구 — 친구 탭에서 누르면 대화가 생긴다 */
+const NEW_FRIENDS: ChatConversation[] = [
+  {
+    id: 'jiho',
+    name: '한지호',
+    initials: '지호',
+    color: 'neutral',
+    subtitle: '백엔드 개발',
+    online: true,
+    unread: 0,
+    replies: [{ from: '한지호', text: '안녕하세요! 반가워요. 무엇이든 편하게 물어보세요.' }],
+    messages: [],
+  },
+  {
+    id: 'serin',
+    name: '오세린',
+    initials: '세린',
+    color: 'accent',
+    subtitle: '콘텐츠 기획',
+    online: false,
+    unread: 0,
+    replies: [{ from: '오세린', text: '늦게 봤어요! 내일 오전에 이야기 나눠요.' }],
+    messages: [],
+  },
+];
+
+const SORTS: { value: Sort; label: string }[] = [
+  { value: 'recent', label: '최근 대화순' },
+  { value: 'unread', label: '안 읽은 대화 먼저' },
+];
+
+const lastAt = (item: ChatConversation) => item.messages[item.messages.length - 1]?.at ?? 0;
+
+interface BarSpec {
+  title: string;
+  subtitle?: ReactNode;
+  onBack?: () => void;
+  actions?: ReactNode;
+  large?: boolean;
+}
+
 export function ChatScreen() {
-  return <MobilePlaceholder title="채팅" />;
+  const stack = useMobileStack<Page>({ kind: 'home' });
+  const room = stack.top.kind === 'room' ? stack.top.id : '';
+  const [tab, setTab] = useState<Tab>('chats');
+  const [query, setQuery] = useState('');
+  const [sort, setSort] = useState<Sort>('recent');
+  const [showPreview, setShowPreview] = useState(true);
+  const [enterSends, setEnterSends] = useState(true);
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const [older, setOlder] = useState<Record<string, OlderState>>({});
+  const [confirmClear, setConfirmClear] = useState(false);
+  const [announcement, announce] = useAnnouncer();
+  const olderFailed = useRef<Record<string, boolean>>({});
+  const opened = useRef('');
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const homeRef = useRef<HTMLDivElement>(null);
+
+  const { conversations, setConversations, patch, typing, send, retry, totalUnread } = useChatThreads({
+    viewing: room,
+    onFailed: () => announce('메시지를 보내지 못했어요. 다시 보내기를 눌러 주세요.'),
+  });
+  const active = conversations.find((item) => item.id === room);
+  const typer = room ? typing[room] : undefined;
+
+  /* ---- 스크롤: 대화방은 문서 맨 아래(새 메시지), 이전 메시지를 앞에 붙이면 보던 자리 그대로 ---- */
+  const lastId = active?.messages[active.messages.length - 1]?.id ?? '';
+  const seen = useRef({ room: '', lastId: '', typer: '' as string | undefined });
+  const anchor = useRef<{ height: number; y: number } | null>(null);
+  // useMobileStack의 스크롤 되살리기 다음에 돈다(같은 컴포넌트, 선언 순서)
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    if (!room) {
+      seen.current = { room: '', lastId: '', typer: undefined };
+      return;
+    }
+    if (anchor.current) {
+      window.scrollTo({ top: anchor.current.y + root.scrollHeight - anchor.current.height });
+      anchor.current = null;
+    }
+    const before = seen.current;
+    const entered = before.room !== room;
+    if (entered || before.lastId !== lastId || (typer && before.typer !== typer))
+      window.scrollTo({ top: root.scrollHeight, behavior: entered ? 'auto' : scrollBehavior() });
+    seen.current = { room, lastId, typer };
+  }, [room, lastId, typer, active?.messages.length]);
+
+  // 페이지가 바뀌면 제목으로(대화방), 목록으로 돌아오면 방금 연 대화 줄로 포커스
+  useLayoutEffect(() => {
+    if (room) titleRef.current?.focus({ preventScroll: true });
+    else if (opened.current) homeRef.current?.querySelector<HTMLElement>(`[data-chat-id="${opened.current}"]`)?.closest('li')?.querySelector<HTMLElement>('button')?.focus({ preventScroll: true });
+  }, [room]);
+
+  const open = (id: string) => {
+    opened.current = id;
+    stack.push({ kind: 'room', id });
+  };
+  const openFriend = (friend: ChatConversation) => {
+    if (!conversations.some((item) => item.id === friend.id)) setConversations((current) => [friend, ...current]);
+    open(friend.id);
+  };
+  const switchTab = (next: Tab) => {
+    setTab(next);
+    stack.reset();
+    window.scrollTo({ top: 0 });
+  };
+
+  const loadOlder = (conversation: ChatConversation) => {
+    const id = conversation.id;
+    setOlder((current) => ({ ...current, [id]: 'loading' }));
+    window.setTimeout(() => {
+      // 데모: 마케팅팀은 처음 한 번 연결이 끊긴다
+      if (id === 'marketing' && !olderFailed.current[id]) {
+        olderFailed.current[id] = true;
+        setOlder((current) => ({ ...current, [id]: 'error' }));
+        announce('이전 메시지를 불러오지 못했어요.');
+        return;
+      }
+      const list = olderChatMessages(conversation);
+      const root = document.documentElement;
+      anchor.current = { height: root.scrollHeight, y: window.scrollY };
+      if (list.length) patch(id, (item) => ({ ...item, messages: [...list, ...item.messages] }));
+      setOlder((current) => ({ ...current, [id]: 'done' }));
+      announce(list.length ? `이전 메시지 ${list.length}개를 불러왔어요.` : '더 이전 메시지가 없어요.');
+    }, 700);
+  };
+
+  const readAll = () => {
+    setConversations((current) => current.map((item) => ({ ...item, unread: 0 })));
+    notify.success('모든 대화를 읽음으로 표시했어요.');
+  };
+  const clearAll = () => {
+    setConversations((current) => current.map((item) => ({ ...item, unread: 0, messages: [] })));
+    setOlder(Object.fromEntries(conversations.map((item) => [item.id, 'done' as const])));
+    setDrafts({});
+    setConfirmClear(false);
+    notify.success('대화 기록을 모두 지웠어요.');
+  };
+
+  /* ---- 목록 ---- */
+  const q = query.trim();
+  const chats = conversations
+    // 메시지가 있는 대화만 — 비어 있는 상대는 친구 탭에서 연다
+    .filter((item) => item.messages.length > 0 && (!q || item.name.includes(q)))
+    .sort((a, b) => (sort === 'unread' ? Number(b.unread > 0) - Number(a.unread > 0) : 0) || lastAt(b) - lastAt(a));
+  const friends = [
+    ...conversations.filter((item) => !item.members),
+    ...NEW_FRIENDS.filter((friend) => !conversations.some((item) => item.id === friend.id)),
+  ].sort((a, b) => Number(b.online) - Number(a.online) || a.name.localeCompare(b.name, 'ko'));
+  const onlineCount = friends.filter((item) => item.online).length;
+
+  // AppBar(4b) 연결 자리 — core AppBar가 오면 MobileApp에 appBar={<AppBar {...bar} />} 한 줄로 잇고, 아래 nw-sr-only 제목은 지운다
+  const bar: BarSpec = active
+    ? {
+        title: active.name,
+        subtitle: typer
+          ? `${active.members ? `${typer}님이 ` : ''}입력 중…`
+          : active.members
+            ? `${active.subtitle} · ${active.members.join(', ')}`
+            : `${active.online ? '온라인' : '자리 비움'} · ${active.subtitle}`,
+        onBack: stack.pop,
+      }
+    : tab === 'chats'
+      ? {
+          title: '채팅',
+          large: true,
+          actions: (
+            <Button variant="ghost" shape="circle" size="lg" aria-label="새 대화" title="새 대화" onClick={() => switchTab('friends')}>
+              <Icon name="pencil" size={20} />
+            </Button>
+          ),
+        }
+      : tab === 'friends'
+        ? { title: '친구', subtitle: `${friends.length}명 · 온라인 ${onlineCount}명`, large: true }
+        : { title: '설정', large: true };
+
+  // Dock badge(4b)가 오면 채팅 탭에 badge: totalUnread
+  const tabBar: DockItem[] | undefined = active
+    ? undefined
+    : [
+        { id: 'chats', icon: <Icon name="message-circle" size="1em" />, label: '채팅', active: tab === 'chats', onClick: () => switchTab('chats') },
+        { id: 'friends', icon: <Icon name="users" size="1em" />, label: '친구', active: tab === 'friends', onClick: () => switchTab('friends') },
+        { id: 'settings', icon: <Icon name="settings" size="1em" />, label: '설정', active: tab === 'settings', onClick: () => switchTab('settings') },
+      ];
+
+  return (
+    <MobileApp
+      className="mb-chat"
+      tabBar={tabBar}
+      tabBarLabel="채팅 메뉴"
+      bottomBar={
+        active && (
+          <ChatRoomComposer
+            conversation={active}
+            value={drafts[active.id] ?? ''}
+            onChange={(value) => setDrafts((current) => ({ ...current, [active.id]: value }))}
+            onSubmit={(text) => {
+              send(active.id, { text });
+              setDrafts((current) => ({ ...current, [active.id]: '' }));
+              announce('');
+            }}
+            onFile={(file) => {
+              send(active.id, { file });
+              announce(`${file.name} 파일을 보내고 있어요.`);
+            }}
+            enterSends={enterSends}
+          />
+        )
+      }
+    >
+      <MobilePage stack={stack}>
+        <h1 ref={titleRef} tabIndex={-1} className="nw-sr-only">
+          {bar.title}
+        </h1>
+        {active ? (
+          <ChatRoom
+            conversation={active}
+            typing={typer}
+            older={older[active.id] ?? 'idle'}
+            onOlder={() => loadOlder(active)}
+            onRetry={(message) => {
+              retry(active.id, message);
+              announce('');
+            }}
+            onGreet={() => send(active.id, { text: '안녕하세요! 👋' })}
+          />
+        ) : (
+          <div ref={homeRef} key={tab} className="mb-chat-home">
+            {tab === 'chats' && (
+              <>
+                <Input
+                  size="lg"
+                  type="search"
+                  aria-label="대화 검색"
+                  placeholder="이름으로 대화 찾기"
+                  leftIcon={<Icon name="search" size={16} />}
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  clearable
+                  clearLabel="검색어 지우기"
+                  onClear={() => setQuery('')}
+                />
+                <p className="mb-chat-meta">{totalUnread ? `안 읽은 메시지 ${totalUnread}개` : '모두 읽었어요'}</p>
+                {chats.length ? (
+                  <ul className="mb-chat-list" aria-label="대화 목록">
+                    {chats.map((item) => (
+                      <li key={item.id} data-chat-id={item.id}>
+                        <ChatContactRow conversation={item} typing={typing[item.id]} showPreview={showPreview} size="md" onOpen={() => open(item.id)} />
+                      </li>
+                    ))}
+                  </ul>
+                ) : q ? (
+                  <EmptyState
+                    size="sm"
+                    icon={<Icon name="search" size={22} />}
+                    title="찾는 대화가 없어요"
+                    description={`‘${q}’와(과) 이름이 맞는 대화가 없어요.`}
+                    actions={
+                      <Button variant="surface" onClick={() => setQuery('')}>
+                        검색어 지우기
+                      </Button>
+                    }
+                  />
+                ) : (
+                  <EmptyState
+                    size="sm"
+                    icon={<Icon name="message-circle" size={22} />}
+                    title="아직 대화가 없어요"
+                    description="친구 탭에서 대화를 시작해 보세요."
+                    actions={<Button onClick={() => switchTab('friends')}>친구 보기</Button>}
+                  />
+                )}
+              </>
+            )}
+
+            {tab === 'friends' && (
+              <List
+                variant="plain"
+                aria-label="친구 목록"
+                items={friends.map((friend) => ({
+                  id: friend.id,
+                  leading: <Avatar size="sm" initials={friend.initials} color={friend.color} status={friend.online ? 'online' : 'offline'} />,
+                  content: (
+                    <span className="mb-chat-person" data-chat-id={friend.id}>
+                      <span className="mb-chat-person-name">{friend.name}</span>
+                      <span className="mb-chat-person-sub">
+                        {friend.online ? '온라인' : '자리 비움'} · {friend.subtitle}
+                      </span>
+                    </span>
+                  ),
+                  trailing: <Icon name="message-circle" size={20} className="mb-chat-person-go" aria-hidden="true" />,
+                  label: `${friend.name}와(과) 대화하기, ${friend.online ? '온라인' : '자리 비움'}`,
+                  onClick: () => openFriend(friend),
+                }))}
+              />
+            )}
+
+            {tab === 'settings' && (
+              <div className="mb-chat-settings">
+                <section className="mb-chat-group" aria-labelledby="mb-chat-set-list">
+                  <h2 id="mb-chat-set-list" className="mb-chat-group-title">
+                    대화 목록
+                  </h2>
+                  <SettingRow label="메시지 미리보기" description="목록에 마지막 메시지 내용을 보여요" icon={<Icon name="message-circle" size={16} />}>
+                    <Toggle checked={showPreview} onChange={(event) => setShowPreview(event.target.checked)} />
+                  </SettingRow>
+                  <div className="mb-chat-sort">
+                    <span className="mb-chat-sort-label" id="mb-chat-sort">
+                      정렬
+                    </span>
+                    <Join segmented fill role="group" aria-labelledby="mb-chat-sort">
+                      {SORTS.map((item) => (
+                        <Button key={item.value} aria-pressed={sort === item.value} onClick={() => setSort(item.value)}>
+                          {item.label}
+                        </Button>
+                      ))}
+                    </Join>
+                  </div>
+                </section>
+                <section className="mb-chat-group" aria-labelledby="mb-chat-set-send">
+                  <h2 id="mb-chat-set-send" className="mb-chat-group-title">
+                    보내기
+                  </h2>
+                  <SettingRow label="Enter로 보내기" description="끄면 Enter는 줄바꿈, Ctrl+Enter로 보내요" icon={<Icon name="pencil" size={16} />}>
+                    <Toggle checked={enterSends} onChange={(event) => setEnterSends(event.target.checked)} />
+                  </SettingRow>
+                </section>
+                <section className="mb-chat-group" aria-labelledby="mb-chat-set-data">
+                  <h2 id="mb-chat-set-data" className="mb-chat-group-title">
+                    기록
+                  </h2>
+                  <List
+                    variant="plain"
+                    items={[
+                      {
+                        id: 'read-all',
+                        leading: <Icon name="check" size={18} />,
+                        content: '모두 읽음으로 표시',
+                        trailing: totalUnread ? <span className="mb-chat-person-sub">{totalUnread}개</span> : undefined,
+                        disabled: !totalUnread,
+                        onClick: readAll,
+                      },
+                      {
+                        id: 'clear',
+                        leading: <Icon name="trash-2" size={18} />,
+                        content: '대화 기록 모두 지우기',
+                        tone: 'error',
+                        onClick: () => setConfirmClear(true),
+                      },
+                    ]}
+                  />
+                </section>
+              </div>
+            )}
+          </div>
+        )}
+      </MobilePage>
+      <LiveRegion message={typer ? `${typer}님이 입력 중입니다.` : announcement} />
+      <Modal
+        open={confirmClear}
+        onClose={() => setConfirmClear(false)}
+        size="sm"
+        title="대화 기록을 모두 지울까요?"
+        footer={
+          <>
+            <Button variant="surface" onClick={() => setConfirmClear(false)}>
+              취소
+            </Button>
+            <Button color="error" onClick={clearAll}>
+              모두 지우기
+            </Button>
+          </>
+        }
+      >
+        모든 대화방의 메시지가 지워지고 되돌릴 수 없어요. 대화 상대는 그대로 남아요.
+      </Modal>
+    </MobileApp>
+  );
 }
