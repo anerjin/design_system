@@ -117,6 +117,24 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* md — 휴대폰 전체 폭 목록(NW-MB-CHAT): 아바타 48px, 줄 높이 64px 이상, 글자 한 단계 크게 */
+.chat-contact--md {
+  gap: 12px;
+  min-height: 4rem;
+  padding: 8px 12px;
+}
+.chat-contact--md .chat-contact-body {
+  gap: 4px;
+}
+.chat-contact--md .chat-contact-name {
+  font-size: var(--nw-text-base);
+}
+.chat-contact--md .chat-contact-time {
+  font-size: var(--nw-text-xs);
+}
+.chat-contact--md .chat-contact-preview {
+  font-size: var(--nw-text-sm);
+}
 /* Remounted per count (key) so each new message pops it */
 .chat-unread {
   flex: none;

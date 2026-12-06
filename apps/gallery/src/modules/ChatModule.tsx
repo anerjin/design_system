@@ -1,157 +1,12 @@
 import './chat.css';
-import { useEffect, useLayoutEffect, useRef, useState, type ChangeEvent } from 'react';
-import {
-  Avatar,
-  Badge,
-  Button,
-  ChatBubble,
-  Composer,
-  EmptyState,
-  FileInput,
-  Icon,
-  Input,
-  Loading,
-  ShimmeringText,
-  type Color,
-} from '@neowave/core';
+import { useLayoutEffect, useRef, useState, type ChangeEvent } from 'react';
+import { Avatar, Button, Composer, EmptyState, FileInput, Icon, Input, ShimmeringText } from '@neowave/core';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
-import { fileSize } from '../shared/format';
-import { newId } from '../shared/ids';
 import { scrollBehavior } from '../shared/motion';
 import { useElementWidth } from '../shared/size';
-import { clock, dayLabel as sharedDayLabel } from '../shared/time';
+import { ChatContactRow, ChatMessages, useChatThreads, type ChatDraftMessage } from './chat-parts';
 
-/* ---- Data ------------------------------------------------------------ */
-
-type Status = 'sending' | 'sent' | 'read' | 'failed';
-type Message = {
-  id: string;
-  from: string; // 'me' or a member name
-  text?: string;
-  file?: { name: string; size: number };
-  at: number;
-  status?: Status;
-};
-type Conversation = {
-  id: string;
-  name: string;
-  initials: string;
-  color: Color;
-  subtitle: string;
-  online: boolean;
-  unread: number;
-  members?: string[];
-  replies: { from: string; text: string }[];
-  /** First send fails — shows the retry state */
-  flaky?: boolean;
-  messages: Message[];
-};
-
-const MINUTE = 60_000;
-/** 오늘·어제·'11월 28일' — 요일 없이, 대화 목록의 시각 자리에도 들어가게 */
-const dayLabel = (at: number) => sharedDayLabel(at, Date.now(), { weekday: false });
-const preview = (message?: Message) =>
-  !message ? '아직 대화가 없습니다' : message.file ? `파일: ${message.file.name}` : (message.text ?? '');
-
-function seed(): Conversation[] {
-  const now = Date.now();
-  const ago = (minutes: number) => now - minutes * MINUTE;
-  let n = 0;
-  const m = (
-    from: string,
-    minutes: number,
-    body: string | { name: string; size: number },
-    status?: Status,
-  ) => ({
-    id: `seed-${(n += 1)}`,
-    from,
-    at: ago(minutes),
-    status,
-    ...(typeof body === 'string' ? { text: body } : { file: body }),
-  });
-  return [
-    {
-      id: 'minji',
-      name: '김민지',
-      initials: '민지',
-      color: 'neutral',
-      subtitle: '프로덕트 디자이너',
-      online: true,
-      unread: 2,
-      replies: [
-        { from: '김민지', text: '확인 감사해요! 말씀하신 부분 반영해서 오후에 다시 공유드릴게요.' },
-        { from: '김민지', text: '좋아요 😊 그럼 B안 기준으로 진행할게요.' },
-        { from: '김민지', text: '넵, 4시 회의 때 화면 같이 봐요!' },
-      ],
-      messages: [
-        m('김민지', 48, '안녕하세요! 어제 말씀하신 온보딩 화면 시안 정리했어요.'),
-        m('김민지', 47, '세 가지 버전 중에 B안이 제일 괜찮은 것 같은데 한번 봐 주실래요?'),
-        m('me', 35, '네 좋아요. 지금 바로 확인해 볼게요 👀', 'read'),
-        m('김민지', 12, { name: '온보딩_시안_B.fig', size: 9.8 * 1024 * 1024 }),
-        m('김민지', 11, '특히 두 번째 단계 일러스트 부분 의견 부탁드려요!'),
-      ],
-    },
-    {
-      id: 'marketing',
-      name: '마케팅팀',
-      initials: '마케',
-      color: 'secondary',
-      subtitle: '멤버 4명',
-      online: true,
-      unread: 3,
-      members: ['이하윤', '최유나', '정우진'],
-      replies: [
-        { from: '이하윤', text: '좋아요, 그 방향으로 카피 한 번 더 다듬어 볼게요.' },
-        { from: '정우진', text: '예산은 이번 주 안에 확정해서 공유드리겠습니다.' },
-      ],
-      messages: [
-        m('최유나', 190, '12월 캠페인 배너 최종본 드라이브에 올렸습니다.'),
-        m('이하윤', 64, '확인했어요. 메인 카피는 “올해의 마무리를 가볍게”로 가는 걸로 할까요?'),
-        m('정우진', 30, '저는 좋습니다. 집행 매체는 SNS 두 곳으로 줄였어요.'),
-        m('정우진', 29, '예산표도 곧 업데이트할게요.'),
-      ],
-    },
-    {
-      id: 'junho',
-      name: '박준호',
-      initials: '준호',
-      color: 'accent',
-      subtitle: '프론트엔드 개발',
-      online: false,
-      unread: 0,
-      replies: [{ from: '박준호', text: '확인했습니다. 내일 오전에 QA 결과 공유드릴게요.' }],
-      messages: [
-        m('me', 26 * 60, '이번 릴리스 배포 일정 공유 부탁드려요.', 'read'),
-        m('박준호', 25 * 60, '목요일 오후 6시에 배포 예정입니다. QA는 수요일까지 마무리할게요.'),
-      ],
-    },
-    {
-      id: 'doyun',
-      name: '이도윤',
-      initials: '도윤',
-      color: 'neutral',
-      subtitle: '외부 파트너 · 연결 불안정',
-      online: true,
-      unread: 0,
-      flaky: true,
-      replies: [{ from: '이도윤', text: '네, 계약서 검토 의견은 이번 주 금요일까지 메일로 드릴게요.' }],
-      messages: [m('이도윤', 3 * 24 * 60, '다음 주 미팅 장소는 성수 오피스로 잡아 두었습니다.')],
-    },
-    {
-      id: 'minseo',
-      name: '정민서',
-      initials: '민서',
-      color: 'secondary',
-      subtitle: '데이터 분석',
-      online: false,
-      unread: 0,
-      replies: [{ from: '정민서', text: '안녕하세요! 메시지 확인했어요. 곧 답장드릴게요.' }],
-      messages: [],
-    },
-  ];
-}
-
-/* ---- Module ---------------------------------------------------------- */
+/* 데모 대화는 chatData.ts, 목록 한 줄 · 대화 내용 · 가짜 전송은 chat-parts.tsx — 모바일 채팅 화면(NW-MB-CHAT)과 같이 쓴다. */
 
 export function ChatModule() {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -160,40 +15,21 @@ export function ChatModule() {
   const logRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
-  const timers = useRef<number[]>([]);
-  const replyIndex = useRef<Record<string, number>>({});
-  const failedOnce = useRef<Record<string, boolean>>({});
-  const pending = useRef<Record<string, boolean>>({});
-  const viewing = useRef('');
   const lastView = useRef('');
 
-  const [conversations, setConversations] = useState(seed);
   const [activeId, setActiveId] = useState('minji');
   const [pane, setPane] = useState<'list' | 'thread'>('thread');
   const [query, setQuery] = useState('');
   const [drafts, setDrafts] = useState<Record<string, string>>({});
-  const [typing, setTyping] = useState<Record<string, string>>({});
   const [announcement, announce] = useAnnouncer();
+  const { conversations, typing, send: sendTo, retry: retryIn, totalUnread } = useChatThreads({
+    viewing: narrow && pane === 'list' ? '' : activeId,
+    onFailed: () => announce('메시지를 보내지 못했습니다. 다시 보내기를 눌러 주세요.'),
+  });
 
   const active = conversations.find((item) => item.id === activeId)!;
   const draft = drafts[activeId] ?? '';
   const visible = conversations.filter((item) => item.name.includes(query.trim()));
-  const totalUnread = conversations.reduce((sum, item) => sum + item.unread, 0);
-  viewing.current = narrow && pane === 'list' ? '' : activeId;
-
-  useEffect(() => {
-    const list = timers.current;
-    return () => list.forEach((timer) => window.clearTimeout(timer));
-  }, []);
-  const later = (ms: number, run: () => void) => timers.current.push(window.setTimeout(run, ms));
-
-  // Opening a conversation reads it
-  useEffect(() => {
-    if (narrow && pane === 'list') return;
-    setConversations((current) =>
-      current.map((item) => (item.id === activeId && item.unread ? { ...item, unread: 0 } : item)),
-    );
-  }, [activeId, pane, narrow, active.unread]);
 
   // Stay at the newest message: jump when switching, glide when one arrives
   useLayoutEffect(() => {
@@ -205,94 +41,11 @@ export function ChatModule() {
     log.scrollTo({ top: log.scrollHeight, behavior: switched ? 'auto' : scrollBehavior() });
   }, [activeId, active.messages.length, typing, pane]);
 
-  const patch = (id: string, update: (item: Conversation) => Conversation) =>
-    setConversations((current) => current.map((item) => (item.id === id ? update(item) : item)));
-  const setMessageStatus = (id: string, messageId: string, next: Status) =>
-    patch(id, (item) => ({
-      ...item,
-      messages: item.messages.map((message) =>
-        message.id === messageId ? { ...message, status: next } : message,
-      ),
-    }));
-
-  /** Delivery → (comes online) → read receipt → typing → reply */
-  const deliver = (conversation: Conversation, messageId: string) => {
-    const id = conversation.id;
-    if (conversation.flaky && !failedOnce.current[id]) {
-      failedOnce.current[id] = true;
-      later(1100, () => {
-        setMessageStatus(id, messageId, 'failed');
-        announce('메시지를 보내지 못했습니다. 다시 보내기를 눌러 주세요.');
-      });
-      return;
-    }
-    later(500, () => setMessageStatus(id, messageId, 'sent'));
-    if (pending.current[id]) return; // a reply is already on its way
-    pending.current[id] = true;
-    const index = replyIndex.current[id] ?? 0;
-    const reply = conversation.replies[index % conversation.replies.length];
-    replyIndex.current[id] = index + 1;
-    // Someone who is away answers later, after coming back online
-    const wait = conversation.online ? 0 : 2600;
-    if (!conversation.online) later(wait, () => patch(id, (item) => ({ ...item, online: true })));
-    later(wait + 1100, () => {
-      patch(id, (item) => ({
-        ...item,
-        messages: item.messages.map((message) =>
-          message.from === 'me' && message.status === 'sent' ? { ...message, status: 'read' } : message,
-        ),
-      }));
-      setTyping((current) => ({ ...current, [id]: reply.from }));
-    });
-    later(wait + 2400 + Math.min(1600, reply.text.length * 25), () => {
-      pending.current[id] = false;
-      setTyping((current) => {
-        const next = { ...current };
-        delete next[id];
-        return next;
-      });
-      const watching = viewing.current === id;
-      setConversations((current) =>
-        current.map((item) =>
-          item.id === id
-            ? {
-                ...item,
-                unread: watching ? 0 : item.unread + 1,
-                messages: [
-                  ...item.messages.map((message) =>
-                    message.from === 'me' && message.status === 'sent'
-                      ? { ...message, status: 'read' as const }
-                      : message,
-                  ),
-                  { id: newId('msg'), from: reply.from, text: reply.text, at: Date.now() },
-                ],
-              }
-            : item,
-        ),
-      );
-    });
-  };
-
-  const send = (message: Omit<Message, 'id' | 'at' | 'from' | 'status'>) => {
-    const created: Message = {
-      ...message,
-      id: newId('msg'),
-      from: 'me',
-      at: Date.now(),
-      status: 'sending',
-    };
-    patch(activeId, (item) => ({ ...item, messages: [...item.messages, created] }));
-    deliver(active, created.id);
-  };
+  const send = (message: ChatDraftMessage) => sendTo(activeId, message);
   const submit = (text: string) => {
     send({ text });
     setDrafts((current) => ({ ...current, [activeId]: '' }));
     announce('');
-  };
-  const retry = (message: Message) => {
-    setMessageStatus(activeId, message.id, 'sending');
-    announce('');
-    deliver(active, message.id);
   };
   const openConversation = (id: string) => {
     setActiveId(id);
@@ -301,28 +54,6 @@ export function ChatModule() {
     requestAnimationFrame(() => textareaRef.current?.focus({ preventScroll: true }));
   };
 
-  // Consecutive messages from one sender within five minutes form a group
-  const groups: { key: string; from: string; day?: string; messages: Message[] }[] = [];
-  active.messages.forEach((message, index) => {
-    const previous = active.messages[index - 1];
-    const newDay = !previous || dayLabel(previous.at) !== dayLabel(message.at);
-    const last = groups[groups.length - 1];
-    if (last && !newDay && last.from === message.from && message.at - previous.at < 5 * MINUTE)
-      last.messages.push(message);
-    else
-      groups.push({
-        key: message.id,
-        from: message.from,
-        day: newDay ? dayLabel(message.at) : undefined,
-        messages: [message],
-      });
-  });
-  const avatarFor = (from: string) =>
-    active.members ? (
-      <Avatar size="xs" name={from} color="neutral" aria-hidden="true" />
-    ) : (
-      <Avatar size="xs" initials={active.initials} color={active.color} aria-hidden="true" />
-    );
   const typer = typing[activeId];
   const showList = !narrow || pane === 'list';
   const showThread = !narrow || pane === 'thread';
@@ -351,58 +82,10 @@ export function ChatModule() {
           />
           <ul className="chat-list">
             {visible.map((item) => {
-              const last = item.messages[item.messages.length - 1];
               const isActive = item.id === activeId && !(narrow && pane === 'list');
               return (
                 <li key={item.id}>
-                  <button
-                    type="button"
-                    className="chat-contact"
-                    aria-current={isActive || undefined}
-                    aria-label={`${item.name}${item.unread ? `, 안 읽은 메시지 ${item.unread}개` : ''}${
-                      typing[item.id] ? ', 입력 중' : ''
-                    }`}
-                    onClick={() => openConversation(item.id)}
-                  >
-                    <Avatar
-                      size="xs"
-                      initials={item.initials}
-                      color={item.color}
-                      status={item.members ? undefined : item.online ? 'online' : 'offline'}
-                    />
-                    <span className="chat-contact-body">
-                      <span className="chat-contact-line">
-                        <strong className="chat-contact-name">{item.name}</strong>
-                        {last && (
-                          <span className="chat-contact-time">
-                            {dayLabel(last.at) === '오늘' ? clock(last.at) : dayLabel(last.at)}
-                          </span>
-                        )}
-                      </span>
-                      <span className="chat-contact-line">
-                        {typing[item.id] ? (
-                          <ShimmeringText className="chat-contact-preview">
-                            {item.members ? `${typing[item.id]}님이 ` : ''}입력 중…
-                          </ShimmeringText>
-                        ) : (
-                          <span className="chat-contact-preview">
-                            {last?.from === 'me' ? '나: ' : item.members && last ? `${last.from}: ` : ''}
-                            {preview(last)}
-                          </span>
-                        )}
-                        {item.unread > 0 && (
-                          <Badge
-                            key={item.unread}
-                            count={item.unread}
-                            size="sm"
-                            color="primary"
-                            className="chat-unread"
-                            aria-hidden="true"
-                          />
-                        )}
-                      </span>
-                    </span>
-                  </button>
+                  <ChatContactRow conversation={item} typing={typing[item.id]} current={isActive} onOpen={() => openConversation(item.id)} />
                 </li>
               );
             })}
@@ -465,110 +148,15 @@ export function ChatModule() {
             aria-label={`${active.name}와(과)의 메시지`}
             tabIndex={0}
           >
-            {active.messages.length === 0 && (
-              <EmptyState
-                size="sm"
-                className="chat-empty"
-                icon={<Avatar size="md" initials={active.initials} color={active.color} />}
-                title={`${active.name}님과의 첫 대화`}
-                description="인사를 건네 대화를 시작해 보세요."
-                actions={
-                  <Button size="xs" variant="surface" onClick={() => send({ text: '안녕하세요! 👋' })}>
-                    👋 인사 보내기
-                  </Button>
-                }
-              />
-            )}
-            {groups.map((group) => {
-              const mine = group.from === 'me';
-              return (
-                <div key={group.key} className="chat-group" data-side={mine ? 'end' : 'start'}>
-                  {group.day && (
-                    <p className="chat-day" role="separator" aria-label={group.day}>
-                      <span>{group.day}</span>
-                    </p>
-                  )}
-                  {group.messages.map((message, index) => {
-                    const first = index === 0;
-                    const lastInGroup = index === group.messages.length - 1;
-                    const failed = message.status === 'failed';
-                    return (
-                      <ChatBubble
-                        key={message.id}
-                        side={mine ? 'end' : 'start'}
-                        color={mine ? 'primary' : undefined}
-                        size="sm"
-                        position={
-                          group.messages.length === 1 ? 'single' : first ? 'first' : lastInGroup ? 'last' : 'middle'
-                        }
-                        status={message.status === 'sending' ? 'sending' : failed ? 'failed' : undefined}
-                        className="chat-bubble"
-                        data-first={first || undefined}
-                        avatar={mine ? undefined : avatarFor(group.from)}
-                        header={
-                          first ? (
-                            <>
-                              {mine ? <span className="nw-sr-only">나</span> : group.from}
-                              <time className="chat-time" dateTime={new Date(message.at).toISOString()}>
-                                {clock(message.at)}
-                              </time>
-                            </>
-                          ) : (
-                            <span className="nw-sr-only">
-                              {mine ? '나' : group.from}, {clock(message.at)}
-                            </span>
-                          )
-                        }
-                        footer={
-                          mine && (failed || lastInGroup) ? (
-                            failed ? (
-                              <span className="chat-failed">
-                                <Icon name="circle-x" size={12} />
-                                전송 실패
-                                <Button size="xs" variant="link" inline onClick={() => retry(message)}>
-                                  다시 보내기
-                                </Button>
-                              </span>
-                            ) : message.status === 'sending' ? (
-                              '보내는 중…'
-                            ) : message.status === 'read' ? (
-                              '읽음'
-                            ) : (
-                              '전송됨'
-                            )
-                          ) : undefined
-                        }
-                      >
-                        {message.file ? (
-                          <span className="chat-file">
-                            <span className="chat-file-icon" aria-hidden="true">
-                              <Icon name="file" size={16} />
-                            </span>
-                            <span className="chat-file-body">
-                              <strong>{message.file.name}</strong>
-                              <span>{fileSize(message.file.size)}</span>
-                            </span>
-                          </span>
-                        ) : (
-                          message.text
-                        )}
-                      </ChatBubble>
-                    );
-                  })}
-                </div>
-              );
-            })}
-            {typer && (
-              <ChatBubble
-                side="start"
-                size="sm"
-                className="chat-bubble chat-typing-bubble"
-                avatar={avatarFor(typer)}
-                aria-hidden="true"
-              >
-                <Loading variant="dots" size="xs" />
-              </ChatBubble>
-            )}
+            <ChatMessages
+              conversation={active}
+              typing={typer}
+              onRetry={(message) => {
+                retryIn(activeId, message);
+                announce('');
+              }}
+              onGreet={() => send({ text: '안녕하세요! 👋' })}
+            />
           </div>
           <LiveRegion message={typer ? `${typer}님이 입력 중입니다.` : announcement} />
 
