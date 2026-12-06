@@ -22,10 +22,6 @@
   gap: 8px;
 }
 
-.todo-add-title {
-  width: 100%;
-}
-
 .todo-add-options {
   display: flex;
   flex-wrap: wrap;

@@ -241,7 +241,7 @@ export function TodoModule({
         <Input
           ref={input}
           size={control}
-          className="todo-add-title"
+          block
           aria-label="할 일"
           placeholder={inSheet ? '무엇을 할까요?' : '할 일을 입력하고 Enter'}
           enterKeyHint="done"
