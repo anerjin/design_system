@@ -16,14 +16,13 @@
   gap: 14px;
   min-width: 0;
 }
-/* page — a whole phone screen: the cover runs edge to edge, everything else sits 16px in.
- * Two classes so the parts' own `margin: 0` (bio, facts …) cannot undo the inset. */
-.profile-card.profile-card--page > * {
-  margin-inline: 16px;
-}
-.profile-card.profile-card--page > .profile-card-cover {
-  margin-inline: 0;
-  border-radius: 0;
+/* page — a phone screen: the screen puts the parts (header · stats · tabs) in its own boxes (layout prop).
+ * The header keeps the card's rhythm on its own grid. */
+.profile-card-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  min-width: 0;
 }
 
 /* ---- Cover ------------------------------------------------------------- */

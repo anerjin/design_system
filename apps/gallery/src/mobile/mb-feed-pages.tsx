@@ -22,6 +22,7 @@ import { MY_PROFILE, SOCIAL_PEOPLE, personOf, tileOfPost, type SocialPost } from
 import { SocialPostModule } from '../modules/SocialPostModule';
 import { relativeTime } from '../shared/time';
 import { ACTIVITY_TEXT, type FeedActivity } from './mb-feed-data';
+import { MobileBody, MobileSection } from './mobile-app';
 
 /* 모바일 피드(NW-MB-FEED)의 탭 본문과 새 글 화면. 상태는 FeedScreen이 갖고, 여기는 그리기만 한다. */
 
@@ -32,7 +33,6 @@ export type OlderState = 'idle' | 'loading' | 'error' | 'done';
 export interface FeedHomeProps {
   loading: boolean;
   posts: SocialPost[];
-  fresh: string[];
   newerCount: number;
   loadingNewer: boolean;
   onLoadNewer: () => void;
@@ -63,7 +63,6 @@ function PostSkeleton() {
 export function FeedHome({
   loading,
   posts,
-  fresh,
   newerCount,
   loadingNewer,
   onLoadNewer,
@@ -75,10 +74,16 @@ export function FeedHome({
 }: FeedHomeProps) {
   if (loading) {
     return (
-      <div className="mb-feed-list" role="status" aria-label="피드를 불러오는 중">
-        <PostSkeleton />
-        <PostSkeleton />
-      </div>
+      <MobileBody>
+        <div className="mb-feed-loading" role="status" aria-label="피드를 불러오는 중">
+          <MobileSection box="flush">
+            <PostSkeleton />
+          </MobileSection>
+          <MobileSection box="flush">
+            <PostSkeleton />
+          </MobileSection>
+        </div>
+      </MobileBody>
     );
   }
   return (
@@ -97,9 +102,10 @@ export function FeedHome({
           </Button>
         </div>
       )}
-      <div className="mb-feed-list">
+      {/* 글마다 카드 하나 — 새로 들어온 글(새 글 알약 · 더 보기 · 방금 올린 글)은 MobileSection이 떠오르며 나타난다 */}
+      <MobileBody>
         {posts.map((post) => (
-          <div key={post.id} className="mb-feed-item" data-fresh={fresh.includes(post.id) || undefined}>
+          <MobileSection key={post.id} box="flush">
             <SocialPostModule
               variant="flush"
               post={post}
@@ -107,10 +113,8 @@ export function FeedHome({
               onOpenComments={() => onOpenComments(post)}
               onOpenAuthor={() => onOpenAuthor(post)}
             />
-          </div>
+          </MobileSection>
         ))}
-      </div>
-      <div className="mb-feed-more">
         {older === 'error' && (
           <Alert
             color="error"
@@ -125,19 +129,21 @@ export function FeedHome({
           />
         )}
         {(older === 'idle' || older === 'loading') && (
-          <Button variant="ghost" className="mb-feed-more-button" loading={older === 'loading'} onClick={onLoadOlder}>
+          <Button variant="surface" block className="mb-feed-more-button" loading={older === 'loading'} onClick={onLoadOlder}>
             이전 게시물 더 보기
           </Button>
         )}
         {older === 'done' && (
-          <EmptyState
-            size="sm"
-            icon={<Icon name="circle-check" />}
-            title="최근 게시물을 모두 봤어요"
-            description="새 글이 올라오면 위에 알려 드릴게요."
-          />
+          <MobileSection>
+            <EmptyState
+              size="sm"
+              icon={<Icon name="circle-check" />}
+              title="최근 게시물을 모두 봤어요"
+              description="새 글이 올라오면 위에 알려 드릴게요."
+            />
+          </MobileSection>
         )}
-      </div>
+      </MobileBody>
     </>
   );
 }
@@ -189,69 +195,67 @@ export function FeedExplore({ posts, query, onQueryChange, tag, onTagChange, onO
   }));
 
   return (
-    <div className="mb-feed-explore">
-      <Input block
-        type="search"
-        aria-label="사람 · 태그 · 장소 검색"
-        placeholder="사람 · 태그 · 장소"
-        leftIcon={<Icon name="search" size={16} />}
-        value={query}
-        onChange={(event) => onQueryChange(event.target.value)}
-        clearable
-        clearLabel="검색어 지우기"
-        onClear={() => onQueryChange('')}
-      />
-      <div className="mb-feed-tags" role="radiogroup" aria-label="인기 태그">
-        {['all', ...tags].map((item) => (
-          <Radio
-            key={item}
-            variant="chip"
-            name={`${uid}-tag`}
-            label={item === 'all' ? '전체' : item}
-            checked={tag === item}
-            onChange={() => onTagChange(item)}
-          />
-        ))}
+    <MobileBody>
+      <div className="mb-feed-filters">
+        <Input block
+          type="search"
+          aria-label="사람 · 태그 · 장소 검색"
+          placeholder="사람 · 태그 · 장소"
+          leftIcon={<Icon name="search" size={16} />}
+          value={query}
+          onChange={(event) => onQueryChange(event.target.value)}
+          clearable
+          clearLabel="검색어 지우기"
+          onClear={() => onQueryChange('')}
+        />
+        <div className="mb-feed-tags" role="radiogroup" aria-label="인기 태그">
+          {['all', ...tags].map((item) => (
+            <Radio
+              key={item}
+              variant="chip"
+              name={`${uid}-tag`}
+              label={item === 'all' ? '전체' : item}
+              checked={tag === item}
+              onChange={() => onTagChange(item)}
+            />
+          ))}
+        </div>
       </div>
 
       {people.length > 0 && (
-        <section className="mb-feed-section" aria-labelledby={`${uid}-people`}>
-          <h2 id={`${uid}-people`} className="mb-feed-section-title">
-            사람 {people.length}
-          </h2>
+        <MobileSection title={`사람 ${people.length}`} box="flush">
           <List variant="plain" items={personItems} />
-        </section>
+        </MobileSection>
       )}
 
       {found.length ? (
-        <section className="mb-feed-section" aria-labelledby={`${uid}-posts`}>
-          <h2 id={`${uid}-posts`} className="mb-feed-section-title">
-            {q || tag !== 'all' ? `게시물 ${found.length}` : '둘러보기'}
-          </h2>
+        <MobileSection title={q || tag !== 'all' ? `게시물 ${found.length}` : '둘러보기'}>
           <ProfileTileGrid tiles={found.map(tileOfPost)} onOpen={(tile) => onOpenPost(tile.id)} label="게시물" />
-        </section>
+        </MobileSection>
       ) : (
         people.length === 0 && (
-          <EmptyState
-            size="sm"
-            icon={<Icon name="search" />}
-            title="검색 결과가 없어요"
-            description={q ? `‘${query.trim()}’와 맞는 사람이나 게시물을 찾지 못했어요.` : '다른 태그를 골라 보세요.'}
-            actions={
-              <Button
-                size="sm"
-                onClick={() => {
-                  onQueryChange('');
-                  onTagChange('all');
-                }}
-              >
-                검색 지우기
-              </Button>
-            }
-          />
+          <MobileSection>
+            <EmptyState
+              size="sm"
+              icon={<Icon name="search" />}
+              title="검색 결과가 없어요"
+              description={q ? `‘${query.trim()}’와 맞는 사람이나 게시물을 찾지 못했어요.` : '다른 태그를 골라 보세요.'}
+              actions={
+                <Button
+                  size="sm"
+                  onClick={() => {
+                    onQueryChange('');
+                    onTagChange('all');
+                  }}
+                >
+                  검색 지우기
+                </Button>
+              }
+            />
+          </MobileSection>
         )
       )}
-    </div>
+    </MobileBody>
   );
 }
 
@@ -316,16 +320,23 @@ export function FeedActivityList({ activity, following, onFollow, onOpen, onRead
   };
 
   return (
-    <div className="mb-feed-activity">
-      <div className="mb-feed-activity-head">
-        <p className="mb-feed-row-sub">{unread.length ? `읽지 않은 알림 ${unread.length}개` : '새 알림이 없어요'}</p>
-        <Button variant="ghost" size="sm" disabled={!unread.length} onClick={onReadAll}>
-          모두 읽음
-        </Button>
-      </div>
-      {unread.length > 0 && <List variant="plain" title="새 알림" items={unread.map(itemOf)} className="mb-feed-activity-new" />}
-      {read.length > 0 && <List variant="plain" title="이전 알림" items={read.map(itemOf)} />}
-    </div>
+    <MobileBody>
+      {unread.length > 0 && (
+        <MobileSection title="새 알림" description={`읽지 않은 알림 ${unread.length}개`} action={{ label: '모두 읽음', onClick: onReadAll }} box="flush">
+          <List variant="plain" items={unread.map(itemOf)} />
+        </MobileSection>
+      )}
+      {read.length > 0 && (
+        <MobileSection title="이전 알림" description={unread.length ? undefined : '새 알림이 없어요'} box="flush">
+          <List variant="plain" items={read.map(itemOf)} />
+        </MobileSection>
+      )}
+      {activity.length === 0 && (
+        <MobileSection>
+          <EmptyState size="sm" icon={<Icon name="bell" />} title="아직 알림이 없어요" description="누가 좋아요를 누르거나 댓글을 달면 여기에 알려 드릴게요." />
+        </MobileSection>
+      )}
+    </MobileBody>
   );
 }
 
@@ -363,70 +374,76 @@ export function FeedCompose({ draft, onChange, showErrors, disabled }: FeedCompo
   const captionMissing = showErrors && !draft.caption.trim();
   const artMissing = showErrors && !draft.art;
   return (
-    <div className="mb-feed-compose">
-      <fieldset className="mb-feed-compose-field" disabled={disabled}>
-        <legend className="mb-feed-compose-legend">사진</legend>
-        <div className="mb-feed-picks">
-          {PICKS.map((pick, index) => (
-            <label key={pick.art} className="mb-feed-pick" style={{ '--i': index } as CSSProperties}>
-              <SocialArt art={pick.art} />
-              <span className="mb-feed-pick-check">
-                <Radio
-                  name={`${uid}-art`}
-                  aria-label={pick.label}
-                  checked={draft.art === pick.art}
-                  onChange={() => onChange({ ...draft, art: pick.art })}
-                />
-              </span>
-            </label>
-          ))}
+    <MobileBody>
+      <MobileSection title="사진" description="올릴 사진을 하나 골라 주세요">
+        <fieldset className="mb-feed-compose-field" disabled={disabled}>
+          <legend className="nw-sr-only">사진</legend>
+          <div className="mb-feed-picks">
+            {PICKS.map((pick, index) => (
+              <label key={pick.art} className="mb-feed-pick" style={{ '--i': index } as CSSProperties}>
+                <SocialArt art={pick.art} />
+                <span className="mb-feed-pick-check">
+                  <Radio
+                    name={`${uid}-art`}
+                    aria-label={pick.label}
+                    checked={draft.art === pick.art}
+                    onChange={() => onChange({ ...draft, art: pick.art })}
+                  />
+                </span>
+              </label>
+            ))}
+          </div>
+          {artMissing && (
+            <FieldsetHint color="error" icon>
+              사진을 하나 골라 주세요.
+            </FieldsetHint>
+          )}
+        </fieldset>
+      </MobileSection>
+
+      <MobileSection title="글">
+        <div className="mb-feed-compose-fields">
+          <div className="mb-feed-compose-field">
+            <Label htmlFor={`${uid}-caption`} required>
+              내용
+            </Label>
+            <Textarea block
+              id={`${uid}-caption`}
+              rows={4}
+              maxLength={CAPTION_MAX}
+              showCount
+              disabled={disabled}
+              color={captionMissing ? 'error' : undefined}
+              aria-describedby={captionMissing ? `${uid}-caption-error` : undefined}
+              placeholder="무슨 일이 있었나요? #태그도 달 수 있어요"
+              value={draft.caption}
+              onChange={(event) => onChange({ ...draft, caption: event.target.value })}
+            />
+            {captionMissing && (
+              <FieldsetHint id={`${uid}-caption-error`} color="error" icon>
+                내용을 적어 주세요.
+              </FieldsetHint>
+            )}
+          </div>
+
+          <div className="mb-feed-compose-field">
+            <Label htmlFor={`${uid}-place`}>장소</Label>
+            <Input block
+              id={`${uid}-place`}
+              leftIcon={<Icon name="map-pin" size={16} />}
+              maxLength={40}
+              disabled={disabled}
+              placeholder="어디에서 찍었나요? (선택)"
+              value={draft.place}
+              onChange={(event) => onChange({ ...draft, place: event.target.value })}
+              clearable
+              clearLabel="장소 지우기"
+              onClear={() => onChange({ ...draft, place: '' })}
+            />
+          </div>
         </div>
-        {artMissing && (
-          <FieldsetHint color="error" icon>
-            사진을 하나 골라 주세요.
-          </FieldsetHint>
-        )}
-      </fieldset>
-
-      <div className="mb-feed-compose-field">
-        <Label htmlFor={`${uid}-caption`} required>
-          내용
-        </Label>
-        <Textarea block
-          id={`${uid}-caption`}
-          rows={4}
-          maxLength={CAPTION_MAX}
-          showCount
-          disabled={disabled}
-          color={captionMissing ? 'error' : undefined}
-          aria-describedby={captionMissing ? `${uid}-caption-error` : undefined}
-          placeholder="무슨 일이 있었나요? #태그도 달 수 있어요"
-          value={draft.caption}
-          onChange={(event) => onChange({ ...draft, caption: event.target.value })}
-        />
-        {captionMissing && (
-          <FieldsetHint id={`${uid}-caption-error`} color="error" icon>
-            내용을 적어 주세요.
-          </FieldsetHint>
-        )}
-      </div>
-
-      <div className="mb-feed-compose-field">
-        <Label htmlFor={`${uid}-place`}>장소</Label>
-        <Input block
-          id={`${uid}-place`}
-          leftIcon={<Icon name="map-pin" size={16} />}
-          maxLength={40}
-          disabled={disabled}
-          placeholder="어디에서 찍었나요? (선택)"
-          value={draft.place}
-          onChange={(event) => onChange({ ...draft, place: event.target.value })}
-          clearable
-          clearLabel="장소 지우기"
-          onClear={() => onChange({ ...draft, place: '' })}
-        />
-      </div>
-    </div>
+      </MobileSection>
+    </MobileBody>
   );
 }
 

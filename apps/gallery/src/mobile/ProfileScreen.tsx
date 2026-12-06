@@ -12,11 +12,12 @@ import {
   ProfilePeople,
   ProfileSaveBar,
   ProfileSaved,
+  profileSections,
   type PeopleList,
   type ProfileDraft,
   type ProfileErrors,
 } from './mb-profile-pages';
-import { MobileApp, MobilePage, useMobileStack } from './mobile-app';
+import { MobileApp, MobileBody, MobilePage, MobileSection, useMobileStack } from './mobile-app';
 
 /**
  * NW-MB-PROFILE — 프로필. 탭바(프로필 · 사람 찾기 · 저장됨), 내 프로필(프로필 카드 모듈) → 게시물 · 팔로워/팔로잉 목록 ·
@@ -205,18 +206,28 @@ export function ProfileScreen() {
   const renderPage = () => {
     if (page.kind === 'post') {
       if (!postPage)
-        return <EmptyState className="mb-profile-gone" icon={<Icon name="image" />} title="게시물을 찾을 수 없어요" description="삭제되었거나 볼 수 없는 게시물이에요." />;
+        return (
+          <MobileBody>
+            <MobileSection>
+              <EmptyState icon={<Icon name="image" />} title="게시물을 찾을 수 없어요" description="삭제되었거나 볼 수 없는 게시물이에요." />
+            </MobileSection>
+          </MobileBody>
+        );
       const mine = postPage.author.id === SOCIAL_ME.id;
       return (
-        <SocialPostModule
-          key={postPage.id}
-          variant="flush"
-          post={postPage}
-          me={myProfile.person}
-          onPostChange={(next) => setPosts((list) => list.map((post) => (post.id === next.id ? next : post)))}
-          defaultExpanded
-          onOpenAuthor={mine ? undefined : () => stack.push({ kind: 'person', personId: postPage.author.id })}
-        />
+        <MobileBody>
+          <MobileSection box="flush">
+            <SocialPostModule
+              key={postPage.id}
+              variant="flush"
+              post={postPage}
+              me={myProfile.person}
+              onPostChange={(next) => setPosts((list) => list.map((post) => (post.id === next.id ? next : post)))}
+              defaultExpanded
+              onOpenAuthor={mine ? undefined : () => stack.push({ kind: 'person', personId: postPage.author.id })}
+            />
+          </MobileSection>
+        </MobileBody>
       );
     }
     if (page.kind === 'people') {
@@ -244,6 +255,7 @@ export function ProfileScreen() {
           following={Boolean(following[person.id])}
           onFollowingChange={(next) => follow(person.id, next)}
           onOpenTile={(tile) => openTile(profile, tile)}
+          layout={profileSections}
         />
       );
     }
@@ -267,6 +279,7 @@ export function ProfileScreen() {
         }
         tabs={myTabs}
         onOpenPeople={openPeople}
+        layout={profileSections}
       />
     );
   };

@@ -22,7 +22,7 @@ import { scrollBehavior } from '../shared/motion';
 import { notify } from '../shared/toast';
 import { ChatContactRow, useChatThreads } from '../modules/chat-parts';
 import { olderChatMessages, type ChatConversation } from '../modules/chatData';
-import { MobileApp, MobilePage, useMobileStack } from './mobile-app';
+import { MobileApp, MobileBody, MobilePage, MobileSection, useMobileStack } from './mobile-app';
 import { ChatRoom, ChatRoomComposer, type OlderState } from './mb-chat-room';
 
 /**
@@ -309,167 +309,169 @@ export function ChatScreen() {
           />
         ) : (
           <div ref={homeRef} key={tab} className="mb-chat-home">
-            {tab === 'chats' && (
-              <>
-                <Input block
-                  size="lg"
-                  type="search"
-                  aria-label="대화 검색"
-                  placeholder="이름으로 대화 찾기"
-                  leftIcon={<Icon name="search" size={16} />}
-                  value={query}
-                  onChange={(event) => setQuery(event.target.value)}
-                  clearable
-                  clearLabel="검색어 지우기"
-                  onClear={() => setQuery('')}
-                />
-                <p className="mb-chat-meta">{totalUnread ? `안 읽은 메시지 ${totalUnread}개` : '모두 읽었어요'}</p>
-                {chats.length ? (
-                  <ul className="mb-chat-list" aria-label="대화 목록">
-                    {chats.map((item) => (
-                      <li key={item.id} data-chat-id={item.id}>
-                        {/* 오른쪽으로 밀면 알림 끄기 · 켜기, 왼쪽으로 밀면 나가기(확인을 묻는다). 같은 동작이 ⋯ 메뉴에도 있다 */}
-                        <SwipeActions
-                          className="mb-chat-swipe"
-                          startActions={[
-                            {
-                              id: 'mute',
-                              label: muted[item.id] ? '알림 켜기' : '알림 끄기',
-                              icon: <Icon name={muted[item.id] ? 'bell' : 'bell-off'} size={18} />,
-                              color: 'primary',
-                              onAction: () => toggleMute(item),
-                            },
-                          ]}
-                          actions={[{ id: 'leave', label: '나가기', icon: <Icon name="log-out" size={18} />, color: 'error', onAction: () => setLeaveFor(item.id) }]}
-                        >
-                          <div className="mb-chat-row">
-                            <ChatContactRow
-                              conversation={item}
-                              typing={typing[item.id]}
-                              showPreview={showPreview}
-                              size="md"
-                              muted={muted[item.id]}
-                              onOpen={() => open(item.id)}
-                            />
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              shape="circle"
-                              className="mb-chat-more"
-                              aria-label={`${item.name} 대화 더보기`}
-                              aria-haspopup="dialog"
-                              onClick={() => setMenuFor(item.id)}
+            <MobileBody>
+              {tab === 'chats' && (
+                <>
+                  <Input block
+                    size="lg"
+                    type="search"
+                    aria-label="대화 검색"
+                    placeholder="이름으로 대화 찾기"
+                    leftIcon={<Icon name="search" size={16} />}
+                    value={query}
+                    onChange={(event) => setQuery(event.target.value)}
+                    clearable
+                    clearLabel="검색어 지우기"
+                    onClear={() => setQuery('')}
+                  />
+                  {chats.length ? (
+                    <MobileSection title={q ? `검색 결과 ${chats.length}` : '대화'} description={totalUnread ? `안 읽은 메시지 ${totalUnread}개` : '모두 읽었어요'} box="flush">
+                      <ul className="mb-chat-list" aria-label="대화 목록">
+                        {chats.map((item) => (
+                          <li key={item.id} data-chat-id={item.id}>
+                            {/* 오른쪽으로 밀면 알림 끄기 · 켜기, 왼쪽으로 밀면 나가기(확인을 묻는다). 같은 동작이 ⋯ 메뉴에도 있다 */}
+                            <SwipeActions
+                              className="mb-chat-swipe"
+                              startActions={[
+                                {
+                                  id: 'mute',
+                                  label: muted[item.id] ? '알림 켜기' : '알림 끄기',
+                                  icon: <Icon name={muted[item.id] ? 'bell' : 'bell-off'} size={18} />,
+                                  color: 'primary',
+                                  onAction: () => toggleMute(item),
+                                },
+                              ]}
+                              actions={[{ id: 'leave', label: '나가기', icon: <Icon name="log-out" size={18} />, color: 'error', onAction: () => setLeaveFor(item.id) }]}
                             >
-                              <Icon name="ellipsis" size={18} />
-                            </Button>
-                          </div>
-                        </SwipeActions>
-                      </li>
-                    ))}
-                  </ul>
-                ) : q ? (
-                  <EmptyState
-                    size="sm"
-                    icon={<Icon name="search" size={22} />}
-                    title="찾는 대화가 없어요"
-                    description={`‘${q}’와(과) 이름이 맞는 대화가 없어요.`}
-                    actions={
-                      <Button variant="surface" onClick={() => setQuery('')}>
-                        검색어 지우기
-                      </Button>
-                    }
-                  />
-                ) : (
-                  <EmptyState
-                    size="sm"
-                    icon={<Icon name="message-circle" size={22} />}
-                    title="아직 대화가 없어요"
-                    description="친구 탭에서 대화를 시작해 보세요."
-                    actions={<Button onClick={() => switchTab('friends')}>친구 보기</Button>}
-                  />
-                )}
-              </>
-            )}
+                              <div className="mb-chat-row">
+                                <ChatContactRow
+                                  conversation={item}
+                                  typing={typing[item.id]}
+                                  showPreview={showPreview}
+                                  size="md"
+                                  muted={muted[item.id]}
+                                  onOpen={() => open(item.id)}
+                                />
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  shape="circle"
+                                  className="mb-chat-more"
+                                  aria-label={`${item.name} 대화 더보기`}
+                                  aria-haspopup="dialog"
+                                  onClick={() => setMenuFor(item.id)}
+                                >
+                                  <Icon name="ellipsis" size={18} />
+                                </Button>
+                              </div>
+                            </SwipeActions>
+                          </li>
+                        ))}
+                      </ul>
+                    </MobileSection>
+                  ) : q ? (
+                    <MobileSection>
+                      <EmptyState
+                        size="sm"
+                        icon={<Icon name="search" size={22} />}
+                        title="찾는 대화가 없어요"
+                        description={`‘${q}’와(과) 이름이 맞는 대화가 없어요.`}
+                        actions={
+                          <Button variant="surface" onClick={() => setQuery('')}>
+                            검색어 지우기
+                          </Button>
+                        }
+                      />
+                    </MobileSection>
+                  ) : (
+                    <MobileSection>
+                      <EmptyState
+                        size="sm"
+                        icon={<Icon name="message-circle" size={22} />}
+                        title="아직 대화가 없어요"
+                        description="친구 탭에서 대화를 시작해 보세요."
+                        actions={<Button onClick={() => switchTab('friends')}>친구 보기</Button>}
+                      />
+                    </MobileSection>
+                  )}
+                </>
+              )}
 
-            {tab === 'friends' && (
-              <List
-                variant="plain"
-                aria-label="친구 목록"
-                items={friends.map((friend) => ({
-                  id: friend.id,
-                  leading: <Avatar size="sm" initials={friend.initials} color={friend.color} status={friend.online ? 'online' : 'offline'} />,
-                  content: (
-                    <span className="mb-chat-person" data-chat-id={friend.id}>
-                      <span className="mb-chat-person-name">{friend.name}</span>
-                      <span className="mb-chat-person-sub">
-                        {friend.online ? '온라인' : '자리 비움'} · {friend.subtitle}
-                      </span>
-                    </span>
-                  ),
-                  trailing: <Icon name="message-circle" size={20} className="mb-chat-person-go" aria-hidden="true" />,
-                  label: `${friend.name}와(과) 대화하기, ${friend.online ? '온라인' : '자리 비움'}`,
-                  onClick: () => openFriend(friend),
-                }))}
-              />
-            )}
-
-            {tab === 'settings' && (
-              <div className="mb-chat-settings">
-                <section className="mb-chat-group" aria-labelledby="mb-chat-set-list">
-                  <h2 id="mb-chat-set-list" className="mb-chat-group-title">
-                    대화 목록
-                  </h2>
-                  <SettingRow label="메시지 미리보기" description="목록에 마지막 메시지 내용을 보여요" icon={<Icon name="message-circle" size={16} />}>
-                    <Toggle checked={showPreview} onChange={(event) => setShowPreview(event.target.checked)} />
-                  </SettingRow>
-                  <div className="mb-chat-sort">
-                    <span className="mb-chat-sort-label" id="mb-chat-sort">
-                      정렬
-                    </span>
-                    <Join segmented fill role="group" aria-labelledby="mb-chat-sort">
-                      {SORTS.map((item) => (
-                        <Button key={item.value} aria-pressed={sort === item.value} onClick={() => setSort(item.value)}>
-                          {item.label}
-                        </Button>
-                      ))}
-                    </Join>
-                  </div>
-                </section>
-                <section className="mb-chat-group" aria-labelledby="mb-chat-set-send">
-                  <h2 id="mb-chat-set-send" className="mb-chat-group-title">
-                    보내기
-                  </h2>
-                  <SettingRow label="Enter로 보내기" description="끄면 Enter는 줄바꿈, Ctrl+Enter로 보내요" icon={<Icon name="pencil" size={16} />}>
-                    <Toggle checked={enterSends} onChange={(event) => setEnterSends(event.target.checked)} />
-                  </SettingRow>
-                </section>
-                <section className="mb-chat-group" aria-labelledby="mb-chat-set-data">
-                  <h2 id="mb-chat-set-data" className="mb-chat-group-title">
-                    기록
-                  </h2>
+              {tab === 'friends' && (
+                <MobileSection title="친구" description="눌러서 대화를 시작해요" box="flush">
                   <List
                     variant="plain"
-                    items={[
-                      {
-                        id: 'read-all',
-                        leading: <Icon name="check-check" size={18} />,
-                        content: '모두 읽음으로 표시',
-                        trailing: totalUnread ? <span className="mb-chat-person-sub">{totalUnread}개</span> : undefined,
-                        disabled: !totalUnread,
-                        onClick: readAll,
-                      },
-                      {
-                        id: 'clear',
-                        leading: <Icon name="trash-2" size={18} />,
-                        content: '대화 기록 모두 지우기',
-                        tone: 'error',
-                        onClick: () => setConfirmClear(true),
-                      },
-                    ]}
+                    aria-label="친구 목록"
+                    items={friends.map((friend) => ({
+                      id: friend.id,
+                      leading: <Avatar size="sm" initials={friend.initials} color={friend.color} status={friend.online ? 'online' : 'offline'} />,
+                      content: (
+                        <span className="mb-chat-person" data-chat-id={friend.id}>
+                          <span className="mb-chat-person-name">{friend.name}</span>
+                          <span className="mb-chat-person-sub">
+                            {friend.online ? '온라인' : '자리 비움'} · {friend.subtitle}
+                          </span>
+                        </span>
+                      ),
+                      trailing: <Icon name="message-circle" size={20} className="mb-chat-person-go" aria-hidden="true" />,
+                      label: `${friend.name}와(과) 대화하기, ${friend.online ? '온라인' : '자리 비움'}`,
+                      onClick: () => openFriend(friend),
+                    }))}
                   />
-                </section>
-              </div>
-            )}
+                </MobileSection>
+              )}
+
+              {tab === 'settings' && (
+                <>
+                  <MobileSection title="대화 목록">
+                    <div className="mb-chat-settings-group">
+                      <SettingRow label="메시지 미리보기" description="목록에 마지막 메시지 내용을 보여요" icon={<Icon name="message-circle" size={16} />}>
+                        <Toggle checked={showPreview} onChange={(event) => setShowPreview(event.target.checked)} />
+                      </SettingRow>
+                      <div className="mb-chat-sort">
+                        <span className="mb-chat-sort-label" id="mb-chat-sort">
+                          정렬
+                        </span>
+                        <Join segmented fill role="group" aria-labelledby="mb-chat-sort">
+                          {SORTS.map((item) => (
+                            <Button key={item.value} aria-pressed={sort === item.value} onClick={() => setSort(item.value)}>
+                              {item.label}
+                            </Button>
+                          ))}
+                        </Join>
+                      </div>
+                    </div>
+                  </MobileSection>
+                  <MobileSection title="보내기">
+                    <SettingRow label="Enter로 보내기" description="끄면 Enter는 줄바꿈, Ctrl+Enter로 보내요" icon={<Icon name="pencil" size={16} />}>
+                      <Toggle checked={enterSends} onChange={(event) => setEnterSends(event.target.checked)} />
+                    </SettingRow>
+                  </MobileSection>
+                  <MobileSection title="기록" box="flush">
+                    <List
+                      variant="plain"
+                      items={[
+                        {
+                          id: 'read-all',
+                          leading: <Icon name="check-check" size={18} />,
+                          content: '모두 읽음으로 표시',
+                          trailing: totalUnread ? <span className="mb-chat-person-sub">{totalUnread}개</span> : undefined,
+                          disabled: !totalUnread,
+                          onClick: readAll,
+                        },
+                        {
+                          id: 'clear',
+                          leading: <Icon name="trash-2" size={18} />,
+                          content: '대화 기록 모두 지우기',
+                          tone: 'error',
+                          onClick: () => setConfirmClear(true),
+                        },
+                      ]}
+                    />
+                  </MobileSection>
+                </>
+              )}
+            </MobileBody>
           </div>
         )}
       </MobilePage>

@@ -30,7 +30,8 @@ import {
   type FeedDraft,
   type OlderState,
 } from './mb-feed-pages';
-import { MobileApp, MobilePage, useMobileStack } from './mobile-app';
+import { profileSections } from './mb-profile-pages';
+import { MobileApp, MobileBody, MobilePage, MobileSection, useMobileStack } from './mobile-app';
 
 /**
  * NW-MB-FEED — 피드. 탭바(홈 · 탐색 · 새 글 · 알림), 게시물 → 댓글 · 글쓴이 프로필(push), 새 글 쓰기.
@@ -68,7 +69,6 @@ export function FeedScreen() {
   const [loadingNewer, setLoadingNewer] = useState(false);
   const [older, setOlder] = useState<OlderState>('idle');
   const olderTries = useRef(0);
-  const [fresh, setFresh] = useState<string[]>([]);
   const [following, setFollowing] = useState<Record<string, boolean>>({ seoyeon: true, hayoon: true, minjun: true, jieun: true, serin: true });
   const [activity, setActivity] = useState<FeedActivity[]>(() => demoActivity(now));
   const [query, setQuery] = useState('');
@@ -97,11 +97,6 @@ export function FeedScreen() {
     };
   }, [now]);
 
-  const flash = (ids: string[]) => {
-    setFresh(ids);
-    later(1600, () => setFresh([]));
-  };
-
   const all = [...posts, ...extra];
   const findPost = (id: string) => all.find((post) => post.id === id);
   const updatePost = (next: SocialPost) => {
@@ -124,7 +119,6 @@ export function FeedScreen() {
     setLoadingNewer(true);
     later(600, () => {
       setPosts((list) => [...newer, ...list]);
-      flash(newer.map((post) => post.id));
       announce(`새 게시물 ${newer.length}개를 불러왔어요.`);
       setNewer([]);
       setLoadingNewer(false);
@@ -145,7 +139,6 @@ export function FeedScreen() {
       }
       const added = olderPosts(now);
       setPosts((list) => [...list, ...added]);
-      flash(added.map((post) => post.id));
       setOlder('done');
       announce(`이전 게시물 ${added.length}개를 더 불러왔어요.`);
     });
@@ -208,7 +201,6 @@ export function FeedScreen() {
           url: `${MY_PROFILE.url}/${Date.now().toString(36)}`,
         };
         setPosts((list) => [post, ...list]);
-        flash([post.id]);
         setDraft(EMPTY_DRAFT);
         setShowErrors(false);
         setProgress(null);
@@ -256,18 +248,26 @@ export function FeedScreen() {
     if (page.kind === 'post') {
       if (!postPage)
         return (
-          <EmptyState className="mb-feed-gone" icon={<Icon name="image" />} title="게시물을 찾을 수 없어요" description="삭제되었거나 볼 수 없는 게시물이에요." />
+          <MobileBody>
+            <MobileSection>
+              <EmptyState icon={<Icon name="image" />} title="게시물을 찾을 수 없어요" description="삭제되었거나 볼 수 없는 게시물이에요." />
+            </MobileSection>
+          </MobileBody>
         );
       return (
-        <SocialPostModule
-          key={postPage.id}
-          variant="flush"
-          post={postPage}
-          onPostChange={updatePost}
-          defaultExpanded
-          autoFocusComment={page.focus}
-          onOpenAuthor={() => stack.push({ kind: 'profile', personId: postPage.author.id })}
-        />
+        <MobileBody>
+          <MobileSection box="flush">
+            <SocialPostModule
+              key={postPage.id}
+              variant="flush"
+              post={postPage}
+              onPostChange={updatePost}
+              defaultExpanded
+              autoFocusComment={page.focus}
+              onOpenAuthor={() => stack.push({ kind: 'profile', personId: postPage.author.id })}
+            />
+          </MobileSection>
+        </MobileBody>
       );
     }
     if (page.kind === 'profile' && person) {
@@ -287,6 +287,7 @@ export function FeedScreen() {
           onFollowingChange={mine ? undefined : (next) => follow(person.id, next)}
           actions={mine ? null : undefined}
           onOpenTile={(tile) => openTile(profile, tile)}
+          layout={profileSections}
         />
       );
     }
@@ -324,7 +325,6 @@ export function FeedScreen() {
       <FeedHome
         loading={loading}
         posts={posts}
-        fresh={fresh}
         newerCount={newer.length}
         loadingNewer={loadingNewer}
         onLoadNewer={loadNewer}

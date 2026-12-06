@@ -1,38 +1,29 @@
 /* 모바일 채팅 (NW-MB-CHAT) — 클래스는 모두 mb-chat- 접두사. 목록 줄 · 말풍선은 메신저 모듈(chat.css) 그대로.
  *
+ * 여백 · 상자 · 구역 제목은 MobileBody · MobileSection — 대화 목록 · 친구는 flush 상자, 설정은 묶음마다 상자. 대화방은 바탕 그대로.
+ *
  * Motion
- * - 탭을 바꾸면 본문이 살짝 떠오른다(nw-rise-in). 대화방은 MobilePage push(오른쪽에서), 뒤로는 즉시.
+ * - 탭을 바꾸면 구역이 떠오른다(MobileSection). 대화방은 MobilePage push(오른쪽에서), 뒤로는 즉시.
  * - 친구 · 설정 동작 줄은 core List 누르는 행(바탕이 hover · 누름에 맞춰 바뀐다).
  * - 말풍선 · 입력 중 점 · 안 읽음 수 튐은 core · 모듈이 맡는다.
  * Reduced motion: 거리 · scale은 × --nw-motion(0) — 페이드만 남는다.
  */
 
-/* ---- 탭 본문(채팅 · 친구 · 설정) ------------------------------------------------------- */
+/* ---- 탭 본문(채팅 · 친구 · 설정) — 포커스를 되돌릴 줄을 찾는 틀(homeRef)일 뿐 ---------------- */
 .mb-chat-home {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-content: start;
-  gap: 12px;
-  padding: 12px 12px 20px;
-  animation: nw-rise-in var(--nw-transition-base) backwards;
-}
-.mb-chat-meta {
-  margin: 0 4px;
-  color: var(--nw-ink-muted);
-  font-size: var(--nw-text-xs);
+  min-width: 0;
 }
 .mb-chat-list {
   display: grid;
-  gap: 2px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* 대화 한 줄 — 밀면 알림 끄기(오른쪽) · 나가기(왼쪽)가 나온다(core SwipeActions). 같은 동작은 ⋯ 메뉴(BottomSheet)에도 */
+/* 대화 한 줄 — 밀면 알림 끄기(오른쪽) · 나가기(왼쪽)가 나온다(core SwipeActions). 같은 동작은 ⋯ 메뉴(BottomSheet)에도.
+ * 줄은 flush 카드 안이라 바탕은 카드색, 동작 버튼은 카드 끝까지 */
 .mb-chat-swipe {
-  --nw-swipe-bg: var(--nw-canvas);
-  border-radius: var(--nw-radius-md);
+  --nw-swipe-bg: var(--nw-card);
 }
 .mb-chat-row {
   display: grid;
@@ -68,22 +59,11 @@
   color: var(--nw-ink-muted);
 }
 
-/* ---- 설정 ---------------------------------------------------------------------------- */
-.mb-chat-settings {
-  display: grid;
-  gap: 20px;
-  padding-top: 4px;
-}
-.mb-chat-group {
+/* ---- 설정 — 한 상자 안의 설정 줄 + 정렬 ----------------------------------------------------- */
+.mb-chat-settings-group {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-}
-.mb-chat-group-title {
-  margin: 0 4px;
-  color: var(--nw-ink-muted);
-  font-size: var(--nw-text-xs);
-  font-weight: var(--nw-weight-medium);
+  gap: 16px;
 }
 .mb-chat-sort {
   display: grid;

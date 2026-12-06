@@ -7,29 +7,14 @@
  */
 .mb-profile-page {
   min-width: 0;
-  padding-bottom: 24px;
 }
 
-/* ---- 사람 목록 · 사람 찾기 ----------------------------------------------------------------- */
-.mb-profile-people,
-.mb-profile-find,
-.mb-profile-saved,
-.mb-profile-edit {
+/* ---- 사람 목록 · 사람 찾기 — 여백 · 상자는 MobileBody · MobileSection ------------------------- */
+/* 목록 위 조작(팔로워 · 팔로잉 고르기 + 검색)은 한 묶음 */
+.mb-profile-controls {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
-  padding: 12px 16px 0;
-}
-.mb-profile-section {
-  display: grid;
-  gap: 4px;
-  min-width: 0;
-}
-.mb-profile-section-title {
-  margin: 4px 0 0;
-  color: var(--nw-ink-muted);
-  font-size: var(--nw-text-xs);
-  font-weight: var(--nw-weight-medium);
 }
 /* 이름 칸 — 프로필을 여는 단추(줄 안에 팔로우 단추가 있어 줄 전체는 누르지 않는다) */
 .mb-profile-person {
@@ -67,12 +52,6 @@
 .mb-profile-follow {
   min-width: 6.5rem;
 }
-.mb-profile-note {
-  margin: 0;
-  color: var(--nw-ink-muted);
-  font-size: var(--nw-text-xs);
-  text-align: center;
-}
 
 /* 목록 뼈대 */
 .mb-profile-skeleton {
@@ -99,12 +78,15 @@
 
 /* ---- 편집 ---------------------------------------------------------------------------------- */
 .mb-profile-edit-fields {
-  display: grid;
-  gap: 20px;
   min-width: 0;
   margin: 0;
   padding: 0;
   border: 0;
+}
+.mb-profile-edit-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
 }
 .mb-profile-edit-field {
   display: grid;
@@ -113,8 +95,4 @@
 }
 .mb-profile-save {
   flex: 1;
-}
-
-.mb-profile-gone {
-  margin: 48px 16px;
 }
