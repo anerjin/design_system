@@ -149,6 +149,8 @@ export interface MobileSectionAction {
   label: string;
   onClick?: () => void;
   href?: string;
+  /** 글자 뒤 아이콘. 다른 화면으로 가지 않는 동작(모두 읽음 · 편집)은 false @default 'chevron-right' */
+  icon?: IconName | false;
 }
 
 export interface MobileSectionProps {
@@ -164,6 +166,8 @@ export interface MobileSectionProps {
    * @default 'card'
    */
   box?: 'card' | 'flush' | 'none';
+  /** 제목이 없을 때 구역 이름(낭독기). 제목도 이것도 없으면 구역이 아닌 묶음(div)으로 그린다 */
+  'aria-label'?: string;
   /** 강조 상자 — 화면의 대표 숫자 하나에만. 페이지와 반대 모드(라이트에선 어두운 상자, 다크에선 밝은 상자) */
   emphasis?: boolean;
   className?: string;
@@ -184,11 +188,23 @@ function useInverseMode(enabled: boolean): 'light' | 'dark' {
 }
 
 /** 구역 하나 — 위에 제목(+ 오른쪽 작은 링크), 아래 카드 상자 */
-export function MobileSection({ title, description, action, box = 'card', emphasis = false, className, boxClassName, children }: MobileSectionProps) {
+export function MobileSection({
+  title,
+  description,
+  action,
+  box = 'card',
+  emphasis = false,
+  className,
+  boxClassName,
+  children,
+  'aria-label': ariaLabel,
+}: MobileSectionProps) {
   const id = useId();
   const inverse = useInverseMode(emphasis);
+  const Tag = title || ariaLabel ? 'section' : 'div';
+  const actionIcon = action?.icon === undefined ? 'chevron-right' : action.icon;
   return (
-    <section className={cx('mb-section', className)} aria-labelledby={title ? `${id}-title` : undefined}>
+    <Tag className={cx('mb-section', className)} aria-labelledby={title ? `${id}-title` : undefined} aria-label={title ? undefined : ariaLabel}>
       {(title || action) && (
         <div className="mb-section-head">
           <div className="mb-section-heading">
@@ -204,7 +220,7 @@ export function MobileSection({ title, description, action, box = 'card', emphas
               variant="ghost"
               size="sm"
               className="mb-section-action"
-              rightIcon={<Icon name="chevron-right" size={14} />}
+              rightIcon={actionIcon ? <Icon name={actionIcon} size={14} /> : undefined}
               {...(action.href ? { as: 'a' as const, href: action.href } : {})}
               onClick={action.onClick}
             >
@@ -221,7 +237,7 @@ export function MobileSection({ title, description, action, box = 'card', emphas
       >
         {children}
       </div>
-    </section>
+    </Tag>
   );
 }
 
