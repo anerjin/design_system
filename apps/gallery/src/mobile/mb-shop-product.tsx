@@ -17,6 +17,7 @@ import {
 } from '@neowave/core';
 import { ListingPrice, ListingRating } from '../layouts/listing-card';
 import { ThumbArt } from '../layouts/thumb-art';
+import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { won } from '../shared/format';
 import { scrollBehavior } from '../shared/motion';
 import {
@@ -252,6 +253,13 @@ function BuyForm({ product, mode, onConfirm }: { product: Product; mode: BuyMode
   const [color, setColor] = useState<string | null>(product.colors.length === 1 ? product.colors[0] : null);
   const [quantity, setQuantity] = useState(1);
   const [missing, setMissing] = useState(0); // >0 = 색을 안 골랐다(숫자는 알림을 다시 띄운다)
+  // 시트는 모달(showModal)이라 바깥은 inert — 앱의 LiveRegion이 들리지 않아 시트 안에 하나 둔다
+  const [message, announce] = useAnnouncer();
+
+  const changeQuantity = (next: number) => {
+    setQuantity(next);
+    announce(`${next}개, 합계 ${won(product.price * next)}`);
+  };
 
   const confirm = (next: BuyMode) => {
     if (!color) {
@@ -295,11 +303,11 @@ function BuyForm({ product, mode, onConfirm }: { product: Product; mode: BuyMode
         <span className="mb-shop-sheet-label" id={`${uid}-qty`}>
           수량
         </span>
-        <NumberInput aria-labelledby={`${uid}-qty`} min={1} max={MAX_QTY} value={quantity} onChange={setQuantity} />
+        <NumberInput aria-labelledby={`${uid}-qty`} min={1} max={MAX_QTY} value={quantity} onChange={changeQuantity} />
       </div>
       <div className="mb-shop-sheet-row mb-shop-sheet-total">
         <span>합계</span>
-        <strong aria-live="polite">
+        <strong>
           <SlidingNumber value={product.price * quantity} format={WON} />
         </strong>
       </div>
@@ -311,6 +319,7 @@ function BuyForm({ product, mode, onConfirm }: { product: Product; mode: BuyMode
           바로 구매
         </Button>
       </div>
+      <LiveRegion message={message} />
     </div>
   );
 }

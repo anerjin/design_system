@@ -200,7 +200,14 @@ export function ShopProductList({ filter, wish, onToggleWish, onOpenProduct }: B
 
 const RECENT = ['코트', '머그', '이어폰', '노트'];
 
-export function ShopSearch({ query, onQuery, wish, onToggleWish, onOpenProduct }: BrowseProps & { query: string; onQuery: (query: string) => void }) {
+export function ShopSearch({
+  query,
+  onQuery,
+  onAnnounce,
+  wish,
+  onToggleWish,
+  onOpenProduct,
+}: BrowseProps & { query: string; onQuery: (query: string) => void; onAnnounce: (message: string) => void }) {
   const fieldRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
     fieldRef.current?.focus();
@@ -209,6 +216,13 @@ export function ShopSearch({ query, onQuery, wish, onToggleWish, onOpenProduct }
   const found = q
     ? PRODUCTS.filter((p) => `${p.name} ${p.description} ${categoryLabel(p.category)}`.toLowerCase().includes(q.toLowerCase()))
     : [];
+  // 결과 개수는 앱의 LiveRegion으로 — 입력이 멈춘 뒤 한 번만(글자마다 읽지 않게)
+  const count = found.length;
+  useEffect(() => {
+    if (!q) return;
+    const timer = window.setTimeout(() => onAnnounce(count ? `‘${q}’ 상품 ${count}개` : `‘${q}’ 상품이 없어요`), 600);
+    return () => window.clearTimeout(timer);
+  }, [q, count, onAnnounce]);
   return (
     <MobileBody>
       <form role="search" onSubmit={(event) => event.preventDefault()}>
@@ -236,7 +250,7 @@ export function ShopSearch({ query, onQuery, wish, onToggleWish, onOpenProduct }
           </div>
         </MobileSection>
       ) : found.length ? (
-        <MobileSection title={<span aria-live="polite">‘{q}’ 상품 {found.length}개</span>} box="none">
+        <MobileSection title={`‘${q}’ 상품 ${found.length}개`} box="none">
           <ShopList products={found} wish={wish} onToggleWish={onToggleWish} onOpen={onOpenProduct} />
         </MobileSection>
       ) : (

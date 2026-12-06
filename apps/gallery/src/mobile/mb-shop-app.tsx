@@ -191,7 +191,7 @@ export function ShopApp({ start }: { start: ShopStart }) {
       break;
     case 'search':
       appBar = <AppBar title="검색" onBack={back} actions={cartAction} />;
-      body = <ShopSearch query={query} onQuery={setQuery} wish={wish} onToggleWish={toggleWish} onOpenProduct={openProduct} />;
+      body = <ShopSearch query={query} onQuery={setQuery} onAnnounce={announce} wish={wish} onToggleWish={toggleWish} onOpenProduct={openProduct} />;
       break;
     case 'product': {
       const product = productById(page.id) ?? PRODUCTS[0];
