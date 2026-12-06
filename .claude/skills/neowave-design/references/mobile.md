@@ -33,6 +33,7 @@ const stack = useMobileStack<Page>({ kind: 'list' });   // { top, pages, depth, 
 </MobileApp>
 ```
 
+- 여러 PAGE ID가 한 앱의 다른 시작점이면(쇼핑 홈 · 상품 · 장바구니) 앱 하나(`ShopApp start="home|product|cart"`)를 두고 접두사를 앱 이름(`mb-shop-`)으로 같이 쓴다.
 - 화면 = 문서 하나. **문서가 스크롤**한다(안쪽 스크롤 상자를 만들지 않는다). 머리는 sticky, 탭바는 fixed.
 - 화면 안 이동은 스택. Escape가 뒤로, pop하면 스크롤 자리를 되돌린다. 페이지마다 AppBar를 바꿔 그린다.
 - 목록의 상태(읽음 · 지움 · 스크롤)를 상세에 다녀와도 지키려면 목록을 `hidden`으로 남긴다(알림 화면).
@@ -63,6 +64,7 @@ const stack = useMobileStack<Page>({ kind: 'list' });   // { top, pages, depth, 
 | `TransactionsModule` | `compact` |
 | 음악 플레이어 | `modules/music-player-parts` — `useMusicPlayer()` 훅 + 조각(MusicArt · MusicCover · MusicSeek · MusicControls · MusicVolume · MusicTrackList). 모듈과 화면이 같은 부품을 다르게 놓는다 |
 | 메신저 · 소셜 | `modules/chat-parts` · `chatData`, `socialData` · `social-art` |
+| 쇼핑 · 배달 | `layouts/listing-card`의 `ListingCard cover`(제목 버튼이 카드 전체를 덮어 그림을 눌러도 열림) · `layouts/food-menu-row`의 `FoodMenuRow compact` · `CheckoutModule`(좁으면 고르는 줄이 한 줄에 하나) · `CartModule` · `MenuOptionsModule` · `OrderTrackingModule` · `ReviewWriteModule` |
 | 로그인 · 비밀번호 · 프로필 · 기기 | `SignInModule providers={[]}` · `PasswordResetModule` · `PasswordChangeModule columns={1}` · `ProfileModule value onChange` · `SessionsModule` |
 
 부품이 여러 개이고 상태를 나눠 써야 하면(미니 플레이어 + 전체 화면 플레이어) 모듈을 **상태 훅 + 조각**으로 나누고 모듈은 조립만 한다.
