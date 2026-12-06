@@ -1,9 +1,14 @@
 /* 온라인 강의 (CourseLayout) — owner: agent-d. Scope every rule under .course-… classes; tokens only.
  *
- * Regions: course bar | player (drawn 16:9 frame, always dark via data-nw-mode) |
- * curriculum (aside, sticky beside the player) | lesson header + tabs (개요 · 노트 · Q&A · 자료).
- * The page scrolls with the gallery; the curriculum sticks under the gallery header and scrolls
- * on its own. The root is a named container (course):
+ * Inside the course site frame (course-site → site-frame: NEOWAVE CLASS · 강의 둘러보기 · 내 학습 · 검색 · 찜).
+ * Regions: course bar (back to the detail · course title · progress · certificate, stays put) |
+ * player (drawn 16:9 frame, always dark via data-nw-mode) | curriculum (aside, sticky beside the
+ * player) | lesson header + tabs (개요 · 노트 · Q&A · 자료).
+ * The root fills the frame body; .course-body is the one scroller. Bar and body line up with the
+ * site header (padding-inline: --site-frame-pad, 1360px). The curriculum is a card that sticks beside
+ * the player like the enrol card on the detail page, at most the body's height (100cqb — .course-body
+ * is a size container). The current lesson is the selected tint (no edge bar).
+ * The root is a named container (course):
  *   < 1040px  the curriculum moves below the player as a card (sections still collapse)
  *   <  640px  compact course bar, player controls drop the ±10s/chapter name, tabs scroll
  *
@@ -17,11 +22,13 @@
  * Reduced motion: no drift, bob, slide or burst travel (all × --nw-motion); fades, colour
  * changes and the countdown ring remain; looping bars pulse in opacity only.
  */
+/* 사이트 틀 본문을 채운다 — 강의 줄은 위에 남고 아래(.course-body)만 스크롤 */
 .course {
   container: course / inline-size;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100%;
   min-width: 0;
-  min-height: calc(100dvh - var(--shell-header, 56px) - 72px);
-  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
   background: var(--nw-canvas);
   color: var(--nw-ink);
   font-size: var(--nw-text-sm);
@@ -31,21 +38,11 @@
 .course-top {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   min-width: 0;
-  padding: 12px 24px;
+  padding: 10px var(--site-frame-pad);
   border-bottom: var(--nw-divider-width) solid var(--nw-divider-color);
   background: var(--nw-card);
-}
-.course-top-mark {
-  display: grid;
-  flex-shrink: 0;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: var(--nw-radius-sm);
-  background: var(--nw-primary);
-  color: var(--nw-primary-content);
 }
 .course-top-title {
   display: grid;
@@ -56,12 +53,27 @@
   color: var(--nw-ink-muted);
   font-size: var(--nw-text-xs);
 }
-.course-top-title h2 {
+.course-top-title h1 {
   margin: 0;
   overflow: hidden;
   font-size: var(--nw-text-base);
+  line-height: var(--nw-text-base-leading);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+/* 강의 제목은 상세로 가는 링크 — 모양은 제목 그대로, hover에 밑줄 */
+.course-top-title a {
+  border-radius: var(--nw-radius-inline);
+  color: inherit;
+  text-decoration: none;
+}
+.course-top-title a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.course-top-title a:focus-visible {
+  outline: var(--nw-focus-width) solid var(--nw-focus-color);
+  outline-offset: var(--nw-focus-offset);
 }
 .course-top-progress {
   display: flex;
@@ -85,6 +97,10 @@
 
 /* ---- Grid ---------------------------------------------------------------------------- */
 .course-body {
+  container: course-body / size;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 360px;
   grid-template-areas:
@@ -92,27 +108,32 @@
     'info side';
   grid-template-rows: auto 1fr;
   align-items: start;
+  gap: 20px 28px;
+  padding: 20px var(--site-frame-pad);
 }
 .course-player-area {
   grid-area: player;
   min-width: 0;
-  padding: 20px 24px 0;
 }
 .course-info {
   grid-area: info;
   min-width: 0;
-  padding: 20px 24px 48px;
+  padding-bottom: 28px;
 }
+/* 붙어 다니는 카드 — 위아래 여백(20px)을 남기고 본문 높이(100cqb = 여백 뺀 높이)까지 */
 .course-curriculum {
   position: sticky;
-  top: var(--shell-header, 56px);
+  top: 0;
   grid-area: side;
   display: flex;
   flex-direction: column;
-  max-height: calc(100dvh - var(--shell-header, 56px));
+  max-height: 100cqb;
   min-height: 0;
-  border-inline-start: var(--nw-divider-width) solid var(--nw-divider-color);
+  overflow: clip; /* hidden이면 스크롤 상자가 되어 좁을 때 grid 줄이 0으로 눌린다 */
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-lg);
   background: var(--nw-card);
+  box-shadow: var(--nw-shadow-sm);
 }
 
 /* ---- Player frame -------------------------------------------------------------------- */
@@ -700,11 +721,16 @@
     opacity var(--nw-transition-fast),
     scale var(--nw-spring-pop);
 }
-.course-seek-track:hover .course-seek-thumb,
 .course-seek-track:focus-visible .course-seek-thumb,
 .course-seek-track[data-dragging] .course-seek-thumb {
   opacity: 1;
   scale: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .course-seek-track:hover .course-seek-thumb {
+    opacity: 1;
+    scale: 1;
+  }
 }
 .course-seek-preview {
   position: absolute;
@@ -1297,7 +1323,7 @@
   gap: 10px;
   animation: nw-rise-in var(--nw-duration-base) var(--nw-ease-out);
 }
-.course-answer p {
+.course-answer :where(p) {
   margin: 0;
   line-height: 1.6;
   word-break: keep-all;
@@ -1307,7 +1333,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  margin-bottom: 2px !important;
+  margin-bottom: 2px;
   font-size: var(--nw-text-xs);
 }
 .course-answer-head > span:last-child {
@@ -1482,24 +1508,9 @@
   padding: 0 12px 0 18px;
   transition: background-color var(--nw-transition-base);
 }
+/* 지금 강의 — core 메뉴의 지금 항목과 같은 선택 바탕(한쪽 변 막대는 두지 않는다) */
 .course-lesson[data-current] {
-  background: color-mix(in srgb, var(--nw-ink) 5%, var(--nw-card));
-}
-.course-lesson[data-current]::before {
-  content: '';
-  position: absolute;
-  inset-block: 6px;
-  inset-inline-start: 0;
-  width: 3px;
-  border-radius: 0 calc(var(--nw-radius-indicator) * 1.5) calc(var(--nw-radius-indicator) * 1.5) 0;
-  background: var(--nw-selected);
-  animation: course-bar-in var(--nw-duration-base) var(--nw-ease-out);
-}
-@keyframes course-bar-in {
-  from {
-    opacity: 0;
-    scale: 1 calc(1 - var(--nw-motion) * 0.6);
-  }
+  background: var(--nw-selected-soft);
 }
 .course-lesson-check {
   display: grid;
@@ -1621,13 +1632,11 @@
       'info';
     grid-template-rows: auto;
   }
+  /* 본문 높이가 정해진 스크롤 상자라 auto 줄은 최소 크기만 받는다 — 내용 높이를 최소로 */
   .course-curriculum {
     position: static;
     max-height: none;
-    margin: 16px 24px 0;
-    overflow: hidden;
-    border: var(--nw-border-width) solid var(--nw-line);
-    border-radius: var(--nw-radius-lg);
+    min-height: auto;
   }
   .course-sections {
     max-height: 420px;
@@ -1637,29 +1646,28 @@
   .course-top {
     flex-wrap: wrap;
     gap: 10px;
-    padding: 10px 16px;
   }
   .course-top-title {
     flex-basis: calc(100% - 50px);
   }
-  .course-top-title h2 {
+  .course-top-title h1 {
     white-space: normal;
     font-size: var(--nw-text-sm);
   }
   .course-top-progress {
     flex: 1;
   }
+  /* 좁으면 영상만 가장자리까지 */
+  .course-body {
+    gap: 16px;
+    padding-top: 0;
+  }
   .course-player-area {
-    padding: 0;
+    margin-inline: calc(var(--site-frame-pad) * -1);
   }
   .course-frame {
+    border-inline: 0;
     border-radius: 0;
-  }
-  .course-curriculum {
-    margin: 12px 16px 0;
-  }
-  .course-info {
-    padding: 16px 16px 40px;
   }
   .course-lesson-heading h2 {
     font-size: var(--nw-text-xl);

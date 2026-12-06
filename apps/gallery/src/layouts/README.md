@@ -22,6 +22,7 @@ gallery toolbar and preview container. Without a page ID the first layout (the l
 | 랜딩 · 포트폴리오 | `NW-L-LANDING-AGENCY` | 에이전시 | `LandingAgencyLayout.tsx`, `landing-agency-*.ts(x)`, `landing-agency.css`, 공용 틀 `landing-site.*` |
 | 랜딩 · 온라인 강의 | `NW-L-COURSE-CATALOG` | 강의 목록 | `CourseCatalogLayout.tsx`, `course-catalog.css`, 강의 사이트 공용 `course-site.*`·`course-catalog-data.ts` (+ site-frame, catalog-browse, thumb-art, listing-card) |
 | 랜딩 · 온라인 강의 | `NW-L-COURSE-DETAIL` | 강의 상세 | `CourseDetailLayout.tsx`, `course-detail-sections.tsx`, `course-detail.css` (+ course-site, `section-nav.*`, CheckoutModule·FaqModule) |
+| 랜딩 · 온라인 강의 | `NW-L-COURSE` | 강의 수강 | `CourseLayout.tsx`, `course-data.ts`, `course-player.tsx`, `course.css` (+ course-site) |
 | 랜딩 · 온라인 강의 | `NW-L-MY-LEARNING` | 내 학습 | `MyLearningLayout.tsx`, `my-learning-sections.tsx`, `my-learning-dialogs.tsx`, `my-learning-data.ts`, `my-learning-certificate.ts`, `my-learning.css` (+ course-site, thumb-art) |
 | 랜딩 · 마켓플레이스 | `NW-L-MARKET-HOME` | 마켓 홈 | `MarketHomeLayout.tsx`, `market-home.css`, 마켓 공용 `market-shared.*`·`market-data.ts` (+ site-frame, catalog-browse, thumb-art, listing-card) |
 | 랜딩 · 마켓플레이스 | `NW-L-MARKET-SERVICE` | 서비스 상세 | `MarketServiceLayout.tsx`, `market-service-buy.tsx`, `market-service-sections.tsx`, `market-service.css` (+ market-shared, `section-nav.*`, CheckoutModule) |
@@ -58,7 +59,6 @@ gallery toolbar and preview container. Without a page ID the first layout (the l
 | 도구 · 커뮤니케이션 | `NW-L-TEAM-CHAT` | 팀 메신저 | `TeamChatLayout.tsx`, `team-chat-*.ts(x)`, `team-chat.css` |
 | 도구 · 커뮤니케이션 | `NW-L-MAIL` | 메일 | `MailLayout.tsx`, `MailData.ts`, `mail.css` |
 | 도구 · 커뮤니케이션 | `NW-L-MEETING` | 화상 회의 | `MeetingLayout.tsx`, `meeting-model.ts`, `meeting-stage.tsx`, `meeting-panel.tsx`, `meeting.css` |
-| 도구 · 학습 | `NW-L-COURSE` | 온라인 강의 | `CourseLayout.tsx`, `course-data.ts`, `course-player.tsx`, `course.css` |
 | 기타 · 인증 | `NW-L-LOGIN-1` · `-2` · `-3` | 로그인 타입 1~3 | `LoginType1~3.tsx`, `LoginForm.tsx`, `login-layouts.css` (+ 공용 틀 `EntryFrame.tsx`·`entry-frame.css`) |
 | 기타 · 인증 | `NW-L-SIGN-UP` | 회원가입 | `SignUpLayout.tsx` (+ EntryFrame, `SignUpModule`) |
 | 기타 · 인증 | `NW-L-PASSWORD-RESET` | 비밀번호 재설정 | `PasswordResetLayout.tsx` (+ EntryFrame, `PasswordResetModule`) |
@@ -514,9 +514,11 @@ Every one keeps its data in memory for the mounted example and contacts no servi
   presence), grouped messages with markdown-style formatting, reactions, pins, search,
   a thread panel, a composer with formatting, @mention completion, attachments and
   per-channel drafts, and simulated replies from teammates.
-- **온라인 강의** (`CourseLayout`): a simulated player (chapter seek bar, speed, captions,
+- **강의 수강** (`CourseLayout`): the course site's lesson page, inside the shared `course-site` frame
+  (NEOWAVE CLASS header). A course bar (back to the detail · course title · progress · certificate) stays put
+  while the body scrolls. A simulated player (chapter seek bar, speed, captions,
   shortcuts, error and retry), next-lesson countdown, completion, curriculum, and tabs for
-  overview, timestamped notes, Q&A and resources. The curriculum moves under the player
+  overview, timestamped notes, Q&A and resources. The curriculum sticks beside the player and moves under it
   below 1040px.
 - **게시판** (`BoardListLayout` · `BoardViewLayout` · `BoardWriteLayout`): a Korean-style community board.
   The three pages share one in-memory store (`board-data.ts`, `useSyncExternalStore`), so a new post shows

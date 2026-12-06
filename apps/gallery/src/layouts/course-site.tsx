@@ -10,7 +10,7 @@ import { SiteFrame } from './site-frame';
 import { isFree, levelLabel, type CatalogCourse } from './course-catalog-data';
 
 /*
- * 온라인 강의 사이트 공용 — 강의 목록(NW-L-COURSE-CATALOG) · 강의 상세(NW-L-COURSE-DETAIL) · 내 학습(NW-L-MY-LEARNING)이 같이 쓴다.
+ * 온라인 강의 사이트 공용 — 강의 목록(NW-L-COURSE-CATALOG) · 강의 상세(NW-L-COURSE-DETAIL) · 강의 수강(NW-L-COURSE) · 내 학습(NW-L-MY-LEARNING)이 같이 쓴다.
  *   CourseSite        사이트 틀(site-frame) — 브랜드 · 메뉴(강의 둘러보기 · 내 학습) · 검색 · 찜
  *   CourseCard        강의 카드 — 목록 카드 틀(listing-card)에 배지 · 강사 · 난이도·시간 · 수강 중/가격을 얹는다
  *   CoursePrice       가격(무료 / 할인율 · 할인가 · 원가) — ListingPrice에 강의 값을 넘긴다. lg는 상세 신청 카드
@@ -60,7 +60,8 @@ export interface CourseSiteProps {
   search?: { value: string; onChange: (value: string) => void };
   /** 머리줄 아래 스크롤 상자(상세 페이지의 위치 추적용) */
   bodyRef?: Ref<HTMLDivElement>;
-  current: 'catalog' | 'detail' | 'my';
+  /** player(강의 수강)는 메뉴에 자기 칸이 없어 아무것도 고르지 않는다 */
+  current: 'catalog' | 'detail' | 'player' | 'my';
   children: ReactNode;
 }
 

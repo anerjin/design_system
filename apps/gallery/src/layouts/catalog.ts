@@ -78,6 +78,14 @@ export const layoutCatalog = [
     source: 'CourseDetailLayout.tsx',
   },
   {
+    id: 'course',
+    pageId: 'NW-L-COURSE',
+    title: '강의 수강',
+    tab: 'landing',
+    group: '온라인 강의',
+    source: 'CourseLayout.tsx',
+  },
+  {
     id: 'my-learning',
     pageId: 'NW-L-MY-LEARNING',
     title: '내 학습',
@@ -348,14 +356,6 @@ export const layoutCatalog = [
     tab: 'tool',
     group: '커뮤니케이션',
     source: 'MeetingLayout.tsx',
-  },
-  {
-    id: 'course',
-    pageId: 'NW-L-COURSE',
-    title: '온라인 강의',
-    tab: 'tool',
-    group: '학습',
-    source: 'CourseLayout.tsx',
   },
   {
     id: 'login-1',

@@ -36,6 +36,8 @@ import {
   type CourseSection,
 } from './course-data';
 import { CoursePlayer, type CoursePlayerHandle } from './course-player';
+import { CourseSite, courseHref } from './course-site';
+import { fieldLabel } from './course-catalog-data';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { copyWithToast } from '../shared/clipboard';
 import { downloadFile } from '../shared/download';
@@ -44,6 +46,9 @@ import { newId } from '../shared/ids';
 import { duration, durationText, relativeTime } from '../shared/time';
 
 /* ---- helpers ---------------------------------------------------------------------- */
+
+/** 이 화면이 재생하는 강의 — 강의 목록 · 상세의 'design-system'과 같은 강의(커리큘럼을 그대로 쓴다) */
+const PLAYER_COURSE = 'design-system';
 
 type Download = { state: 'loading' | 'done' | 'error'; progress: number };
 
@@ -771,234 +776,242 @@ export function CourseLayout() {
 
   /* ---- render ---- */
   return (
-    <div className="course">
-      <header className="course-top">
-        <span className="course-top-mark" aria-hidden="true">
-          <Icon name="book-open" size={18} />
-        </span>
-        <div className="course-top-title">
-          <small>NEOWAVE 아카데미</small>
-          <h2>{courseInfo.title}</h2>
-        </div>
-        <div className="course-top-progress">
-          <RadialProgress value={percent} size="2.75rem" thickness="4px" color="primary" aria-label={`전체 진도 ${percent}%`}>
-            <span className="course-top-percent">
-              <SlidingNumber value={percent} />%
+    <CourseSite current="player">
+      <div className="course">
+        <header className="course-top">
+          <Tooltip content="강의 상세로" placement="bottom">
+            <Button as="a" href={courseHref.detail(PLAYER_COURSE)} variant="ghost" size="sm" shape="square" aria-label="강의 상세로">
+              <Icon name="chevron-left" size={18} />
+            </Button>
+          </Tooltip>
+          <div className="course-top-title">
+            <small>
+              {fieldLabel('design')} · 강사 {courseInfo.instructor.name}
+            </small>
+            <h1>
+              <a href={courseHref.detail(PLAYER_COURSE)}>{courseInfo.title}</a>
+            </h1>
+          </div>
+          <div className="course-top-progress">
+            <RadialProgress value={percent} size="2.75rem" thickness="4px" color="primary" aria-label={`전체 진도 ${percent}%`}>
+              <span className="course-top-percent">
+                <SlidingNumber value={percent} />%
+              </span>
+            </RadialProgress>
+            <span>
+              <strong>
+                {done}/{total}
+              </strong>{' '}
+              강의 완료
             </span>
-          </RadialProgress>
-          <span>
-            <strong>
-              {done}/{total}
-            </strong>{' '}
-            강의 완료
-          </span>
-        </div>
-        <Tooltip content={percent === 100 ? '수료증을 내려받을 수 있습니다' : '모든 강의를 마치면 받을 수 있습니다'} placement="left">
-          <Button
-            size="sm"
-            variant={percent === 100 ? 'solid' : 'outline'}
-            color={percent === 100 ? 'primary' : undefined}
-            leftIcon={<Icon name="badge" size={14} />}
-            aria-disabled={percent < 100}
-            className="course-certificate"
-            onClick={() => {
-              if (percent === 100) notify.success('수료증을 발급했습니다.');
-              else announce(`수료까지 ${total - done}개 강의가 남았습니다.`);
-            }}
-          >
-            수료증
-          </Button>
-        </Tooltip>
-      </header>
+          </div>
+          <Tooltip content={percent === 100 ? '수료증을 내려받을 수 있습니다' : '모든 강의를 마치면 받을 수 있습니다'} placement="left">
+            <Button
+              size="sm"
+              variant={percent === 100 ? 'solid' : 'outline'}
+              color={percent === 100 ? 'primary' : undefined}
+              leftIcon={<Icon name="badge" size={14} />}
+              aria-disabled={percent < 100}
+              className="course-certificate"
+              onClick={() => {
+                if (percent === 100) notify.success('수료증을 발급했습니다.');
+                else announce(`수료까지 ${total - done}개 강의가 남았습니다.`);
+              }}
+            >
+              수료증
+            </Button>
+          </Tooltip>
+        </header>
 
-      <div className="course-body">
-        <section className="course-player-area" aria-label="강의 영상">
-          <CoursePlayer
-            key={lesson.id}
-            ref={player}
-            rate={rate}
-            onRate={setRate}
-            captions={captions}
-            onCaptions={setCaptions}
-            retried={retried.has(lesson.id)}
-            onRetry={() => setRetried((current) => new Set(current).add(lesson.id))}
-            lesson={lesson}
-            sectionLabel={sectionLabel}
-            next={next ? { id: next.id, title: next.title } : undefined}
-            previous={previous ? { id: previous.id, title: previous.title } : undefined}
-            autoplay={autoplay}
-            startAt={resume[lesson.id] ?? 0}
-            onSecond={setSecond}
-            onEnded={onEnded}
-            onNavigate={openLesson}
-            onAnnounce={announce}
-            onPlaying={setPlaying}
-          />
-        </section>
+        <div className="course-body">
+          <section className="course-player-area" aria-label="강의 영상">
+            <CoursePlayer
+              key={lesson.id}
+              ref={player}
+              rate={rate}
+              onRate={setRate}
+              captions={captions}
+              onCaptions={setCaptions}
+              retried={retried.has(lesson.id)}
+              onRetry={() => setRetried((current) => new Set(current).add(lesson.id))}
+              lesson={lesson}
+              sectionLabel={sectionLabel}
+              next={next ? { id: next.id, title: next.title } : undefined}
+              previous={previous ? { id: previous.id, title: previous.title } : undefined}
+              autoplay={autoplay}
+              startAt={resume[lesson.id] ?? 0}
+              onSecond={setSecond}
+              onEnded={onEnded}
+              onNavigate={openLesson}
+              onAnnounce={announce}
+              onPlaying={setPlaying}
+            />
+          </section>
 
-        <aside className="course-curriculum" aria-labelledby={`${baseId}-curriculum`}>
-          <header className="course-curriculum-head">
-            <div className="course-curriculum-title">
-              <h2 id={`${baseId}-curriculum`}>강의 목차</h2>
-              <Toggle size="xs" label="자동 재생" checked={autoplay} onChange={(event) => setAutoplay(event.target.checked)} />
-            </div>
-            <Progress value={done} max={total} size="sm" color="primary" aria-label={`전체 진도 ${percent}%`} />
-            <p>
-              {total}개 중 <strong>{done}개</strong> 완료 · {durationText(totalTime)}
-            </p>
-          </header>
-          <Accordion
-            variant="flush"
-            headingLevel={3}
-            className="course-sections"
-            activeIds={[...openSections]}
-            onChange={(ids) => setOpenSections(new Set(ids))}
-            items={sections.map((section, sectionIndex) => {
-              const sectionDone = section.lessons.filter((item) => item.completed).length;
-              const sectionTime = section.lessons.reduce((sum, item) => sum + item.duration, 0);
-              return {
-                id: section.id,
-                title: (
-                  <span className="course-section-title">
-                    <strong>
-                      {sectionIndex + 1}장 · {section.title}
-                    </strong>
-                    <small>
-                      {sectionDone}/{section.lessons.length} · {durationText(sectionTime)}
-                      {sectionDone === section.lessons.length && <Icon name="circle-check" size={12} aria-label="모두 완료" />}
-                    </small>
-                  </span>
-                ),
-                content: (
-                  <ol className="course-section-lessons">
-                          {section.lessons.map((item, lessonIndex) => {
-                            const isCurrent = item.id === lessonId;
-                            return (
-                              <li
-                                key={item.id}
-                                className="course-lesson"
-                                data-current={isCurrent || undefined}
-                                data-done={item.completed || undefined}
-                              >
-                                <button
-                                  type="button"
-                                  role="checkbox"
-                                  aria-checked={item.completed}
-                                  className="course-lesson-check"
-                                  aria-label={`${item.title} 완료 표시`}
-                                  onClick={() => setCompleted(item.id, !item.completed)}
-                                >
-                                  <Icon name="check" size={12} aria-hidden="true" />
-                                </button>
-                                <button
-                                  type="button"
-                                  className="course-lesson-main"
-                                  aria-current={isCurrent ? 'true' : undefined}
-                                  onClick={() => openLesson(item.id)}
-                                >
-                                  <span className="course-lesson-title">
-                                    {sectionIndex + 1}-{lessonIndex + 1}. {item.title}
-                                  </span>
-                                  <span className="course-lesson-meta">
-                                    <Icon name={courseKindIcon[item.kind]} size={12} aria-hidden="true" />
-                                    {courseKindLabel[item.kind]} · {duration(item.duration)}
-                                    {isCurrent && (
-                                      <span className="course-now" data-playing={playing || undefined}>
-                                        <span className="course-eq" aria-hidden="true">
-                                          <i />
-                                          <i />
-                                          <i />
-                                        </span>
-                                        {playing ? '재생 중' : '지금 강의'}
-                                      </span>
-                                    )}
-                                  </span>
-                                  {isCurrent && (
-                                    <Progress
-                                      size="xs"
-                                      value={Math.min(100, (second / item.duration) * 100)}
-                                      className="course-lesson-progress"
-                                      aria-hidden="true"
-                                    />
-                                  )}
-                                </button>
-                              </li>
-                            );
-                          })}
-                  </ol>
-                ),
-              };
-            })}
-          />
-        </aside>
-
-        <section className="course-info" aria-labelledby={`${baseId}-lesson`}>
-          <div className="course-lesson-head">
-            <div className="course-lesson-heading">
-              <p className="course-kicker">
-                {sectionLabel} · {lessonNumber}강
+          <aside className="course-curriculum" aria-labelledby={`${baseId}-curriculum`}>
+            <header className="course-curriculum-head">
+              <div className="course-curriculum-title">
+                <h2 id={`${baseId}-curriculum`}>강의 목차</h2>
+                <Toggle size="xs" label="자동 재생" checked={autoplay} onChange={(event) => setAutoplay(event.target.checked)} />
+              </div>
+              <Progress value={done} max={total} size="sm" color="primary" aria-label={`전체 진도 ${percent}%`} />
+              <p>
+                {total}개 중 <strong>{done}개</strong> 완료 · {durationText(totalTime)}
               </p>
-              <h2 id={`${baseId}-lesson`} key={lesson.id}>
-                {lesson.title}
-              </h2>
-              <div className="course-lesson-byline">
-                <Avatar size="2xs" initials={courseInfo.instructor.initials} color="primary" aria-hidden="true" />
-                {courseInfo.instructor.name} · {courseKindLabel[lesson.kind]} {duration(lesson.duration)} · {courseInfo.updated} 업데이트
+            </header>
+            <Accordion
+              variant="flush"
+              headingLevel={3}
+              className="course-sections"
+              activeIds={[...openSections]}
+              onChange={(ids) => setOpenSections(new Set(ids))}
+              items={sections.map((section, sectionIndex) => {
+                const sectionDone = section.lessons.filter((item) => item.completed).length;
+                const sectionTime = section.lessons.reduce((sum, item) => sum + item.duration, 0);
+                return {
+                  id: section.id,
+                  title: (
+                    <span className="course-section-title">
+                      <strong>
+                        {sectionIndex + 1}장 · {section.title}
+                      </strong>
+                      <small>
+                        {sectionDone}/{section.lessons.length} · {durationText(sectionTime)}
+                        {sectionDone === section.lessons.length && <Icon name="circle-check" size={12} aria-label="모두 완료" />}
+                      </small>
+                    </span>
+                  ),
+                  content: (
+                    <ol className="course-section-lessons">
+                            {section.lessons.map((item, lessonIndex) => {
+                              const isCurrent = item.id === lessonId;
+                              return (
+                                <li
+                                  key={item.id}
+                                  className="course-lesson"
+                                  data-current={isCurrent || undefined}
+                                  data-done={item.completed || undefined}
+                                >
+                                  <button
+                                    type="button"
+                                    role="checkbox"
+                                    aria-checked={item.completed}
+                                    className="course-lesson-check"
+                                    aria-label={`${item.title} 완료 표시`}
+                                    onClick={() => setCompleted(item.id, !item.completed)}
+                                  >
+                                    <Icon name="check" size={12} aria-hidden="true" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="course-lesson-main"
+                                    aria-current={isCurrent ? 'true' : undefined}
+                                    onClick={() => openLesson(item.id)}
+                                  >
+                                    <span className="course-lesson-title">
+                                      {sectionIndex + 1}-{lessonIndex + 1}. {item.title}
+                                    </span>
+                                    <span className="course-lesson-meta">
+                                      <Icon name={courseKindIcon[item.kind]} size={12} aria-hidden="true" />
+                                      {courseKindLabel[item.kind]} · {duration(item.duration)}
+                                      {isCurrent && (
+                                        <span className="course-now" data-playing={playing || undefined}>
+                                          <span className="course-eq" aria-hidden="true">
+                                            <i />
+                                            <i />
+                                            <i />
+                                          </span>
+                                          {playing ? '재생 중' : '지금 강의'}
+                                        </span>
+                                      )}
+                                    </span>
+                                    {isCurrent && (
+                                      <Progress
+                                        size="xs"
+                                        value={Math.min(100, (second / item.duration) * 100)}
+                                        className="course-lesson-progress"
+                                        aria-hidden="true"
+                                      />
+                                    )}
+                                  </button>
+                                </li>
+                              );
+                            })}
+                    </ol>
+                  ),
+                };
+              })}
+            />
+          </aside>
+
+          <section className="course-info" aria-labelledby={`${baseId}-lesson`}>
+            <div className="course-lesson-head">
+              <div className="course-lesson-heading">
+                <p className="course-kicker">
+                  {sectionLabel} · {lessonNumber}강
+                </p>
+                <h2 id={`${baseId}-lesson`} key={lesson.id}>
+                  {lesson.title}
+                </h2>
+                <div className="course-lesson-byline">
+                  <Avatar size="2xs" initials={courseInfo.instructor.initials} color="primary" aria-hidden="true" />
+                  {courseInfo.instructor.name} · {courseKindLabel[lesson.kind]} {duration(lesson.duration)} · {courseInfo.updated} 업데이트
+                </div>
+              </div>
+              <div className="course-complete-wrap">
+                <Button
+                  key={lesson.completed ? `done-${celebrate}` : 'todo'}
+                  size="sm"
+                  variant={lesson.completed ? 'soft' : 'outline'}
+                  color={lesson.completed ? 'success' : undefined}
+                  className="course-complete"
+                  data-done={lesson.completed || undefined}
+                  data-celebrate={lesson.completed && celebrate > 0 ? true : undefined}
+                  aria-pressed={lesson.completed}
+                  onClick={() => setCompleted(lesson.id, !lesson.completed)}
+                >
+                  <span className="course-complete-icon" aria-hidden="true">
+                    <Icon name={lesson.completed ? 'circle-check-big' : 'circle-check'} size={16} />
+                    {lesson.completed && celebrate > 0 && (
+                      <span className="course-burst">
+                        {Array.from({ length: 8 }, (_, index) => (
+                          <i key={index} style={{ '--a': `${index * 45}deg` } as CSSProperties} />
+                        ))}
+                      </span>
+                    )}
+                  </span>
+                  {lesson.completed ? '완료됨' : '완료로 표시'}
+                </Button>
+                {next && (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    rightIcon={<Icon name="arrow-right" size={14} />}
+                    onClick={() => openLesson(next.id)}
+                    className="course-next-button"
+                  >
+                    다음 강의
+                  </Button>
+                )}
               </div>
             </div>
-            <div className="course-complete-wrap">
-              <Button
-                key={lesson.completed ? `done-${celebrate}` : 'todo'}
-                size="sm"
-                variant={lesson.completed ? 'soft' : 'outline'}
-                color={lesson.completed ? 'success' : undefined}
-                className="course-complete"
-                data-done={lesson.completed || undefined}
-                data-celebrate={lesson.completed && celebrate > 0 ? true : undefined}
-                aria-pressed={lesson.completed}
-                onClick={() => setCompleted(lesson.id, !lesson.completed)}
-              >
-                <span className="course-complete-icon" aria-hidden="true">
-                  <Icon name={lesson.completed ? 'circle-check-big' : 'circle-check'} size={16} />
-                  {lesson.completed && celebrate > 0 && (
-                    <span className="course-burst">
-                      {Array.from({ length: 8 }, (_, index) => (
-                        <i key={index} style={{ '--a': `${index * 45}deg` } as CSSProperties} />
-                      ))}
-                    </span>
-                  )}
-                </span>
-                {lesson.completed ? '완료됨' : '완료로 표시'}
-              </Button>
-              {next && (
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  rightIcon={<Icon name="arrow-right" size={14} />}
-                  onClick={() => openLesson(next.id)}
-                  className="course-next-button"
-                >
-                  다음 강의
-                </Button>
-              )}
-            </div>
-          </div>
-          <Tabs
-            activeKey={tab}
-            onChange={setTab}
-            className="course-tabs"
-            panelSpacing="lg"
-            items={[
-              { key: 'overview', label: '개요', content: overview },
-              { key: 'notes', label: '노트', count: lessonNotes, content: notesPanel },
-              { key: 'qa', label: 'Q&A', count: lessonQuestions, content: qaPanel },
-              { key: 'resources', label: '자료', count: courseResources.length, content: resourcesPanel },
-            ]}
-          />
-        </section>
-      </div>
+            <Tabs
+              activeKey={tab}
+              onChange={setTab}
+              className="course-tabs"
+              panelSpacing="lg"
+              items={[
+                { key: 'overview', label: '개요', content: overview },
+                { key: 'notes', label: '노트', count: lessonNotes, content: notesPanel },
+                { key: 'qa', label: 'Q&A', count: lessonQuestions, content: qaPanel },
+                { key: 'resources', label: '자료', count: courseResources.length, content: resourcesPanel },
+              ]}
+            />
+          </section>
+        </div>
 
-      <LiveRegion message={announcement} />
-    </div>
+        <LiveRegion message={announcement} />
+      </div>
+    </CourseSite>
   );
 }
