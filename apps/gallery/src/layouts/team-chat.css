@@ -615,8 +615,7 @@
   padding-block: 1px;
 }
 .team-chat-msg[data-mention] {
-  background: color-mix(in srgb, var(--nw-warning) 9%, transparent);
-  box-shadow: inset 3px 0 0 var(--nw-warning);
+  background: color-mix(in srgb, var(--nw-warning) 12%, transparent);
 }
 .team-chat-msg[data-fresh] {
   animation: team-chat-msg-in var(--nw-duration-base) var(--nw-ease-out);

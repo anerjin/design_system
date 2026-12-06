@@ -426,7 +426,6 @@ export function CalendarLayout() {
       </Button>
       <Calendar
         size="sm"
-        className="calendar-app-mini"
         value={parseKey(anchor)}
         onChange={(date) => {
           const next = dateKey(date);

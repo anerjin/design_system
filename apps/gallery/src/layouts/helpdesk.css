@@ -140,22 +140,12 @@
 .helpdesk-row {
   position: relative;
   border-bottom: var(--nw-divider-width) solid var(--nw-divider-color);
+  transition: background-color var(--nw-transition-fast);
   animation: nw-rise-in var(--nw-transition-base) backwards;
 }
-/* 고른 줄의 왼쪽 막대 */
-.helpdesk-row::before {
-  content: '';
-  position: absolute;
-  inset-block: 0;
-  inset-inline-start: 0;
-  width: 3px;
-  background: var(--nw-selected);
-  opacity: 0;
-  transition: opacity var(--nw-transition-instant);
-}
-.helpdesk-row[data-active]::before {
-  opacity: 1;
-  transition-duration: var(--nw-duration-base);
+/* 고른 줄 — core 메뉴의 지금 항목과 같은 선택 바탕(한쪽 변 띠는 두지 않는다) */
+.helpdesk-row[data-active] {
+  background: var(--nw-selected-soft);
 }
 .helpdesk-row[data-fresh] {
   animation:

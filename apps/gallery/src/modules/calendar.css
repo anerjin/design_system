@@ -258,11 +258,10 @@ div.calendar-day-head {
   height: calc(var(--calendar-height) - 2px);
   min-height: 20px;
   overflow: hidden;
-  padding: 4px 6px 4px 9px;
+  padding: 4px 6px;
   border: 0;
   border-radius: var(--nw-radius-sm);
-  background: color-mix(in srgb, var(--calendar-tone) 14%, var(--nw-card));
-  box-shadow: inset 3px 0 0 var(--calendar-tone);
+  background: color-mix(in srgb, var(--calendar-tone) 20%, var(--nw-card));
   color: var(--nw-ink);
   font: inherit;
   font-size: 12px;
@@ -308,25 +307,19 @@ div.calendar-day-head {
 }
 .calendar-event[data-popup-open] {
   z-index: 2;
-  background: color-mix(in srgb, var(--calendar-tone) 26%, var(--nw-card));
-  box-shadow:
-    inset 3px 0 0 var(--calendar-tone),
-    var(--nw-shadow-md);
+  background: color-mix(in srgb, var(--calendar-tone) 30%, var(--nw-card));
+  box-shadow: var(--nw-shadow-md);
 }
 .calendar-event:focus-visible {
   z-index: 2;
   outline: none;
-  box-shadow:
-    inset 3px 0 0 var(--calendar-tone),
-    var(--nw-focus-ring);
+  box-shadow: var(--nw-focus-ring);
 }
 @media (hover: hover) and (pointer: fine) {
   .calendar-event:hover {
     z-index: 2;
-    background: color-mix(in srgb, var(--calendar-tone) 22%, var(--nw-card));
-    box-shadow:
-      inset 3px 0 0 var(--calendar-tone),
-      var(--nw-shadow-sm);
+    background: color-mix(in srgb, var(--calendar-tone) 26%, var(--nw-card));
+    box-shadow: var(--nw-shadow-sm);
   }
 }
 @keyframes calendar-event-in {

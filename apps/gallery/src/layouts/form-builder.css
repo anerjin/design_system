@@ -200,7 +200,6 @@
   gap: 8px;
   padding: 16px;
   border: var(--nw-border-width) solid var(--nw-line);
-  border-top: 4px solid var(--nw-primary);
   border-radius: var(--nw-radius-box);
   background: var(--nw-card);
 }

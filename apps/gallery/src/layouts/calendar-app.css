@@ -9,6 +9,7 @@
  *   .calendar-app-pop          빠른 만들기 · 미리보기 — 상자 · 모션 · 머리줄은 core Popover(nw-popover), 여기는 색과 안쪽 배치만
  *
  * 색: 캘린더는 종류라 분류색 — [data-cat="N"] → --_tone = --nw-cat-N(번호는 calendar-app-model SOURCES). 바탕은 --_tone을 카드에 섞고, 글자는 ink.
+ *   한쪽 변 색 띠(border-inline-start)는 두지 않는다 — 종류는 바탕 색으로만.
  *
  * Motion
  * - 기간을 옮기면 제목 · 날짜 머리 · 격자가 옮긴 쪽에서 밀려 들어온다(calendar-app-slide, --nw-shift-lg × --nw-motion).
@@ -89,9 +90,6 @@
 }
 .calendar-app-new {
   align-self: flex-start;
-}
-.calendar-app-mini {
-  align-self: center;
 }
 /* 미니 달력 숫자 아래 '일정 있음' 점(core Status xs) — 가운데 두기만. 빈 날은 같은 자리를 숨겨 둔다(줄 높이가 고르게) */
 .calendar-app-mini-dot {
@@ -598,9 +596,8 @@ button.calendar-app-dayhead:focus-visible {
   padding: 3px 6px;
   overflow: hidden;
   border: 0;
-  border-inline-start: 3px solid var(--_tone);
   border-radius: var(--nw-radius-sm);
-  background: color-mix(in srgb, var(--_tone) 16%, var(--nw-card));
+  background: color-mix(in srgb, var(--_tone) 20%, var(--nw-card));
   color: var(--nw-ink);
   font: inherit;
   font-size: var(--nw-text-xs);
@@ -716,7 +713,6 @@ button.calendar-app-dayhead:focus-visible {
 .calendar-app-draft {
   z-index: 10;
   border: var(--nw-border-width) dashed var(--nw-primary);
-  border-inline-start: 3px solid var(--nw-primary);
   background: color-mix(in srgb, var(--nw-primary) 12%, var(--nw-card));
   box-shadow: var(--nw-shadow-md);
   cursor: default;

@@ -107,14 +107,9 @@
   outline: none;
   box-shadow: var(--nw-focus-ring-inset);
 }
+/* 고른 서비스 — core 메뉴의 지금 항목과 같은 선택 바탕(한쪽 변 띠는 두지 않는다) */
 .status-page-service[aria-pressed='true'] {
-  background: var(--nw-elevated);
-  box-shadow: inset 3px 0 0 var(--nw-accent);
-}
-.status-page-service[aria-pressed='true']:focus-visible {
-  box-shadow:
-    inset 3px 0 0 var(--nw-accent),
-    var(--nw-focus-ring-inset);
+  background: var(--nw-selected-soft);
 }
 @media (hover: hover) and (pointer: fine) {
   .status-page-service:hover:not([aria-pressed='true']) {
