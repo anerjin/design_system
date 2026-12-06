@@ -17,13 +17,15 @@
  * 고른 날은 튀어 오른다(scale, --nw-spring-bounce), 기간 띠·hover 바탕은 색만 바뀐다. reduced: 페이드·색만.
  */
 @layer components {
-  /* 두 달은 자리가 있으면 나란히, 모자라면 위아래로(auto-fit) */
+  /* 두 달은 자리가 있으면 나란히, 모자라면 위아래로(auto-fit).
+   * 날 칸은 폭이 100%라 스스로 정한 폭이 없다 — 내용 폭으로 줄이는 자리(align-self: center, 떠 있는 상자)에서도
+   * 한 달 최소 폭 밑으로는 줄지 않게 min-inline-size를 둔다(부모가 그보다 좁으면 부모 폭) */
   .nw-calendar {
     --_gap: 1.5rem;
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--_month-min)), 1fr));
     gap: var(--_gap);
-    min-width: 0;
+    min-width: min(100%, var(--_month-min));
     color: var(--nw-ink);
     font-size: var(--_fs);
   }
