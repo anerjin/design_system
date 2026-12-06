@@ -92,7 +92,7 @@ export function ProfilePeople({ list, onListChange, loading, followerIds, follow
           팔로잉 {counts.following.toLocaleString('ko-KR')}
         </Button>
       </Join>
-      <Input
+      <Input block
         type="search"
         aria-label="이름 · 계정 검색"
         placeholder="이름 · 계정 검색"
@@ -169,7 +169,7 @@ export function ProfileFind({ candidates, following, followerIds, onFollow, onOp
 
   return (
     <div className="mb-profile-find">
-      <Input
+      <Input block
         type="search"
         aria-label="사람 찾기"
         placeholder="이름 · 계정 · 소개"
@@ -284,7 +284,7 @@ export function ProfileEdit({ draft, onChange, errors, disabled }: ProfileEditPr
           <Label htmlFor={`${uid}-handle`} required>
             계정 이름
           </Label>
-          <Input
+          <Input block
             id={`${uid}-handle`}
             leftIcon={<Icon name="at-sign" size={16} />}
             autoCapitalize="none"
@@ -304,7 +304,7 @@ export function ProfileEdit({ draft, onChange, errors, disabled }: ProfileEditPr
 
         <div className="mb-profile-edit-field">
           <Label htmlFor={`${uid}-bio`}>소개</Label>
-          <Textarea
+          <Textarea block
             id={`${uid}-bio`}
             rows={3}
             maxLength={BIO_MAX}

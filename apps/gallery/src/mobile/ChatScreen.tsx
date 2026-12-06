@@ -273,7 +273,7 @@ export function ChatScreen() {
           <div ref={homeRef} key={tab} className="mb-chat-home">
             {tab === 'chats' && (
               <>
-                <Input
+                <Input block
                   size="lg"
                   type="search"
                   aria-label="대화 검색"

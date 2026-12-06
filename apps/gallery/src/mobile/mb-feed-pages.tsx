@@ -190,7 +190,7 @@ export function FeedExplore({ posts, query, onQueryChange, tag, onTagChange, onO
 
   return (
     <div className="mb-feed-explore">
-      <Input
+      <Input block
         type="search"
         aria-label="사람 · 태그 · 장소 검색"
         placeholder="사람 · 태그 · 장소"
@@ -392,7 +392,7 @@ export function FeedCompose({ draft, onChange, showErrors, disabled }: FeedCompo
         <Label htmlFor={`${uid}-caption`} required>
           내용
         </Label>
-        <Textarea
+        <Textarea block
           id={`${uid}-caption`}
           rows={4}
           maxLength={CAPTION_MAX}
@@ -413,7 +413,7 @@ export function FeedCompose({ draft, onChange, showErrors, disabled }: FeedCompo
 
       <div className="mb-feed-compose-field">
         <Label htmlFor={`${uid}-place`}>장소</Label>
-        <Input
+        <Input block
           id={`${uid}-place`}
           leftIcon={<Icon name="map-pin" size={16} />}
           maxLength={40}

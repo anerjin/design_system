@@ -392,7 +392,7 @@ function ToPage({ from, onPick, onAccount }: { from: string; onPick: (payee: Tra
   return (
     <>
       <div className="mb-transfer-pad mb-transfer-stack">
-        <Input
+        <Input block
           size="lg"
           aria-label="받는 사람 찾기"
           placeholder="이름 · 계좌번호로 찾기"
@@ -503,7 +503,7 @@ function AccountPage({ onFound }: { onFound: (payee: TransferPayee) => void }) {
     <form className="mb-transfer-pad mb-transfer-stack" noValidate onSubmit={submit}>
       <div className="mb-transfer-field">
         <Label htmlFor={`${uid}-bank`}>은행</Label>
-        <Select
+        <Select block
           ref={bankRef}
           id={`${uid}-bank`}
           size="lg"
@@ -520,7 +520,7 @@ function AccountPage({ onFound }: { onFound: (payee: TransferPayee) => void }) {
       </div>
       <div className="mb-transfer-field">
         <Label htmlFor={`${uid}-number`}>계좌번호</Label>
-        <Input
+        <Input block
           ref={numberRef}
           id={`${uid}-number`}
           size="lg"
@@ -627,7 +627,7 @@ function ConfirmPage({
       />
       <div className="mb-transfer-field">
         <Label htmlFor={`${uid}-name`}>받는 분 통장에 표시</Label>
-        <Input id={`${uid}-name`} value={toName} maxLength={10} showCount onChange={(event) => onToName(event.target.value)} />
+        <Input block id={`${uid}-name`} value={toName} maxLength={10} showCount onChange={(event) => onToName(event.target.value)} />
       </div>
     </div>
   );
