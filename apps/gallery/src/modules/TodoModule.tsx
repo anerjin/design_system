@@ -2,6 +2,7 @@ import './todo.css';
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import {
   Badge,
+  BottomSheet,
   Button,
   Checkbox,
   DatePicker,
@@ -12,6 +13,7 @@ import {
   Modal,
   Progress,
   Select,
+  SwipeActions,
   Tabs,
   type IconName,
 } from '@neowave/core';
@@ -37,6 +39,17 @@ export interface TodoModuleProps {
   today?: Date;
   /** 목록이 바뀔 때마다 */
   onChange?: (todos: TodoItem[]) => void;
+  /** 행을 옆으로 밀어 완료(오른쪽으로) · 지우기(왼쪽으로) — 모바일. 체크 · 지우기 버튼도 그대로 둔다 */
+  swipe?: boolean;
+  /**
+   * 추가 양식 자리. sheet: 목록 위 대신 아래 시트(BottomSheet)에 — 여는 버튼(FAB)은 페이지가 두고 addOpen으로 연다
+   * @default 'inline'
+   */
+  addIn?: 'inline' | 'sheet';
+  /** addIn="sheet"일 때 시트가 열려 있나 */
+  addOpen?: boolean;
+  /** 시트를 닫을 때 · 추가를 마쳤을 때 false */
+  onAddOpenChange?: (open: boolean) => void;
 }
 
 type Filter = 'today' | 'upcoming' | 'done';
@@ -79,7 +92,17 @@ const EMPTY: Record<Filter, { title: string; description: string; icon: IconName
   done: { title: '아직 끝낸 일이 없어요', description: '체크하면 여기로 모여요.', icon: 'square-check' },
 };
 
-export function TodoModule({ initialTodos, today: todayProp, onChange }: TodoModuleProps) {
+export function TodoModule({
+  initialTodos,
+  today: todayProp,
+  onChange,
+  swipe = false,
+  addIn = 'inline',
+  addOpen = false,
+  onAddOpenChange,
+}: TodoModuleProps) {
+  const inSheet = addIn === 'sheet';
+  const control = inSheet ? 'md' : 'sm';
   const today = useMemo(() => todayProp ?? new Date(), [todayProp]);
   const todayKey = keyOf(today);
   const id = useId();
@@ -103,6 +126,12 @@ export function TodoModule({ initialTodos, today: todayProp, onChange }: TodoMod
     const pending = timers.current;
     return () => pending.forEach((timer) => window.clearTimeout(timer));
   }, []);
+
+  useEffect(() => {
+    if (!inSheet || !addOpen) return;
+    const frame = requestAnimationFrame(() => input.current?.focus());
+    return () => cancelAnimationFrame(frame);
+  }, [inSheet, addOpen]);
 
   const setTodos = (next: TodoItem[] | ((current: TodoItem[]) => TodoItem[])) =>
     setTodosState((current) => {
@@ -156,7 +185,8 @@ export function TodoModule({ initialTodos, today: todayProp, onChange }: TodoMod
       setTitle('');
       setAdding(false);
       announce(`‘${text}’을(를) ${lands === 'today' ? '오늘' : '예정'}에 추가했어요.`);
-      input.current?.focus();
+      if (inSheet) onAddOpenChange?.(false);
+      else input.current?.focus();
     }, 380);
     timers.current.add(timer);
   };
@@ -206,15 +236,15 @@ export function TodoModule({ initialTodos, today: todayProp, onChange }: TodoMod
   const errorId = `${id}-error`;
   const panelId = `${id}-panel`;
 
-  return (
-    <div className="todo">
+  const form = (
       <form className="todo-add" onSubmit={add} noValidate>
         <Input
           ref={input}
-          size="sm"
+          size={control}
           className="todo-add-title"
           aria-label="할 일"
-          placeholder="할 일을 입력하고 Enter"
+          placeholder={inSheet ? '무엇을 할까요?' : '할 일을 입력하고 Enter'}
+          enterKeyHint="done"
           value={title}
           maxLength={80}
           aria-invalid={error ? true : undefined}
@@ -225,16 +255,24 @@ export function TodoModule({ initialTodos, today: todayProp, onChange }: TodoMod
           }}
         />
         <div className="todo-add-options">
-          <DatePicker size="sm" className="todo-add-due" aria-label="마감일" value={due} onChange={setDue} clearable placeholder="마감 없음" />
+          <DatePicker size={control} className="todo-add-due" aria-label="마감일" value={due} onChange={setDue} clearable placeholder="마감 없음" />
           <Select
-            size="sm"
+            size={control}
             className="todo-add-priority"
             aria-label="중요도"
             value={priority}
             onChange={(event) => setPriority(event.target.value as TodoPriority)}
             options={PRIORITY_OPTIONS}
           />
-          <Button type="submit" size="sm" color="primary" loading={adding} leftIcon={<Icon name="plus" size={14} />}>
+          <Button
+            type="submit"
+            size={inSheet ? 'lg' : 'sm'}
+            block={inSheet}
+            color="primary"
+            className="todo-add-submit"
+            loading={adding}
+            leftIcon={<Icon name="plus" size={inSheet ? 18 : 14} />}
+          >
             추가
           </Button>
         </div>
@@ -244,6 +282,24 @@ export function TodoModule({ initialTodos, today: todayProp, onChange }: TodoMod
           </FieldsetHint>
         )}
       </form>
+  );
+
+  return (
+    <div className="todo">
+      {inSheet ? (
+        <BottomSheet
+          open={addOpen}
+          onClose={() => {
+            setError('');
+            onAddOpenChange?.(false);
+          }}
+          title="할 일 추가"
+        >
+          {form}
+        </BottomSheet>
+      ) : (
+        form
+      )}
 
       <Tabs
         id={`${id}-tabs`}
@@ -286,21 +342,24 @@ export function TodoModule({ initialTodos, today: todayProp, onChange }: TodoMod
           <ul ref={listRef} className="todo-list" aria-label={`${filter === 'today' ? '오늘' : filter === 'upcoming' ? '예정' : '완료'} 할 일`}>
             {visible.map((todo, index) => {
               const row = reorder.rowProps(todo.id);
+              const handle = reorder.handleProps(todo.id);
               const label = todo.due ? dueLabel(todo.due, todo.done) : null;
-              return (
-                <li
-                  key={todo.id}
-                  {...row}
-                  className="todo-item"
-                  data-done={todo.done || undefined}
-                  data-fresh={fresh === todo.id || undefined}
-                  data-leaving={lingering.has(todo.id) || undefined}
-                  style={{ ...row.style, '--i': index } as CSSProperties}
-                >
-                  <button type="button" className="todo-grip" aria-label={`‘${todo.title}’ 순서 바꾸기 — 위아래 화살표`} {...reorder.handleProps(todo.id)}>
+              const cells = (
+                <>
+                  <button
+                    type="button"
+                    className="todo-grip"
+                    aria-label={`‘${todo.title}’ 순서 바꾸기 — 위아래 화살표`}
+                    {...handle}
+                    // 손잡이를 끌면 순서 바꾸기 — 행 밀기(swipe)가 시작되지 않게
+                    onPointerDown={(event) => {
+                      event.stopPropagation();
+                      handle.onPointerDown(event);
+                    }}
+                  >
                     <Icon name="grip-vertical" size={14} />
                   </button>
-                  <Checkbox size="sm" className="todo-check" checked={todo.done} onChange={() => toggle(todo)} label={<span className="todo-title">{todo.title}</span>} />
+                  <Checkbox size={swipe ? 'md' : 'sm'} className="todo-check" checked={todo.done} onChange={() => toggle(todo)} label={<span className="todo-title">{todo.title}</span>} />
                   <span className="todo-meta">
                     {todo.priority === 'high' && (
                       <Badge size="sm" variant="soft" color="warning">
@@ -318,6 +377,39 @@ export function TodoModule({ initialTodos, today: todayProp, onChange }: TodoMod
                   <Button size="xs" shape="square" variant="ghost" className="todo-remove" aria-label={`‘${todo.title}’ 지우기`} onClick={() => remove(todo)}>
                     <Icon name="trash-2" size={14} />
                   </Button>
+                </>
+              );
+              return (
+                <li
+                  key={todo.id}
+                  {...row}
+                  className="todo-item"
+                  data-swipe={swipe || undefined}
+                  data-done={todo.done || undefined}
+                  data-fresh={fresh === todo.id || undefined}
+                  data-leaving={lingering.has(todo.id) || undefined}
+                  style={{ ...row.style, '--i': index } as CSSProperties}
+                >
+                  {swipe ? (
+                    <SwipeActions
+                      className="todo-swipe"
+                      contentClassName="todo-row"
+                      startActions={[
+                        {
+                          id: 'done',
+                          label: todo.done ? '되돌리기' : '완료',
+                          icon: <Icon name={todo.done ? 'undo-2' : 'check'} size={18} />,
+                          color: 'success',
+                          onAction: () => toggle(todo),
+                        },
+                      ]}
+                      actions={[{ id: 'remove', label: '지우기', icon: <Icon name="trash-2" size={18} />, color: 'error', onAction: () => remove(todo) }]}
+                    >
+                      {cells}
+                    </SwipeActions>
+                  ) : (
+                    cells
+                  )}
                 </li>
               );
             })}

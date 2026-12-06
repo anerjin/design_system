@@ -83,6 +83,23 @@
   animation-delay: calc(min(var(--i, 0), 8) * var(--nw-stagger));
 }
 
+/* 밀기(swipe) — 칸 배치는 밀리는 안쪽 줄(.todo-row)이 맡는다 */
+.todo-item[data-swipe] {
+  display: block;
+  padding: 0;
+}
+.todo-swipe {
+  border-radius: var(--nw-radius-item);
+}
+.todo-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 4px 8px;
+  min-height: 3rem;
+  padding: 6px 4px 6px 0;
+}
+
 .todo-item[data-fresh] {
   animation:
     nw-rise-in var(--nw-transition-base) backwards,
@@ -187,7 +204,8 @@
 
 /* 좁으면 마감·중요도를 제목 아래 줄로 */
 @container todo (max-width: 380px) {
-  .todo-item {
+  .todo-item:not([data-swipe]),
+  .todo-row {
     grid-template-columns: auto minmax(0, 1fr) auto;
   }
   .todo-meta {

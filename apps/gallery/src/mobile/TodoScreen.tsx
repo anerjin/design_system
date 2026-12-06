@@ -1,6 +1,31 @@
-import { MobilePlaceholder } from './mobile-app';
+import { useState } from 'react';
+import { AppBar, Button, Icon } from '@neowave/core';
+import { TodoModule } from '../modules/TodoModule';
+import { MobileApp } from './mobile-app';
+import './mb-todo.css';
 
-/** NW-MB-TODO — 할 일 (담당: Max). 자리표시 — 화면을 만들면 이 파일을 바꾼다. */
+const DAY = new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' });
+
+/**
+ * NW-MB-TODO — 할 일. 할 일 모듈(오늘 · 예정 · 완료, 오늘 진행률, 순서 바꾸기, 완료 지우기)을 그대로 쓰고
+ * 모바일 옵션만 켠다: 행을 오른쪽으로 밀면 완료, 왼쪽으로 밀면 지우기(체크 · 지우기 버튼도 그대로),
+ * 추가는 오른쪽 아래 + 버튼 → 아래 시트. 추가를 마치면 시트가 닫히고 새 줄이 튀며 들어온다.
+ */
 export function TodoScreen() {
-  return <MobilePlaceholder title="할 일" />;
+  const [adding, setAdding] = useState(false);
+  return (
+    <MobileApp
+      className="mb-todo"
+      appBar={<AppBar title="할 일" subtitle={DAY.format(new Date())} large />}
+      fab={
+        <Button color="primary" shape="circle" size="xl" className="mb-todo-fab" aria-label="할 일 추가" aria-haspopup="dialog" onClick={() => setAdding(true)}>
+          <Icon name="plus" size={26} />
+        </Button>
+      }
+    >
+      <div className="mb-todo-body">
+        <TodoModule swipe addIn="sheet" addOpen={adding} onAddOpenChange={setAdding} />
+      </div>
+    </MobileApp>
+  );
 }

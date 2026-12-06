@@ -1,0 +1,10 @@
+/* NW-MB-TODO — TodoScreen.tsx. 모든 클래스는 mb-todo- 접두사.
+ * 목록 · 탭 · 밀기 · 추가 시트는 할 일 모듈(todo.css)과 core SwipeActions · BottomSheet가 맡는다.
+ */
+.mb-todo-body {
+  /* 마지막 줄이 + 버튼에 가리지 않게 */
+  padding: 4px 16px calc(96px + env(safe-area-inset-bottom));
+}
+.mb-todo-fab {
+  box-shadow: var(--nw-depth-popup);
+}
