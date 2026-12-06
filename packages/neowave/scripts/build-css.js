@@ -126,6 +126,9 @@ const REQUIRED = [
   '.nw-composer__field',
   '.nw-comment__body',
   '.nw-popover__title',
+  '.nw-app-bar__bar',
+  '.nw-bottom-sheet__handle',
+  '.nw-dock__item',
   '--nw-radius-md: 12px',
   '--nw-text-5xl: 3rem',
   'neowave-dark]', // esbuild drops the quotes: [data-theme=neowave-dark] (legacy mode alias)

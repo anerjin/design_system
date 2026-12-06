@@ -41,6 +41,9 @@ export type { DropdownProps, DropdownItem, DropdownPlacement, DropdownAlign } fr
 export { Modal, ModalTitle, ModalBody, ModalActions } from './Modal';
 export type { ModalProps, ModalSize, ModalPlacement, ModalComponent, ModalSectionProps } from './Modal';
 
+export { BottomSheet } from './BottomSheet';
+export type { BottomSheetProps, BottomSheetHeight } from './BottomSheet';
+
 export { Command, CommandDialog, COMMAND_DIALOG_KEYS } from './Command';
 export type { CommandProps, CommandDialogProps, CommandItem, CommandGroup } from './Command';
 
@@ -153,6 +156,9 @@ export type { DescriptionListProps, DescriptionListItem, DescriptionListLayout, 
 /* ------------------------------------------------------------------ */
 /* Navigation                                                         */
 /* ------------------------------------------------------------------ */
+export { AppBar, AppBarAction } from './AppBar';
+export type { AppBarProps, AppBarActionProps, AppBarAlign, AppBarDivider, AppBarTitleTag } from './AppBar';
+
 export { Breadcrumb } from './Breadcrumb';
 export type { BreadcrumbProps, BreadcrumbItem } from './Breadcrumb';
 
@@ -285,7 +291,7 @@ export { Hero } from './Hero';
 export type { HeroProps, HeroAlign } from './Hero';
 
 export { Indicator } from './Indicator';
-export type { IndicatorProps, IndicatorPlacement } from './Indicator';
+export type { IndicatorProps, IndicatorPlacement, IndicatorTag } from './Indicator';
 
 export { Join, JoinItem } from './Join';
 export type { JoinProps, JoinItemProps, JoinDirection, JoinComponent } from './Join';

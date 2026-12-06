@@ -1,0 +1,110 @@
+/* NEOWAVE BottomSheet — a Modal (<dialog>) attached to the bottom edge
+ *
+ *   dialog.nw-modal.nw-modal--bottom.nw-bottom-sheet
+ *     --auto | --half | --full        box height: content (up to the screen) · 50dvh · screen minus a gap
+ *     --bare                          no title and no close button: the header is only the handle
+ *     .nw-modal__box                  the sheet; useSwipeDismiss writes --_swipe-y / [data-swiping] here
+ *       .nw-modal__header             drag area (touch-action: none)
+ *         .nw-bottom-sheet__handle    grab bar, top center (aria-hidden; Escape / close button are the keyboard way)
+ *
+ * Modal supplies the top layer, backdrop, focus trap, Escape and scroll lock. Rules here are
+ * prefixed `.nw-modal.nw-bottom-sheet` because modal.css is imported after this file and its
+ * placement rules have the same specificity.
+ *
+ * Motion: the sheet rises from below its own height on --nw-spring-pop (translate) and drops
+ * back faster on --nw-transition-fast. Dragging moves `transform` (not the open/close `translate`),
+ * so a drag let go short of the threshold springs back on --nw-spring-pop and a drag past it
+ * closes from where it was dropped. A card-colored shadow band under the box covers the gap a
+ * spring overshoot would open at the bottom edge. Under reduced motion the slide distance is 0
+ * and the closed box's opacity is --nw-motion (0), so it fades in place instead.
+ */
+@layer components {
+  .nw-modal.nw-bottom-sheet {
+    --_max-w: 40rem;
+    --_gap: calc(0.75rem + env(safe-area-inset-top));
+
+    padding: var(--_gap) 0 0;
+  }
+
+  .nw-modal.nw-bottom-sheet > .nw-modal__box {
+    max-height: calc(100dvh - var(--_gap));
+    padding-bottom: env(safe-area-inset-bottom);
+    box-shadow:
+      var(--nw-depth-overlay),
+      0 2rem 0 0 var(--nw-card);
+    transform: translateY(max(0px, var(--_swipe-y, 0px)));
+    /* Exit: faster than the entry */
+    transition:
+      opacity var(--nw-transition-fast),
+      translate var(--nw-transition-fast),
+      transform var(--nw-spring-pop);
+  }
+  .nw-modal.nw-bottom-sheet[open] > .nw-modal__box {
+    transition:
+      opacity var(--nw-transition-slow),
+      translate var(--nw-spring-pop),
+      transform var(--nw-spring-pop);
+  }
+  .nw-modal.nw-bottom-sheet[open] > .nw-modal__box[data-swiping] {
+    transition: none;
+  }
+
+  .nw-modal.nw-bottom-sheet:not([open]) > .nw-modal__box {
+    opacity: var(--nw-motion);
+    translate: 0 calc(var(--nw-motion) * 100%);
+    scale: 1;
+  }
+  @starting-style {
+    .nw-modal.nw-bottom-sheet[open] > .nw-modal__box {
+      opacity: var(--nw-motion);
+      translate: 0 calc(var(--nw-motion) * 100%);
+      scale: 1;
+    }
+  }
+
+  /* ---- Height --------------------------------------------------------- */
+  .nw-modal.nw-bottom-sheet--half > .nw-modal__box {
+    height: 50dvh;
+  }
+  .nw-modal.nw-bottom-sheet--full > .nw-modal__box {
+    height: calc(100dvh - var(--_gap));
+  }
+
+  /* ---- Header: drag area + handle ------------------------------------- */
+  .nw-modal.nw-bottom-sheet .nw-modal__header {
+    position: relative;
+    padding-top: 1.25rem;
+    touch-action: none;
+    user-select: none;
+  }
+  .nw-modal.nw-bottom-sheet--bare .nw-modal__header {
+    min-height: 1.5rem;
+    padding: 0;
+    border-bottom: 0;
+  }
+
+  .nw-bottom-sheet__handle {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 1.25rem;
+    translate: -50% 0;
+    cursor: grab;
+  }
+  .nw-bottom-sheet__handle::before {
+    content: '';
+    width: 2.25rem;
+    height: 0.3125rem;
+    border-radius: var(--nw-radius-track);
+    background: var(--nw-line-strong);
+  }
+
+  @media (forced-colors: active) {
+    .nw-bottom-sheet__handle::before {
+      background: CanvasText;
+    }
+  }
+}

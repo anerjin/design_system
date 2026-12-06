@@ -1,6 +1,7 @@
 import { Icon } from './Icon';
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Button } from './Button';
 import { Dock } from './Dock';
 import type { Size } from './utils';
 
@@ -12,10 +13,10 @@ const meta: Meta<typeof Dock> = {
   parameters: {
     layout: 'fullscreen',
     gallery: {
-      description: '화면 아래에 고정되는 모바일 탭바. position: fixed가 이미 들어 있다.',
+      description: '화면 아래에 고정되는 모바일 탭바. position: fixed가 이미 들어 있다. 항목에 개수 · 점(badge)을 달고, href를 주면 링크로 그린다.',
       cssClass: 'nw-dock',
       props: [
-        { name: 'items', type: 'DockItem[]', description: 'icon · label · active · onClick' },
+        { name: 'items', type: 'DockItem[]', description: 'icon · label · active · onClick · badge(수 | true) · badgeLabel · href' },
         { name: 'size', type: 'xs | sm | md | lg | xl', defaultValue: 'md' },
       ],
     },
@@ -87,4 +88,37 @@ export const IconsOnly: Story = {
       />
     </div>
   ),
+};
+
+/** 개수 · 점 표시와 링크 항목 — `badge`는 수 > 0이면 개수(99+), `true`면 점. 낭독기는 "채팅, 3개"로 읽습니다 */
+export const Badges: Story = {
+  render: function BadgesStory() {
+    const [active, setActive] = useState('home');
+    const [unread, setUnread] = useState(3);
+    return (
+      <div className="ex-stage" style={{ height: '12rem' }}>
+        <div className="ex-row ex-gap-2 ex-p-4">
+          <Button size="sm" variant="surface" onClick={() => setUnread((n) => n + 1)}>
+            새 메시지
+          </Button>
+          <Button size="sm" variant="surface" onClick={() => setUnread(0)}>
+            모두 읽음
+          </Button>
+        </div>
+        <Dock
+          className="ex-absolute"
+          items={[
+            { id: 'home', icon: <Icon name="house" size="1em" className="ex-text-xl" />, label: '홈' },
+            { id: 'chat', icon: <Icon name="message-circle" size="1em" className="ex-text-xl" />, label: '채팅', badge: unread },
+            { id: 'alerts', icon: <Icon name="bell" size="1em" className="ex-text-xl" />, label: '알림', badge: true },
+            { id: 'me', icon: <Icon name="user-round" size="1em" className="ex-text-xl" />, label: '내 정보', href: '#me' },
+          ].map((item) => ({
+            ...item,
+            active: item.id === active,
+            onClick: item.href ? undefined : () => setActive(item.id),
+          }))}
+        />
+      </div>
+    );
+  },
 };

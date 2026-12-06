@@ -1,4 +1,5 @@
 import React, { forwardRef, useCallback, useRef } from 'react';
+import { BadgedIcon, iconBadgeText } from './badged-icon';
 import { useActiveIndicator } from './motion';
 import { cx, type Size } from './utils';
 
@@ -25,6 +26,21 @@ export interface DockItem {
 
   /** 클릭 핸들러 */
   onClick?: () => void;
+
+  /**
+   * 아이콘 모서리 표시 — 수 > 0이면 개수(99+), `true`면 점. 0 · `false`면 없다.
+   * 새로 나타나면 튀어나온다(Indicator).
+   */
+  badge?: number | boolean;
+
+  /**
+   * 표시를 읽어 줄 문구(보이는 숫자는 낭독기에서 숨긴다)
+   * @default 수면 'N개', 점이면 '새 소식 있음'
+   */
+  badgeLabel?: string;
+
+  /** 주면 링크(`<a href>`)로 그린다 — 화면 이동이 주소로 되는 앱 */
+  href?: string;
 }
 
 export interface DockProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -43,6 +59,7 @@ export interface DockProps extends React.HTMLAttributes<HTMLDivElement> {
  *
  * 화면 아래에 고정되는 모바일용 탭바다. `position: fixed`가 이미 들어 있으므로
  * 본문 아래쪽에 그만큼 여백을 줘야 가려지지 않는다.
+ * 항목에 `badge`(개수 · 점)를 달 수 있고, `href`를 주면 링크로 그린다.
  *
  * @example
  * ```tsx
@@ -76,18 +93,30 @@ export const Dock = forwardRef<HTMLDivElement, DockProps>(({
 
   return (
     <div ref={setRefs} className={cx('nw-dock', SIZE[size], className)} {...props}>
-      {items.map((item) => (
-        <button
-          key={item.id}
-          type="button"
-          className={cx('nw-dock__item', item.active && 'is-active')}
-          aria-current={item.active ? 'page' : undefined}
-          onClick={item.onClick}
-        >
-          {item.icon}
-          {item.label && <span className="nw-dock__label">{item.label}</span>}
-        </button>
-      ))}
+      {items.map((item) => {
+        const badgeText = iconBadgeText(item.badge, item.badgeLabel);
+        const content = (
+          <>
+            {item.badge === undefined ? item.icon : <BadgedIcon icon={item.icon} badge={item.badge} />}
+            {item.label && <span className="nw-dock__label">{item.label}</span>}
+            {badgeText && <span className="nw-sr-only">{`, ${badgeText}`}</span>}
+          </>
+        );
+        const shared = {
+          className: cx('nw-dock__item', item.active && 'is-active'),
+          'aria-current': item.active ? ('page' as const) : undefined,
+          onClick: item.onClick,
+        };
+        return item.href !== undefined ? (
+          <a key={item.id} href={item.href} {...shared}>
+            {content}
+          </a>
+        ) : (
+          <button key={item.id} type="button" {...shared}>
+            {content}
+          </button>
+        );
+      })}
     </div>
   );
 });

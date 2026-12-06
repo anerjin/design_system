@@ -4,6 +4,9 @@
  * `position` utility such as `absolute` overrides it) and padded for the
  * home-indicator safe area. The current item is marked with
  * `aria-current="page"` (or `.is-active`) and gets an accent bar.
+ * Items are <button>s, or <a href> links (DockItem.href). A `badge` wraps the icon
+ * in an Indicator (span) with a count or dot Badge on its corner; the count is
+ * read from a .nw-sr-only sibling, not from the badge.
  *
  * Motion: once Dock has measured the current item (useActiveIndicator writes
  * --_ind-x/y/w/h and data-indicator), one bar on the dock itself slides between
@@ -49,6 +52,7 @@
     background: transparent;
     color: inherit;
     font: inherit;
+    text-decoration: none;
     cursor: pointer;
     transition:
       color var(--nw-transition-fast),

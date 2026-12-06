@@ -18,9 +18,18 @@ const PLACEMENT: Record<IndicatorPlacement, string> = {
   'bottom-end': 'nw-indicator__item--bottom nw-indicator__item--end',
 };
 
-export interface IndicatorProps extends React.HTMLAttributes<HTMLDivElement> {
+/** 감싸는 요소. 버튼 · 링크 안(아이콘 위 개수)에서는 `span` */
+export type IndicatorTag = 'div' | 'span';
+
+export interface IndicatorProps extends React.HTMLAttributes<HTMLElement> {
   /** 모서리에 띄울 내용 (보통 `Badge`) */
   item?: React.ReactNode;
+
+  /**
+   * 감싸는 요소 — 버튼 · 링크 안에는 `div`를 둘 수 없으므로 `span`
+   * @default 'div'
+   */
+  as?: IndicatorTag;
 
   /**
    * 붙는 위치
@@ -53,8 +62,9 @@ function IndicatorItem({ pop, className, children }: { pop: boolean; className: 
   );
 }
 
-export const Indicator = forwardRef<HTMLDivElement, IndicatorProps>(({
+export const Indicator = forwardRef<HTMLElement, IndicatorProps>(({
   item,
+  as = 'div',
   placement = 'top-end',
   className,
   children,
@@ -66,15 +76,17 @@ export const Indicator = forwardRef<HTMLDivElement, IndicatorProps>(({
     mounted.current = true;
   }, []);
 
+  // 'div' | 'span' — 둘 다 같은 속성을 받는다
+  const Tag = as as 'div';
   return (
-    <div ref={ref} className={cx('nw-indicator', className)} {...props}>
+    <Tag ref={ref as React.Ref<HTMLDivElement>} className={cx('nw-indicator', className)} {...props}>
       {item && (
         <IndicatorItem pop={mounted.current} className={cx('nw-indicator__item', PLACEMENT[placement])}>
           {item}
         </IndicatorItem>
       )}
       {children}
-    </div>
+    </Tag>
   );
 });
 
