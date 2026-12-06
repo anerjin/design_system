@@ -24,7 +24,8 @@ npm workspaces 모노레포입니다. UI(버튼·메뉴·제목·바탕)는 **�
   - `tests/` — Vitest + jsdom 단위 테스트(`npm test --workspace=packages/neowave`)
 - **`apps/gallery`** — 카탈로그·문서 Vite 앱(포트 5180). 구조는 `apps/gallery/README.md`
 - **`html_markup/`** — v1 정적 문서 사이트. **레거시이며 현재 패키지와 연결돼 있지 않다**
-- **`.github/workflows/ci.yml`** — 빌드 검증만. 자동 배포 없음
+- **`.github/workflows/ci.yml`** — 빌드 검증만. 자동 배포 없음. 갤러리는 `npm run deploy:gallery`로 직접
+  NAS(https://ui.xplay.kr)에 올린다 — `apps/gallery/README.md`의 "배포"
 
 ## 명령
 
@@ -34,6 +35,7 @@ npm workspaces 모노레포입니다. UI(버튼·메뉴·제목·바탕)는 **�
 |------|------|
 | `npm run gallery` | 갤러리 개발 서버 (5180) |
 | `npm run build:gallery` | 갤러리 정적 빌드 |
+| `npm run deploy:gallery` | 갤러리 빌드 → NAS `web/ui` 복사 (https://ui.xplay.kr) |
 | `npm run storybook` | Storybook (6006) |
 | `npm run build-storybook` | Storybook 정적 빌드 |
 | `npm run build:neowave` | 타입 선언(`.d.ts`) 생성 → `dist/` |

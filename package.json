@@ -14,7 +14,8 @@
     "storybook": "npm run storybook --workspace=packages/neowave",
     "build-storybook": "npm run build-storybook --workspace=packages/neowave",
     "gallery": "npm run dev --workspace=apps/gallery",
-    "build:gallery": "npm run build --workspace=apps/gallery"
+    "build:gallery": "npm run build --workspace=apps/gallery",
+    "deploy:gallery": "npm run build:gallery && npm run deploy --workspace=apps/gallery"
   },
   "repository": {
     "type": "git",

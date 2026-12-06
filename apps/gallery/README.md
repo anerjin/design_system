@@ -24,6 +24,17 @@ npm run gallery
 Ctrl/Cmd+K로 검색을 열고, 방향키와 Enter로 이동합니다. 모바일 메뉴와
 검색은 native dialog를 사용해 포커스 이동과 Escape를 처리합니다.
 
+## 배포 — https://ui.xplay.kr
+
+저장소 루트에서 `npm run deploy:gallery`를 실행하면 빌드한 뒤 `dist/`를 NAS로 복사합니다(`scripts/deploy-nas.mjs`).
+새 파일을 모두 올린 다음 지난 빌드의 파일을 지웁니다. 라우팅이 `#/`라서 서버 쪽 리라이트 규칙은 필요 없습니다.
+
+- 대상: `\\192.168.0.2\web\ui`(내부망 SMB). 다른 경로는 `NW_DEPLOY_DIR`로 지정합니다(맥은 `/Volumes/web/ui`).
+  탐색기에서 `\\192.168.0.2\web`에 한 번 로그인할 때 자격 증명을 저장해 두어야 합니다.
+- NAS(Synology): Web Station 정적 웹사이트 `neowave-ui`(문서 루트 `web/ui`) + 이름 기반 웹 포털 `ui.xplay.kr`(80/443).
+  인증서는 제어판 › 보안 › 인증서의 Let's Encrypt `ui.xplay.kr`이며 DSM이 자동으로 갱신합니다.
+- DNS: 가비아 `xplay.kr`에 `ui` CNAME → `anerjin.synology.me.`(시놀로지 DDNS)
+
 ## 페이지 ID로 위치 찾기
 
 컴포넌트 문서 상단의 PAGE ID 옆 복사 버튼은 `NW-C-BUTTON` 같은 ID만 복사합니다.
