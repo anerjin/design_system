@@ -668,7 +668,7 @@ function ResultPage({
           color="error"
           icon={<Icon name="triangle-alert" size={28} />}
           title="보내지 못했어요"
-          description={`${payee.bank}이 점검 중이라 지금은 보낼 수 없어요. 돈은 빠져나가지 않았어요.`}
+          description={`받는 은행(${payee.bank})이 점검 중이라 지금은 보낼 수 없어요. 돈은 빠져나가지 않았어요.`}
           actions={
             <>
               <Button color="primary" onClick={onRetry}>

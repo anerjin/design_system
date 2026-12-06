@@ -102,7 +102,7 @@
   align-items: center;
   gap: 4px;
   padding: 2px 8px;
-  border-radius: var(--nw-radius-field);
+  border-radius: var(--nw-radius-pill);
   background: var(--nw-elevated);
   color: var(--nw-ink-muted);
   font-size: var(--nw-text-xs);
@@ -114,7 +114,8 @@
 /* ---- 도넛 · 분류 목록 ---------------------------------------------------------------------- */
 .mb-spending-donut {
   position: relative;
-  display: grid;
+  justify-self: center;
+  width: 184px;
 }
 .mb-spending-donut-center {
   position: absolute;
@@ -132,7 +133,7 @@
   display: block;
   height: 4px;
   margin-top: 6px;
-  border-radius: var(--nw-radius-round);
+  border-radius: var(--nw-radius-pill);
   background: var(--nw-elevated);
   overflow: hidden;
 }
