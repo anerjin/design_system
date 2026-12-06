@@ -1,9 +1,10 @@
 ﻿import { CATEGORIES, type ComponentDoc } from '../registry';
-import { catalogHref, detailHref, docsHref, modulesHref, layoutHref } from '../router';
+import { catalogHref, detailHref, docsHref, modulesHref, layoutHref, mobileHref } from '../router';
 import { Glyph } from './Glyph';
 import { NavPill } from './NavPill';
 import { defaultModuleCategory, moduleCatalog, moduleCategories } from '../modules/catalog';
 import { findLayout, layoutGroupsIn, layoutsInTab } from '../layouts/catalog';
+import { findMobile, mobileGroupsIn, mobileInTab } from '../mobile/catalog';
 export function Sidebar({
   entries,
   activeId,
@@ -13,23 +14,33 @@ export function Sidebar({
   moduleCategory = defaultModuleCategory,
   onModuleCategoryChange,
   activeLayoutId,
+  activeMobileId,
   primaryLinks = false,
 }: {
   entries: ComponentDoc[];
   activeId?: string;
   docs?: boolean;
-  page?: 'home' | 'layout';
+  page?: 'home' | 'layout' | 'mobile';
   onNavigate?: () => void;
   moduleCategory?: string;
   onModuleCategoryChange?: (category: string) => void;
   activeLayoutId?: string;
+  activeMobileId?: string;
   /** The header's top nav repeats these links, so only the mobile menu (no top nav) shows them. */
   primaryLinks?: boolean;
 }) {
   return (
     <nav
       className="docs-sidebar"
-      aria-label={page === 'home' ? '모듈 탐색' : page === 'layout' ? '레이아웃 탐색' : '문서 탐색'}
+      aria-label={
+        page === 'home'
+          ? '모듈 탐색'
+          : page === 'layout'
+            ? '레이아웃 탐색'
+            : page === 'mobile'
+              ? '모바일 탐색'
+              : '문서 탐색'
+      }
     >
       {primaryLinks && (
         <div className="sidebar-group">
@@ -57,6 +68,11 @@ export function Sidebar({
             <NavPill on={page === 'layout'} />
             <Glyph name="monitor" />
             레이아웃
+          </a>
+          <a href={mobileHref} aria-current={page === 'mobile' ? 'page' : undefined} onClick={onNavigate}>
+            <NavPill on={page === 'mobile'} />
+            <Glyph name="phone" />
+            모바일
           </a>
         </div>
       )}
@@ -100,6 +116,29 @@ export function Sidebar({
                   >
                     <NavPill on={current === layout.pageId} />
                     {layout.title}
+                  </a>
+                ))}
+            </div>
+          );
+        })
+      ) : page === 'mobile' ? (
+        // 현재 종류(탭)의 화면만, 묶음별로. `#/mobile`(ID 없음)은 첫 화면
+        mobileGroupsIn(findMobile(activeMobileId).tab).map((group) => {
+          const { pageId: current, tab } = findMobile(activeMobileId);
+          return (
+            <div className="sidebar-group" key={group}>
+              <p className="sidebar-label">{group}</p>
+              {mobileInTab(tab)
+                .filter((screen) => screen.group === group)
+                .map((screen) => (
+                  <a
+                    key={screen.id}
+                    href={`${mobileHref}?screen=${screen.pageId}`}
+                    aria-current={current === screen.pageId ? 'page' : undefined}
+                    onClick={onNavigate}
+                  >
+                    <NavPill on={current === screen.pageId} />
+                    {screen.title}
                   </a>
                 ))}
             </div>

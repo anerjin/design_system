@@ -1,0 +1,91 @@
+/* 모바일 화면 공용 틀 — mobile-app.tsx. 화면 CSS는 모두 mb-<id>- 접두사(이 파일은 mb-app·mb-page). */
+
+/* 화면 문서(iframe 또는 휴대폰 브라우저). 갤러리 셸의 body 값 대신 앱 기본값 */
+body.mb-screen-body {
+  background: var(--nw-canvas);
+  font-size: var(--nw-text-base);
+  line-height: 1.5;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+
+.mb-app {
+  --mb-tab-bar: 0px;
+  --mb-bottom-bar: 0px;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+.mb-app--tabbed {
+  --mb-tab-bar: calc(4rem + env(safe-area-inset-bottom));
+}
+.mb-app--bottom-bar {
+  --mb-bottom-bar: calc(4.5rem + env(safe-area-inset-bottom));
+}
+.mb-app-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding-bottom: calc(var(--mb-tab-bar) + var(--mb-bottom-bar));
+}
+
+/* 화면 하단 고정 막대(구매 버튼, 입력창 …) — 탭바가 있으면 그 위 */
+.mb-app-bottom-bar {
+  position: fixed;
+  right: 0;
+  bottom: var(--mb-tab-bar);
+  left: 0;
+  z-index: var(--nw-z-sticky);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 4.5rem;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
+  background: color-mix(in srgb, var(--nw-card) 94%, transparent);
+  backdrop-filter: blur(16px) saturate(1.2);
+}
+.mb-app--tabbed .mb-app-bottom-bar {
+  padding-bottom: 10px;
+}
+
+.mb-app-fab {
+  position: fixed;
+  right: 16px;
+  bottom: calc(var(--mb-tab-bar) + var(--mb-bottom-bar) + 16px);
+  z-index: var(--nw-z-sticky);
+}
+
+/* push한 페이지는 오른쪽에서 들어오고, pop으로 돌아간 페이지는 왼쪽에서 살짝 */
+.mb-page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.mb-page[data-direction='push'] {
+  animation: mb-page-push var(--nw-duration-base) var(--nw-ease-out) both;
+}
+.mb-page[data-direction='pop'] {
+  animation: mb-page-pop var(--nw-duration-fast) var(--nw-ease-out) both;
+}
+@keyframes mb-page-push {
+  from {
+    opacity: 0;
+    translate: calc(32px * var(--nw-motion)) 0;
+  }
+}
+@keyframes mb-page-pop {
+  from {
+    opacity: 0.4;
+    translate: calc(-16px * var(--nw-motion)) 0;
+  }
+}
+
+.mb-placeholder {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  padding: 24px;
+}

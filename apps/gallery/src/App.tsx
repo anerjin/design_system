@@ -8,10 +8,12 @@ import { Catalog } from './pages/Catalog';
 import { Detail } from './pages/Detail';
 import { Modules } from './pages/Modules';
 import { Layout } from './pages/Layout';
+import { Mobile } from './pages/Mobile';
 import { Guide } from './pages/Guide';
-import { catalogHref, docsHref, homeHref, modulesHref, layoutHref, useRoute } from './router';
+import { catalogHref, docsHref, homeHref, modulesHref, layoutHref, mobileHref, useRoute } from './router';
 import { findEntry, registry } from './registry';
 import { findLayout } from './layouts/catalog';
+import { findMobile } from './mobile/catalog';
 import { defaultModuleCategory } from './modules/catalog';
 import { withViewTransition } from './viewTransition';
 import { NavPill } from './components/NavPill';
@@ -29,6 +31,8 @@ export function App() {
   const isHome = route.name === 'home';
   const isLayout = route.name === 'layout';
   const layout = route.name === 'layout' ? findLayout(route.id) : undefined;
+  const isMobile = route.name === 'mobile';
+  const mobile = route.name === 'mobile' ? findMobile(route.id) : undefined;
   useEffect(() => {
     const keydown = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
@@ -42,10 +46,17 @@ export function App() {
   useEffect(() => {
     document.title =
       (entry?.name ??
-        (isHome ? '모듈' : layout ? layout.title : route.name === 'docs' ? '시작하기' : '컴포넌트')) +
-      ' — NEOWAVE ui/ux';
+        (isHome
+          ? '모듈'
+          : layout
+            ? layout.title
+            : mobile
+              ? `${mobile.title} · 모바일`
+              : route.name === 'docs'
+                ? '시작하기'
+                : '컴포넌트')) + ' — NEOWAVE ui/ux';
     menu.current?.close();
-  }, [route.name, entry, isHome, layout]);
+  }, [route.name, entry, isHome, layout, mobile]);
   return (
     <>
       <a
@@ -91,6 +102,10 @@ export function App() {
               <NavPill on={isLayout} />
               레이아웃
             </a>
+            <a href={mobileHref} aria-current={isMobile ? 'page' : undefined}>
+              <NavPill on={isMobile} />
+              모바일
+            </a>
           </nav>
           <div className="header-actions">
             <button className="search-trigger" aria-label="컴포넌트 검색" onClick={() => setSearchOpen(true)}>
@@ -131,23 +146,26 @@ export function App() {
           </div>
         </div>
       </header>
-      <div className={'site-container docs-layout docs-fluid' + (isLayout ? ' layout-workspace' : '')}>
+      <div className={'site-container docs-layout docs-fluid' + (isLayout || isMobile ? ' layout-workspace' : '')}>
         <aside className="desktop-sidebar">
           <Sidebar
             entries={registry}
             activeId={entry?.id}
             docs={route.name === 'docs'}
-            page={isHome ? 'home' : isLayout ? 'layout' : undefined}
+            page={isHome ? 'home' : isLayout ? 'layout' : isMobile ? 'mobile' : undefined}
             activeLayoutId={route.name === 'layout' && route.id ? layout?.pageId : undefined}
+            activeMobileId={mobile?.pageId}
             moduleCategory={moduleCategory}
             onModuleCategoryChange={setModuleCategory}
           />
         </aside>
-        <main id="main-content" tabIndex={-1} className={isLayout || isHome ? 'module-main' : 'docs-main'}>
+        <main id="main-content" tabIndex={-1} className={isLayout || isMobile || isHome ? 'module-main' : 'docs-main'}>
           {isHome ? (
             <Modules category={moduleCategory} onCategoryChange={setModuleCategory} />
           ) : isLayout ? (
             <Layout layoutId={layout?.pageId} />
+          ) : isMobile ? (
+            <Mobile screenId={mobile?.pageId} />
           ) : route.name === 'docs' ? (
             <Guide />
           ) : route.name === 'catalog' ? (
@@ -196,8 +214,9 @@ export function App() {
           entries={registry}
           activeId={entry?.id}
           docs={route.name === 'docs'}
-          page={isHome ? 'home' : isLayout ? 'layout' : undefined}
+          page={isHome ? 'home' : isLayout ? 'layout' : isMobile ? 'mobile' : undefined}
           activeLayoutId={route.name === 'layout' && route.id ? layout?.pageId : undefined}
+          activeMobileId={mobile?.pageId}
           moduleCategory={moduleCategory}
           onModuleCategoryChange={setModuleCategory}
           onNavigate={() => menu.current?.close()}

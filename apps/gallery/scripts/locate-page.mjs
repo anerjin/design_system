@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { storyManifest } from '../plugins/story-manifest.ts';
 import { moduleCatalog } from '../src/modules/catalog.ts';
 import { layoutCatalog } from '../src/layouts/catalog.ts';
+import { mobileCatalog } from '../src/mobile/catalog.ts';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const plugin = storyManifest(path.join(root, 'packages/neowave/src/react'));
 const source = plugin.load.call({ addWatchFile() {} }, '\0virtual:nw-stories');
@@ -34,6 +35,16 @@ entries.push(
     route: '#/layout?layout=' + layout.pageId,
     component: 'apps/gallery/src/layouts/' + layout.source,
     page: 'apps/gallery/src/pages/Layout.tsx',
+  })),
+);
+entries.push(
+  ...mobileCatalog.map((screen) => ({
+    pageId: screen.pageId,
+    name: screen.title,
+    url: 'http://localhost:5180/#/mobile?screen=' + screen.pageId,
+    route: '#/mobile?screen=' + screen.pageId,
+    component: 'apps/gallery/src/mobile/' + screen.source,
+    page: 'apps/gallery/src/pages/Mobile.tsx',
   })),
 );
 const matches = requested === '--LIST' ? entries : entries.filter((entry) => entry.pageId === requested);

@@ -42,6 +42,7 @@ if (!target) {
 }
 const GALLERY = 'http://localhost:5180';
 if (/^NW-L-/.test(target)) target = `${GALLERY}/#/layout?layout=${target}`;
+else if (/^NW-MB-/.test(target)) target = `${GALLERY}/#/mobile?screen=${target}`;
 else if (/^NW-M-/.test(target)) target = `${GALLERY}/#/modules?module=${target}`;
 else if (/^NW-C-/.test(target)) target = `${GALLERY}/#/c/${target.slice(5).toLowerCase()}`;
 

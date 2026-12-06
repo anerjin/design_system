@@ -1,0 +1,118 @@
+/* 갤러리 모바일 페이지(pages/Mobile.tsx) — 툴바 아래 도구 줄과 휴대폰 틀 무대. 화면 자체의 CSS는 mobile-app.css */
+
+.mobile-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 24px 8px;
+}
+.mobile-tools-description {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 남은 높이를 다 쓰고 휴대폰은 그 안에 맞춰 줄어든다(pages/Mobile.tsx가 scale 계산) */
+.mobile-stage {
+  display: grid;
+  place-items: center;
+  height: calc(100dvh - var(--shell-header, 56px) - 72px - 48px);
+  min-height: 420px;
+  overflow: hidden;
+}
+.mobile-device {
+  position: relative;
+}
+.mobile-phone.nw-mockup--phone {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(var(--mobile-w) + 22px);
+  max-width: none;
+  height: calc(var(--mobile-h) + 22px);
+  aspect-ratio: auto;
+  transform: scale(var(--mobile-scale, 1));
+  transform-origin: 0 0;
+  box-shadow: var(--nw-shadow-lg);
+}
+.mobile-screen {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background: var(--nw-canvas);
+}
+
+/* 가짜 상태 표시줄 · 홈 막대 — 화면(iframe) 바깥, 휴대폰 틀 안 */
+.mobile-status {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--mobile-status);
+  padding: 4px 30px 0 34px;
+  color: var(--nw-ink);
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.mobile-status-icons {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.mobile-home {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  height: var(--mobile-home);
+}
+.mobile-home::before {
+  content: '';
+  width: 128px;
+  height: 5px;
+  border-radius: var(--nw-radius-pill);
+  background: var(--nw-ink);
+}
+
+.mobile-frame {
+  display: block;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  border: 0;
+  background: var(--nw-canvas);
+  color-scheme: normal;
+}
+
+/* 휴대폰으로 볼 때: 틀 없이 화면을 그대로 */
+.mobile-stage.is-bare {
+  display: block;
+  height: calc(100dvh - var(--shell-header, 56px) - 72px - 48px);
+}
+.mobile-stage.is-bare .mobile-frame {
+  height: 100%;
+}
+
+@media (max-width: 700px) {
+  .mobile-tools {
+    padding-inline: 16px;
+  }
+}
+@media (max-width: 540px) {
+  .mobile-tools-description {
+    display: none;
+  }
+  .mobile-tools {
+    justify-content: flex-end;
+  }
+  .mobile-stage,
+  .mobile-stage.is-bare {
+    height: calc(100dvh - var(--shell-header, 52px) - 112px - 48px);
+  }
+}
