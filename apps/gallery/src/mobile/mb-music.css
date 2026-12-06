@@ -1,0 +1,139 @@
+/* NW-MB-MUSIC — MusicScreen.tsx. 모든 클래스는 mb-music- 접두사.
+ * 레코드 · 조작 · 재생 목록의 모양은 음악 플레이어 모듈(music-player.css), 시트는 core BottomSheet가 맡는다.
+ */
+.mb-music-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  padding: 4px 0 24px;
+}
+.mb-music-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding-inline: 16px;
+}
+.mb-music-heading {
+  margin: 0;
+  font-size: var(--nw-text-lg);
+  font-weight: var(--nw-weight-strong);
+}
+
+/* 앨범 선반 — 화면 끝까지 넘기고, 첫 앨범은 본문 여백에 맞춘다 */
+.mb-music-shelf {
+  gap: 12px;
+  margin-inline: -16px;
+  padding-inline: 16px;
+  scroll-padding-inline: 16px;
+}
+.mb-music-album {
+  display: grid;
+  gap: 2px;
+  width: 8.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--nw-radius-sm);
+  background: none;
+  color: var(--nw-ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.mb-music-album:focus-visible {
+  outline: var(--nw-focus-width) solid var(--nw-focus-color);
+  outline-offset: var(--nw-focus-offset);
+}
+.mb-music-album-cover {
+  width: 100%;
+  margin-bottom: 6px;
+  transition: scale var(--nw-spring-press);
+}
+.mb-music-album:active .mb-music-album-cover {
+  scale: calc(1 - 0.04 * var(--nw-motion));
+}
+.mb-music-album-title,
+.mb-music-album-artist {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mb-music-album-title {
+  font-size: var(--nw-text-sm);
+  font-weight: 600;
+}
+.mb-music-album[aria-current] .mb-music-album-title {
+  color: var(--nw-primary);
+}
+.mb-music-album-artist {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+
+/* 미니 플레이어 — 아래 막대 안 */
+.mb-music .mb-app-bottom-bar {
+  padding-top: 0;
+}
+.mb-music-mini {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 4px;
+}
+/* 막대 위 가장자리를 끝까지 — 아래 막대의 좌우 여백(16px)만큼 넓힌다 */
+.mb-music-mini-progress {
+  grid-column: 1 / -1;
+  width: calc(100% + 32px);
+  margin: 0 -16px 8px;
+}
+.mb-music-mini-open {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--nw-radius-sm);
+  background: none;
+  color: var(--nw-ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.mb-music-mini-open:focus-visible {
+  outline: var(--nw-focus-width) solid var(--nw-focus-color);
+  outline-offset: var(--nw-focus-offset);
+}
+.mb-music-mini-cover {
+  width: 44px;
+}
+.mb-music-mini-text {
+  display: grid;
+  min-width: 0;
+}
+.mb-music-mini-text > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mb-music-mini-text > strong {
+  font-size: var(--nw-text-sm);
+  font-weight: 600;
+}
+.mb-music-mini-text > span {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+
+/* 전체 화면 플레이어 */
+.mb-music-now {
+  align-content: center;
+  gap: 32px;
+  min-height: 100%;
+  padding: 8px 4px 24px;
+  outline: none;
+}
+.mb-music-art {
+  zoom: 1.4;
+}
