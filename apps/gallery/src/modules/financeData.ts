@@ -29,6 +29,8 @@ export interface FinanceAccount {
   opening: number;
   /** 카드 — 잔액 대신 갚을 돈(음수 잔액)을 보여 준다 */
   card?: boolean;
+  /** 계좌 · 카드 번호(데모, 만든 번호) — 모바일 뱅킹 · 송금이 보여 준다 */
+  number?: string;
 }
 
 export interface Transaction {
@@ -66,9 +68,9 @@ export const FINANCE_CATEGORIES: FinanceCategory[] = [
 export const isTransfer = (txn: Pick<Transaction, 'category'>) => txn.category === 'transfer';
 
 export const FINANCE_ACCOUNTS: FinanceAccount[] = [
-  { id: 'daily', name: '생활비 통장', type: '입출금', icon: 'landmark', opening: 620_000 },
-  { id: 'card', name: '신용카드', type: '매달 14일 결제', icon: 'credit-card', opening: 0, card: true },
-  { id: 'saving', name: '비상금', type: '자유 적금', icon: 'piggy-bank', opening: 4_300_000 },
+  { id: 'daily', name: '생활비 통장', type: '입출금', icon: 'landmark', opening: 620_000, number: '110-482-337120' },
+  { id: 'card', name: '신용카드', type: '매달 14일 결제', icon: 'credit-card', opening: 0, card: true, number: '4512-••••-••••-2048' },
+  { id: 'saving', name: '비상금', type: '자유 적금', icon: 'piggy-bank', opening: 4_300_000, number: '220-019-558301' },
   { id: 'cash', name: '현금', type: '지갑', icon: 'wallet', opening: 150_000 },
 ];
 

@@ -67,6 +67,8 @@ export interface TransactionsModuleProps {
   freshId?: string | null;
   /** "새 내역 불러오기" 버튼 (데모: 첫 번째는 연결 오류) */
   sync?: boolean;
+  /** 합계 · 거르기 · 건수 · 더 보기 없이 최근 pageSize줄만 — 홈 화면의 최근 거래 미리보기 */
+  compact?: boolean;
 }
 
 type Kind = 'all' | TxnKind;
@@ -91,6 +93,7 @@ export function TransactionsModule({
   pageSize = 30,
   freshId = null,
   sync = true,
+  compact = false,
 }: TransactionsModuleProps) {
   const uid = useId();
   const [initialNow] = useState(() => Date.now());
@@ -278,91 +281,95 @@ export function TransactionsModule({
 
   return (
     <div className="transactions">
-      <div className="transactions-totals" aria-label="고른 기간 합계">
-        <div className="transactions-total" data-kind="in">
-          <span className="module-small module-muted">수입</span>
-          <strong>
-            <CountingNumber value={sum.income} format={MONEY} locale="ko-KR" />
-          </strong>
-        </div>
-        <div className="transactions-total" data-kind="out">
-          <span className="module-small module-muted">지출</span>
-          <strong>
-            <CountingNumber value={sum.expense} format={MONEY} locale="ko-KR" />
-          </strong>
-        </div>
-        <div className="transactions-total" data-kind={sum.net < 0 ? 'minus' : 'plus'}>
-          <span className="module-small module-muted">합계</span>
-          <strong>
-            <CountingNumber value={sum.net} format={{ ...MONEY, signDisplay: 'exceptZero' }} locale="ko-KR" />
-          </strong>
-        </div>
-      </div>
+      {!compact && (
+        <>
+          <div className="transactions-totals" aria-label="고른 기간 합계">
+            <div className="transactions-total" data-kind="in">
+              <span className="module-small module-muted">수입</span>
+              <strong>
+                <CountingNumber value={sum.income} format={MONEY} locale="ko-KR" />
+              </strong>
+            </div>
+            <div className="transactions-total" data-kind="out">
+              <span className="module-small module-muted">지출</span>
+              <strong>
+                <CountingNumber value={sum.expense} format={MONEY} locale="ko-KR" />
+              </strong>
+            </div>
+            <div className="transactions-total" data-kind={sum.net < 0 ? 'minus' : 'plus'}>
+              <span className="module-small module-muted">합계</span>
+              <strong>
+                <CountingNumber value={sum.net} format={{ ...MONEY, signDisplay: 'exceptZero' }} locale="ko-KR" />
+              </strong>
+            </div>
+          </div>
 
-      <FilterBar
-        search={
-          <Input
-            ref={searchRef}
-            size="sm"
-            aria-label="내역 검색"
-            placeholder="가게 · 메모 · 카테고리"
-            leftIcon={<Icon name="search" size={14} />}
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            clearable
-            clearLabel="검색어 지우기"
-            onClear={() => setQuery('')}
-          />
-        }
-        actions={
-          <>
-            {sync && (
-              <Button size="sm" variant="ghost" shape="square" aria-label="새 내역 불러오기" title="새 내역 불러오기" loading={syncing} onClick={pull}>
-                <Icon name="refresh-cw" size={16} />
-              </Button>
-            )}
-            <Button size="sm" variant="ghost" shape="square" aria-label="CSV로 내려받기" title="CSV로 내려받기" disabled={!filtered.length} onClick={exportCsv}>
-              <Icon name="download" size={16} />
-            </Button>
-          </>
-        }
-      >
-        <Select size="sm" aria-label="기간" options={PERIODS} value={period} onChange={(event) => setPeriod(event.target.value as TransactionPeriod)} />
-        <Select size="sm" aria-label="카테고리" options={categoryOptions} value={category} onChange={(event) => setCategory(event.target.value)} />
-        <Join segmented role="group" aria-label="수입 · 지출">
-          {KINDS.map((item) => (
-            <Button
-              key={item.value}
-              size="sm"
-              aria-pressed={kind === item.value}
-              onClick={() => {
-                setKind(item.value);
-                if (item.value !== 'all' && category !== 'all' && !['both', item.value].includes(categoryOf(category, categories).kind)) setCategory('all');
-              }}
-            >
-              {item.label}
-            </Button>
-          ))}
-        </Join>
-      </FilterBar>
+          <FilterBar
+            search={
+              <Input
+                ref={searchRef}
+                size="sm"
+                aria-label="내역 검색"
+                placeholder="가게 · 메모 · 카테고리"
+                leftIcon={<Icon name="search" size={14} />}
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                clearable
+                clearLabel="검색어 지우기"
+                onClear={() => setQuery('')}
+              />
+            }
+            actions={
+              <>
+                {sync && (
+                  <Button size="sm" variant="ghost" shape="square" aria-label="새 내역 불러오기" title="새 내역 불러오기" loading={syncing} onClick={pull}>
+                    <Icon name="refresh-cw" size={16} />
+                  </Button>
+                )}
+                <Button size="sm" variant="ghost" shape="square" aria-label="CSV로 내려받기" title="CSV로 내려받기" disabled={!filtered.length} onClick={exportCsv}>
+                  <Icon name="download" size={16} />
+                </Button>
+              </>
+            }
+          >
+            <Select size="sm" aria-label="기간" options={PERIODS} value={period} onChange={(event) => setPeriod(event.target.value as TransactionPeriod)} />
+            <Select size="sm" aria-label="카테고리" options={categoryOptions} value={category} onChange={(event) => setCategory(event.target.value)} />
+            <Join segmented role="group" aria-label="수입 · 지출">
+              {KINDS.map((item) => (
+                <Button
+                  key={item.value}
+                  size="sm"
+                  aria-pressed={kind === item.value}
+                  onClick={() => {
+                    setKind(item.value);
+                    if (item.value !== 'all' && category !== 'all' && !['both', item.value].includes(categoryOf(category, categories).kind)) setCategory('all');
+                  }}
+                >
+                  {item.label}
+                </Button>
+              ))}
+            </Join>
+          </FilterBar>
 
-      {syncError && (
-        <Alert
-          color="error"
-          variant="soft"
-          title="은행 연결이 끊겼어요"
-          description="잠시 뒤 다시 불러와 주세요. 이미 받은 내역은 그대로 있어요."
-          actions={
-            <Button size="sm" loading={syncing} onClick={pull}>
-              다시 시도
-            </Button>
-          }
-        />
+          {syncError && (
+            <Alert
+              color="error"
+              variant="soft"
+              title="은행 연결이 끊겼어요"
+              description="잠시 뒤 다시 불러와 주세요. 이미 받은 내역은 그대로 있어요."
+              actions={
+                <Button size="sm" loading={syncing} onClick={pull}>
+                  다시 시도
+                </Button>
+              }
+            />
+          )}
+
+          <div className="transactions-meta module-small module-muted">
+            {filtered.length ? `${filtered.length}건` : ''}
+          </div>
+        </>
       )}
-
-      <div className="transactions-meta module-small module-muted">
-        {filtered.length ? `${filtered.length}건` : ''}
-      </div>
 
       {list.length === 0 ? (
         <EmptyState
@@ -519,7 +526,7 @@ export function TransactionsModule({
               </section>
             );
           })}
-          {filtered.length > shown && (
+          {!compact && filtered.length > shown && (
             <Button size="sm" variant="ghost" className="transactions-more" loading={loadingMore} onClick={loadMore}>
               더 보기 · {filtered.length - shown}건 남음
             </Button>
