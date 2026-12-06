@@ -145,4 +145,17 @@ describe('Textarea showCount', () => {
     expect(container.firstElementChild?.tagName).toBe('TEXTAREA');
     expect(container.firstElementChild?.classList.contains('mine')).toBe(true);
   });
+
+  it('block이면 껍데기 · 필드 · 글자 수 껍데기에 꽉 채움 클래스', () => {
+    const { container } = render(
+      <>
+        <Input aria-label="찾기" block clearable />
+        <Input aria-label="이름" block />
+        <Textarea aria-label="메모" block maxLength={10} showCount />
+      </>,
+    );
+    expect(container.querySelector('label.nw-input')?.classList.contains('nw-input--block')).toBe(true);
+    expect(screen.getByLabelText('이름').classList.contains('nw-input--block')).toBe(true);
+    expect(container.querySelector('.nw-textarea-field')?.classList.contains('nw-textarea-field--block')).toBe(true);
+  });
 });

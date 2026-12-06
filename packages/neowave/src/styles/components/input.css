@@ -157,6 +157,13 @@
   .nw-textarea-field > .nw-textarea {
     width: 100%;
   }
+
+  /* block: fill the parent instead of stopping at 20rem (mobile screens, narrow columns) */
+  .nw-input--block,
+  .nw-textarea--block,
+  .nw-textarea-field--block {
+    width: 100%;
+  }
   .nw-textarea-field__count {
     justify-self: end;
     color: var(--nw-ink-muted);

@@ -273,6 +273,11 @@
     --_bg: var(--nw-card);
   }
 
+  /* block: fill the parent instead of stopping at 20rem */
+  .nw-select--block {
+    width: 100%;
+  }
+
   /* ---- Sizes ---------------------------------------------------------- */
   .nw-select--xs {
     --_h: var(--nw-control-xs);

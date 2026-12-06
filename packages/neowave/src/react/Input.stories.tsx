@@ -41,6 +41,7 @@ const meta: Meta<typeof Input> = {
         { name: 'revealLabel', type: 'string', defaultValue: "'비밀번호 표시'" },
         { name: 'showCount', type: 'boolean', defaultValue: 'false', description: 'Textarea — maxLength와 함께 "n / 최대"' },
         { name: 'countWarnAt', type: 'number', defaultValue: 'maxLength의 10%', description: 'Textarea — 남은 글자가 이 이하면 경고 톤' },
+        { name: 'block', type: 'boolean', defaultValue: 'false', description: '부모 너비를 꽉 채운다(기본은 20rem까지) — Textarea · Select도 같다' },
       ],
     },
   },
@@ -207,4 +208,14 @@ export const TextareaCount: StoryObj<typeof Textarea> = {
       </div>
     );
   },
+};
+
+/** block — 부모 너비를 꽉 채운다(모바일 화면 · 좁은 칸). 기본은 20rem에서 멈춘다. */
+export const Block: Story = {
+  render: () => (
+    <div className="ex-stack ex-w-full">
+      <Input aria-label="기본 폭" placeholder="기본 — 20rem까지" />
+      <Input block aria-label="꽉 채움" placeholder="block — 부모 너비" leftIcon={<Icon name="search" size={16} />} clearable />
+    </div>
+  ),
 };

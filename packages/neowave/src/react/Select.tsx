@@ -45,6 +45,12 @@ export interface SelectProps extends Omit<React.SelectHTMLAttributes<HTMLSelectE
   placeholder?: string;
 
   children?: React.ReactNode;
+
+  /**
+   * 부모 너비를 꽉 채운다(기본은 20rem까지)
+   * @default false
+   */
+  block?: boolean;
 }
 
 /**
@@ -70,6 +76,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(({
   options,
   placeholder,
   children,
+  block = false,
   className,
   defaultValue,
   value,
@@ -77,7 +84,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(({
 }, ref) => (
   <select
     ref={ref}
-    className={cx('nw-select', color && COLOR[color], SIZE[size], className)}
+    className={cx('nw-select', color && COLOR[color], SIZE[size], block && 'nw-select--block', className)}
     // placeholder를 쓰면서 값이 지정되지 않았다면 안내 문구가 선택된 상태로 시작한다
     defaultValue={defaultValue ?? (placeholder && value === undefined ? '' : undefined)}
     value={value}

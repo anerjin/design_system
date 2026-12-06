@@ -101,6 +101,12 @@ export interface InputProps extends Omit<React.InputHTMLAttributes<HTMLInputElem
    * @default maxLength의 10%
    */
   countWarnAt?: number;
+
+  /**
+   * 부모 너비를 꽉 채운다(기본은 20rem까지) — 모바일 화면 · 좁은 칸의 검색 · 입력 칸
+   * @default false
+   */
+  block?: boolean;
 }
 
 /**
@@ -143,6 +149,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(({
   revealLabel = '비밀번호 표시',
   showCount = false,
   countWarnAt,
+  block = false,
   className,
   type,
   onChange,
@@ -168,6 +175,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(({
     INPUT_SIZE[size],
     clearable && 'nw-input--clearable',
     canReveal && 'nw-input--revealable',
+    block && 'nw-input--block',
     className,
   );
 
@@ -265,6 +273,12 @@ export interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextArea
    * @default maxLength의 10%
    */
   countWarnAt?: number;
+
+  /**
+   * 부모 너비를 꽉 채운다(기본은 20rem까지)
+   * @default false
+   */
+  block?: boolean;
 }
 
 /**
@@ -283,6 +297,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(({
   size = 'md',
   showCount = false,
   countWarnAt,
+  block = false,
   className,
   style,
   onChange,
@@ -295,7 +310,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(({
   const counting = showCount && max !== undefined && max > 0;
   const length = (props.value != null ? String(props.value) : typed).length;
   const warn = counting && max - length <= (countWarnAt ?? Math.ceil(max * 0.1));
-  const fieldClasses = cx('nw-textarea', color && TEXTAREA_COLOR[color], TEXTAREA_SIZE[size]);
+  const fieldClasses = cx('nw-textarea', color && TEXTAREA_COLOR[color], TEXTAREA_SIZE[size], block && 'nw-textarea--block');
 
   if (!counting) {
     return (
@@ -311,7 +326,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(({
   }
 
   return (
-    <div className={cx('nw-textarea-field', className)} style={style}>
+    <div className={cx('nw-textarea-field', block && 'nw-textarea-field--block', className)} style={style}>
       <textarea
         ref={ref}
         className={fieldClasses}
