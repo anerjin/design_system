@@ -171,6 +171,8 @@ JS로 색을 읽어야 하면(차트 등) `getPropertyValue` 대신 `resolveColo
   `align-items: center`, `width: fit-content`, `inline-block` 안에 두면 스스로 정한 폭이 없는 부품이 글자 폭으로 쪼그라든다
   (캘린더 옆 칸의 작은 달력이 256px 칸 안에서 129px가 됐다). 가운데 두고 싶으면 부품 대신 감싼 상자에 `max-width` + `margin-inline: auto`.
   core 쪽은 그런 자리에서도 무너지지 않게 최소 폭을 둔다(Calendar `min-width: min(100%, 한 달 폭)`).
+- **세로로 쌓는 grid에는 `grid-template-columns: minmax(0, 1fr)`.** 열을 정하지 않은 grid는 `auto` 열이라 가장 넓은 자식(줄바꿈 없는 Join · 비교표 ·
+  가로 스크롤 줄)의 폭까지 늘어나, 자식의 `overflow-x: auto`가 듣지 않고 카드 밖으로 밀려 나온다(사진 갤러리 앨범 줄 171px, 서비스 상세 비교표 138px).
 - **화면 내용을 감싸는 core 컴포넌트에 `container-type`을 주지 않는다.** 화면의 이름 없는 `@container (max-width…)`가
   화면 대신 그 컴포넌트를 재게 된다(FilterBar를 컨테이너로 만들었더니 1440px에서 칸반이 좁은 배치로 바뀌었다).
   감싸는 컴포넌트는 줄바꿈(`flex-wrap` + `flex-basis`)으로 좁아진다. 화면 쪽 `@container`에는 이름을 붙인다.

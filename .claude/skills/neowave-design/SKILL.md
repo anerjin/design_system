@@ -69,6 +69,7 @@ NEOWAVE는 React 디자인 시스템(`packages/neowave`, `@neowave/core`)과 그
 - 일정 · 카드 · 줄 · 메시지의 한쪽 변에 색 띠를 두른다(`border-left` 3px, `border-top` 4px, `inset 3px 0 0`, 가장자리 `::before` 막대) → 쓰지 않는다.
   종류는 바탕 색 · 점 · Badge, 선택은 `--nw-selected-soft` 바탕. `styling.md` 1절, repeats.mjs가 잡는다.
 - 자리를 채워야 할 core 부품(Calendar · Progress · Table · 입력칸)을 `align-self: center` · `fit-content` 상자에 넣어 글자 폭으로 쪼그라뜨린다 → 늘인다. `styling.md` 5절.
+- 세로로 쌓는 `display: grid`에 열을 안 정해 넓은 자식(가로 스크롤 줄 · 표)이 카드 밖으로 밀려 나온다 → `grid-template-columns: minmax(0, 1fr)`.
 - 없는 토큰 이름을 지어낸다(`--nw-card-bg`, `--nw-radius-card`). `styling.md` 토큰표나 `tokens.css`에서 이름을 확인한다 — check.mjs가 ✗로 잡는다.
 - 입력 필드형 컴포넌트에서 `ref`·`id`·`aria-*`를 바깥 껍데기에 준다 → 안쪽 `<input>`에 줘야 라벨·폼이 닿는다(`Input.tsx`가 기준).
 - 아이콘 이름이 레지스트리에 없다(`<Icon name="key-round">`는 아무것도 안 그린다). `icon-registry.ts`에 Lucide import와 함께 추가한다.
