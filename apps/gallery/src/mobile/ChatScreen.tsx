@@ -1,6 +1,8 @@
 import './mb-chat.css';
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import {
+  AppBar,
+  AppBarAction,
   Avatar,
   Button,
   EmptyState,
@@ -86,7 +88,7 @@ export function ChatScreen() {
   const [announcement, announce] = useAnnouncer();
   const olderFailed = useRef<Record<string, boolean>>({});
   const opened = useRef('');
-  const titleRef = useRef<HTMLHeadingElement>(null);
+  const barRef = useRef<HTMLElement>(null);
   const homeRef = useRef<HTMLDivElement>(null);
 
   const { conversations, setConversations, patch, typing, send, retry, totalUnread } = useChatThreads({
@@ -120,7 +122,14 @@ export function ChatScreen() {
 
   // 페이지가 바뀌면 제목으로(대화방), 목록으로 돌아오면 방금 연 대화 줄로 포커스
   useLayoutEffect(() => {
-    if (room) titleRef.current?.focus({ preventScroll: true });
+    if (room) {
+      // 대화방에 들어오면 머리(AppBar)의 제목으로 — 낭독기가 누구와의 대화인지 먼저 읽는다
+      const heading = barRef.current?.querySelector<HTMLElement>('h1');
+      if (heading) {
+        heading.tabIndex = -1;
+        heading.focus({ preventScroll: true });
+      }
+    }
     else if (opened.current) homeRef.current?.querySelector<HTMLElement>(`[data-chat-id="${opened.current}"]`)?.closest('li')?.querySelector<HTMLElement>('button')?.focus({ preventScroll: true });
   }, [room]);
 
@@ -182,7 +191,7 @@ export function ChatScreen() {
   ].sort((a, b) => Number(b.online) - Number(a.online) || a.name.localeCompare(b.name, 'ko'));
   const onlineCount = friends.filter((item) => item.online).length;
 
-  // AppBar(4b) 연결 자리 — core AppBar가 오면 MobileApp에 appBar={<AppBar {...bar} />} 한 줄로 잇고, 아래 nw-sr-only 제목은 지운다
+  // 머리(core AppBar) — 탭 첫 화면은 큰 제목, 대화방은 이름 · 상태와 뒤로
   const bar: BarSpec = active
     ? {
         title: active.name,
@@ -198,20 +207,25 @@ export function ChatScreen() {
           title: '채팅',
           large: true,
           actions: (
-            <Button variant="ghost" shape="circle" size="lg" aria-label="새 대화" title="새 대화" onClick={() => switchTab('friends')}>
-              <Icon name="pencil" size={20} />
-            </Button>
+            <AppBarAction icon={<Icon name="pencil" size={22} />} label="새 대화" onClick={() => switchTab('friends')} />
           ),
         }
       : tab === 'friends'
         ? { title: '친구', subtitle: `${friends.length}명 · 온라인 ${onlineCount}명`, large: true }
         : { title: '설정', large: true };
 
-  // Dock badge(4b)가 오면 채팅 탭에 badge: totalUnread
   const tabBar: DockItem[] | undefined = active
     ? undefined
     : [
-        { id: 'chats', icon: <Icon name="message-circle" size="1em" />, label: '채팅', active: tab === 'chats', onClick: () => switchTab('chats') },
+        {
+          id: 'chats',
+          icon: <Icon name="message-circle" size="1em" />,
+          label: '채팅',
+          active: tab === 'chats',
+          badge: totalUnread > 0 ? totalUnread : undefined,
+          badgeLabel: totalUnread > 0 ? `안 읽은 메시지 ${totalUnread}개` : undefined,
+          onClick: () => switchTab('chats'),
+        },
         { id: 'friends', icon: <Icon name="users" size="1em" />, label: '친구', active: tab === 'friends', onClick: () => switchTab('friends') },
         { id: 'settings', icon: <Icon name="settings" size="1em" />, label: '설정', active: tab === 'settings', onClick: () => switchTab('settings') },
       ];
@@ -219,6 +233,7 @@ export function ChatScreen() {
   return (
     <MobileApp
       className="mb-chat"
+      appBar={<AppBar ref={barRef} {...bar} />}
       tabBar={tabBar}
       tabBarLabel="채팅 메뉴"
       bottomBar={
@@ -242,9 +257,6 @@ export function ChatScreen() {
       }
     >
       <MobilePage stack={stack}>
-        <h1 ref={titleRef} tabIndex={-1} className="nw-sr-only">
-          {bar.title}
-        </h1>
         {active ? (
           <ChatRoom
             conversation={active}

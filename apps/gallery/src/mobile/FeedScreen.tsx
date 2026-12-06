@@ -1,6 +1,6 @@
 import './mb-feed.css';
 import { useEffect, useRef, useState } from 'react';
-import { EmptyState, Icon, type DockItem } from '@neowave/core';
+import { AppBar, EmptyState, Icon, type DockItem } from '@neowave/core';
 import { ProfileCardModule, type ProfileTile, type SocialProfile } from '../modules/ProfileCardModule';
 import { SocialPostModule } from '../modules/SocialPostModule';
 import {
@@ -45,11 +45,12 @@ type Page =
   | { kind: 'profile'; personId: string }
   | { kind: 'compose' };
 
-/** core AppBar(4b)에 넘길 값 */
+/** core AppBar에 넘길 값 */
 interface BarSpec {
   title: string;
   subtitle?: string;
   onBack?: () => void;
+  large?: boolean;
 }
 
 const TAB_TITLE: Record<Tab, string> = { home: '피드', explore: '탐색', activity: '알림' };
@@ -222,7 +223,7 @@ export function FeedScreen() {
   /* ---- 화면마다 머리 ---- */
   const postPage = page.kind === 'post' ? findPost(page.id) : undefined;
   const person = page.kind === 'profile' ? personOf(page.personId) : undefined;
-  // AppBar(4b) 연결 자리 — core AppBar가 오면 MobileApp에 appBar={<AppBar {...bar} />} 한 줄로 잇고, 아래 nw-sr-only 제목은 지운다
+  // 머리(core AppBar) — 탭 첫 화면은 큰 제목, 넘어간 화면은 뒤로
   const bar: BarSpec =
     page.kind === 'post'
       ? { title: '게시물', subtitle: postPage?.author.name, onBack: stack.pop }
@@ -230,9 +231,9 @@ export function FeedScreen() {
         ? { title: person?.handle ?? '프로필', subtitle: person?.name, onBack: stack.pop }
         : page.kind === 'compose'
           ? { title: '새 게시물', onBack: stack.pop }
-          : { title: TAB_TITLE[tab] };
+          : { title: TAB_TITLE[tab], large: true };
 
-  // Dock badge(4b)가 오면 알림 탭에 badge: activity.filter((item) => !item.read).length
+  const unread = activity.filter((item) => !item.read).length;
   const tabBar: DockItem[] | undefined =
     stack.depth > 1
       ? undefined
@@ -245,6 +246,8 @@ export function FeedScreen() {
             icon: <Icon name="bell" size="1em" />,
             label: '알림',
             active: tab === 'activity',
+            badge: unread > 0 ? unread : undefined,
+            badgeLabel: unread > 0 ? `새 알림 ${unread}개` : undefined,
             onClick: () => switchTab('activity'),
           },
         ];
@@ -337,11 +340,11 @@ export function FeedScreen() {
   return (
     <MobileApp
       className="mb-feed"
+      appBar={<AppBar {...bar} />}
       tabBar={tabBar}
       tabBarLabel="피드 메뉴"
       bottomBar={page.kind === 'compose' ? <FeedShareBar progress={progress} onShare={share} /> : undefined}
     >
-      <h1 className="nw-sr-only">{bar.subtitle ? `${bar.title} · ${bar.subtitle}` : bar.title}</h1>
       <MobilePage stack={stack} className="mb-feed-page">
         {renderPage()}
       </MobilePage>

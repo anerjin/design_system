@@ -1,6 +1,6 @@
 import './mb-profile.css';
 import { useEffect, useRef, useState } from 'react';
-import { Button, EmptyState, Icon, type DockItem, type TabItem } from '@neowave/core';
+import { AppBar, Button, EmptyState, Icon, type DockItem, type TabItem } from '@neowave/core';
 import { ProfileCardModule, ProfileTileGrid, type ProfileTile, type SocialProfile } from '../modules/ProfileCardModule';
 import { SocialPostModule } from '../modules/SocialPostModule';
 import { HAYOON_PROFILE, MY_PROFILE, SOCIAL_ME, personOf, postOfTile, profileOf, type SocialPost } from '../modules/socialData';
@@ -32,11 +32,12 @@ type Page =
   | { kind: 'person'; personId: string }
   | { kind: 'edit' };
 
-/** core AppBar(4b)에 넘길 값 */
+/** core AppBar에 넘길 값 */
 interface BarSpec {
   title: string;
   subtitle?: string;
   onBack?: () => void;
+  large?: boolean;
 }
 
 /** 나를 팔로우하는 사람(최근) · 내가 팔로우하는 사람 */
@@ -157,7 +158,7 @@ export function ProfileScreen() {
   /* ---- 화면마다 머리 ---- */
   const postPage = page.kind === 'post' ? posts.find((post) => post.id === page.id) : undefined;
   const person = page.kind === 'person' ? personOf(page.personId) : undefined;
-  // AppBar(4b) 연결 자리 — core AppBar가 오면 MobileApp에 appBar={<AppBar {...bar} />} 한 줄로 잇고, 아래 nw-sr-only 제목은 지운다
+  // 머리(core AppBar) — 탭 첫 화면은 큰 제목, 넘어간 화면은 뒤로
   const bar: BarSpec =
     page.kind === 'post'
       ? { title: '게시물', subtitle: postPage?.author.name, onBack: stack.pop }
@@ -169,7 +170,7 @@ export function ProfileScreen() {
             ? { title: '프로필 편집', onBack: stack.pop }
             : tab === 'profile'
               ? { title: myProfile.person.handle, subtitle: myProfile.person.name }
-              : { title: TAB_TITLE[tab] };
+              : { title: TAB_TITLE[tab], large: true };
 
   const tabBar: DockItem[] | undefined =
     stack.depth > 1
@@ -273,11 +274,11 @@ export function ProfileScreen() {
   return (
     <MobileApp
       className="mb-profile"
+      appBar={<AppBar {...bar} />}
       tabBar={tabBar}
       tabBarLabel="프로필 메뉴"
       bottomBar={page.kind === 'edit' ? <ProfileSaveBar saving={saving} dirty={dirty} onSave={save} /> : undefined}
     >
-      <h1 className="nw-sr-only">{bar.subtitle ? `${bar.title} · ${bar.subtitle}` : bar.title}</h1>
       <MobilePage stack={stack} className="mb-profile-page">
         {renderPage()}
       </MobilePage>
