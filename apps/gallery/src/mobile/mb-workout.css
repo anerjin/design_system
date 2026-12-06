@@ -2,39 +2,13 @@
  * 링은 core RadialProgress(분류색 fill), 막대는 core Chart, 목록은 core List plain, 끝내기 확인은 BottomSheet.
  * 루틴 색은 분류색 --nw-cat-N(루틴마다 고정) — --mb-workout-tone으로 넘긴다.
  */
-.mb-workout-root {
-  gap: 24px;
-  padding-bottom: 32px;
-}
-.mb-workout-section {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-  padding-inline: 16px;
-}
-.mb-workout-heading {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  margin: 0;
-  font-size: var(--nw-text-lg);
-  font-weight: var(--nw-weight-strong);
-}
-.mb-workout-heading small {
-  color: var(--nw-ink-muted);
-  font-size: var(--nw-text-sm);
-  font-weight: 500;
-}
-
-/* 오늘 활동 링 셋 */
+/* 오늘 활동 링 셋 — 강조 상자(MobileSection emphasis) 안 */
 .mb-workout-rings {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
-  margin: 0;
-  padding: 16px 8px;
-  border-radius: var(--nw-radius-lg);
-  background: var(--nw-card);
+  margin: 4px 0 0;
+  padding: 0;
   list-style: none;
 }
 .mb-workout-ring {

@@ -2,7 +2,10 @@
 
 /* 화면 문서(iframe 또는 휴대폰 브라우저). 갤러리 셸의 body 값 대신 앱 기본값 */
 body.mb-screen-body {
-  background: var(--nw-canvas);
+  /* 카드 묶음 바탕 — 카드(--nw-card)보다 한 단계 어둡다. 화면 CSS에서 페이지 색이 필요하면 --mb-page-bg */
+  --mb-page-bg: var(--nw-canvas-grouped);
+  --nw-app-bar-bg: var(--mb-page-bg);
+  background: var(--mb-page-bg);
   font-size: var(--nw-text-base);
   line-height: 1.5;
   -webkit-tap-highlight-color: transparent;
@@ -84,4 +87,123 @@ body.mb-screen-body {
   flex: 1;
   place-items: center;
   padding: 24px;
+}
+
+/* ---- 본문 구성: 카드 묶음 (MobileBody · MobileSection · MobileTiles) ---- */
+.mb-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 24px;
+  padding: 8px 16px 32px;
+}
+
+.mb-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  min-width: 0;
+  animation: nw-rise-in var(--nw-duration-base) var(--nw-ease-out) backwards;
+}
+.mb-section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 2rem;
+  padding-inline: 4px;
+}
+.mb-section-heading {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.mb-section-title {
+  margin: 0;
+  font-size: var(--nw-text-lg);
+  font-weight: var(--nw-weight-strong);
+  line-height: 1.35;
+  letter-spacing: var(--nw-tracking-tight);
+}
+.mb-section-description {
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.mb-section-action {
+  flex-shrink: 0;
+  margin-inline-end: -8px;
+  color: var(--nw-ink-muted);
+}
+
+/* 카드 상자 — 바탕과 한 단계 차이 + 아주 옅은 테두리(바탕과 카드가 비슷한 테마에서도 상자가 보이게) */
+.mb-section-box:is([data-box='card'], [data-box='flush']) {
+  min-width: 0;
+  border-radius: var(--nw-radius-box);
+  background: var(--nw-card);
+  color: var(--nw-ink);
+  box-shadow: 0 0 0 var(--nw-border-width) color-mix(in srgb, var(--nw-line) 60%, transparent);
+}
+.mb-section-box[data-box='card'] {
+  padding: 16px;
+}
+.mb-section-box[data-box='flush'] {
+  overflow: hidden;
+  padding-block: 4px;
+}
+.mb-section-box[data-box='none'] {
+  min-width: 0;
+}
+/* 강조 상자 — 반대 모드(data-nw-mode)라 안의 core 부품도 그 모드로 그려진다 */
+.mb-section-box[data-emphasis] {
+  padding: 20px;
+  box-shadow: var(--nw-shadow-md);
+}
+
+/* 아이콘 바로가기 */
+.mb-tiles {
+  display: grid;
+  grid-template-columns: repeat(var(--mb-tiles, 4), minmax(0, 1fr));
+  gap: 12px 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mb-tile {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 4px 0;
+  border: 0;
+  border-radius: var(--nw-radius-md);
+  background: none;
+  color: var(--nw-ink);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.mb-tile:focus-visible {
+  outline: var(--nw-focus-width) solid var(--nw-focus-color);
+  outline-offset: var(--nw-focus-offset);
+}
+.mb-tile-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  aspect-ratio: 1;
+  border-radius: var(--nw-radius-tile);
+  background: var(--nw-elevated);
+  transition: scale var(--nw-spring-press);
+}
+.mb-tile:active .mb-tile-icon {
+  scale: calc(1 - 0.08 * var(--nw-motion));
+}
+.mb-tile-label {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: var(--nw-text-xs);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

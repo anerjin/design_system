@@ -15,7 +15,7 @@ import {
 } from '@neowave/core';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { duration } from '../shared/time';
-import { MobileApp, MobilePage, useMobileStack } from './mobile-app';
+import { MobileApp, MobileBody, MobilePage, MobileSection, useMobileStack } from './mobile-app';
 import {
   WORKOUT_DAYS,
   WORKOUT_ROUTINES,
@@ -178,51 +178,49 @@ export function WorkoutScreen() {
 
   return (
     <MobileApp className="mb-workout" appBar={<AppBar title="운동" subtitle={DAY.format(new Date())} large />}>
-      <MobilePage stack={stack} className="mb-workout-root">
-        <section className="mb-workout-section" aria-labelledby="mb-workout-today">
-          <h2 id="mb-workout-today" className="mb-workout-heading">
-            오늘 활동
-          </h2>
-          <ul className="mb-workout-rings">
-            {rings.map((ring) => (
-              <li key={ring.id} className="mb-workout-ring">
-                <RadialProgress
-                  value={Math.min(100, Math.round((ring.value / ring.goal) * 100))}
-                  fill={`var(--nw-cat-${ring.cat})`}
-                  size="5.5rem"
-                  thickness="0.5rem"
-                  aria-label={`${ring.label} ${ring.value.toLocaleString('ko-KR')}${ring.unit}, 목표 ${ring.goal.toLocaleString('ko-KR')}${ring.unit}`}
-                >
-                  <Icon name={ring.icon} size={22} />
-                </RadialProgress>
-                <span className="mb-workout-ring-value">
-                  {ring.value.toLocaleString('ko-KR')}
-                  <small>/{ring.goal.toLocaleString('ko-KR')}</small>
-                </span>
-                <span className="mb-workout-ring-label">
-                  {ring.label} {ring.unit}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
+      <MobilePage stack={stack}>
+        <MobileBody>
+          <MobileSection emphasis title="오늘 활동" description={`목표까지 ${Math.max(0, WORKOUT_TODAY.kcalGoal - kcal)}kcal`}>
+            <ul className="mb-workout-rings">
+              {rings.map((ring) => (
+                <li key={ring.id} className="mb-workout-ring">
+                  <RadialProgress
+                    value={Math.min(100, Math.round((ring.value / ring.goal) * 100))}
+                    fill={`var(--nw-cat-${ring.cat})`}
+                    size="5.25rem"
+                    thickness="0.5rem"
+                    aria-label={`${ring.label} ${ring.value.toLocaleString('ko-KR')}${ring.unit}, 목표 ${ring.goal.toLocaleString('ko-KR')}${ring.unit}`}
+                  >
+                    <Icon name={ring.icon} size={22} />
+                  </RadialProgress>
+                  <span className="mb-workout-ring-value">
+                    {ring.value.toLocaleString('ko-KR')}
+                    <small>/{ring.goal.toLocaleString('ko-KR')}</small>
+                  </span>
+                  <span className="mb-workout-ring-label">
+                    {ring.label} {ring.unit}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </MobileSection>
 
-        <section className="mb-workout-section" aria-labelledby="mb-workout-week">
-          <h2 id="mb-workout-week" className="mb-workout-heading">
-            이번 주 운동 <small>{week.reduce((sum, value) => sum + value, 0)}분</small>
-          </h2>
-          <Chart
-            type="bar"
-            labels={WORKOUT_DAYS}
-            datasets={[{ label: '운동 시간(분)', data: week }]}
-            height={150}
-            showLegend={false}
-            title="이번 주 요일별 운동 시간(분)"
-            hideTitle
-          />
-        </section>
+          <MobileSection title="이번 주 운동" description={`모두 ${week.reduce((sum, value) => sum + value, 0)}분 · 하루 목표 ${WORKOUT_TODAY.minutesGoal}분`}>
+            <Chart
+              type="bar"
+              labels={WORKOUT_DAYS}
+              datasets={[{ label: '운동 시간(분)', data: week }]}
+              height={150}
+              showLegend={false}
+              title="이번 주 요일별 운동 시간(분)"
+              hideTitle
+            />
+          </MobileSection>
 
-        <List variant="plain" title="루틴" className="mb-workout-routines" items={routineItems} />
+          <MobileSection title="루틴" description="눌러서 동작을 보고 시작해요" box="flush">
+            <List variant="plain" items={routineItems} />
+          </MobileSection>
+        </MobileBody>
       </MobilePage>
     </MobileApp>
   );
