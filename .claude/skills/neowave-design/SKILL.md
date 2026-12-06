@@ -62,6 +62,7 @@ NEOWAVE는 React 디자인 시스템(`packages/neowave`, `@neowave/core`)과 그
 5. **검사** — `node .claude/skills/neowave-design/scripts/check.mjs <component|module|layout> <이름>`. ✗는 고치고 △는 읽어 본다.
    모듈·레이아웃은 `scripts/repeats.mjs <id>`도 — 그 화면이 걸린 반복 패턴이 남아 있으면 core로 옮긴다.
 6. **확인** — 타입 검사·테스트 후 화면 2~3장(`scripts/shot.mjs`). 범위별 절차는 `references/verification.md`.
+   공용 틀 · core 배치를 바꿨으면 `scripts/sweep.mjs`로 전체를 한 번.
 7. **커밋** — 자기 경로만(`git commit -- <paths>`). core와 갤러리 변경은 커밋을 나눈다.
 
 ## 4. 자주 틀리는 것
@@ -106,6 +107,7 @@ NEOWAVE는 React 디자인 시스템(`packages/neowave`, `@neowave/core`)과 그
 | `scripts/check.mjs` | 만든 뒤 등록·규칙 검사 |
 | `scripts/repeats.mjs` | 같은 모양·동작을 여러 화면에서 다시 짠 곳 찾기(전체 또는 화면 하나) |
 | `scripts/shot.mjs` | 화면 한 장 찍기(+ 페이지 오류, 가로 넘침) |
+| `scripts/sweep.mjs` | 레이아웃 · 모듈 전체를 열어 쪼그라든 부품 · 꺾인 글 · 카드 밖으로 나온 내용 · 오류 찾기(백그라운드, 10분 남짓) |
 
 원문 규칙: `CLAUDE.md`, `packages/neowave/src/styles/README.md`(모션 규칙 1~11), `packages/neowave/src/styles/themes/README.md`,
 `apps/gallery/README.md`, `apps/gallery/src/layouts/README.md`, `apps/gallery/src/shared/README.md`.

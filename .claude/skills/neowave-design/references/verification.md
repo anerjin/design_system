@@ -51,6 +51,16 @@ PNG를 Read 도구로 열어 본다. 출력에 페이지 오류(console.error·�
 - 안쪽에서 스크롤하는 레이아웃은 문서가 아니라 그 스크롤러의 `scrollWidth - clientWidth`로 넘침을 본다(`--eval`).
 - 확인할 폭: 1440 · 768 · 390(필요하면 320). 모드: 라이트·다크. 스타일 테마는 공용 CSS·토큰을 바꿨을 때만.
 
+**전체 점검**(`scripts/sweep.mjs`) — 레이아웃 · 모듈을 브라우저 하나로 차례로 열어 깨진 배치를 찾는다. 화면 하나에 2초쯤이라 백그라운드로.
+```sh
+node .claude/skills/neowave-design/scripts/sweep.mjs                       # 레이아웃 + 모듈, 1440 · 420 (10분 남짓)
+node .claude/skills/neowave-design/scripts/sweep.mjs layout --widths 768   # 레이아웃만, 한 폭
+node .claude/skills/neowave-design/scripts/sweep.mjs --only NW-L-CALENDAR,NW-M-PHOTO-GALLERY
+```
+찾는 것: 글자 폭으로 쪼그라든 core 부품(작음 · 가운데 쪼그라듦), 한두 글자씩 꺾인 글, 카드 밖으로 삐져나온 내용, 예제 가로 넘침, console.error · 예외.
+처음 열린 상태만 본다 — 대화상자 · 서랍을 연 상태는 shot.mjs `--eval`로. 공용 CSS(core 배치 · site-frame · detail-page 같은 공용 틀)를 바꿨거나
+"가끔 화면이 이상하다"는 말을 들으면 돌린다. 고치는 법은 `styling.md` 5절.
+
 ## 3. 범위별 절차
 
 | 바꾼 것 | 확인 |
