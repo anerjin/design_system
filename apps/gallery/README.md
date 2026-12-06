@@ -33,6 +33,10 @@ Ctrl/Cmd+K로 검색을 열고, 방향키와 Enter로 이동합니다. 모바일
   탐색기에서 `\\192.168.0.2\web`에 한 번 로그인할 때 자격 증명을 저장해 두어야 합니다.
 - NAS(Synology): Web Station 정적 웹사이트 `neowave-ui`(문서 루트 `web/ui`) + 이름 기반 웹 포털 `ui.xplay.kr`(80/443).
   인증서는 제어판 › 보안 › 인증서의 Let's Encrypt `ui.xplay.kr`이며 DSM이 자동으로 갱신합니다.
+- https: 포털의 **HSTS**를 켜 두었습니다. Web Station이 HSTS 헤더와 http → https 301을 함께 넣습니다.
+- gzip: Web Station UI에는 압축 옵션이 없습니다. 그래서 `/usr/local/etc/nginx/conf.d/<서비스 UUID>/user.conf.neowave`에
+  압축 설정을 두었습니다(JS 3.5MB → 1.1MB). 이 파일이 사라지면 `scripts/nas-nginx-gzip.sh`를 NAS에서 root로 한 번 실행합니다.
+  예를 들어 제어판 › 작업 스케줄러 › 사용자 정의 스크립트를 root로 만들어 `bash <스크립트 경로>`로 한 번 돌리고, 끝나면 작업을 지웁니다.
 - DNS: 가비아 `xplay.kr`에 `ui` CNAME → `anerjin.synology.me.`(시놀로지 DDNS)
 
 ## 페이지 ID로 위치 찾기
