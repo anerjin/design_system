@@ -1,7 +1,7 @@
 /**
  * 게시판 목록(NW-L-BOARD-LIST) — owner: 54
  *
- * 분류 탭(글 수) → 목록 줄(core FilterBar: 글 수 · 쪽, 정렬, 쪽당 글 수, 검색 버튼) → 고정 공지 줄 + 글 표
+ * 목록 줄(core FilterBar: 글 수 · 쪽, 정렬, 쪽당 글 수, 검색 버튼) → 분류 탭(글 수) → 고정 공지 줄 + 글 표
  * (번호 · 제목[댓글] N 첨부 그림 자물쇠 · 글쓴이 · 작성일 · 조회 · 추천) → 쪽 번호(core Pagination).
  * 검색은 버튼이 여는 대화상자(core Modal: 검색 범위 + 검색어)에서 정하고 [검색]으로 적용한다 — 목록 줄에 결과 수와 지우기.
  * 좁으면 표가 두 줄 카드로(BoardPostTable). 운영자는 분류 관리 대화상자. 글쓰기는 링크(분류를 실어 간다).
@@ -128,8 +128,6 @@ export function BoardListLayout() {
       }
     >
       <h1 className="nw-sr-only">{active === BOARD_ALL ? '전체 글' : `${categoryName(active, board)} 게시판`}</h1>
-      <BoardCategoryTabs value={active} onChange={pick} />
-
       <FilterBar
         ref={listTop}
         className="board-list-bar"
@@ -180,6 +178,8 @@ export function BoardListLayout() {
           options={PER_PAGE.map((n) => ({ value: String(n), label: `${n}개씩` }))}
         />
       </FilterBar>
+
+      <BoardCategoryTabs value={active} onChange={pick} />
 
       {(pinned.length > 0 || shown.length > 0) && (
         <BoardPostTable
