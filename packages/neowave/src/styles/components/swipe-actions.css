@@ -39,7 +39,9 @@
     opacity: 0;
     transition: opacity var(--nw-transition-fast);
   }
-  .nw-swipe:is([data-open], [data-dragging]) .nw-swipe__actions {
+  /* 드러나는 쪽만 — 반대쪽 색이 둥근 모서리로 비치지 않게 */
+  .nw-swipe[data-open='start'] .nw-swipe__actions--start,
+  .nw-swipe[data-open='end'] .nw-swipe__actions--end {
     opacity: 1;
   }
   .nw-swipe__actions--start {

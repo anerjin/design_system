@@ -138,7 +138,11 @@ export const SwipeActions = forwardRef<HTMLDivElement, SwipeActionsProps>(
         }
         if (Math.abs(dx) < LOCK) return;
         state.locked = true;
-        event.currentTarget.setPointerCapture?.(event.pointerId);
+        try {
+          event.currentTarget.setPointerCapture?.(event.pointerId);
+        } catch {
+          // 이미 끝난 포인터(취소 · 합성 이벤트) — 잡지 않고 계속 민다
+        }
         setDragging(true);
       }
       state.moved = true;
