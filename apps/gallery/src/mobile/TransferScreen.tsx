@@ -568,7 +568,7 @@ function AccountPage({ onFound }: { onFound: (payee: TransferPayee) => void }) {
                   {found.bank} {found.account}
                 </span>
               </span>
-              <Button color="primary" block onClick={() => onFound(found)}>
+              <Button color="primary" block className="mb-transfer-found-action" onClick={() => onFound(found)}>
                 이 분에게 보내기
               </Button>
             </div>

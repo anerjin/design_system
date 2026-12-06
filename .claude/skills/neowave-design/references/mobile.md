@@ -28,6 +28,7 @@ const stack = useMobileStack<Page>({ kind: 'list' });   // { top, pages, depth, 
   tabBar={[{ id, icon, label, active, onClick, badge }]}  // core Dock 항목(아래 탭바, fixed)
   fab={<Button color="primary" shape="circle" size="xl" aria-label="추가">…</Button>}
   bottomBar={<Button block size="lg">주문하기</Button>}   // 탭바 위에 붙는 막대(sticky — 내용 흐름 안이라 가리지 않는다)
+  bottomBarEdge={<Progress size="xs" value={…} />}      // 그 막대 위 가장자리에 폭 끝까지(미니 플레이어 재생 막대) — 화면 CSS로 막대 여백을 덮지 않는다
 >
   <MobilePage stack={stack}>…</MobilePage>               // push는 오른쪽에서, pop은 왼쪽에서 살짝 — key로 다시 그림
 </MobileApp>

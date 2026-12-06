@@ -197,6 +197,7 @@ export function WorkoutScreen() {
               {rings.map((ring) => (
                 <li key={ring.id} className="mb-workout-ring">
                   <RadialProgress
+                    className="mb-workout-ring-chart"
                     value={Math.min(100, Math.round((ring.value / ring.goal) * 100))}
                     fill={`var(--nw-cat-${ring.cat})`}
                     size="5.25rem"

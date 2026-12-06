@@ -52,9 +52,6 @@
 }
 
 /* 미니 플레이어 — 아래 막대 안 */
-.mb-music .mb-app-bottom-bar {
-  padding-top: 0;
-}
 .mb-music-mini {
   flex: 1;
   min-width: 0;
@@ -62,12 +59,6 @@
   grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 4px;
-}
-/* 막대 위 가장자리를 끝까지 — 아래 막대의 좌우 여백(16px)만큼 넓힌다 */
-.mb-music-mini-progress {
-  grid-column: 1 / -1;
-  width: calc(100% + 32px);
-  margin: 0 -16px 8px;
 }
 .mb-music-mini-open {
   display: flex;

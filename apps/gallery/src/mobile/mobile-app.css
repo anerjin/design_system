@@ -48,6 +48,12 @@ body.mb-screen-body {
 .mb-app--tabbed .mb-app-bottom-bar {
   padding-bottom: 10px;
 }
+/* 위 가장자리(bottomBarEdge) — 막대 폭 끝까지, 위 선 자리에 겹친다 */
+.mb-app-bottom-bar-edge {
+  position: absolute;
+  inset: 0 0 auto;
+  display: grid;
+}
 
 .mb-app-fab {
   position: fixed;

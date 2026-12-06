@@ -29,11 +29,13 @@ export interface MobileAppProps {
   fab?: ReactNode;
   /** 본문 아래에 붙는 막대(구매 버튼, 입력창 …). 탭바 대신 쓰는 화면 하단 고정 영역 */
   bottomBar?: ReactNode;
+  /** 아래 막대 위 가장자리에 폭 끝까지 붙는 얇은 것 — 미니 플레이어의 재생 막대 같은 진행 표시(Progress size="xs") */
+  bottomBarEdge?: ReactNode;
   className?: string;
   children: ReactNode;
 }
 
-export function MobileApp({ appBar, tabBar, tabBarLabel = '주요 메뉴', fab, bottomBar, className, children }: MobileAppProps) {
+export function MobileApp({ appBar, tabBar, tabBarLabel = '주요 메뉴', fab, bottomBar, bottomBarEdge, className, children }: MobileAppProps) {
   return (
     <div
       className={cx('mb-app', tabBar && 'mb-app--tabbed', bottomBar && 'mb-app--bottom-bar', className)}
@@ -41,7 +43,12 @@ export function MobileApp({ appBar, tabBar, tabBarLabel = '주요 메뉴', fab, 
       {appBar}
       <main className="mb-app-body">{children}</main>
       {fab && <div className="mb-app-fab">{fab}</div>}
-      {bottomBar && <div className="mb-app-bottom-bar">{bottomBar}</div>}
+      {bottomBar && (
+        <div className="mb-app-bottom-bar">
+          {bottomBarEdge && <div className="mb-app-bottom-bar-edge">{bottomBarEdge}</div>}
+          {bottomBar}
+        </div>
+      )}
       {tabBar && (
         <nav aria-label={tabBarLabel}>
           <Dock items={tabBar} />

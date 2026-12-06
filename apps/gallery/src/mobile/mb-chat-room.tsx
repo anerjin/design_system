@@ -25,6 +25,7 @@ export const ChatRoom = forwardRef<HTMLDivElement, ChatRoomProps>(({ conversatio
           <p className="mb-chat-start">{conversation.name}님과 나눈 대화의 처음이에요</p>
         ) : older === 'error' ? (
           <Alert
+            className="mb-chat-older-alert"
             color="error"
             variant="soft"
             title="이전 메시지를 불러오지 못했어요"

@@ -32,9 +32,9 @@ export function MusicScreen() {
     <MobileApp
       className="mb-music"
       appBar={<AppBar title="음악" large />}
+      bottomBarEdge={<Progress size="xs" value={(player.elapsed / track.duration) * 100} aria-hidden="true" />}
       bottomBar={
         <div className="mb-music-mini">
-          <Progress size="xs" className="mb-music-mini-progress" value={(player.elapsed / track.duration) * 100} aria-hidden="true" />
           <button type="button" className="mb-music-mini-open" aria-haspopup="dialog" onClick={() => setOpen(true)}>
             <MusicCover art={track.art} className="mb-music-mini-cover" />
             <span className="mb-music-mini-text">
