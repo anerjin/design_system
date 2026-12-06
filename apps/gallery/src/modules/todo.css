@@ -214,3 +214,21 @@
     grid-column: 3;
   }
 }
+
+/* grouped — 줄을 상자 하나에 모으고 구분선으로 나눈다(모바일 카드 묶음) */
+.todo-list[data-grouped] {
+  gap: 0;
+  overflow: hidden;
+  border-radius: var(--nw-radius-box);
+  background: var(--nw-card);
+  box-shadow: 0 0 0 var(--nw-border-width) color-mix(in srgb, var(--nw-line) 60%, transparent);
+}
+.todo-list[data-grouped] > .todo-item {
+  border-radius: 0;
+}
+.todo-list[data-grouped] > .todo-item + .todo-item {
+  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
+}
+.todo-list[data-grouped] .todo-swipe {
+  border-radius: 0;
+}

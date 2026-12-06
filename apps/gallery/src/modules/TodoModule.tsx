@@ -1,5 +1,5 @@
 import './todo.css';
-import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type FormEvent } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react';
 import {
   Badge,
   BottomSheet,
@@ -32,6 +32,18 @@ export interface TodoItem {
   done: boolean;
 }
 
+/** 오늘 할 일 요약 — renderSummary에 넘긴다 */
+export interface TodoSummary {
+  /** 오늘까지 할 일(지난 것 포함) */
+  total: number;
+  /** 그중 끝낸 것 */
+  done: number;
+  /** 마감이 지났는데 안 끝낸 것 */
+  late: number;
+  /** 예정(내일 이후 · 마감 없음) */
+  upcoming: number;
+}
+
 export interface TodoModuleProps {
   /** 처음 목록 (기본: 데모). []이면 빈 상태부터 */
   initialTodos?: TodoItem[];
@@ -46,6 +58,10 @@ export interface TodoModuleProps {
    * @default 'inline'
    */
   addIn?: 'inline' | 'sheet';
+  /** 줄을 상자 하나에 모아 구분선으로 나눈다(모바일 카드 묶음). 기본은 줄마다 떨어진 칸 */
+  grouped?: boolean;
+  /** 오늘 요약을 직접 그린다 — 주면 탭 위에 이것을 놓고, 오늘 탭의 진행 막대는 그리지 않는다 */
+  renderSummary?: (summary: TodoSummary) => ReactNode;
   /** addIn="sheet"일 때 시트가 열려 있나 */
   addOpen?: boolean;
   /** 시트를 닫을 때 · 추가를 마쳤을 때 false */
@@ -100,6 +116,8 @@ export function TodoModule({
   addIn = 'inline',
   addOpen = false,
   onAddOpenChange,
+  grouped = false,
+  renderSummary,
 }: TodoModuleProps) {
   const inSheet = addIn === 'sheet';
   const control = inSheet ? 'md' : 'sm';
@@ -301,6 +319,12 @@ export function TodoModule({
         form
       )}
 
+      {renderSummary?.({
+        total: dueToday.length,
+        done: doneToday,
+        late: todos.filter((todo) => !todo.done && todo.due !== null && todo.due < todayKey).length,
+        upcoming: counts.upcoming,
+      })}
       <Tabs
         id={`${id}-tabs`}
         size="sm"
@@ -320,7 +344,7 @@ export function TodoModule({
       />
 
       <div id={panelId} role="tabpanel" aria-labelledby={`${id}-tabs-tab-${filter}`} className="todo-panel">
-        {filter === 'today' && dueToday.length > 0 && (
+        {filter === 'today' && dueToday.length > 0 && !renderSummary && (
           <Progress
             size="xs"
             layout="inline"
@@ -339,7 +363,7 @@ export function TodoModule({
           </div>
         )}
         {visible.length ? (
-          <ul ref={listRef} className="todo-list" aria-label={`${filter === 'today' ? '오늘' : filter === 'upcoming' ? '예정' : '완료'} 할 일`}>
+          <ul ref={listRef} className="todo-list" data-grouped={grouped || undefined} aria-label={`${filter === 'today' ? '오늘' : filter === 'upcoming' ? '예정' : '완료'} 할 일`}>
             {visible.map((todo, index) => {
               const row = reorder.rowProps(todo.id);
               const handle = reorder.handleProps(todo.id);

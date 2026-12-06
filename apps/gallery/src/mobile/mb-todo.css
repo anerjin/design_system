@@ -3,7 +3,55 @@
  */
 .mb-todo-body {
   /* 마지막 줄이 + 버튼에 가리지 않게 */
-  padding: 4px 16px calc(96px + env(safe-area-inset-bottom));
+  padding-bottom: calc(96px + env(safe-area-inset-bottom));
+}
+
+/* 오늘 요약 — 강조 상자(MobileSection emphasis) 안 */
+.mb-todo-summary {
+  display: grid;
+  gap: 10px;
+}
+.mb-todo-summary p {
+  margin: 0;
+}
+.mb-todo-summary-label {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-sm);
+  font-weight: 600;
+}
+.mb-todo-summary-count {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xl);
+  font-variant-numeric: tabular-nums;
+}
+.mb-todo-summary-count strong {
+  color: var(--nw-ink);
+  font-size: var(--nw-text-4xl);
+  font-weight: var(--nw-weight-strong);
+  line-height: 1;
+}
+.mb-todo-summary-count span {
+  margin-inline-start: auto;
+  color: var(--nw-ink);
+  font-size: var(--nw-text-sm);
+  font-weight: 600;
+}
+.mb-todo-summary-meta {
+  display: flex;
+  gap: 14px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.mb-todo-summary-meta > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.mb-todo-summary-late {
+  color: var(--nw-error-strong);
 }
 .mb-todo-fab {
   box-shadow: var(--nw-depth-popup);

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { AppBar, BottomSheet, Button, Carousel, Icon, Progress } from '@neowave/core';
 import {
+  MUSIC_TOTAL,
   MUSIC_TRACKS,
   MusicArt,
   MusicControls,
@@ -13,7 +14,7 @@ import {
   useMusicPlayer,
 } from '../modules/music-player-parts';
 import { LiveRegion } from '../shared/announce';
-import { MobileApp } from './mobile-app';
+import { MobileApp, MobileBody, MobileSection } from './mobile-app';
 import './mb-music.css';
 
 /**
@@ -51,11 +52,8 @@ export function MusicScreen() {
         </div>
       }
     >
-      <div className="mb-music-body">
-        <section className="mb-music-section" aria-labelledby="mb-music-recent">
-          <h2 id="mb-music-recent" className="mb-music-heading">
-            최근 들은 앨범
-          </h2>
+      <MobileBody>
+        <MobileSection title="최근 들은 앨범" box="none">
           <Carousel
             className="mb-music-shelf"
             aria-label="최근 들은 앨범"
@@ -76,11 +74,11 @@ export function MusicScreen() {
               ),
             }))}
           />
-        </section>
-        <section className="mb-music-section">
-          <MusicTrackList player={player} />
-        </section>
-      </div>
+        </MobileSection>
+        <MobileSection title="재생 목록" description={`${MUSIC_TRACKS.length}곡 · ${Math.round(MUSIC_TOTAL / 60)}분`} box="flush">
+          <MusicTrackList player={player} title={null} variant="plain" />
+        </MobileSection>
+      </MobileBody>
 
       <BottomSheet open={open} onClose={() => setOpen(false)} height="full" aria-label="지금 재생 중">
         <div className="music-player-now mb-music-now" tabIndex={-1} onKeyDown={player.onKeyDown}>

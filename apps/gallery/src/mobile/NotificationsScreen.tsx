@@ -31,6 +31,7 @@ export function NotificationsScreen() {
       <div className="mb-notifications-list" hidden={page.kind !== 'list'}>
         <NotificationCenterModule
           swipe
+          grouped
           onOpen={(notice) => stack.push({ kind: 'detail', notice })}
           onSettings={() => stack.push({ kind: 'settings' })}
         />

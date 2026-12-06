@@ -68,27 +68,34 @@ export function WorkoutScreen() {
     const { routine, result } = page;
     return (
       <MobileApp className="mb-workout" appBar={<AppBar title="운동 완료" align="center" />}>
-        <MobilePage stack={stack} className="mb-workout-done">
-          <EmptyState
-            color="success"
-            icon={<Icon name="trophy" size={28} />}
-            title="오늘 운동을 마쳤어요"
-            description={`${routine.title} · 수고하셨어요!`}
-          />
-          <Stat
-            className="mb-workout-result"
-            direction="horizontal"
-            shadow={false}
-            countUp
-            items={[
-              { id: 'time', title: '운동 시간', value: duration(result.seconds) },
-              { id: 'kcal', title: '소모', value: `${result.kcal}kcal` },
-              { id: 'moves', title: '동작', value: `${result.moves}개` },
-            ]}
-          />
-          <Button color="primary" size="lg" block onClick={() => stack.reset({ kind: 'root' })}>
-            확인
-          </Button>
+        <MobilePage stack={stack}>
+          <MobileBody>
+            <MobileSection emphasis>
+              <EmptyState
+                color="success"
+                icon={<Icon name="trophy" size={28} />}
+                title="오늘 운동을 마쳤어요"
+                description={`${routine.title} · 수고하셨어요!`}
+              />
+            </MobileSection>
+            <MobileSection title="기록" box="flush">
+              <Stat
+                className="mb-workout-result"
+                direction="horizontal"
+                shadow={false}
+                bare
+                countUp
+                items={[
+                  { id: 'time', title: '운동 시간', value: duration(result.seconds) },
+                  { id: 'kcal', title: '소모', value: `${result.kcal}kcal` },
+                  { id: 'moves', title: '동작', value: `${result.moves}개` },
+                ]}
+              />
+            </MobileSection>
+            <Button color="primary" size="lg" block onClick={() => stack.reset({ kind: 'root' })}>
+              확인
+            </Button>
+          </MobileBody>
         </MobilePage>
       </MobileApp>
     );
@@ -106,7 +113,9 @@ export function WorkoutScreen() {
           </Button>
         }
       >
-        <MobilePage stack={stack} className="mb-workout-detail">
+        <MobilePage stack={stack}>
+          <MobileBody>
+          <MobileSection>
           <div className="mb-workout-hero" style={{ '--mb-workout-tone': `var(--nw-cat-${routine.cat})` } as CSSProperties}>
             <span className="mb-workout-hero-icon" aria-hidden="true">
               <Icon name={routine.icon} size={32} />
@@ -122,9 +131,10 @@ export function WorkoutScreen() {
             </div>
             <p className="mb-workout-description">{routine.description}</p>
           </div>
+          </MobileSection>
+          <MobileSection title={`동작 ${routine.exercises.length}개`} description="세트 사이에는 20초씩 쉬어요" box="flush">
           <List
             variant="plain"
-            title={`동작 ${routine.exercises.length}개`}
             items={routine.exercises.map((exercise, index) => ({
               id: exercise.id,
               leading: <span className="mb-workout-index">{index + 1}</span>,
@@ -137,6 +147,8 @@ export function WorkoutScreen() {
               trailing: <span className="mb-workout-detail-value">{exerciseDetail(exercise)}</span>,
             }))}
           />
+          </MobileSection>
+          </MobileBody>
         </MobilePage>
       </MobileApp>
     );

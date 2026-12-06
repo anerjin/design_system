@@ -21,6 +21,8 @@ export interface NotificationCenterModuleProps {
   onSettings?: () => void;
   /** 행을 옆으로 밀어 읽음(오른쪽으로) · 지우기(왼쪽으로) — 모바일. 행의 도구 버튼도 그대로 둔다 */
   swipe?: boolean;
+  /** 날짜 묶음마다 알림을 상자 하나에 모아 구분선으로 나눈다(모바일 카드 묶음) */
+  grouped?: boolean;
 }
 
 type Tab = 'all' | 'mentions' | 'unread';
@@ -57,6 +59,7 @@ export function NotificationCenterModule({
   onOpen,
   onSettings,
   swipe = false,
+  grouped = false,
 }: NotificationCenterModuleProps) {
   const now = useNow();
   const [items, setItems] = useState<Notice[]>(() => initialItems ?? demoNotices(Date.now()));
@@ -316,7 +319,7 @@ export function NotificationCenterModule({
         : groups.map((group) => (
             <section key={group.label} className="notification-center-group" aria-label={group.label}>
               <h4 className="notification-center-day">{group.label}</h4>
-              <ul className="notification-center-list">{group.items.map(renderItem)}</ul>
+              <ul className="notification-center-list" data-grouped={grouped || undefined}>{group.items.map(renderItem)}</ul>
             </section>
           ))}
     </div>

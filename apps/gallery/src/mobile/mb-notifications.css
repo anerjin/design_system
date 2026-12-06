@@ -2,7 +2,7 @@
  * 목록 · 밀기 · 탭은 알림 센터 모듈(notification-center.css)과 core SwipeActions가 맡는다.
  */
 .mb-notifications-list {
-  padding: 4px 12px 24px;
+  padding: 8px 16px 32px;
 }
 .mb-notifications-list[hidden] {
   display: none;

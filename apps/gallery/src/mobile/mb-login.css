@@ -1,15 +1,11 @@
 /* NW-MB-LOGIN — LoginScreen.tsx. 모든 클래스는 mb-login- 접두사.
  * Motion: 시작 화면의 마크가 떠오르고 문구가 뒤따라 올라온다(--nw-ease-out, 거리 × --nw-motion). 페이지 이동은 MobilePage.
  */
-.mb-login {
-  background: var(--nw-card);
-}
-
 /* ---- 시작 화면 ----------------------------------------------------------- */
 .mb-login-welcome {
   justify-content: space-between;
   gap: 32px;
-  padding: 24px 20px 20px;
+  padding: 24px 16px 20px;
 }
 .mb-login-hero {
   display: grid;
@@ -48,6 +44,7 @@
   animation: mb-login-rise var(--nw-duration-slow) var(--nw-ease-out) 120ms both;
 }
 
+/* 시작 버튼 묶음 — 카드 상자(MobileSection) 안 */
 .mb-login-actions {
   display: grid;
   gap: 10px;
@@ -65,10 +62,7 @@
   text-underline-offset: 2px;
 }
 
-/* ---- 이메일 · 비밀번호 찾기 --------------------------------------------- */
-.mb-login-form {
-  padding: 16px 20px 32px;
-}
+/* ---- 이메일 · 비밀번호 찾기 (카드 상자 안) -------------------------------- */
 .mb-login-form-head {
   display: grid;
   gap: 6px;
@@ -83,8 +77,8 @@
 
 /* ---- 완료 ---------------------------------------------------------------- */
 .mb-login-done {
-  justify-content: center;
-  padding: 24px;
+  flex: 1;
+  align-content: center;
 }
 
 @keyframes mb-login-rise {

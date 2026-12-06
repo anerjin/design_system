@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { AppBar, Button, Icon } from '@neowave/core';
+import { AppBar, Button, Icon, Progress } from '@neowave/core';
 import { TodoModule } from '../modules/TodoModule';
-import { MobileApp } from './mobile-app';
+import { MobileApp, MobileBody, MobileSection } from './mobile-app';
 import './mb-todo.css';
 
 const DAY = new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' });
@@ -23,9 +23,37 @@ export function TodoScreen() {
         </Button>
       }
     >
-      <div className="mb-todo-body">
-        <TodoModule swipe addIn="sheet" addOpen={adding} onAddOpenChange={setAdding} />
-      </div>
+      <MobileBody className="mb-todo-body">
+        <TodoModule
+          swipe
+          grouped
+          addIn="sheet"
+          addOpen={adding}
+          onAddOpenChange={setAdding}
+          renderSummary={({ total, done, late, upcoming }) => (
+            <MobileSection emphasis>
+              <div className="mb-todo-summary">
+                <p className="mb-todo-summary-label">오늘 할 일</p>
+                <p className="mb-todo-summary-count">
+                  <strong>{done}</strong> / {total}
+                  <span>{total && done === total ? '모두 끝냈어요' : `${total - done}개 남음`}</span>
+                </p>
+                <Progress value={total ? (done / total) * 100 : 0} size="sm" color={total && done === total ? 'success' : undefined} aria-label={`오늘 할 일 ${total}개 중 ${done}개 끝냄`} />
+                <p className="mb-todo-summary-meta">
+                  {late > 0 && (
+                    <span className="mb-todo-summary-late">
+                      <Icon name="triangle-alert" size={14} /> 지난 일 {late}개
+                    </span>
+                  )}
+                  <span>
+                    <Icon name="calendar" size={14} /> 예정 {upcoming}개
+                  </span>
+                </p>
+              </div>
+            </MobileSection>
+          )}
+        />
+      </MobileBody>
     </MobileApp>
   );
 }

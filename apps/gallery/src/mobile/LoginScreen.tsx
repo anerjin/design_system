@@ -3,7 +3,7 @@ import { AppBar, Avatar, Button, EmptyState, Icon, type IconName } from '@neowav
 import { SignInModule, type SignInUser } from '../modules/SignInModule';
 import { PasswordResetModule } from '../modules/PasswordResetModule';
 import { LiveRegion } from '../shared/announce';
-import { MobileApp, MobilePage, useMobileStack } from './mobile-app';
+import { MobileApp, MobileBody, MobilePage, MobileSection, useMobileStack } from './mobile-app';
 import './mb-login.css';
 
 /**
@@ -53,7 +53,7 @@ export function LoginScreen() {
             </h1>
             <p className="mb-login-text">NEOWAVE 계정 하나로 휴대폰과 컴퓨터에서 이어서 일하세요.</p>
           </div>
-          <div className="mb-login-actions">
+          <MobileSection boxClassName="mb-login-actions">
             {SOCIAL.map((item) => (
               <Button
                 key={item.id}
@@ -82,7 +82,7 @@ export function LoginScreen() {
               계속하면 <a href="#terms" onClick={(event) => event.preventDefault()}>이용약관</a>과{' '}
               <a href="#privacy" onClick={(event) => event.preventDefault()}>개인정보 처리방침</a>에 동의하게 됩니다.
             </p>
-          </div>
+          </MobileSection>
         </MobilePage>
         <LiveRegion message={message} />
       </MobileApp>
@@ -92,7 +92,9 @@ export function LoginScreen() {
   if (page.kind === 'done') {
     return (
       <MobileApp className="mb-login" appBar={<AppBar title="NEOWAVE" align="center" divider="none" />}>
-        <MobilePage stack={stack} className="mb-login-done">
+        <MobilePage stack={stack}>
+          <MobileBody className="mb-login-done">
+          <MobileSection>
           <EmptyState
             icon={<Avatar name={page.user.name} size="lg" />}
             title={`${page.user.name}님, 반가워요`}
@@ -109,6 +111,8 @@ export function LoginScreen() {
               </Button>
             }
           />
+          </MobileSection>
+          </MobileBody>
         </MobilePage>
         <LiveRegion message={message} />
       </MobileApp>
@@ -125,7 +129,9 @@ export function LoginScreen() {
         />
       }
     >
-      <MobilePage stack={stack} className="mb-login-form">
+      <MobilePage stack={stack}>
+        <MobileBody>
+        <MobileSection>
         {page.kind === 'email' ? (
           <SignInModule
             heading={
@@ -143,6 +149,8 @@ export function LoginScreen() {
         ) : (
           <PasswordResetModule method="code" steps initialEmail={page.email} onBack={stack.pop} />
         )}
+        </MobileSection>
+        </MobileBody>
       </MobilePage>
       <LiveRegion message={message} />
     </MobileApp>

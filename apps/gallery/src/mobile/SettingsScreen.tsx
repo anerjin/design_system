@@ -20,7 +20,7 @@ import { ProfileModule, type ProfileValue } from '../modules/ProfileModule';
 import { SessionsModule } from '../modules/SessionsModule';
 import { LiveRegion } from '../shared/announce';
 import { notify } from '../shared/toast';
-import { MobileApp, MobilePage, useMobileStack } from './mobile-app';
+import { MobileApp, MobileBody, MobilePage, MobileSection, useMobileStack } from './mobile-app';
 import './mb-settings.css';
 
 /**
@@ -138,31 +138,29 @@ export function SettingsScreen() {
   if (page.kind !== 'root') {
     return (
       <MobileApp className="mb-settings" appBar={<AppBar title={TITLE[page.kind]} onBack={stack.pop} />}>
-        <MobilePage stack={stack} className="mb-settings-sub">
+        <MobilePage stack={stack}>
+          <MobileBody>
           {page.kind === 'profile' && (
-            <>
-              <p className="mb-settings-note">바꾸면 바로 저장돼요.</p>
+            <MobileSection description="바꾸면 바로 저장돼요.">
               <ProfileModule idPrefix={`${id}-profile`} value={profile} onChange={setProfile} />
-            </>
+            </MobileSection>
           )}
           {page.kind === 'alerts' && (
-            <>
-              {!push && <p className="mb-settings-note">알림 받기가 꺼져 있어 아래 설정은 쓰이지 않습니다.</p>}
+            <MobileSection description={push ? undefined : '알림 받기가 꺼져 있어 아래 설정은 쓰이지 않습니다.'}>
               <NotificationsModule />
-            </>
+            </MobileSection>
           )}
           {page.kind === 'display' && (
             <>
-              <List variant="plain" title="화면 모드" items={choiceItems(MODES, mode, (next) => {
-                setMode(next);
-                // 이 문서(휴대폰 화면)에만 — 저장하지 않는다
-                applyAppearance({ mode: next }, { storageKey: null });
-                setMessage(`화면 모드: ${MODES.find((item) => item.id === next)?.label}`);
-              })} />
-              <section className="mb-settings-text-size" aria-labelledby={`${id}-text-size`}>
-                <h2 id={`${id}-text-size`} className="mb-settings-section-title">
-                  글자 크기 · {TEXT_SIZES[textSize]}
-                </h2>
+              <MobileSection title="화면 모드" description="이 휴대폰 화면에만 적용돼요" box="flush">
+                <List variant="plain" items={choiceItems(MODES, mode, (next) => {
+                  setMode(next);
+                  // 이 문서(휴대폰 화면)에만 — 저장하지 않는다
+                  applyAppearance({ mode: next }, { storageKey: null });
+                  setMessage(`화면 모드: ${MODES.find((item) => item.id === next)?.label}`);
+                })} />
+              </MobileSection>
+              <MobileSection title={`글자 크기 · ${TEXT_SIZES[textSize]}`}>
                 <Range
                   min={0}
                   max={4}
@@ -175,10 +173,11 @@ export function SettingsScreen() {
                 <p className="mb-settings-sample" style={{ fontSize: `${0.8125 + textSize * 0.125}rem` }}>
                   오늘 할 일 3개 중 2개를 끝냈어요.
                 </p>
-              </section>
+              </MobileSection>
             </>
           )}
           {page.kind === 'language' && (
+            <MobileSection box="flush">
             <List
               variant="plain"
               items={choiceItems(
@@ -191,8 +190,10 @@ export function SettingsScreen() {
                 },
               )}
             />
+            </MobileSection>
           )}
           {page.kind === 'password' && (
+            <MobileSection>
             <PasswordChangeModule
               idPrefix={`${id}-password`}
               columns={1}
@@ -201,8 +202,14 @@ export function SettingsScreen() {
                 stack.pop();
               }}
             />
+            </MobileSection>
           )}
-          {page.kind === 'sessions' && <SessionsModule />}
+          {page.kind === 'sessions' && (
+            <MobileSection>
+              <SessionsModule />
+            </MobileSection>
+          )}
+          </MobileBody>
         </MobilePage>
         <LiveRegion message={message} />
       </MobileApp>
@@ -211,7 +218,9 @@ export function SettingsScreen() {
 
   return (
     <MobileApp className="mb-settings" appBar={<AppBar title="설정" large />}>
-      <MobilePage stack={stack} className="mb-settings-root">
+      <MobilePage stack={stack}>
+        <MobileBody>
+        <MobileSection box="flush">
         <List
           variant="plain"
           className="mb-settings-profile"
@@ -231,31 +240,32 @@ export function SettingsScreen() {
             },
           ]}
         />
+        </MobileSection>
+        <MobileSection title="알림" box="flush">
         <List
           variant="plain"
-          title="알림"
           items={[
             toggleRow('push', 'bell', '알림 받기', push, setPush),
             toggleRow('sound', 'volume-2', '소리', sound, setSound, '알림이 올 때 소리를 냅니다'),
             open('alerts', 'sliders-horizontal', push ? undefined : <Badge size="sm">꺼짐</Badge>),
           ]}
         />
+        </MobileSection>
+        <MobileSection title="화면과 언어" box="flush">
         <List
           variant="plain"
-          title="화면과 언어"
           items={[
             open('display', 'sun', MODES.find((item) => item.id === mode)?.label),
             open('language', 'globe', language),
           ]}
         />
+        </MobileSection>
+        <MobileSection title="계정 보안" box="flush">
+          <List variant="plain" items={[open('password', 'lock'), open('sessions', 'smartphone', '3대')]} />
+        </MobileSection>
+        <MobileSection title="정보" box="flush">
         <List
           variant="plain"
-          title="계정 보안"
-          items={[open('password', 'lock'), open('sessions', 'smartphone', '3대')]}
-        />
-        <List
-          variant="plain"
-          title="정보"
           items={[
             { id: 'version', leading: <Lead icon="info" />, content: '버전', trailing: <span className="mb-settings-value">1.4.2 · 최신</span> },
             {
@@ -267,11 +277,14 @@ export function SettingsScreen() {
             },
           ]}
         />
-        <List
-          variant="plain"
-          className="mb-settings-danger"
-          items={[{ id: 'logout', leading: <Lead icon="log-out" />, content: '로그아웃', tone: 'error', onClick: () => setLoggingOut(true) }]}
-        />
+        </MobileSection>
+        <MobileSection box="flush">
+          <List
+            variant="plain"
+            items={[{ id: 'logout', leading: <Lead icon="log-out" />, content: '로그아웃', tone: 'error', onClick: () => setLoggingOut(true) }]}
+          />
+        </MobileSection>
+        </MobileBody>
       </MobilePage>
       <BottomSheet
         open={loggingOut}

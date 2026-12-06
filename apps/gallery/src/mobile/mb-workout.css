@@ -80,14 +80,9 @@
 }
 
 /* 루틴 상세 */
-.mb-workout-detail {
-  gap: 8px;
-  padding-bottom: 24px;
-}
 .mb-workout-hero {
   display: grid;
   gap: 12px;
-  padding: 8px 16px 8px;
 }
 .mb-workout-hero-icon {
   width: 64px;
@@ -189,10 +184,4 @@
 .mb-workout-sheet-text {
   margin: 0;
   color: var(--nw-ink-muted);
-}
-
-/* 마침 */
-.mb-workout-done {
-  gap: 20px;
-  padding: 24px 20px 32px;
 }

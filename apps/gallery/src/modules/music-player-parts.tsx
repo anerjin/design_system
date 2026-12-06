@@ -359,13 +359,17 @@ export function MusicVolume({ player }: { player: MusicPlayer }) {
   );
 }
 
-/** 재생 목록 — 누르면 그 곡부터 재생(지금 곡이면 재생 · 일시정지), 재생할 수 없는 곡은 막혀 있다 */
-export function MusicTrackList({ player, title }: { player: MusicPlayer; title?: string }) {
+/**
+ * 재생 목록 — 누르면 그 곡부터 재생(지금 곡이면 재생 · 일시정지), 재생할 수 없는 곡은 막혀 있다.
+ * title={null}이면 제목 없이, variant="plain"이면 상자 없이(모바일: 바깥 구역 상자 안에 넣을 때)
+ */
+export function MusicTrackList({ player, title, variant = 'card' }: { player: MusicPlayer; title?: string | null; variant?: 'card' | 'plain' }) {
   return (
     <Highlight className="music-player-highlight" itemSelector=".music-player-track:not(:disabled)">
       <List
         className="music-player-list"
-        title={title ?? `재생 목록 · ${MUSIC_TRACKS.length}곡 · ${Math.round(MUSIC_TOTAL / 60)}분`}
+        variant={variant}
+        title={title === null ? undefined : (title ?? `재생 목록 · ${MUSIC_TRACKS.length}곡 · ${Math.round(MUSIC_TOTAL / 60)}분`)}
         aria-label="재생 목록"
       >
         {MUSIC_TRACKS.map((item, i) => {

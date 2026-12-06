@@ -1,24 +1,6 @@
 /* NW-MB-MUSIC — MusicScreen.tsx. 모든 클래스는 mb-music- 접두사.
  * 레코드 · 조작 · 재생 목록의 모양은 음악 플레이어 모듈(music-player.css), 시트는 core BottomSheet가 맡는다.
  */
-.mb-music-body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 24px;
-  padding: 4px 0 24px;
-}
-.mb-music-section {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-  padding-inline: 16px;
-}
-.mb-music-heading {
-  margin: 0;
-  font-size: var(--nw-text-lg);
-  font-weight: var(--nw-weight-strong);
-}
-
 /* 앨범 선반 — 화면 끝까지 넘기고, 첫 앨범은 본문 여백에 맞춘다 */
 .mb-music-shelf {
   gap: 12px;
