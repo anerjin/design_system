@@ -31,10 +31,16 @@
     user-select: none;
   }
 
+  /* 닫혀 있으면 투명 — 둥근 모서리 · 소수 픽셀로 뒤의 색이 비치지 않게. 포커스는 그대로 받는다(받으면 열린다) */
   .nw-swipe__actions {
     position: absolute;
     inset-block: 0;
     display: flex;
+    opacity: 0;
+    transition: opacity var(--nw-transition-fast);
+  }
+  .nw-swipe:is([data-open], [data-dragging]) .nw-swipe__actions {
+    opacity: 1;
   }
   .nw-swipe__actions--start {
     inset-inline-start: 0;
