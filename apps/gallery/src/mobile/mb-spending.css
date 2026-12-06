@@ -5,31 +5,11 @@
  * - 분류 막대는 0에서 제 길이로 자란다(scale-x, 줄마다 --i × --nw-stagger). 도넛은 core Chart가 그린다.
  * - 카드 그림은 core Tilt가 포인터를 따라 기운다. 멈춤이면 흐려진다(색만).
  * Reduced motion: 거리 · scale × --nw-motion(0) — 막대는 바로 제 길이.
+ * 여백 · 구역 · 상자는 공용 틀(MobileBody · MobileSection)이 맡는다. 여기는 상자 안의 배치만.
  */
 
-.mb-spending-pad {
-  padding: 8px 16px 24px;
-}
-
-.mb-spending-stack {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 24px;
-}
-.mb-spending-stack > * {
-  animation: nw-rise-in var(--nw-transition-base) backwards;
-}
-.mb-spending-stack > :nth-child(2) {
-  animation-delay: var(--nw-stagger);
-}
-.mb-spending-stack > :nth-child(n + 3) {
-  animation-delay: calc(2 * var(--nw-stagger));
-}
-
-.mb-spending-section {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
+.mb-spending-skeleton {
+  border-radius: var(--nw-radius-box);
 }
 
 .mb-spending-name,
@@ -78,12 +58,13 @@
   height: 56px;
 }
 
-/* ---- 달 넘기기 · 합계 ----------------------------------------------------------------------- */
+/* ---- 달 넘기기 · 합계(강조 상자) ------------------------------------------------------------ */
 .mb-spending-month {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  margin: -8px -8px 12px;
 }
 .mb-spending-month-label {
   margin: 0;
@@ -96,6 +77,10 @@
   display: grid;
   justify-items: start;
   gap: 4px;
+}
+.mb-spending-due {
+  display: grid;
+  gap: 6px;
 }
 .mb-spending-compare {
   display: inline-flex;
@@ -114,8 +99,8 @@
 /* ---- 도넛 · 분류 목록 ---------------------------------------------------------------------- */
 .mb-spending-donut {
   position: relative;
-  justify-self: center;
   width: 184px;
+  margin: 16px auto 8px;
 }
 .mb-spending-donut-center {
   position: absolute;
@@ -164,14 +149,13 @@
   display: grid;
   justify-items: center;
   gap: 6px;
-  padding: 20px 16px 16px;
   text-align: center;
 }
 
 /* ---- 카드 ---------------------------------------------------------------------------------- */
 .mb-spending-card-tilt {
-  justify-self: center;
   width: min(100%, 20rem);
+  margin-inline: auto;
 }
 .mb-spending-card {
   position: relative;
@@ -217,17 +201,4 @@
   right: 16px;
   gap: 4px;
   animation: nw-pop var(--nw-spring-pop);
-}
-
-.mb-spending-box {
-  display: grid;
-  gap: 6px;
-  padding: 16px;
-  border: var(--nw-border-width) solid var(--nw-line);
-  border-radius: var(--nw-radius-box);
-  background: var(--nw-card);
-}
-
-.mb-spending-settings {
-  margin-inline: -16px;
 }

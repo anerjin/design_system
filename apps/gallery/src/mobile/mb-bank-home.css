@@ -1,38 +1,11 @@
 /* NW-MB-BANK-HOME 뱅킹 홈 — BankHomeScreen.tsx. 모든 클래스는 mb-bank-home- 접두사.
+ * 여백 · 구역 · 상자는 공용 틀(MobileBody · MobileSection · MobileTiles)이 맡고, 여기는 상자 안의 배치만 쓴다.
  *
  * Motion
- * - 탭을 바꾸면 공용 틀(mb-page)이 새로 그리고, 홈 구역은 순서대로 떠오른다(nw-rise-in, --i × --nw-stagger).
- * - 자산 숫자는 core CountingNumber가 세어 간다. 바로가기 칸은 누르는 동안 스프링으로 눌린다(scale × --nw-motion).
- * Reduced motion: 거리 · scale × --nw-motion(0) — 페이드 · 색만 남는다.
+ * - 탭을 바꾸면 공용 틀(mb-page)이 새로 그리고, 구역은 MobileSection이 떠오르게 한다.
+ * - 자산 숫자는 core CountingNumber가 세어 간다. 바로가기 칸은 MobileTiles가 누르는 동안 눌린다.
+ * Reduced motion: 공용 틀과 core가 --nw-motion으로 줄인다.
  */
-
-.mb-bank-home-pad {
-  padding: 8px 16px 24px;
-}
-
-.mb-bank-home-stack {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 24px;
-}
-.mb-bank-home-stack > * {
-  animation: nw-rise-in var(--nw-transition-base) backwards;
-}
-.mb-bank-home-stack > :nth-child(2) {
-  animation-delay: var(--nw-stagger);
-}
-.mb-bank-home-stack > :nth-child(3) {
-  animation-delay: calc(2 * var(--nw-stagger));
-}
-.mb-bank-home-stack > :nth-child(n + 4) {
-  animation-delay: calc(3 * var(--nw-stagger));
-}
-
-.mb-bank-home-section {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 10px;
-}
 
 .mb-bank-home-name,
 .mb-bank-home-sub {
@@ -54,6 +27,9 @@
   font-weight: var(--nw-weight-strong);
   white-space: nowrap;
 }
+.mb-bank-home-money[data-kind='due'] {
+  color: var(--nw-ink-muted);
+}
 
 .mb-bank-home-icon {
   display: grid;
@@ -74,109 +50,69 @@
   height: 56px;
 }
 
-/* ---- 내 자산 ------------------------------------------------------------------------------- */
-.mb-bank-home-total {
-  display: grid;
-  gap: 4px;
-  padding: 18px 18px 16px;
-  border: var(--nw-border-width) solid var(--nw-line);
+.mb-bank-home-skeleton {
   border-radius: var(--nw-radius-box);
-  background: var(--nw-card);
 }
-.mb-bank-home-total-head {
+
+/* ---- 내 자산(강조 상자) ------------------------------------------------------------------ */
+.mb-bank-home-total {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin: -6px -8px 0 0;
-}
-.mb-bank-home-label {
-  margin: 0;
-  color: var(--nw-ink-muted);
-  font-size: var(--nw-text-sm);
-  font-weight: var(--nw-weight-medium);
+  margin-inline-end: -6px;
 }
 .mb-bank-home-figure {
+  min-width: 0;
   overflow-wrap: anywhere;
   font-size: var(--nw-text-3xl);
   font-variant-numeric: tabular-nums;
   font-weight: var(--nw-weight-strong);
   line-height: var(--nw-text-3xl-leading);
 }
+/* 이번 달 들어온 돈 · 나간 돈 — 숫자 아래 두 칸 */
 .mb-bank-home-month {
-  margin: 4px 0 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 16px 0 0;
+  padding-top: 14px;
+  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
+}
+.mb-bank-home-month div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.mb-bank-home-month dt {
   color: var(--nw-ink-muted);
   font-size: var(--nw-text-xs);
 }
-.mb-bank-home-month [data-kind='in'] {
+.mb-bank-home-month dd {
+  margin: 0;
+  font-size: var(--nw-text-base);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--nw-weight-strong);
+}
+.mb-bank-home-month dd[data-kind='in'] {
   color: var(--nw-success-strong);
 }
 
-/* ---- 바로가기 ------------------------------------------------------------------------------ */
-.mb-bank-home-quick {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 4px;
-}
-.mb-bank-home-quick-item {
-  display: grid;
-  justify-items: center;
-  gap: 6px;
-  min-height: 4.5rem;
-  padding: 8px 4px;
-  border: 0;
-  border-radius: var(--nw-radius-md);
-  background: transparent;
-  color: var(--nw-ink);
-  font: inherit;
-  font-size: var(--nw-text-xs);
-  font-weight: var(--nw-weight-medium);
-  cursor: pointer;
-  touch-action: manipulation;
-  transition:
-    background-color var(--nw-transition-fast),
-    scale var(--nw-spring-press);
-}
-.mb-bank-home-quick-item .mb-bank-home-icon {
-  color: var(--nw-ink);
-}
-.mb-bank-home-quick-item:active {
-  background: var(--nw-elevated);
-  scale: calc(1 - 0.05 * var(--nw-motion));
-}
-.mb-bank-home-quick-item:focus-visible {
-  outline: var(--nw-focus-width) solid var(--nw-focus-color);
-  outline-offset: calc(var(--nw-focus-offset) * -1);
-}
-@media (hover: hover) and (pointer: fine) {
-  .mb-bank-home-quick-item:hover {
-    background: var(--nw-card-hover);
-  }
-}
-
-.mb-bank-home-money[data-kind='due'] {
-  color: var(--nw-ink-muted);
-}
-
-.mb-bank-home-card {
+.mb-bank-home-budget {
   display: grid;
   gap: 8px;
-  padding: 16px;
-  border: var(--nw-border-width) solid var(--nw-line);
-  border-radius: var(--nw-radius-box);
-  background: var(--nw-card);
 }
 
-/* ---- 계좌 상세 ----------------------------------------------------------------------------- */
+/* ---- 계좌 상세(강조 상자) ---------------------------------------------------------------- */
 .mb-bank-home-hero {
   display: grid;
   justify-items: center;
   gap: 6px;
-  padding: 20px 16px 24px;
   text-align: center;
 }
 .mb-bank-home-hero .mb-bank-home-icon {
   margin-bottom: 4px;
+  color: var(--nw-ink);
 }
 .mb-bank-home-number {
   display: inline-flex;
@@ -186,10 +122,6 @@
   font-size: var(--nw-text-sm);
   font-variant-numeric: tabular-nums;
 }
-.mb-bank-home-hero-label {
-  color: var(--nw-ink-muted);
-  font-size: var(--nw-text-xs);
-}
 .mb-bank-home-hero-actions {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -198,13 +130,7 @@
   margin-top: 12px;
 }
 
-/* ---- 전체 · 받기 · 로그아웃 ---------------------------------------------------------------- */
-.mb-bank-home-more {
-  display: grid;
-  gap: 8px;
-  padding-bottom: 16px;
-}
-
+/* ---- 받기 · 로그아웃 ---------------------------------------------------------------------- */
 .mb-bank-home-receive {
   display: grid;
   justify-items: center;

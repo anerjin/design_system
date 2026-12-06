@@ -1,5 +1,5 @@
 import './mb-bank-home.css';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   Alert,
   AppBar,
@@ -13,7 +13,6 @@ import {
   List,
   Modal,
   Progress,
-  SectionHeading,
   Skeleton,
   Toggle,
   type DockItem,
@@ -39,7 +38,7 @@ import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { won } from '../shared/format';
 import { newId } from '../shared/ids';
 import { notify } from '../shared/toast';
-import { MobileApp, MobilePage, useMobileStack } from './mobile-app';
+import { MobileApp, MobileBody, MobilePage, MobileSection, MobileTiles, useMobileStack } from './mobile-app';
 import { TransferScreen, type TransferSent } from './TransferScreen';
 
 /*
@@ -250,35 +249,37 @@ export function BankHomeScreen() {
     const accountTxns = txns.filter((txn) => txn.account === account.id);
     const balance = balances[account.id];
     body = (
-      <>
-        <section className="mb-bank-home-hero" aria-label={`${account.name} 잔액`}>
-          <span className="mb-bank-home-icon" data-size="lg">
-            <Icon name={account.icon} size={24} />
-          </span>
-          {account.number && (
-            <span className="mb-bank-home-number">
-              {account.number}
-              {!account.card && <CopyButton value={account.number} iconOnly size="xs" label="계좌번호 복사" copiedLabel="복사했어요" />}
+      <MobileBody>
+        <MobileSection emphasis>
+          <div className="mb-bank-home-hero" role="group" aria-label={`${account.name} 잔액`}>
+            <span className="mb-bank-home-icon" data-size="lg">
+              <Icon name={account.icon} size={24} />
             </span>
-          )}
-          <span className="mb-bank-home-hero-label">{account.card ? '결제 예정 금액' : '잔액'}</span>
-          <strong className="mb-bank-home-figure">{hidden ? HIDDEN : <CountingNumber value={account.card ? -balance : balance} format={MONEY} locale="ko-KR" />}</strong>
-          {account.card ? (
-            <span className="mb-bank-home-hero-label">매달 14일에 생활비 통장에서 나가요</span>
-          ) : account.number ? (
-            <div className="mb-bank-home-hero-actions">
-              <Button color="primary" leftIcon={<Icon name="send" size={16} />} onClick={() => openTransfer(account.id)}>
-                보내기
-              </Button>
-              <Button variant="soft" leftIcon={<Icon name="qr-code" size={16} />} onClick={() => setReceiveFor(account.id)}>
-                받기
-              </Button>
-            </div>
-          ) : (
-            <span className="mb-bank-home-hero-label">지갑의 현금은 직접 적은 내역만 셈해요</span>
-          )}
-        </section>
-        <div className="mb-bank-home-pad">
+            {account.number && (
+              <span className="mb-bank-home-number">
+                {account.number}
+                {!account.card && <CopyButton value={account.number} iconOnly size="xs" label="계좌번호 복사" copiedLabel="복사했어요" />}
+              </span>
+            )}
+            <span className="mb-bank-home-sub">{account.card ? '결제 예정 금액' : '잔액'}</span>
+            <strong className="mb-bank-home-figure">{hidden ? HIDDEN : <CountingNumber value={account.card ? -balance : balance} format={MONEY} locale="ko-KR" />}</strong>
+            {account.card ? (
+              <span className="mb-bank-home-sub">매달 14일에 생활비 통장에서 나가요</span>
+            ) : account.number ? (
+              <div className="mb-bank-home-hero-actions">
+                <Button color="primary" leftIcon={<Icon name="send" size={16} />} onClick={() => openTransfer(account.id)}>
+                  보내기
+                </Button>
+                <Button variant="soft" leftIcon={<Icon name="qr-code" size={16} />} onClick={() => setReceiveFor(account.id)}>
+                  받기
+                </Button>
+              </div>
+            ) : (
+              <span className="mb-bank-home-sub">지갑의 현금은 직접 적은 내역만 셈해요</span>
+            )}
+          </div>
+        </MobileSection>
+        <MobileSection title="거래 내역" description={`${accountTxns.length}건`}>
           <TransactionsModule
             transactions={accountTxns}
             onTransactionsChange={(next) => setTxns((list) => [...next, ...list.filter((txn) => txn.account !== account.id)].sort((a, b) => b.at - a.at))}
@@ -287,73 +288,84 @@ export function BankHomeScreen() {
             sync={false}
             freshId={freshId}
           />
-        </div>
-      </>
+        </MobileSection>
+      </MobileBody>
     );
   } else if (tab === 'history') {
     body = (
-      <div className="mb-bank-home-pad">
-        <TransactionsModule transactions={txns} onTransactionsChange={setTxns} categories={CATEGORIES} now={now} freshId={freshId} />
-      </div>
+      <MobileBody>
+        <MobileSection>
+          <TransactionsModule transactions={txns} onTransactionsChange={setTxns} categories={CATEGORIES} now={now} freshId={freshId} />
+        </MobileSection>
+      </MobileBody>
     );
   } else if (tab === 'budget') {
     body = (
-      <div className="mb-bank-home-pad">
-        <BudgetModule budgets={budgets} onBudgetsChange={setBudgets} spent={spent} lastMonthSpent={lastSpent} categories={CATEGORIES} now={now} />
-      </div>
+      <MobileBody>
+        <MobileSection>
+          <BudgetModule budgets={budgets} onBudgetsChange={setBudgets} spent={spent} lastMonthSpent={lastSpent} categories={CATEGORIES} now={now} />
+        </MobileSection>
+      </MobileBody>
     );
   } else if (tab === 'more') {
     body = (
-      <div className="mb-bank-home-more">
-        <List
-          variant="plain"
-          title="보기"
-          items={[
-            {
-              id: 'hide',
-              leading: <ListIcon name="eye-off" />,
-              content: '잔액 숨기기',
-              trailing: <Toggle size="sm" aria-label="잔액 숨기기" checked={hidden} onChange={(event) => setHidden(event.target.checked)} />,
-            },
-            {
-              id: 'alerts',
-              leading: <ListIcon name="bell" />,
-              content: '입출금 알림',
-              trailing: <Toggle size="sm" aria-label="입출금 알림" checked={alerts} onChange={(event) => setAlerts(event.target.checked)} />,
-            },
-          ]}
-        />
-        <List
-          variant="plain"
-          title="서비스"
-          items={[
-            { id: 'send', leading: <ListIcon name="send" />, content: '송금', chevron: true, onClick: () => openTransfer() },
-            { id: 'receive', leading: <ListIcon name="qr-code" />, content: '내 계좌로 받기', chevron: true, onClick: () => setReceiveFor('daily') },
-            { id: 'budget', leading: <ListIcon name="piggy-bank" />, content: '이번 달 예산', chevron: true, onClick: () => goTab('budget') },
-            {
-              id: 'help',
-              leading: <ListIcon name="phone" />,
-              content: '고객센터',
-              chevron: true,
-              onClick: () => notify.info('데모라서 상담을 연결하지 않아요. 평일 9시~18시에 도와드려요.', { title: '고객센터' }),
-            },
-          ]}
-        />
-        <List variant="plain" items={[{ id: 'logout', leading: <ListIcon name="log-out" />, content: '로그아웃', tone: 'error', onClick: () => setLogoutOpen(true) }]} />
-      </div>
+      <MobileBody>
+        <MobileSection title="보기" box="flush">
+          <List
+            variant="plain"
+            items={[
+              {
+                id: 'hide',
+                leading: <ListIcon name="eye-off" />,
+                content: '잔액 숨기기',
+                trailing: <Toggle size="sm" aria-label="잔액 숨기기" checked={hidden} onChange={(event) => setHidden(event.target.checked)} />,
+              },
+              {
+                id: 'alerts',
+                leading: <ListIcon name="bell" />,
+                content: '입출금 알림',
+                trailing: <Toggle size="sm" aria-label="입출금 알림" checked={alerts} onChange={(event) => setAlerts(event.target.checked)} />,
+              },
+            ]}
+          />
+        </MobileSection>
+        <MobileSection title="서비스" box="flush">
+          <List
+            variant="plain"
+            items={[
+              { id: 'send', leading: <ListIcon name="send" />, content: '송금', chevron: true, onClick: () => openTransfer() },
+              { id: 'receive', leading: <ListIcon name="qr-code" />, content: '내 계좌로 받기', chevron: true, onClick: () => setReceiveFor('daily') },
+              { id: 'budget', leading: <ListIcon name="piggy-bank" />, content: '이번 달 예산', chevron: true, onClick: () => goTab('budget') },
+              {
+                id: 'help',
+                leading: <ListIcon name="phone" />,
+                content: '고객센터',
+                chevron: true,
+                onClick: () => notify.info('데모라서 상담을 연결하지 않아요. 평일 9시~18시에 도와드려요.', { title: '고객센터' }),
+              },
+            ]}
+          />
+        </MobileSection>
+        <MobileSection box="flush">
+          <List variant="plain" items={[{ id: 'logout', leading: <ListIcon name="log-out" />, content: '로그아웃', tone: 'error', onClick: () => setLogoutOpen(true) }]} />
+        </MobileSection>
+      </MobileBody>
     );
   } else if (loading) {
     body = (
-      <div className="mb-bank-home-pad mb-bank-home-stack" aria-busy="true" aria-label="자산을 불러오는 중">
-        <Skeleton height="7.5rem" />
-        <Skeleton height="4.5rem" />
-        <Skeleton height="12rem" />
-        <Skeleton height="9rem" />
-      </div>
+      <MobileBody>
+        <p className="nw-sr-only" role="status">
+          자산을 불러오는 중
+        </p>
+        <Skeleton height="9rem" className="mb-bank-home-skeleton" />
+        <Skeleton height="5.5rem" className="mb-bank-home-skeleton" />
+        <Skeleton height="14rem" className="mb-bank-home-skeleton" />
+        <Skeleton height="8rem" className="mb-bank-home-skeleton" />
+      </MobileBody>
     );
   } else {
     body = (
-      <div className="mb-bank-home-pad mb-bank-home-stack">
+      <MobileBody>
         {refreshError && (
           <Alert
             color="error"
@@ -368,43 +380,40 @@ export function BankHomeScreen() {
           />
         )}
 
-        <section className="mb-bank-home-total" aria-labelledby="mb-bank-home-total">
-          <div className="mb-bank-home-total-head">
-            <h2 id="mb-bank-home-total" className="mb-bank-home-label">
-              내 자산
-            </h2>
+        <MobileSection emphasis title="내 자산">
+          <div className="mb-bank-home-total">
+            <strong className="mb-bank-home-figure">{hidden ? HIDDEN : <CountingNumber value={netWorth} format={MONEY} locale="ko-KR" />}</strong>
             <Button size="sm" variant="ghost" shape="circle" aria-label="잔액 숨기기" pressed={hidden} onClick={() => setHidden((value) => !value)}>
               <Icon name={hidden ? 'eye-off' : 'eye'} size={18} />
             </Button>
           </div>
-          <strong className="mb-bank-home-figure">{hidden ? HIDDEN : <CountingNumber value={netWorth} format={MONEY} locale="ko-KR" />}</strong>
-          <p className="mb-bank-home-month">
-            {monthLabel(now, now)} 들어온 돈 <span data-kind="in">{hidden ? '••••' : `+${won(month.income)}`}</span> · 나간 돈{' '}
-            <span>{hidden ? '••••' : `−${won(month.expense)}`}</span>
-          </p>
-        </section>
+          <dl className="mb-bank-home-month">
+            <div>
+              <dt>{monthLabel(now, now)} 들어온 돈</dt>
+              <dd data-kind="in">{hidden ? '••••' : `+${won(month.income)}`}</dd>
+            </div>
+            <div>
+              <dt>나간 돈</dt>
+              <dd>{hidden ? '••••' : `−${won(month.expense)}`}</dd>
+            </div>
+          </dl>
+        </MobileSection>
 
-        <nav className="mb-bank-home-quick" aria-label="바로가기">
-          {(
-            [
+        <MobileSection>
+          <MobileTiles
+            label="바로가기"
+            items={[
               { id: 'send', icon: 'send', label: '송금', onClick: () => openTransfer() },
               { id: 'receive', icon: 'qr-code', label: '받기', onClick: () => setReceiveFor('daily') },
               { id: 'history', icon: 'receipt', label: '내역', onClick: () => goTab('history') },
               { id: 'budget', icon: 'piggy-bank', label: '예산', onClick: () => goTab('budget') },
-            ] as const
-          ).map((item, index) => (
-            <button key={item.id} type="button" className="mb-bank-home-quick-item" style={{ '--i': index } as CSSProperties} onClick={item.onClick}>
-              <span className="mb-bank-home-icon">
-                <Icon name={item.icon} size={20} />
-              </span>
-              {item.label}
-            </button>
-          ))}
-        </nav>
+            ]}
+          />
+        </MobileSection>
 
-        <section className="mb-bank-home-section" aria-labelledby="mb-bank-home-accounts">
-          <SectionHeading size="sm" title="내 계좌" titleProps={{ id: 'mb-bank-home-accounts' }} />
+        <MobileSection title="내 계좌" description={`${FINANCE_ACCOUNTS.length}개`} box="flush">
           <List
+            variant="plain"
             items={FINANCE_ACCOUNTS.map((item) => ({
               id: item.id,
               leading: (
@@ -428,20 +437,10 @@ export function BankHomeScreen() {
               onClick: () => stack.push({ kind: 'account', id: item.id }),
             }))}
           />
-        </section>
+        </MobileSection>
 
-        <section className="mb-bank-home-section" aria-labelledby="mb-bank-home-budget">
-          <SectionHeading
-            size="sm"
-            title={`${monthLabel(now, now)} 예산`}
-            titleProps={{ id: 'mb-bank-home-budget' }}
-            actions={
-              <Button size="sm" variant="ghost" onClick={() => goTab('budget')}>
-                자세히
-              </Button>
-            }
-          />
-          <div className="mb-bank-home-card">
+        <MobileSection title={`${monthLabel(now, now)} 예산`} action={{ label: '자세히', onClick: () => goTab('budget') }}>
+          <div className="mb-bank-home-budget">
             <Progress
               value={Math.min(budgetUsed, budgetTotal)}
               max={Math.max(budgetTotal, 1)}
@@ -454,22 +453,12 @@ export function BankHomeScreen() {
               {budgetUsed > budgetTotal ? `예산을 ${hidden ? '••••' : won(budgetUsed - budgetTotal)} 넘었어요.` : `남은 예산 ${hidden ? '••••' : won(budgetTotal - budgetUsed)}`}
             </p>
           </div>
-        </section>
+        </MobileSection>
 
-        <section className="mb-bank-home-section" aria-labelledby="mb-bank-home-recent">
-          <SectionHeading
-            size="sm"
-            title="최근 거래"
-            titleProps={{ id: 'mb-bank-home-recent' }}
-            actions={
-              <Button size="sm" variant="ghost" onClick={() => goTab('history')}>
-                전체 보기
-              </Button>
-            }
-          />
+        <MobileSection title="최근 거래" action={{ label: '전체 보기', onClick: () => goTab('history') }}>
           <TransactionsModule transactions={txns} onTransactionsChange={setTxns} categories={CATEGORIES} now={now} compact pageSize={5} freshId={freshId} />
-        </section>
-      </div>
+        </MobileSection>
+      </MobileBody>
     );
   }
 

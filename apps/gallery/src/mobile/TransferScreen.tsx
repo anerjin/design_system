@@ -26,7 +26,7 @@ import { copyWithToast } from '../shared/clipboard';
 import { won } from '../shared/format';
 import { isTypingTarget } from '../shared/keyboard';
 import { dateTime } from '../shared/time';
-import { MobileApp, MobilePage, useMobileStack } from './mobile-app';
+import { MobileApp, MobileBody, MobilePage, MobileSection, useMobileStack } from './mobile-app';
 import { BANKS, DEMO_PIN, PAYEES, SEND_LIMIT, moneyWords, ownerOf, type Payee } from './mb-transfer-data';
 import { TransferKeypad } from './mb-transfer-keypad';
 
@@ -230,56 +230,65 @@ export function TransferScreen({ onExit, defaultFrom = 'daily', balances: balanc
   } else if (page.kind === 'amount') {
     const fromAccount = SENDABLE.find((account) => account.id === from);
     body = (
-      <div className="mb-transfer-amount">
-        <PayeeLine payee={page.payee} />
-        <div className="mb-transfer-figure-wrap">
-          <output className="mb-transfer-figure" data-empty={!amount || undefined} data-error={amountError ? '' : undefined} aria-live="polite">
-            {amount ? won(amount) : '얼마를 보낼까요?'}
-          </output>
-          <span className="mb-transfer-words">{moneyWords(amount)}</span>
-          {amountError ? (
-            <FieldsetHint key={amountError} color="error" icon>
-              {amountError}
-            </FieldsetHint>
-          ) : (
-            <span className="mb-transfer-note">출금 가능 {won(balance)}</span>
-          )}
-        </div>
-        <List
-          className="mb-transfer-from"
-          items={[
-            {
-              id: 'from',
-              leading: (
-                <span className="mb-transfer-icon">
-                  <Icon name={fromAccount?.icon ?? 'landmark'} size={18} />
-                </span>
-              ),
-              content: (
-                <>
-                  <span className="mb-transfer-sub">출금 계좌</span>
-                  <span className="mb-transfer-name">{fromAccount?.name}</span>
-                </>
-              ),
-              trailing: <span className="mb-transfer-money">{won(balance)}</span>,
-              chevron: true,
-              label: `출금 계좌 ${fromAccount?.name}, 잔액 ${won(balance)} — 바꾸기`,
-              onClick: () => setFromOpen(true),
-            },
-          ]}
-        />
-        <div className="mb-transfer-quick" role="group" aria-label="금액 더하기">
-          {[10_000, 50_000, 100_000].map((value) => (
-            <Button key={value} size="sm" variant="soft" onClick={() => addAmount(value)}>
-              +{moneyWords(value).replace('원', '')}
+      <MobileBody className="mb-transfer-amount">
+        <MobileSection emphasis>
+          <div className="mb-transfer-stack">
+            <PayeeLine payee={page.payee} />
+            <div className="mb-transfer-figure-wrap">
+              <output className="mb-transfer-figure" data-empty={!amount || undefined} data-error={amountError ? '' : undefined} aria-live="polite">
+                {amount ? won(amount) : '얼마를 보낼까요?'}
+              </output>
+              <span className="mb-transfer-words">{moneyWords(amount)}</span>
+              {amountError ? (
+                <FieldsetHint key={amountError} color="error" icon>
+                  {amountError}
+                </FieldsetHint>
+              ) : (
+                <span className="mb-transfer-note">출금 가능 {won(balance)}</span>
+              )}
+            </div>
+          </div>
+        </MobileSection>
+        <MobileSection box="flush">
+          <List
+            variant="plain"
+            items={[
+              {
+                id: 'from',
+                leading: (
+                  <span className="mb-transfer-icon">
+                    <Icon name={fromAccount?.icon ?? 'landmark'} size={18} />
+                  </span>
+                ),
+                content: (
+                  <>
+                    <span className="mb-transfer-sub">출금 계좌</span>
+                    <span className="mb-transfer-name">{fromAccount?.name}</span>
+                  </>
+                ),
+                trailing: <span className="mb-transfer-money">{won(balance)}</span>,
+                chevron: true,
+                label: `출금 계좌 ${fromAccount?.name}, 잔액 ${won(balance)} — 바꾸기`,
+                onClick: () => setFromOpen(true),
+              },
+            ]}
+          />
+        </MobileSection>
+        {/* 금액 더하기 · 키패드 — 입력 도구라 상자 없이 화면 아래쪽에 붙는다 */}
+        <div className="mb-transfer-pad-tools">
+          <div className="mb-transfer-quick" role="group" aria-label="금액 더하기">
+            {[10_000, 50_000, 100_000].map((value) => (
+              <Button key={value} size="sm" variant="surface" onClick={() => addAmount(value)}>
+                +{moneyWords(value).replace('원', '')}
+              </Button>
+            ))}
+            <Button size="sm" variant="surface" onClick={() => setDigits(String(Math.min(balance, SEND_LIMIT)))}>
+              전액
             </Button>
-          ))}
-          <Button size="sm" variant="soft" onClick={() => setDigits(String(Math.min(balance, SEND_LIMIT)))}>
-            전액
-          </Button>
+          </div>
+          <TransferKeypad onDigits={typeDigits} onBackspace={() => setDigits((current) => current.slice(0, -1))} onClear={() => setDigits('')} />
         </div>
-        <TransferKeypad onDigits={typeDigits} onBackspace={() => setDigits((current) => current.slice(0, -1))} onClear={() => setDigits('')} />
-      </div>
+      </MobileBody>
     );
     bottomBar = (
       <Button color="primary" size="lg" block disabled={!amount || !!amountError} onClick={() => stack.push({ kind: 'confirm', payee: page.payee, amount })}>
@@ -390,71 +399,77 @@ function ToPage({ from, onPick, onAccount }: { from: string; onPick: (payee: Tra
         : mine;
 
   return (
-    <>
-      <div className="mb-transfer-pad mb-transfer-stack">
-        <Input block
-          size="lg"
-          aria-label="받는 사람 찾기"
-          placeholder="이름 · 계좌번호로 찾기"
-          leftIcon={<Icon name="search" size={18} />}
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          clearable
-          clearLabel="검색어 지우기"
-          onClear={() => setQuery('')}
-        />
-        <Button block variant="soft" leftIcon={<Icon name="landmark" size={18} />} onClick={onAccount}>
-          계좌번호로 보내기
-        </Button>
-        {!text && (
-          <Join segmented fill role="group" aria-label="받는 사람 묶음">
-            {VIEWS.map((item) => (
-              <Button key={item.value} size="sm" aria-pressed={view === item.value} onClick={() => setView(item.value)}>
-                {item.label}
-              </Button>
-            ))}
-          </Join>
-        )}
-      </div>
-      {pool.length ? (
-        <List
-          variant="plain"
-          className="mb-transfer-list"
-          aria-label={text ? '찾은 받는 사람' : VIEWS.find((item) => item.value === view)?.label}
-          items={pool.map((payee) => ({
-            id: payee.id,
-            leading: <PayeeMark payee={payee} />,
-            content: (
-              <>
-                <span className="mb-transfer-name">
-                  <HighlightText text={payee.name} query={text} />
-                </span>
-                <span className="mb-transfer-sub">
-                  {payee.bank} {payee.account}
-                </span>
-              </>
-            ),
-            trailing:
-              !text && view === 'recent' && payee.lastDays !== undefined ? <span className="mb-transfer-sub">{payee.lastDays}일 전</span> : undefined,
-            onClick: () => onPick(payee),
-          }))}
-        />
-      ) : (
-        <div className="mb-transfer-pad">
-          <EmptyState
-            size="sm"
-            icon={<Icon name="search-x" size={22} />}
-            title={text ? `‘${text}’을(를) 찾지 못했어요` : '즐겨찾는 분이 없어요'}
-            description="계좌번호를 알면 바로 보낼 수 있어요."
-            actions={
-              <Button size="sm" onClick={onAccount}>
-                계좌번호로 보내기
-              </Button>
-            }
+    <MobileBody>
+      <MobileSection>
+        <div className="mb-transfer-stack">
+          <Input
+            block
+            size="lg"
+            aria-label="받는 사람 찾기"
+            placeholder="이름 · 계좌번호로 찾기"
+            leftIcon={<Icon name="search" size={18} />}
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            clearable
+            clearLabel="검색어 지우기"
+            onClear={() => setQuery('')}
           />
+          <Button block variant="soft" leftIcon={<Icon name="landmark" size={18} />} onClick={onAccount}>
+            계좌번호로 보내기
+          </Button>
         </div>
-      )}
-    </>
+      </MobileSection>
+      <MobileSection title={text ? '찾은 받는 사람' : '받는 사람'} description={pool.length ? `${pool.length}명` : undefined} box="flush">
+        {!text && (
+          <div className="mb-transfer-views">
+            <Join segmented fill role="group" aria-label="받는 사람 묶음">
+              {VIEWS.map((item) => (
+                <Button key={item.value} size="sm" aria-pressed={view === item.value} onClick={() => setView(item.value)}>
+                  {item.label}
+                </Button>
+              ))}
+            </Join>
+          </div>
+        )}
+        {pool.length ? (
+          <List
+            variant="plain"
+            aria-label={text ? '찾은 받는 사람' : VIEWS.find((item) => item.value === view)?.label}
+            items={pool.map((payee) => ({
+              id: payee.id,
+              leading: <PayeeMark payee={payee} />,
+              content: (
+                <>
+                  <span className="mb-transfer-name">
+                    <HighlightText text={payee.name} query={text} />
+                  </span>
+                  <span className="mb-transfer-sub">
+                    {payee.bank} {payee.account}
+                  </span>
+                </>
+              ),
+              trailing:
+                !text && view === 'recent' && payee.lastDays !== undefined ? <span className="mb-transfer-sub">{payee.lastDays}일 전</span> : undefined,
+              onClick: () => onPick(payee),
+            }))}
+          />
+        ) : (
+          <div className="mb-transfer-empty">
+            <EmptyState
+              size="sm"
+              icon={<Icon name="search-x" size={22} />}
+              title={text ? `‘${text}’을(를) 찾지 못했어요` : '즐겨찾는 분이 없어요'}
+              description="계좌번호를 알면 바로 보낼 수 있어요."
+              actions={
+                <Button size="sm" onClick={onAccount}>
+                  계좌번호로 보내기
+                </Button>
+              }
+            />
+          </div>
+        )}
+      </MobileSection>
+    </MobileBody>
   );
 }
 
@@ -500,68 +515,72 @@ function AccountPage({ onFound }: { onFound: (payee: TransferPayee) => void }) {
 
   const errorId = `${uid}-error`;
   return (
-    <form className="mb-transfer-pad mb-transfer-stack" noValidate onSubmit={submit}>
-      <div className="mb-transfer-field">
-        <Label htmlFor={`${uid}-bank`}>은행</Label>
-        <Select block
-          ref={bankRef}
-          id={`${uid}-bank`}
-          size="lg"
-          placeholder="은행 고르기"
-          options={BANKS.map((name) => ({ value: name, label: name }))}
-          value={bank}
-          aria-invalid={error?.field === 'bank' || undefined}
-          aria-describedby={error?.field === 'bank' ? errorId : undefined}
-          onChange={(event) => {
-            setBank(event.target.value);
-            setFound(null);
-          }}
-        />
-      </div>
-      <div className="mb-transfer-field">
-        <Label htmlFor={`${uid}-number`}>계좌번호</Label>
-        <Input block
-          ref={numberRef}
-          id={`${uid}-number`}
-          size="lg"
-          inputMode="numeric"
-          autoComplete="off"
-          placeholder="- 없이 숫자만"
-          maxLength={20}
-          value={number}
-          aria-invalid={error?.field === 'number' || undefined}
-          aria-describedby={error?.field === 'number' ? errorId : undefined}
-          onChange={(event) => {
-            setNumber(event.target.value.replace(/[^0-9-]/g, ''));
-            setFound(null);
-          }}
-        />
-      </div>
-      {error && (
-        <FieldsetHint key={error.text} id={errorId} color="error" icon>
-          {error.text}
-        </FieldsetHint>
-      )}
-      {found ? (
-        <div className="mb-transfer-found" role="status">
-          <Avatar size="md" name={found.name} />
-          <span className="mb-transfer-found-text">
-            <span className="mb-transfer-name">받는 분 {found.name}</span>
-            <span className="mb-transfer-sub">
-              {found.bank} {found.account}
-            </span>
-          </span>
-          <Button color="primary" block onClick={() => onFound(found)}>
-            이 분에게 보내기
-          </Button>
-        </div>
-      ) : (
-        <Button type="submit" color="primary" size="lg" block loading={checking}>
-          {checking ? '예금주 확인 중' : '확인'}
-        </Button>
-      )}
-      <p className="mb-transfer-note">데모: 1111111111처럼 같은 숫자만 넣으면 없는 계좌로 나와요.</p>
-    </form>
+    <MobileBody>
+      <MobileSection title="받는 계좌" description="은행과 계좌번호를 넣으면 예금주를 확인해요">
+        <form className="mb-transfer-stack" noValidate onSubmit={submit}>
+          <div className="mb-transfer-field">
+            <Label htmlFor={`${uid}-bank`}>은행</Label>
+            <Select block
+              ref={bankRef}
+              id={`${uid}-bank`}
+              size="lg"
+              placeholder="은행 고르기"
+              options={BANKS.map((name) => ({ value: name, label: name }))}
+              value={bank}
+              aria-invalid={error?.field === 'bank' || undefined}
+              aria-describedby={error?.field === 'bank' ? errorId : undefined}
+              onChange={(event) => {
+                setBank(event.target.value);
+                setFound(null);
+              }}
+            />
+          </div>
+          <div className="mb-transfer-field">
+            <Label htmlFor={`${uid}-number`}>계좌번호</Label>
+            <Input block
+              ref={numberRef}
+              id={`${uid}-number`}
+              size="lg"
+              inputMode="numeric"
+              autoComplete="off"
+              placeholder="- 없이 숫자만"
+              maxLength={20}
+              value={number}
+              aria-invalid={error?.field === 'number' || undefined}
+              aria-describedby={error?.field === 'number' ? errorId : undefined}
+              onChange={(event) => {
+                setNumber(event.target.value.replace(/[^0-9-]/g, ''));
+                setFound(null);
+              }}
+            />
+          </div>
+          {error && (
+            <FieldsetHint key={error.text} id={errorId} color="error" icon>
+              {error.text}
+            </FieldsetHint>
+          )}
+          {found ? (
+            <div className="mb-transfer-found" role="status">
+              <Avatar size="md" name={found.name} />
+              <span className="mb-transfer-found-text">
+                <span className="mb-transfer-name">받는 분 {found.name}</span>
+                <span className="mb-transfer-sub">
+                  {found.bank} {found.account}
+                </span>
+              </span>
+              <Button color="primary" block onClick={() => onFound(found)}>
+                이 분에게 보내기
+              </Button>
+            </div>
+          ) : (
+            <Button type="submit" color="primary" size="lg" block loading={checking}>
+              {checking ? '예금주 확인 중' : '확인'}
+            </Button>
+          )}
+          <p className="mb-transfer-note">데모: 1111111111처럼 같은 숫자만 넣으면 없는 계좌로 나와요.</p>
+        </form>
+      </MobileSection>
+    </MobileBody>
   );
 }
 
@@ -599,13 +618,17 @@ function ConfirmPage({
   const uid = useId();
   const firstTime = !payee.ownAccount && payee.lastDays === undefined;
   return (
-    <div className="mb-transfer-pad mb-transfer-confirm">
-      <PayeeMark payee={payee} size="lg" />
-      <h2 className="mb-transfer-question">
-        <strong>{payee.name}</strong>님에게
-        <br />
-        <strong>{won(amount)}</strong>을 보낼까요?
-      </h2>
+    <MobileBody>
+      <MobileSection emphasis>
+        <div className="mb-transfer-confirm">
+          <PayeeMark payee={payee} size="lg" />
+          <h2 className="mb-transfer-question">
+            <strong>{payee.name}</strong>님에게
+            <br />
+            <strong>{won(amount)}</strong>을 보낼까요?
+          </h2>
+        </div>
+      </MobileSection>
       {firstTime && (
         <Alert
           color="warning"
@@ -615,21 +638,25 @@ function ConfirmPage({
           description="받는 분 이름과 계좌가 맞는지 한 번 더 확인해 주세요."
         />
       )}
-      <DescriptionList
-        layout="row"
-        divided
-        items={[
-          { key: 'to', label: '받는 계좌', value: `${payee.bank} ${payee.account}` },
-          { key: 'from', label: '출금 계좌', value: accountName(from) },
-          { key: 'fee', label: '수수료', value: '면제' },
-          { key: 'after', label: '보낸 뒤 잔액', value: won(balance - amount), emphasis: true },
-        ]}
-      />
-      <div className="mb-transfer-field">
-        <Label htmlFor={`${uid}-name`}>받는 분 통장에 표시</Label>
-        <Input block id={`${uid}-name`} value={toName} maxLength={10} showCount onChange={(event) => onToName(event.target.value)} />
-      </div>
-    </div>
+      <MobileSection title="보내는 내용">
+        <DescriptionList
+          layout="row"
+          divided
+          items={[
+            { key: 'to', label: '받는 계좌', value: `${payee.bank} ${payee.account}` },
+            { key: 'from', label: '출금 계좌', value: accountName(from) },
+            { key: 'fee', label: '수수료', value: '면제' },
+            { key: 'after', label: '보낸 뒤 잔액', value: won(balance - amount), emphasis: true },
+          ]}
+        />
+      </MobileSection>
+      <MobileSection>
+        <div className="mb-transfer-field">
+          <Label htmlFor={`${uid}-name`}>받는 분 통장에 표시</Label>
+          <Input block id={`${uid}-name`} value={toName} maxLength={10} showCount onChange={(event) => onToName(event.target.value)} />
+        </div>
+      </MobileSection>
+    </MobileBody>
   );
 }
 
@@ -651,54 +678,63 @@ function ResultPage({
   const { payee, amount, status, at } = page;
   if (status === 'sending') {
     return (
-      <div className="mb-transfer-result" aria-busy="true">
-        <Loading size="lg" />
-        <p className="mb-transfer-question">
-          <strong>{payee.name}</strong>님에게
-          <br />
-          {won(amount)} 보내는 중…
-        </p>
-      </div>
+      <MobileBody className="mb-transfer-result">
+        <MobileSection>
+          <div className="mb-transfer-sending" aria-busy="true">
+            <Loading size="lg" />
+            <p className="mb-transfer-question">
+              <strong>{payee.name}</strong>님에게
+              <br />
+              {won(amount)} 보내는 중…
+            </p>
+          </div>
+        </MobileSection>
+      </MobileBody>
     );
   }
   if (status === 'failed') {
     return (
-      <div className="mb-transfer-result">
-        <EmptyState
-          color="error"
-          icon={<Icon name="triangle-alert" size={28} />}
-          title="보내지 못했어요"
-          description={`받는 은행(${payee.bank})이 점검 중이라 지금은 보낼 수 없어요. 돈은 빠져나가지 않았어요.`}
-          actions={
-            <>
-              <Button color="primary" onClick={onRetry}>
-                다시 시도
-              </Button>
-              <Button variant="surface" onClick={onRestart}>
-                처음으로
-              </Button>
-            </>
-          }
-        />
-      </div>
+      <MobileBody className="mb-transfer-result">
+        <MobileSection>
+          <EmptyState
+            color="error"
+            icon={<Icon name="triangle-alert" size={28} />}
+            title="보내지 못했어요"
+            description={`받는 은행(${payee.bank})이 점검 중이라 지금은 보낼 수 없어요. 돈은 빠져나가지 않았어요.`}
+            actions={
+              <>
+                <Button color="primary" onClick={onRetry}>
+                  다시 시도
+                </Button>
+                <Button variant="surface" onClick={onRestart}>
+                  처음으로
+                </Button>
+              </>
+            }
+          />
+        </MobileSection>
+      </MobileBody>
     );
   }
   const receipt = `[웨이브뱅크] ${payee.name}님에게 ${won(amount)}을 보냈어요. (${dateTime(at)})`;
   return (
-    <div className="mb-transfer-result">
-      <EmptyState color="success" icon={<Icon name="circle-check" size={28} />} title="보냈어요" description={`${payee.name}님에게 ${won(amount)}`} />
-      <DescriptionList
-        className="mb-transfer-receipt"
-        layout="row"
-        divided
-        size="sm"
-        items={[
-          { key: 'at', label: '보낸 때', value: dateTime(at) },
-          { key: 'to', label: '받는 계좌', value: `${payee.bank} ${payee.account}` },
-          { key: 'from', label: '출금 계좌', value: fromName },
-          { key: 'left', label: '남은 잔액', value: won(balance) },
-        ]}
-      />
+    <MobileBody className="mb-transfer-result">
+      <MobileSection>
+        <div className="mb-transfer-stack">
+          <EmptyState color="success" icon={<Icon name="circle-check" size={28} />} title="보냈어요" description={`${payee.name}님에게 ${won(amount)}`} />
+          <DescriptionList
+            layout="row"
+            divided
+            size="sm"
+            items={[
+              { key: 'at', label: '보낸 때', value: dateTime(at) },
+              { key: 'to', label: '받는 계좌', value: `${payee.bank} ${payee.account}` },
+              { key: 'from', label: '출금 계좌', value: fromName },
+              { key: 'left', label: '남은 잔액', value: won(balance) },
+            ]}
+          />
+        </div>
+      </MobileSection>
       <div className="mb-transfer-stack">
         <Button color="primary" size="lg" block onClick={onDone}>
           확인
@@ -707,6 +743,6 @@ function ResultPage({
           보낸 내역 복사
         </Button>
       </div>
-    </div>
+    </MobileBody>
   );
 }

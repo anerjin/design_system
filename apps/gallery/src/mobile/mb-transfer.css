@@ -5,15 +5,8 @@
  * - 금액 숫자는 바뀔 때마다 살짝 튄다(nw-pop, transform), 오류면 흔들린다(nw-shake).
  * - 키패드 칸은 누르는 동안 스프링으로 눌린다(scale × --nw-motion). hover 바탕은 fine pointer에서만.
  * Reduced motion: 거리 · scale × --nw-motion(0) — 바탕색만 바뀐다.
+ * 여백 · 구역 · 상자는 공용 틀(MobileBody · MobileSection)이 맡는다. 여기는 상자 안의 배치만.
  */
-
-.mb-transfer {
-  --mb-transfer-pad: 16px;
-}
-
-.mb-transfer-pad {
-  padding: var(--mb-transfer-pad);
-}
 
 .mb-transfer-stack {
   display: grid;
@@ -21,8 +14,12 @@
   gap: 12px;
 }
 
-.mb-transfer-list {
-  padding-bottom: 16px;
+/* 받는 사람 — 목록 상자(flush) 안 위쪽의 묶음 고르기 · 빈 상태 */
+.mb-transfer-views {
+  padding: 12px 12px 4px;
+}
+.mb-transfer-empty {
+  padding: 8px 16px 16px;
 }
 
 .mb-transfer-name,
@@ -82,12 +79,17 @@
 }
 
 /* ---- 금액 ---------------------------------------------------------------------------------- */
+/* 금액 단계 — 강조 상자(받는 분 · 금액), 출금 계좌 상자, 아래쪽에 붙는 금액 더하기 · 키패드 */
 .mb-transfer-amount {
-  display: flex;
   flex: 1;
-  flex-direction: column;
+  grid-template-rows: auto auto 1fr;
   gap: 16px;
-  padding: var(--mb-transfer-pad) var(--mb-transfer-pad) 8px;
+  padding-bottom: 8px;
+}
+.mb-transfer-pad-tools {
+  display: grid;
+  align-self: end;
+  gap: 12px;
 }
 
 .mb-transfer-payee {
@@ -136,12 +138,10 @@
   gap: 8px;
 }
 
-/* 키패드는 화면 아래쪽에 붙는다(남는 높이를 위에 둔다) */
 .mb-transfer-keypad {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 4px;
-  margin-top: auto;
 }
 .mb-transfer-key {
   display: grid;
@@ -197,15 +197,8 @@
 /* ---- 확인 · 결과 --------------------------------------------------------------------------- */
 .mb-transfer-confirm {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
   justify-items: start;
-  gap: 20px;
-}
-.mb-transfer-confirm > * {
-  justify-self: stretch;
-}
-.mb-transfer-confirm > :first-child {
-  justify-self: start;
+  gap: 14px;
 }
 .mb-transfer-question {
   margin: 0;
@@ -217,20 +210,17 @@
   font-weight: var(--nw-weight-strong);
 }
 
+/* 결과 — 상자를 화면 가운데쯤에 */
 .mb-transfer-result {
-  display: grid;
   flex: 1;
-  grid-template-columns: minmax(0, 1fr);
   align-content: center;
-  justify-items: center;
-  gap: 20px;
-  padding: 24px var(--mb-transfer-pad);
-  text-align: center;
 }
-.mb-transfer-result > .mb-transfer-receipt,
-.mb-transfer-result > .mb-transfer-stack {
-  justify-self: stretch;
-  text-align: start;
+.mb-transfer-sending {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  padding: 16px 0;
+  text-align: center;
 }
 
 .mb-transfer-pin {

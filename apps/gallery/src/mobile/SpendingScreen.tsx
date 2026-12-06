@@ -13,7 +13,6 @@ import {
   List,
   Modal,
   Progress,
-  SectionHeading,
   Skeleton,
   Tilt,
   Toggle,
@@ -26,7 +25,7 @@ import { FINANCE_ACCOUNTS, FINANCE_CATEGORIES, categoryOf, demoTransactions, mon
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { won } from '../shared/format';
 import { notify } from '../shared/toast';
-import { MobileApp, MobilePage, useMobileStack } from './mobile-app';
+import { MobileApp, MobileBody, MobilePage, MobileSection, useMobileStack } from './mobile-app';
 
 /*
  * NW-MB-SPENDING — 카드 지출(웨이브 카드). 탭: 지출 · 내역 · 카드.
@@ -173,38 +172,42 @@ export function SpendingScreen() {
     const prev = sumOf(spends.filter((txn) => txn.category === detail.id && txn.at >= monthStart(now, offset - 1) && txn.at < prevTo));
     const share = total ? Math.round((detail.amount / total) * 100) : 0;
     body = (
-      <>
-        <section className="mb-spending-hero" style={{ '--mb-spending-cat': CAT_SOFT[detail.cat], '--mb-spending-cat-ink': CAT_STRONG[detail.cat] } as CSSProperties}>
-          <span className="mb-spending-cat-icon" data-size="lg">
-            <Icon name={detail.category.icon} size={24} />
-          </span>
-          <strong className="mb-spending-figure">
-            <CountingNumber value={detail.amount} format={MONEY} locale="ko-KR" />
-          </strong>
-          <span className="mb-spending-sub">
-            전체 지출의 {share}% · {detail.count}건
-          </span>
-          <Compare diff={detail.amount - prev} current={current} />
-        </section>
-        <div className="mb-spending-pad">
+      <MobileBody>
+        <MobileSection emphasis>
+          <div className="mb-spending-hero" style={{ '--mb-spending-cat': CAT_SOFT[detail.cat], '--mb-spending-cat-ink': CAT_STRONG[detail.cat] } as CSSProperties}>
+            <span className="mb-spending-cat-icon" data-size="lg">
+              <Icon name={detail.category.icon} size={24} />
+            </span>
+            <strong className="mb-spending-figure">
+              <CountingNumber value={detail.amount} format={MONEY} locale="ko-KR" />
+            </strong>
+            <span className="mb-spending-sub">
+              전체 지출의 {share}% · {detail.count}건
+            </span>
+            <Compare diff={detail.amount - prev} current={current} />
+          </div>
+        </MobileSection>
+        <MobileSection title="거래" description={`${list.length}건`}>
           <TransactionsModule transactions={list} defaultPeriod="all" sync={false} now={now} pageSize={20} />
-        </div>
-      </>
+        </MobileSection>
+      </MobileBody>
     );
   } else if (tab === 'history') {
     body = (
-      <div className="mb-spending-pad">
-        <TransactionsModule
-          transactions={cardTxns}
-          onTransactionsChange={(next) => setTxns((list) => [...next, ...list.filter((txn) => txn.account !== CARD.id)].sort((a, b) => b.at - a.at))}
-          categories={FINANCE_CATEGORIES}
-          now={now}
-        />
-      </div>
+      <MobileBody>
+        <MobileSection>
+          <TransactionsModule
+            transactions={cardTxns}
+            onTransactionsChange={(next) => setTxns((list) => [...next, ...list.filter((txn) => txn.account !== CARD.id)].sort((a, b) => b.at - a.at))}
+            categories={FINANCE_CATEGORIES}
+            now={now}
+          />
+        </MobileSection>
+      </MobileBody>
     );
   } else if (tab === 'card') {
     body = (
-      <div className="mb-spending-pad mb-spending-stack">
+      <MobileBody>
         {lost ? (
           <Alert
             color="error"
@@ -233,23 +236,24 @@ export function SpendingScreen() {
           paused && <Alert color="warning" variant="soft" title="카드를 잠시 멈췄어요" description="다시 켜기 전까지 모든 결제가 막혀요." />
         )}
 
-        <Tilt max={8} className="mb-spending-card-tilt">
-          <div className="mb-spending-card" data-blocked={blocked || undefined} role="img" aria-label={`웨이브 카드, 끝자리 2048${blocked ? ', 사용 멈춤' : ''}`}>
-            <span className="mb-spending-card-brand">WAVE</span>
-            <span className="mb-spending-card-chip" />
-            <span className="mb-spending-card-number">•••• •••• •••• 2048</span>
-            <span className="mb-spending-card-name">JEONG WOOJIN</span>
-            {blocked && (
-              <Badge className="mb-spending-card-lock" variant="solid" size="sm">
-                <Icon name="lock" size={12} /> {lost ? '분실 신고' : '멈춤'}
-              </Badge>
-            )}
-          </div>
-        </Tilt>
+        <MobileSection box="none">
+          <Tilt max={8} className="mb-spending-card-tilt">
+            <div className="mb-spending-card" data-blocked={blocked || undefined} role="img" aria-label={`웨이브 카드, 끝자리 2048${blocked ? ', 사용 멈춤' : ''}`}>
+              <span className="mb-spending-card-brand">WAVE</span>
+              <span className="mb-spending-card-chip" />
+              <span className="mb-spending-card-number">•••• •••• •••• 2048</span>
+              <span className="mb-spending-card-name">JEONG WOOJIN</span>
+              {blocked && (
+                <Badge className="mb-spending-card-lock" variant="solid" size="sm">
+                  <Icon name="lock" size={12} /> {lost ? '분실 신고' : '멈춤'}
+                </Badge>
+              )}
+            </div>
+          </Tilt>
+        </MobileSection>
 
-        <section className="mb-spending-section" aria-labelledby="mb-spending-due">
-          <SectionHeading size="sm" title="결제 예정" titleProps={{ id: 'mb-spending-due' }} />
-          <div className="mb-spending-box">
+        <MobileSection title="결제 예정">
+          <div className="mb-spending-due">
             <strong className="mb-spending-figure">
               <CountingNumber value={due} format={MONEY} locale="ko-KR" />
             </strong>
@@ -265,6 +269,9 @@ export function SpendingScreen() {
               formatValue={() => `${won(thisMonthCard)} / ${won(LIMIT)}`}
             />
           </div>
+        </MobileSection>
+
+        <MobileSection title="카드 정보">
           <DescriptionList
             layout="row"
             divided
@@ -275,174 +282,178 @@ export function SpendingScreen() {
               { key: 'limit', label: '한 달 한도', value: won(LIMIT) },
             ]}
           />
-        </section>
+        </MobileSection>
 
-        <List
-          variant="plain"
-          title="결제 설정"
-          className="mb-spending-settings"
-          items={[
-            {
-              id: 'pause',
-              leading: <SettingIcon name="snowflake" />,
-              content: (
-                <>
-                  <span className="mb-spending-name">잠시 멈추기</span>
-                  <span className="mb-spending-sub">잃어버린 것 같을 때 먼저 멈춰 두세요</span>
-                </>
-              ),
-              trailing: (
-                <Toggle
-                  size="sm"
-                  aria-label="카드 잠시 멈추기"
-                  checked={paused}
-                  disabled={lost}
-                  onChange={(event) => {
-                    if (event.target.checked) setPauseOpen(true);
-                    else {
-                      setPaused(false);
-                      notify.success('카드를 다시 쓸 수 있어요.');
-                    }
-                  }}
-                />
-              ),
-            },
-            {
-              id: 'online',
-              leading: <SettingIcon name="globe" />,
-              content: '온라인 결제',
-              trailing: (
-                <Toggle
-                  size="sm"
-                  aria-label="온라인 결제"
-                  checked={online}
-                  disabled={blocked}
-                  onChange={(event) => {
-                    setOnline(event.target.checked);
-                    announce(event.target.checked ? '온라인 결제를 켰어요.' : '온라인 결제를 껐어요.');
-                  }}
-                />
-              ),
-            },
-            {
-              id: 'abroad',
-              leading: <SettingIcon name="languages" />,
-              content: (
-                <>
-                  <span className="mb-spending-name">해외 결제</span>
-                  <span className="mb-spending-sub">여행 갈 때만 켜 두면 안전해요</span>
-                </>
-              ),
-              trailing: (
-                <Toggle
-                  size="sm"
-                  aria-label="해외 결제"
-                  checked={abroad}
-                  disabled={blocked}
-                  onChange={(event) => {
-                    setAbroad(event.target.checked);
-                    announce(event.target.checked ? '해외 결제를 켰어요.' : '해외 결제를 껐어요.');
-                  }}
-                />
-              ),
-            },
-            { id: 'lost', leading: <SettingIcon name="triangle-alert" />, content: '분실 · 도난 신고', tone: 'error', disabled: lost, onClick: () => setLostOpen(true) },
-          ]}
-        />
-      </div>
+        <MobileSection title="결제 설정" box="flush">
+          <List
+            variant="plain"
+            items={[
+              {
+                id: 'pause',
+                leading: <SettingIcon name="snowflake" />,
+                content: (
+                  <>
+                    <span className="mb-spending-name">잠시 멈추기</span>
+                    <span className="mb-spending-sub">잃어버린 것 같을 때 먼저 멈춰 두세요</span>
+                  </>
+                ),
+                trailing: (
+                  <Toggle
+                    size="sm"
+                    aria-label="카드 잠시 멈추기"
+                    checked={paused}
+                    disabled={lost}
+                    onChange={(event) => {
+                      if (event.target.checked) setPauseOpen(true);
+                      else {
+                        setPaused(false);
+                        notify.success('카드를 다시 쓸 수 있어요.');
+                      }
+                    }}
+                  />
+                ),
+              },
+              {
+                id: 'online',
+                leading: <SettingIcon name="globe" />,
+                content: '온라인 결제',
+                trailing: (
+                  <Toggle
+                    size="sm"
+                    aria-label="온라인 결제"
+                    checked={online}
+                    disabled={blocked}
+                    onChange={(event) => {
+                      setOnline(event.target.checked);
+                      announce(event.target.checked ? '온라인 결제를 켰어요.' : '온라인 결제를 껐어요.');
+                    }}
+                  />
+                ),
+              },
+              {
+                id: 'abroad',
+                leading: <SettingIcon name="languages" />,
+                content: (
+                  <>
+                    <span className="mb-spending-name">해외 결제</span>
+                    <span className="mb-spending-sub">여행 갈 때만 켜 두면 안전해요</span>
+                  </>
+                ),
+                trailing: (
+                  <Toggle
+                    size="sm"
+                    aria-label="해외 결제"
+                    checked={abroad}
+                    disabled={blocked}
+                    onChange={(event) => {
+                      setAbroad(event.target.checked);
+                      announce(event.target.checked ? '해외 결제를 켰어요.' : '해외 결제를 껐어요.');
+                    }}
+                  />
+                ),
+              },
+              { id: 'lost', leading: <SettingIcon name="triangle-alert" />, content: '분실 · 도난 신고', tone: 'error', disabled: lost, onClick: () => setLostOpen(true) },
+            ]}
+          />
+        </MobileSection>
+      </MobileBody>
     );
   } else if (loading) {
     body = (
-      <div className="mb-spending-pad mb-spending-stack" aria-busy="true" aria-label="지출을 불러오는 중">
-        <Skeleton height="2.75rem" />
-        <Skeleton height="6rem" />
-        <Skeleton height="13rem" />
-        <Skeleton height="14rem" />
-      </div>
+      <MobileBody>
+        <p className="nw-sr-only" role="status">
+          지출을 불러오는 중
+        </p>
+        <Skeleton height="10rem" className="mb-spending-skeleton" />
+        <Skeleton height="20rem" className="mb-spending-skeleton" />
+        <Skeleton height="14rem" className="mb-spending-skeleton" />
+      </MobileBody>
     );
   } else {
     body = (
-      <div className="mb-spending-pad mb-spending-stack">
-        <div className="mb-spending-month" role="group" aria-label="달 고르기">
-          <Button size="sm" variant="ghost" shape="circle" aria-label="지난달" disabled={offset <= OLDEST} onClick={() => moveMonth(-1)}>
-            <Icon name="chevron-left" size={18} />
-          </Button>
-          <h2 key={offset} className="mb-spending-month-label" aria-live="polite">
-            {monthLabel(from, now)}
-          </h2>
-          <Button size="sm" variant="ghost" shape="circle" aria-label="다음 달" disabled={current} onClick={() => moveMonth(1)}>
-            <Icon name="chevron-right" size={18} />
-          </Button>
-        </div>
+      <MobileBody>
+        <MobileSection emphasis>
+          <div className="mb-spending-month" role="group" aria-label="달 고르기">
+            <Button size="sm" variant="ghost" shape="circle" aria-label="지난달" disabled={offset <= OLDEST} onClick={() => moveMonth(-1)}>
+              <Icon name="chevron-left" size={18} />
+            </Button>
+            <h2 key={offset} className="mb-spending-month-label" aria-live="polite">
+              {monthLabel(from, now)}
+            </h2>
+            <Button size="sm" variant="ghost" shape="circle" aria-label="다음 달" disabled={current} onClick={() => moveMonth(1)}>
+              <Icon name="chevron-right" size={18} />
+            </Button>
+          </div>
+          <div className="mb-spending-total" role="group" aria-label={`${monthLabel(from, now)} 카드 지출`}>
+            <span className="mb-spending-sub">{current ? '이번 달 쓴 돈' : `${monthLabel(from, now)}에 쓴 돈`}</span>
+            <strong className="mb-spending-figure">
+              <CountingNumber value={total} format={MONEY} locale="ko-KR" />
+            </strong>
+            {total > 0 && <Compare diff={diff} current={current} />}
+          </div>
+        </MobileSection>
 
         {total === 0 ? (
-          <EmptyState
-            icon={<Icon name="credit-card" size={28} />}
-            title="이 달에는 카드를 쓰지 않았어요"
-            description="다른 달을 골라 보세요."
-            actions={
-              <Button size="sm" onClick={() => setOffset(0)}>
-                이번 달로
-              </Button>
-            }
-          />
+          <MobileSection>
+            <EmptyState
+              size="sm"
+              icon={<Icon name="credit-card" size={28} />}
+              title="이 달에는 카드를 쓰지 않았어요"
+              description="다른 달을 골라 보세요."
+              actions={
+                <Button size="sm" onClick={() => setOffset(0)}>
+                  이번 달로
+                </Button>
+              }
+            />
+          </MobileSection>
         ) : (
-          <>
-            <section className="mb-spending-total" aria-label={`${monthLabel(from, now)} 카드 지출`}>
-              <span className="mb-spending-sub">{current ? '이번 달 쓴 돈' : `${monthLabel(from, now)}에 쓴 돈`}</span>
-              <strong className="mb-spending-figure">
-                <CountingNumber value={total} format={MONEY} locale="ko-KR" />
-              </strong>
-              <Compare diff={diff} current={current} />
-            </section>
-
-            <section className="mb-spending-section" aria-labelledby="mb-spending-split">
-              <SectionHeading size="sm" title="분류별" titleProps={{ id: 'mb-spending-split' }} />
-              <div className="mb-spending-donut">
-                <Chart
-                  type="doughnut"
-                  title={`${monthLabel(from, now)} 분류별 카드 지출`}
-                  hideTitle
-                  height={184}
-                  data={byCategory.map((item) => ({ label: item.category.label, value: item.amount }))}
-                  options={DONUT_OPTIONS}
-                  showLegend={false}
-                  onClick={(_, index) => index >= 0 && byCategory[index].amount > 0 && stack.push({ kind: 'category', id: byCategory[index].id })}
-                />
-                <div className="mb-spending-donut-center" aria-hidden="true">
-                  <span className="mb-spending-sub">가장 많이</span>
-                  <strong>{ranked[0]?.category.label}</strong>
-                </div>
-              </div>
-              <List
-                items={ranked.map((item, index) => ({
-                  id: item.id,
-                  leading: (
-                    <span className="mb-spending-cat-icon" style={{ '--mb-spending-cat': CAT_SOFT[item.cat], '--mb-spending-cat-ink': CAT_STRONG[item.cat] } as CSSProperties}>
-                      <Icon name={item.category.icon} size={18} />
-                    </span>
-                  ),
-                  content: (
-                    <>
-                      <span className="mb-spending-name">{item.category.label}</span>
-                      <span className="mb-spending-bar" style={{ '--mb-spending-share': `${(item.amount / ranked[0].amount) * 100}%`, '--mb-spending-fill': CAT_VAR[item.cat], '--i': index } as CSSProperties} />
-                    </>
-                  ),
-                  trailing: (
-                    <span className="mb-spending-amount">
-                      <span className="mb-spending-money">{won(item.amount)}</span>
-                      <span className="mb-spending-sub">{Math.round((item.amount / total) * 100)}%</span>
-                    </span>
-                  ),
-                  chevron: true,
-                  label: `${item.category.label} ${won(item.amount)}, ${Math.round((item.amount / total) * 100)}%, ${item.count}건 — 자세히`,
-                  onClick: () => stack.push({ kind: 'category', id: item.id }),
-                }))}
+          <MobileSection title="분류별" description="도넛이나 줄을 누르면 그 분류의 거래를 봐요" box="flush">
+            <div className="mb-spending-donut">
+              <Chart
+                type="doughnut"
+                title={`${monthLabel(from, now)} 분류별 카드 지출`}
+                hideTitle
+                height={184}
+                data={byCategory.map((item) => ({ label: item.category.label, value: item.amount }))}
+                options={DONUT_OPTIONS}
+                showLegend={false}
+                onClick={(_, index) => index >= 0 && byCategory[index].amount > 0 && stack.push({ kind: 'category', id: byCategory[index].id })}
               />
-            </section>
-          </>
+              <div className="mb-spending-donut-center" aria-hidden="true">
+                <span className="mb-spending-sub">가장 많이</span>
+                <strong>{ranked[0]?.category.label}</strong>
+              </div>
+            </div>
+            <List
+              variant="plain"
+              items={ranked.map((item, index) => ({
+                id: item.id,
+                leading: (
+                  <span className="mb-spending-cat-icon" style={{ '--mb-spending-cat': CAT_SOFT[item.cat], '--mb-spending-cat-ink': CAT_STRONG[item.cat] } as CSSProperties}>
+                    <Icon name={item.category.icon} size={18} />
+                  </span>
+                ),
+                content: (
+                  <>
+                    <span className="mb-spending-name">{item.category.label}</span>
+                    <span className="mb-spending-bar" style={{ '--mb-spending-share': `${(item.amount / ranked[0].amount) * 100}%`, '--mb-spending-fill': CAT_VAR[item.cat], '--i': index } as CSSProperties} />
+                  </>
+                ),
+                trailing: (
+                  <span className="mb-spending-amount">
+                    <span className="mb-spending-money">{won(item.amount)}</span>
+                    <span className="mb-spending-sub">{Math.round((item.amount / total) * 100)}%</span>
+                  </span>
+                ),
+                chevron: true,
+                label: `${item.category.label} ${won(item.amount)}, ${Math.round((item.amount / total) * 100)}%, ${item.count}건 — 자세히`,
+                onClick: () => stack.push({ kind: 'category', id: item.id }),
+              }))}
+            />
+          </MobileSection>
         )}
-      </div>
+      </MobileBody>
     );
   }
 
