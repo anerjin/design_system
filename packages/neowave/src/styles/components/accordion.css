@@ -75,7 +75,10 @@
   }
 
   /* ---- Item ----------------------------------------------------------- */
+  /* flex-shrink: 0 — 높이를 제한한 아코디언은 스크롤한다. overflow: hidden이라 최소 높이가 0이어서
+     줄어들게 두면 항목이 눌려 제목 줄이 잘린다 */
   .nw-accordion__item {
+    flex-shrink: 0;
     overflow: hidden;
     border: var(--nw-border-width) solid var(--_item-border);
     border-radius: var(--nw-radius-tile);
