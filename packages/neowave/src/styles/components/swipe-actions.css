@@ -1,0 +1,107 @@
+/* NEOWAVE SwipeActions — owner: Max
+ *
+ *   .nw-swipe                       row frame; clips the actions; touch-action pan-y (vertical scroll stays native)
+ *     [data-open=start|end]         an action side is revealed
+ *     [data-dragging]               finger/pointer is moving the content (no transition)
+ *   .nw-swipe__content              the row itself, moved by --_x (px); background --nw-swipe-bg (default card)
+ *   .nw-swipe__actions--start|end   buttons behind the content at each edge
+ *   .nw-swipe__action               one action; color modifiers set --_tone / --_on-tone
+ *
+ * Motion: while dragging the content follows the pointer 1:1; on release it settles to open/closed with
+ * --nw-ease-out over --nw-duration-base × --nw-motion (instant under reduced motion). The revealed icon
+ * scales in as its side opens (transform only).
+ */
+@layer components {
+  .nw-swipe {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    touch-action: pan-y;
+  }
+
+  .nw-swipe__content {
+    position: relative;
+    z-index: 1;
+    background: var(--nw-swipe-bg, var(--nw-card));
+    translate: var(--_x, 0px) 0;
+    transition: translate calc(var(--nw-duration-base) * var(--nw-motion)) var(--nw-ease-out);
+  }
+  .nw-swipe[data-dragging] .nw-swipe__content {
+    transition: none;
+    user-select: none;
+  }
+
+  .nw-swipe__actions {
+    position: absolute;
+    inset-block: 0;
+    display: flex;
+  }
+  .nw-swipe__actions--start {
+    inset-inline-start: 0;
+  }
+  .nw-swipe__actions--end {
+    inset-inline-end: 0;
+  }
+
+  .nw-swipe__action {
+    --_tone: var(--nw-neutral);
+    --_on-tone: var(--nw-neutral-content);
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 4.5rem;
+    padding: 0 0.75rem;
+    border: 0;
+    background: var(--_tone);
+    color: var(--_on-tone);
+    font: inherit;
+    font-size: var(--nw-text-xs);
+    font-weight: var(--nw-weight-ui);
+    cursor: pointer;
+  }
+  .nw-swipe__action :where(svg) {
+    flex-shrink: 0;
+    scale: calc(1 - 0.4 * var(--nw-motion));
+    transition: scale var(--nw-spring-pop);
+  }
+  .nw-swipe[data-open='start'] .nw-swipe__actions--start .nw-swipe__action :where(svg),
+  .nw-swipe[data-open='end'] .nw-swipe__actions--end .nw-swipe__action :where(svg) {
+    scale: 1;
+  }
+  .nw-swipe__action:focus-visible {
+    outline: var(--nw-focus-width) solid var(--nw-focus-color);
+    outline-offset: calc(var(--nw-focus-width) * -2);
+  }
+
+  .nw-swipe__action--primary {
+    --_tone: var(--nw-primary);
+    --_on-tone: var(--nw-primary-content);
+  }
+  .nw-swipe__action--secondary {
+    --_tone: var(--nw-secondary);
+    --_on-tone: var(--nw-secondary-content);
+  }
+  .nw-swipe__action--accent {
+    --_tone: var(--nw-accent);
+    --_on-tone: var(--nw-accent-content);
+  }
+  .nw-swipe__action--info {
+    --_tone: var(--nw-info);
+    --_on-tone: var(--nw-info-content);
+  }
+  .nw-swipe__action--success {
+    --_tone: var(--nw-success);
+    --_on-tone: var(--nw-success-content);
+  }
+  .nw-swipe__action--warning {
+    --_tone: var(--nw-warning);
+    --_on-tone: var(--nw-warning-content);
+  }
+  .nw-swipe__action--error {
+    --_tone: var(--nw-error);
+    --_on-tone: var(--nw-error-content);
+  }
+}

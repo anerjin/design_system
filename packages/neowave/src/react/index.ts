@@ -130,6 +130,8 @@ export type { LegendProps, LegendItem, LegendShape, LegendDirection } from './Le
 
 export { List } from './List';
 export type { ListProps, ListItem, ListVariant, ListItemTone } from './List';
+export { SwipeActions } from './SwipeActions';
+export type { SwipeActionsProps, SwipeAction } from './SwipeActions';
 
 export { ShortcutList } from './ShortcutList';
 export type { ShortcutListProps, ShortcutItem, ShortcutGroup, ShortcutCombo, ShortcutListSize, ShortcutListTitleTag } from './ShortcutList';
