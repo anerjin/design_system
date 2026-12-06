@@ -126,7 +126,7 @@ export { Legend, legendSeriesColor } from './Legend';
 export type { LegendProps, LegendItem, LegendShape, LegendDirection } from './Legend';
 
 export { List } from './List';
-export type { ListProps, ListItem } from './List';
+export type { ListProps, ListItem, ListVariant, ListItemTone } from './List';
 
 export { ShortcutList } from './ShortcutList';
 export type { ShortcutListProps, ShortcutItem, ShortcutGroup, ShortcutCombo, ShortcutListSize, ShortcutListTitleTag } from './ShortcutList';

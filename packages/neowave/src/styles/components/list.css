@@ -6,7 +6,16 @@
  *   .nw-list__grow      the column that takes the remaining width
  *   .nw-list__wrap      content pushed onto a second line, under the grow column
  *
+ *   .nw-list--plain     no border · surface · shadow — sits flush in its place (mobile screen sections)
+ *   .nw-list__item      li around a pressable row (item onClick / href)
+ *   .nw-list__row--action  the row as a button or link: hover (fine pointer) · pressed surface · focus ring
+ *   .nw-list__row--error   danger row text (log out · delete)
+ *   .nw-list__chevron   trailing chevron of a row that opens the next screen
+ *
  * Rows are separated by an inset --nw-line hairline.
+ *
+ * Motion: a pressable row's surface fades in on hover / press (--nw-transition-fast); the chevron nudges
+ * toward where the row leads on hover (× --nw-motion — still in reduced motion).
  */
 @layer components {
   .nw-list {
@@ -51,7 +60,8 @@
   }
 
   /* Hairline between rows, inset from the rounded edges */
-  .nw-list > .nw-list__row:not(:last-child)::after {
+  .nw-list > .nw-list__row:not(:last-child)::after,
+  .nw-list > .nw-list__item:not(:last-child) > .nw-list__row::after {
     content: '';
     position: absolute;
     bottom: 0;
@@ -89,5 +99,69 @@
   }
   .nw-list__grow:nth-child(3) ~ .nw-list__wrap {
     grid-column: 3 / -1;
+  }
+
+  .nw-list--plain {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  /* ---- Pressable rows (item onClick / href) ---------------------------------------------- */
+  .nw-list__item {
+    display: block;
+  }
+
+  .nw-list__row--action {
+    width: 100%;
+    min-height: 2.75rem;
+    margin: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color var(--nw-transition-fast);
+  }
+
+  .nw-list__row--action:active {
+    background: var(--nw-elevated);
+  }
+
+  .nw-list__row--action:focus-visible {
+    z-index: 1;
+    outline: none;
+    box-shadow: var(--nw-focus-ring-inset);
+  }
+
+  .nw-list__row--action:disabled,
+  .nw-list__row--action[aria-disabled='true'] {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  .nw-list__row--error {
+    color: var(--nw-error-strong);
+  }
+
+  .nw-list__chevron {
+    flex: none;
+    color: var(--nw-ink-muted);
+    transition: translate var(--nw-transition-fast);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .nw-list__row--action:not(:disabled, [aria-disabled='true']):hover {
+      background: var(--nw-card-hover);
+    }
+
+    .nw-list__row--action:not(:disabled, [aria-disabled='true']):hover > .nw-list__chevron {
+      translate: calc(2px * var(--nw-motion)) 0;
+    }
   }
 }
