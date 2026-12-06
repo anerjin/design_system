@@ -250,8 +250,8 @@ export function BankHomeScreen() {
     const balance = balances[account.id];
     body = (
       <MobileBody>
-        <MobileSection emphasis>
-          <div className="mb-bank-home-hero" role="group" aria-label={`${account.name} 잔액`}>
+        <MobileSection emphasis aria-label={`${account.name} 잔액`}>
+          <div className="mb-bank-home-hero">
             <span className="mb-bank-home-icon" data-size="lg">
               <Icon name={account.icon} size={24} />
             </span>

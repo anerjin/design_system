@@ -173,7 +173,7 @@ export function SpendingScreen() {
     const share = total ? Math.round((detail.amount / total) * 100) : 0;
     body = (
       <MobileBody>
-        <MobileSection emphasis>
+        <MobileSection emphasis aria-label={`${detail.category.label} 지출`}>
           <div className="mb-spending-hero" style={{ '--mb-spending-cat': CAT_SOFT[detail.cat], '--mb-spending-cat-ink': CAT_STRONG[detail.cat] } as CSSProperties}>
             <span className="mb-spending-cat-icon" data-size="lg">
               <Icon name={detail.category.icon} size={24} />

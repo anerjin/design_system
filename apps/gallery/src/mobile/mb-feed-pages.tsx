@@ -105,7 +105,7 @@ export function FeedHome({
       {/* 글마다 카드 하나 — 새로 들어온 글(새 글 알약 · 더 보기 · 방금 올린 글)은 MobileSection이 떠오르며 나타난다 */}
       <MobileBody>
         {posts.map((post) => (
-          <MobileSection key={post.id} box="flush">
+          <MobileSection key={post.id} box="flush" aria-label={`${post.author.name}님의 게시물`}>
             <SocialPostModule
               variant="flush"
               post={post}
@@ -322,7 +322,7 @@ export function FeedActivityList({ activity, following, onFollow, onOpen, onRead
   return (
     <MobileBody>
       {unread.length > 0 && (
-        <MobileSection title="새 알림" description={`읽지 않은 알림 ${unread.length}개`} action={{ label: '모두 읽음', onClick: onReadAll }} box="flush">
+        <MobileSection title="새 알림" description={`읽지 않은 알림 ${unread.length}개`} action={{ label: '모두 읽음', onClick: onReadAll, icon: false }} box="flush">
           <List variant="plain" items={unread.map(itemOf)} />
         </MobileSection>
       )}

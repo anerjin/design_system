@@ -256,7 +256,7 @@ export function FeedScreen() {
         );
       return (
         <MobileBody>
-          <MobileSection box="flush">
+          <MobileSection box="flush" aria-label={`${postPage.author.name}님의 게시물`}>
             <SocialPostModule
               key={postPage.id}
               variant="flush"
