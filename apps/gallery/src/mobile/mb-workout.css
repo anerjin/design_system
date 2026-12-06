@@ -1,0 +1,224 @@
+/* NW-MB-WORKOUT — WorkoutScreen.tsx · mb-workout-data.ts. 모든 클래스는 mb-workout- 접두사.
+ * 링은 core RadialProgress(분류색 fill), 막대는 core Chart, 목록은 core List plain, 끝내기 확인은 BottomSheet.
+ * 루틴 색은 분류색 --nw-cat-N(루틴마다 고정) — --mb-workout-tone으로 넘긴다.
+ */
+.mb-workout-root {
+  gap: 24px;
+  padding-bottom: 32px;
+}
+.mb-workout-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding-inline: 16px;
+}
+.mb-workout-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  font-size: var(--nw-text-lg);
+  font-weight: var(--nw-weight-strong);
+}
+.mb-workout-heading small {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-sm);
+  font-weight: 500;
+}
+
+/* 오늘 활동 링 셋 */
+.mb-workout-rings {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 16px 8px;
+  border-radius: var(--nw-radius-lg);
+  background: var(--nw-card);
+  list-style: none;
+}
+.mb-workout-ring {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-width: 0;
+  text-align: center;
+}
+.mb-workout-ring .nw-radial-progress {
+  margin-bottom: 8px;
+}
+.mb-workout-ring-value {
+  font-size: var(--nw-text-base);
+  font-weight: var(--nw-weight-strong);
+  font-variant-numeric: tabular-nums;
+}
+.mb-workout-ring-value small {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-weight: 500;
+}
+.mb-workout-ring-label {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+
+/* 루틴 · 동작 행 */
+.mb-workout-routine-icon,
+.mb-workout-hero-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: var(--nw-radius-md);
+  background: color-mix(in srgb, var(--mb-workout-tone) 16%, transparent);
+  color: var(--nw-ink);
+}
+.mb-workout-routine-icon {
+  width: 40px;
+  aspect-ratio: 1;
+}
+.mb-workout-exercise {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.mb-workout-exercise strong {
+  font-weight: 600;
+}
+.mb-workout-exercise span {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.mb-workout-index {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--nw-surface);
+  font-size: var(--nw-text-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.mb-workout-detail-value {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-sm);
+  white-space: nowrap;
+}
+
+/* 루틴 상세 */
+.mb-workout-detail {
+  gap: 8px;
+  padding-bottom: 24px;
+}
+.mb-workout-hero {
+  display: grid;
+  gap: 12px;
+  padding: 8px 16px 8px;
+}
+.mb-workout-hero-icon {
+  width: 64px;
+  aspect-ratio: 1;
+  border-radius: var(--nw-radius-lg);
+}
+.mb-workout-hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-sm);
+}
+.mb-workout-hero-meta > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.mb-workout-description {
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-sm);
+  line-height: 1.6;
+}
+
+/* 운동 중 */
+.mb-workout-live {
+  display: grid;
+  flex: 1;
+  grid-template-rows: auto 1fr auto auto;
+  gap: 16px;
+  padding: 8px 20px 32px;
+}
+.mb-workout-stage {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 24px;
+  animation: nw-rise-in var(--nw-duration-base) var(--nw-ease-out);
+}
+.mb-workout-dial-text {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+}
+.mb-workout-dial-text strong {
+  font-size: var(--nw-text-4xl);
+  font-weight: var(--nw-weight-strong);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--nw-tracking-tight);
+}
+.mb-workout-dial-text span {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-sm);
+}
+.mb-workout-now {
+  display: grid;
+  gap: 6px;
+  max-width: 20rem;
+  text-align: center;
+}
+.mb-workout-now h2 {
+  margin: 0;
+  font-size: var(--nw-text-2xl);
+  font-weight: var(--nw-weight-strong);
+}
+.mb-workout-now p {
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-sm);
+  line-height: 1.6;
+}
+.mb-workout-now p strong {
+  color: var(--nw-ink);
+}
+.mb-workout-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+}
+.mb-workout-main {
+  box-shadow: var(--nw-depth-popup);
+}
+.mb-workout-paused {
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-sm);
+  text-align: center;
+  animation: nw-pulse 1.6s ease-in-out infinite;
+}
+
+.mb-workout-sheet-actions {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+}
+.mb-workout-sheet-text {
+  margin: 0;
+  color: var(--nw-ink-muted);
+}
+
+/* 마침 */
+.mb-workout-done {
+  gap: 20px;
+  padding: 24px 20px 32px;
+}
