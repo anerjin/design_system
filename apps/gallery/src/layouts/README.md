@@ -99,7 +99,7 @@ gallery toolbar and preview container. Without a page ID the first layout (the l
 
 - **진입 화면 공용 틀** (`EntryFrame.tsx`): the pages people pass through outside the product
   (login, sign-up, password reset, onboarding, maintenance) share one frame — `center` (brand over
-  a card on a fading dot grid), `split` (brand story with `EntryFeatures` beside the card; a
+  a card on a fading dot grid), `split` (brand story with `EntryFeatures` in a large rounded box beside the card; a
   one-line banner when narrow) and `showcase` (form and visual in one wide card; the visual becomes
   a band above the form when narrow). The card's content is a module; screen CSS holds only
   what is its own (login's orbit art).

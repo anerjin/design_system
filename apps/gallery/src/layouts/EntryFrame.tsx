@@ -6,7 +6,7 @@ export type EntryFrameVariant = 'center' | 'split' | 'showcase';
 
 export interface EntryFrameProps {
   /**
-   * center: 점 격자 위 가운데 카드(위에 브랜드) · split: 왼쪽 브랜드 이야기 + 오른쪽 카드 ·
+   * center: 점 격자 위 가운데 카드(위에 브랜드) · split: 왼쪽 브랜드 이야기(큰 라운드 상자) + 오른쪽 카드 ·
    * showcase: 폼과 그림이 나란한 넓은 카드(좁으면 그림이 폼 위의 띠)
    */
   variant: EntryFrameVariant;

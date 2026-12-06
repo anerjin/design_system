@@ -116,9 +116,11 @@
 }
 
 /* ---- split: brand story + card ----------------------------------------- */
+/* split — 왼쪽 이야기는 화면 가장자리에서 떨어진 큰 라운드 상자 */
 .entry-frame--split {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  padding: clamp(12px, 1.5cqi, 20px);
 }
 .entry-frame-story {
   display: flex;
@@ -127,8 +129,8 @@
   gap: 48px;
   min-width: 0;
   padding: 36px clamp(28px, 3.5cqi, 64px);
+  border-radius: var(--nw-radius-xl);
   background: var(--nw-elevated);
-  border-right: var(--nw-divider-width) solid var(--nw-divider-color);
 }
 .entry-frame-story > small {
   color: var(--nw-ink-muted);
@@ -302,8 +304,7 @@
   .entry-frame-story {
     gap: 16px;
     padding: 24px;
-    border-right: 0;
-    border-bottom: var(--nw-divider-width) solid var(--nw-divider-color);
+    border-radius: var(--nw-radius-lg);
   }
   /* Narrow: the story is a one-line banner — the title alone */
   .entry-frame-story-content .nw-section-heading__title br {
