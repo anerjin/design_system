@@ -119,6 +119,17 @@ const KNOWN = [
       '분류색 --nw-cat-1…6 — 번호를 데이터에 고정, 태그는 Badge category, 점 · 막대는 var(--nw-cat-N), 바탕은 -soft + 글자 -strong. 상태면 상태색, 뜻 없는 장식만 tone',
   },
   {
+    name: '사이트 틀 화면이 본문 최대 폭 · 양옆 여백 식을 따로 짬',
+    // (100cqi - 1200px) / 2 같은 가운데 여백 식, 또는 site-frame 화면의 width: min(100%, …) + margin auto 페이지 상자
+    test: (f) =>
+      /\.css$/.test(f.name) &&
+      f.name !== 'site-frame.css' &&
+      (/\(100(cqi|%) - \d{3,4}px\) \/ 2/.test(f.src) ||
+        (/var\(--site-frame-/.test(f.src) && /width:\s*min\(100%,\s*(\d{4}px|[6-9]\d(\.\d+)?rem)\)/.test(f.src))),
+    answer:
+      'site-frame — 머리줄과 본문이 같은 1360px · 같은 여백을 쓴다. 본문 맨 바깥 상자에 padding-inline: var(--site-frame-pad)(좁을 때 여백만이면 var(--site-frame-gutter))',
+  },
+  {
     name: '새로 더한 · 바뀐 줄 반짝임 keyframes를 직접 짬',
     // 바탕색(또는 테두리 · 외곽선)이 물들었다가 돌아오는 화면별 keyframes
     test: (f) => /\.css$/.test(f.name) && /@keyframes [a-z0-9-]+-(flash|fresh)(-[a-z])?\s*\{/.test(f.src),

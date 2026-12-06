@@ -65,6 +65,10 @@
 - `.layout-example`이 inline-size 컨테이너라 **`@media`가 아니라 `@container`**로 자기 폭에 반응한다.
 - JS로 폭이 필요하면 ResizeObserver로 루트를 잰다(`useWidth(root)` 같은 작은 훅). 창 크기가 아니다.
 - Drawer·Modal·토스트 같은 fixed 오버레이는 오프셋이 필요 없다(`main`이 stacking context가 아니다).
+- **내용 폭은 1360px.** 랜딩은 `--landing-max`, 사이트 틀(`site-frame`) 화면은 머리줄과 본문이 같은 `--site-frame-pad`를 쓴다 —
+  본문 맨 바깥 상자에 `padding-inline: var(--site-frame-pad)`만 주고 `width: min(100%, …)`·`margin-inline: auto`·`(100cqi - Npx) / 2`를 따로 쓰지 않는다
+  (그래서 머리줄 로고와 본문 왼쪽 끝선이 맞는다). 좁을 때의 양옆 여백만 필요하면(아래 고정 줄, 끝까지 미는 가로 스크롤) `var(--site-frame-gutter)`.
+  글 · 폼처럼 읽기 좋은 폭(설정 880px, 글쓰기 56rem, 문서 종이 816px)은 그 안의 칸이라 따로 둔다.
 - 320px까지 가로 넘침이 없어야 한다. 넘침은 문서가 아니라 **안쪽 스크롤러**의 `scrollWidth - clientWidth`로 확인.
 - 클래스 이름은 먼저 `src/styles.css`와 모듈 CSS에서 겹치는지 찾는다(`.article-layout`이 갤러리 셸 클래스와 겹쳐 본문이 문서 칸으로 줄어든 적이 있다).
 
