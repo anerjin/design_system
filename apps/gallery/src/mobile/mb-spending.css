@@ -1,0 +1,232 @@
+/* NW-MB-SPENDING 카드 지출 — SpendingScreen.tsx. 모든 클래스는 mb-spending- 접두사.
+ *
+ * Motion
+ * - 구역은 순서대로 떠오르고(nw-rise-in), 달을 넘기면 달 이름이 다시 떠오른다. 합계는 core CountingNumber.
+ * - 분류 막대는 0에서 제 길이로 자란다(scale-x, 줄마다 --i × --nw-stagger). 도넛은 core Chart가 그린다.
+ * - 카드 그림은 core Tilt가 포인터를 따라 기운다. 멈춤이면 흐려진다(색만).
+ * Reduced motion: 거리 · scale × --nw-motion(0) — 막대는 바로 제 길이.
+ */
+
+.mb-spending-pad {
+  padding: 8px 16px 24px;
+}
+
+.mb-spending-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+.mb-spending-stack > * {
+  animation: nw-rise-in var(--nw-transition-base) backwards;
+}
+.mb-spending-stack > :nth-child(2) {
+  animation-delay: var(--nw-stagger);
+}
+.mb-spending-stack > :nth-child(n + 3) {
+  animation-delay: calc(2 * var(--nw-stagger));
+}
+
+.mb-spending-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.mb-spending-name,
+.mb-spending-sub {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mb-spending-name {
+  font-weight: var(--nw-weight-medium);
+}
+.mb-spending-sub {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.mb-spending-money {
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--nw-weight-strong);
+  white-space: nowrap;
+}
+.mb-spending-figure {
+  font-size: var(--nw-text-3xl);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--nw-weight-strong);
+  line-height: var(--nw-text-3xl-leading);
+}
+
+/* 분류 아이콘 — 분류색 짝(바탕 soft · 글자 strong). 설정 줄은 회색 */
+.mb-spending-cat-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--nw-radius-round);
+  background: var(--mb-spending-cat, var(--nw-elevated));
+  color: var(--mb-spending-cat-ink, var(--nw-ink-muted));
+}
+.mb-spending-cat-icon[data-size='sm'] {
+  width: 32px;
+  height: 32px;
+}
+.mb-spending-cat-icon[data-size='lg'] {
+  width: 56px;
+  height: 56px;
+}
+
+/* ---- 달 넘기기 · 합계 ----------------------------------------------------------------------- */
+.mb-spending-month {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.mb-spending-month-label {
+  margin: 0;
+  font-size: var(--nw-text-lg);
+  font-weight: var(--nw-weight-strong);
+  animation: nw-rise-in var(--nw-transition-base);
+}
+
+.mb-spending-total {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+}
+.mb-spending-compare {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--nw-radius-field);
+  background: var(--nw-elevated);
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.mb-spending-compare[data-tone='less'] {
+  color: var(--nw-success-strong);
+}
+
+/* ---- 도넛 · 분류 목록 ---------------------------------------------------------------------- */
+.mb-spending-donut {
+  position: relative;
+  display: grid;
+}
+.mb-spending-donut-center {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  pointer-events: none;
+}
+.mb-spending-donut-center strong {
+  font-size: var(--nw-text-lg);
+}
+
+.mb-spending-bar {
+  display: block;
+  height: 4px;
+  margin-top: 6px;
+  border-radius: var(--nw-radius-round);
+  background: var(--nw-elevated);
+  overflow: hidden;
+}
+.mb-spending-bar::before {
+  content: '';
+  display: block;
+  width: var(--mb-spending-share);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--mb-spending-fill);
+  transform-origin: left;
+  animation: mb-spending-grow var(--nw-duration-slow) var(--nw-ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * var(--nw-stagger));
+}
+@keyframes mb-spending-grow {
+  from {
+    scale: calc(1 - var(--nw-motion)) 1;
+  }
+}
+
+.mb-spending-amount {
+  display: grid;
+  justify-items: end;
+}
+
+/* ---- 분류 상세 ----------------------------------------------------------------------------- */
+.mb-spending-hero {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 20px 16px 16px;
+  text-align: center;
+}
+
+/* ---- 카드 ---------------------------------------------------------------------------------- */
+.mb-spending-card-tilt {
+  justify-self: center;
+  width: min(100%, 20rem);
+}
+.mb-spending-card {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  aspect-ratio: 1.586;
+  padding: 18px 20px;
+  border-radius: var(--nw-radius-box);
+  background: linear-gradient(135deg, var(--nw-ink) 0%, color-mix(in srgb, var(--nw-ink) 72%, var(--nw-card)) 100%);
+  box-shadow: var(--nw-shadow-lg);
+  color: var(--nw-card);
+  transition: filter var(--nw-transition-base);
+}
+.mb-spending-card[data-blocked] {
+  filter: grayscale(1) opacity(0.55);
+}
+.mb-spending-card-brand {
+  font-family: var(--nw-font-display, inherit);
+  font-size: var(--nw-text-lg);
+  font-weight: var(--nw-weight-strong);
+  letter-spacing: 0.12em;
+}
+.mb-spending-card-chip {
+  align-self: center;
+  width: 40px;
+  height: 30px;
+  border-radius: var(--nw-radius-sm);
+  background: color-mix(in srgb, var(--nw-card) 40%, transparent);
+}
+.mb-spending-card-number {
+  font-size: var(--nw-text-base);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+}
+.mb-spending-card-name {
+  font-size: var(--nw-text-xs);
+  letter-spacing: 0.1em;
+  opacity: 0.8;
+}
+.mb-spending-card-lock {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  gap: 4px;
+  animation: nw-pop var(--nw-spring-pop);
+}
+
+.mb-spending-box {
+  display: grid;
+  gap: 6px;
+  padding: 16px;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-box);
+  background: var(--nw-card);
+}
+
+.mb-spending-settings {
+  margin-inline: -16px;
+}
