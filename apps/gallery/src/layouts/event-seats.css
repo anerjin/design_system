@@ -12,8 +12,6 @@
  * Reduced motion: 거리 · scale × --nw-motion(0) — 페이드만.
  */
 .event-seats {
-  --_gutter: clamp(16px, 3cqi, 32px);
-
   container: event-seats / inline-size;
   min-height: 100%;
 }
@@ -23,11 +21,9 @@
   font-size: var(--nw-text-sm);
 }
 .event-seats-body {
-  --_pad: max(var(--_gutter), (100cqi - 1200px) / 2);
-
   display: grid;
   gap: 24px;
-  padding: 24px var(--_pad) 56px;
+  padding: 24px var(--site-frame-pad) 56px;
 }
 
 /* ---- 공연 머리 ---------------------------------------------------------------- */

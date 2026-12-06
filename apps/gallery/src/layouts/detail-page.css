@@ -6,16 +6,12 @@
  * 포커스 고리만(키보드), 스크롤 위치는 scroll-margin이 맡는다. Reduced motion: 페이드만.
  */
 .detail-page {
-  --_gutter: clamp(16px, 3cqi, 32px);
-
   container: detail-page / inline-size;
   min-height: 100%;
 }
 .detail-page-body,
 .detail-page-after {
-  --_pad: max(var(--_gutter), (100cqi - 1200px) / 2);
-
-  padding-inline: var(--_pad);
+  padding-inline: var(--site-frame-pad);
 }
 .detail-page-body {
   display: grid;
@@ -72,6 +68,8 @@
 /* ---- 구역 ---------------------------------------------------------------- */
 .detail-section {
   display: grid;
+  /* 넓은 표(비교표 등)가 열을 밀어 넓히지 않게 — 표는 자기 안에서 가로 스크롤 */
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   min-width: 0;
   /* 붙은 목차 아래로 숨지 않게 */

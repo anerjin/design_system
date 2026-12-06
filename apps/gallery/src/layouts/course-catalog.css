@@ -4,16 +4,11 @@
  * Motion: 소개 띠는 SiteHero가 띄운다. 탭 표시는 Tabs가 옮기고,
  * 카드는 목록 틀이 차례로 띄운다. reduced: 페이드만.
  */
-/* 본문 폭은 1360px까지(양옆 여백은 그 밖) — 넓은 화면에서는 가운데 */
+/* 양옆 여백은 사이트 틀이 준다(--site-frame-pad, 내용 1360px까지 · 넓으면 가운데) */
 .course-catalog {
-  --course-catalog-gutter: clamp(16px, 3cqi, 32px);
-
   display: grid;
   gap: 20px;
-  width: 100%;
-  max-width: calc(1360px + var(--course-catalog-gutter) * 2);
-  margin-inline: auto;
-  padding: 28px var(--course-catalog-gutter) 48px;
+  padding: 28px var(--site-frame-pad) 48px;
 }
 /* 분야가 많으면 가로로 밀린다 */
 .course-catalog-fields {

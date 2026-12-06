@@ -17,9 +17,7 @@
   container: help-center / inline-size;
   display: grid;
   gap: 24px;
-  width: min(100%, 1120px);
-  margin-inline: auto;
-  padding: 24px clamp(16px, 4cqi, 32px) 48px;
+  padding: 24px var(--site-frame-pad) 48px;
 }
 .help-center-status {
   display: inline-flex;
@@ -375,8 +373,8 @@
 }
 /* 좁을 때 본문 위에 붙는 가로 목차 — detail-page 여백만큼 양옆으로 넓힌다 */
 .help-center-toc-bar {
-  margin-inline: calc(-1 * clamp(16px, 3cqi, 32px));
-  padding-inline: clamp(16px, 3cqi, 32px);
+  margin-inline: calc(-1 * var(--site-frame-gutter));
+  padding-inline: var(--site-frame-gutter);
 }
 .help-center-article-body {
   display: grid;

@@ -9,7 +9,6 @@
  * 올라오며 나타난다(@starting-style). 아코디언·창은 core가 움직인다. reduced: 페이드·색만.
  */
 .course-detail {
-  --_gutter: clamp(16px, 3cqi, 32px);
   --_buy: 340px;
 
   position: relative;
@@ -19,19 +18,17 @@
 /* ---- 격자: 머리 띠 · 신청 카드 · 본문 --------------------------------------
  * 신청 카드가 두 줄(머리 띠 + 본문)에 걸쳐 붙어 있고, 머리 띠 바탕(::before)만 좌우 끝까지 */
 .course-detail-body {
-  --_pad: max(var(--_gutter), (100cqi - 1200px) / 2);
-
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--_buy);
   grid-template-rows: auto 1fr;
   column-gap: 32px;
-  padding: 0 var(--_pad) 56px;
+  padding: 0 var(--site-frame-pad) 56px;
 }
 .course-detail-body::before {
   content: '';
   grid-row: 1;
   grid-column: 1 / -1;
-  margin-inline: calc(var(--_pad) * -1);
+  margin-inline: calc(var(--site-frame-pad) * -1);
   border-bottom: var(--nw-border-width) solid var(--nw-line);
   background:
     radial-gradient(ellipse 45% 120% at 0% 0%, var(--nw-tone-4-soft), transparent 70%),
@@ -468,7 +465,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 10px var(--_gutter);
+    padding: 10px var(--site-frame-gutter);
     border-top: var(--nw-border-width) solid var(--nw-line);
     background: var(--nw-card);
     transition:

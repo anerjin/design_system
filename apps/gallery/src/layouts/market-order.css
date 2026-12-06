@@ -10,14 +10,13 @@
  * 업로드 막대·단계 색·창·AutoHeight는 core가 움직인다. reduced: 페이드만.
  */
 .market-order {
-  --_pad: max(clamp(16px, 3cqi, 32px), (100cqi - 1240px) / 2);
 
   container: market-order / inline-size;
   display: grid;
   align-content: start;
   gap: 16px;
   min-height: 100%;
-  padding: 20px var(--_pad) 56px;
+  padding: 20px var(--site-frame-pad) 56px;
 }
 
 /* ---- 머리 ---------------------------------------------------------------- */

@@ -14,7 +14,7 @@
 .jobs-list {
   display: grid;
   gap: 20px;
-  padding: 28px clamp(16px, 3cqi, 32px) 48px;
+  padding: 28px var(--site-frame-pad) 48px;
 }
 .jobs-card-company {
   color: var(--nw-ink-muted);
@@ -168,9 +168,7 @@
   display: grid;
   align-content: start;
   gap: 16px;
-  width: min(100%, 880px);
-  margin-inline: auto;
-  padding: 28px clamp(16px, 3cqi, 32px) 48px;
+  padding: 28px var(--site-frame-pad) 48px;
 }
 .jobs-applied-head h1:focus {
   outline: none;

@@ -12,8 +12,6 @@
  * Reduced motion: 거리 · scale × --nw-motion(0) — 페이드만.
  */
 .food-order {
-  --_gutter: clamp(16px, 3cqi, 32px);
-
   container: food-order / inline-size;
   position: relative;
   min-height: 100%;
@@ -25,13 +23,11 @@
   font-weight: 400;
 }
 .food-order-body {
-  --_pad: max(var(--_gutter), (100cqi - 1180px) / 2);
-
   display: grid;
   grid-template-columns: minmax(0, 1fr) 340px;
   grid-template-rows: auto 1fr;
   column-gap: 32px;
-  padding: 20px var(--_pad) 56px;
+  padding: 20px var(--site-frame-pad) 56px;
 }
 
 /* ---- 가게 머리 ---------------------------------------------------------------- */
@@ -315,7 +311,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 10px var(--_gutter);
+  padding: 10px var(--site-frame-gutter);
   border-top: var(--nw-border-width) solid var(--nw-line);
   background: var(--nw-card);
   transition:

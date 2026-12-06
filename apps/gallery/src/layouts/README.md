@@ -193,7 +193,8 @@ Every one keeps its data in memory for the mounted example and contacts no servi
 - **쇼핑몰** (`StorefrontLayout`): filter sidebar (categories, price Range, removable chips),
   sort, product grid with wishlist and quick-view Modal, load-more, no-result state, and
   a cart Drawer with free-shipping Progress and a rolling total. Below 1024px the filters
-  move into a Drawer. Header and scroll box are the shared `site-frame`, the list is the shared
+  move into a Drawer. Header and scroll box are the shared `site-frame` (content up to 1360px, centered on wide
+  screens — every site-frame screen pads its body with `var(--site-frame-pad)` so the header and body edges line up), the list is the shared
   `catalog-browse`, product pictures are `thumb-art`.
   Product, course and service cards share `listing-card` (border, hover, wish, title link, rating and
   price lines; each screen adds its own slots), and the course and market home hero band is `SiteHero` in `site-frame`.

@@ -10,7 +10,7 @@
 .market-home {
   display: grid;
   gap: 24px;
-  padding: 28px max(clamp(16px, 3cqi, 32px), (100cqi - 1240px) / 2) 48px;
+  padding: 28px var(--site-frame-pad) 48px;
 }
 
 /* ---- 소개 띠(SiteHero) 안의 인기 검색어 줄 ------------------------------------- */
@@ -136,10 +136,10 @@
     grid-auto-columns: 76px;
     grid-auto-flow: column;
     gap: 6px;
-    margin-inline: calc(clamp(16px, 3cqi, 32px) * -1);
-    padding: 2px clamp(16px, 3cqi, 32px) 4px;
+    margin-inline: calc(var(--site-frame-gutter) * -1);
+    padding: 2px var(--site-frame-gutter) 4px;
     overflow-x: auto;
-    scroll-padding-inline: clamp(16px, 3cqi, 32px);
+    scroll-padding-inline: var(--site-frame-gutter);
     scroll-snap-type: x proximity;
     scrollbar-width: none;
   }

@@ -9,11 +9,10 @@
  * 서랍·창·아코디언·캐러셀은 core가 움직인다. reduced: 페이드·색만.
  */
 .market-service {
-  --_pad: max(clamp(16px, 3cqi, 32px), (100cqi - 1240px) / 2);
 
   container: market-service / inline-size;
   min-height: 100%;
-  padding: 16px var(--_pad) 56px;
+  padding: 16px var(--site-frame-pad) 56px;
 }
 
 .market-service-grid {
@@ -460,8 +459,8 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    margin: 32px calc(var(--_pad) * -1) -56px;
-    padding: 10px var(--_pad);
+    margin: 32px calc(var(--site-frame-pad) * -1) -56px;
+    padding: 10px var(--site-frame-pad);
     border-top: var(--nw-border-width) solid var(--nw-line);
     background: var(--nw-card);
     transition: translate var(--nw-duration-base) var(--nw-ease-out);
