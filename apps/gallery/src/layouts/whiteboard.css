@@ -585,7 +585,7 @@
 .whiteboard-layers-count {
   font-size: var(--nw-text-xs);
   font-weight: var(--nw-weight-body);
-  color: var(--nw-ink-subtle);
+  color: var(--nw-ink-muted);
   font-variant-numeric: tabular-nums;
 }
 

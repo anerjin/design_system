@@ -169,7 +169,7 @@
 .video-editor-history-count {
   min-width: 40px;
   padding-left: 4px;
-  color: var(--nw-ink-subtle);
+  color: var(--nw-ink-muted);
   font-size: var(--nw-text-xs);
   font-variant-numeric: tabular-nums;
 }

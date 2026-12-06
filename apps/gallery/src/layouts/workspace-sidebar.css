@@ -149,7 +149,7 @@
   text-overflow: ellipsis;
 }
 .workspace-sidebar-count {
-  color: var(--nw-ink-subtle);
+  color: var(--nw-ink-muted);
   font-size: var(--nw-text-xs);
   font-variant-numeric: tabular-nums;
 }
