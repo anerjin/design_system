@@ -49,6 +49,7 @@ core 컴포넌트, 모듈, 레이아웃 CSS 모두에 적용된다. 원문은 `p
 |---|---|
 | 페이지 바탕 → 카드 | `--nw-canvas` → `--nw-elevated` → `--nw-surface` → `--nw-card` (`--nw-card-hover`) |
 | 글자 | `--nw-ink` 본문, `--nw-ink-muted` 보조, `--nw-ink-subtle` 플레이스홀더·비활성 |
+| 개수 · 숫자 표시 | 바탕 위는 `--nw-ink-muted`(subtle 금지 — 라이트에서 2.0~2.5로 안 읽힌다). 꽉 찬 선택 바탕(`--nw-selected`) 위는 글자 `--nw-selected-content` + 바탕 그 색 20% (core Tabs box · Menu가 기준) |
 | 선 | `--nw-line`, `--nw-line-strong`, 구분선 `--nw-divider-color` + `--nw-divider-width`, 테두리 두께 `--nw-border-width`(`-strong`) |
 | 주요 버튼(CTA) | `--nw-primary`, `-content`(위 글자), `-hover`, `-strong`(밝은 바탕 위 글자·아이콘) |
 | 선택·활성·체크 | `--nw-selected`, `-content`, `-hover`, `-soft`(옅은 배경), `-strong`(글자) — 브랜드 색이 바꾼다 |
@@ -178,3 +179,6 @@ JS로 색을 읽어야 하면(차트 등) `getPropertyValue` 대신 `resolveColo
   감싸는 컴포넌트는 줄바꿈(`flex-wrap` + `flex-basis`)으로 좁아진다. 화면 쪽 `@container`에는 이름을 붙인다.
 - 갤러리 CSS는 `@layer` 밖이라 core(`@layer components`)를 늘 이긴다. core 배치 컴포넌트로 옮길 때는 화면이
   그 자식에 걸어 둔 규칙(`flex: 1` 같은 것)부터 지운다.
+- **높이가 정해진 스크롤 상자가 grid이면 `auto` 줄은 최소 크기만 받는다.** 그 줄의 카드가 `overflow: hidden` + `min-height: 0`이면
+  0으로 눌려 다음 줄과 겹친다(강의 수강 좁은 화면의 목차 카드가 2px 줄). 모서리만 자르려면 `overflow: clip`(스크롤 상자가 아니라 내용 높이를 지킨다).
+  flex 세로 목록도 같다 — `overflow: hidden` 항목은 줄어든다(core Accordion 항목은 `flex-shrink: 0`).

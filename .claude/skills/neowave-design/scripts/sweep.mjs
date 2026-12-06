@@ -14,9 +14,10 @@
  *   가운데 쪼그라듦  그 부품이 align-self: center · fit-content 상자 안에서 부모 폭의 70% 밑
  *   꺾임          글이 한두 글자씩 세로로 꺾임(좁은 칸에 긴 글)
  *   삐져나옴       테두리 있는 상자(카드) 밖으로 내용이 4px 넘게 나와 보임(잘리지 않고)
+ *   대비          개수 · 배지 알약의 글자가 바탕과 대비 3 밑(고른 · 눌린 항목 안의 개수가 흔하다) — --mode light · dark로 둘 다
  *   넘침          레이아웃 예제 상자의 가로 넘침
  *   오류          console.error · 예외
- * 고치는 법은 references/styling.md 5절(늘이기 · grid minmax(0, 1fr)). 종료 코드는 늘 0이다(판단은 사람이 한다).
+ * 고치는 법은 references/styling.md 5절(늘이기 · grid minmax(0, 1fr)), 대비는 2절(개수 · 숫자 표시). 종료 코드는 늘 0이다(판단은 사람이 한다).
  */
 import { spawn, execSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -252,6 +253,47 @@ const DETECT = (id) => `(() => {
     if (over > 4 && r.width > 0) { out.push('삐져나옴 ' + name(el) + ' ' + Math.round(over) + 'px 밖 / 상자 ' + name(box)); poked++; }
   }
 
+  // 대비 — 개수 · 배지처럼 작은 숫자 알약이 바탕 위에서 보이나(고른 · 눌린 항목 안 포함). 그림 위는 잴 수 없어 넘어간다
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = 1;
+  const ctx = cv.getContext('2d', { willReadFrequently: true });
+  const rgba = (s) => { ctx.clearRect(0, 0, 1, 1); ctx.fillStyle = '#000'; ctx.fillStyle = s; ctx.fillRect(0, 0, 1, 1); const d = ctx.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; };
+  const mix = (top, base) => top.slice(0, 3).map((c, i) => c * top[3] + base[i] * (1 - top[3])).concat(1);
+  const lum = (c) => { const f = (v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  const behind = (el) => {
+    const layers = [];
+    const chosen = el.closest('[aria-selected="true"], [aria-pressed="true"], [aria-checked="true"], [aria-current], .is-active');
+    for (let n = el.parentElement; n; n = n.parentElement) {
+      const cs = win.getComputedStyle(n);
+      if (cs.backgroundImage !== 'none') return null;
+      // 고른 칸의 표시(::before)는 글자를 덮을 만큼 높을 때만 바탕 — 밑줄형(2px)은 글자 뒤에 없다
+      if (chosen && n.hasAttribute('data-indicator') && n.contains(chosen)) {
+        const ps = win.getComputedStyle(n, '::before'), ind = rgba(ps.backgroundColor);
+        if (ind[3] > 0 && parseFloat(ps.height) >= el.getBoundingClientRect().height) layers.push(ind);
+      }
+      const bg = rgba(cs.backgroundColor);
+      if (bg[3] > 0) layers.push(bg);
+      if (bg[3] === 1) break;
+    }
+    let base = [255, 255, 255, 1];
+    for (const l of layers.reverse()) base = mix(l, base);
+    return base;
+  };
+  let faint = 0;
+  for (const el of scope.querySelectorAll('.nw-tabs__count, .nw-badge, .nw-menu__count, .nw-action-bar__count, .nw-rating-summary__count, [class$="-count"]')) {
+    if (faint >= 4 || !shown(el) || inOverlay(el) || el.closest('[aria-disabled="true"], :disabled')) continue;
+    const text = el.textContent.trim();
+    if (!text || text.length > 12) continue;
+    const cs = win.getComputedStyle(el);
+    if (cs.backgroundImage !== 'none' || parseFloat(cs.opacity) < 1) continue;
+    const base = behind(el);
+    if (!base) continue;
+    const pill = mix(rgba(cs.backgroundColor), base);
+    const r = ratio(mix(rgba(cs.color), pill), pill);
+    if (r < 3) { out.push('대비 ' + name(el) + ' "' + text.slice(0, 8) + '" ' + r.toFixed(2) + (el.closest('[aria-selected="true"], [aria-pressed="true"], .is-active') ? ' (고른 항목 안)' : '')); faint++; }
+  }
+
   // 넘침 — 레이아웃 예제 상자
   if (scope.classList.contains('layout-example') && scope.scrollWidth - scope.clientWidth > 1) out.push('넘침 .layout-example ' + (scope.scrollWidth - scope.clientWidth) + 'px');
   return [...new Set(out)].slice(0, 12);
@@ -300,5 +342,5 @@ for (const width of widths) {
     }
   }
 }
-console.log(flagged ? `\n걸린 곳 ${flagged}번 — 고치는 법은 references/styling.md 5절` : '\n걸린 곳 없음');
+console.log(flagged ? `\n걸린 곳 ${flagged}번 — 고치는 법은 references/styling.md 5절 · 대비는 2절` : '\n걸린 곳 없음');
 process.exit(0);

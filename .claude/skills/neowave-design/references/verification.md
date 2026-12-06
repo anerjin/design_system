@@ -57,7 +57,8 @@ node .claude/skills/neowave-design/scripts/sweep.mjs                       # 레
 node .claude/skills/neowave-design/scripts/sweep.mjs layout --widths 768   # 레이아웃만, 한 폭
 node .claude/skills/neowave-design/scripts/sweep.mjs --only NW-L-CALENDAR,NW-M-PHOTO-GALLERY
 ```
-찾는 것: 글자 폭으로 쪼그라든 core 부품(작음 · 가운데 쪼그라듦), 한두 글자씩 꺾인 글, 카드 밖으로 삐져나온 내용, 예제 가로 넘침, console.error · 예외.
+찾는 것: 글자 폭으로 쪼그라든 core 부품(작음 · 가운데 쪼그라듦), 한두 글자씩 꺾인 글, 카드 밖으로 삐져나온 내용, 예제 가로 넘침, console.error · 예외,
+개수 · 배지 글자의 대비 3 미만(`--mode light`와 `--mode dark`를 따로 — 고치는 법은 `styling.md` 2절 "개수 · 숫자 표시").
 처음 열린 상태만 본다 — 대화상자 · 서랍을 연 상태는 shot.mjs `--eval`로. 공용 CSS(core 배치 · site-frame · detail-page 같은 공용 틀)를 바꿨거나
 "가끔 화면이 이상하다"는 말을 들으면 돌린다. 고치는 법은 `styling.md` 5절.
 
