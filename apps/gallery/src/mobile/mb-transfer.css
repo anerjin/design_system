@@ -1,0 +1,242 @@
+/* NW-MB-TRANSFER 송금 — TransferScreen.tsx. 모든 클래스는 mb-transfer- 접두사.
+ *
+ * Motion
+ * - 단계는 공용 틀(mb-page)이 오른쪽에서 밀어 넣는다. 결과 화면은 core EmptyState가 떠오른다.
+ * - 금액 숫자는 바뀔 때마다 살짝 튄다(nw-pop, transform), 오류면 흔들린다(nw-shake).
+ * - 키패드 칸은 누르는 동안 스프링으로 눌린다(scale × --nw-motion). hover 바탕은 fine pointer에서만.
+ * Reduced motion: 거리 · scale × --nw-motion(0) — 바탕색만 바뀐다.
+ */
+
+.mb-transfer {
+  --mb-transfer-pad: 16px;
+}
+
+.mb-transfer-pad {
+  padding: var(--mb-transfer-pad);
+}
+
+.mb-transfer-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.mb-transfer-list {
+  padding-bottom: 16px;
+}
+
+.mb-transfer-name,
+.mb-transfer-sub {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mb-transfer-name {
+  font-size: var(--nw-text-base);
+  font-weight: var(--nw-weight-medium);
+}
+.mb-transfer-sub,
+.mb-transfer-note {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.mb-transfer-note {
+  margin: 0;
+}
+.mb-transfer-money {
+  font-size: var(--nw-text-sm);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--nw-weight-strong);
+  white-space: nowrap;
+}
+
+.mb-transfer-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--nw-radius-round);
+  background: var(--nw-elevated);
+  color: var(--nw-ink-muted);
+}
+.mb-transfer-icon[data-size='lg'] {
+  width: 56px;
+  height: 56px;
+}
+
+.mb-transfer-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.mb-transfer-check {
+  color: var(--nw-primary-strong);
+  animation: nw-pop var(--nw-spring-pop);
+}
+
+.mb-transfer-field {
+  display: grid;
+  gap: 6px;
+}
+
+/* ---- 금액 ---------------------------------------------------------------------------------- */
+.mb-transfer-amount {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 16px;
+  padding: var(--mb-transfer-pad) var(--mb-transfer-pad) 8px;
+}
+
+.mb-transfer-payee {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.mb-transfer-payee-text {
+  display: grid;
+  min-width: 0;
+}
+
+.mb-transfer-figure-wrap {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  min-height: 6.5rem;
+}
+.mb-transfer-figure {
+  font-size: var(--nw-text-3xl);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--nw-weight-strong);
+  line-height: 1.2;
+  animation: nw-pop var(--nw-spring-press);
+}
+.mb-transfer-figure[data-empty] {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-2xl);
+  font-weight: var(--nw-weight-medium);
+  animation: none;
+}
+.mb-transfer-figure[data-error] {
+  color: var(--nw-error-strong);
+  animation: nw-shake var(--nw-duration-slow) var(--nw-ease-out);
+}
+.mb-transfer-words {
+  min-height: 1.25rem;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-sm);
+}
+
+.mb-transfer-quick {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+/* 키패드는 화면 아래쪽에 붙는다(남는 높이를 위에 둔다) */
+.mb-transfer-keypad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: auto;
+}
+.mb-transfer-key {
+  display: grid;
+  place-items: center;
+  min-height: 3.5rem;
+  border: 0;
+  border-radius: var(--nw-radius-md);
+  background: transparent;
+  color: var(--nw-ink);
+  font: inherit;
+  font-size: var(--nw-text-2xl);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--nw-weight-medium);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color var(--nw-transition-fast),
+    scale var(--nw-spring-press);
+}
+.mb-transfer-key:active {
+  background: var(--nw-elevated);
+  scale: calc(1 - 0.06 * var(--nw-motion));
+}
+.mb-transfer-key:focus-visible {
+  outline: var(--nw-focus-width) solid var(--nw-focus-color);
+  outline-offset: calc(var(--nw-focus-offset) * -1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .mb-transfer-key:hover {
+    background: var(--nw-card-hover);
+  }
+}
+
+/* ---- 계좌번호 조회 -------------------------------------------------------------------------- */
+.mb-transfer-found {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border-radius: var(--nw-radius-box);
+  background: var(--nw-elevated);
+  animation: nw-rise-in var(--nw-transition-base);
+}
+.mb-transfer-found-text {
+  display: grid;
+  min-width: 0;
+}
+.mb-transfer-found > .nw-button {
+  grid-column: 1 / -1;
+}
+
+/* ---- 확인 · 결과 --------------------------------------------------------------------------- */
+.mb-transfer-confirm {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: 20px;
+}
+.mb-transfer-confirm > * {
+  justify-self: stretch;
+}
+.mb-transfer-confirm > :first-child {
+  justify-self: start;
+}
+.mb-transfer-question {
+  margin: 0;
+  font-size: var(--nw-text-xl);
+  font-weight: var(--nw-weight-medium);
+  line-height: 1.45;
+}
+.mb-transfer-question strong {
+  font-weight: var(--nw-weight-strong);
+}
+
+.mb-transfer-result {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  justify-items: center;
+  gap: 20px;
+  padding: 24px var(--mb-transfer-pad);
+  text-align: center;
+}
+.mb-transfer-result > .mb-transfer-receipt,
+.mb-transfer-result > .mb-transfer-stack {
+  justify-self: stretch;
+  text-align: start;
+}
+
+.mb-transfer-pin {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  padding-bottom: 8px;
+  text-align: center;
+}
