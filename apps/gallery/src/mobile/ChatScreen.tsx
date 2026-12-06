@@ -4,6 +4,7 @@ import {
   AppBar,
   AppBarAction,
   Avatar,
+  BottomSheet,
   Button,
   EmptyState,
   Icon,
@@ -12,6 +13,7 @@ import {
   List,
   Modal,
   SettingRow,
+  SwipeActions,
   Toggle,
   type DockItem,
 } from '@neowave/core';
@@ -85,6 +87,11 @@ export function ChatScreen() {
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [older, setOlder] = useState<Record<string, OlderState>>({});
   const [confirmClear, setConfirmClear] = useState(false);
+  /** 알림을 끈 대화 */
+  const [muted, setMuted] = useState<Record<string, boolean>>({});
+  /** ⋯ 메뉴를 연 대화 · 나가기를 확인하는 대화 */
+  const [menuFor, setMenuFor] = useState<string | null>(null);
+  const [leaveFor, setLeaveFor] = useState<string | null>(null);
   const [announcement, announce] = useAnnouncer();
   const olderFailed = useRef<Record<string, boolean>>({});
   const opened = useRef('');
@@ -130,7 +137,7 @@ export function ChatScreen() {
         heading.focus({ preventScroll: true });
       }
     }
-    else if (opened.current) homeRef.current?.querySelector<HTMLElement>(`[data-chat-id="${opened.current}"]`)?.closest('li')?.querySelector<HTMLElement>('button')?.focus({ preventScroll: true });
+    else if (opened.current) homeRef.current?.querySelector<HTMLElement>(`[data-chat-id="${opened.current}"]`)?.querySelector<HTMLElement>('.chat-contact')?.focus({ preventScroll: true });
   }, [room]);
 
   const open = (id: string) => {
@@ -191,6 +198,33 @@ export function ChatScreen() {
   ].sort((a, b) => Number(b.online) - Number(a.online) || a.name.localeCompare(b.name, 'ko'));
   const onlineCount = friends.filter((item) => item.online).length;
 
+  /* ---- 대화 한 줄의 동작 — 밀기(SwipeActions)와 ⋯ 메뉴가 같은 일을 한다 ---- */
+  /** 다음 칠(paint)에 그 대화 줄(없으면 검색칸)로 포커스 — 누른 단추가 사라지거나 대화상자가 닫힌 뒤 */
+  const focusRow = (id: string | undefined) =>
+    requestAnimationFrame(() => {
+      const row = id ? homeRef.current?.querySelector<HTMLElement>(`[data-chat-id="${id}"] .chat-contact`) : null;
+      (row ?? homeRef.current?.querySelector<HTMLElement>('input'))?.focus({ preventScroll: true });
+    });
+  const toggleMute = (item: ChatConversation) => {
+    const next = !muted[item.id];
+    setMuted((current) => ({ ...current, [item.id]: next }));
+    notify.success(next ? `${item.name} 대화 알림을 껐어요.` : `${item.name} 대화 알림을 켰어요.`);
+  };
+  const leave = (item: ChatConversation) => {
+    const at = chats.findIndex((entry) => entry.id === item.id);
+    const nextRow = chats[at + 1] ?? chats[at - 1];
+    // 단체 대화는 목록에서 빠지고, 1:1 대화는 내용만 지워진다(친구 탭에서 다시 시작)
+    setConversations((current) =>
+      item.members ? current.filter((entry) => entry.id !== item.id) : current.map((entry) => (entry.id === item.id ? { ...entry, unread: 0, messages: [] } : entry)),
+    );
+    setOlder((current) => ({ ...current, [item.id]: 'done' }));
+    setDrafts(({ [item.id]: _gone, ...rest }) => rest);
+    setMuted(({ [item.id]: _off, ...rest }) => rest);
+    setLeaveFor(null);
+    notify.success(`${item.name} 대화방에서 나왔어요.`);
+    focusRow(nextRow?.id);
+  };
+
   // 머리(core AppBar) — 탭 첫 화면은 큰 제목, 대화방은 이름 · 상태와 뒤로
   const bar: BarSpec = active
     ? {
@@ -207,13 +241,17 @@ export function ChatScreen() {
           title: '채팅',
           large: true,
           actions: (
-            <AppBarAction icon={<Icon name="pencil" size={22} />} label="새 대화" onClick={() => switchTab('friends')} />
+            <AppBarAction icon={<Icon name="square-pen" size={22} />} label="새 대화" onClick={() => switchTab('friends')} />
           ),
         }
       : tab === 'friends'
         ? { title: '친구', subtitle: `${friends.length}명 · 온라인 ${onlineCount}명`, large: true }
         : { title: '설정', large: true };
 
+  // 탭 배지는 알림을 켠 대화만 센다
+  const alertUnread = conversations.reduce((sum, item) => sum + (muted[item.id] ? 0 : item.unread), 0);
+  const menuItem = conversations.find((item) => item.id === menuFor);
+  const leaving = conversations.find((item) => item.id === leaveFor);
   const tabBar: DockItem[] | undefined = active
     ? undefined
     : [
@@ -222,8 +260,8 @@ export function ChatScreen() {
           icon: <Icon name="message-circle" size="1em" />,
           label: '채팅',
           active: tab === 'chats',
-          badge: totalUnread > 0 ? totalUnread : undefined,
-          badgeLabel: totalUnread > 0 ? `안 읽은 메시지 ${totalUnread}개` : undefined,
+          badge: alertUnread > 0 ? alertUnread : undefined,
+          badgeLabel: alertUnread > 0 ? `안 읽은 메시지 ${alertUnread}개` : undefined,
           onClick: () => switchTab('chats'),
         },
         { id: 'friends', icon: <Icon name="users" size="1em" />, label: '친구', active: tab === 'friends', onClick: () => switchTab('friends') },
@@ -290,7 +328,42 @@ export function ChatScreen() {
                   <ul className="mb-chat-list" aria-label="대화 목록">
                     {chats.map((item) => (
                       <li key={item.id} data-chat-id={item.id}>
-                        <ChatContactRow conversation={item} typing={typing[item.id]} showPreview={showPreview} size="md" onOpen={() => open(item.id)} />
+                        {/* 오른쪽으로 밀면 알림 끄기 · 켜기, 왼쪽으로 밀면 나가기(확인을 묻는다). 같은 동작이 ⋯ 메뉴에도 있다 */}
+                        <SwipeActions
+                          className="mb-chat-swipe"
+                          startActions={[
+                            {
+                              id: 'mute',
+                              label: muted[item.id] ? '알림 켜기' : '알림 끄기',
+                              icon: <Icon name={muted[item.id] ? 'bell' : 'bell-off'} size={18} />,
+                              color: 'primary',
+                              onAction: () => toggleMute(item),
+                            },
+                          ]}
+                          actions={[{ id: 'leave', label: '나가기', icon: <Icon name="log-out" size={18} />, color: 'error', onAction: () => setLeaveFor(item.id) }]}
+                        >
+                          <div className="mb-chat-row">
+                            <ChatContactRow
+                              conversation={item}
+                              typing={typing[item.id]}
+                              showPreview={showPreview}
+                              size="md"
+                              muted={muted[item.id]}
+                              onOpen={() => open(item.id)}
+                            />
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              shape="circle"
+                              className="mb-chat-more"
+                              aria-label={`${item.name} 대화 더보기`}
+                              aria-haspopup="dialog"
+                              onClick={() => setMenuFor(item.id)}
+                            >
+                              <Icon name="ellipsis" size={18} />
+                            </Button>
+                          </div>
+                        </SwipeActions>
                       </li>
                     ))}
                   </ul>
@@ -379,7 +452,7 @@ export function ChatScreen() {
                     items={[
                       {
                         id: 'read-all',
-                        leading: <Icon name="check" size={18} />,
+                        leading: <Icon name="check-check" size={18} />,
                         content: '모두 읽음으로 표시',
                         trailing: totalUnread ? <span className="mb-chat-person-sub">{totalUnread}개</span> : undefined,
                         disabled: !totalUnread,
@@ -418,6 +491,65 @@ export function ChatScreen() {
         }
       >
         모든 대화방의 메시지가 지워지고 되돌릴 수 없어요. 대화 상대는 그대로 남아요.
+      </Modal>
+
+      <BottomSheet open={!!menuItem} onClose={() => setMenuFor(null)} title={menuItem?.name ?? ''}>
+        {menuItem && (
+          <List
+            variant="plain"
+            items={[
+              {
+                id: 'mute',
+                leading: <Icon name={muted[menuItem.id] ? 'bell' : 'bell-off'} size={18} />,
+                content: muted[menuItem.id] ? '알림 켜기' : '알림 끄기',
+                onClick: () => {
+                  toggleMute(menuItem);
+                  setMenuFor(null);
+                },
+              },
+              {
+                id: 'leave',
+                leading: <Icon name="log-out" size={18} />,
+                content: '대화방 나가기',
+                tone: 'error',
+                onClick: () => {
+                  setMenuFor(null);
+                  setLeaveFor(menuItem.id);
+                },
+              },
+            ]}
+          />
+        )}
+      </BottomSheet>
+
+      <Modal
+        open={!!leaving}
+        onClose={() => {
+          setLeaveFor(null);
+          focusRow(leaving?.id);
+        }}
+        size="sm"
+        title={leaving ? `${leaving.name} 대화방에서 나갈까요?` : ''}
+        footer={
+          <>
+            <Button
+              variant="surface"
+              onClick={() => {
+                setLeaveFor(null);
+                focusRow(leaving?.id);
+              }}
+            >
+              취소
+            </Button>
+            <Button color="error" onClick={() => leaving && leave(leaving)}>
+              나가기
+            </Button>
+          </>
+        }
+      >
+        {leaving?.members
+          ? '대화 내용이 지워지고 목록에서 사라져요. 다시 들어오려면 초대를 받아야 해요.'
+          : '대화 내용이 지워지고 목록에서 사라져요. 친구 탭에서 다시 대화를 시작할 수 있어요.'}
       </Modal>
     </MobileApp>
   );

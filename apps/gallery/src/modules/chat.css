@@ -104,6 +104,17 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* name + muted bell — shrinks before the time does */
+.chat-contact-who {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.chat-contact-muted {
+  flex: none;
+  color: var(--nw-ink-muted);
+}
 .chat-contact-time {
   flex: none;
   color: var(--nw-ink-muted);

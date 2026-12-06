@@ -157,13 +157,15 @@ export interface ChatContactRowProps {
   showPreview?: boolean;
   /** sm 옆 칸 목록 · md 휴대폰 전체 폭 목록(아바타 48px, 누르는 곳 64px) @default 'sm' */
   size?: 'sm' | 'md';
+  /** 알림을 끈 대화 — 이름 옆 종 꺼짐 아이콘, 안 읽음 숫자는 회색 */
+  muted?: boolean;
   onOpen: () => void;
 }
 
 const CONTACT_SIZE = { sm: 'chat-contact--sm', md: 'chat-contact--md' } as const;
 const CONTACT_AVATAR = { sm: 'xs', md: 'sm' } as const;
 
-export function ChatContactRow({ conversation: item, typing, current, showPreview = true, size = 'sm', onOpen }: ChatContactRowProps) {
+export function ChatContactRow({ conversation: item, typing, current, showPreview = true, size = 'sm', muted = false, onOpen }: ChatContactRowProps) {
   const last = item.messages[item.messages.length - 1];
   const day = last && chatDayLabel(last.at);
   return (
@@ -171,7 +173,7 @@ export function ChatContactRow({ conversation: item, typing, current, showPrevie
       type="button"
       className={cx('chat-contact', CONTACT_SIZE[size])}
       aria-current={current || undefined}
-      aria-label={`${item.name}${item.unread ? `, 안 읽은 메시지 ${item.unread}개` : ''}${typing ? ', 입력 중' : ''}`}
+      aria-label={`${item.name}${muted ? ', 알림 꺼짐' : ''}${item.unread ? `, 안 읽은 메시지 ${item.unread}개` : ''}${typing ? ', 입력 중' : ''}`}
       onClick={onOpen}
     >
       <Avatar
@@ -182,7 +184,10 @@ export function ChatContactRow({ conversation: item, typing, current, showPrevie
       />
       <span className="chat-contact-body">
         <span className="chat-contact-line">
-          <strong className="chat-contact-name">{item.name}</strong>
+          <span className="chat-contact-who">
+            <strong className="chat-contact-name">{item.name}</strong>
+            {muted && <Icon name="bell-off" size={14} className="chat-contact-muted" aria-hidden="true" />}
+          </span>
           {last && <span className="chat-contact-time">{day === '오늘' ? clock(last.at) : day}</span>}
         </span>
         <span className="chat-contact-line">
@@ -200,7 +205,7 @@ export function ChatContactRow({ conversation: item, typing, current, showPrevie
             </span>
           )}
           {item.unread > 0 && (
-            <Badge key={item.unread} count={item.unread} size="sm" color="primary" className="chat-unread" aria-hidden="true" />
+            <Badge key={item.unread} count={item.unread} size="sm" color={muted ? 'neutral' : 'primary'} className="chat-unread" aria-hidden="true" />
           )}
         </span>
       </span>

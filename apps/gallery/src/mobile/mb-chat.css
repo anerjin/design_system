@@ -29,6 +29,21 @@
   list-style: none;
 }
 
+/* 대화 한 줄 — 밀면 알림 끄기(오른쪽) · 나가기(왼쪽)가 나온다(core SwipeActions). 같은 동작은 ⋯ 메뉴(BottomSheet)에도 */
+.mb-chat-swipe {
+  --nw-swipe-bg: var(--nw-canvas);
+  border-radius: var(--nw-radius-md);
+}
+.mb-chat-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+.mb-chat-more {
+  margin-inline-end: 4px;
+  color: var(--nw-ink-muted);
+}
+
 /* 친구 한 줄 — core List(plain, 누르는 행) 안의 이름 · 상태 두 줄 */
 .mb-chat-person {
   display: grid;
