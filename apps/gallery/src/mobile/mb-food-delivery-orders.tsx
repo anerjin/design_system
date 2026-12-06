@@ -109,7 +109,7 @@ export function DeliveryOrder({ order, address, onCancel, onReviewed, onReorder,
     <MobileBody>
       <MobileSection emphasis boxClassName="mb-food-delivery-status">
         <StoreThumb order={order} size={28} />
-        <h2 key={`${order.stage}-${!!order.cancelled}`} className="mb-food-delivery-status-now" aria-live="polite">
+        <h2 key={`${order.stage}-${!!order.cancelled}`} className="mb-food-delivery-status-now">
           {headline}
         </h2>
         <p className="mb-food-delivery-muted">{when}</p>

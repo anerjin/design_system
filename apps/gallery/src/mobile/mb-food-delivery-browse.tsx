@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { Badge, Button, EmptyState, Icon, Input, Join, List, Radio, Select } from '@neowave/core';
 import { ListingCard, ListingRating } from '../layouts/listing-card';
 import { ThumbArt } from '../layouts/thumb-art';
@@ -123,23 +123,30 @@ export interface DeliveryHomeProps {
   onOpenStore: (id: string) => void;
   orders: FoodOrder[];
   onOpenOrder: (id: string) => void;
+  /** 앱의 LiveRegion으로 알린다(useAnnouncer) */
+  onAnnounce: (message: string) => void;
 }
 
-export function DeliveryHome({ mode, onMode, liked, onToggleLike, onOpenStore, orders, onOpenOrder }: DeliveryHomeProps) {
+export function DeliveryHome({ mode, onMode, liked, onToggleLike, onOpenStore, orders, onOpenOrder, onAnnounce }: DeliveryHomeProps) {
   const [kind, setKind] = useState<StoreKind | 'all'>('all');
   const [sort, setSort] = useState<Sort>('default');
   const coming = orders.filter((order) => !isDone(order));
-  const stores = STORES.filter((store) => (kind === 'all' || store.kind === kind) && (mode === 'delivery' || store.pickupTime))
+  const storesFor = (next: StoreKind | 'all') =>
+    STORES.filter((store) => (next === 'all' || store.kind === next) && (mode === 'delivery' || store.pickupTime));
+  const stores = storesFor(kind)
     .sort(SORT_FN[sort])
     // 준비 중인 가게는 맨 뒤로
     .sort((a, b) => Number(b.open) - Number(a.open));
   const kindLabel = KINDS.find((entry) => entry.id === kind)?.label ?? '';
+  const title = `${mode === 'pickup' ? '포장할 수 있는' : '배달하는'} 가게 ${stores.length}곳`;
 
-  const title = (
-    <span aria-live="polite">
-      {mode === 'pickup' ? '포장할 수 있는' : '배달하는'} 가게 {stores.length}곳
-    </span>
-  );
+  // 종류를 바꾸면 몇 곳인지 알린다(포장 · 배달 전환은 앱이 알린다)
+  const chooseKind = (next: StoreKind | 'all') => {
+    setKind(next);
+    const label = next === 'all' ? '' : `${KINDS.find((entry) => entry.id === next)?.label} `;
+    const count = storesFor(next).length;
+    onAnnounce(count ? `${label}가게 ${count}곳` : `${label}가게가 없어요`);
+  };
 
   return (
     <MobileBody>
@@ -183,7 +190,7 @@ export function DeliveryHome({ mode, onMode, liked, onToggleLike, onOpenStore, o
               value={entry.id}
               label={entry.label}
               checked={kind === entry.id}
-              onChange={() => setKind(entry.id)}
+              onChange={() => chooseKind(entry.id)}
             />
           ))}
         </div>
@@ -202,7 +209,7 @@ export function DeliveryHome({ mode, onMode, liked, onToggleLike, onOpenStore, o
             title={`${mode === 'pickup' ? '포장할 수 있는' : '배달하는'} ${kindLabel} 가게가 없어요`}
             description={mode === 'pickup' ? '배달로 바꾸면 더 많은 가게가 보여요.' : '다른 종류를 골라 보세요.'}
             actions={
-              <Button size="sm" variant="surface" onClick={() => (mode === 'pickup' ? onMode('delivery') : setKind('all'))}>
+              <Button size="sm" variant="surface" onClick={() => (mode === 'pickup' ? onMode('delivery') : chooseKind('all'))}>
                 {mode === 'pickup' ? '배달로 보기' : '전체 보기'}
               </Button>
             }
@@ -224,9 +231,11 @@ export interface DeliverySearchProps {
   liked: string[];
   onToggleLike: (id: string) => void;
   onOpenStore: (id: string) => void;
+  /** 앱의 LiveRegion으로 알린다(useAnnouncer) */
+  onAnnounce: (message: string) => void;
 }
 
-export function DeliverySearch({ query, onQuery, mode, liked, onToggleLike, onOpenStore }: DeliverySearchProps) {
+export function DeliverySearch({ query, onQuery, mode, liked, onToggleLike, onOpenStore, onAnnounce }: DeliverySearchProps) {
   const q = query.trim();
   const matched: Record<string, string[]> = {};
   const found = q
@@ -238,6 +247,13 @@ export function DeliverySearch({ query, onQuery, mode, liked, onToggleLike, onOp
         return menus.length > 0 || `${store.name} ${store.category}`.includes(q);
       })
     : [];
+  // 결과 개수는 입력이 멈춘 뒤 한 번만(글자마다 읽지 않게)
+  const count = found.length;
+  useEffect(() => {
+    if (!q) return;
+    const timer = window.setTimeout(() => onAnnounce(count ? `‘${q}’ 가게 ${count}곳` : `‘${q}’ 가게가 없어요`), 600);
+    return () => window.clearTimeout(timer);
+  }, [q, count, onAnnounce]);
 
   return (
     <MobileBody>
@@ -262,7 +278,7 @@ export function DeliverySearch({ query, onQuery, mode, liked, onToggleLike, onOp
           </div>
         </MobileSection>
       ) : found.length ? (
-        <MobileSection title={<span aria-live="polite">‘{q}’ 가게 {found.length}곳</span>} box="none">
+        <MobileSection title={`‘${q}’ 가게 ${found.length}곳`} box="none">
           <StoreList stores={found} label={`‘${q}’ 찾은 가게`} mode={mode} liked={liked} onToggleLike={onToggleLike} onOpen={onOpenStore} matched={matched} />
         </MobileSection>
       ) : (

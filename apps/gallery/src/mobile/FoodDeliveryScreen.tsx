@@ -206,12 +206,12 @@ export function FoodDeliveryScreen() {
           }
         />
       );
-      body = <DeliveryHome mode={mode} onMode={changeMode} liked={liked} onToggleLike={toggleLike} onOpenStore={openStore} orders={orders} onOpenOrder={openOrder} />;
+      body = <DeliveryHome mode={mode} onMode={changeMode} liked={liked} onToggleLike={toggleLike} onOpenStore={openStore} orders={orders} onOpenOrder={openOrder} onAnnounce={announce} />;
       break;
     case 'search':
       showTabs = false;
       appBar = <AppBar title="찾기" onBack={back} actions={cartAction} />;
-      body = <DeliverySearch query={query} onQuery={setQuery} mode={mode} liked={liked} onToggleLike={toggleLike} onOpenStore={openStore} />;
+      body = <DeliverySearch query={query} onQuery={setQuery} onAnnounce={announce} mode={mode} liked={liked} onToggleLike={toggleLike} onOpenStore={openStore} />;
       break;
     case 'store': {
       const store = storeById(page.id) ?? cartStore ?? storeById(STARTER_STORE)!;
