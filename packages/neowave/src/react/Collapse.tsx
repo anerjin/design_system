@@ -3,6 +3,8 @@ import { cx } from './utils';
 
 export type CollapseIcon = 'arrow' | 'plus' | 'none';
 export type CollapseVariant = 'bordered' | 'ghost' | 'filled';
+export type CollapseSize = 'sm' | 'md';
+export type CollapseIconPosition = 'end' | 'start';
 
 const ICON: Record<CollapseIcon, string> = {
   arrow: 'nw-collapse--arrow',
@@ -14,6 +16,16 @@ const VARIANT: Record<CollapseVariant, string> = {
   bordered: 'nw-collapse--bordered',
   ghost: 'nw-collapse--ghost',
   filled: 'nw-collapse--filled',
+};
+
+const SIZE: Record<CollapseSize, string> = {
+  sm: 'nw-collapse--sm',
+  md: '',
+};
+
+const ICON_POSITION: Record<CollapseIconPosition, string> = {
+  end: '',
+  start: 'nw-collapse--icon-start',
 };
 
 // `title`은 HTML의 툴팁 속성과 이름이 겹치므로 걷어내고 새로 정의한다
@@ -33,6 +45,24 @@ export interface CollapseProps extends Omit<React.HTMLAttributes<HTMLDivElement>
    */
   variant?: CollapseVariant;
 
+  /**
+   * 크기 — sm은 좁은 패널 · 필터 사이드바용(낮은 줄, 작은 글자)
+   * @default 'md'
+   */
+  size?: CollapseSize;
+
+  /**
+   * 펼침 아이콘 자리 — start는 제목 앞(▸ 고급 옵션처럼 글 속 접기)
+   * @default 'end'
+   */
+  iconPosition?: CollapseIconPosition;
+
+  /** 제목 아래 한 줄 설명(흐린 본문 글자) */
+  description?: React.ReactNode;
+
+  /** 제목 줄 끝, 아이콘 앞 — 개수 · 상태 Badge · 요약 글자. 버튼은 넣지 않는다(줄 전체가 버튼이다) */
+  extra?: React.ReactNode;
+
   /** 열림 여부 (제어) */
   open?: boolean;
 
@@ -50,6 +80,8 @@ export interface CollapseProps extends Omit<React.HTMLAttributes<HTMLDivElement>
  *
  * 하나만 접었다 펴는 단순한 경우에 쓴다.
  * 여러 항목을 묶어 관리하려면 `Accordion`을 쓴다.
+ * 설정 묶음처럼 설명 · 상태가 붙으면 `description` · `extra`, 좁은 패널은 `size="sm"`,
+ * 글 속 "▸ 자세히"는 `iconPosition="start"` + `variant="ghost"`.
  *
  * @example
  * ```tsx
@@ -62,6 +94,10 @@ export const Collapse = forwardRef<HTMLDivElement, CollapseProps>(({
   title,
   icon = 'arrow',
   variant = 'bordered',
+  size = 'md',
+  iconPosition = 'end',
+  description,
+  extra,
   open,
   defaultOpen = false,
   onOpenChange,
@@ -85,6 +121,8 @@ export const Collapse = forwardRef<HTMLDivElement, CollapseProps>(({
         'nw-collapse',
         ICON[icon],
         VARIANT[variant],
+        SIZE[size],
+        ICON_POSITION[iconPosition],
         isOpen && 'is-open',
         className,
       )}
@@ -103,7 +141,15 @@ export const Collapse = forwardRef<HTMLDivElement, CollapseProps>(({
           }
         }}
       >
-        {title}
+        {description != null ? (
+          <span className="nw-collapse__heading">
+            <span className="nw-collapse__title">{title}</span>
+            <span className="nw-collapse__description">{description}</span>
+          </span>
+        ) : (
+          title
+        )}
+        {extra != null && <span className="nw-collapse__extra">{extra}</span>}
       </div>
       <div className="nw-collapse__panel">
         <div className="nw-collapse__content">{children}</div>

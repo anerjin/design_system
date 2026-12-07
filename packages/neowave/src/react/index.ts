@@ -108,7 +108,7 @@ export type {
 } from './ChatBubble';
 
 export { Collapse } from './Collapse';
-export type { CollapseProps, CollapseIcon, CollapseVariant } from './Collapse';
+export type { CollapseProps, CollapseIcon, CollapseVariant, CollapseSize, CollapseIconPosition } from './Collapse';
 
 export { Countdown, CountdownTimer } from './Countdown';
 export type { CountdownProps, CountdownTimerProps, CountdownTimerSize, CountdownVariant } from './Countdown';
