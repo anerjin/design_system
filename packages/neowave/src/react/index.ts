@@ -242,7 +242,7 @@ export { FilterBar, FilterChips } from './FilterBar';
 export type { FilterBarProps, FilterChip, FilterChipsProps } from './FilterBar';
 
 export { CodeInput } from './CodeInput';
-export type { CodeInputProps, CodeInputSize } from './CodeInput';
+export type { CodeInputProps, CodeInputSize, CodeInputVariant } from './CodeInput';
 
 export { Input, Textarea } from './Input';
 export type { InputProps, TextareaProps, FieldColor } from './Input';

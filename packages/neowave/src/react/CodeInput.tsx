@@ -9,8 +9,14 @@ const SIZE: Record<CodeInputSize, string> = {
   lg: 'nw-code-input--lg',
 };
 
-export interface CodeInputProps
-  extends Omit<React.HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue' | 'id'> {
+export type CodeInputVariant = 'boxes' | 'underline';
+
+const VARIANT: Record<CodeInputVariant, string> = {
+  boxes: '',
+  underline: 'nw-code-input--underline',
+};
+
+export interface CodeInputProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue' | 'id'> {
   /**
    * 자리 수
    * @default 6
@@ -48,16 +54,26 @@ export interface CodeInputProps
   name?: string;
   /** 처음 그릴 때 첫 칸에 포커스 */
   autoFocus?: boolean;
+  /** 친 글자를 ●로 가린다(송금 · 결제 비밀번호). 칸이 password 입력이 된다 */
+  mask?: boolean;
+  /** 몇 자리마다 끊어 보일지 — 3이면 123–456. 사이에 흐린 – 가 들어간다(읽지 않는다) */
+  groupSize?: number;
+  /**
+   * 칸 모양 — boxes는 테두리 상자, underline은 밑줄만(넓은 화면 · 조용한 폼)
+   * @default 'boxes'
+   */
+  variant?: CodeInputVariant;
 }
 
 const clean = (text: string, type: CodeInputProps['type']) =>
-  (type === 'alphanumeric' ? text.replace(/[^0-9a-z]/gi, '').toUpperCase() : text.replace(/\D/g, ''));
+  type === 'alphanumeric' ? text.replace(/[^0-9a-z]/gi, '').toUpperCase() : text.replace(/\D/g, '');
 
 /**
  * NEOWAVE CodeInput — `nw-code-input`
  *
  * 인증 코드(OTP) 입력. 한 칸에 한 글자, 입력하면 다음 칸으로, 붙여넣기·문자 자동 완성은 여러 칸을 한 번에 채운다.
  * Backspace는 빈 칸에서 앞 칸을 지우고, ←→·Home·End로 칸을 옮긴다. `ref`·`id`는 첫 칸에 간다.
+ * 비밀번호는 `mask`, 123–456처럼 끊어 보이려면 `groupSize`, 밑줄 칸은 `variant="underline"`.
  *
  * @example
  * ```tsx
@@ -81,6 +97,9 @@ export const CodeInput = forwardRef<HTMLInputElement, CodeInputProps>(
       id,
       name,
       autoFocus,
+      mask = false,
+      groupSize,
+      variant = 'boxes',
       className,
       style,
       ...props
@@ -146,53 +165,59 @@ export const CodeInput = forwardRef<HTMLInputElement, CodeInputProps>(
     return (
       <div
         role="group"
-        className={cx('nw-code-input', SIZE[size], invalid && 'nw-code-input--invalid', className)}
+        className={cx('nw-code-input', SIZE[size], VARIANT[variant], groupSize && 'nw-code-input--grouped', invalid && 'nw-code-input--invalid', className)}
         style={{ '--_n': length, ...style } as React.CSSProperties}
         {...props}
       >
         {chars.map((char, index) => (
-          <input
-            key={index}
-            ref={(node) => {
-              inputs.current[index] = node;
-              if (index !== 0) return;
-              if (typeof ref === 'function') ref(node);
-              else if (ref) (ref as React.MutableRefObject<HTMLInputElement | null>).current = node;
-            }}
-            id={index === 0 ? id : undefined}
-            className="nw-code-input__digit"
-            data-filled={char ? '' : undefined}
-            type="text"
-            inputMode={type === 'numeric' ? 'numeric' : 'text'}
-            autoComplete={index === 0 ? 'one-time-code' : 'off'}
-            autoCapitalize={type === 'alphanumeric' ? 'characters' : 'off'}
-            autoCorrect="off"
-            spellCheck={false}
-            autoFocus={index === 0 ? autoFocus : undefined}
-            pattern={type === 'numeric' ? '[0-9]*' : undefined}
-            aria-label={digitLabel(index)}
-            aria-invalid={invalid || undefined}
-            disabled={disabled}
-            value={char}
-            onChange={(event) => {
-              if ((event.nativeEvent as InputEvent).isComposing) return;
-              const text = clean(event.target.value, type);
-              if (!text) {
-                // 지웠으면 비우고, 받지 않는 글자(숫자 칸의 영문)면 그대로 둔다
-                if (char && !event.target.value) clear(index);
-                return;
-              }
-              // 한 글자를 바꿨으면 새 글자만, 붙여넣기·자동 완성처럼 여럿이면 이 칸부터 채운다
-              const many = text.length > 2 || (text.length === 2 && !char);
-              fill(index, many ? text : text.replace(char, '').slice(-1) || text.slice(-1));
-            }}
-            onKeyDown={(event) => onKeyDown(index, event)}
-            onPaste={(event) => {
-              event.preventDefault();
-              fill(index, event.clipboardData.getData('text'));
-            }}
-            onFocus={(event) => event.target.select()}
-          />
+          <React.Fragment key={index}>
+            {groupSize && index > 0 && index % groupSize === 0 && (
+              <span className="nw-code-input__separator" aria-hidden="true">
+                –
+              </span>
+            )}
+            <input
+              ref={(node) => {
+                inputs.current[index] = node;
+                if (index !== 0) return;
+                if (typeof ref === 'function') ref(node);
+                else if (ref) (ref as React.MutableRefObject<HTMLInputElement | null>).current = node;
+              }}
+              id={index === 0 ? id : undefined}
+              className="nw-code-input__digit"
+              data-filled={char ? '' : undefined}
+              type={mask ? 'password' : 'text'}
+              inputMode={type === 'numeric' ? 'numeric' : 'text'}
+              autoComplete={mask ? 'off' : index === 0 ? 'one-time-code' : 'off'}
+              autoCapitalize={type === 'alphanumeric' ? 'characters' : 'off'}
+              autoCorrect="off"
+              spellCheck={false}
+              autoFocus={index === 0 ? autoFocus : undefined}
+              pattern={type === 'numeric' ? '[0-9]*' : undefined}
+              aria-label={digitLabel(index)}
+              aria-invalid={invalid || undefined}
+              disabled={disabled}
+              value={char}
+              onChange={(event) => {
+                if ((event.nativeEvent as InputEvent).isComposing) return;
+                const text = clean(event.target.value, type);
+                if (!text) {
+                  // 지웠으면 비우고, 받지 않는 글자(숫자 칸의 영문)면 그대로 둔다
+                  if (char && !event.target.value) clear(index);
+                  return;
+                }
+                // 한 글자를 바꿨으면 새 글자만, 붙여넣기·자동 완성처럼 여럿이면 이 칸부터 채운다
+                const many = text.length > 2 || (text.length === 2 && !char);
+                fill(index, many ? text : text.replace(char, '').slice(-1) || text.slice(-1));
+              }}
+              onKeyDown={(event) => onKeyDown(index, event)}
+              onPaste={(event) => {
+                event.preventDefault();
+                fill(index, event.clipboardData.getData('text'));
+              }}
+              onFocus={(event) => event.target.select()}
+            />
+          </React.Fragment>
         ))}
         {name && <input type="hidden" name={name} value={value} />}
       </div>

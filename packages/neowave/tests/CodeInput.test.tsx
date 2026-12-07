@@ -77,4 +77,29 @@ describe('CodeInput', () => {
     expect(boxes()[0].value).toBe('K');
     expect(container.querySelector<HTMLInputElement>('input[type=hidden]')?.value).toBe('K');
   });
+
+  it('mask면 칸이 password 입력이고, 쳐도 값은 그대로 모인다', () => {
+    const onChange = vi.fn();
+    const { container } = render(<CodeInput aria-label="비밀번호" length={4} mask onChange={onChange} />);
+    const digits = Array.from(container.querySelectorAll<HTMLInputElement>('.nw-code-input__digit'));
+    expect(digits.every((digit) => digit.type === 'password')).toBe(true);
+    expect(digits[0].getAttribute('autocomplete')).toBe('off');
+    fireEvent.change(digits[0], { target: { value: '7' } });
+    expect(onChange).toHaveBeenLastCalledWith('7');
+  });
+
+  it('groupSize마다 읽지 않는 – 를 넣고, 칸 이동은 그대로', () => {
+    const { container } = render(<CodeInput aria-label="코드" length={6} groupSize={3} />);
+    const separators = container.querySelectorAll('.nw-code-input__separator');
+    expect(separators).toHaveLength(1);
+    expect(separators[0].getAttribute('aria-hidden')).toBe('true');
+    expect(separators[0].previousElementSibling).toBe(boxes()[2]);
+    fireEvent.change(boxes()[2], { target: { value: '5' } });
+    expect(document.activeElement).toBe(boxes()[3]);
+  });
+
+  it("variant='underline'은 루트 클래스", () => {
+    const { container } = render(<CodeInput aria-label="코드" variant="underline" />);
+    expect(container.firstElementChild?.classList.contains('nw-code-input--underline')).toBe(true);
+  });
 });

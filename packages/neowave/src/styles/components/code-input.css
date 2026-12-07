@@ -3,6 +3,13 @@
  * One box per character (OTP, verification code). Like Input, a box shows focus with its border
  * alone (--nw-field-focus), no outer ring.
  *
+ *   .nw-code-input              role="group" of one input per character
+ *     --sm | --md | --lg        box size
+ *     --underline               a bottom line per box instead of a box (no fill, no radius)
+ *     --grouped                 flex row with .nw-code-input__separator (–) between groups (groupSize)
+ *     --invalid                 error borders + one shake
+ *   .nw-code-input__digit       one character; [data-filled] once typed; type=password when masked
+ *
  * Motion: a filled box pops (nw-pop, spring-bounce, scale x --nw-motion in the keyframe);
  * an invalid code shakes the row once (nw-shake, distance x --nw-motion) and the borders turn
  * error — the shake replays whenever `invalid` comes back. Reduced motion: no pop or shake distance.
@@ -70,6 +77,33 @@
   .nw-code-input__digit:disabled {
     cursor: not-allowed;
     opacity: 0.6;
+  }
+
+  /* ---- Grouped: 123–456 ------------------------------------------- */
+  .nw-code-input--grouped {
+    display: flex;
+    align-items: center;
+  }
+  .nw-code-input--grouped > .nw-code-input__digit {
+    flex: 0 1 var(--_box);
+  }
+  .nw-code-input__separator {
+    flex: none;
+    color: var(--nw-ink-subtle);
+    font-size: var(--_fs);
+    line-height: 1;
+    user-select: none;
+  }
+
+  /* ---- Underline: a line per box ----------------------------------- */
+  .nw-code-input--underline > .nw-code-input__digit {
+    border-width: 0 0 calc(var(--nw-border-width) * 2);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .nw-code-input--underline > .nw-code-input__digit[data-filled] {
+    background: transparent;
   }
 
   .nw-code-input--invalid {
