@@ -21,6 +21,7 @@ import {
   Input,
   Join,
   Label,
+  Legend,
   Modal,
   Popover,
   PopoverContent,
@@ -643,14 +644,10 @@ export function CalendarModule() {
         ]}
       />
 
-      <ul className="calendar-legend" aria-label="일정 분류">
-        {categories.map((category) => (
-          <li key={category.id} data-cat={category.category}>
-            <Status fill="var(--calendar-tone)" aria-hidden="true" />
-            {category.label}
-          </li>
-        ))}
-      </ul>
+      <Legend
+        aria-label="일정 분류"
+        items={categories.map((category) => ({ key: category.id, label: category.label, color: `var(--nw-cat-${category.category})` }))}
+      />
       <LiveRegion message={announcement} />
 
       <Modal

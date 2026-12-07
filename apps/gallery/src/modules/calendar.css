@@ -19,22 +19,22 @@
 
 /* Event kind = category colour (--nw-cat-N; the number is in CalendarModule's `categories`) — shared by events,
    popovers (portaled), legend and form labels */
-:is(.calendar-event, .calendar-popover, .calendar-legend > li, .calendar-legend-item)[data-cat='1'] {
+:is(.calendar-event, .calendar-popover, .calendar-legend-item)[data-cat='1'] {
   --calendar-tone: var(--nw-cat-1);
 }
-:is(.calendar-event, .calendar-popover, .calendar-legend > li, .calendar-legend-item)[data-cat='2'] {
+:is(.calendar-event, .calendar-popover, .calendar-legend-item)[data-cat='2'] {
   --calendar-tone: var(--nw-cat-2);
 }
-:is(.calendar-event, .calendar-popover, .calendar-legend > li, .calendar-legend-item)[data-cat='3'] {
+:is(.calendar-event, .calendar-popover, .calendar-legend-item)[data-cat='3'] {
   --calendar-tone: var(--nw-cat-3);
 }
-:is(.calendar-event, .calendar-popover, .calendar-legend > li, .calendar-legend-item)[data-cat='4'] {
+:is(.calendar-event, .calendar-popover, .calendar-legend-item)[data-cat='4'] {
   --calendar-tone: var(--nw-cat-4);
 }
-:is(.calendar-event, .calendar-popover, .calendar-legend > li, .calendar-legend-item)[data-cat='5'] {
+:is(.calendar-event, .calendar-popover, .calendar-legend-item)[data-cat='5'] {
   --calendar-tone: var(--nw-cat-5);
 }
-:is(.calendar-event, .calendar-popover, .calendar-legend > li, .calendar-legend-item)[data-cat='6'] {
+:is(.calendar-event, .calendar-popover, .calendar-legend-item)[data-cat='6'] {
   --calendar-tone: var(--nw-cat-6);
 }
 
@@ -399,17 +399,7 @@ div.calendar-day-head {
 }
 
 /* ---- Legend ------------------------------------------------------------ */
-.calendar-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 16px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  color: var(--nw-ink-muted);
-  font-size: 12px;
-}
-.calendar-legend > li,
+/* 분류 범례는 core Legend — 여기는 일정 추가 폼의 분류 라디오 이름(점 + 글자)만 */
 .calendar-legend-item {
   display: inline-flex;
   align-items: center;
