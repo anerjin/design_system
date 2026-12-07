@@ -267,13 +267,6 @@
   animation: nw-shake var(--nw-duration-slow) var(--nw-ease-out);
 }
 
-/* Color swatches: core Swatch (the product's real colors, not theme colors) */
-.product-swatches {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
 .product-sizes {
   flex-wrap: wrap;
 }

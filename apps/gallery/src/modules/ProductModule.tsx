@@ -17,6 +17,7 @@ import {
   NumberInput,
   Progress,
   Swatch,
+  SwatchGroup,
   Rating,
   Select,
   Typography,
@@ -270,28 +271,23 @@ export function ProductModule() {
             무료 배송 · 오후 2시 전 주문 시 오늘 출발
           </p>
 
-          <fieldset className="product-option">
-            <legend>
-              색상 <span className="product-option-value">{colorLabel}</span>
-            </legend>
-            <div className="product-swatches">
-              {colors.map((item) => (
-                <Swatch
-                  key={item.id}
-                  size="lg"
-                  name={`${uid}-color`}
-                  value={item.id}
-                  color={item.swatch}
-                  label={item.label}
-                  checked={color === item.id}
-                  onChange={() => {
-                    setColor(item.id);
-                    if (size && soldOut[item.id]?.includes(size)) setSize(null);
-                  }}
-                />
-              ))}
-            </div>
-          </fieldset>
+          <SwatchGroup
+            className="product-option"
+            label="색상"
+            showValue
+            size="lg"
+            name={`${uid}-color`}
+            value={color}
+            onChange={(event) => {
+              const next = event.target.value;
+              setColor(next);
+              if (size && soldOut[next]?.includes(size)) setSize(null);
+            }}
+          >
+            {colors.map((item) => (
+              <Swatch key={item.id} value={item.id} color={item.swatch} label={item.label} />
+            ))}
+          </SwatchGroup>
 
           <fieldset className="product-option" data-invalid={sizeError > 0 || undefined}>
             <legend>
