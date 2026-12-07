@@ -836,18 +836,6 @@
 .team-chat-msg:first-child .team-chat-msg-actions {
   top: 2px;
 }
-.team-chat-picker {
-  display: grid;
-  grid-template-columns: repeat(5, 34px);
-  gap: 2px;
-  width: max-content;
-}
-.team-chat-picker .nw-dropdown__item {
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  padding: 0;
-}
 
 /* Jump to latest */
 .team-chat-jump {

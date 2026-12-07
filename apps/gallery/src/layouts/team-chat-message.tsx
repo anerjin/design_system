@@ -276,7 +276,7 @@ export function TcMessageRow({
         <Dropdown
           align="end"
           size="sm"
-          menuClassName="team-chat-picker"
+          columns={5}
           trigger={
             <Button variant="ghost" size="xs" shape="square" aria-label="반응 추가" title="반응 추가">
               <Icon name="smile-plus" size={16} aria-hidden="true" />
@@ -285,7 +285,7 @@ export function TcMessageRow({
           items={tcReactionSet.map((reaction) => ({
             key: reaction.icon,
             icon: <Icon name={reaction.icon} size={18} aria-hidden="true" />,
-            label: <span className="nw-sr-only">{reaction.label}</span>,
+            label: reaction.label,
             active: message.reactions.some((item) => item.icon === reaction.icon && item.users.includes(TC_ME)),
             onClick: () => onReact(message, reaction.icon),
           }))}

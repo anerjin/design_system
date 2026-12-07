@@ -452,12 +452,9 @@
 .meeting-controls-end {
   justify-content: flex-end;
 }
-.meeting-reaction-picker {
-  display: flex;
-  gap: 2px;
-}
-.meeting-reaction-picker > button {
+.meeting-reaction-emoji {
   font-size: 1.25rem;
+  line-height: 1;
 }
 
 /* ---- 끝난 뒤 --------------------------------------------------------------------- */

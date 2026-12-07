@@ -9,10 +9,6 @@ import {
   Indicator,
   Join,
   Modal,
-  Popover,
-  PopoverClose,
-  PopoverContent,
-  PopoverTrigger,
   Rating,
   ShortcutList,
   Status,
@@ -531,25 +527,26 @@ export function MeetingLayout() {
               </Button>
             </Control>
           )}
-          <Popover>
-            <PopoverTrigger render={<Button shape="circle" variant="surface" aria-label="반응 보내기" />}>
-              <Icon name="smile-plus" size={18} />
-            </PopoverTrigger>
-            <PopoverContent size="auto" side="top" aria-label="반응">
-              <div className="meeting-reaction-picker">
-                {REACTIONS.map((emoji) => (
-                  <PopoverClose
-                    key={emoji}
-                    render={<Button size="sm" variant="ghost" shape="square" />}
-                    aria-label={`${emoji} 반응`}
-                    onClick={() => react(emoji)}
-                  >
-                    {emoji}
-                  </PopoverClose>
-                ))}
-              </div>
-            </PopoverContent>
-          </Popover>
+          <Dropdown
+            placement="top"
+            align="center"
+            columns={REACTIONS.length}
+            trigger={
+              <Button shape="circle" variant="surface" aria-label="반응 보내기">
+                <Icon name="smile-plus" size={18} />
+              </Button>
+            }
+            items={REACTIONS.map((emoji) => ({
+              key: emoji,
+              icon: (
+                <span className="meeting-reaction-emoji" aria-hidden="true">
+                  {emoji}
+                </span>
+              ),
+              label: `${emoji} 반응`,
+              onClick: () => react(emoji),
+            }))}
+          />
           <Control label={myHand === null ? '손 들기' : '손 내리기'} keys={['H']}>
             <Button shape="circle" variant="surface" pressed={myHand !== null} aria-label="손 들기" onClick={toggleHand}>
               <Icon name="hand" size={18} />
