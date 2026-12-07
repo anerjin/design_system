@@ -359,13 +359,13 @@ export { Highlight } from './Highlight';
 export type { HighlightProps, HighlightMode, HighlightVariant } from './Highlight';
 
 export { RotatingText } from './RotatingText';
-export type { RotatingTextProps } from './RotatingText';
+export type { RotatingTextProps, RotatingTextEffect, RotatingTextEmphasis } from './RotatingText';
 
 export { ScrollProgress } from './ScrollProgress';
 export type { ScrollProgressProps, ScrollProgressPosition } from './ScrollProgress';
 
 export { ShimmeringText } from './ShimmeringText';
-export type { ShimmeringTextProps } from './ShimmeringText';
+export type { ShimmeringTextProps, ShimmeringTextTone, ShimmeringTextVariant } from './ShimmeringText';
 
 export { Shine } from './Shine';
 export type { ShineProps, ShineTrigger, ShineRadius } from './Shine';
@@ -377,4 +377,4 @@ export { Tilt } from './Tilt';
 export type { TiltProps } from './Tilt';
 
 export { TypingText } from './TypingText';
-export type { TypingTextProps } from './TypingText';
+export type { TypingTextProps, TypingTextCaret, TypingTextUnit } from './TypingText';

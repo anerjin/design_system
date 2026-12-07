@@ -2,6 +2,17 @@ import React, { forwardRef, useEffect, useMemo, useState } from 'react';
 import { useReducedMotion } from './motion';
 import { cx } from './utils';
 
+/** 커서 모양 — bar: 세로 막대 · block: 글자 칸 상자(터미널) · underline: 밑줄 */
+export type TypingTextCaret = 'bar' | 'block' | 'underline';
+/** 한 번에 치는 단위 — char: 글자 · word: 낱말(띄어쓰기까지) */
+export type TypingTextUnit = 'char' | 'word';
+
+const CARET: Record<TypingTextCaret, string | undefined> = {
+  bar: undefined,
+  block: 'nw-typing-text--caret-block',
+  underline: 'nw-typing-text--caret-underline',
+};
+
 export interface TypingTextProps extends Omit<React.HTMLAttributes<HTMLSpanElement>, 'children'> {
   /** 칠 문구. 배열이면 하나씩 치고 지우며 돌아간다 */
   text: string | string[];
@@ -29,6 +40,16 @@ export interface TypingTextProps extends Omit<React.HTMLAttributes<HTMLSpanEleme
    * @default true
    */
   caret?: boolean;
+  /**
+   * 커서 모양
+   * @default 'bar'
+   */
+  caretShape?: TypingTextCaret;
+  /**
+   * 한 번에 치는 단위. word면 speed는 낱말 하나의 간격
+   * @default 'char'
+   */
+  unit?: TypingTextUnit;
 }
 
 type Phase = 'typing' | 'holding' | 'deleting';
@@ -61,13 +82,19 @@ export const TypingText = forwardRef<HTMLSpanElement, TypingTextProps>(({
   delay = 0,
   loop,
   caret = true,
+  caretShape = 'bar',
+  unit = 'char',
   className,
   ...props
 }, ref) => {
   const reduced = useReducedMotion();
   const textKey = Array.isArray(text) ? text.join('\u0000') : text;
   // 인라인 배열이 렌더마다 새로 와도 내용이 같으면 같은 목록으로 본다
-  const texts = useMemo(() => (Array.isArray(text) ? text : [text]).map((item) => Array.from(item)), [textKey]);
+  // 치는 단위로 나눈다 — 낱말이면 띄어쓰기를 앞 낱말에 붙여 둔다
+  const texts = useMemo(
+    () => (Array.isArray(text) ? text : [text]).map((item) => (unit === 'word' ? item.match(/\S+\s*|\s+/g) ?? [] : Array.from(item))),
+    [textKey, unit],
+  );
   const cycle = loop ?? texts.length > 1;
 
   const [state, setState] = useState<TypingState>(INITIAL);
@@ -130,7 +157,7 @@ export const TypingText = forwardRef<HTMLSpanElement, TypingTextProps>(({
   const full = texts.map((chars) => chars.join('')).join(', ');
 
   return (
-    <span ref={ref} className={cx('nw-typing-text', className)} data-state={idle ? 'idle' : 'typing'} {...props}>
+    <span ref={ref} className={cx('nw-typing-text', CARET[caretShape], className)} data-state={idle ? 'idle' : 'typing'} {...props}>
       <span className="nw-typing-text__value" aria-hidden="true">
         {visible}
         {caret && <span className="nw-typing-text__caret" />}

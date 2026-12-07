@@ -16,6 +16,8 @@ const meta: Meta<typeof SlidingNumber> = {
         { name: 'value', type: 'number', description: '보여 줄 값' },
         { name: 'format', type: 'Intl.NumberFormatOptions', description: '자릿수 구분·소수·통화 …' },
         { name: 'locale', type: 'string | string[]', description: 'Intl.NumberFormat 로캘' },
+        { name: 'trend', type: 'boolean', defaultValue: 'false', description: '오르면 잠깐 success, 내리면 error 글자색 — 화살표 · 부호를 함께 둔다' },
+        { name: 'stagger', type: 'boolean', defaultValue: 'false', description: '자리마다 조금씩 늦게(오른쪽부터) 굴러간다' },
       ],
     },
   },
@@ -65,7 +67,7 @@ export const Counter: Story = {
   },
 };
 
-/** 소수와 부호가 있는 시세 — 바뀐 자리만 움직인다 */
+/** 소수와 부호가 있는 시세 — 바뀐 자리만 움직이고, 오르내림이 잠깐 색으로 보인다(trend) */
 export const Ticker: Story = {
   parameters: { layout: 'padded' },
   render: function TickerStory() {
@@ -85,11 +87,34 @@ export const Ticker: Story = {
       <div className="ex-card ex-stack ex-gap-1" style={{ width: 'fit-content' }}>
         <span className="ex-caption">NWV · 실시간</span>
         <span className="ex-text-3xl ex-strong">
-          <SlidingNumber value={price} locale="en-US" format={{ style: 'currency', currency: 'USD', minimumFractionDigits: 2 }} />
+          <SlidingNumber trend value={price} locale="en-US" format={{ style: 'currency', currency: 'USD', minimumFractionDigits: 2 }} />
         </span>
         <span className="ex-note">
           <SlidingNumber value={change} locale="en-US" format={{ signDisplay: 'always', minimumFractionDigits: 2 }} />%
         </span>
+      </div>
+    );
+  },
+};
+
+/** stagger — 자리마다 조금씩 늦게, 오른쪽 자리부터 굴러간다(주행 거리계) */
+export const Staggered: Story = {
+  parameters: { layout: 'padded' },
+  render: function StaggeredStory() {
+    const [visits, setVisits] = useState(128450);
+    return (
+      <div className="ex-stack ex-gap-3" style={{ width: 'fit-content' }}>
+        <span className="ex-text-3xl ex-strong">
+          <SlidingNumber stagger value={visits} locale="ko-KR" />
+        </span>
+        <div className="ex-row ex-gap-2">
+          <Button size="sm" variant="surface" onClick={() => setVisits((n) => n + 9999)}>
+            +9,999
+          </Button>
+          <Button size="sm" variant="surface" onClick={() => setVisits(128450)}>
+            처음 값
+          </Button>
+        </div>
       </div>
     );
   },

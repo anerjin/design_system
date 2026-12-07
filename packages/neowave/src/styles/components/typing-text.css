@@ -3,6 +3,7 @@
  * Characters are revealed by the component; CSS only draws the caret.
  * The caret is solid while typing (data-state='typing') and blinks when idle.
  * Reduced motion: the full text is rendered by the component and the caret stays solid.
+ * Caret shapes: bar (default), --caret-block (a cell-wide soft box, terminal), --caret-underline (a low bar).
  */
 @layer components {
   .nw-typing-text {
@@ -22,6 +23,21 @@
     background: currentColor;
   }
 
+  .nw-typing-text--caret-block .nw-typing-text__caret {
+    width: 0.56em;
+    height: 1.1em;
+    margin-inline-start: 0.04em;
+    vertical-align: -0.2em;
+    border-radius: 1px;
+    opacity: 0.55;
+  }
+  .nw-typing-text--caret-underline .nw-typing-text__caret {
+    width: 0.56em;
+    height: 0.1em;
+    margin-inline-start: 0.04em;
+    vertical-align: -0.12em;
+    border-radius: 1px;
+  }
   .nw-typing-text[data-state='idle'] .nw-typing-text__caret {
     animation: nw-typing-text-blink calc(var(--nw-duration-slow) * 2.4) steps(1, end) infinite;
   }

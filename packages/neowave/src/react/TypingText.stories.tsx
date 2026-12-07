@@ -17,6 +17,8 @@ const meta: Meta<typeof TypingText> = {
         { name: 'delay', type: 'number', defaultValue: '0', description: '시작 전 지연(ms)' },
         { name: 'loop', type: 'boolean', description: '배열이면 기본 true, 문자열이면 false' },
         { name: 'caret', type: 'boolean', defaultValue: 'true', description: '캐럿 표시' },
+        { name: 'caretShape', type: "'bar' | 'block' | 'underline'", defaultValue: 'bar', description: '세로 막대 · 글자 칸 상자(터미널) · 밑줄' },
+        { name: 'unit', type: "'char' | 'word'", defaultValue: 'char', description: '한 번에 치는 단위 — word면 speed는 낱말 간격' },
       ],
     },
   },
@@ -49,13 +51,43 @@ export const Cycling: Story = {
   ),
 };
 
-/** 고정폭 글꼴과 느린 속도 — 터미널 느낌 */
+/** 고정폭 글꼴 · 느린 속도 · 상자 커서(caretShape="block") — 터미널 느낌 */
 export const Terminal: Story = {
   parameters: { layout: 'padded' },
   render: () => (
     <div data-theme="neowave-dark" className="ex-box ex-p-6 ex-mono ex-max-lg" style={{ background: 'var(--nw-canvas)' }}>
       <span className="ex-muted">$ </span>
-      <TypingText text="npm install @neowave/core" speed={90} delay={400} />
+      <TypingText text="npm install @neowave/core" speed={90} delay={400} caretShape="block" />
+    </div>
+  ),
+};
+
+/** unit="word" — 긴 문장은 낱말 단위로 쳐서 읽기 편하게(AI 답변 흐름) */
+export const ByWord: Story = {
+  parameters: { layout: 'padded' },
+  render: () => (
+    <p className="ex-max-lg ex-text-lg" style={{ margin: 0 }}>
+      <TypingText
+        unit="word"
+        speed={140}
+        loop
+        pause={2600}
+        text="NEOWAVE는 회색 바탕 위에 상태 네 가지 색만 얹은 디자인 시스템이에요. 모든 컴포넌트에 움직임이 있어요."
+      />
+    </p>
+  ),
+};
+
+/** caretShape — 세로 막대(기본) · 상자 · 밑줄 */
+export const CaretShapes: Story = {
+  parameters: { layout: 'padded' },
+  render: () => (
+    <div className="ex-stack ex-gap-3 ex-text-xl">
+      {(['bar', 'block', 'underline'] as const).map((shape) => (
+        <span key={shape}>
+          <TypingText caretShape={shape} text={`커서 모양 ${shape}`} delay={300} />
+        </span>
+      ))}
     </div>
   ),
 };

@@ -13,6 +13,8 @@ const meta: Meta<typeof ShimmeringText> = {
       props: [
         { name: 'children', type: 'ReactNode', description: '문구' },
         { name: 'duration', type: 'number', defaultValue: '2000', description: '빛이 한 번 지나가는 시간(ms)' },
+        { name: 'tone', type: "'ink' | 'muted' | 'primary'", defaultValue: 'ink', description: '바탕 글자색 → 빛. muted는 회색 글자에 잉크 빛(생각하는 중)' },
+        { name: 'variant', type: "'band' | 'wave'", defaultValue: 'band', description: 'wave는 글자가 하나씩 밝아지며 살짝 떠오른다(문자열만)' },
       ],
     },
   },
@@ -61,5 +63,29 @@ export const OnDark: Story = {
         <ShimmeringText>모델이 생각하는 중…</ShimmeringText>
       </span>
     </div>
+  ),
+};
+
+/** tone — 잉크(기본) · 회색 글자에 잉크 빛(muted) · 주요 색 */
+export const Tones: Story = {
+  parameters: { layout: 'padded' },
+  render: () => (
+    <div className="ex-stack ex-gap-3 ex-text-lg">
+      <ShimmeringText>문서를 정리하는 중…</ShimmeringText>
+      <ShimmeringText tone="muted">모델이 생각하는 중…</ShimmeringText>
+      <ShimmeringText tone="primary">새 버전을 준비하는 중…</ShimmeringText>
+    </div>
+  ),
+};
+
+/** variant="wave" — 글자가 하나씩 밝아지며 물결처럼 떠오른다 */
+export const Wave: Story = {
+  parameters: { layout: 'padded' },
+  render: () => (
+    <span className="ex-text-xl ex-strong">
+      <ShimmeringText variant="wave" tone="muted" duration={1600}>
+        답변을 만드는 중…
+      </ShimmeringText>
+    </span>
   ),
 };

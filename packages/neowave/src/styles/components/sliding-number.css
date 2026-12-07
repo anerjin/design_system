@@ -6,6 +6,8 @@
  * --nw-motion, so reduced motion swaps digits instantly. Places that appear later (99 → 100)
  * unfold from width 0 and roll up from 0; [data-ready] keeps that off on first mount.
  * Width uses interpolate-size where supported; elsewhere new places simply appear.
+ * [data-trend=up|down] (trend prop): the text turns success/error-strong for a moment, then fades back.
+ * --stagger: each reel waits (--p − 1) × 45ms (place counted from the right) × --nw-motion.
  */
 @layer components {
   .nw-sliding-number {
@@ -19,6 +21,20 @@
 
   .nw-sliding-number__track {
     display: inline-block;
+  }
+  .nw-sliding-number {
+    transition: color var(--nw-duration-slow) var(--nw-ease-out);
+  }
+  .nw-sliding-number[data-trend='up'] {
+    color: var(--nw-success-strong);
+    transition-duration: var(--nw-duration-fast);
+  }
+  .nw-sliding-number[data-trend='down'] {
+    color: var(--nw-error-strong);
+    transition-duration: var(--nw-duration-fast);
+  }
+  .nw-sliding-number--stagger .nw-sliding-number__reel {
+    transition-delay: calc((var(--p, 1) - 1) * 45ms * var(--nw-motion));
   }
 
   .nw-sliding-number__digit,

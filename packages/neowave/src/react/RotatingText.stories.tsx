@@ -13,6 +13,8 @@ const meta: Meta<typeof RotatingText> = {
       props: [
         { name: 'words', type: 'string[]', description: '차례로 보여 줄 낱말' },
         { name: 'interval', type: 'number', defaultValue: '2500', description: '한 낱말이 머무는 시간(ms)' },
+        { name: 'effect', type: "'rise' | 'drop' | 'fade' | 'flip'", defaultValue: 'rise', description: '아래에서 올라옴 · 위에서 내려옴 · 겹쳐 바뀜 · 위아래로 뒤집힘' },
+        { name: 'emphasis', type: "'none' | 'box' | 'marker'", defaultValue: 'none', description: '주요 색 상자(폭이 낱말을 따라간다) · 형광펜 띠' },
       ],
     },
   },
@@ -34,7 +36,7 @@ export const Default: Story = {
   ),
 };
 
-/** 강조 상자 안에서 — 상자 너비가 낱말을 따라간다 */
+/** emphasis="box" — 주요 색 상자 안에서, 상자 너비가 낱말을 따라간다 */
 export const Boxed: Story = {
   parameters: { layout: 'padded' },
   render: () => (
@@ -43,15 +45,36 @@ export const Boxed: Story = {
       <RotatingText
         words={['Design', 'Motion', 'Accessibility', 'Tokens']}
         interval={1800}
-        style={{
-          padding: '0 0.35em',
-          borderRadius: 'var(--nw-radius-sm)',
-          background: 'var(--nw-primary)',
-          color: 'var(--nw-primary-content)',
-          boxSizing: 'content-box',
-        }}
+        emphasis="box"
       />
       을 다룹니다
     </p>
+  ),
+};
+
+/** emphasis="marker" — 랜딩 제목처럼 바뀌는 낱말에 형광펜 띠 */
+export const Marker: Story = {
+  parameters: { layout: 'padded' },
+  render: () => (
+    <h2 className="ex-text-3xl ex-strong" style={{ margin: 0 }}>
+      팀의 하루를 <RotatingText emphasis="marker" words={['가볍게', '빠르게', '함께']} interval={2200} /> 만드세요
+    </h2>
+  ),
+};
+
+/** effect — 아래에서 올라옴(기본) · 위에서 내려옴 · 겹쳐 바뀜 · 뒤집힘 */
+export const Effects: Story = {
+  parameters: { layout: 'padded' },
+  render: () => (
+    <div className="ex-stack ex-gap-3 ex-text-xl ex-strong">
+      {(['rise', 'drop', 'fade', 'flip'] as const).map((effect) => (
+        <p key={effect} className="ex-row ex-gap-2" style={{ margin: 0 }}>
+          <span className="ex-caption" style={{ width: '3.5rem' }}>{effect}</span>
+          <span>
+            더 <RotatingText effect={effect} words={['빠르게', '가볍게', '아름답게']} interval={2000} /> 만드세요
+          </span>
+        </p>
+      ))}
+    </div>
   ),
 };

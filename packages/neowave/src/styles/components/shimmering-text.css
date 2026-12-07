@@ -2,6 +2,8 @@
  *
  * A light band sweeps across the glyphs: a 250%-wide gradient clipped to the text moves from
  * off-left to off-right, so both loop ends show the plain ink color (no seam).
+ * Tones: --muted (ink-muted → ink, the "thinking" look), --primary (primary → its light mix).
+ * --wave: each __char (--i) brightens and lifts a little in turn — the same --_duration loop, delayed per glyph.
  * Override --_base / --_shine to change the two tones.
  * Reduced motion and forced colors: static --nw-ink-muted text (no sweep).
  */
@@ -25,6 +27,28 @@
     -webkit-text-fill-color: transparent;
     animation: nw-shimmering-text var(--_duration, 2s) var(--nw-ease-in-out) infinite;
   }
+  .nw-shimmering-text--muted {
+    --_base: var(--nw-ink-muted);
+    --_shine: var(--nw-ink);
+  }
+  .nw-shimmering-text--primary {
+    --_base: var(--nw-primary);
+    --_shine: color-mix(in srgb, var(--nw-primary) 40%, var(--nw-card));
+  }
+
+  /* wave: plain colored glyphs, each one takes its turn */
+  .nw-shimmering-text--wave {
+    background: none;
+    color: var(--_base);
+    -webkit-text-fill-color: currentColor;
+    animation: none;
+  }
+  .nw-shimmering-text__char {
+    display: inline-block;
+    white-space: pre;
+    animation: nw-shimmering-text-wave var(--_duration, 2s) var(--nw-ease-in-out) infinite;
+    animation-delay: calc(var(--i, 0) * 70ms);
+  }
 
   @media (prefers-reduced-motion: reduce) {
     .nw-shimmering-text {
@@ -32,6 +56,9 @@
       background: none;
       color: var(--nw-ink-muted);
       -webkit-text-fill-color: currentColor;
+    }
+    .nw-shimmering-text__char {
+      animation: none;
     }
   }
 
@@ -42,9 +69,24 @@
       color: CanvasText;
       -webkit-text-fill-color: currentColor;
     }
+    .nw-shimmering-text__char {
+      animation: none;
+    }
   }
 }
 
+@keyframes nw-shimmering-text-wave {
+  0%,
+  40%,
+  100% {
+    color: var(--_base);
+    translate: 0 0;
+  }
+  20% {
+    color: var(--_shine);
+    translate: 0 calc(var(--nw-motion) * -0.12em);
+  }
+}
 @keyframes nw-shimmering-text {
   from {
     background-position: 100% 0;

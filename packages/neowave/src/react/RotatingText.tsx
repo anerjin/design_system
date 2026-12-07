@@ -2,6 +2,25 @@ import React, { forwardRef, useEffect, useRef, useState } from 'react';
 import { useIsomorphicLayoutEffect } from './motion/shared';
 import { cx } from './utils';
 
+/** 낱말이 바뀌는 모양 — rise: 아래에서 올라오며 흐림이 걷힌다 · drop: 위에서 내려온다 · fade: 겹쳐 바뀐다 · flip: 위아래로 뒤집힌다 */
+export type RotatingTextEffect = 'rise' | 'drop' | 'fade' | 'flip';
+
+/** 낱말 강조 — box: 주요 색 상자(폭이 낱말을 따라간다) · marker: 글자 아래쪽 형광펜 띠 */
+export type RotatingTextEmphasis = 'none' | 'box' | 'marker';
+
+const EMPHASIS: Record<RotatingTextEmphasis, string | undefined> = {
+  none: undefined,
+  box: 'nw-rotating-text--box',
+  marker: 'nw-rotating-text--marker',
+};
+
+const EFFECT: Record<RotatingTextEffect, string | undefined> = {
+  rise: undefined,
+  drop: 'nw-rotating-text--drop',
+  fade: 'nw-rotating-text--fade',
+  flip: 'nw-rotating-text--flip',
+};
+
 export interface RotatingTextProps extends Omit<React.HTMLAttributes<HTMLSpanElement>, 'children'> {
   /** 차례로 바꿔 보여 줄 낱말 */
   words: string[];
@@ -10,6 +29,16 @@ export interface RotatingTextProps extends Omit<React.HTMLAttributes<HTMLSpanEle
    * @default 2500
    */
   interval?: number;
+  /**
+   * 바뀌는 모양
+   * @default 'rise'
+   */
+  effect?: RotatingTextEffect;
+  /**
+   * 낱말 강조 — box: 주요 색 상자(폭이 낱말을 따라 늘고 준다) · marker: 형광펜 띠(랜딩 제목)
+   * @default 'none'
+   */
+  emphasis?: RotatingTextEmphasis;
 }
 
 /** 나가는 낱말을 치우는 안전 시간(ms) — animationend가 오지 않을 때 */
@@ -31,6 +60,8 @@ const LEAVE_FALLBACK = 600;
 export const RotatingText = forwardRef<HTMLSpanElement, RotatingTextProps>(({
   words,
   interval = 2500,
+  effect = 'rise',
+  emphasis = 'none',
   className,
   style,
   ...props
@@ -83,7 +114,7 @@ export const RotatingText = forwardRef<HTMLSpanElement, RotatingTextProps>(({
   return (
     <span
       ref={ref}
-      className={cx('nw-rotating-text', className)}
+      className={cx('nw-rotating-text', EFFECT[effect], EMPHASIS[emphasis], className)}
       aria-live="off"
       data-ready={width !== null ? '' : undefined}
       style={width !== null ? { width: `${width}px`, ...style } : style}

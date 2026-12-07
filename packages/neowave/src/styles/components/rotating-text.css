@@ -6,9 +6,17 @@
  * the first measurement); overflow-x: clip turns a growing box into a reveal.
  * Distances use em so the move scales with the type size, and are multiplied by --nw-motion;
  * --nw-blur-sm is 0 under reduced motion → a plain crossfade.
+ * Effects set the start/end of one pair of keyframes: --_shift (em, + = from below), --_blur, --_turn (rotateX):
+ *   rise (default) · drop (from above) · fade (no move, no blur) · flip (turns over on X; the viewport adds perspective).
+ * Emphasis: --box (the word sits in a primary box; content-box sizing so the measured word width + padding fits),
+ * --marker (an accent-glow band over the lower part of the glyphs, as a highlighter pen).
  */
 @layer components {
   .nw-rotating-text {
+    --_shift: 0.45em;
+    --_blur: var(--nw-blur-sm);
+    --_turn: 0deg;
+
     position: relative; /* contains the sr-only sibling */
     display: inline-grid;
     overflow-x: clip;
@@ -36,20 +44,52 @@
     pointer-events: none;
     animation: nw-rotating-text-out var(--nw-duration-fast) var(--nw-ease-out) both;
   }
+
+  .nw-rotating-text--drop {
+    --_shift: -0.45em;
+  }
+  .nw-rotating-text--fade {
+    --_shift: 0em;
+    --_blur: 0px;
+  }
+  .nw-rotating-text--flip {
+    --_shift: 0em;
+    --_blur: 0px;
+    --_turn: 90deg;
+  }
+  .nw-rotating-text--flip > .nw-rotating-text__viewport {
+    perspective: 20em;
+  }
+  .nw-rotating-text--flip .nw-rotating-text__word {
+    backface-visibility: hidden;
+  }
+
+  .nw-rotating-text--marker {
+    background: linear-gradient(transparent 62%, var(--nw-accent-glow) 62% 94%, transparent 94%);
+  }
+  .nw-rotating-text--box {
+    box-sizing: content-box;
+    padding: 0.04em 0.32em 0.1em;
+    border-radius: var(--nw-radius-sm);
+    background: var(--nw-primary);
+    color: var(--nw-primary-content);
+    vertical-align: bottom;
+  }
 }
 
 @keyframes nw-rotating-text-in {
   from {
     opacity: 0;
-    translate: 0 calc(var(--nw-motion) * 0.45em);
-    filter: blur(var(--nw-blur-sm));
+    translate: 0 calc(var(--nw-motion) * var(--_shift, 0.45em));
+    rotate: x calc(var(--nw-motion) * var(--_turn, 0deg) * -1);
+    filter: blur(var(--_blur, var(--nw-blur-sm)));
   }
 }
-
 @keyframes nw-rotating-text-out {
   to {
     opacity: 0;
-    translate: 0 calc(var(--nw-motion) * -0.45em);
-    filter: blur(var(--nw-blur-sm));
+    translate: 0 calc(var(--nw-motion) * var(--_shift, 0.45em) * -1);
+    rotate: x calc(var(--nw-motion) * var(--_turn, 0deg));
+    filter: blur(var(--_blur, var(--nw-blur-sm)));
   }
 }
