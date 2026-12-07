@@ -238,8 +238,8 @@ export type { FileInputProps } from './FileInput';
 
 export { Filter } from './Filter';
 export type { FilterProps, FilterOption } from './Filter';
-export { FilterBar } from './FilterBar';
-export type { FilterBarProps } from './FilterBar';
+export { FilterBar, FilterChips } from './FilterBar';
+export type { FilterBarProps, FilterChip, FilterChipsProps } from './FilterBar';
 
 export { CodeInput } from './CodeInput';
 export type { CodeInputProps, CodeInputSize } from './CodeInput';

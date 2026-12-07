@@ -5,6 +5,11 @@
  *     (children)                   filters at their own width; Select / Input start at 10rem, not 20rem, and grow
  *                                  only a little (grow 1) — so they share a row of their own once they wrap
  *     .nw-filter-bar__actions      pushed to the end
+ *     .nw-filter-bar__chips        `chips` — a line of its own under the bar (usually FilterChips)
+ *   .nw-filter-bar--sticky         sticks to the scroller's top on the page background; a hairline appears
+ *                                  once the content scrolls under it (scroll-driven, where supported)
+ *
+ *   .nw-filter-chips               applied filters: closable outline Badges + '모두 지우기' (FilterChips)
  *
  * Narrow comes from wrapping alone: when the filters no longer fit beside the search, the search keeps the
  * first line and they share the next. The bar is deliberately NOT a size container — screens use unnamed
@@ -12,6 +17,7 @@
  *
  * Motion: none of its own. The bar only places controls; each keeps its own (focus, hover, the clear
  * button). Wrapping is instant on purpose — a sliding re-flow would trail behind the resize.
+ * A new chip pops in (nw-pop: scale × --nw-motion, spring); a removed one leaves at once.
  */
 @layer components {
   .nw-filter-bar {
@@ -48,4 +54,46 @@
     margin-inline-start: auto;
   }
 
+  .nw-filter-bar__chips {
+    flex: 1 0 100%;
+    min-width: 0;
+  }
+
+  /* ---- Sticky ------------------------------------------------------------- */
+  .nw-filter-bar--sticky {
+    position: sticky;
+    top: 0;
+    z-index: var(--nw-z-sticky);
+    padding-block: 0.625rem;
+    border-bottom: var(--nw-divider-width) solid transparent;
+    background: var(--nw-canvas);
+  }
+  @supports (animation-timeline: scroll()) {
+    .nw-filter-bar--sticky {
+      animation: nw-filter-bar-stuck linear both;
+      animation-timeline: scroll(nearest block);
+      animation-range: 0 2rem;
+    }
+  }
+  @keyframes nw-filter-bar-stuck {
+    to {
+      border-bottom-color: var(--nw-line);
+    }
+  }
+
+  /* ---- FilterChips -------------------------------------------------------- */
+  .nw-filter-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem 0.5rem;
+    margin: 0;
+    padding: 0;
+    font-size: var(--nw-text-xs);
+    list-style: none;
+  }
+  .nw-filter-chips > li {
+    display: inline-flex;
+    animation: nw-pop var(--nw-spring-pop);
+  }
 }
