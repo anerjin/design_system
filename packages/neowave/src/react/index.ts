@@ -72,7 +72,7 @@ export { Attachment } from './Attachment';
 export type { AttachmentProps, AttachmentSize, AttachmentTone } from './Attachment';
 
 export { Avatar, AvatarGroup, AvatarLabel, avatarInitials } from './Avatar';
-export type { AvatarProps, AvatarGroupProps, AvatarLabelProps, AvatarShape, AvatarSize } from './Avatar';
+export type { AvatarProps, AvatarGroupProps, AvatarLabelProps, AvatarShape, AvatarSize, AvatarStatus, AvatarRing } from './Avatar';
 
 export { Badge } from './Badge';
 export type { BadgeProps, BadgeVariant, BadgeCategory } from './Badge';

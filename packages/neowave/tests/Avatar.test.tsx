@@ -70,3 +70,32 @@ describe('AvatarLabel', () => {
     expect(root.classList.contains('nw-avatar-label--start')).toBe(true);
   });
 });
+
+describe('Avatar 형태', () => {
+  it('status away · busy는 각자 상태 점 클래스를 단다', () => {
+    const { container } = render(
+      <>
+        <Avatar initials="민지" status="away" />
+        <Avatar initials="도윤" status="busy" />
+      </>,
+    );
+    const [away, busy] = container.querySelectorAll('.nw-avatar');
+    expect(away.className).toContain('nw-avatar--away');
+    expect(busy.className).toContain('nw-avatar--busy');
+  });
+
+  it('ring은 true면 선택색, 숫자면 분류색 클래스를 더한다', () => {
+    const { container } = render(
+      <>
+        <Avatar initials="서준" ring />
+        <Avatar initials="하윤" ring={3} />
+        <Avatar initials="지우" />
+      </>,
+    );
+    const [plain, cat, none] = container.querySelectorAll('.nw-avatar');
+    expect(plain.className).toContain('nw-avatar--ring');
+    expect(plain.className).not.toContain('nw-avatar--ring-cat');
+    expect(cat.className).toContain('nw-avatar--ring-cat-3');
+    expect(none.className).not.toContain('nw-avatar--ring');
+  });
+});

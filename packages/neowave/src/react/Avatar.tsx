@@ -35,9 +35,25 @@ const PLACEHOLDER_COLOR: Record<Color, string> = {
   error: 'nw-avatar--error',
 };
 
-const STATUS: Record<'online' | 'offline', string> = {
+/** 접속 상태 — online 초록 · away(자리 비움) 노랑 · busy(다른 용무) 빨강 · offline 회색 */
+export type AvatarStatus = 'online' | 'away' | 'busy' | 'offline';
+/** 고리 색 — true는 선택색(말하는 중 · 고른 사람), 1~6은 분류색(함께 보는 사람마다 정한 색) */
+export type AvatarRing = boolean | 1 | 2 | 3 | 4 | 5 | 6;
+
+const STATUS: Record<AvatarStatus, string> = {
   online: 'nw-avatar--online',
+  away: 'nw-avatar--away',
+  busy: 'nw-avatar--busy',
   offline: 'nw-avatar--offline',
+};
+
+const RING_CATEGORY: Record<1 | 2 | 3 | 4 | 5 | 6, string> = {
+  1: 'nw-avatar--ring-cat-1',
+  2: 'nw-avatar--ring-cat-2',
+  3: 'nw-avatar--ring-cat-3',
+  4: 'nw-avatar--ring-cat-4',
+  5: 'nw-avatar--ring-cat-5',
+  6: 'nw-avatar--ring-cat-6',
 };
 
 /**
@@ -87,9 +103,15 @@ export interface AvatarProps extends React.HTMLAttributes<HTMLDivElement> {
   color?: Color;
 
   /**
-   * 접속 상태 표시 (online / offline)
+   * 접속 상태 점 (online · away · busy · offline). 색만으로 전하므로 상태 글은 주변 글이나 이름에 함께 쓴다
    */
-  status?: 'online' | 'offline';
+  status?: AvatarStatus;
+
+  /**
+   * 바깥 고리(카드색 틈 + 색 테두리). true는 선택색, 1~6은 분류색 — 동그라미 · rounded · square 모양을 따른다
+   * @default false
+   */
+  ring?: AvatarRing;
 
   /** 커스텀 내용 (이미지·이니셜 대신) */
   children?: React.ReactNode;
@@ -114,6 +136,7 @@ export const Avatar = forwardRef<HTMLDivElement, AvatarProps>(({
   name,
   color = 'neutral',
   status,
+  ring = false,
   className,
   children,
   ...props
@@ -131,6 +154,8 @@ export const Avatar = forwardRef<HTMLDivElement, AvatarProps>(({
         isPlaceholder && 'nw-avatar--placeholder',
         isPlaceholder && PLACEHOLDER_COLOR[color],
         status && STATUS[status],
+        ring !== false && 'nw-avatar--ring',
+        typeof ring === 'number' && RING_CATEGORY[ring],
         className,
       )}
       {...props}

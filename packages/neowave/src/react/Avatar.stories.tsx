@@ -39,7 +39,8 @@ const meta: Meta<typeof Avatar> = {
         { name: 'name', type: 'string', description: '사람 이름 — 이니셜을 만든다(한글 끝 두 글자, 라틴 단어 첫 글자)' },
         { name: 'size', type: '2xs | xs | sm | md | lg | xl', defaultValue: 'md', description: '2xs = 24px, 글 한 줄 옆' },
         { name: 'shape', type: 'circle | rounded | square | squircle', defaultValue: 'circle' },
-        { name: 'status', type: 'online | offline', description: '오른쪽 위 접속 상태 점' },
+        { name: 'status', type: 'online | away | busy | offline', description: '오른쪽 위 접속 상태 점(자리 비움 노랑 · 다른 용무 빨강)' },
+        { name: 'ring', type: 'boolean | 1 – 6', defaultValue: 'false', description: '바깥 고리 — true 선택색, 숫자는 분류색(함께 보는 사람)' },
       ],
     },
   },
@@ -111,12 +112,14 @@ export const Placeholder: Story = {
   ),
 };
 
-/** 접속 상태는 online / offline 두 가지다 */
+/** 접속 상태 — online · away(자리 비움) · busy(다른 용무) · offline */
 export const Status: Story = {
   parameters: { layout: 'padded' },
   render: () => (
     <div className="ex-row ex-gap-4">
       <Avatar initials="서준" color="primary" status="online" alt="접속 중" />
+      <Avatar initials="민지" color="neutral" status="away" alt="자리 비움" />
+      <Avatar initials="도윤" color="neutral" status="busy" alt="다른 용무 중" />
       <Avatar initials="하윤" color="neutral" status="offline" alt="오프라인" />
       <Avatar src={PHOTO} status="online" alt="접속 중" />
     </div>
@@ -176,6 +179,27 @@ export const Label: Story = {
         title="박도윤"
         description="디자인 시스템 v3 문서에 댓글을 남겼습니다 — 토큰 이름을 한 번 더 확인해 주세요."
       />
+    </div>
+  ),
+};
+
+/** ring — 바깥 고리. true는 선택색(말하는 중), 숫자는 분류색(문서를 함께 보는 사람마다 정한 색) */
+export const Ring: Story = {
+  parameters: { layout: 'padded' },
+  render: () => (
+    <div className="ex-stack ex-gap-4">
+      <div className="ex-row ex-gap-4 ex-items-center">
+        <Avatar size="sm" initials="서준" color="primary" ring />
+        <Avatar size="sm" src={PHOTO} alt="하윤" ring status="online" />
+        <Avatar size="sm" shape="rounded" initials="민지" ring />
+        <span className="ex-caption">ring — 선택색</span>
+      </div>
+      <div className="ex-row ex-gap-4 ex-items-center">
+        {([1, 2, 3, 4, 5, 6] as const).map((n) => (
+          <Avatar key={n} size="xs" initials={['서준', '하윤', '민지', '도윤', '지우', '시아'][n - 1]} ring={n} />
+        ))}
+        <span className="ex-caption">ring={'{1–6}'} — 분류색</span>
+      </div>
     </div>
   ),
 };

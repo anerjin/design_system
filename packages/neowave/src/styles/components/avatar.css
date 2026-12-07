@@ -4,7 +4,8 @@
  *     --2xs | --xs … --xl                    diameter (--_size: 24–96px) + initials size (--_fs)
  *     --circle | --rounded | --square | --squircle
  *     --placeholder + --neutral … --error    initials fill
- *     --online | --offline                   status dot
+ *     --online | --away | --busy | --offline status dot
+ *     --ring (+ --ring-cat-1…6)              outer ring: a card-coloured gap, then --_ring (selected-strong or --nw-cat-N)
  *   .nw-avatar__frame                        clipped shape that holds the image or initials
  *   .nw-avatar__image
  *   .nw-avatar__initials
@@ -143,10 +144,16 @@
   .nw-avatar--online {
     --_status: var(--nw-success);
   }
+  .nw-avatar--away {
+    --_status: var(--nw-warning);
+  }
+  .nw-avatar--busy {
+    --_status: var(--nw-error);
+  }
   .nw-avatar--offline {
     --_status: var(--nw-ink-subtle);
   }
-  .nw-avatar:where(.nw-avatar--online, .nw-avatar--offline)::after {
+  .nw-avatar:where(.nw-avatar--online, .nw-avatar--away, .nw-avatar--busy, .nw-avatar--offline)::after {
     content: '';
     position: absolute;
     top: 7%;
@@ -157,6 +164,36 @@
     border-radius: var(--nw-radius-round);
     background: var(--_status);
     box-shadow: var(--nw-ring-cutout);
+  }
+
+  /* ---- Ring ----------------------------------------------------------- */
+  .nw-avatar--ring {
+    --_ring: var(--nw-selected-strong);
+    --_ring-width: clamp(2px, calc(var(--_size) * 0.07), 4px);
+
+    border-radius: var(--_radius);
+    box-shadow:
+      var(--nw-ring-cutout),
+      0 0 0 calc(2px + var(--_ring-width)) var(--_ring);
+    transition: box-shadow var(--nw-transition-fast);
+  }
+  .nw-avatar--ring-cat-1 {
+    --_ring: var(--nw-cat-1);
+  }
+  .nw-avatar--ring-cat-2 {
+    --_ring: var(--nw-cat-2);
+  }
+  .nw-avatar--ring-cat-3 {
+    --_ring: var(--nw-cat-3);
+  }
+  .nw-avatar--ring-cat-4 {
+    --_ring: var(--nw-cat-4);
+  }
+  .nw-avatar--ring-cat-5 {
+    --_ring: var(--nw-cat-5);
+  }
+  .nw-avatar--ring-cat-6 {
+    --_ring: var(--nw-cat-6);
   }
 
   /* ---- Group ---------------------------------------------------------- */
