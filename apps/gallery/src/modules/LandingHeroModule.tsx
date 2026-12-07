@@ -109,7 +109,7 @@ export function LandingHeroModule() {
           <h3 className="landing-hero-title">
             디자인부터 배포까지
             <br />
-            <RotatingText words={words} interval={2400} className="landing-hero-word" /> 만드세요
+            <RotatingText words={words} interval={2400} emphasis="marker" /> 만드세요
           </h3>
 
           <p className="landing-hero-lead">

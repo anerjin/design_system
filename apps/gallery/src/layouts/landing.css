@@ -412,9 +412,6 @@
   line-height: 1.14;
   letter-spacing: var(--nw-tracking-display);
 }
-.landing-intro-word {
-  background: linear-gradient(transparent 64%, var(--nw-accent-glow) 64% 92%, transparent 92%);
-}
 .landing-intro-lead {
   max-width: 620px;
   margin: 0;

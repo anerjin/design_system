@@ -125,9 +125,6 @@
   letter-spacing: var(--nw-tracking-display);
   word-break: keep-all;
 }
-.landing-hero-word {
-  background: linear-gradient(transparent 62%, var(--nw-accent-glow) 62% 94%, transparent 94%);
-}
 .landing-hero-lead {
   max-width: 520px;
   margin: 0;

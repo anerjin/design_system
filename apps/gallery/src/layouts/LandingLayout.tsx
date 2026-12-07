@@ -460,7 +460,7 @@ export function LandingLayout() {
           >
             흩어진 팀의 일을
             <br />
-            <RotatingText words={landingHeadlineWords} interval={2800} className="landing-intro-word" /> 이어 가세요
+            <RotatingText words={landingHeadlineWords} interval={2800} emphasis="marker" /> 이어 가세요
           </h1>
           <p className="landing-intro-lead" data-reveal style={{ '--i': 2 } as CSSProperties}>
             회의에서 나온 결정은 할 일로, 할 일은 주간 보고로. 릴레이는 회의록·문서·보드·일정을 하나로 이어 팀이
