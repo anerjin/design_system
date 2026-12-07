@@ -1,6 +1,7 @@
 import React, { forwardRef, useRef } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { Alert, type AlertProps } from './Alert';
+import { Button } from './Button';
 import { useSwipeDismiss, type SwipeDirection } from './motion';
 import { cx } from './utils';
 
@@ -62,6 +63,14 @@ Toast.displayName = 'Toast';
 /* 명령형 API                                                          */
 /* ------------------------------------------------------------------ */
 
+/** 토스트의 버튼 하나 — 되돌리기 · 다시 시도 · 보기 */
+export interface ToastAction {
+  /** 버튼 글 */
+  label: React.ReactNode;
+  /** 누르면 부르고, 그다음 토스트가 닫힌다 */
+  onClick: () => void;
+}
+
 export interface ToastOptions extends Omit<AlertProps, 'visible' | 'dismissible'> {
   /**
    * 화면 안에서의 위치
@@ -80,11 +89,31 @@ export interface ToastOptions extends Omit<AlertProps, 'visible' | 'dismissible'
    * @default 4000
    */
   autoClose?: number;
+
+  /**
+   * 버튼 하나(“되돌리기”). 누르면 `onClick` 뒤에 토스트가 닫힌다 — 핸들을 잡아 두고 직접 닫지 않아도 된다.
+   * `actions`와 함께 주면 그 뒤에 붙는다
+   */
+  action?: ToastAction;
 }
 
-interface ToastHandle {
+/** 떠 있는 토스트를 바꿀 때의 값 — 위치는 바꿀 수 없다 */
+export type ToastUpdate = Omit<ToastOptions, 'placement'>;
+
+export interface ToastHandle {
   id: string;
+  /** 닫는다(onClose 한 번) */
   close: () => void;
+  /** 떠 있는 토스트의 글 · 색 · 아이콘 · 자동 닫힘을 바꾼다(주지 않은 값은 그대로). 닫힌 뒤에는 아무 일도 없다 */
+  update: (options: ToastUpdate) => void;
+}
+
+/** `toast.promise`의 글 — 결과로 글을 만들려면 함수 */
+export interface ToastPromiseMessages<T> {
+  /** 기다리는 동안 — 돌아가는 표시와 함께, 저절로 닫히지 않는다 */
+  loading: React.ReactNode;
+  success: React.ReactNode | ((value: T) => React.ReactNode);
+  error: React.ReactNode | ((reason: unknown) => React.ReactNode);
 }
 
 /** 위치별 컨테이너를 한 번만 만들어 재사용한다 */
@@ -162,13 +191,7 @@ function unmount(id: string) {
   if (!element.firstElementChild) finish();
 }
 
-function show({
-  placement = 'bottom-end',
-  dismissible = true,
-  autoClose = 4000,
-  onClose,
-  ...alertProps
-}: ToastOptions): ToastHandle {
+function show({ placement = 'bottom-end', ...options }: ToastOptions): ToastHandle {
   const id = `toast-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
   const element = document.createElement('div');
   getContainer(placement).appendChild(element);
@@ -178,11 +201,33 @@ function show({
   // 토스트마다 한 번만 닫는다. 자동으로 닫힌 뒤 handle.close()나 closeAll()을 불러도
   // onClose가 다시 불리지 않는다.
   let closed = false;
+  /** 지금 보이는 값 — update가 덮어쓴다 */
+  let current: ToastUpdate = options;
   const render = (visible: boolean) => {
+    const { dismissible = true, autoClose = 4000, onClose: _onClose, action, actions, ...alertProps } = current;
     root.render(
       <SwipeToDismiss slot={element} placement={placement} onDismiss={close}>
         <Alert
           {...alertProps}
+          actions={
+            action ? (
+              <>
+                {actions}
+                <Button
+                  size="xs"
+                  variant="ghost"
+                  onClick={() => {
+                    action.onClick();
+                    close();
+                  }}
+                >
+                  {action.label}
+                </Button>
+              </>
+            ) : (
+              actions
+            )
+          }
           dismissible={dismissible}
           autoClose={autoClose > 0 ? autoClose : undefined}
           visible={visible}
@@ -194,15 +239,44 @@ function show({
   function close() {
     if (closed) return;
     closed = true;
-    onClose?.();
+    current.onClose?.();
     // 밖에서 닫을 때(handle.close, closeAll)도 Alert가 자기 퇴장을 보이도록 visible을 내린다
     render(false);
     unmount(id);
   }
+  const update = (next: ToastUpdate) => {
+    if (closed) return;
+    current = { ...current, ...next };
+    render(true);
+  };
   mounted.set(id, { root, element, close });
   render(true);
 
-  return { id, close };
+  return { id, close, update };
+}
+
+/** 기다리는 동안의 아이콘 — Loading의 회전 표시(reduced motion이면 깜빡임) */
+const SPINNER = <span className="nw-loading nw-loading--spinner nw-loading--xs" />;
+
+/**
+ * 할 일이 끝날 때까지 “…하는 중” 토스트를 띄우고, 끝나면 같은 자리에서 성공 · 실패로 바꾼다.
+ * 기다리는 동안은 저절로 닫히지 않고 닫기 버튼도 없다. 바뀐 글은 role="alert"라 다시 읽힌다.
+ */
+function promise<T>(task: Promise<T>, messages: ToastPromiseMessages<T>, options: ToastOptions = {}): ToastHandle {
+  const handle = show({ ...options, description: messages.loading, icon: SPINNER, autoClose: 0, dismissible: false });
+  const settle = (color: 'success' | 'error', description: React.ReactNode) =>
+    handle.update({
+      color,
+      icon: options.icon,
+      description,
+      autoClose: options.autoClose ?? 4000,
+      dismissible: options.dismissible ?? true,
+    });
+  task.then(
+    (value) => settle('success', typeof messages.success === 'function' ? messages.success(value) : messages.success),
+    (reason: unknown) => settle('error', typeof messages.error === 'function' ? messages.error(reason) : messages.error),
+  );
+  return handle;
 }
 
 const withColor = (color: AlertProps['color']) =>
@@ -216,11 +290,14 @@ const withColor = (color: AlertProps['color']) =>
  * ```ts
  * toast.success('저장했습니다');
  * toast.error('업로드에 실패했습니다', { placement: 'top-center' });
+ * toast.info('파일을 삭제했습니다', { action: { label: '되돌리기', onClick: restore } });
+ * toast.promise(save(), { loading: '저장하는 중…', success: '저장했습니다', error: '저장하지 못했습니다' });
  * toast.closeAll();
  * ```
  */
 export const toast = {
   show,
+  promise,
   info: withColor('info'),
   success: withColor('success'),
   warning: withColor('warning'),

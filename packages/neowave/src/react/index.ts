@@ -213,7 +213,7 @@ export { Skeleton, SkeletonText } from './Skeleton';
 export type { SkeletonProps, SkeletonTextProps } from './Skeleton';
 
 export { Toast, toast } from './Toast';
-export type { ToastProps, ToastPlacement, ToastOptions } from './Toast';
+export type { ToastProps, ToastPlacement, ToastOptions, ToastAction, ToastHandle, ToastUpdate, ToastPromiseMessages } from './Toast';
 
 export { Tooltip, TooltipShortcut } from './Tooltip';
 export type { TooltipProps, TooltipPlacement, TooltipAlign, TooltipShortcutProps } from './Tooltip';
