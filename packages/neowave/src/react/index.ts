@@ -180,7 +180,7 @@ export { Pagination } from './Pagination';
 export type { PaginationProps, PaginationAlign } from './Pagination';
 
 export { Steps } from './Steps';
-export type { StepsProps, StepItem, StepsDirection } from './Steps';
+export type { StepsProps, StepItem, StepsDirection, StepStatus, StepsSize } from './Steps';
 
 export { StepPanel } from './StepPanel';
 export type { StepPanelProps, StepPanelDirection, StepPanelTransition } from './StepPanel';

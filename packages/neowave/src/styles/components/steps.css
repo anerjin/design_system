@@ -8,7 +8,10 @@
  *     [aria-current='step']          current step: soft ring around the marker
  *     [data-content]                 marker shows this text instead of the number
  *   .nw-steps__step--icon            marker is the .nw-steps__icon element instead of ::after
- *   .nw-steps__icon / __label
+ *   .nw-steps__icon / __label / __description (small line under the label)
+ *   .nw-steps--sm                    1.5rem marker, 13px text (inside a card or side pane)
+ *   .nw-steps__step--error | --warning   status tone on that step (--_tone), marker shows '!'
+ *   .nw-steps__step--loading         marker holds a spinner (nw-loading, reduced: its own fallback)
  *
  * Visual reference: neowave.one `.process-step__number` (ring on hover) and the
  * dark-gray accent process line.
@@ -188,4 +191,55 @@
   .nw-steps--success { --_tone: var(--nw-success); --_on-tone: var(--nw-success-content); }
   .nw-steps--warning { --_tone: var(--nw-warning); --_on-tone: var(--nw-warning-content); }
   .nw-steps--error { --_tone: var(--nw-error); --_on-tone: var(--nw-error-content); }
+
+  /* ---- Description ------------------------------------------------------ */
+  .nw-steps__description {
+    display: block;
+    margin-top: 1px;
+    color: var(--nw-ink-muted);
+    font-size: var(--nw-text-xs);
+    font-weight: var(--nw-weight-body);
+    line-height: var(--nw-text-xs-leading);
+  }
+
+  /* ---- Size ------------------------------------------------------------- */
+  .nw-steps--sm {
+    --_marker: 1.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+  .nw-steps--sm > .nw-steps__step {
+    row-gap: 0.5rem;
+    min-width: 4.5rem;
+  }
+  .nw-steps--sm > .nw-steps__step::after,
+  .nw-steps--sm > .nw-steps__step > .nw-steps__icon {
+    font-size: 0.6875rem;
+  }
+  .nw-steps--sm.nw-steps--vertical > .nw-steps__step {
+    grid-template-rows: minmax(2.75rem, auto);
+    column-gap: 0.625rem;
+  }
+
+  /* ---- Status (one step) ----------------------------------------------- */
+  .nw-steps > .nw-steps__step--error {
+    --_tone: var(--nw-error);
+    --_on-tone: var(--nw-error-content);
+  }
+  .nw-steps > .nw-steps__step--warning {
+    --_tone: var(--nw-warning);
+    --_on-tone: var(--nw-warning-content);
+  }
+  /* Not reached yet, the marker still shows the status in its ring */
+  .nw-steps__step--error:not(.is-active)::after {
+    border-color: var(--_tone);
+    color: var(--nw-error-strong);
+  }
+  .nw-steps__step--warning:not(.is-active)::after {
+    border-color: var(--_tone);
+    color: var(--nw-warning-strong);
+  }
+  .nw-steps__step--error > .nw-steps__label {
+    color: var(--nw-error-strong);
+  }
 }

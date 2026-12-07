@@ -22,6 +22,13 @@ const meta: Meta<typeof Steps> = {
         { name: 'currentStep', type: 'number', defaultValue: '0', description: '0부터 시작' },
         { name: 'color', type: 'neutral | primary | … | error', description: '완료 단계 색. 없으면 테마의 선택 색(selected)' },
         { name: 'direction', type: 'horizontal | vertical', defaultValue: 'horizontal' },
+        { name: 'size', type: "'sm' | 'md'", defaultValue: "'md'", description: 'sm은 원 1.5rem · 13px(카드 · 옆 칸)' },
+        { name: 'StepItem.description', type: 'ReactNode', description: '라벨 아래 작은 줄(날짜 · 걸린 시간)' },
+        {
+          name: 'StepItem.status / statusLabel',
+          type: "'error' | 'warning' | 'loading' / string",
+          description: "실패(빨강 '!') · 확인 필요(노랑 '!') · 하는 중(도는 표시). 상태는 화면 읽기에 덧붙는다",
+        },
       ],
     },
   },
@@ -100,3 +107,45 @@ export const Interactive: Story = {
     );
   },
 };
+
+/** `description` · `size="sm"` — 배송 조회처럼 카드 안의 세로 진행 */
+export const Tracking: Story = {
+  render: () => (
+    <div className="ex-max-xs">
+      <Steps
+        direction="vertical"
+        size="sm"
+        currentStep={2}
+        steps={[
+          { label: '주문 접수', description: '12월 5일 09:12', content: <Icon name="check" size={12} /> },
+          { label: '결제 확인', description: '12월 5일 09:13', content: <Icon name="check" size={12} /> },
+          { label: '출고 준비', description: '물류 센터에서 포장하는 중', status: 'loading' },
+          { label: '배송 중' },
+          { label: '배송 완료' },
+        ]}
+      />
+    </div>
+  ),
+};
+
+/** `status` — 한 단계가 실패하거나 확인을 기다릴 때 */
+export const Status: Story = {
+  render: () => (
+    <div className="ex-stack ex-gap-6">
+      <Steps
+        currentStep={2}
+        steps={[
+          '파일 올리기',
+          '형식 확인',
+          { label: '가져오기', status: 'error', description: '3행: 날짜 형식이 달라요' },
+          '완료',
+        ]}
+      />
+      <Steps
+        currentStep={1}
+        steps={['계정 만들기', { label: '본인 확인', status: 'warning', description: '서류를 기다리는 중' }, '결제 수단', '완료']}
+      />
+    </div>
+  ),
+};
+
