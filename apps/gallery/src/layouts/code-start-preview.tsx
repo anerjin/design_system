@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from 'react';
-import { Badge, Button, EmptyState, Icon, Input, Join, Range } from '@neowave/core';
+import { Badge, Button, EmptyState, Icon, Input, Join, RadialProgress, Range } from '@neowave/core';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { newId } from '../shared/ids';
 import type { PreviewKind } from './code-start-model';
@@ -49,14 +49,16 @@ function TimerPreview() {
           휴식 5분
         </Button>
       </Join>
-      <div
-        className="code-start-app-clock"
-        style={{ '--_done': `${((total - left) / total) * 100}%` } as React.CSSProperties}
+      <RadialProgress
+        value={((total - left) / total) * 100}
+        size="min(14rem, 70cqi)"
+        thickness="10px"
+        aria-label={phase === 'focus' ? '집중 시간' : '휴식 시간'}
       >
-        <span role="timer" aria-label={`남은 시간 ${Number(minutes)}분 ${Number(seconds)}초`}>
+        <span role="timer" className="code-start-app-time" aria-label={`남은 시간 ${Number(minutes)}분 ${Number(seconds)}초`}>
           {minutes}:{seconds}
         </span>
-      </div>
+      </RadialProgress>
       <div className="code-start-app-row">
         <Button color="primary" onClick={() => setRunning((now) => !now)} aria-pressed={running}>
           {running ? '일시정지' : '시작'}

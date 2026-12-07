@@ -984,17 +984,8 @@
   padding-block: 1rem;
   text-align: center;
 }
-.code-start-app-clock {
-  display: grid;
-  place-items: center;
-  width: min(14rem, 70cqi);
-  aspect-ratio: 1;
-  border-radius: var(--nw-radius-round);
-  background:
-    radial-gradient(closest-side, var(--nw-card) calc(100% - 10px), transparent calc(100% - 9px)),
-    conic-gradient(var(--nw-selected) var(--_done, 0%), var(--nw-track) 0);
-}
-.code-start-app-clock span {
+/* The ring is core RadialProgress; this is the time in its middle */
+.code-start-app-time {
   font-family: var(--nw-font-mono);
   font-size: var(--nw-text-4xl);
   font-variant-numeric: tabular-nums;
