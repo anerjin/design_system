@@ -149,12 +149,6 @@
 }
 
 /* Cross-filter chips: Badge closable */
-.dashboard-03-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
 /* ---- Sections ------------------------------------------------------------- */
 .dashboard-03-section {
   display: grid;

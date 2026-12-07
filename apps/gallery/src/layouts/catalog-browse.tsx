@@ -1,6 +1,6 @@
 import './catalog-browse.css';
-import { useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { Badge, Button, Checkbox, Drawer, Icon, Range, Select } from '@neowave/core';
+import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { Button, Checkbox, Drawer, FilterChips, Icon, Range, Select } from '@neowave/core';
 
 /*
  * 목록 둘러보기 틀 — 쇼핑몰·강의 목록·서비스 마켓이 같이 쓴다.
@@ -76,47 +76,28 @@ export function CatalogBrowse<T, S extends string = string>({
   minItemWidth,
   className,
 }: CatalogBrowseProps<T, S>) {
-  const uid = useId();
   const [open, setOpen] = useState(false);
   const countRef = useRef<HTMLParagraphElement>(null);
-  const chipsRef = useRef<HTMLUListElement>(null);
 
   const focusCount = () => requestAnimationFrame(() => countRef.current?.focus());
   const clearAll = () => {
     onClearFilters();
     focusCount();
   };
-  /** 누른 칩이 사라지므로 같은 자리의 칩, 없으면 결과 개수로 */
-  const refocusChips = (index: number) =>
-    requestAnimationFrame(() => {
-      const left = chipsRef.current?.querySelectorAll<HTMLElement>('.nw-badge__close');
-      if (left?.length) left[Math.min(index, left.length - 1)].focus();
-      else countRef.current?.focus();
-    });
-
-  const drawer = (
-    <div className="catalog-browse-drawer">
-      <header className="catalog-browse-head">
-        <h2 id={`${uid}-drawer`}>필터</h2>
-        <Button size="sm" variant="ghost" shape="circle" aria-label="필터 닫기" onClick={() => setOpen(false)}>
-          <Icon name="x" size={16} />
-        </Button>
-      </header>
-      {filters('drawer')}
-      <Button color="primary" className="module-fill" onClick={() => setOpen(false)}>
-        {showLabel(total)}
-      </Button>
-    </div>
-  );
-
   return (
     <Drawer
       className={['catalog-browse', className].filter(Boolean).join(' ')}
       open={open}
       onOpenChange={setOpen}
-      sidebar={drawer}
+      title="필터"
+      closeLabel="필터 닫기"
+      footer={
+        <Button color="primary" className="module-fill" onClick={() => setOpen(false)}>
+          {showLabel(total)}
+        </Button>
+      }
+      sidebar={filters('drawer')}
       size="lg"
-      sidebarProps={{ 'aria-labelledby': `${uid}-drawer` }}
     >
       <div className="catalog-browse-body" style={minItemWidth ? ({ '--catalog-browse-min': minItemWidth } as CSSProperties) : undefined}>
         <aside className="catalog-browse-side" aria-label="필터">
@@ -145,30 +126,11 @@ export function CatalogBrowse<T, S extends string = string>({
             )}
           </div>
 
-          {chips.length > 0 && (
-            <ul ref={chipsRef} className="catalog-browse-chips" aria-label="적용한 필터">
-              {chips.map((chip, index) => (
-                <li key={chip.key}>
-                  <Badge
-                    variant="outline"
-                    closable
-                    closeLabel={`${chip.label} 필터 빼기`}
-                    onClose={() => {
-                      chip.clear();
-                      refocusChips(index);
-                    }}
-                  >
-                    {chip.label}
-                  </Badge>
-                </li>
-              ))}
-              <li>
-                <Button variant="link" inline onClick={clearAll}>
-                  모두 지우기
-                </Button>
-              </li>
-            </ul>
-          )}
+          <FilterChips
+            items={chips.map((chip) => ({ key: chip.key, label: chip.label, onRemove: chip.clear }))}
+            onClearAll={onClearFilters}
+            focusFallback={() => countRef.current}
+          />
 
           {items.length ? (
             <>

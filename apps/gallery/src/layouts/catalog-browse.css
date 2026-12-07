@@ -107,16 +107,6 @@
 .catalog-browse-sort {
   width: auto;
 }
-.catalog-browse-chips {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 8px;
-  margin: 0;
-  padding: 0;
-  font-size: var(--nw-text-xs);
-  list-style: none;
-}
 
 /* ---- 격자 --------------------------------------------------------------- */
 .catalog-browse-grid {
@@ -148,13 +138,6 @@
 }
 
 /* ---- 서랍 --------------------------------------------------------------- */
-.catalog-browse-drawer {
-  display: grid;
-  align-content: start;
-  gap: 16px;
-  min-height: 100%;
-  padding: 18px;
-}
 
 /* ---- 좁을 때 ------------------------------------------------------------ */
 @container (max-width: 1023px) {

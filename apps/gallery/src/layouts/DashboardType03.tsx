@@ -11,7 +11,7 @@
  */
 import './dashboard-03.css';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { Badge, Button, Icon, Join, Legend as CoreLegend, SectionHeading, Select, Toggle } from '@neowave/core';
+import { Button, FilterChips, Icon, Join, Legend as CoreLegend, SectionHeading, Select, Toggle } from '@neowave/core';
 import { notify } from '../shared/toast';
 import { WorkspaceSidebar } from './WorkspaceSidebar';
 import { WORKSPACE } from './workspace-sidebar-data';
@@ -78,7 +78,6 @@ export function DashboardType03() {
   const uid = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const mainRef = useRef<HTMLDivElement>(null);
-  const chipsRef = useRef<HTMLDivElement>(null);
   const [filters, setFilters] = useState<Filters>(INITIAL);
   const [applied, setApplied] = useState<Filters>(INITIAL);
   const [compare, setCompare] = useState(true);
@@ -162,15 +161,6 @@ export function DashboardType03() {
   const toggleChannel = (channel: Channel) => setFilter({ channel: filters.channel === channel ? null : channel });
 
   /** 칩을 빼면 같은 자리의 칩, 없으면 제목으로 포커스(누른 칩이 사라지므로) */
-  const clearChip = (index: number, patch: Partial<Filters>) => {
-    setFilter(patch);
-    requestAnimationFrame(() => {
-      const chips = chipsRef.current?.querySelectorAll<HTMLElement>('.nw-badge__close');
-      if (chips?.length) chips[Math.min(index, chips.length - 1)].focus();
-      else document.getElementById(`${uid}-title`)?.focus();
-    });
-  };
-
   const exportCsv = () => {
     downloadCsv(
       `analytics-mobile-renewal-${applied.period}-${applied.platform}${applied.channel ? `-${applied.channel}` : ''}.csv`,
@@ -297,21 +287,16 @@ export function DashboardType03() {
               </span>
             </div>
 
-            {chips.length > 0 && (
-              <div ref={chipsRef} className="dashboard-03-chips" role="group" aria-label="교차 필터">
-                {chips.map((chip, index) => (
-                  <Badge
-                    key={chip.key}
-                    variant="outline"
-                    closable
-                    closeLabel={`${chip.label} 필터 해제`}
-                    onClose={() => clearChip(index, chip.patch)}
-                  >
-                    {chip.label}
-                  </Badge>
-                ))}
-              </div>
-            )}
+            <FilterChips
+              aria-label="교차 필터"
+              items={chips.map((chip) => ({
+                key: chip.key,
+                label: chip.label,
+                removeLabel: `${chip.label} 필터 해제`,
+                onRemove: () => setFilter(chip.patch),
+              }))}
+              focusFallback={() => document.getElementById(`${uid}-title`)}
+            />
             <LiveRegion message={status} />
 
             {/* ---- 제품 사용 ------------------------------------------------------------- */}

@@ -396,22 +396,11 @@
 }
 
 /* ---- 서랍 · 창 ------------------------------------------------------------ */
+/* Drawer body (core Drawer title gives the header and the padding) */
 .market-service-drawer-body {
   display: grid;
   align-content: start;
   gap: 8px;
-  min-height: 100%;
-  padding: 14px 18px 18px;
-  background: var(--nw-card);
-}
-.market-service-drawer-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.market-service-drawer-head h2 {
-  margin: 0;
-  font-size: var(--nw-text-base);
 }
 .market-service-drawer-body .market-buy {
   padding: 0;

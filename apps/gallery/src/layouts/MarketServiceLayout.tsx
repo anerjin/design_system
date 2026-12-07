@@ -128,17 +128,7 @@ function MarketServicePage({ service }: { service: MarketService }) {
     <MarketBuyPanel service={service} order={order} onChange={setOrder} onBuy={buy} onAsk={openAsk} where={where} />
   );
 
-  const drawer = (
-    <section className="market-service-drawer-body" aria-labelledby={`${uid}-drawer-title`}>
-      <header className="market-service-drawer-head">
-        <h2 id={`${uid}-drawer-title`}>패키지 고르기</h2>
-        <Button size="sm" variant="ghost" shape="circle" aria-label="닫기" onClick={() => setDrawerOpen(false)}>
-          <Icon name="x" size={16} />
-        </Button>
-      </header>
-      {panel('drawer')}
-    </section>
-  );
+  const drawer = <div className="market-service-drawer-body">{panel('drawer')}</div>;
 
   return (
     <Drawer
@@ -147,8 +137,8 @@ function MarketServicePage({ service }: { service: MarketService }) {
       open={drawerOpen}
       onOpenChange={setDrawerOpen}
       sidebar={drawer}
+      title="패키지 고르기"
       size="lg"
-      sidebarProps={{ 'aria-labelledby': `${uid}-drawer-title` }}
     >
       <MarketSite current="service" bodyRef={bodyRef}>
         <div className="market-service">
