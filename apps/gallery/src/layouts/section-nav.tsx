@@ -167,7 +167,7 @@ export function SectionNav<T extends string>({
   if (orientation === 'vertical') {
     return (
       <nav className={['section-nav-vertical', className].filter(Boolean).join(' ')} aria-label={label}>
-        <Highlight mode="active" activeSelector='[aria-current="location"]' className="section-nav-rail">
+        <Highlight variant="rail" mode="active" activeSelector='[aria-current="location"]' className="section-nav-rail">
           {links}
         </Highlight>
       </nav>

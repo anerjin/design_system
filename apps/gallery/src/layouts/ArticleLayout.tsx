@@ -46,7 +46,7 @@ function TocList({ active, idFor, onJump }: TocListProps) {
   const parent = ARTICLE_TOC.slice(0, activeIndex + 1).reverse().find((entry) => entry.level === 2)?.key;
   let section = 0;
   return (
-    <Highlight mode="active" activeSelector='[aria-current="location"]' className="article-toc-list">
+    <Highlight variant="rail" mode="active" activeSelector='[aria-current="location"]' className="article-toc-list">
       <ol>
         {ARTICLE_TOC.map((entry) => {
           if (entry.level === 2) section += 1;

@@ -858,17 +858,7 @@
   letter-spacing: 0.04em;
 }
 
-/* Highlight draws the indicator; here it is a 2px bar gliding over a 2px track */
-.article-toc-list {
-  --_bg: var(--nw-ink);
-  --_radius: var(--nw-radius-pill);
-
-  box-shadow: inset 2px 0 0 var(--nw-line);
-}
-.article-toc-list::before {
-  width: 2px;
-  translate: 0 var(--_ind-y, 0);
-}
+/* 2px 줄 위를 미끄러지는 지금 구역 표시는 core Highlight variant="rail" */
 .article-toc-list ol {
   display: grid;
   gap: 2px;

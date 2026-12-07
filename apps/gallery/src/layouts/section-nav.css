@@ -40,18 +40,10 @@
   outline: none;
   box-shadow: inset var(--nw-focus-ring);
 }
-/* 세로(옆 칸 목차) — 줄 위로 2px 표시가 미끄러진다(core Highlight, reduced에서는 바로) */
+/* 세로(옆 칸 목차) — 줄 위로 2px 표시가 미끄러진다(core Highlight variant="rail", reduced에서는 바로) */
 .section-nav-rail {
-  --_bg: var(--nw-selected);
-  --_radius: var(--nw-radius-pill);
-
   display: grid;
   gap: 2px;
-  box-shadow: inset 2px 0 0 var(--nw-line);
-}
-.section-nav-rail::before {
-  width: 2px;
-  translate: 0 var(--_ind-y, 0);
 }
 .section-nav-vertical a {
   display: flex;
