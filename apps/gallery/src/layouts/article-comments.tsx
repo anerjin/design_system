@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type Dispatch, type FormEvent, type RefObject, type SetStateAction } from 'react';
-import { EmptyState, Avatar, Badge, Button, Comment, Icon, KbdGroup, Label, MentionText, SlidingNumber, Textarea, cx } from '@neowave/core';
+import { EmptyState, Avatar, Badge, Button, Comment, CommentList, Icon, KbdGroup, Label, MentionText, SlidingNumber, Textarea } from '@neowave/core';
 import { COMMENT_MAX, ME, type ArticleComment } from './article-data';
 
 /** 지워지는 댓글: instant로 사라지고 높이가 --nw-transition-height(.3s)로 접힌 뒤 목록에서 뺀다 */
@@ -161,19 +161,23 @@ export function ArticleComments({ comments, setComments, announce, reveal, secti
         </div>
       </form>
 
-      {comments.length === 0 ? (
-        <EmptyState
-          variant="dashed"
-          size="sm"
-          className="article-comments-empty"
-          icon={<Icon name="message-circle" />}
-          title="아직 댓글이 없어요"
-          description="첫 댓글을 남겨 주세요."
-        />
-      ) : (
-        <ul className="article-comment-list">
+      <CommentList
+        divided
+        size="lg"
+        className="article-comment-list"
+        empty={
+          <EmptyState
+            variant="dashed"
+            size="sm"
+            className="article-comments-empty"
+            icon={<Icon name="message-circle" />}
+            title="아직 댓글이 없어요"
+            description="첫 댓글을 남겨 주세요."
+          />
+        }
+      >
           {comments.map((comment) => (
-            <li key={comment.id} className={cx('article-comment', leaving.includes(comment.id) && 'is-leaving')}>
+            <CommentList.Item key={comment.id} leaving={leaving.includes(comment.id)}>
               <Comment
                 fresh={comment.fresh}
                 avatar={
@@ -220,10 +224,9 @@ export function ArticleComments({ comments, setComments, announce, reveal, secti
               >
                 <MentionText text={comment.text} />
               </Comment>
-            </li>
+            </CommentList.Item>
           ))}
-        </ul>
-      )}
+      </CommentList>
     </section>
   );
 }

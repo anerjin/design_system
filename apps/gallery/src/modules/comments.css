@@ -53,54 +53,11 @@
   inset-inline-start: 0;
 }
 
-.comments-list {
-  display: grid;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-/* backwards: 끝난 뒤 translate가 남지 않게 — 남으면 줄마다 쌓임 맥락이 생겨 다음 줄이 언급 목록을 덮는다 */
-.comments-list--top > .comments-item {
-  animation: nw-rise-in var(--nw-transition-base) backwards;
-}
-/* 간격은 줄 위 여백 — 지울 때 함께 접힌다 */
-.comments-item {
-  display: grid;
-  grid-template-rows: 1fr;
-  transition:
-    grid-template-rows var(--nw-transition-height),
-    padding-top var(--nw-transition-height),
-    opacity var(--nw-transition-instant);
-}
-.comments-item + .comments-item {
-  padding-top: 18px;
-}
-.comments[data-size='sm'] .comments-item + .comments-item {
-  padding-top: 12px;
-}
-.comments-replies .comments-item + .comments-item {
-  padding-top: 10px;
-}
-.comments-item-inner {
-  min-width: 0;
-  min-height: 0;
-}
-.comments-item[data-arrived] {
-  animation: nw-rise-in var(--nw-transition-base) backwards;
-}
-/* 언급 목록이 열린 글 칸(과 그것을 품은 줄)은 뒤따르는 댓글 위로 */
+/* 줄 · 간격 · 새 줄 떠오름 · 지울 때 접힘은 core CommentList(답글은 size sm).
+ * 언급 목록이 열린 글 칸(과 그것을 품은 줄)은 뒤따르는 댓글 위로 */
 .comments-compose:has(.comments-mentions),
-.comments-item:has(> .comments-item-inner .comments-mentions) {
+.comments-item:has(.comments-mentions) {
   z-index: 2;
-}
-.comments-item[data-leaving] {
-  grid-template-rows: 0fr;
-  padding-top: 0;
-  opacity: 0;
-  pointer-events: none;
-}
-.comments-item[data-leaving] > .comments-item-inner {
-  overflow: hidden;
 }
 
 /* 답글 줄: (이전 답글 n개) · 답글들 · 답글 칸 */

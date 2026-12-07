@@ -153,21 +153,9 @@
   gap: 2px;
 }
 
+/* Threads: core CommentList divided (lines between); the board frames the list above and below */
 .board-view-comment-list {
-  display: grid;
-  gap: 16px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-/* Top level: a hairline between threads */
-.board-view-comment-list--top {
-  gap: 0;
-  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
-}
-.board-view-comment-list--top > .board-view-comment-item {
-  padding-block: 18px;
-  border-bottom: var(--nw-divider-width) solid var(--nw-divider-color);
+  border-block: var(--nw-divider-width) solid var(--nw-divider-color);
 }
 .board-view-comment-locked {
   display: inline-flex;

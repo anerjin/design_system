@@ -1,5 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { Avatar, Badge, Button, Checkbox, Comment, Composer, EmptyState, Icon, MentionText, Modal, SlidingNumber } from '@neowave/core';
+import { Avatar, Badge, Button, Checkbox, Comment, CommentList, Composer, EmptyState, Icon, MentionText, Modal, SlidingNumber } from '@neowave/core';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { scrollBehavior } from '../shared/motion';
 import { relativeTime, useNow } from '../shared/time';
@@ -189,9 +189,9 @@ export function BoardViewComments({ post, comments }: BoardViewCommentsProps) {
       replies.length > 0 || replyTo?.parentId === comment.id ? (
         <>
           {replies.length > 0 && (
-            <ul className="board-view-comment-list" aria-label={`답글 ${replies.length}개`}>
+            <CommentList size="sm" aria-label={`답글 ${replies.length}개`}>
               {replies.map((reply) => item(reply, comment))}
-            </ul>
+            </CommentList>
           )}
           {replyComposer(comment)}
         </>
@@ -199,7 +199,7 @@ export function BoardViewComments({ post, comments }: BoardViewCommentsProps) {
 
     if (comment.deleted) {
       return (
-        <li key={comment.id} id={`${uid}-${comment.id}`} className="board-view-comment-item">
+        <CommentList.Item key={comment.id} id={`${uid}-${comment.id}`}>
           <Comment
             muted
             avatar={<Avatar size={avatarSize} initials="?" aria-hidden="true" />}
@@ -208,7 +208,7 @@ export function BoardViewComments({ post, comments }: BoardViewCommentsProps) {
           >
             삭제된 댓글입니다.
           </Comment>
-        </li>
+        </CommentList.Item>
       );
     }
 
@@ -220,7 +220,7 @@ export function BoardViewComments({ post, comments }: BoardViewCommentsProps) {
     };
 
     return (
-      <li key={comment.id} id={`${uid}-${comment.id}`} className="board-view-comment-item">
+      <CommentList.Item key={comment.id} id={`${uid}-${comment.id}`}>
         <Comment
           fresh={fresh.includes(comment.id)}
           muted={!visible}
@@ -332,7 +332,7 @@ export function BoardViewComments({ post, comments }: BoardViewCommentsProps) {
             <MentionText text={comment.text} />
           )}
         </Comment>
-      </li>
+      </CommentList.Item>
     );
   };
 
@@ -359,17 +359,21 @@ export function BoardViewComments({ post, comments }: BoardViewCommentsProps) {
         )}
       </div>
 
-      {tops.length === 0 ? (
-        <EmptyState
-          variant="dashed"
-          size="sm"
-          icon={<Icon name="message-circle" size={22} />}
-          title="아직 댓글이 없어요"
-          description={post.allowComments ? '첫 댓글을 남겨 주세요.' : undefined}
-        />
-      ) : (
-        <ul className="board-view-comment-list board-view-comment-list--top">{tops.map((comment) => item(comment))}</ul>
-      )}
+      <CommentList
+        divided
+        className="board-view-comment-list"
+        empty={
+          <EmptyState
+            variant="dashed"
+            size="sm"
+            icon={<Icon name="message-circle" size={22} />}
+            title="아직 댓글이 없어요"
+            description={post.allowComments ? '첫 댓글을 남겨 주세요.' : undefined}
+          />
+        }
+      >
+        {tops.map((comment) => item(comment))}
+      </CommentList>
 
       {post.allowComments ? (
         <Composer

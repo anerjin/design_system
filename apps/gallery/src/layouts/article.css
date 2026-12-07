@@ -1117,40 +1117,9 @@
   color: var(--nw-warning-strong);
 }
 
+/* Rows: core CommentList divided (spacing, separators, folding away when deleted) */
 .article-comment-list {
-  display: grid;
   margin-top: 8px;
-  interpolate-size: allow-keywords;
-}
-/* One row around a core Comment (avatar, head, body, actions; a fresh one pops in and glows).
- * The row only spaces the comments, draws the separator and folds away when deleted. */
-.article-comment {
-  position: relative;
-  margin-inline: -12px;
-  padding: 20px 12px;
-  overflow: hidden;
-}
-/* Separator inset to the text column (the row bleeds 12px so the fresh glow is not clipped) */
-.article-comment::after {
-  content: '';
-  position: absolute;
-  inset: auto 12px 0;
-  border-bottom: var(--nw-divider-width) solid var(--nw-divider-color);
-}
-.article-comment:last-child::after {
-  content: none;
-}
-.article-comment.is-leaving {
-  height: 0;
-  padding-block: 0;
-  opacity: 0;
-  translate: calc(var(--nw-motion) * var(--nw-shift-lg)) 0;
-  pointer-events: none;
-  transition:
-    opacity var(--nw-transition-instant),
-    translate var(--nw-transition-instant),
-    height var(--nw-transition-height),
-    padding-block var(--nw-transition-height);
 }
 .article-comments-empty {
   margin-top: 20px;

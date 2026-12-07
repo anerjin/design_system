@@ -6,6 +6,7 @@ import {
   Badge,
   Button,
   Comment,
+  CommentList,
   Composer,
   EmptyState,
   Icon,
@@ -188,7 +189,6 @@ export function CommentsModule({
   const [reply, setReply] = useState<{ parentId: string; text: string } | null>(null);
   const [expanded, setExpanded] = useState<string[]>([]);
   const [leaving, setLeaving] = useState<string[]>([]);
-  const [arrived, setArrived] = useState<string[]>([]);
   const [older, setOlder] = useState<'idle' | 'loading' | 'error' | 'done'>(olderEnabled ? 'idle' : 'done');
   const [confirm, setConfirm] = useState<ThreadComment | null>(null);
   const [message, announce] = useAnnouncer();
@@ -306,7 +306,6 @@ export function CommentsModule({
       }
       const loaded = olderThread(Date.now());
       setComments((list) => [...list, ...loaded]);
-      setArrived(loaded.map((item) => item.id));
       setOlder('done');
       announce(`이전 댓글 ${loaded.length}개를 불러왔어요.`);
     }, 700);
@@ -325,16 +324,14 @@ export function CommentsModule({
     const replying = !parent && reply?.parentId === comment.id;
 
     return (
-      <li
+      <CommentList.Item
         key={comment.id}
         className="comments-item"
-        data-leaving={leaving.includes(comment.id) || undefined}
-        data-arrived={arrived.includes(comment.id) || undefined}
+        leaving={leaving.includes(comment.id)}
         onAnimationEnd={(event) => {
           if (event.target === event.currentTarget.querySelector('.nw-comment') && event.animationName === 'nw-comment-glow') clearFresh(comment.id);
         }}
       >
-        <div className="comments-item-inner">
           <Comment
             size={size}
             fresh={comment.fresh}
@@ -391,16 +388,15 @@ export function CommentsModule({
                       className="comments-more-replies"
                       onClick={() => {
                         setExpanded((list) => [...list, comment.id]);
-                        setArrived(replies.slice(0, hidden).map((item) => item.id));
                       }}
                     >
                       이전 답글 {hidden}개 보기
                     </Button>
                   )}
                   {replies.length > 0 && (
-                    <ul className="comments-list" aria-label={`${author.name} 님 댓글의 답글`}>
+                    <CommentList size="sm" aria-label={`${author.name} 님 댓글의 답글`}>
                       {replies.slice(hidden).map((item) => renderComment(item, comment))}
-                    </ul>
+                    </CommentList>
                   )}
                   {replying && reply && (
                     <ThreadComposer
@@ -423,8 +419,7 @@ export function CommentsModule({
           >
             {comment.deleted ? '글쓴이가 지운 댓글이에요.' : <MentionText text={comment.text} names={names} self={me.name} />}
           </Comment>
-        </div>
-      </li>
+      </CommentList.Item>
     );
   }
 
@@ -464,19 +459,14 @@ export function CommentsModule({
         avatar={<Avatar size={avatarSize} initials={me.initials} color="primary" alt="" />}
       />
 
-      {comments.length === 0 ? (
-        <EmptyState
-          size="sm"
-          variant="dashed"
-          icon={<Icon name="message-circle" size={20} />}
-          title={emptyTitle}
-          description={emptyDescription}
-        />
-      ) : (
-        <ul key={sort} className="comments-list comments-list--top" aria-label={`${title} 목록`}>
-          {sorted.map((comment) => renderComment(comment, null))}
-        </ul>
-      )}
+      <CommentList
+        key={sort}
+        size={size === 'sm' ? 'sm' : 'md'}
+        aria-label={`${title} 목록`}
+        empty={<EmptyState size="sm" variant="dashed" icon={<Icon name="message-circle" size={20} />} title={emptyTitle} description={emptyDescription} />}
+      >
+        {sorted.map((comment) => renderComment(comment, null))}
+      </CommentList>
 
       {older === 'error' && (
         <Alert
