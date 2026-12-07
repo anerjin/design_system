@@ -412,6 +412,7 @@ export function CourseLayout() {
         <div className="course-note-actions">
           <Select
             size="sm"
+            fit
             aria-label="노트 범위"
             value={noteScope}
             onChange={(event) => setNoteScope(event.target.value)}

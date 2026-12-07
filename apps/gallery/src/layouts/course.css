@@ -1097,9 +1097,6 @@
   justify-content: space-between;
   gap: 8px;
 }
-.course-note-actions .nw-select {
-  width: auto;
-}
 .course-note-list {
   display: grid;
   gap: 8px;

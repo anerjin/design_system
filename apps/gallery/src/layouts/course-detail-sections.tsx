@@ -167,7 +167,7 @@ export function CourseReviews({ course }: { course: CatalogCourse }) {
           <p ref={listRef} tabIndex={-1} className="course-muted">
             {score ? `${score}점 수강평 ${list.length}개` : `수강평 ${list.length}개 중 최근 글`}
           </p>
-          <Select size="sm" aria-label="수강평 정렬" value={sort} onChange={(event) => setSort(event.target.value as ReviewSort)} options={REVIEW_SORTS} />
+          <Select size="sm" fit aria-label="수강평 정렬" value={sort} onChange={(event) => setSort(event.target.value as ReviewSort)} options={REVIEW_SORTS} />
         </div>
         {list.length ? (
           <>

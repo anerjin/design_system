@@ -376,9 +376,6 @@
   outline: none;
   box-shadow: var(--nw-focus-ring);
 }
-.course-detail-review-bar .nw-select {
-  width: auto;
-}
 .course-detail-review-items {
   display: grid;
   margin: 0;
