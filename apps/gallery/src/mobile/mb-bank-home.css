@@ -7,15 +7,11 @@
  * Reduced motion: 공용 틀과 core가 --nw-motion으로 줄인다.
  */
 
-.mb-bank-home-name,
 .mb-bank-home-sub {
   display: block;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.mb-bank-home-name {
-  font-weight: var(--nw-weight-medium);
 }
 .mb-bank-home-sub {
   margin: 0;

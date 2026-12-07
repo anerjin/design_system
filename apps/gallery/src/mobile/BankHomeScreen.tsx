@@ -422,12 +422,8 @@ export function BankHomeScreen() {
                   <Icon name={item.icon} size={18} />
                 </span>
               ),
-              content: (
-                <>
-                  <span className="mb-bank-home-name">{item.name}</span>
-                  <span className="mb-bank-home-sub">{item.card ? item.type : (item.number ?? item.type)}</span>
-                </>
-              ),
+              content: item.name,
+              description: item.card ? item.type : (item.number ?? item.type),
               trailing: (
                 <span className="mb-bank-home-money" data-kind={item.card ? 'due' : undefined}>
                   {item.card ? `${hidden ? '' : '−'}${money(-balances[item.id])}` : money(balances[item.id])}

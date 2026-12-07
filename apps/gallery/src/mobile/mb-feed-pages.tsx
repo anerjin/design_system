@@ -180,15 +180,8 @@ export function FeedExplore({ posts, query, onQueryChange, tag, onTagChange, onO
   const personItems: ListItem[] = people.map((person) => ({
     id: person.id,
     leading: <Avatar size="sm" name={person.name} color="neutral" />,
-    content: (
-      <>
-        <span className="mb-feed-row-title">{person.name}</span>
-        <span className="mb-feed-row-sub">
-          {person.handle}
-          {person.bio ? ` · ${person.bio}` : ''}
-        </span>
-      </>
-    ),
+    content: person.name,
+    description: `${person.handle}${person.bio ? ` · ${person.bio}` : ''}`,
     chevron: true,
     label: `${person.name} 프로필 보기`,
     onClick: () => onOpenPerson(person.id),

@@ -291,12 +291,8 @@ export function SpendingScreen() {
               {
                 id: 'pause',
                 leading: <SettingIcon name="snowflake" />,
-                content: (
-                  <>
-                    <span className="mb-spending-name">잠시 멈추기</span>
-                    <span className="mb-spending-sub">잃어버린 것 같을 때 먼저 멈춰 두세요</span>
-                  </>
-                ),
+                content: '잠시 멈추기',
+                description: '잃어버린 것 같을 때 먼저 멈춰 두세요',
                 trailing: (
                   <Toggle
                     size="sm"
@@ -333,12 +329,8 @@ export function SpendingScreen() {
               {
                 id: 'abroad',
                 leading: <SettingIcon name="languages" />,
-                content: (
-                  <>
-                    <span className="mb-spending-name">해외 결제</span>
-                    <span className="mb-spending-sub">여행 갈 때만 켜 두면 안전해요</span>
-                  </>
-                ),
+                content: '해외 결제',
+                description: '여행 갈 때만 켜 두면 안전해요',
                 trailing: (
                   <Toggle
                     size="sm"

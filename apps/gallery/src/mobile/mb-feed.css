@@ -86,15 +86,11 @@
   flex-wrap: wrap;
   gap: 8px;
 }
-.mb-feed-row-title,
 .mb-feed-row-sub {
   display: block;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.mb-feed-row-title {
-  font-weight: var(--nw-weight-medium);
 }
 .mb-feed-row-sub {
   margin: 0;
