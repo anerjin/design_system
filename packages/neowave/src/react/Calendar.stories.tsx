@@ -19,12 +19,15 @@ const meta: Meta<typeof Calendar> = {
     layout: 'padded',
     gallery: {
       description:
-        '펼쳐 둔 달력으로 하루 또는 기간을 고른다. 두 달 나란히, 고를 수 없는 날, 숫자 아래 작은 줄(가격·일정 점), 칠해 두는 기간. 키보드: ←→↑↓ 날·주, Home/End 주의 처음·끝, PageUp/PageDown 달(Shift는 해).',
+        '펼쳐 둔 달력으로 하루 · 기간 · 여러 날을 고른다. 주는 일요일 또는 월요일부터. 두 달 나란히, 고를 수 없는 날, 숫자 아래 작은 줄(가격·일정 점), 칠해 두는 기간. 키보드: ←→↑↓ 날·주, Home/End 주의 처음·끝, PageUp/PageDown 달(Shift는 해).',
       cssClass: 'nw-calendar',
       props: [
-        { name: 'mode', type: "'single' | 'range'", defaultValue: 'single' },
+        { name: 'mode', type: "'single' | 'range' | 'multiple'", defaultValue: 'single', description: 'multiple은 누를 때마다 그 날을 켜고 끈다' },
         { name: 'value / onChange', type: 'Date | null / (date: Date) => void', description: 'single' },
         { name: 'range / onRangeChange', type: 'CalendarRange / (range) => void', description: 'range — 시작만 고른 동안 end는 null' },
+        { name: 'values / onValuesChange', type: 'Date[] / (dates: Date[]) => void', description: 'multiple — 날짜순 목록' },
+        { name: 'maxSelections', type: 'number', description: 'multiple — 다 차면 고른 날만 끌 수 있다' },
+        { name: 'weekStartsOn', type: '0 | 1', defaultValue: '0', description: '주의 첫날 — 일요일 · 월요일(요일 줄 · Home/End)' },
         { name: 'month / onMonthChange', type: 'Date / (month: Date) => void', description: '보이는 달 제어' },
         { name: 'months', type: '1 | 2', defaultValue: '1' },
         { name: 'minDate / maxDate', type: 'Date' },
@@ -108,6 +111,42 @@ export const Mini: Story = {
             바깥에서 다음 달
           </Button>
         </div>
+      </div>
+    );
+  },
+};
+
+/** `mode="multiple"` — 근무 신청처럼 여러 날을 하나씩 켜고 끈다. 다섯 날까지(`maxSelections`), 주말은 고를 수 없다 */
+export const Multiple: Story = {
+  render: () => {
+    const [dates, setDates] = useState<Date[]>([at(3), at(4)]);
+    const weekend = (date: Date) => date.getDay() === 0 || date.getDay() === 6;
+    return (
+      <div className="ex-stack" style={{ maxWidth: 340 }}>
+        <Calendar mode="multiple" values={dates} onValuesChange={setDates} maxSelections={5} minDate={today} isDateDisabled={weekend} />
+        <p className="ex-caption" aria-live="polite">
+          {dates.length} / 5일 고름{dates.length === 5 ? ' — 더 고르려면 고른 날을 하나 끄세요' : ''}
+        </p>
+        <div className="ex-row">
+          <Button size="xs" variant="ghost" disabled={!dates.length} onClick={() => setDates([])}>
+            모두 지우기
+          </Button>
+        </div>
+      </div>
+    );
+  },
+};
+
+/** `weekStartsOn={1}` — 월요일부터. 업무 · 운동 기록처럼 주가 월요일에 시작하는 곳(Home/End도 월–일) */
+export const MondayStart: Story = {
+  render: () => {
+    const [date, setDate] = useState<Date | null>(today);
+    const monday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - ((today.getDay() + 6) % 7));
+    const sunday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 6);
+    return (
+      <div className="ex-stack" style={{ maxWidth: 340 }}>
+        <Calendar weekStartsOn={1} value={date} onChange={setDate} highlight={{ start: monday, end: sunday }} />
+        <p className="ex-caption">이번 주(월–일)를 칠해 두었습니다.</p>
       </div>
     );
   },

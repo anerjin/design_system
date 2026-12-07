@@ -222,7 +222,7 @@ export type { TooltipProps, TooltipPlacement, TooltipAlign, TooltipShortcutProps
 /* Data input                                                          */
 /* ------------------------------------------------------------------ */
 export { Calendar } from './Calendar';
-export type { CalendarProps, CalendarMode, CalendarRange, CalendarSize } from './Calendar';
+export type { CalendarProps, CalendarMode, CalendarRange, CalendarSize, CalendarWeekStart } from './Calendar';
 
 export { Checkbox, CheckboxGroup } from './Checkbox';
 export type { CheckboxProps, CheckboxGroupProps, ChoiceVariant } from './Checkbox';

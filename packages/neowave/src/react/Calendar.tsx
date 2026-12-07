@@ -3,7 +3,10 @@ import { Button } from './Button';
 import { Icon } from './Icon';
 import { cx } from './utils';
 
-export type CalendarMode = 'single' | 'range';
+export type CalendarMode = 'single' | 'range' | 'multiple';
+
+/** 주의 첫날 — 0 일요일 · 1 월요일 */
+export type CalendarWeekStart = 0 | 1;
 export type CalendarSize = 'sm' | 'md';
 
 /** 기간 — 시작만 고른 동안은 end가 null */
@@ -19,7 +22,7 @@ const SIZE: Record<CalendarSize, string> = {
 
 export interface CalendarProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue'> {
   /**
-   * 하루를 고르나(single), 시작–끝을 고르나(range)
+   * 하루를 고르나(single), 시작–끝을 고르나(range), 여러 날을 하나씩 켜고 끄나(multiple — 근무 신청 · 수업 날짜)
    * @default 'single'
    */
   mode?: CalendarMode;
@@ -32,6 +35,18 @@ export interface CalendarProps extends Omit<React.HTMLAttributes<HTMLDivElement>
   defaultRange?: CalendarRange;
   /** range: 시작을 고를 때 `{ start, end: null }`, 끝을 고를 때 `{ start, end }` */
   onRangeChange?: (range: CalendarRange) => void;
+  /** multiple: 고른 날들 (제어). 없으면 defaultValues로 비제어 */
+  values?: Date[];
+  defaultValues?: Date[];
+  /** multiple: 날을 켜거나 끌 때 — 날짜순으로 정렬한 새 목록 */
+  onValuesChange?: (dates: Date[]) => void;
+  /** multiple: 고를 수 있는 날 수. 다 차면 고른 날만 끌 수 있다(남은 수는 화면이 알린다) */
+  maxSelections?: number;
+  /**
+   * 주의 첫날 — 0 일요일, 1 월요일(업무 · 운동 기록). 요일 줄과 Home/End가 따른다
+   * @default 0
+   */
+  weekStartsOn?: CalendarWeekStart;
   /** 보이는 (첫) 달 (제어) — 다른 화면이 달을 넘길 때 따라가게. 날짜는 무시하고 그 달로 본다 */
   month?: Date;
   /** 처음 보이는 달 (비제어) @default 고른 날 · 기간 시작 · 오늘 */
@@ -91,11 +106,14 @@ const fromIso = (text: string) => {
 const between = (date: Date, start: Date | null, end: Date | null) =>
   !!start && !!end && day0(date) > day0(start) && day0(date) < day0(end);
 
+/** 주 안에서 몇 번째 칸인가(weekStart가 0번) */
+const weekIndex = (date: Date, weekStart: CalendarWeekStart) => (date.getDay() - weekStart + 7) % 7;
+
 /** 그 달의 주 — 칸마다 날짜(앞뒤 빈칸은 null) */
-function weeksOf(month: Date): (Date | null)[][] {
+function weeksOf(month: Date, weekStart: CalendarWeekStart): (Date | null)[][] {
   const first = monthStart(month);
   const days = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
-  const cells: (Date | null)[] = Array.from({ length: first.getDay() }, () => null);
+  const cells: (Date | null)[] = Array.from({ length: weekIndex(first, weekStart) }, () => null);
   for (let d = 1; d <= days; d++) cells.push(new Date(first.getFullYear(), first.getMonth(), d));
   while (cells.length % 7) cells.push(null);
   return Array.from({ length: cells.length / 7 }, (_, i) => cells.slice(i * 7, i * 7 + 7));
@@ -104,7 +122,8 @@ function weeksOf(month: Date): (Date | null)[][] {
 /**
  * NEOWAVE Calendar — `nw-calendar`
  *
- * 펼쳐 둔 달력. 하루(single) 또는 기간(range — 시작을 누르고 끝을 누른다, 끝을 고르는 동안 가리킨 날까지 미리 칠한다)을 고른다.
+ * 펼쳐 둔 달력. 하루(single), 기간(range — 시작을 누르고 끝을 누른다, 끝을 고르는 동안 가리킨 날까지 미리 칠한다),
+ * 여러 날(multiple — 누를 때마다 켜고 끈다, `maxSelections`)을 고른다. 주는 일요일 또는 월요일부터(`weekStartsOn`).
  * 두 달을 나란히(`months={2}`), 고를 수 없는 날(`isDateDisabled` — 기간이 그 날을 넘지 못한다), 숫자 아래 작은 줄(`renderDay`),
  * 칠해 두기만 하는 기간(`highlight`), 보이는 달 제어(`month`·`onMonthChange`).
  *
@@ -129,6 +148,11 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(
       range,
       defaultRange,
       onRangeChange,
+      values,
+      defaultValues,
+      onValuesChange,
+      maxSelections,
+      weekStartsOn = 0,
       month,
       defaultMonth,
       onMonthChange,
@@ -163,9 +187,13 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(
     const selected = value !== undefined ? value : innerValue;
     const [innerRange, setInnerRange] = useState<CalendarRange>(defaultRange ?? { start: null, end: null });
     const picked = range ?? innerRange;
+    const [innerValues, setInnerValues] = useState<Date[]>(defaultValues ?? []);
+    const many = values ?? innerValues;
 
     // 보이는 달 — 제어/비제어
-    const [innerMonth, setInnerMonth] = useState(() => monthStart(defaultMonth ?? selected ?? picked.start ?? new Date()));
+    const [innerMonth, setInnerMonth] = useState(() =>
+      monthStart(defaultMonth ?? selected ?? picked.start ?? (values ?? defaultValues)?.[0] ?? new Date()),
+    );
     const first = monthStart(month ?? innerMonth);
     const key = monthKey(first);
     // 달이 바뀐 방향(미끄러짐) — 제어로 바뀌어도 따라간다
@@ -205,6 +233,17 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(
     const nextDisabled = !!max && monthKey(addMonths(lastVisible, 1)) > monthKey(max);
 
     const pick = (date: Date) => {
+      if (mode === 'multiple') {
+        if (blocked(date)) return;
+        const on = many.some((d) => sameDay(d, date));
+        if (!on && maxSelections !== undefined && many.length >= maxSelections) return;
+        const next = on
+          ? many.filter((d) => !sameDay(d, date))
+          : [...many, date].sort((a, b) => day0(a).getTime() - day0(b).getTime());
+        if (values === undefined) setInnerValues(next);
+        onValuesChange?.(next);
+        return;
+      }
       if (mode === 'single') {
         if (blocked(date)) return;
         if (value === undefined) setInnerValue(date);
@@ -228,7 +267,9 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(
     const isVisible = (date: Date) => monthKey(date) >= key && monthKey(date) <= monthKey(lastVisible);
     const today = day0(new Date());
     const tabDate =
-      [focusDate, mode === 'single' ? selected : picked.start, today].find((d): d is Date => !!d && isVisible(d)) ?? first;
+      [focusDate, ...(mode === 'multiple' ? many : [mode === 'single' ? selected : picked.start]), today].find(
+        (d): d is Date => !!d && isVisible(d),
+      ) ?? first;
 
     useEffect(() => {
       if (!pendingFocus.current || !focusDate) return;
@@ -246,8 +287,8 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(
         case 'ArrowRight': to = addDays(date, 1); break;
         case 'ArrowUp': to = addDays(date, -7); break;
         case 'ArrowDown': to = addDays(date, 7); break;
-        case 'Home': to = addDays(date, -date.getDay()); break;
-        case 'End': to = addDays(date, 6 - date.getDay()); break;
+        case 'Home': to = addDays(date, -weekIndex(date, weekStartsOn)); break;
+        case 'End': to = addDays(date, 6 - weekIndex(date, weekStartsOn)); break;
         case 'PageUp':
         case 'PageDown': {
           const step = (event.key === 'PageUp' ? -1 : 1) * (event.shiftKey ? 12 : 1);
@@ -273,7 +314,7 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(
     const titleFmt = new Intl.DateTimeFormat(locale === 'ko' ? 'ko-KR' : 'en-US', { year: 'numeric', month: 'long' });
     const weekdayFmt = new Intl.DateTimeFormat(locale === 'ko' ? 'ko-KR' : 'en-US', { weekday: 'long' });
     const weekdayShort = new Intl.DateTimeFormat(locale === 'ko' ? 'ko-KR' : 'en-US', { weekday: 'narrow' });
-    const weekdays = Array.from({ length: 7 }, (_, i) => new Date(2023, 0, 1 + i)); // 2023-01-01은 일요일
+    const weekdays = Array.from({ length: 7 }, (_, i) => new Date(2023, 0, 1 + weekStartsOn + i)); // 2023-01-01은 일요일
 
     const rangeStart = mode === 'range' ? picked.start : selected;
     const rangeEnd = mode === 'range' ? bandEnd : null;
@@ -310,7 +351,7 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(
                   <span />
                 )}
               </div>
-              <div role="grid" aria-labelledby={titleId} className="nw-calendar__grid" key={monthKey(m)} data-slide={shown.dir}>
+              <div role="grid" aria-labelledby={titleId} aria-multiselectable={mode === 'multiple' || undefined} className="nw-calendar__grid" key={monthKey(m)} data-slide={shown.dir}>
                 <div role="row" className="nw-calendar__row nw-calendar__weekdays">
                   {weekdays.map((w) => (
                     <span key={w.getDay()} role="columnheader" className="nw-calendar__weekday" aria-label={weekdayFmt.format(w)}>
@@ -318,14 +359,16 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(
                     </span>
                   ))}
                 </div>
-                {weeksOf(m).map((week, row) => (
+                {weeksOf(m, weekStartsOn).map((week, row) => (
                   <div key={row} role="row" className="nw-calendar__row">
                     {week.map((date, col) => {
                       if (!date) return <span key={col} role="gridcell" className="nw-calendar__cell" />;
-                      const isStart = sameDay(date, rangeStart);
+                      const isStart = mode !== 'multiple' && sameDay(date, rangeStart);
                       const isEnd = sameDay(date, rangeEnd);
                       const inBand = mode === 'range' && between(date, rangeStart, rangeEnd);
-                      const isSelected = mode === 'range' ? isStart || (!!picked.end && (isEnd || inBand)) : isStart;
+                      const isPicked = mode === 'multiple' && many.some((d) => sameDay(d, date));
+                      const isSelected =
+                        mode === 'multiple' ? isPicked : mode === 'range' ? isStart || (!!picked.end && (isEnd || inBand)) : isStart;
                       const off = unavailable(date);
                       const lit = !!highlight?.start && !!highlight.end && day0(date) >= day0(highlight.start) && day0(date) <= day0(highlight.end);
                       const extra = renderDay?.(date);
@@ -343,7 +386,7 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(
                             type="button"
                             className="nw-calendar__day"
                             data-date={iso(date)}
-                            data-picked={isStart || (isEnd && !!rangeEnd) ? '' : undefined}
+                            data-picked={isPicked || isStart || (isEnd && !!rangeEnd) ? '' : undefined}
                             tabIndex={sameDay(date, tabDate) ? 0 : -1}
                             aria-disabled={off || undefined}
                             data-blocked={off && !outOfBounds(date) ? '' : undefined}

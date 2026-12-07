@@ -94,4 +94,38 @@ describe('Calendar', () => {
     render(<Calendar defaultMonth={d(2026, 12, 1)} minDate={d(2026, 12, 5)} />);
     expect((screen.getByRole('button', { name: '이전 달' }) as HTMLButtonElement).disabled).toBe(true);
   });
+
+  it('multiple: 누를 때마다 켜고 끄고(날짜순), maxSelections가 차면 더 켜지 않는다', () => {
+    const onValuesChange = vi.fn();
+    const { container } = render(
+      <Calendar mode="multiple" defaultMonth={d(2026, 12, 1)} maxSelections={2} onValuesChange={onValuesChange} />,
+    );
+    expect(screen.getByRole('grid').getAttribute('aria-multiselectable')).toBe('true');
+    fireEvent.click(cellOf(container, '2026-12-10'));
+    fireEvent.click(cellOf(container, '2026-12-03'));
+    expect(onValuesChange).toHaveBeenLastCalledWith([d(2026, 12, 3), d(2026, 12, 10)]);
+    expect(cellOf(container, '2026-12-03').parentElement!.getAttribute('aria-selected')).toBe('true');
+    fireEvent.click(cellOf(container, '2026-12-20'));
+    expect(onValuesChange).toHaveBeenCalledTimes(2);
+    fireEvent.click(cellOf(container, '2026-12-10'));
+    expect(onValuesChange).toHaveBeenLastCalledWith([d(2026, 12, 3)]);
+    expect(cellOf(container, '2026-12-10').parentElement!.getAttribute('aria-selected')).toBe('false');
+  });
+
+  it('weekStartsOn=1: 요일 줄이 월요일부터, Home/End는 월–일', () => {
+    const { container } = render(<Calendar weekStartsOn={1} defaultMonth={d(2026, 12, 1)} value={d(2026, 12, 10)} />);
+    const headers = screen.getAllByRole('columnheader');
+    expect(headers[0].getAttribute('aria-label')).toBe('월요일');
+    expect(headers[6].getAttribute('aria-label')).toBe('일요일');
+    // 2026-12-01은 화요일 — 월요일 칸 하나만 비어 있다
+    const firstRow = container.querySelectorAll('.nw-calendar__row')[1];
+    expect(firstRow.children[0].querySelector('button')).toBeNull();
+    expect(firstRow.children[1].querySelector('button')?.getAttribute('data-date')).toBe('2026-12-01');
+    const day = cellOf(container, '2026-12-10'); // 목요일
+    day.focus();
+    fireEvent.keyDown(day, { key: 'Home' });
+    expect(document.activeElement).toBe(cellOf(container, '2026-12-07'));
+    fireEvent.keyDown(document.activeElement!, { key: 'End' });
+    expect(document.activeElement).toBe(cellOf(container, '2026-12-13'));
+  });
 });
