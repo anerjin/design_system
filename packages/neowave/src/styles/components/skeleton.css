@@ -6,6 +6,9 @@
  *   .nw-skeleton-text                  stacked lines (SkeletonText)
  *   .nw-skeleton-text__line            one 16px line
  *   .nw-skeleton-text__line--short     shorter last line
+ *   .nw-skeleton--rect | --circle | --text | --field   shape: radius (+ height for text / field,
+ *                                      aspect 1 for circle)
+ *   .nw-skeleton--sheen | --pulse | --still            animation: sheen band · opacity pulse · none
  *
  * Motion: the sheen slides across with translate (-100% → 100%, 1.8s --nw-ease-in-out, infinite),
  * clipped by the placeholder. Reduced motion: no sheen; the placeholder pulses its opacity.
@@ -64,5 +67,32 @@
   }
   .nw-skeleton-text__line--short {
     width: 66.6667%;
+  }
+
+  /* ---- Shapes ------------------------------------------------------------ */
+  .nw-skeleton--circle {
+    flex-shrink: 0;
+    aspect-ratio: 1;
+    border-radius: var(--nw-radius-round);
+  }
+  .nw-skeleton--text {
+    height: 1em;
+    border-radius: var(--nw-radius-xs);
+  }
+  .nw-skeleton--field {
+    height: var(--nw-control-md);
+    border-radius: var(--nw-radius-field);
+  }
+
+  /* ---- Animation --------------------------------------------------------- */
+  .nw-skeleton.nw-skeleton--pulse::after,
+  .nw-skeleton.nw-skeleton--still::after {
+    content: none;
+  }
+  .nw-skeleton.nw-skeleton--pulse {
+    animation: nw-pulse 2s var(--nw-ease-in-out) infinite;
+  }
+  .nw-skeleton.nw-skeleton--still {
+    animation: none;
   }
 }

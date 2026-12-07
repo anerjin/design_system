@@ -210,7 +210,7 @@ export { RadialProgress } from './RadialProgress';
 export type { RadialProgressProps } from './RadialProgress';
 
 export { Skeleton, SkeletonText } from './Skeleton';
-export type { SkeletonProps, SkeletonTextProps } from './Skeleton';
+export type { SkeletonProps, SkeletonTextProps, SkeletonShape, SkeletonAnimation } from './Skeleton';
 
 export { Toast, toast } from './Toast';
 export type { ToastProps, ToastPlacement, ToastOptions, ToastAction, ToastHandle, ToastUpdate, ToastPromiseMessages } from './Toast';
