@@ -147,13 +147,6 @@
   margin-top: auto;
   color: var(--nw-ink-muted);
 }
-.calendar-app-kbd {
-  padding: 0 0.3em;
-  border: var(--nw-border-width) solid var(--nw-line);
-  border-radius: var(--nw-radius-xs);
-  font-family: var(--nw-font-mono);
-  font-size: 0.6875rem;
-}
 
 /* ---- 머리 -------------------------------------------------------------- */
 .calendar-app-main {

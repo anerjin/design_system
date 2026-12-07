@@ -237,17 +237,6 @@
   font-size: var(--nw-text-xs);
   text-overflow: ellipsis;
 }
-.workspace-sidebar-kbd {
-  min-width: 18px;
-  padding: 0 5px;
-  border: var(--nw-border-width) solid var(--nw-line);
-  border-radius: var(--nw-radius-xs);
-  color: var(--nw-ink-muted);
-  font-family: var(--nw-font-mono);
-  font-size: var(--nw-text-xs);
-  line-height: 16px;
-  text-align: center;
-}
 
 /* ---- Collapsed ---------------------------------------------------------- */
 .workspace-sidebar-app[data-collapsed] > .workspace-sidebar :is(

@@ -8,7 +8,7 @@
  */
 import './notes.css';
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent } from 'react';
-import { Button, Drawer, EmptyState, HighlightText, Icon, Input, Menu, Modal, Select, ShortcutList } from '@neowave/core';
+import { Button, Drawer, EmptyState, HighlightText, Icon, Input, Kbd, Menu, Modal, Select, ShortcutList } from '@neowave/core';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { downloadFile } from '../shared/download';
 import { newId } from '../shared/ids';
@@ -313,7 +313,7 @@ export function NotesLayout() {
         leftIcon={<Icon name="circle-help" size={13} />}
         onClick={() => setHelp(true)}
       >
-        단축키 <kbd className="notes-kbd">?</kbd>
+        단축키 <Kbd size="xs" variant="outline">?</Kbd>
       </Button>
     </nav>
   );

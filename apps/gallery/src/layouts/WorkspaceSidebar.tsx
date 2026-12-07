@@ -1,5 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { Avatar, Badge, Button, Drawer, Icon, Tooltip, TooltipShortcut, type AvatarProps, type IconName } from '@neowave/core';
+import { Avatar, Badge, Button, Drawer, Icon, Kbd, Tooltip, TooltipShortcut, type AvatarProps, type IconName } from '@neowave/core';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { isTypingTarget } from '../shared/keyboard';
 import { useElementWidth } from '../shared/size';
@@ -267,9 +267,9 @@ export function WorkspaceSidebar({
                   <Icon name={collapsed ? 'panel-left-open' : 'panel-left-close'} size={18} />
                 </span>
                 <span className="workspace-sidebar-label">접기</span>
-                <kbd className="workspace-sidebar-kbd" aria-hidden="true">
+                <Kbd size="xs" variant="outline" className="workspace-sidebar-kbd" aria-hidden="true">
                   [
-                </kbd>
+                </Kbd>
               </button>
             </Tooltip>
           )}

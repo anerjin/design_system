@@ -18,6 +18,7 @@ import {
   EmptyState,
   Icon,
   Join,
+  Kbd,
   Loading,
   Modal,
   ShortcutList,
@@ -491,7 +492,7 @@ export function CalendarLayout() {
         leftIcon={<Icon name="circle-help" size={13} />}
         onClick={() => setHelp(true)}
       >
-        단축키 <kbd className="calendar-app-kbd">?</kbd>
+        단축키 <Kbd size="xs" variant="outline">?</Kbd>
       </Button>
     </aside>
   );
