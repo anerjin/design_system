@@ -112,18 +112,7 @@
   display: grid;
   min-width: 0;
 }
-.file-manager-icon {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: var(--nw-radius-sm);
-  background: var(--nw-elevated);
-  color: var(--nw-ink-muted);
-}
-/* 폴더는 분류색 2 — 파일과 종류를 가른다(파일은 회색 그대로) */
-.file-manager-icon[data-kind='folder'],
+/* 폴더는 분류색 2 — 파일과 종류를 가른다(파일은 회색 그대로). 목록 줄의 타일은 IconTile category={2} */
 .file-manager-thumb[data-kind='folder'] {
   background: var(--nw-cat-2-soft);
   color: var(--nw-cat-2-strong);

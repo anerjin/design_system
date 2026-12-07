@@ -28,6 +28,7 @@ import {
   FileInput,
   EmptyState,
   Icon,
+  IconTile,
   Input,
   Join,
   Label,
@@ -362,9 +363,7 @@ export function FileManagerModule() {
       sortFn: compare('name', sort.direction),
       render: (_, row) => (
         <span className="file-manager-name" data-file-id={row.id}>
-          <span className="file-manager-icon" data-kind={row.kind} aria-hidden="true">
-            <Icon name={ICONS[row.kind]} size={16} />
-          </span>
+          <IconTile name={ICONS[row.kind]} size="sm" category={row.kind === 'folder' ? 2 : undefined} />
           <span className="file-manager-name-text">
             <button
               type="button"
@@ -814,9 +813,7 @@ export function FileManagerModule() {
               const status = statusOf(upload);
               return (
                 <li key={upload.id} className="file-manager-upload" data-status={status}>
-                  <span className="file-manager-icon" data-kind={kindOf(upload.name)} aria-hidden="true">
-                    <Icon name={ICONS[kindOf(upload.name)]} size={14} />
-                  </span>
+                  <IconTile name={ICONS[kindOf(upload.name)]} size="sm" category={kindOf(upload.name) === 'folder' ? 2 : undefined} />
                   <div className="file-manager-upload-body">
                     <div className="file-manager-upload-line">
                       <span className="file-manager-upload-name">{upload.name}</span>
