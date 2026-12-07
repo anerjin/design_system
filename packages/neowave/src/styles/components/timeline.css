@@ -6,6 +6,8 @@
  *   .nw-timeline--snap-icon              marker snaps to the start of the item
  *   .nw-timeline__item                   li; 3×3 grid around the marker
  *     .is-active                         item is done (marker in accent)
+ *     --success|warning|error|info       marker in the role's -strong ink (wins over .is-active)
+ *   .nw-timeline--fill                   compact: content stretches to the end of the row
  *   .nw-timeline__line                   <hr> segment
  *     --before / --after                 segment above (left of) / below (right of) the marker
  *     .is-active                         done segment (accent)
@@ -84,6 +86,18 @@
     color: var(--nw-selected-strong);
     /* colors in when the filling segment reaches it */
     transition: color var(--nw-transition-base) var(--nw-duration-base);
+  }
+  .nw-timeline__item.nw-timeline__item--success > .nw-timeline__middle {
+    color: var(--nw-success-strong);
+  }
+  .nw-timeline__item.nw-timeline__item--warning > .nw-timeline__middle {
+    color: var(--nw-warning-strong);
+  }
+  .nw-timeline__item.nw-timeline__item--error > .nw-timeline__middle {
+    color: var(--nw-error-strong);
+  }
+  .nw-timeline__item.nw-timeline__item--info > .nw-timeline__middle {
+    color: var(--nw-info-strong);
   }
 
   .nw-timeline__start,
@@ -208,6 +222,10 @@
   }
   .nw-timeline--snap-icon.nw-timeline--vertical > .nw-timeline__item > .nw-timeline__content {
     align-self: start;
+  }
+  .nw-timeline--fill.nw-timeline--compact.nw-timeline--vertical > .nw-timeline__item > .nw-timeline__content {
+    justify-self: stretch;
+    align-items: stretch;
   }
 
   .nw-timeline--compact.nw-timeline--horizontal > .nw-timeline__item {

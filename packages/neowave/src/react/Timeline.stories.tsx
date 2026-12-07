@@ -21,7 +21,8 @@ const meta: Meta<typeof Timeline> = {
       description: '시간 순서를 따라가는 목록. 가로·세로 모두 가능하며, 완료 구간은 짙은 회색 선으로 이어진다.',
       cssClass: 'nw-timeline',
       props: [
-        { name: 'items', type: 'TimelineItem[]', description: 'start · end · icon · done · box' },
+        { name: 'items', type: 'TimelineItem[]', description: 'start · end · icon · done · box · tone' },
+        { name: 'item tone', type: "'success' | 'warning' | 'error' | 'info'", description: '표식을 상태 색으로(실패 · 장애 · 점검) — done 강조보다 앞선다' },
         { name: 'direction', type: 'vertical | horizontal', defaultValue: 'vertical' },
         { name: 'compact', type: 'boolean', defaultValue: 'false', description: '한쪽으로 몰아 붙인다' },
         {
@@ -30,6 +31,7 @@ const meta: Meta<typeof Timeline> = {
           defaultValue: 'false',
           description: '표식을 선 시작점에 붙인다',
         },
+        { name: 'fill', type: 'boolean', defaultValue: 'false', description: 'compact에서 내용이 줄 끝까지 채운다(펼치는 로그 · 활동 기록)' },
       ],
     },
   },
@@ -112,9 +114,11 @@ export const WithoutBox: Story = {
   render: () => <Timeline items={history.map((item) => ({ ...item, box: false }))} />,
 };
 
-const releases = [
-  '매킨토시', 'PowerBook', 'iMac', 'iPod', 'MacBook', 'iPhone', 'iPad', 'Apple Watch', 'AirPods', 'Vision Pro',
-].map((name, index) => ({ id: String(index), start: `${index + 1}단계`, end: `${name} 출시` }));
+const releases = ['매킨토시', 'PowerBook', 'iMac', 'iPod', 'MacBook', 'iPhone', 'iPad', 'Apple Watch', 'AirPods', 'Vision Pro'].map((name, index) => ({
+  id: String(index),
+  start: `${index + 1}단계`,
+  end: `${name} 출시`,
+}));
 
 /**
  * 모션: 세로 타임라인은 스크롤하면 항목이 아래에서 떠오르고, 완료 구간 선이 위에서부터 그려진다
@@ -141,4 +145,66 @@ export const Motion: Story = {
       </div>
     );
   },
+};
+
+/** 상태 색 — 배포 기록처럼 항목마다 결과가 다를 때. 실패는 error, 지연은 warning, 복구는 success */
+export const Tones: Story = {
+  render: () => (
+    <div className="ex-max-sm">
+      <Timeline
+        compact
+        snapIcon
+        aria-label="배포 기록"
+        items={[
+          { id: 'd1', start: '14:02', end: 'v2.4.0 배포 시작', icon: <Icon name="rocket" size="1em" />, done: true, box: false },
+          { id: 'd2', start: '14:05', end: '헬스 체크 지연 — 재시도 중', icon: <Icon name="clock" size="1em" />, tone: 'warning', box: false },
+          { id: 'd3', start: '14:09', end: '결제 서비스 배포 실패', icon: <Icon name="circle-x" size="1em" />, tone: 'error', box: false },
+          { id: 'd4', start: '14:21', end: 'v2.3.9로 되돌림 · 정상', icon: <Icon name="circle-check" size="1em" />, tone: 'success', box: false },
+        ]}
+      />
+    </div>
+  ),
+};
+
+/** 줄 끝까지 — 내용이 펼치는 카드 · 버튼 줄인 활동 기록 */
+export const Fill: Story = {
+  render: () => (
+    <div className="ex-max-md">
+      <Timeline
+        compact
+        snapIcon
+        fill
+        aria-label="활동 기록"
+        items={[
+          {
+            id: 'f1',
+            icon: <Icon name="pencil" size="1em" />,
+            box: false,
+            end: (
+              <div className="ex-row ex-justify-between ex-items-center">
+                <span>김서준 님이 요금제를 바꿨습니다</span>
+                <Button size="xs" variant="ghost">
+                  자세히
+                </Button>
+              </div>
+            ),
+          },
+          {
+            id: 'f2',
+            icon: <Icon name="circle-x" size="1em" />,
+            tone: 'error',
+            box: false,
+            end: (
+              <div className="ex-row ex-justify-between ex-items-center">
+                <span>결제 카드 승인이 거절됐습니다</span>
+                <Button size="xs" variant="ghost">
+                  다시 시도
+                </Button>
+              </div>
+            ),
+          },
+        ]}
+      />
+    </div>
+  ),
 };
