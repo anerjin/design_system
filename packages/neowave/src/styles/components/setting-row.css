@@ -6,16 +6,27 @@
  *       .nw-setting-row__label       <label for> the control (or a span it is labelled by)
  *       .nw-setting-row__desc        muted; the control's aria-describedby
  *     .nw-setting-row__control       pushed to the end
+ *     .nw-setting-row__detail        `detail` below the row (AutoHeight) — full width, indented to the text
+ *       .nw-setting-row__detail-body
+ *   .nw-setting-row--stacked         grid: the control drops under the text and fills the row
  *
- * Spacing between rows and dividers belong to the screen. Motion: when the control is disabled the
- * text dims (opacity, --nw-transition-fast); the control brings its own motion.
+ *   .nw-setting-group                rows split by dividers, each row padded top and bottom
+ *     --plain                        flush with the box it sits in: no space above the first, below the last
+ *     --card                         its own border, background and side padding
+ *
+ * Motion: when the control is disabled the text dims (opacity, --nw-transition-fast); the control brings
+ * its own motion. The detail opens and closes its height (AutoHeight, --nw-transition-height).
  */
 @layer components {
   .nw-setting-row {
+    --_gap-y: 0.5rem;
+    --_gap-x: 1.25rem;
+    --_icon: 2.25rem;
+
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem 1.25rem;
+    gap: var(--_gap-y) var(--_gap-x);
     min-width: 0;
   }
 
@@ -23,8 +34,8 @@
     display: grid;
     flex: none;
     place-items: center;
-    width: 2.25rem;
-    height: 2.25rem;
+    width: var(--_icon);
+    height: var(--_icon);
     border-radius: var(--nw-radius-tile);
     background: var(--nw-elevated);
     color: var(--nw-ink);
@@ -71,5 +82,72 @@
   }
   .nw-setting-row:has(> .nw-setting-row__control :disabled) label.nw-setting-row__label {
     cursor: not-allowed;
+  }
+
+  /* ---- Detail: below the row, cancelling the row gap while it is empty ---- */
+  .nw-setting-row__detail {
+    flex: 1 0 100%;
+    min-width: 0;
+    margin-top: calc(var(--_gap-y) * -1);
+  }
+  .nw-setting-row:has(> .nw-setting-row__icon) > .nw-setting-row__detail {
+    padding-inline-start: calc(var(--_icon) + var(--_gap-x));
+  }
+  .nw-setting-row__detail-body {
+    padding-top: 0.625rem;
+  }
+
+  /* ---- Stacked: the control under the text, filling the row ---------------- */
+  .nw-setting-row--stacked {
+    --_gap-y: 0.625rem;
+    --_gap-x: 0.75rem;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .nw-setting-row--stacked:has(> .nw-setting-row__icon) {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .nw-setting-row--stacked > :is(.nw-setting-row__control, .nw-setting-row__detail) {
+    grid-column: -2 / -1;
+  }
+  .nw-setting-row--stacked > .nw-setting-row__detail {
+    padding-inline-start: 0;
+  }
+  .nw-setting-row--stacked > .nw-setting-row__control {
+    justify-content: flex-start;
+    margin-inline-start: 0;
+  }
+  .nw-setting-row--stacked > .nw-setting-row__control > * {
+    flex: 1 1 auto;
+  }
+
+  /* ---- Group --------------------------------------------------------------- */
+  .nw-setting-group {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+  }
+  .nw-setting-group > * + * {
+    border-top: var(--nw-divider-width) solid var(--nw-divider-color);
+  }
+  .nw-setting-group .nw-setting-row {
+    padding-block: 0.875rem;
+  }
+  .nw-setting-group--plain > :first-child .nw-setting-row:first-child,
+  .nw-setting-group--plain > .nw-setting-row:first-child {
+    padding-top: 0;
+  }
+  .nw-setting-group--plain > :last-child .nw-setting-row:last-child,
+  .nw-setting-group--plain > .nw-setting-row:last-child {
+    padding-bottom: 0;
+  }
+  .nw-setting-group--card {
+    border: var(--nw-border-width) solid var(--nw-line);
+    border-radius: var(--nw-radius-box);
+    background: var(--nw-card);
+  }
+  .nw-setting-group--card > * {
+    padding-inline: 1.125rem;
   }
 }

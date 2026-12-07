@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { SettingRow } from '../src/react/SettingRow';
+import { SettingGroup, SettingRow } from '../src/react/SettingRow';
+import { Join } from '../src/react/Join';
 import { Button } from '../src/react/Button';
 import { Toggle } from '../src/react/Toggle';
 
@@ -56,5 +57,51 @@ describe('SettingRow', () => {
     expect(button.hasAttribute('aria-labelledby')).toBe(false);
     expect(document.getElementById(button.getAttribute('aria-describedby')!)?.textContent).toBe('마지막 변경 3개월 전');
     expect(screen.getByText('비밀번호').tagName).toBe('SPAN');
+  });
+
+  it('stacked의 Join(나눔 버튼)은 이름에 aria-labelledby로 이어진다', () => {
+    render(
+      <SettingRow layout="stacked" label="목록 간격">
+        <Join segmented role="group">
+          <button type="button">보통</button>
+        </Join>
+      </SettingRow>,
+    );
+    expect(screen.getByRole('group', { name: '목록 간격' })).toBeTruthy();
+  });
+
+  it('detail은 값이 있을 때만 본문을 그린다', () => {
+    const { container, rerender } = render(
+      <SettingRow label="초대 링크" detail={false}>
+        <Toggle id="invite" />
+      </SettingRow>,
+    );
+    expect(container.querySelector('.nw-setting-row__detail')).toBeTruthy();
+    expect(container.querySelector('.nw-setting-row__detail-body')).toBeNull();
+    rerender(
+      <SettingRow label="초대 링크" detail={<code>neowave.app/join</code>}>
+        <Toggle id="invite" />
+      </SettingRow>,
+    );
+    expect(container.querySelector('.nw-setting-row__detail-body')?.textContent).toBe('neowave.app/join');
+  });
+
+  it('SettingGroup은 이름이 있을 때만 role="group"', () => {
+    const { container } = render(
+      <>
+        <SettingGroup aria-label="알림">
+          <SettingRow label="멘션">
+            <Toggle id="m" />
+          </SettingRow>
+        </SettingGroup>
+        <SettingGroup variant="card">
+          <SettingRow label="요약">
+            <Toggle id="d" />
+          </SettingRow>
+        </SettingGroup>
+      </>,
+    );
+    expect(screen.getByRole('group', { name: '알림' }).className).toContain('nw-setting-group--plain');
+    expect(container.querySelector('.nw-setting-group--card')?.getAttribute('role')).toBeNull();
   });
 });

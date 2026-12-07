@@ -268,8 +268,8 @@ export type { RatingProps, RatingShape } from './Rating';
 export { Select, Option, OptGroup } from './Select';
 export type { SelectProps, SelectOption } from './Select';
 
-export { SettingRow } from './SettingRow';
-export type { SettingRowProps } from './SettingRow';
+export { SettingRow, SettingGroup } from './SettingRow';
+export type { SettingRowProps, SettingRowLayout, SettingGroupProps, SettingGroupVariant } from './SettingRow';
 
 export { Toggle } from './Toggle';
 export type { ToggleProps } from './Toggle';
