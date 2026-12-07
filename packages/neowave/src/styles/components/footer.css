@@ -5,6 +5,9 @@
  *   .nw-footer--vertical         columns stacked
  *   .nw-footer--center           single centered row (copyright line)
  *   .nw-footer__title            column heading (Footer.Title)
+ *   .nw-footer__brand            leading column (brand prop): logo · blurb; spans two tracks when the
+ *                                footer (a size container with --brand) is at least 48rem wide; below that it takes a full row
+ *   .nw-footer__bottom           closing row (bottom prop): full width, divider above, ends apart
  *
  * Visual reference: neowave.one `.footer` — muted links that turn ink on hover,
  * small letter-spaced headings. Colors derive from the inherited text color so a
@@ -45,6 +48,58 @@
   }
   .nw-footer > * > :where(a:hover) {
     color: inherit;
+  }
+
+  /* ---- Brand & bottom ------------------------------------------------- */
+  .nw-footer--brand {
+    container: nw-footer / inline-size;
+  }
+  .nw-footer--brand.nw-footer--horizontal {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  }
+  .nw-footer > .nw-footer__brand {
+    gap: 0.75rem;
+  }
+  .nw-footer__brand > p {
+    max-width: 20rem;
+    margin: 0;
+    color: color-mix(in srgb, currentColor 72%, transparent);
+  }
+  .nw-footer--horizontal > .nw-footer__brand {
+    grid-column: 1 / -1;
+  }
+  @container nw-footer (min-width: 48rem) {
+    .nw-footer--horizontal > .nw-footer__brand {
+      grid-column: span 2;
+    }
+  }
+  .nw-footer > .nw-footer__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    grid-column: 1 / -1;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    width: 100%;
+    padding-top: 1.25rem;
+    border-top: var(--nw-divider-width) solid var(--nw-divider-color);
+    color: color-mix(in srgb, currentColor 72%, transparent);
+    font-size: var(--nw-text-xs);
+  }
+  .nw-footer__bottom > p {
+    margin: 0;
+  }
+  .nw-footer__bottom > :where(nav, div, span) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+  }
+  .nw-footer__bottom :where(a) {
+    color: inherit;
+    transition: color var(--nw-transition-fast);
+  }
+  .nw-footer__bottom :where(a:hover) {
+    color: var(--nw-ink);
   }
 
   /* ---- Direction ------------------------------------------------------ */

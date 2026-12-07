@@ -14,6 +14,8 @@ const meta: Meta<typeof Footer> = {
       props: [
         { name: 'direction', type: 'horizontal | vertical', defaultValue: 'horizontal' },
         { name: 'center', type: 'boolean', defaultValue: 'false', description: '한 줄 저작권 표시용' },
+        { name: 'brand', type: 'ReactNode', description: '맨 앞 넓은 열(로고 · 소개) — 넉넉하면 두 칸' },
+        { name: 'bottom', type: 'ReactNode', description: '맨 아래 줄(저작권 · 약관) — 위 구분선, 양 끝 정렬' },
       ],
     },
   },
@@ -148,5 +150,43 @@ export const TwoRows: Story = {
         <p>© 2026 NEOWAVE</p>
       </Footer>
     </div>
+  ),
+};
+
+/** brand · bottom — 서비스 사이트 푸터: 로고 열 + 링크 열 + 저작권 줄 */
+export const Site: Story = {
+  render: () => (
+    <Footer
+      brand={
+        <>
+          <strong className="ex-text-base">NEOWAVE</strong>
+          <p>회색 바탕 위에 움직임을 얹은 디자인 시스템. 컴포넌트에서 페이지까지 같은 문법으로 만듭니다.</p>
+        </>
+      }
+      bottom={
+        <>
+          <p>© 2026 NEOWAVE · 가상의 서비스입니다</p>
+          <nav aria-label="약관">
+            <Link hoverOnly href="#privacy">개인정보처리방침</Link>
+            <Link hoverOnly href="#terms">이용약관</Link>
+          </nav>
+        </>
+      }
+    >
+      {[
+        { title: '제품', links: ['컴포넌트', '모듈', '레이아웃'] },
+        { title: '자료', links: ['문서', '변경 기록', '디자인 토큰'] },
+        { title: '회사', links: ['소개', '채용', '문의'] },
+      ].map((column) => (
+        <nav key={column.title} aria-label={column.title}>
+          <Footer.Title>{column.title}</Footer.Title>
+          {column.links.map((label) => (
+            <Link key={label} hoverOnly href={`#${label}`}>
+              {label}
+            </Link>
+          ))}
+        </nav>
+      ))}
+    </Footer>
   ),
 };

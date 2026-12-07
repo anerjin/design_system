@@ -20,6 +20,10 @@ export interface FooterProps extends React.HTMLAttributes<HTMLElement> {
    * @default false
    */
   center?: boolean;
+  /** 맨 앞 넓은 열(로고 · 한 줄 소개 · 상태). 폭이 넉넉하면 두 칸을 차지한다 */
+  brand?: React.ReactNode;
+  /** 맨 아래 줄(저작권 · 약관 링크) — 위에 구분선, 양 끝 정렬, 좁으면 줄바꿈 */
+  bottom?: React.ReactNode;
 
   children: React.ReactNode;
 }
@@ -47,16 +51,20 @@ export interface FooterTitleProps extends React.HTMLAttributes<HTMLElement> {
 const Footer = forwardRef<HTMLElement, FooterProps>(({
   direction = 'horizontal',
   center = false,
+  brand,
+  bottom,
   className,
   children,
   ...props
 }, ref) => (
   <footer
     ref={ref}
-    className={cx('nw-footer', DIRECTION[direction], center && 'nw-footer--center', className)}
+    className={cx('nw-footer', DIRECTION[direction], center && 'nw-footer--center', brand != null && 'nw-footer--brand', className)}
     {...props}
   >
+    {brand != null && <div className="nw-footer__brand">{brand}</div>}
     {children}
+    {bottom != null && <div className="nw-footer__bottom">{bottom}</div>}
   </footer>
 ));
 
