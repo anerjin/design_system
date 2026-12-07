@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { render } from '@testing-library/react';
-import { HighlightText, splitHighlight } from '../src/react/HighlightText';
+import { HighlightText, splitHighlight, splitIndices } from '../src/react/HighlightText';
 
 const marks = (container: HTMLElement) => Array.from(container.querySelectorAll('mark')).map((m) => m.textContent);
 
@@ -36,5 +36,21 @@ describe('HighlightText', () => {
     const { container } = render(<HighlightText className="x" markClassName="y" text="가나다" query="나" />);
     expect(container.firstElementChild?.className).toBe('nw-highlight-text x');
     expect(container.querySelector('mark')?.className).toBe('nw-highlight-text__mark y');
+  });
+
+  it('indices는 글자 자리를 칠하고 이어진 자리는 mark 하나로 묶으며 query보다 앞선다', () => {
+    const { container } = render(<HighlightText text="Button.tsx" indices={[0, 1, 7]} query="tsx" />);
+    expect(marks(container)).toEqual(['Bu', 't']);
+    expect(container.textContent).toBe('Button.tsx');
+    expect(splitIndices('가나다', [0])).toEqual(['', '가', '나다']);
+    expect(splitIndices('가나다', [])).toBeNull();
+  });
+
+  it('variant는 루트 클래스, activeIndex번째 mark만 aria-current', () => {
+    const { container } = render(<HighlightText variant="underline" text="a b a b a" query="a" activeIndex={1} />);
+    expect(container.firstElementChild?.classList.contains('nw-highlight-text--underline')).toBe(true);
+    const all = Array.from(container.querySelectorAll('mark'));
+    expect(all.map((m) => m.getAttribute('aria-current'))).toEqual([null, 'true', null]);
+    expect(all[1].classList.contains('nw-highlight-text__mark--active')).toBe(true);
   });
 });

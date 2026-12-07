@@ -116,8 +116,8 @@ export type { CountdownProps, CountdownTimerProps, CountdownTimerSize, Countdown
 export { Diff } from './Diff';
 export type { DiffProps, DiffHandle } from './Diff';
 
-export { HighlightText, splitHighlight } from './HighlightText';
-export type { HighlightTextProps } from './HighlightText';
+export { HighlightText, splitHighlight, splitIndices } from './HighlightText';
+export type { HighlightTextProps, HighlightTextVariant } from './HighlightText';
 
 export { Kbd, KbdGroup } from './Kbd';
 export type { KbdProps, KbdGroupProps } from './Kbd';

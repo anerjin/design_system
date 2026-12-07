@@ -1,11 +1,17 @@
 /* NEOWAVE HighlightText — search matches marked inside text
  *
  *   .nw-highlight-text            span around the text (inline, inherits everything)
+ *     (tint)                      default: soft selection-color tint
+ *     --strong                    tint + strong weight in ink (file · code search results)
+ *     --bold                      strong weight only (autocomplete: the typed part in bold)
+ *     --underline                 underline only (rows that already have a selection background)
  *     .nw-highlight-text__mark    <mark> on each match
+ *       --active                  the current match ([aria-current]; find in page): solid selection color
  *
  * The tint follows the selection color (brand) and reaches 1px past the glyphs without moving
  * the text; a match broken over two lines keeps its rounded ends on both pieces.
- * Motion: the tint fades in when a match appears (typing a query), nothing moves.
+ * Motion: the tint fades in when a match appears (typing a query), nothing moves; moving the current
+ * match crossfades its background (fast).
  */
 @layer components {
   .nw-highlight-text__mark {
@@ -24,10 +30,44 @@
     }
   }
 
+  .nw-highlight-text--strong .nw-highlight-text__mark {
+    color: var(--nw-ink);
+    font-weight: var(--nw-weight-strong);
+  }
+
+  .nw-highlight-text--bold .nw-highlight-text__mark,
+  .nw-highlight-text--underline .nw-highlight-text__mark {
+    margin-inline: 0;
+    padding-inline: 0;
+    background: none;
+  }
+  .nw-highlight-text--bold .nw-highlight-text__mark {
+    color: var(--nw-ink);
+    font-weight: var(--nw-weight-strong);
+  }
+  .nw-highlight-text--underline .nw-highlight-text__mark {
+    text-decoration: underline;
+    text-decoration-color: var(--nw-selected-strong);
+    text-decoration-thickness: var(--nw-indicator-width);
+    text-underline-offset: 2px;
+  }
+
+  /* The current match (find in page) — solid, so it stands out among the tinted ones */
+  .nw-highlight-text .nw-highlight-text__mark--active {
+    margin-inline: -1px;
+    padding-inline: 1px;
+    background: var(--nw-selected);
+    color: var(--nw-selected-content);
+  }
+
   @media (forced-colors: active) {
     .nw-highlight-text__mark {
       background: Mark;
       color: MarkText;
+    }
+    .nw-highlight-text .nw-highlight-text__mark--active {
+      background: Highlight;
+      color: HighlightText;
     }
   }
 }
