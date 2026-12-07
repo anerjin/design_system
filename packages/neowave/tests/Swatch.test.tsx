@@ -84,3 +84,35 @@ describe('Swatch', () => {
     expect(el).toBeInstanceOf(HTMLInputElement);
   });
 });
+
+describe('Swatch 형태', () => {
+  it('showValue는 제목 뒤에 고른 Swatch의 label을 붙인다(그룹 이름에 함께 읽힌다)', () => {
+    render(
+      <SwatchGroup label="색상" showValue value="charcoal" onChange={() => {}}>
+        <Swatch value="black" color="black" label="블랙" />
+        <Swatch value="charcoal" color="gray" label="차콜" />
+      </SwatchGroup>,
+    );
+    expect(screen.getByRole('group', { name: '색상 차콜' })).toBeTruthy();
+    expect(screen.getByRole('radio', { name: '차콜' })).toHaveProperty('checked', true);
+  });
+
+  it('indicator="check"는 그룹에서 내려오고 체크를 그린다, crossed는 사선 클래스', () => {
+    const { container } = render(
+      <SwatchGroup aria-label="색" indicator="check" value="a" onChange={() => {}}>
+        <Swatch value="a" color="red" label="빨강" />
+        <Swatch value="b" color="blue" label="파랑 (품절)" crossed />
+      </SwatchGroup>,
+    );
+    const swatches = container.querySelectorAll('.nw-swatch');
+    expect(swatches[0].className).toContain('nw-swatch--check');
+    expect(swatches[0].querySelector('.nw-swatch__check svg')).not.toBeNull();
+    expect(swatches[1].className).toContain('nw-swatch--crossed');
+    expect(screen.getByRole('radio', { name: '파랑 (품절)' })).toHaveProperty('disabled', false);
+  });
+
+  it('기본(ring)에는 체크가 없다', () => {
+    const { container } = render(<Swatch value="a" color="red" label="빨강" />);
+    expect(container.querySelector('.nw-swatch__check')).toBeNull();
+  });
+});

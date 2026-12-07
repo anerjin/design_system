@@ -20,6 +20,9 @@ const meta: Meta<typeof Swatch> = {
         { name: 'label', type: 'string' },
         { name: 'size', type: 'xs | sm | md | lg | xl', defaultValue: 'md' },
         { name: 'shape', type: 'circle | square', defaultValue: 'circle' },
+        { name: 'indicator', type: 'ring | check', defaultValue: 'ring', description: '고른 표시 — 고리 또는 칩 가운데 체크' },
+        { name: 'crossed', type: 'boolean', defaultValue: 'false', description: '사선(품절) — 고를 수는 있다' },
+        { name: 'SwatchGroup showValue', type: 'boolean', defaultValue: 'false', description: '제목 뒤에 고른 색 이름' },
       ],
     },
   },
@@ -101,6 +104,56 @@ export const States: Story = {
         <Swatch value="on" color="#2563eb" label="파랑" readOnly />
         <Swatch value="off-on" color="#0f766e" label="비활성 + 선택됨" disabled readOnly />
       </SwatchGroup>
+    </div>
+  ),
+};
+
+const PRODUCT_COLORS = [
+  { value: 'black', label: '블랙', color: 'color-mix(in srgb, black 92%, white)' },
+  { value: 'charcoal', label: '차콜', color: 'color-mix(in srgb, black 68%, white)' },
+  { value: 'sand', label: '샌드', color: '#d6c3a3' },
+  { value: 'olive', label: '올리브', color: '#6b7250' },
+  { value: 'ivory', label: '아이보리', color: 'color-mix(in srgb, black 4%, white)' },
+];
+
+/** 상품 색 — showValue(제목 뒤 고른 색 이름) + indicator="check" + crossed(품절) */
+export const ProductColors: Story = {
+  args: { color: '#000', value: 'x', label: 'x' },
+  parameters: { layout: 'padded' },
+  render: function Render() {
+    const [value, setValue] = useState('charcoal');
+    return (
+      <SwatchGroup label="색상" showValue indicator="check" size="xl" value={value} onChange={(event) => setValue(event.target.value)}>
+        {PRODUCT_COLORS.map((item) => (
+          <Swatch
+            key={item.value}
+            value={item.value}
+            color={item.color}
+            label={item.value === 'olive' ? `${item.label} (품절)` : item.label}
+            crossed={item.value === 'olive'}
+          />
+        ))}
+      </SwatchGroup>
+    );
+  },
+};
+
+/** indicator — 고리(ring)와 체크(check)를 크기별로 */
+export const Indicators: Story = {
+  args: { color: '#000', value: 'x', label: 'x' },
+  parameters: { layout: 'padded' },
+  render: () => (
+    <div className="ex-stack ex-gap-4">
+      {(['ring', 'check'] as const).map((indicator) => (
+        <div key={indicator} className="ex-row ex-gap-4 ex-items-center">
+          {SIZES.map((size) => (
+            <SwatchGroup key={size} aria-label={`${indicator} ${size}`} value="on" size={size} indicator={indicator}>
+              <Swatch value="on" color="#2563eb" label="파랑" readOnly />
+            </SwatchGroup>
+          ))}
+          <span className="ex-caption">indicator="{indicator}"</span>
+        </div>
+      ))}
     </div>
   ),
 };

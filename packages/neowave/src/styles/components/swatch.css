@@ -4,6 +4,9 @@
  *   .nw-swatch__input          native <input type="radio">, transparent, laid over the whole label
  *   .nw-swatch__chip           the color (--_swatch: a color or a conic-gradient, set inline)
  *   .nw-swatch-group           <fieldset> of swatches
+ *   .nw-swatch-group__value    the chosen swatch's name after the legend (showValue), muted
+ *   --check                    a check disc on the chip instead of the ring (indicator="check")
+ *   --crossed                  a diagonal stroke across the chip (sold out); a card-colored halo keeps it on any chip
  *
  * Selected = a ring in --nw-selected-strong outside an empty gap, so the chip reads on any surface and the
  * ring never touches a chip of the same color. A strong hairline inside the chip keeps a chip the color of the card
@@ -102,6 +105,54 @@
     }
   }
 
+  /* ---- Check indicator -------------------------------------------------- */
+  .nw-swatch.nw-swatch--check::after {
+    display: none;
+  }
+  .nw-swatch__check {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+  }
+  .nw-swatch__check > svg {
+    box-sizing: border-box;
+    width: max(0.875rem, calc(var(--_size) * 0.55));
+    height: max(0.875rem, calc(var(--_size) * 0.55));
+    padding: 0.125rem;
+    border-radius: 50%;
+    background: var(--nw-card);
+    color: var(--nw-ink);
+    box-shadow: var(--nw-shadow-sm);
+    opacity: 0;
+    scale: calc(1 - var(--nw-motion) * 0.5);
+    transition:
+      scale var(--nw-transition-instant),
+      opacity var(--nw-transition-instant);
+  }
+  .nw-swatch:has(> .nw-swatch__input:checked) > .nw-swatch__check > svg {
+    opacity: 1;
+    scale: 1;
+    transition:
+      scale var(--nw-spring-pop),
+      opacity var(--nw-transition-fast);
+  }
+
+  /* ---- Crossed (sold out) ---------------------------------------------- */
+  .nw-swatch.nw-swatch--crossed > .nw-swatch__chip {
+    background:
+      linear-gradient(
+        to top right,
+        transparent calc(50% - 2.5px),
+        var(--nw-card) calc(50% - 2.5px) calc(50% - 1px),
+        var(--nw-ink-muted) calc(50% - 1px) calc(50% + 1px),
+        var(--nw-card) calc(50% + 1px) calc(50% + 2.5px),
+        transparent calc(50% + 2.5px)
+      ),
+      var(--_swatch, var(--nw-surface));
+  }
+
   /* ---- Shapes --------------------------------------------------------- */
   .nw-swatch--circle { --_radius: var(--nw-radius-round); }
   .nw-swatch--square { --_radius: var(--nw-radius-sm); }
@@ -127,6 +178,11 @@
     color: var(--nw-ink);
     font-size: var(--nw-control-fs-md);
     font-weight: var(--nw-weight-ui);
+  }
+
+  .nw-swatch-group__value {
+    color: var(--nw-ink-muted);
+    font-weight: var(--nw-weight-body);
   }
 
   .nw-swatch-group__items {

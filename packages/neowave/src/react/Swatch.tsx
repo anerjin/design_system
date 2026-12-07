@@ -1,4 +1,5 @@
-import React, { createContext, forwardRef, useContext, useId } from 'react';
+import React, { Children, createContext, forwardRef, isValidElement, useContext, useId } from 'react';
+import { Icon } from './Icon';
 import { cx, type Size } from './utils';
 
 const SIZE: Record<Size, string> = {
@@ -10,6 +11,8 @@ const SIZE: Record<Size, string> = {
 };
 
 export type SwatchShape = 'circle' | 'square';
+/** 고른 표시 — ring: 칩 바깥 고리(기본) · check: 칩 가운데 체크(상품 색처럼 칩이 커서 고리가 무거울 때) */
+export type SwatchIndicator = 'ring' | 'check';
 
 const SHAPE: Record<SwatchShape, string> = {
   circle: 'nw-swatch--circle',
@@ -22,6 +25,7 @@ interface SwatchGroupContextValue {
   onChange?: (event: React.ChangeEvent<HTMLInputElement>) => void;
   size?: Size;
   shape?: SwatchShape;
+  indicator?: SwatchIndicator;
 }
 
 const SwatchGroupContext = createContext<SwatchGroupContextValue | null>(null);
@@ -69,6 +73,16 @@ export interface SwatchProps
    * @default 'circle' — 그룹 안에서는 그룹의 shape
    */
   shape?: SwatchShape;
+  /**
+   * 고른 표시
+   * @default 'ring' — 그룹 안에서는 그룹의 indicator
+   */
+  indicator?: SwatchIndicator;
+  /**
+   * 칩에 사선을 긋는다(품절 · 쓸 수 없는 색). 고를 수는 있다 — 막으려면 disabled를 함께 준다
+   * @default false
+   */
+  crossed?: boolean;
 }
 
 /**
@@ -92,6 +106,8 @@ export const Swatch = forwardRef<HTMLInputElement, SwatchProps>(({
   label,
   size,
   shape,
+  indicator,
+  crossed = false,
   className,
   style,
   name,
@@ -103,12 +119,20 @@ export const Swatch = forwardRef<HTMLInputElement, SwatchProps>(({
   const group = useContext(SwatchGroupContext);
   const resolvedSize = size ?? group?.size ?? 'md';
   const resolvedShape = shape ?? group?.shape ?? 'circle';
+  const resolvedIndicator = indicator ?? group?.indicator ?? 'ring';
   const resolvedChecked = checked
     ?? (group && group.value !== undefined ? group.value === value : undefined);
 
   return (
     <label
-      className={cx('nw-swatch', SIZE[resolvedSize], SHAPE[resolvedShape], className)}
+      className={cx(
+        'nw-swatch',
+        SIZE[resolvedSize],
+        SHAPE[resolvedShape],
+        resolvedIndicator === 'check' && 'nw-swatch--check',
+        crossed && 'nw-swatch--crossed',
+        className,
+      )}
       title={title ?? label}
       style={style}
     >
@@ -128,6 +152,11 @@ export const Swatch = forwardRef<HTMLInputElement, SwatchProps>(({
         aria-hidden="true"
         style={{ '--_swatch': swatchBackground(color) } as React.CSSProperties}
       />
+      {resolvedIndicator === 'check' && (
+        <span className="nw-swatch__check" aria-hidden="true">
+          <Icon name="check" />
+        </span>
+      )}
     </label>
   );
 });
@@ -152,7 +181,13 @@ export interface SwatchGroupProps extends Omit<React.FieldsetHTMLAttributes<HTML
 
   /** 자식 Swatch의 기본 모양 */
   shape?: SwatchShape;
-
+  /** 자식 Swatch의 고른 표시 */
+  indicator?: SwatchIndicator;
+  /**
+   * 제목 뒤에 고른 색의 이름(그 Swatch의 label)을 흐리게 붙인다 — "색상 차콜"
+   * @default false
+   */
+  showValue?: boolean;
   children: React.ReactNode;
 }
 
@@ -168,15 +203,33 @@ export const SwatchGroup = forwardRef<HTMLFieldSetElement, SwatchGroupProps>(({
   onChange,
   size,
   shape,
+  indicator,
+  showValue = false,
   className,
   children,
   ...props
 }, ref) => {
   const autoName = useId();
+  let valueLabel: string | undefined;
+  if (showValue && value !== undefined) {
+    for (const child of Children.toArray(children)) {
+      if (isValidElement<SwatchProps>(child) && child.props.value === value) valueLabel = child.props.label;
+    }
+  }
   return (
-    <SwatchGroupContext.Provider value={{ name: name ?? autoName, value, onChange, size, shape }}>
+    <SwatchGroupContext.Provider value={{ name: name ?? autoName, value, onChange, size, shape, indicator }}>
       <fieldset ref={ref} className={cx('nw-swatch-group', className)} {...props}>
-        {label && <legend className="nw-swatch-group__legend">{label}</legend>}
+        {label && (
+          <legend className="nw-swatch-group__legend">
+            {label}
+            {valueLabel && (
+              <>
+                {' '}
+                <span className="nw-swatch-group__value">{valueLabel}</span>
+              </>
+            )}
+          </legend>
+        )}
         <div className="nw-swatch-group__items">{children}</div>
       </fieldset>
     </SwatchGroupContext.Provider>
