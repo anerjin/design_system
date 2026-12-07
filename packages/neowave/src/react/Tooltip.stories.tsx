@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Tooltip, TooltipShortcut } from './Tooltip';
 import type { TooltipAlign, TooltipPlacement } from './Tooltip';
@@ -25,6 +26,12 @@ const meta: Meta<typeof Tooltip> = {
         { name: 'align', type: 'center | start | end', defaultValue: 'center', description: '말풍선을 트리거 가운데 또는 한쪽 끝에 맞춘다' },
         { name: 'color', type: 'neutral | primary | … | error' },
         { name: 'open', type: 'boolean', defaultValue: 'false', description: '항상 열어 둔다' },
+        {
+          name: 'manual',
+          type: 'boolean',
+          defaultValue: 'false',
+          description: 'hover · 포커스로 열지 않고 open일 때만 — 커서를 따라가는 막대 · 차트 안내. 닫히면 상자 없음',
+        },
       ],
     },
   },
@@ -172,3 +179,50 @@ export const Disabled: Story = {
     </Tooltip>
   ),
 };
+
+const WEEK = [62, 80, 45, 91, 70, 38, 84];
+const DAYS = ['월', '화', '수', '목', '금', '토', '일'];
+
+/** `manual` — 막대가 포인터 · ←→를 받고, 지금 칸의 안내만 `open`으로 연다 */
+export const Manual: Story = {
+  render: function ManualStory() {
+    const [at, setAt] = useState<number | null>(null);
+    return (
+      <div
+        role="slider"
+        tabIndex={0}
+        aria-label="요일별 사용량"
+        aria-valuemin={0}
+        aria-valuemax={DAYS.length - 1}
+        aria-valuenow={at ?? 0}
+        aria-valuetext={at === null ? undefined : `${DAYS[at]}요일 ${WEEK[at]}%`}
+        style={{ display: 'flex', alignItems: 'flex-end', gap: 6, height: 96, marginTop: 56, touchAction: 'pan-y' }}
+        onPointerMove={(event) => {
+          const box = event.currentTarget.getBoundingClientRect();
+          setAt(Math.min(DAYS.length - 1, Math.max(0, Math.floor(((event.clientX - box.left) / box.width) * DAYS.length))));
+        }}
+        onPointerLeave={() => setAt(null)}
+        onBlur={() => setAt(null)}
+        onKeyDown={(event) => {
+          if (event.key === 'ArrowRight') setAt((value) => Math.min(DAYS.length - 1, (value ?? -1) + 1));
+          if (event.key === 'ArrowLeft') setAt((value) => Math.max(0, (value ?? 1) - 1));
+        }}
+      >
+        {WEEK.map((value, index) => (
+          <Tooltip key={DAYS[index]} manual open={at === index} content={`${DAYS[index]} · ${value}%`} style={{ display: 'block', width: 28 }}>
+            <span
+              style={{
+                display: 'block',
+                height: `${value}%`,
+                minHeight: 4,
+                borderRadius: 4,
+                background: at === index ? 'var(--nw-primary)' : 'var(--nw-track)',
+              }}
+            />
+          </Tooltip>
+        ))}
+      </div>
+    );
+  },
+};
+

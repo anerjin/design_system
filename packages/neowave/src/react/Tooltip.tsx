@@ -60,6 +60,13 @@ export interface TooltipProps extends Omit<React.HTMLAttributes<HTMLDivElement>,
   open?: boolean;
 
   /**
+   * hover · 포커스로 열지 않고 `open`일 때만 연다 — 커서 · 키보드를 따라가는 막대 · 차트 안내처럼 쓰는 쪽이 고를 때.
+   * 닫힌 말풍선은 상자를 만들지 않아(display: none) 수십 개를 깔아도 넘침이 생기지 않는다
+   * @default false
+   */
+  manual?: boolean;
+
+  /**
    * 툴팁을 끈다. 자식은 상자를 만들지 않는 래퍼(`display: contents`) 안에 그대로 렌더된다.
    * `content`가 비어 있을 때(`undefined`·`null`·`false`·`''`)도 같다.
    * @default false
@@ -93,6 +100,7 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(({
   align = 'center',
   color,
   open = false,
+  manual = false,
   disabled = false,
   className,
   children,
@@ -112,6 +120,7 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(({
         PLACEMENT[placement],
         ALIGN[align],
         color && COLOR[color],
+        manual && 'nw-tooltip--manual',
         open && 'is-open',
         className,
       )}

@@ -2,7 +2,8 @@
  *
  * Pure CSS. Plain-text tips render from [data-tip] into ::before; rich content uses
  * .nw-tooltip__content. ::after is the arrow. Opens on :hover, keyboard focus inside
- * (:has(:focus-visible)) or .is-open.
+ * (:has(:focus-visible)) or .is-open. .nw-tooltip--manual opens only with .is-open; closed it is
+ * display: none (no box, so dozens of tips never add overflow) and enters through @starting-style.
  *
  * Motion: the bubble grows out of its arrow side (scale from --nw-scale-tooltip,
  * a short shift and a light blur) on --nw-spring-pop. Hover waits --_delay before
@@ -384,4 +385,24 @@
     font-weight: var(--nw-weight-ui);
     line-height: 1;
   }
+
+  /* ---- Manual: only .is-open, no box while closed ------------------------ */
+  .nw-tooltip--manual:not(.is-open) > .nw-tooltip__content,
+  .nw-tooltip--manual:not(.is-open)[data-tip]::before,
+  .nw-tooltip--manual:not(.is-open)::after {
+    display: none;
+  }
+  @starting-style {
+    .nw-tooltip--manual.is-open > .nw-tooltip__content,
+    .nw-tooltip--manual.is-open[data-tip]::before {
+      opacity: 0;
+      transform: translate(var(--_shift-x), var(--_shift-y));
+      scale: var(--nw-scale-tooltip);
+      filter: blur(var(--nw-blur-sm));
+    }
+    .nw-tooltip--manual.is-open::after {
+      opacity: 0;
+    }
+  }
 }
+

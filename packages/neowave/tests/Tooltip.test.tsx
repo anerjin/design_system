@@ -102,3 +102,23 @@ describe('Tooltip align', () => {
     expect(wrapper.className).not.toContain('nw-tooltip--align-end');
   });
 });
+
+describe('Tooltip — manual', () => {
+  it('manual이면 리터럴 클래스, open일 때만 is-open', () => {
+    const { container, rerender } = render(
+      <Tooltip manual content="월 · 62%">
+        <span>막대</span>
+      </Tooltip>,
+    );
+    const tip = container.firstElementChild as HTMLElement;
+    expect(tip.classList.contains('nw-tooltip--manual')).toBe(true);
+    expect(tip.classList.contains('is-open')).toBe(false);
+    rerender(
+      <Tooltip manual open content="월 · 62%">
+        <span>막대</span>
+      </Tooltip>,
+    );
+    expect(tip.classList.contains('is-open')).toBe(true);
+  });
+});
+
