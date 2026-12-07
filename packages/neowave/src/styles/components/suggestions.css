@@ -2,11 +2,13 @@
  *
  *   .nw-suggestions              the popup (absolute; the user places it with top/left/bottom)
  *     --bottom | --top           which side of the field: entry direction and scale origin
+ *     --icon-tile                icons sit in outlined square tiles (block / slash-command menus)
  *     .nw-suggestions__heading   small title above the list (visual only)
  *     .nw-suggestions__list      nw-highlight listbox (one background slides between options)
  *     .nw-suggestions__item      role=option; [aria-selected='true'] = highlighted, [aria-disabled='true']
- *       __icon / __text (__label + __description)
+ *       __icon / __text (__label + __description) / __meta (trailing shortcut, count, handle)
  *     .nw-suggestions__empty     nothing matches
+ *     .nw-suggestions__loading   core Loading (xs spinner + label) while results are fetched
  *
  * Focus stays in the field (aria-activedescendant). Same option look as Command: the highlight is
  * --nw-selected-soft behind --nw-selected-strong text.
@@ -130,6 +132,44 @@
 
   .nw-suggestions__description {
     color: var(--nw-ink-muted);
+    font-size: var(--nw-text-xs);
+  }
+
+  .nw-suggestions__meta {
+    flex-shrink: 0;
+    color: var(--nw-ink-subtle);
+    font-size: var(--nw-text-xs);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    transition: color var(--nw-transition-fast);
+  }
+  .nw-suggestions__item[aria-selected='true'] .nw-suggestions__meta {
+    color: inherit;
+  }
+
+  /* ---- icon tiles (block / slash menus) ------------------------------ */
+  .nw-suggestions--icon-tile .nw-suggestions__icon {
+    display: grid;
+    place-items: center;
+    width: 2.125rem;
+    height: 2.125rem;
+    border: var(--nw-border-width) solid var(--nw-line);
+    border-radius: var(--nw-radius-sm);
+    background: var(--nw-card);
+    color: var(--nw-ink);
+    font-size: var(--nw-text-xs);
+    font-weight: var(--nw-weight-strong);
+  }
+  .nw-suggestions--icon-tile .nw-suggestions__item[aria-selected='true'] .nw-suggestions__icon {
+    border-color: color-mix(in srgb, var(--nw-selected) 45%, var(--nw-line));
+  }
+
+  .nw-suggestions .nw-suggestions__loading {
+    display: flex;
+    padding: 0.5rem 0.625rem;
+    color: var(--nw-ink-muted);
+  }
+  .nw-suggestions .nw-suggestions__loading .nw-loading-field__label {
     font-size: var(--nw-text-xs);
   }
 

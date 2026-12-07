@@ -1,5 +1,6 @@
 import React, { forwardRef, useLayoutEffect } from 'react';
 import { Highlight } from './Highlight';
+import { Loading } from './Loading';
 import { cx } from './utils';
 
 export interface SuggestionItem {
@@ -13,9 +14,17 @@ export interface SuggestionItem {
   icon?: React.ReactNode;
   /** 고를 수 없는 항목. 방향키가 건너뛴다 */
   disabled?: boolean;
+  /** 줄 끝의 작은 글자 — 바로 쓰는 단축 입력(`#`, `/h1`), 사람 수, 아이디 같은 보조 정보 */
+  meta?: React.ReactNode;
 }
 
 export type SuggestionsPlacement = 'bottom' | 'top';
+export type SuggestionsIconStyle = 'plain' | 'tile';
+
+const ICON_STYLE: Record<SuggestionsIconStyle, string> = {
+  plain: '',
+  tile: 'nw-suggestions--icon-tile',
+};
 
 const PLACEMENT: Record<SuggestionsPlacement, string> = {
   bottom: 'nw-suggestions--bottom',
@@ -116,6 +125,21 @@ export interface SuggestionsProps extends Omit<React.HTMLAttributes<HTMLDivEleme
    * @default 'bottom'
    */
   placement?: SuggestionsPlacement;
+
+  /**
+   * 아이콘 모양 — plain은 글자색 아이콘, tile은 테두리 있는 네모 칸(블록 넣기 · 슬래시 명령 메뉴)
+   * @default 'plain'
+   */
+  iconStyle?: SuggestionsIconStyle;
+
+  /** 항목을 불러오는 중(서버에서 사람 · 문서 찾기) — 목록 아래(비었으면 빈 문구 대신) 진행 줄을 보인다 */
+  loading?: boolean;
+
+  /**
+   * 불러오는 중 문구
+   * @default '찾는 중…'
+   */
+  loadingLabel?: string;
 }
 
 /**
@@ -125,6 +149,8 @@ export interface SuggestionsProps extends Omit<React.HTMLAttributes<HTMLDivEleme
  * 포커스는 필드에 그대로 두고(`aria-activedescendant`), 필드의 keydown에서 `suggestionsKeyDown`을 부른다.
  * 목록 안을 눌러도 필드가 포커스를 잃지 않는다. 활성 항목은 늘 보이게 스크롤하고,
  * 배경 하나가 항목 사이를 미끄러진다(Highlight, Command와 같은 모양).
+ * 블록 넣기 메뉴처럼 아이콘을 네모 칸에 담으려면 `iconStyle="tile"`, 줄 끝 단축 입력 · 보조 정보는 항목의 `meta`,
+ * 서버에서 찾는 동안은 `loading`.
  *
  * @example
  * ```tsx
@@ -147,6 +173,9 @@ export const Suggestions = forwardRef<HTMLDivElement, SuggestionsProps>(({
   heading,
   empty = '일치하는 항목이 없습니다',
   placement = 'bottom',
+  iconStyle = 'plain',
+  loading = false,
+  loadingLabel = '찾는 중…',
   className,
   onMouseDown,
   ...props
@@ -162,7 +191,7 @@ export const Suggestions = forwardRef<HTMLDivElement, SuggestionsProps>(({
   return (
     <div
       ref={ref}
-      className={cx('nw-suggestions', PLACEMENT[placement], className)}
+      className={cx('nw-suggestions', PLACEMENT[placement], ICON_STYLE[iconStyle], className)}
       onMouseDown={(event) => {
         onMouseDown?.(event);
         // 필드의 포커스(와 캐럿)를 지킨다
@@ -200,13 +229,18 @@ export const Suggestions = forwardRef<HTMLDivElement, SuggestionsProps>(({
               <span className="nw-suggestions__label">{item.label}</span>
               {item.description && <span className="nw-suggestions__description">{item.description}</span>}
             </span>
+            {item.meta != null && <span className="nw-suggestions__meta">{item.meta}</span>}
           </div>
         ))}
       </Highlight>
-      {!items.length && (
-        <div className="nw-suggestions__empty" role="status">
-          {empty}
-        </div>
+      {loading ? (
+        <Loading size="xs" label={loadingLabel} labelPosition="right" className="nw-suggestions__loading" />
+      ) : (
+        !items.length && (
+          <div className="nw-suggestions__empty" role="status">
+            {empty}
+          </div>
+        )
       )}
     </div>
   );

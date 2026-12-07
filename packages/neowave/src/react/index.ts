@@ -48,7 +48,7 @@ export { Command, CommandDialog, COMMAND_DIALOG_KEYS } from './Command';
 export type { CommandProps, CommandDialogProps, CommandItem, CommandGroup } from './Command';
 
 export { Suggestions, suggestionId, suggestionsKeyDown } from './Suggestions';
-export type { SuggestionsProps, SuggestionItem, SuggestionsPlacement, SuggestionsKeyOptions } from './Suggestions';
+export type { SuggestionsProps, SuggestionItem, SuggestionsPlacement, SuggestionsKeyOptions, SuggestionsIconStyle } from './Suggestions';
 
 export { Swap } from './Swap';
 export type { SwapProps, SwapEffect } from './Swap';

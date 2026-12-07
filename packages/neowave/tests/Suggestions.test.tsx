@@ -158,4 +158,21 @@ describe('Suggestions', () => {
     );
     expect(container.firstElementChild?.className).toBe('nw-suggestions nw-suggestions--top');
   });
+
+  it('meta는 줄 끝에, iconStyle은 루트 클래스', () => {
+    const { container } = render(
+      <Suggestions id="s" label="블록" iconStyle="tile" items={[{ key: 'h1', label: '제목 1', meta: '#' }]} activeIndex={0} onSelect={() => {}} />,
+    );
+    expect(container.querySelector('.nw-suggestions')?.classList.contains('nw-suggestions--icon-tile')).toBe(true);
+    expect(screen.getByRole('option').querySelector('.nw-suggestions__meta')?.textContent).toBe('#');
+  });
+
+  it('loading이면 빈 문구 대신 진행 줄(status), 결과가 있어도 목록 아래에 보인다', () => {
+    const { rerender } = render(<Suggestions id="s" label="사람" items={[]} activeIndex={-1} onSelect={() => {}} loading empty="없어요" />);
+    expect(screen.getByRole('status', { name: '찾는 중…' })).toBeTruthy();
+    expect(screen.queryByText('없어요')).toBeNull();
+    rerender(<Suggestions id="s" label="사람" items={[{ key: 'a', label: '김하늘' }]} activeIndex={0} onSelect={() => {}} loading loadingLabel="더 찾는 중" />);
+    expect(screen.getByRole('option', { name: '김하늘' })).toBeTruthy();
+    expect(screen.getByRole('status', { name: '더 찾는 중' })).toBeTruthy();
+  });
 });
