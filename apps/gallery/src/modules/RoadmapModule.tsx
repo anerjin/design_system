@@ -443,19 +443,13 @@ export function RoadmapModule() {
                                 <h5 className="roadmap-details-title">마일스톤</h5>
                                 <Steps
                                   direction="vertical"
+                                  size="sm"
                                   color="accent"
                                   className="roadmap-milestones"
                                   currentStep={lastDone}
                                   steps={item.milestones.map((milestone) => ({
-                                    label: (
-                                      <span className="roadmap-milestone">
-                                        <span>{milestone.label}</span>
-                                        <span className="module-small">
-                                          {milestone.date}
-                                          {milestone.done ? ' · 완료' : ''}
-                                        </span>
-                                      </span>
-                                    ),
+                                    label: milestone.label,
+                                    description: `${milestone.date}${milestone.done ? ' · 완료' : ''}`,
                                     content: milestone.done ? <Icon name="check" size={12} /> : undefined,
                                   }))}
                                 />

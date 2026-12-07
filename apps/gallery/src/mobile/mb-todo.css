@@ -53,6 +53,3 @@
 .mb-todo-summary-late {
   color: var(--nw-error-strong);
 }
-.mb-todo-fab {
-  box-shadow: var(--nw-depth-popup);
-}

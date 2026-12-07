@@ -246,22 +246,10 @@
   font-weight: 600;
   color: var(--nw-ink-muted);
 }
-.roadmap-milestones {
-  --_marker: 1.5rem;
-}
-.roadmap-milestones > .nw-steps__step {
-  grid-template-rows: minmax(2.75rem, auto);
-}
 /* Only a card that was just opened pops its current milestone (not every open card after a filter) */
 .roadmap-details:not(.roadmap-details--enter) .roadmap-milestones > .nw-steps__step[aria-current='step']::after,
 .roadmap-details:not(.roadmap-details--enter) .roadmap-milestones > .nw-steps__step[aria-current='step'] > .nw-steps__icon {
   animation: none;
-}
-.roadmap-milestone {
-  display: grid;
-  gap: 1px;
-  font-size: 13px;
-  line-height: 1.4;
 }
 .roadmap-issues {
   display: grid;

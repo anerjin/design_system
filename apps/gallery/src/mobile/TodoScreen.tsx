@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AppBar, Button, Icon, Progress } from '@neowave/core';
+import { AppBar, Fab, Icon, Progress } from '@neowave/core';
 import { TodoModule } from '../modules/TodoModule';
 import { MobileApp, MobileBody, MobileSection } from './mobile-app';
 import './mb-todo.css';
@@ -18,9 +18,7 @@ export function TodoScreen() {
       className="mb-todo"
       appBar={<AppBar title="할 일" subtitle={DAY.format(new Date())} large />}
       fab={
-        <Button color="primary" shape="circle" size="xl" className="mb-todo-fab" aria-label="할 일 추가" aria-haspopup="dialog" onClick={() => setAdding(true)}>
-          <Icon name="plus" size={26} />
-        </Button>
+        <Fab icon={<Icon name="plus" size={26} />} label="할 일 추가" aria-haspopup="dialog" onClick={() => setAdding(true)} />
       }
     >
       <MobileBody className="mb-todo-body">
