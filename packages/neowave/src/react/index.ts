@@ -281,7 +281,7 @@ export type { ValidatorProps } from './Validator';
 /* Layout                                                              */
 /* ------------------------------------------------------------------ */
 export { Divider } from './Divider';
-export type { DividerProps, DividerDirection, DividerPlacement } from './Divider';
+export type { DividerProps, DividerDirection, DividerPlacement, DividerVariant, DividerSpacing } from './Divider';
 
 export { Drawer } from './Drawer';
 export type { DrawerProps, DrawerSide, DrawerSize, DrawerVariant } from './Drawer';

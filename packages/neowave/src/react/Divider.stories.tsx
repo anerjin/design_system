@@ -18,6 +18,8 @@ const meta: Meta<typeof Divider> = {
         { name: 'direction', type: 'vertical | horizontal', defaultValue: 'vertical', description: 'horizontal은 좌우 사이의 세로선' },
         { name: 'placement', type: 'start | center | end', defaultValue: 'center', description: '글자 위치' },
         { name: 'color', type: 'neutral | primary | … | error' },
+        { name: 'variant', type: "'solid' | 'dashed' | 'dotted'", defaultValue: "'solid'", description: '실선 · 짧은 줄 · 점' },
+        { name: 'spacing', type: "'none' | 'xs' | 'sm' | 'md' | 'lg'", defaultValue: "'md'", description: '선 앞뒤 여백 0 · 4 · 8 · 16 · 24px. none이고 글자가 없으면 선 두께만큼' },
       ],
     },
   },
@@ -26,6 +28,8 @@ const meta: Meta<typeof Divider> = {
     direction: { control: 'select', options: ['vertical', 'horizontal'] },
     placement: { control: 'select', options: ['start', 'center', 'end'] },
     color: { control: 'select', options: COLORS },
+    variant: { control: 'inline-radio', options: ['solid', 'dashed', 'dotted'] },
+    spacing: { control: 'inline-radio', options: ['none', 'xs', 'sm', 'md', 'lg'] },
   },
 };
 
@@ -79,6 +83,40 @@ export const Colors: Story = {
     <div className="ex-max-sm ex-stack ex-gap-0">
       {COLORS.map((color) => (
         <Divider key={color} color={color}>{color}</Divider>
+      ))}
+    </div>
+  ),
+};
+
+/** variant — 실선 · 짧은 줄(영수증 · 자르는 선) · 점 */
+export const Variants: Story = {
+  render: () => (
+    <div className="ex-max-sm ex-stack ex-gap-0">
+      <Divider>solid</Divider>
+      <Divider variant="dashed">dashed</Divider>
+      <Divider variant="dotted">dotted</Divider>
+      <div className="ex-row" style={{ height: '3rem', justifyContent: 'center' }}>
+        <span className="ex-note">왼쪽</span>
+        <Divider direction="horizontal" variant="dashed" />
+        <span className="ex-note">가운데</span>
+        <Divider direction="horizontal" variant="dotted" />
+        <span className="ex-note">오른쪽</span>
+      </div>
+    </div>
+  ),
+};
+
+/** spacing — 촘촘한 목록 · 카드 안에서는 여백을 줄인다(none이면 선 두께만) */
+export const Spacing: Story = {
+  render: () => (
+    <div className="ex-max-sm ex-grid ex-grid--2">
+      {(['none', 'xs', 'sm', 'lg'] as const).map((spacing) => (
+        <div key={spacing} className="ex-card">
+          <span className="ex-caption">spacing="{spacing}"</span>
+          <p className="ex-note" style={{ margin: 0 }}>위 문단</p>
+          <Divider spacing={spacing} />
+          <p className="ex-note" style={{ margin: 0 }}>아래 문단</p>
+        </div>
       ))}
     </div>
   ),

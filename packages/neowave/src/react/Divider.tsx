@@ -8,6 +8,10 @@ import { cx, type Color } from './utils';
  */
 export type DividerDirection = 'vertical' | 'horizontal';
 export type DividerPlacement = 'start' | 'center' | 'end';
+/** 선 모양 — solid: 실선 · dashed: 짧은 줄 · dotted: 점 */
+export type DividerVariant = 'solid' | 'dashed' | 'dotted';
+/** 선 앞뒤 여백 — none 0 · xs 4 · sm 8 · md 16 · lg 24px (horizontal이면 좌우) */
+export type DividerSpacing = 'none' | 'xs' | 'sm' | 'md' | 'lg';
 
 const DIRECTION: Record<DividerDirection, string> = {
   vertical: 'nw-divider--vertical',
@@ -47,6 +51,18 @@ export interface DividerProps extends React.HTMLAttributes<HTMLDivElement> {
   /** 선 색상 */
   color?: Color;
 
+  /**
+   * 선 모양
+   * @default 'solid'
+   */
+  variant?: DividerVariant;
+
+  /**
+   * 선 앞뒤 여백. none이고 글자가 없으면 선 두께만큼만 차지한다
+   * @default 'md'
+   */
+  spacing?: DividerSpacing;
+
   /** 가운데에 넣을 글자. 없으면 선만 그린다 */
   children?: React.ReactNode;
 }
@@ -60,10 +76,26 @@ export interface DividerProps extends React.HTMLAttributes<HTMLDivElement> {
  * <div style={{ display: 'flex' }}><div>왼쪽</div><Divider direction="horizontal" /><div>오른쪽</div></div>
  * ```
  */
+const VARIANT: Record<DividerVariant, string | undefined> = {
+  solid: undefined,
+  dashed: 'nw-divider--dashed',
+  dotted: 'nw-divider--dotted',
+};
+
+const SPACING: Record<DividerSpacing, string | undefined> = {
+  none: 'nw-divider--spacing-none',
+  xs: 'nw-divider--spacing-xs',
+  sm: 'nw-divider--spacing-sm',
+  md: undefined,
+  lg: 'nw-divider--spacing-lg',
+};
+
 export const Divider = forwardRef<HTMLDivElement, DividerProps>(({
   direction = 'vertical',
   placement = 'center',
   color,
+  variant = 'solid',
+  spacing = 'md',
   className,
   children,
   ...props
@@ -75,6 +107,8 @@ export const Divider = forwardRef<HTMLDivElement, DividerProps>(({
       DIRECTION[direction],
       PLACEMENT[placement],
       color && COLOR[color],
+      VARIANT[variant],
+      SPACING[spacing],
       className,
     )}
     {...props}

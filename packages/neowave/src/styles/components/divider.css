@@ -7,11 +7,15 @@
  *     --horizontal    items side by side → vertical line
  *     --start | --end label sits at the start / end of the line
  *     --neutral … --error   line color
+ *     --dashed | --dotted   the line becomes a repeating gradient (dash 6/4px, dot = thickness/3×)
+ *     --spacing-none … -lg  --_space: the margin around the line (block, or inline when --horizontal);
+ *                     none + no label shrinks the box to the line itself
  */
 @layer components {
   .nw-divider {
     --_line: var(--nw-line-strong);
     --_thickness: var(--nw-divider-width);
+    --_space: 1rem;
 
     display: flex;
     flex-direction: row;
@@ -19,7 +23,7 @@
     align-items: center;
     align-self: stretch;
     height: 1rem;
-    margin-block: 1rem;
+    margin-block: var(--_space);
     color: var(--nw-ink-muted);
     font-size: var(--nw-control-fs-sm);
     font-weight: var(--nw-weight-medium);
@@ -44,12 +48,59 @@
     width: 1rem;
     height: auto;
     margin-block: 0;
-    margin-inline: 1rem;
+    margin-inline: var(--_space);
   }
   .nw-divider--horizontal::before,
   .nw-divider--horizontal::after {
     width: var(--_thickness);
     height: 100%;
+  }
+
+  /* ---- Line style ----------------------------------------------------- */
+  .nw-divider--dashed::before,
+  .nw-divider--dashed::after {
+    background: repeating-linear-gradient(to right, var(--_line) 0 6px, transparent 6px 10px);
+  }
+  .nw-divider--dotted::before,
+  .nw-divider--dotted::after {
+    background: repeating-linear-gradient(
+      to right,
+      var(--_line) 0 var(--_thickness),
+      transparent var(--_thickness) calc(var(--_thickness) * 4)
+    );
+  }
+  .nw-divider--horizontal.nw-divider--dashed::before,
+  .nw-divider--horizontal.nw-divider--dashed::after {
+    background: repeating-linear-gradient(to bottom, var(--_line) 0 6px, transparent 6px 10px);
+  }
+  .nw-divider--horizontal.nw-divider--dotted::before,
+  .nw-divider--horizontal.nw-divider--dotted::after {
+    background: repeating-linear-gradient(
+      to bottom,
+      var(--_line) 0 var(--_thickness),
+      transparent var(--_thickness) calc(var(--_thickness) * 4)
+    );
+  }
+
+  /* ---- Spacing -------------------------------------------------------- */
+  .nw-divider--spacing-none {
+    --_space: 0;
+  }
+  .nw-divider--spacing-none:empty {
+    height: var(--_thickness);
+  }
+  .nw-divider--horizontal.nw-divider--spacing-none:empty {
+    width: var(--_thickness);
+    height: auto;
+  }
+  .nw-divider--spacing-xs {
+    --_space: 0.25rem;
+  }
+  .nw-divider--spacing-sm {
+    --_space: 0.5rem;
+  }
+  .nw-divider--spacing-lg {
+    --_space: 1.5rem;
   }
 
   /* ---- Placement ------------------------------------------------------ */
