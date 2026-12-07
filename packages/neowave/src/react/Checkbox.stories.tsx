@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Checkbox, CheckboxGroup } from './Checkbox';
 import type { Color, Size } from './utils';
@@ -19,6 +20,7 @@ const meta: Meta<typeof Checkbox> = {
         { name: 'label', type: 'ReactNode', description: '주면 클릭 가능한 라벨로 감싼다' },
         { name: 'description', type: 'ReactNode', description: '라벨 아래 보조 설명' },
         { name: 'indeterminate', type: 'boolean', defaultValue: 'false' },
+        { name: 'strike', type: 'boolean', defaultValue: 'false', description: '할 일 — 체크하면 이름이 흐려지고 줄이 그어진다' },
         { name: 'color', type: 'neutral | primary | … | error' },
         { name: 'size', type: 'xs | sm | md | lg | xl', defaultValue: 'md' },
         { name: 'variant', type: "'default' | 'chip'", defaultValue: "'default'", description: 'chip = 라벨 전체가 알약(여러 개 고르는 주제·태그)' },
@@ -132,3 +134,36 @@ export const Chip: StoryObj<typeof CheckboxGroup> = {
     </CheckboxGroup>
   ),
 };
+
+const TASKS = [
+  { id: 'brief', text: '요구 사항 정리하기' },
+  { id: 'draft', text: '시안 세 가지 만들기' },
+  { id: 'share', text: '팀에 공유하고 의견 받기' },
+];
+
+/** `strike` — 할 일 목록. 체크하면 이름이 흐려지고 줄이 서서히 그어진다 */
+export const Strike: Story = {
+  render: function StrikeStory() {
+    const [done, setDone] = useState<string[]>(['brief']);
+    return (
+      <div className="ex-stack ex-gap-2">
+        {TASKS.map((task) => (
+          <Checkbox
+            key={task.id}
+            strike
+            size="sm"
+            label={task.text}
+            checked={done.includes(task.id)}
+            onChange={(event) =>
+              setDone((list) => (event.target.checked ? [...list, task.id] : list.filter((id) => id !== task.id)))
+            }
+          />
+        ))}
+        <p className="ex-note">
+          {done.length} / {TASKS.length} 완료
+        </p>
+      </div>
+    );
+  },
+};
+

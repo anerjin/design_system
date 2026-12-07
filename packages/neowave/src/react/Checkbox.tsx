@@ -50,6 +50,12 @@ export interface CheckboxProps extends Omit<React.InputHTMLAttributes<HTMLInputE
    * @default false
    */
   indeterminate?: boolean;
+
+  /**
+   * 할 일 목록 — 체크하면 이름이 흐려지고 줄이 그어진다(줄은 서서히 나타난다). `label`과 함께, chip에서는 쓰지 않는다
+   * @default false
+   */
+  strike?: boolean;
 }
 
 /**
@@ -63,6 +69,7 @@ export interface CheckboxProps extends Omit<React.InputHTMLAttributes<HTMLInputE
  * <Checkbox label="약관에 동의합니다" color="primary" />
  * <Checkbox indeterminate />
  * <Checkbox variant="chip" label="디자인 팁" checked={on} onChange={(e) => setOn(e.target.checked)} />
+ * <Checkbox strike size="sm" label="시안 공유하기" checked={done} onChange={toggle} />
  * ```
  */
 export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(({
@@ -72,6 +79,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(({
   description,
   variant = 'default',
   indeterminate = false,
+  strike = false,
   className,
   ...props
 }, ref) => {
@@ -111,10 +119,10 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(({
   }
 
   return (
-    <label className="nw-checkbox-label">
+    <label className={cx('nw-checkbox-label', strike && 'nw-checkbox-label--strike')}>
       {input}
       <span className="nw-checkbox-label__text">
-        <span>{label}</span>
+        <span className="nw-checkbox-label__name">{label}</span>
         {description && <span className="nw-checkbox-label__description">{description}</span>}
       </span>
     </label>

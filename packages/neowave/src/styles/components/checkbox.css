@@ -2,6 +2,8 @@
  *
  *   .nw-checkbox                 native <input type="checkbox"> (appearance: none)
  *   .nw-checkbox-label           clickable <label> wrapper with text
+ *     __text > __name + __description
+ *     --strike                   to-do: checked mutes the name and strikes it through (the line fades in)
  *   .nw-checkbox-group           <fieldset> of checkboxes
  *
  * Checked fill defaults to accent; color modifiers swap --_tone / --_on-tone.
@@ -183,6 +185,19 @@
 
   .nw-checkbox-label:has(> .nw-checkbox:disabled) {
     cursor: not-allowed;
+  }
+
+  /* To-do: the line is there all along in a transparent colour, so checking fades it in */
+  .nw-checkbox-label--strike .nw-checkbox-label__name {
+    text-decoration-line: line-through;
+    text-decoration-color: transparent;
+    transition:
+      color var(--nw-transition-base),
+      text-decoration-color var(--nw-transition-base);
+  }
+  .nw-checkbox-label--strike:has(> .nw-checkbox:checked) .nw-checkbox-label__name {
+    color: var(--nw-ink-muted);
+    text-decoration-color: color-mix(in srgb, currentColor 60%, transparent);
   }
   .nw-checkbox-label:has(> .nw-checkbox:disabled) > .nw-checkbox-label__text {
     opacity: 0.5;
