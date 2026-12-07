@@ -293,28 +293,6 @@
   align-items: start;
   gap: 28px;
 }
-.stay-detail-score {
-  display: grid;
-  gap: 16px;
-}
-.stay-detail-aspects {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.stay-detail-aspects > li {
-  display: grid;
-  grid-template-columns: 4.5rem minmax(0, 1fr) 2rem;
-  align-items: center;
-  gap: 8px;
-  font-size: var(--nw-text-sm);
-}
-.stay-detail-aspects strong {
-  font-variant-numeric: tabular-nums;
-  text-align: end;
-}
 .stay-detail-review-list {
   display: grid;
   gap: 16px;

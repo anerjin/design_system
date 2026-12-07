@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { Avatar, Badge, Button, Carousel, EmptyState, Icon, Modal, Progress, Radio, RadioGroup, Rating, RatingSummary } from '@neowave/core';
+import { Avatar, Badge, Button, Carousel, EmptyState, Icon, Modal, Radio, RadioGroup, Rating, RatingSummary } from '@neowave/core';
 import { formatNumber, won } from '../shared/format';
 import { scrollBehavior } from '../shared/motion';
 import { addDays, dayText, startOfDay } from '../shared/time';
@@ -209,18 +209,16 @@ export function StayReviews({ stay }: { stay: Stay }) {
   const shown = score ? reviews.filter((r) => r.rating === score) : reviews;
   return (
     <div className="stay-detail-reviews">
-      <div className="stay-detail-score">
-        <RatingSummary counts={counts} average={stay.rating} selected={score} onSelect={setScore} size="sm" allLabel="전체 후기" countLabel={(total) => `후기 ${total}개`} />
-        <ul className="stay-detail-aspects" aria-label="항목별 점수">
-          {scoresOf(stay).map((aspect) => (
-            <li key={aspect.id}>
-              <span>{aspect.label}</span>
-              <Progress value={(aspect.value / 5) * 100} size="xs" aria-label={`${aspect.label} ${aspect.value}점`} />
-              <strong>{aspect.value.toFixed(1)}</strong>
-            </li>
-          ))}
-        </ul>
-      </div>
+      <RatingSummary
+        counts={counts}
+        average={stay.rating}
+        selected={score}
+        onSelect={setScore}
+        size="sm"
+        allLabel="전체 후기"
+        countLabel={(total) => `후기 ${total}개`}
+        aspects={scoresOf(stay).map((aspect) => ({ key: aspect.id, label: aspect.label, value: aspect.value }))}
+      />
       {shown.length ? (
         <ul key={score ?? 'all'} className="stay-detail-review-list" aria-label={score ? `최근 후기 중 ${score}점` : '최근 후기'}>
           {shown.map((review, i) => (
