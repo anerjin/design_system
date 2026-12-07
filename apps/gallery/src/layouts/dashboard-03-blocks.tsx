@@ -72,8 +72,7 @@ export function KpiTile({ kpi, compare, loading, index }: { kpi: Kpi; compare: b
       ) : (
         <>
           <p className="dashboard-03-kpi-value">
-            <CountingNumber value={kpi.value} format={kpi.format} locale="ko-KR" />
-            {kpi.suffix && <span className="dashboard-03-kpi-suffix">{kpi.suffix}</span>}
+            <CountingNumber value={kpi.value} format={kpi.format} locale="ko-KR" suffix={kpi.suffix || undefined} />
           </p>
           {compare && (
             <p className="dashboard-03-kpi-delta" data-trend={trend}>

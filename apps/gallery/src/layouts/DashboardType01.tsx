@@ -367,8 +367,7 @@ export function DashboardType01() {
               <Card.Body>
                 <div className="dashboard-chart-summary">
                   <strong>
-                    <CountingNumber value={completedTasks} locale="en-US" />
-                    <span className="dashboard-chart-unit">개 완료</span>
+                    <CountingNumber value={completedTasks} locale="en-US" suffix="개 완료" />
                   </strong>
                   <span>{report.label} · 이전 기간과 비교</span>
                 </div>

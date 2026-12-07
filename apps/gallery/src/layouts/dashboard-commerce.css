@@ -199,13 +199,6 @@
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
 }
-.commerce-chart-summary small {
-  margin-left: 6px;
-  color: var(--nw-ink-muted);
-  font-size: var(--nw-text-xs);
-  font-weight: var(--nw-weight-body);
-  letter-spacing: 0;
-}
 .commerce-chart-summary > span {
   color: var(--nw-ink-muted);
   font-size: var(--nw-text-xs);

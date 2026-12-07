@@ -224,13 +224,6 @@
   font-variant-numeric: tabular-nums;
 }
 /* the unit only — a bare `strong > span` also matched CountingNumber's root span and shrank the number */
-.dashboard-chart-unit {
-  margin-left: 6px;
-  color: var(--nw-ink-muted);
-  font-size: var(--nw-text-xs);
-  font-weight: var(--nw-weight-body);
-  letter-spacing: 0;
-}
 .dashboard-chart-summary > span,
 .dashboard-chart-caption {
   margin: 0;

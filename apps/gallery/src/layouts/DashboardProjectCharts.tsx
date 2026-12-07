@@ -63,8 +63,7 @@ export function DashboardCumulativeChart({ period, order }: { period: DashboardP
       <Card.Body>
         <div className="dashboard-chart-summary">
           <strong>
-            <CountingNumber value={completed} locale="en-US" start="visible" />
-            <span className="dashboard-chart-unit">개 완료</span>
+            <CountingNumber value={completed} locale="en-US" start="visible" suffix="개 완료" />
           </strong>
         </div>
         <Chart

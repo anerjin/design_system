@@ -214,11 +214,6 @@
   line-height: var(--nw-text-2xl-leading);
   transition: opacity var(--nw-duration-base) var(--nw-ease-out);
 }
-.dashboard-03-kpi-suffix {
-  color: var(--nw-ink-muted);
-  font-size: var(--nw-text-sm);
-  font-weight: 600;
-}
 .dashboard-03-kpis[data-busy] .dashboard-03-kpi-value {
   opacity: 0.45;
 }

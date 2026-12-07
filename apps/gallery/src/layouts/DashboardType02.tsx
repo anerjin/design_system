@@ -282,8 +282,7 @@ export function DashboardType02() {
               <Card.Body>
                 <div className="commerce-chart-summary">
                   <strong>
-                    <CountingNumber value={revenue} locale="en-US" />
-                    <small>만원</small>
+                    <CountingNumber value={revenue} locale="en-US" suffix="만원" />
                   </strong>
                   <span>{report.label} · 이전 기간 비교</span>
                 </div>
