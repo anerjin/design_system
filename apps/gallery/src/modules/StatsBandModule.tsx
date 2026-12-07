@@ -114,7 +114,7 @@ export function StatsBandModule() {
         }
       />
 
-      <Divider className="stats-band-divider" />
+      <Divider spacing="none" />
 
       <dl className="stats-band-grid">
         {stats.map((stat, index) => {
@@ -135,7 +135,7 @@ export function StatsBandModule() {
         })}
       </dl>
 
-      <Divider className="stats-band-divider" />
+      <Divider spacing="none" />
       <p className="stats-band-foot">
         <span>{current.long} 기준 · 2026년 10월 1일 집계</span>
         <span>증감은 {current.compare}이며 소수점 아래는 반올림했어요.</span>

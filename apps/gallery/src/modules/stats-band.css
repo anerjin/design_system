@@ -22,11 +22,6 @@
   flex: none;
 }
 
-.stats-band-divider {
-  height: 1px;
-  margin-block: 0;
-}
-
 /* ---- Figures ------------------------------------------------------------ */
 .stats-band-grid {
   display: grid;

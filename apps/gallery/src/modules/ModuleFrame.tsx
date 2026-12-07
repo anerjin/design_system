@@ -19,7 +19,7 @@ export function ModuleFrame({ module, children }: { module: ModuleDefinition; ch
         </div>
         <p className="module-muted">{module.description}</p>
         <div className="module-content">{children}</div>
-        <Divider className="module-divider" />
+        <Divider spacing="xs" />
         <footer className="module-composition">
           <div className="module-component-links" aria-label="사용한 컴포넌트">
             {[...new Set(['Card', ...module.components])].map((name) => (
