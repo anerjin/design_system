@@ -276,10 +276,11 @@ export function DashboardType03() {
                   variant="ghost"
                   shape="circle"
                   aria-label="새로 불러오기"
+                  aria-busy={refreshing}
                   disabled={refreshing}
                   onClick={() => setRefreshing(true)}
                 >
-                  <Icon name="refresh-cw" size={15} className="dashboard-03-refresh" data-spin={refreshing || undefined} />
+                  <Icon name="refresh-cw" size={15} spin={refreshing} />
                 </Button>
                 <Button size="sm" variant="outline" leftIcon={<Icon name="download" size={15} />} onClick={exportCsv}>
                   CSV 내보내기

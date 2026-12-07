@@ -2,15 +2,14 @@
  *
  * Motion
  *  - Banner (Alert): the level icon pops in (nw-pop on --nw-spring-bounce) when the level changes.
- *    The refresh icon spins while checking.
+ *    The refresh icon spins while checking (core Icon spin).
  *  - Uptime bar: cells grow up from the baseline on mount (scale × --nw-motion, staggered left → right).
  *    Switching service re-colors the cells as a left → right sweep (background-color, delay by index).
  *    While scrubbing, the current cell stretches (spring, × --nw-motion) and the others dim.
  *  - Tooltips are display:none until opened so hidden bubbles never widen the layout; opening
  *    animates from @starting-style (fade + small scale × --nw-motion), closing is instant.
  *  - Incident list: fades and rises in when the scope changes; AutoHeight eases the height.
- * Reduced motion: no scale / translate (× --nw-motion = 0); fades and color sweeps remain, the
- * spinning refresh icon pulses its opacity instead.
+ * Reduced motion: no scale / translate (× --nw-motion = 0); fades and color sweeps remain.
  */
 .status-page {
   /* day colors: the bar cells and the legend chips (CELL_COLOR in the TSX) */
@@ -63,14 +62,6 @@
   align-items: center;
   gap: 4px;
   white-space: nowrap;
-}
-.status-page-refresh[data-checking] .nw-icon {
-  animation: status-page-spin 0.8s linear infinite;
-}
-@keyframes status-page-spin {
-  to {
-    rotate: 360deg;
-  }
 }
 
 /* ---- Services ------------------------------------------------------------------------------- */
@@ -304,11 +295,6 @@
   color: var(--nw-ink-muted);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .status-page-refresh[data-checking] .nw-icon {
-    animation: nw-pulse 1s var(--nw-ease-in-out) infinite;
-  }
-}
 /* Empty state: no incidents in the chosen period */
 .status-page-placeholder {
   justify-items: center;

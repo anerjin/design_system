@@ -139,14 +139,6 @@
   font-size: var(--nw-text-xs);
   white-space: nowrap;
 }
-.dashboard-03-refresh[data-spin] {
-  animation: dashboard-03-spin 0.9s linear infinite;
-}
-@keyframes dashboard-03-spin {
-  to {
-    rotate: 360deg;
-  }
-}
 
 /* Cross-filter chips: Badge closable */
 /* ---- Sections ------------------------------------------------------------- */
@@ -1094,8 +1086,5 @@
   .dashboard-03 .dashboard-03-split-tip,
   .dashboard-03-nps-part {
     transition: none;
-  }
-  .dashboard-03-refresh[data-spin] {
-    animation: nw-pulse 1.2s var(--nw-ease-in-out) infinite;
   }
 }

@@ -371,14 +371,12 @@ export function StatusPageModule() {
               size="xs"
               variant="ghost"
               shape="circle"
-              className="status-page-refresh"
-              data-checking={checking ? '' : undefined}
               aria-busy={checking}
               aria-label="상태 새로고침"
               title="상태 새로고침"
               onClick={refresh}
             >
-              <Icon name="refresh-cw" size={14} />
+              <Icon name="refresh-cw" size={14} spin={checking} />
             </Button>
           </span>
         }
