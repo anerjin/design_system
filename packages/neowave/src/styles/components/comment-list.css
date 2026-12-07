@@ -1,0 +1,81 @@
+/* NEOWAVE CommentList — owner: session-4b
+ *
+ *   .nw-comment-list               ul; one column, no bullets
+ *     --sm | --lg                  row spacing (--_space): sm 0.75rem, md 1.125rem (default), lg 1.25rem
+ *     --divided                    a hairline between rows; the spacing sits above and below each line
+ *   .nw-comment-list__item         li; a one-row grid so it can fold away
+ *     .is-leaving                  being deleted: fades out at once, height and spacing fold (grid rows 1fr → 0fr)
+ *   .nw-comment-list__body         wrapper the row folds around (clips only while leaving)
+ *
+ * The spacing is padding on the rows (not gap), so a leaving row takes its spacing with it.
+ *
+ * Motion: a newly mounted row rises in (@starting-style, opacity + --nw-shift-sm × --nw-motion,
+ * --nw-transition-base). A leaving row fades on --nw-transition-instant while its height and padding
+ * fold on --nw-transition-height (0s under reduced motion — it simply disappears).
+ */
+@layer components {
+  .nw-comment-list {
+    --_space: 1.125rem;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .nw-comment-list--sm {
+    --_space: 0.75rem;
+  }
+  .nw-comment-list--lg {
+    --_space: 1.25rem;
+  }
+
+  .nw-comment-list__item {
+    display: grid;
+    grid-template-rows: 1fr;
+    min-width: 0;
+    transition:
+      opacity var(--nw-transition-base),
+      translate var(--nw-transition-base),
+      grid-template-rows var(--nw-transition-height),
+      padding var(--nw-transition-height);
+  }
+  @starting-style {
+    .nw-comment-list__item {
+      opacity: 0;
+      translate: 0 calc(var(--nw-motion) * var(--nw-shift-sm));
+    }
+  }
+
+  .nw-comment-list__item + .nw-comment-list__item {
+    padding-top: var(--_space);
+  }
+
+  .nw-comment-list--divided > .nw-comment-list__item {
+    padding-block: var(--_space);
+  }
+  .nw-comment-list--divided > .nw-comment-list__item:not(:last-child) {
+    border-bottom: var(--nw-divider-width) solid var(--nw-divider-color);
+  }
+
+  .nw-comment-list__body {
+    min-width: 0;
+    min-height: 0;
+  }
+
+  /* ---- Leaving -------------------------------------------------------- */
+  .nw-comment-list > .nw-comment-list__item.is-leaving {
+    grid-template-rows: 0fr;
+    padding-block: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity var(--nw-transition-instant),
+      grid-template-rows var(--nw-transition-height),
+      padding var(--nw-transition-height);
+  }
+  .nw-comment-list__item.is-leaving > .nw-comment-list__body {
+    overflow: hidden;
+  }
+}

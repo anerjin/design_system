@@ -125,6 +125,7 @@ const REQUIRED = [
   '.nw-number-input__step',
   '.nw-composer__field',
   '.nw-comment__body',
+  '.nw-comment-list__item',
   '.nw-popover__title',
   '.nw-app-bar__bar',
   '.nw-bottom-sheet__handle',

@@ -93,6 +93,8 @@ export type {
 
 export { Comment } from './Comment';
 export type { CommentProps, CommentSize, CommentVariant } from './Comment';
+export { CommentList, CommentListItem } from './CommentList';
+export type { CommentListProps, CommentListItemProps, CommentListSize, CommentListComponent } from './CommentList';
 
 export { Carousel, CarouselDots } from './Carousel';
 export type { CarouselProps, CarouselItem, CarouselDirection, CarouselSnap, CarouselEffect, CarouselDotsProps } from './Carousel';
