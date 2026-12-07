@@ -1,6 +1,7 @@
 import './mail.css';
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import {
+  ActionBar,
   Attachment,
   Avatar,
   Badge,
@@ -394,28 +395,32 @@ export function MailLayout() {
                 setChecked(event.target.checked ? pageItems.map((mail) => mail.id) : [])
               }
             />
-            {checked.length > 0 ? (
-              <div className="mail-bulk" role="group" aria-label={`${checked.length}통 선택됨`}>
-                <span className="mail-bulk-count">{checked.length}통 선택</span>
-                <Tooltip content="보관">
-                  <Button size="xs" variant="ghost" shape="circle" aria-label="선택한 메일 보관" onClick={() => move(checked, 'archive', `${checked.length}통을 보관했습니다.`)}>
-                    <Icon name="box" size={15} />
-                  </Button>
-                </Tooltip>
-                <Tooltip content="읽음으로 표시">
-                  <Button size="xs" variant="ghost" shape="circle" aria-label="선택한 메일 읽음으로 표시" onClick={() => markRead(checked, false)}>
-                    <Icon name="mail-check" size={15} />
-                  </Button>
-                </Tooltip>
-                <Tooltip content="삭제">
-                  <Button size="xs" variant="ghost" shape="circle" aria-label={folder === 'trash' ? '선택한 메일 영구 삭제' : '선택한 메일 삭제'} onClick={() => remove(checked)}>
-                    <Icon name="trash-2" size={15} />
-                  </Button>
-                </Tooltip>
-              </div>
-            ) : (
-              <span className="mail-range">{rangeLabel}</span>
-            )}
+            <ActionBar
+              position="embedded"
+              open={checked.length > 0}
+              count={checked.length}
+              label="통 선택"
+              actions={
+                <>
+                  <Tooltip content="보관">
+                    <Button size="xs" variant="ghost" shape="circle" aria-label="선택한 메일 보관" onClick={() => move(checked, 'archive', `${checked.length}통을 보관했습니다.`)}>
+                      <Icon name="box" size={15} />
+                    </Button>
+                  </Tooltip>
+                  <Tooltip content="읽음으로 표시">
+                    <Button size="xs" variant="ghost" shape="circle" aria-label="선택한 메일 읽음으로 표시" onClick={() => markRead(checked, false)}>
+                      <Icon name="mail-check" size={15} />
+                    </Button>
+                  </Tooltip>
+                  <Tooltip content="삭제">
+                    <Button size="xs" variant="ghost" shape="circle" aria-label={folder === 'trash' ? '선택한 메일 영구 삭제' : '선택한 메일 삭제'} onClick={() => remove(checked)}>
+                      <Icon name="trash-2" size={15} />
+                    </Button>
+                  </Tooltip>
+                </>
+              }
+            />
+            {checked.length === 0 && <span className="mail-range">{rangeLabel}</span>}
             <div className="mail-pager">
               <Button size="xs" variant="ghost" shape="circle" aria-label="이전 페이지" disabled={safePage === 0} onClick={() => setPage(safePage - 1)}>
                 <Icon name="chevron-left" size={15} />

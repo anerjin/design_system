@@ -116,17 +116,6 @@
   gap: 8px;
   min-height: 2rem;
 }
-.mail-bulk {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  animation: nw-fade-in var(--nw-transition-fast);
-}
-.mail-bulk-count {
-  margin-inline-end: 4px;
-  font-size: var(--nw-text-xs);
-  font-weight: 600;
-}
 .mail-range {
   color: var(--nw-ink-muted);
   font-size: var(--nw-text-xs);
