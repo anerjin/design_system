@@ -8,6 +8,7 @@ import {
   Carousel,
   CountingNumber,
   Icon,
+  Mask,
   Progress,
   Rating,
   SlidingNumber,
@@ -384,7 +385,7 @@ export function TestimonialsModule({
             {paused ? '자동 넘김 재생' : '자동 넘김 일시정지'}
           </Button>
         </div>
-        <div className="testimonials-marquee-viewport">
+        <Mask fade="x" fadeSize="sm" className="testimonials-marquee-viewport">
           <div
             className="testimonials-marquee-track"
             style={{ '--testimonials-count': voices.length } as CSSProperties}
@@ -423,7 +424,7 @@ export function TestimonialsModule({
               </ul>
             ))}
           </div>
-        </div>
+        </Mask>
       </div>
     </section>
   );

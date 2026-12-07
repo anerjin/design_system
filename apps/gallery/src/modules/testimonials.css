@@ -252,8 +252,6 @@
 .testimonials-marquee-viewport {
   overflow: hidden;
   padding-block: 4px;
-  /* Opaque token as mask alpha: cards fade out at both edges */
-  mask-image: linear-gradient(90deg, transparent, var(--nw-ink) 6%, var(--nw-ink) 94%, transparent);
 }
 .testimonials-marquee-track {
   display: flex;

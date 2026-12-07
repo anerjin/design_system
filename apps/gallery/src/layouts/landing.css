@@ -961,7 +961,6 @@
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  mask-image: linear-gradient(90deg, transparent, var(--nw-ink) 10%, var(--nw-ink) 90%, transparent);
 }
 .landing-marquee-track {
   display: flex;

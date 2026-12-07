@@ -18,6 +18,7 @@ import {
   Button,
   Icon,
   Input,
+  Mask,
   RotatingText,
   SectionHeading,
   Shine,
@@ -524,7 +525,7 @@ export function LandingLayout() {
             data-reveal
             style={{ '--i': 1 } as CSSProperties}
           >
-            <div className="landing-marquee-viewport">
+            <Mask fade="x" className="landing-marquee-viewport">
               <div className="landing-marquee-track">
                 <ul className="landing-logo-list" aria-label="릴레이를 쓰는 회사">
                   {logoItems}
@@ -533,7 +534,7 @@ export function LandingLayout() {
                   {logoItems}
                 </ul>
               </div>
-            </div>
+            </Mask>
             <button
               type="button"
               className="landing-marquee-toggle"
