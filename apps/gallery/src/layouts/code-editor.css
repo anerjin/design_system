@@ -536,13 +536,6 @@
   text-overflow: ellipsis;
   white-space: pre;
 }
-.code-editor-match {
-  border-radius: var(--nw-radius-mark);
-  background: color-mix(in srgb, var(--nw-selected) 22%, transparent);
-  color: var(--nw-ink);
-  font-weight: var(--nw-weight-strong);
-}
-
 /* Changes view */
 .code-editor-commit {
   display: grid;
@@ -1245,14 +1238,6 @@
 .code-editor-palette-box .code-editor-file-icon {
   color: inherit;
 }
-.code-editor-palette-box .code-editor-match {
-  background: none;
-  color: inherit;
-  text-decoration: underline;
-  text-decoration-thickness: var(--nw-indicator-width);
-  text-underline-offset: 2px;
-}
-
 /* ---- Dialogs ---------------------------------------------------------------------- */
 .code-editor-dialog-text {
   font-size: var(--nw-text-sm);

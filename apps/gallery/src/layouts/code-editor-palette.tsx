@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { CommandDialog, Icon, Kbd, KbdGroup, type CommandItem } from '@neowave/core';
+import { CommandDialog, HighlightText, Icon, Kbd, KbdGroup, type CommandItem } from '@neowave/core';
 import { basename, dirname, fuzzyMatch } from './code-editor-model';
-import { FileIcon, MatchText } from './code-editor-parts';
+import { FileIcon } from './code-editor-parts';
 
 export interface PaletteCommand {
   id: string;
@@ -91,10 +91,10 @@ export function CommandPalette({
           content: (
             <>
               <span className="code-editor-palette-name">
-                <MatchText text={name} indices={indices} offset={path.length - name.length} />
+                <HighlightText variant="underline" text={name} indices={indices.map((index) => index - (path.length - name.length))} />
               </span>
               <span className="code-editor-palette-detail">
-                <MatchText text={dirname(path)} indices={indices} />
+                <HighlightText variant="underline" text={dirname(path)} indices={indices} />
               </span>
             </>
           ),
@@ -138,7 +138,7 @@ export function CommandPalette({
           {
             id: `command:${command.id}`,
             label: text,
-            content: <MatchText text={text} indices={match.indices} />,
+            content: <HighlightText variant="underline" text={text} indices={match.indices} />,
             shortcut: command.keys,
             disabled: command.disabled,
           },

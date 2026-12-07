@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode, type RefObject } from 'react';
+import { useEffect, type RefObject } from 'react';
 import { Button, Icon, type IconName } from '@neowave/core';
 import { fileKind, fileKindIcons, type SearchOptions } from './code-editor-model';
 
@@ -6,38 +6,6 @@ import { fileKind, fileKindIcons, type SearchOptions } from './code-editor-model
 export function FileIcon({ path, size = 16 }: { path: string; size?: number }) {
   const kind = fileKind(path);
   return <Icon name={fileKindIcons[kind]} size={size} className="code-editor-file-icon" data-kind={kind} />;
-}
-
-/** Text with the characters at `indices` marked (quick open, command palette). */
-export function MatchText({ text, indices, offset = 0 }: { text: string; indices: number[]; offset?: number }) {
-  if (!indices.length) return <>{text}</>;
-  const marked = new Set(indices.map((index) => index - offset));
-  const parts: ReactNode[] = [];
-  let run = '';
-  let runMarked = false;
-  const flush = (key: number) => {
-    if (!run) return;
-    parts.push(
-      runMarked ? (
-        <mark key={key} className="code-editor-match">
-          {run}
-        </mark>
-      ) : (
-        run
-      ),
-    );
-    run = '';
-  };
-  Array.from(text).forEach((char, index) => {
-    const hit = marked.has(index);
-    if (hit !== runMarked) {
-      flush(index);
-      runMarked = hit;
-    }
-    run += char;
-  });
-  flush(text.length);
-  return <>{parts}</>;
 }
 
 type ToggleKey = 'caseSensitive' | 'wholeWord' | 'regexp';

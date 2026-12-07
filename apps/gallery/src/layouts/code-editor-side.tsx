@@ -1,5 +1,5 @@
 import { useId, useState, type CSSProperties, type RefObject } from 'react';
-import { EmptyState, Badge, Button, Icon, Input, Select, Textarea, Toggle, Tooltip } from '@neowave/core';
+import { EmptyState, Badge, Button, HighlightText, Icon, Input, Select, Textarea, Toggle, Tooltip } from '@neowave/core';
 import {
   basename,
   dirname,
@@ -12,6 +12,12 @@ import {
 import { FileIcon, SearchToggles } from './code-editor-parts';
 import type { CodeEditorSettings, CodeFontSize } from './code-editor-cm';
 import { relativeTime } from '../shared/time';
+
+/** Character positions of a search hit inside `before + match` (code points, as HighlightText counts them) */
+const matchIndices = (before: string, match: string) => {
+  const start = Array.from(before).length;
+  return Array.from(match, (_, index) => start + index);
+};
 
 /* ---- search across files --------------------------------------------------------- */
 
@@ -189,11 +195,12 @@ export function SearchView({
                             <span className="code-editor-result-line" aria-hidden="true">
                               {hit.line}
                             </span>
-                            <span className="code-editor-result-text">
-                              {hit.before}
-                              <mark className="code-editor-match">{hit.match}</mark>
-                              {hit.after}
-                            </span>
+                            <HighlightText
+                              className="code-editor-result-text"
+                              variant="strong"
+                              text={hit.before + hit.match + hit.after}
+                              indices={matchIndices(hit.before, hit.match)}
+                            />
                           </button>
                         </li>
                       ))}
