@@ -16,6 +16,9 @@ export type ButtonSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
 export type ButtonShape = 'square' | 'circle';
 
+/** 내용(아이콘 + 글)을 놓는 곳. start는 줄 전체 버튼(block)에서 시작 쪽에 붙인다 */
+export type ButtonAlign = 'center' | 'start';
+
 /**
  * 클래스는 반드시 리터럴 문자열이어야 한다.
  * `nw-button--${color}`처럼 템플릿으로 조립하면 CSS의 클래스 이름으로 사용처를 검색할 수 없다.
@@ -39,6 +42,11 @@ const VARIANT: Record<ButtonVariant, string> = {
   soft: 'nw-button--soft',
   ghost: 'nw-button--ghost',
   link: 'nw-button--link',
+};
+
+const ALIGN: Record<ButtonAlign, string> = {
+  center: '',
+  start: 'nw-button--start',
 };
 
 const SIZE: Record<ButtonSize, string> = {
@@ -120,6 +128,19 @@ export interface ButtonProps extends ButtonBaseProps {
   block?: boolean;
 
   /**
+   * 내용을 놓는 곳. 'start'는 아이콘과 글을 시작 쪽에 붙인다 — 사이드바 · 목록 끝의 '새 페이지', '카드 추가'처럼 줄 전체 버튼(`block`)
+   * @default 'center'
+   */
+  align?: ButtonAlign;
+
+  /**
+   * 보조 동작 — 글자를 흐리게(ink-muted) 두고 hover에서 진하게(꺼진 토글과 같은 모양). 카드 추가 · 뒤로 · 메시지 도구처럼
+   * 주 동작보다 물러나야 할 때. 투명 모양(ghost · link · outline · dash)에서만 쓴다
+   * @default false
+   */
+  quiet?: boolean;
+
+  /**
    * 눌린 상태로 고정
    * @default false
    */
@@ -191,6 +212,8 @@ export const Button = forwardRef<HTMLElement, ButtonProps>(({
   shape,
   wide = false,
   block = false,
+  align = 'center',
+  quiet = false,
   active = false,
   pressed,
   inline = false,
@@ -219,6 +242,8 @@ export const Button = forwardRef<HTMLElement, ButtonProps>(({
     shape ? SHAPE[shape] : '',
     wide ? 'nw-button--wide' : '',
     block ? 'nw-button--block' : '',
+    ALIGN[align],
+    quiet ? 'nw-button--quiet' : '',
     toggle ? 'nw-button--toggle' : '',
     inline ? 'nw-button--inline' : '',
     active ? 'is-active' : '',

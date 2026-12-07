@@ -75,3 +75,19 @@ describe('Button — inline', () => {
     expect(screen.getByRole('button', { name: '링크' }).classList.contains('nw-button--inline')).toBe(false);
   });
 });
+
+describe('Button — align · quiet', () => {
+  it('리터럴 클래스, 기본은 둘 다 없음', () => {
+    const { rerender } = render(<Button variant="ghost">추가</Button>);
+    const button = screen.getByRole('button', { name: '추가' });
+    expect(button.className).not.toMatch(/nw-button--(start|quiet)/);
+    rerender(
+      <Button variant="ghost" block align="start" quiet>
+        추가
+      </Button>,
+    );
+    expect(button.classList.contains('nw-button--start')).toBe(true);
+    expect(button.classList.contains('nw-button--quiet')).toBe(true);
+  });
+});
+

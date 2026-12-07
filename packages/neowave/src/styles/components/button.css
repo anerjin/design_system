@@ -10,6 +10,8 @@
  *                          --selected, and the icon fills (fill-opacity). [data-touched] = the user
  *                          has pressed it once, so turning on pops the icon (never on first paint).
  *   .nw-button--inline     inline prop: no height or padding, font from the line (links in text)
+ *   .nw-button--quiet      quiet prop: transparent variants read muted, hover brings the ink back (as a toggle off)
+ *   .nw-button--start      align="start": icon and text sit at the start (full-row buttons in sidebars · list ends)
  */
 @layer components {
   .nw-button {
@@ -239,10 +241,14 @@
   }
 
   /* ---- Toggle (pressed) ----------------------------------------------- */
-  /* Off: transparent variants read as muted so "on" stands out; hover brings the ink back. */
-  .nw-button.nw-button--toggle:is(.nw-button--ghost, .nw-button--link, .nw-button--outline, .nw-button--dash):not(
-      [aria-pressed='true']
-    ) {
+  /* Off: transparent variants read as muted so "on" stands out; hover brings the ink back.
+     A quiet button (secondary action) wears the same muted look. */
+  .nw-button:is(.nw-button--toggle, .nw-button--quiet):is(
+      .nw-button--ghost,
+      .nw-button--link,
+      .nw-button--outline,
+      .nw-button--dash
+    ):not([aria-pressed='true']) {
     --_fg: var(--nw-ink-muted);
     --_fg-hover: var(--nw-ink);
   }
@@ -336,6 +342,10 @@
   }
   .nw-button--block {
     width: 100%;
+  }
+  .nw-button.nw-button--start {
+    justify-content: flex-start;
+    text-align: start;
   }
 
   /* ---- Disabled ------------------------------------------------------- */

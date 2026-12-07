@@ -48,6 +48,8 @@ const meta: Meta<typeof Button> = {
         },
         { name: 'loading', type: 'boolean', defaultValue: 'false', description: '스피너 표시 + 비활성' },
         { name: 'block', type: 'boolean', defaultValue: 'false', description: '부모 너비를 채운다' },
+        { name: 'align', type: "'center' | 'start'", defaultValue: "'center'", description: '내용을 시작 쪽에 — 사이드바 · 목록 끝의 줄 전체 버튼' },
+        { name: 'quiet', type: 'boolean', defaultValue: 'false', description: '보조 동작 — 흐린 글자, hover에서 진하게(투명 모양에서)' },
         {
           name: 'pressed',
           type: 'boolean',
@@ -317,3 +319,29 @@ export const OnSurfaces: Story = {
     </div>
   ),
 };
+
+/** `quiet` — 보조 동작은 흐리게, hover에서 진하게. `align="start"` — 줄 전체 버튼의 내용을 시작 쪽에 */
+export const QuietAndStart: Story = {
+  render: () => (
+    <div className="ex-stack ex-gap-4" style={{ width: 'min(18rem, 90vw)' }}>
+      <div className="ex-row ex-gap-1">
+        <Button variant="ghost" size="sm" quiet leftIcon={<Icon name="copy" size={14} />}>
+          복사
+        </Button>
+        <Button variant="ghost" size="sm" quiet leftIcon={<Icon name="refresh-cw" size={14} />}>
+          다시 생성
+        </Button>
+        <Button variant="link" size="sm" quiet leftIcon={<Icon name="arrow-left" size={14} />}>
+          돌아가기
+        </Button>
+      </div>
+      <Button variant="ghost" size="sm" block align="start" leftIcon={<Icon name="plus" size={16} />}>
+        새 페이지
+      </Button>
+      <Button variant="ghost" size="sm" block align="start" quiet leftIcon={<Icon name="plus" size={14} />}>
+        카드 추가
+      </Button>
+    </div>
+  ),
+};
+
