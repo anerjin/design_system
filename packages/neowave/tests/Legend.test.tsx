@@ -52,4 +52,12 @@ describe('Legend dash', () => {
     const swatch = container.querySelector('.nw-legend__swatch')!;
     expect(swatch.className).toBe('nw-legend__swatch nw-legend__swatch--dash');
   });
+
+  it('variant · valueAlign은 루트 클래스, tick은 색 칸 모양', () => {
+    const { container } = render(<Legend variant="chip" valueAlign="end" items={[{ label: '목표', shape: 'tick', value: '68%' }]} />);
+    const root = container.querySelector('.nw-legend')!;
+    expect(root.classList.contains('nw-legend--chip')).toBe(true);
+    expect(root.classList.contains('nw-legend--value-end')).toBe(true);
+    expect(container.querySelector('.nw-legend__swatch--tick')).not.toBeNull();
+  });
 });

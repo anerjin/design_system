@@ -1,14 +1,27 @@
 import React, { forwardRef } from 'react';
 import { cx, type Color } from './utils';
 
-export type LegendShape = 'dot' | 'rect' | 'line' | 'dash';
+export type LegendShape = 'dot' | 'rect' | 'line' | 'dash' | 'tick';
 export type LegendDirection = 'horizontal' | 'vertical';
+export type LegendVariant = 'plain' | 'chip';
+export type LegendValueAlign = 'inline' | 'end';
 
 const SHAPE: Record<LegendShape, string> = {
   dot: 'nw-legend__swatch--dot',
   rect: 'nw-legend__swatch--rect',
   line: 'nw-legend__swatch--line',
   dash: 'nw-legend__swatch--dash',
+  tick: 'nw-legend__swatch--tick',
+};
+
+const VARIANT: Record<LegendVariant, string> = {
+  plain: '',
+  chip: 'nw-legend--chip',
+};
+
+const VALUE_ALIGN: Record<LegendValueAlign, string> = {
+  inline: '',
+  end: 'nw-legend--value-end',
 };
 
 const DIRECTION: Record<LegendDirection, string> = {
@@ -62,10 +75,21 @@ export interface LegendItem {
 export interface LegendProps extends React.HTMLAttributes<HTMLUListElement> {
   items: readonly LegendItem[];
   /**
-   * 색 칸 모양. 막대·영역 = rect, 선 그래프 = line, 기준선·이전 기간·목표(점선) = dash, 점·상태 = dot
+   * 색 칸 모양. 막대·영역 = rect, 선 그래프 = line, 기준선·이전 기간·목표(점선) = dash, 점·상태 = dot,
+   * 막대 위 목표 · 경과 눈금(세로 선) = tick
    * @default 'dot'
    */
   shape?: LegendShape;
+  /**
+   * 항목 모양 — plain은 글자만, chip은 테두리 있는 알약(계열을 켜고 끄는 필터 칩)
+   * @default 'plain'
+   */
+  variant?: LegendVariant;
+  /**
+   * 값 자리 — inline은 이름 바로 뒤, end는 줄 끝에 맞춘다(세로 범례 · 도넛 옆 비중 표)
+   * @default 'inline'
+   */
+  valueAlign?: LegendValueAlign;
   /**
    * 늘어놓는 방향
    * @default 'horizontal'
@@ -85,12 +109,13 @@ export interface LegendProps extends React.HTMLAttributes<HTMLUListElement> {
  * @example
  * ```tsx
  * <Legend items={[{ label: '정상', tone: 'success' }, { label: '장애', tone: 'error' }]} shape="rect" />
- * <Legend items={series.map((s) => ({ key: s.id, label: s.name, hidden: off.has(s.id) }))} onToggle={toggle} />
+ * <Legend items={series.map((s) => ({ key: s.id, label: s.name, hidden: off.has(s.id) }))} onToggle={toggle} variant="chip" />
+ * <Legend direction="vertical" valueAlign="end" items={[{ label: 'iOS', value: '48%' }, { label: 'Android', value: '39%' }]} />
  * ```
  */
 export const Legend = forwardRef<HTMLUListElement, LegendProps>(
-  ({ items, shape = 'dot', direction = 'horizontal', onToggle, className, ...props }, ref) => (
-    <ul ref={ref} className={cx('nw-legend', DIRECTION[direction], className)} {...props}>
+  ({ items, shape = 'dot', direction = 'horizontal', variant = 'plain', valueAlign = 'inline', onToggle, className, ...props }, ref) => (
+    <ul ref={ref} className={cx('nw-legend', DIRECTION[direction], VARIANT[variant], VALUE_ALIGN[valueAlign], className)} {...props}>
       {items.map((item, index) => {
         const color = item.color ?? (item.tone ? TONE[item.tone] : legendSeriesColor(index));
         const content = (

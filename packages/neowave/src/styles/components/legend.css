@@ -2,10 +2,13 @@
  *
  *   ul.nw-legend
  *     --horizontal | --vertical        wrap in a row (default) / one per line
+ *     --chip                           each entry is an outlined pill (series filter chips)
+ *     --value-end                      values pushed to the end of the row (vertical share tables)
  *     li.nw-legend__item
  *       .nw-legend__entry              span, or button.nw-legend__toggle (onToggle; aria-pressed = shown)
  *         .nw-legend__swatch           color chip (inline --_color)
- *           --dot | --rect | --line | --dash   (dash: guide lines — previous period, target, SLO)
+ *           --dot | --rect | --line | --dash | --tick   (dash: guide lines — previous period, target, SLO;
+ *                                                       tick: a vertical marker — target or elapsed point on a bar)
  *         .nw-legend__icon             icon instead of a chip (takes --_color)
  *         .nw-legend__label
  *         .nw-legend__value            muted, tabular numbers
@@ -80,6 +83,14 @@
     );
   }
 
+  /* A vertical marker, like the target or elapsed tick drawn across a progress bar */
+  .nw-legend__swatch--tick {
+    width: var(--nw-indicator-width);
+    height: 0.75rem;
+    border: 0;
+    border-radius: var(--nw-radius-mark);
+  }
+
   .nw-legend__icon {
     display: inline-flex;
     flex-shrink: 0;
@@ -134,6 +145,48 @@
     .nw-legend__toggle:hover {
       background: var(--nw-accent-soft);
       color: var(--nw-ink);
+    }
+  }
+
+  /* ---- Value at the end (vertical share tables) ------------------------ */
+  .nw-legend--value-end .nw-legend__entry {
+    flex: 1;
+  }
+  .nw-legend--value-end .nw-legend__value {
+    margin-inline-start: auto;
+    padding-inline-start: 0.75rem;
+  }
+
+  /* ---- Chip ------------------------------------------------------------- */
+  .nw-legend--chip {
+    gap: 0.375rem;
+  }
+  .nw-legend--chip .nw-legend__entry {
+    min-height: 1.75rem;
+    padding: 0.1875rem 0.625rem;
+    border: var(--nw-border-width) solid var(--nw-line);
+    border-radius: var(--nw-radius-badge);
+    background: var(--nw-card);
+    transition:
+      opacity var(--nw-transition-fast),
+      background-color var(--nw-transition-fast),
+      border-color var(--nw-transition-fast),
+      scale var(--nw-spring-press);
+  }
+  .nw-legend--chip .nw-legend__toggle {
+    margin: 0;
+  }
+  .nw-legend--chip .nw-legend__toggle[aria-pressed='false'] {
+    border-style: dashed;
+    background: transparent;
+  }
+  .nw-legend--chip .nw-legend__toggle[aria-pressed='false'] > .nw-legend__label {
+    text-decoration: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .nw-legend--chip .nw-legend__toggle:hover {
+      border-color: var(--nw-line-strong);
+      background: var(--nw-surface);
     }
   }
 
