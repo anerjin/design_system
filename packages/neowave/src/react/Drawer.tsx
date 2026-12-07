@@ -24,7 +24,7 @@ const SIZE: Record<DrawerSize, string> = {
   xl: 'nw-drawer--xl',
 };
 
-export interface DrawerProps extends React.HTMLAttributes<HTMLDivElement> {
+export interface DrawerProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title'> {
   /** 열림 여부 (제어). 주지 않으면 비제어로 동작한다 */
   open?: boolean;
 
