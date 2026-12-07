@@ -39,4 +39,20 @@ describe('Rating — 폼 값 (audit #7)', () => {
     const form = renderInForm(<Rating name="score" half defaultValue={2.5} />);
     expect(submitted(form, 'score')).toBe('2.5');
   });
+
+  it('score는 모양 하나 + 소수 한 자리 점수 + 후기 수, 이름은 한 줄로 읽힌다', () => {
+    const { container } = render(<Rating variant="score" size="xs" value={4.8} count={1204} />);
+    const root = screen.getByRole('img', { name: '평점 4.8점 / 5점, 후기 1,204개' });
+    expect(root.className).toBe('nw-rating nw-rating--score nw-rating--xs nw-rating--warning');
+    expect(container.querySelectorAll('input')).toHaveLength(0);
+    expect(root.textContent).toBe('4.8(1,204)');
+  });
+
+  it('showValue는 비제어에서도 고른 점수를 따라간다', () => {
+    const { container } = render(<Rating defaultValue={2} showValue />);
+    const value = () => container.querySelector('.nw-rating__value')?.textContent;
+    expect(value()).toBe('2.0');
+    screen.getByRole('radio', { name: '4점' }).click();
+    expect(value()).toBe('4.0');
+  });
 });

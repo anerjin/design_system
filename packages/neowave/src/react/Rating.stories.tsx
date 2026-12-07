@@ -21,6 +21,9 @@ const meta: Meta<typeof Rating> = {
         { name: 'color', type: 'neutral | primary | … | error', defaultValue: "'warning'", description: '채워진 항목의 역할 색' },
         { name: 'half', type: 'boolean', defaultValue: 'false', description: '반 칸 단위' },
         { name: 'readOnly', type: 'boolean', defaultValue: 'false' },
+        { name: 'variant', type: "'stars' | 'score'", defaultValue: "'stars'", description: 'score = 모양 하나 + 점수 숫자(목록 · 카드의 "★ 4.8 (1,204)"), 보여 주기만' },
+        { name: 'showValue', type: 'boolean', defaultValue: 'false', description: 'stars 뒤에 점수 숫자' },
+        { name: 'count', type: 'number', description: '후기 수 — 흐리게 "(1,204)", 화면 읽기 이름에도' },
       ],
     },
   },
@@ -104,6 +107,31 @@ export const Controlled: Story = {
         <p className="ex-note">
           {score === 0 ? '아직 평가하지 않았습니다' : `${score}점을 주셨습니다`}
         </p>
+      </div>
+    );
+  },
+};
+
+/** 점수 — 모양 하나 + 숫자. 상품 카드 · 가게 머리 · 강의 목록처럼 좁은 자리의 평균 점수 */
+export const Score: Story = {
+  render: () => (
+    <div className="ex-stack ex-gap-3">
+      <Rating variant="score" size="xs" value={4.8} count={1204} />
+      <Rating variant="score" size="sm" value={4.6} count={328} />
+      <Rating variant="score" value={4.2} />
+      <Rating variant="score" size="sm" shape="heart" color="error" value={4.9} count={86} />
+    </div>
+  ),
+};
+
+/** 점수 붙이기 — 별 뒤에 숫자(showValue)와 후기 수(count). 고르는 중에도 숫자가 따라온다 */
+export const WithValue: Story = {
+  render: function WithValueStory() {
+    const [score, setScore] = useState(3);
+    return (
+      <div className="ex-stack ex-gap-3">
+        <Rating value={4.5} half readOnly size="sm" showValue count={128} />
+        <Rating value={score} onChange={setScore} showValue aria-label="별점 주기" />
       </div>
     );
   },

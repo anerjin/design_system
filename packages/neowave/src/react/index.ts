@@ -263,7 +263,7 @@ export { Range } from './Range';
 export type { RangeProps } from './Range';
 
 export { Rating } from './Rating';
-export type { RatingProps, RatingShape } from './Rating';
+export type { RatingProps, RatingShape, RatingVariant } from './Rating';
 
 export { Select, Option, OptGroup } from './Select';
 export type { SelectProps, SelectOption, SelectShape } from './Select';

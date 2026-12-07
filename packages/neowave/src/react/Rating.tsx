@@ -1,4 +1,4 @@
-import React, { forwardRef, useId } from 'react';
+import React, { forwardRef, useId, useState } from 'react';
 import { cx, type Color, type Size } from './utils';
 
 export type RatingShape = 'star' | 'star-2' | 'heart' | 'squircle' | 'circle' | 'diamond';
@@ -10,6 +10,14 @@ const SHAPE: Record<RatingShape, string> = {
   squircle: 'nw-rating__item--squircle',
   circle: 'nw-rating__item--circle',
   diamond: 'nw-rating__item--diamond',
+};
+
+/** stars = 모양 여러 개(고르기 · 보여 주기), score = 모양 하나 + 점수 숫자(목록 · 카드의 "★ 4.8 (1,204)") */
+export type RatingVariant = 'stars' | 'score';
+
+const VARIANT: Record<RatingVariant, string> = {
+  stars: '',
+  score: 'nw-rating--score',
 };
 
 const SIZE: Record<Size, string> = {
@@ -88,6 +96,22 @@ export interface RatingProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 
    */
   readOnly?: boolean;
 
+  /**
+   * 모양 — score는 모양 하나 + 점수 숫자(소수 한 자리)로, 목록 · 카드 · 가게 머리처럼 좁은 자리의 평균 점수.
+   * score는 늘 보여 주기만 한다(고를 수 없다)
+   * @default 'stars'
+   */
+  variant?: RatingVariant;
+
+  /**
+   * stars 뒤에 점수 숫자(소수 한 자리)를 붙인다 — "★★★★☆ 4.3"
+   * @default false
+   */
+  showValue?: boolean;
+
+  /** 후기 수 — 점수 뒤에 흐리게 "(1,204)". 화면 읽기 이름에도 "후기 1,204개"로 든다 */
+  count?: number;
+
   /** 라디오 그룹 이름. 한 화면에 여러 개 둘 때 겹치지 않게 한다 */
   name?: string;
 
@@ -106,81 +130,132 @@ export interface RatingProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 
  * <Rating defaultValue={4} />
  * <Rating value={3} onChange={setScore} shape="heart" color="error" />
  * <Rating value={4.5} half readOnly color="primary" />
+ * <Rating variant="score" size="xs" value={4.8} count={1204} />
+ * <Rating value={4} readOnly size="sm" showValue count={128} />
  * ```
  */
-export const Rating = forwardRef<HTMLDivElement, RatingProps>(({
-  value,
-  defaultValue,
-  max = 5,
-  shape = 'star',
-  size = 'md',
-  color = 'warning',
-  half = false,
-  readOnly = false,
-  name,
-  onChange,
-  className,
-  ...props
-}, ref) => {
-  const autoName = useId();
-  const groupName = name ?? autoName;
-  const isControlled = value !== undefined;
+export const Rating = forwardRef<HTMLDivElement, RatingProps>(
+  (
+    {
+      value,
+      defaultValue,
+      max = 5,
+      shape = 'star',
+      size = 'md',
+      color = 'warning',
+      half = false,
+      readOnly = false,
+      variant = 'stars',
+      showValue = false,
+      count,
+      name,
+      onChange,
+      className,
+      ...props
+    },
+    ref,
+  ) => {
+    const autoName = useId();
+    const groupName = name ?? autoName;
+    const isControlled = value !== undefined;
+    // 숫자를 함께 보여 줄 때 비제어에서도 고른 점수를 따라가게 기억한다
+    const [picked, setPicked] = useState(defaultValue ?? 0);
+    const current = isControlled ? value : picked;
+    const choose = (next: number) => {
+      if (!isControlled) setPicked(next);
+      onChange?.(next);
+    };
+    const fixed = current.toFixed(1);
+    const countText = count !== undefined ? count.toLocaleString('ko-KR') : undefined;
+    const countName = countText !== undefined ? `, 후기 ${countText}개` : '';
 
-  // 반 칸 모드에서는 항목마다 왼쪽/오른쪽 두 개의 라디오가 들어간다
-  const steps = half ? max * 2 : max;
-  const unit = half ? 0.5 : 1;
+    // 반 칸 모드에서는 항목마다 왼쪽/오른쪽 두 개의 라디오가 들어간다
+    const steps = half ? max * 2 : max;
+    const unit = half ? 0.5 : 1;
 
-  // 역할 색은 묶음의 수정자로, 그 밖의 값은 항목마다 붙는 사용자 클래스로 쓴다
-  const colorClass = colorModifier(color);
-  const itemClass = colorClass ? undefined : color;
+    // 역할 색은 묶음의 수정자로, 그 밖의 값은 항목마다 붙는 사용자 클래스로 쓴다
+    const colorClass = colorModifier(color);
+    const itemClass = colorClass ? undefined : color;
 
-  return (
-    <div
-      ref={ref}
-      className={cx('nw-rating', half && 'nw-rating--half', SIZE[size], colorClass, className)}
-      role={readOnly ? 'img' : undefined}
-      aria-label={readOnly ? `${value ?? defaultValue ?? 0}점 / ${max}점` : undefined}
-      {...props}
-    >
-      {/* 점수를 지울 수 있는 숨은 항목 */}
-      <input
-        type="radio"
-        name={groupName}
-        className="nw-rating__clear"
-        value="0"
-        aria-label="점수 없음"
-        checked={isControlled ? value === 0 : undefined}
-        defaultChecked={isControlled ? undefined : (defaultValue ?? 0) === 0}
-        disabled={readOnly}
-        onChange={() => onChange?.(0)}
-      />
+    const tail = (
+      <>
+        {(variant === 'score' || showValue) && (
+          <span className="nw-rating__value" aria-hidden="true">
+            {fixed}
+          </span>
+        )}
+        {countText !== undefined && (
+          <span className="nw-rating__count" aria-hidden="true">
+            ({countText})
+          </span>
+        )}
+      </>
+    );
 
-      {Array.from({ length: steps }, (_, index) => {
-        const itemValue = (index + 1) * unit;
+    if (variant === 'score') {
+      return (
+        <div
+          ref={ref}
+          className={cx('nw-rating', VARIANT[variant], SIZE[size], colorClass, className)}
+          role="img"
+          aria-label={`평점 ${fixed}점 / ${max}점${countName}`}
+          {...props}
+        >
+          <span className={cx('nw-rating__item', SHAPE[shape], itemClass)} aria-hidden="true" />
+          {tail}
+        </div>
+      );
+    }
 
-        return (
-          <input
-            key={itemValue}
-            type="radio"
-            name={groupName}
-            className={cx(
-              'nw-rating__item',
-              SHAPE[shape],
-              half && (index % 2 === 0 ? 'nw-rating__item--half-start' : 'nw-rating__item--half-end'),
-              itemClass,
-            )}
-            value={String(itemValue)}
-            aria-label={`${itemValue}점`}
-            checked={isControlled ? value === itemValue : undefined}
-            defaultChecked={isControlled ? undefined : defaultValue === itemValue}
-            disabled={readOnly}
-            onChange={() => onChange?.(itemValue)}
-          />
-        );
-      })}
-    </div>
-  );
-});
+    return (
+      <div
+        ref={ref}
+        className={cx('nw-rating', half && 'nw-rating--half', SIZE[size], colorClass, className)}
+        role={readOnly ? 'img' : undefined}
+        aria-label={readOnly ? `${current}점 / ${max}점${countName}` : undefined}
+        {...props}
+      >
+        {/* 점수를 지울 수 있는 숨은 항목 */}
+        <input
+          type="radio"
+          name={groupName}
+          className="nw-rating__clear"
+          value="0"
+          aria-label="점수 없음"
+          checked={isControlled ? value === 0 : undefined}
+          defaultChecked={isControlled ? undefined : (defaultValue ?? 0) === 0}
+          disabled={readOnly}
+          onChange={() => choose(0)}
+        />
+
+        {Array.from({ length: steps }, (_, index) => {
+          const itemValue = (index + 1) * unit;
+
+          return (
+            <input
+              key={itemValue}
+              type="radio"
+              name={groupName}
+              className={cx(
+                'nw-rating__item',
+                SHAPE[shape],
+                half && (index % 2 === 0 ? 'nw-rating__item--half-start' : 'nw-rating__item--half-end'),
+                itemClass,
+              )}
+              value={String(itemValue)}
+              aria-label={`${itemValue}점`}
+              checked={isControlled ? value === itemValue : undefined}
+              defaultChecked={isControlled ? undefined : defaultValue === itemValue}
+              disabled={readOnly}
+              onChange={() => choose(itemValue)}
+            />
+          );
+        })}
+        {tail}
+      </div>
+    );
+  },
+);
 
 Rating.displayName = 'Rating';
 
