@@ -899,10 +899,6 @@
     translate var(--nw-transition-base),
     background-color var(--nw-transition-fast);
 }
-.kanban-board-detail-checklist > li[data-done] .nw-checkbox-label__text {
-  color: var(--nw-ink-muted);
-  text-decoration: line-through;
-}
 .kanban-board-detail-inline {
   display: flex;
   gap: 8px;

@@ -221,14 +221,6 @@
   padding-inline-start: 0;
   list-style: none;
 }
-.board-body-task {
-  transition: color var(--nw-transition-base);
-}
-.board-body-tasks li[data-done] .board-body-task {
-  color: var(--nw-ink-muted);
-  text-decoration: line-through;
-  text-decoration-color: color-mix(in srgb, currentColor 60%, transparent);
-}
 .board-body blockquote {
   padding: 4px 0 4px 14px;
   border-inline-start: 3px solid var(--nw-line-strong);

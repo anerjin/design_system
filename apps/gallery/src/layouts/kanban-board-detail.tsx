@@ -274,7 +274,7 @@ export function KanbanDetail({ task, titleId, closeRef, onClose, onUpdate, onAnn
           <ul className="kanban-board-detail-checklist">
             {task.checklist.map((item) => (
               <li key={item.id} data-done={item.done || undefined}>
-                <Checkbox size="sm" label={item.text} checked={item.done} onChange={() => toggleCheck(item.id)} />
+                <Checkbox size="sm" strike label={item.text} checked={item.done} onChange={() => toggleCheck(item.id)} />
               </li>
             ))}
           </ul>

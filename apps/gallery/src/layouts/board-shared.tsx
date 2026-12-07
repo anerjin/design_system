@@ -462,7 +462,8 @@ export function BoardBody({ text, attachments = [], headingLevel = 3, onToggleTa
                       checked={item.done}
                       disabled={!onToggleTask}
                       onChange={() => onToggleTask?.(item.line, !item.done)}
-                      label={<span className="board-body-task">{inline(item.text, `${key}-${item.line}`)}</span>}
+                      strike
+                      label={inline(item.text, `${key}-${item.line}`)}
                     />
                   </li>
                 ))}
