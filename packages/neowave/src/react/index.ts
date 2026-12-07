@@ -18,8 +18,8 @@ export type { ActionBarProps, ActionBarPosition } from './ActionBar';
 export { Button } from './Button';
 export type { ButtonProps, ButtonColor, ButtonVariant, ButtonSize, ButtonShape } from './Button';
 
-export { CopyButton, copyToClipboard } from './CopyButton';
-export type { CopyButtonProps, CopyButtonStatus } from './CopyButton';
+export { CopyButton, CopyField, copyToClipboard } from './CopyButton';
+export type { CopyButtonProps, CopyButtonStatus, CopyButtonFeedback, CopyFieldProps } from './CopyButton';
 
 export { ResendButton } from './ResendButton';
 export type { ResendButtonProps, ResendButtonDisplay, ResendButtonFormat } from './ResendButton';

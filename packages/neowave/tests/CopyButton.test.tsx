@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { CopyButton } from '../src/react/CopyButton';
+import { CopyButton, CopyField } from '../src/react/CopyButton';
 
 afterEach(() => {
   vi.useRealTimers();
@@ -70,3 +70,36 @@ describe('CopyButton', () => {
     expect(copy).not.toHaveBeenCalled();
   });
 });
+
+describe('CopyButton — showValue · bubble', () => {
+  it('값을 버튼에 보이고 이름은 "<값> <label>", 복사하면 말풍선', async () => {
+    render(<CopyButton value="NW-7F3A" showValue feedback="bubble" copy={async () => true} />);
+    const button = screen.getByRole('button', { name: 'NW-7F3A 복사' });
+    expect(button.className).toContain('nw-copy-button--value');
+    expect(button.querySelector('.nw-copy-button__labels')).toBeNull();
+    expect(button.querySelector('.nw-copy-button__bubble')).toBeNull();
+    await click(button);
+    expect(button.querySelector('.nw-copy-button__bubble')?.textContent).toBe('복사됨');
+  });
+});
+
+describe('CopyField', () => {
+  it('id · aria는 칸에, 복사하지 못하면 칸의 글을 선택해 둔다', async () => {
+    const onError = vi.fn();
+    render(<CopyField id="link" aria-label="공유 링크" value="https://x.kr/a" copy={async () => false} onError={onError} />);
+    const field = screen.getByRole('textbox', { name: '공유 링크' }) as HTMLInputElement;
+    expect(field.id).toBe('link');
+    expect(field.readOnly).toBe(true);
+    await click(screen.getByRole('button'));
+    expect(onError).toHaveBeenCalledWith('https://x.kr/a');
+    expect(document.activeElement).toBe(field);
+    expect(field.selectionEnd! - field.selectionStart!).toBe('https://x.kr/a'.length);
+  });
+
+  it('multiline은 Textarea, 기본 고정폭', () => {
+    const { container } = render(<CopyField aria-label="삽입 코드" value="<iframe />" multiline />);
+    expect(container.querySelector('textarea')).not.toBeNull();
+    expect(container.firstElementChild?.className).toBe('nw-copy-field nw-copy-field--multiline nw-copy-field--mono');
+  });
+});
+

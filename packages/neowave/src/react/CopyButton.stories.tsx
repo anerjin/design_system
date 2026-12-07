@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { CopyButton } from './CopyButton';
+import { CopyButton, CopyField } from './CopyButton';
+import { Label } from './Fieldset';
 
 const meta: Meta<typeof CopyButton> = {
   title: 'Actions/CopyButton',
@@ -20,6 +21,13 @@ const meta: Meta<typeof CopyButton> = {
         { name: 'onCopy', type: '(text) => void' },
         { name: 'onError', type: '(text) => void' },
         { name: 'copy', type: '(text) => Promise<boolean>', defaultValue: 'copyToClipboard' },
+        { name: 'showValue', type: 'boolean', defaultValue: 'false', description: '복사할 글 자체를 버튼에(고정폭) — 주문 번호 · 오류 ID · 쿠폰' },
+        { name: 'feedback', type: "'label' | 'bubble'", defaultValue: "'label'", description: 'bubble은 버튼 위 ‘복사됨’ 말풍선(아이콘만 · 값 버튼)' },
+        {
+          name: 'CopyField',
+          type: 'value · multiline · rows · mono · size · copyLabel · iconOnly …',
+          description: '읽기 전용 칸 + 복사 버튼. 복사하지 못하면 칸의 글을 선택해 둔다. id · aria-*는 칸에',
+        },
       ],
     },
   },
@@ -67,3 +75,50 @@ export const Variants: Story = {
 export const Failed: Story = {
   render: () => <CopyButton value="복사할 글" variant="surface" size="sm" copy={async () => false} />,
 };
+
+/** `showValue` · `feedback="bubble"` — 주문 번호 · 오류 ID처럼 값 자체를 누르면 복사 */
+export const ShowValue: Story = {
+  render: () => (
+    <div className="ex-stack">
+      <div className="ex-row">
+        <span className="ex-note">주문 번호</span>
+        <CopyButton value="NW-240318-7F3A" showValue feedback="bubble" variant="surface" size="xs" />
+      </div>
+      <div className="ex-row">
+        <span className="ex-note">쿠폰</span>
+        <CopyButton value="SPRING25" showValue feedback="bubble" variant="outline" size="sm" label="쿠폰 코드 복사" />
+      </div>
+      <div className="ex-row">
+        <code>110-482-937215</code>
+        <CopyButton value="110482937215" iconOnly feedback="bubble" variant="ghost" size="xs" label="계좌번호 복사" copiedLabel="복사했어요" />
+      </div>
+    </div>
+  ),
+};
+
+/** `CopyField` — 공유 링크 · 삽입 코드. 복사하지 못하면 칸의 글을 선택해 둔다 */
+export const Field: Story = {
+  render: () => (
+    <div className="ex-stack ex-max-sm">
+      <div className="ex-stack ex-gap-1">
+        <Label htmlFor="copy-field-link">공유 링크</Label>
+        <CopyField id="copy-field-link" value="https://neowave.app/f/7f3a9c2e" size="sm" />
+      </div>
+      <div className="ex-stack ex-gap-1">
+        <Label htmlFor="copy-field-embed">웹페이지에 넣기</Label>
+        <CopyField
+          id="copy-field-embed"
+          multiline
+          size="sm"
+          copyLabel="코드 복사"
+          value={'<iframe src="https://neowave.app/f/7f3a9c2e" width="100%" height="600"></iframe>'}
+        />
+      </div>
+      <div className="ex-stack ex-gap-1">
+        <Label htmlFor="copy-field-failed">복사가 막힌 곳</Label>
+        <CopyField id="copy-field-failed" value="nw_live_7f3a9c2e" mono size="sm" iconOnly copyLabel="키 복사" copy={async () => false} />
+      </div>
+    </div>
+  ),
+};
+
