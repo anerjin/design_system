@@ -835,24 +835,8 @@
   min-height: 0;
   background: var(--nw-card);
 }
-.code-editor-panel-tabs {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-height: 0;
-}
 .code-editor-panel-nav {
-  flex-shrink: 0;
   padding-inline: 8px 104px;
-}
-.code-editor-panel-body {
-  flex: 1;
-  min-height: 0;
-  padding: 0;
-}
-.code-editor-panel-body > .nw-tabs__panel {
-  height: 100%;
-  min-height: 0;
 }
 .code-editor-panel-actions {
   position: absolute;

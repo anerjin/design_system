@@ -48,9 +48,9 @@ export function BottomPanel({
       <Tabs
         size="sm"
         variant="border"
-        className="code-editor-panel-tabs"
+        fill
+        panelSpacing="none"
         navClassName="code-editor-panel-nav"
-        contentClassName="code-editor-panel-body"
         activeKey={tab}
         onChange={(key) => onTab(key as PanelTab)}
         items={[

@@ -25,21 +25,14 @@
   display: grid;
   min-height: 0;
 }
-.error-pages-head > .nw-tabs {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  min-height: 0;
-}
 .error-pages-tabs {
-  justify-self: center;
+  align-self: center;
   margin-top: 18px;
   max-width: calc(100% - 32px);
   overflow-x: auto;
 }
 .error-pages-stage {
   display: grid;
-  min-height: 0;
-  overflow-y: auto;
 }
 .error-pages-frame {
   display: grid;

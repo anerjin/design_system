@@ -1245,6 +1245,7 @@ export function DocsEditorLayout() {
         onChange={setCommentTab}
         className="docs-editor-comment-tabs"
         panelSpacing="none"
+        fill
         items={[
           {
             key: 'open',

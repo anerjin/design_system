@@ -340,6 +340,7 @@ export function ErrorPagesLayout() {
         <Tabs
           variant="box"
           size="sm"
+          fill
           activeKey={page}
           onChange={(key) => setPage(key as PageId)}
           navClassName="error-pages-tabs"
