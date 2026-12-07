@@ -1,14 +1,35 @@
 import React, { forwardRef, useMemo } from 'react';
 import { cx } from './utils';
 
-export interface MentionProps extends React.HTMLAttributes<HTMLSpanElement> {
-  /** 언급한 사람 이름 — 앞의 `@`는 컴포넌트가 붙인다 */
+export type MentionVariant = 'soft' | 'plain';
+
+const VARIANT: Record<MentionVariant, string> = {
+  soft: '',
+  plain: 'nw-mention--plain',
+};
+
+export interface MentionProps extends Omit<React.HTMLAttributes<HTMLElement>, 'prefix'> {
+  /** 언급한 사람 이름 — 앞의 `@`(prefix)는 컴포넌트가 붙인다 */
   children: React.ReactNode;
   /**
    * 나를 언급했다 — 더 눈에 띄는 경고 톤으로(“누가 나를 불렀다”)
    * @default false
    */
   self?: boolean;
+  /**
+   * 이름 앞 글자 — 사람은 `@`, 채널 · 태그 · 이슈는 `#`, 아바타만 둘 때는 `''`
+   * @default '@'
+   */
+  prefix?: string;
+  /** 이름 앞 작은 아바타 · 아이콘(장식) — 있으면 알약 모양이 된다(문서 속 사람 · 페이지 칩) */
+  avatar?: React.ReactNode;
+  /**
+   * 모양 — soft는 옅은 선택색 바탕, plain은 바탕 없이 진한 글자만(코드 리뷰 · 긴 글)
+   * @default 'soft'
+   */
+  variant?: MentionVariant;
+  /** 주면 링크(`<a>`) — 프로필 · 채널로 간다 */
+  href?: string;
 }
 
 /**
@@ -16,18 +37,56 @@ export interface MentionProps extends React.HTMLAttributes<HTMLSpanElement> {
  *
  * 글 속의 `@이름` 한 덩어리. 선택 색(브랜드를 따른다)의 옅은 바탕과 진한 글자로 둘레 글과 구분하고,
  * 나를 부른 언급은 `self`로 경고 톤. 글자 그대로 읽히므로(“@김하린”) 따로 읽기 문구가 필요 없다.
+ * `#채널`은 `prefix="#"`, 아바타를 넣으면 알약 칩. `href`면 링크, `onClick`이면 버튼(프로필 카드 열기)이 된다.
  * 원문에서 찾아 그리려면 `MentionText`.
  *
  * @example
  * ```tsx
  * <p><Mention>김하린</Mention> 님, 시안 확인 부탁드려요.</p>
+ * <p><Mention prefix="#" href="/channels/design">디자인</Mention> 채널에 올렸어요.</p>
+ * <p><Mention avatar={<Avatar size="2xs" initials="하" />} prefix="" onClick={openProfile}>김하린</Mention></p>
  * ```
  */
-export const Mention = forwardRef<HTMLSpanElement, MentionProps>(({ children, self = false, className, ...props }, ref) => (
-  <span ref={ref} className={cx('nw-mention', self && 'nw-mention--self', className)} {...props}>
-    @{children}
-  </span>
-));
+export const Mention = forwardRef<HTMLElement, MentionProps>(
+  ({ children, self = false, prefix = '@', avatar, variant = 'soft', href, className, onClick, ...props }, ref) => {
+    const classes = cx(
+      'nw-mention',
+      VARIANT[variant],
+      self && 'nw-mention--self',
+      avatar != null && 'nw-mention--avatar',
+      (href !== undefined || onClick) && 'nw-mention--action',
+      className,
+    );
+    const content = (
+      <>
+        {avatar != null && (
+          <span className="nw-mention__avatar" aria-hidden="true">
+            {avatar}
+          </span>
+        )}
+        {prefix}
+        {children}
+      </>
+    );
+    if (href !== undefined)
+      return (
+        <a ref={ref as React.Ref<HTMLAnchorElement>} href={href} className={classes} onClick={onClick} {...props}>
+          {content}
+        </a>
+      );
+    if (onClick)
+      return (
+        <button ref={ref as React.Ref<HTMLButtonElement>} type="button" className={classes} onClick={onClick} {...props}>
+          {content}
+        </button>
+      );
+    return (
+      <span ref={ref as React.Ref<HTMLSpanElement>} className={classes} {...props}>
+        {content}
+      </span>
+    );
+  },
+);
 
 Mention.displayName = 'Mention';
 

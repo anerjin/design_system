@@ -1,9 +1,13 @@
 /* NEOWAVE Mention — an @name inside text
  *
- *   .nw-mention            span "@이름": soft selected background, strong selected text (follows the brand)
+ *   .nw-mention            span "@이름" (or a / button): soft selected background, strong selected text (follows the brand)
  *     --self               the reader was mentioned: warning tone
+ *     --plain              no background, strong colored text only (code review, long reading)
+ *     --avatar             has .nw-mention__avatar in front: becomes a pill chip (people · pages in documents)
+ *     --action             a link (href) or button (onClick): pointer, hover tint, focus ring
+ *     .nw-mention__avatar  small avatar / icon, decorative; a core Avatar inside is sized to 1.25em
  *
- * Motion: none of its own — it is a run of text. Colors change with the theme like the text around it.
+ * Motion: a run of text — only the hover tint and the press on actions change (fast).
  */
 @layer components {
   .nw-mention {
@@ -18,6 +22,66 @@
   .nw-mention--self {
     background: color-mix(in srgb, var(--nw-warning) 24%, transparent);
     color: var(--nw-warning-strong);
+  }
+
+  .nw-mention--plain {
+    padding: 0;
+    background: none;
+    font-weight: var(--nw-weight-strong);
+  }
+
+  .nw-mention--avatar {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25em;
+    padding: 0.0625em 0.5em 0.0625em 0.125em;
+    border-radius: var(--nw-radius-badge);
+    vertical-align: bottom;
+  }
+  .nw-mention--avatar.nw-mention--plain {
+    padding: 0;
+  }
+  .nw-mention__avatar {
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+  /* an Avatar inside follows the text size, so the chip stays one line tall */
+  .nw-mention__avatar > .nw-avatar {
+    --_size: 1.25em;
+    --_fs: 0.5em;
+  }
+
+  /* ---- Link / button ---------------------------------------------------- */
+  .nw-mention--action {
+    margin: 0;
+    border: 0;
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background-color var(--nw-transition-fast),
+      color var(--nw-transition-fast),
+      scale var(--nw-spring-press);
+  }
+  .nw-mention--action:hover {
+    background: color-mix(in srgb, var(--nw-selected) 24%, transparent);
+  }
+  .nw-mention--action.nw-mention--self:hover {
+    background: color-mix(in srgb, var(--nw-warning) 36%, transparent);
+  }
+  .nw-mention--action.nw-mention--plain:hover {
+    background: none;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .nw-mention--action:active {
+    scale: var(--nw-scale-press);
+  }
+  .nw-mention--action:focus-visible {
+    outline: var(--nw-focus-width) solid var(--nw-focus-color);
+    outline-offset: 1px;
   }
 
   @media (forced-colors: active) {

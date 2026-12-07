@@ -123,7 +123,7 @@ export { Kbd, KbdGroup } from './Kbd';
 export type { KbdProps, KbdGroupProps } from './Kbd';
 
 export { Mention, MentionText, splitMentions } from './Mention';
-export type { MentionProps, MentionTextProps, MentionSegment } from './Mention';
+export type { MentionProps, MentionTextProps, MentionSegment, MentionVariant } from './Mention';
 
 export { Legend, legendSeriesColor } from './Legend';
 export type { LegendProps, LegendItem, LegendShape, LegendDirection, LegendVariant, LegendValueAlign } from './Legend';

@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { render } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { Mention, MentionText, splitMentions } from '../src/react/Mention';
 
 const mentions = (container: HTMLElement) =>
@@ -41,5 +41,29 @@ describe('splitMentions / MentionText', () => {
       ['@박서준', false],
       ['@김하린', true],
     ]);
+  });
+
+  it('prefix · avatar · variant — 앞 글자를 바꾸고 아바타가 있으면 알약 칩', () => {
+    const { container } = render(
+      <Mention prefix="#" variant="plain" avatar={<i />}>
+        디자인
+      </Mention>,
+    );
+    const el = container.firstElementChild!;
+    expect(el.textContent).toBe('#디자인');
+    expect(el.className).toBe('nw-mention nw-mention--plain nw-mention--avatar');
+    expect(el.querySelector('.nw-mention__avatar')?.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('href면 링크, onClick이면 버튼, 아니면 span', () => {
+    const onClick = vi.fn();
+    const { rerender } = render(<Mention href="/u/harin">김하린</Mention>);
+    expect(screen.getByRole('link', { name: '@김하린' }).getAttribute('href')).toBe('/u/harin');
+    rerender(<Mention onClick={onClick}>김하린</Mention>);
+    fireEvent.click(screen.getByRole('button', { name: '@김하린' }));
+    expect(onClick).toHaveBeenCalledTimes(1);
+    rerender(<Mention>김하린</Mention>);
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(screen.queryByRole('link')).toBeNull();
   });
 });
