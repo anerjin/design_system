@@ -152,7 +152,7 @@ export function FinanceAddDialog({ open, onClose, categories, accounts, now, onA
             <Label htmlFor={id('amount')} required>
               금액(원)
             </Label>
-            <NumberInput id={id('amount')} className="finance-number" grouping min={0} max={MAX_AMOUNT} step={1_000} value={values.amount} onChange={(value) => set('amount', value)} {...invalid('amount')} />
+            <NumberInput id={id('amount')} block grouping min={0} max={MAX_AMOUNT} step={1_000} value={values.amount} onChange={(value) => set('amount', value)} {...invalid('amount')} />
             {hint('amount')}
           </div>
           <div className="finance-field">

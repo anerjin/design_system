@@ -148,9 +148,6 @@
   gap: 6px;
   min-width: 0;
 }
-.finance-number {
-  width: 100%;
-}
 .finance-label {
   font-size: var(--nw-text-sm);
   font-weight: var(--nw-weight-medium);
