@@ -1,8 +1,161 @@
 /* NEOWAVE Icon — owner: session-b5
  *
  * `.nw-icon` itself lives in base.css because every component may render an
- * icon. Icons follow currentColor and take their size from the `size` prop, so
- * nothing else is needed here.
+ * icon. Icons follow currentColor and take their size from the `size` prop.
+ *
+ * IconTile — an icon on a rounded tile or circle (list row lead, feature / section head, done screen)
+ *   .nw-icon-tile                 md 2.5rem, --nw-radius-tile, elevated ground, muted glyph
+ *   --xs | --sm | --lg | --xl     1.5 · 2 · 3 · 3.5rem (glyph about half; small tiles cap the radius)
+ *   --circle                      round
+ *   --ink | --primary | --info | --success | --warning | --error | --cat-1…6   tone (--_tone …)
+ *   --solid | --outline           fill (soft is the default)
  */
 @layer components {
+  .nw-icon-tile {
+    --_size: 2.5rem;
+    --_glyph: 1.25rem;
+    --_tone: var(--nw-neutral);
+    --_on-tone: var(--nw-neutral-content);
+    --_tone-text: var(--nw-ink-muted);
+    --_soft: var(--nw-elevated);
+    --_edge: var(--nw-line);
+
+    display: inline-grid;
+    flex-shrink: 0;
+    place-items: center;
+    box-sizing: border-box;
+    width: var(--_size);
+    height: var(--_size);
+    border: var(--nw-border-width) solid transparent;
+    border-radius: var(--nw-radius-tile);
+    background: var(--_soft);
+    color: var(--_tone-text);
+    font-size: calc(var(--_glyph) * 0.62);
+    font-weight: var(--nw-weight-ui);
+    line-height: 1;
+    transition:
+      background-color var(--nw-transition-fast),
+      color var(--nw-transition-fast),
+      border-color var(--nw-transition-fast);
+  }
+  .nw-icon-tile > svg {
+    width: var(--_glyph);
+    height: var(--_glyph);
+  }
+
+  /* ---- Size ------------------------------------------------------------ */
+  .nw-icon-tile--xs {
+    --_size: 1.5rem;
+    --_glyph: 0.875rem;
+
+    border-radius: min(var(--nw-radius-tile), var(--nw-radius-xs));
+  }
+  .nw-icon-tile--sm {
+    --_size: 2rem;
+    --_glyph: 1rem;
+
+    border-radius: min(var(--nw-radius-tile), var(--nw-radius-sm));
+  }
+  .nw-icon-tile--lg {
+    --_size: 3rem;
+    --_glyph: 1.5rem;
+  }
+  .nw-icon-tile--xl {
+    --_size: 3.5rem;
+    --_glyph: 1.75rem;
+  }
+  .nw-icon-tile.nw-icon-tile--circle {
+    border-radius: 50%;
+  }
+
+  /* ---- Tone -------------------------------------------------------------- */
+  .nw-icon-tile--ink {
+    --_tone-text: var(--nw-ink);
+  }
+  .nw-icon-tile--primary {
+    --_tone: var(--nw-primary);
+    --_on-tone: var(--nw-primary-content);
+    --_tone-text: var(--nw-primary-strong);
+    --_soft: var(--nw-selected-soft);
+  }
+  .nw-icon-tile--info {
+    --_tone: var(--nw-info);
+    --_on-tone: var(--nw-info-content);
+    --_tone-text: var(--nw-info-strong);
+  }
+  .nw-icon-tile--success {
+    --_tone: var(--nw-success);
+    --_on-tone: var(--nw-success-content);
+    --_tone-text: var(--nw-success-strong);
+  }
+  .nw-icon-tile--warning {
+    --_tone: var(--nw-warning);
+    --_on-tone: var(--nw-warning-content);
+    --_tone-text: var(--nw-warning-strong);
+  }
+  .nw-icon-tile--error {
+    --_tone: var(--nw-error);
+    --_on-tone: var(--nw-error-content);
+    --_tone-text: var(--nw-error-strong);
+  }
+  .nw-icon-tile:where(.nw-icon-tile--info, .nw-icon-tile--success, .nw-icon-tile--warning, .nw-icon-tile--error) {
+    --_soft: color-mix(in srgb, var(--_tone) 14%, transparent);
+    --_edge: color-mix(in srgb, var(--_tone) 32%, transparent);
+  }
+  .nw-icon-tile--primary {
+    --_edge: color-mix(in srgb, var(--_tone) 32%, transparent);
+  }
+
+  /* Category colors (content kinds) — the --nw-cat-N trio */
+  .nw-icon-tile--cat-1 {
+    --_tone: var(--nw-cat-1);
+    --_tone-text: var(--nw-cat-1-strong);
+    --_soft: var(--nw-cat-1-soft);
+  }
+  .nw-icon-tile--cat-2 {
+    --_tone: var(--nw-cat-2);
+    --_tone-text: var(--nw-cat-2-strong);
+    --_soft: var(--nw-cat-2-soft);
+  }
+  .nw-icon-tile--cat-3 {
+    --_tone: var(--nw-cat-3);
+    --_tone-text: var(--nw-cat-3-strong);
+    --_soft: var(--nw-cat-3-soft);
+  }
+  .nw-icon-tile--cat-4 {
+    --_tone: var(--nw-cat-4);
+    --_tone-text: var(--nw-cat-4-strong);
+    --_soft: var(--nw-cat-4-soft);
+  }
+  .nw-icon-tile--cat-5 {
+    --_tone: var(--nw-cat-5);
+    --_tone-text: var(--nw-cat-5-strong);
+    --_soft: var(--nw-cat-5-soft);
+  }
+  .nw-icon-tile--cat-6 {
+    --_tone: var(--nw-cat-6);
+    --_tone-text: var(--nw-cat-6-strong);
+    --_soft: var(--nw-cat-6-soft);
+  }
+  .nw-icon-tile:where(
+      .nw-icon-tile--cat-1,
+      .nw-icon-tile--cat-2,
+      .nw-icon-tile--cat-3,
+      .nw-icon-tile--cat-4,
+      .nw-icon-tile--cat-5,
+      .nw-icon-tile--cat-6
+    ) {
+    --_on-tone: var(--nw-cat-content);
+    --_edge: color-mix(in srgb, var(--_tone) 40%, transparent);
+  }
+
+  /* ---- Fill -------------------------------------------------------------- */
+  .nw-icon-tile.nw-icon-tile--solid {
+    background: var(--_tone);
+    color: var(--_on-tone);
+  }
+  .nw-icon-tile.nw-icon-tile--outline {
+    border-color: var(--_edge);
+    background: var(--nw-card);
+  }
 }

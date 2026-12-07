@@ -129,6 +129,7 @@ const REQUIRED = [
   '.nw-app-bar__bar',
   '.nw-bottom-sheet__handle',
   '.nw-dock__item',
+  '.nw-icon-tile',
   '.nw-accordion__item',
   '.nw-alert__icon',
   '.nw-auto-height__content',

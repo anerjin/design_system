@@ -335,6 +335,8 @@ export type { DatePickerProps } from './DatePicker';
 
 export { Icon } from './Icon';
 export type { IconProps, IconName } from './Icon';
+export { IconTile } from './Icon';
+export type { IconTileProps, IconTileSize, IconTileShape, IconTileTone, IconTileVariant, IconTileCategory } from './Icon';
 
 export { Typography } from './Typography';
 export type {

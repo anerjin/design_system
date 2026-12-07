@@ -1,6 +1,6 @@
 ﻿import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Icon, type IconName } from './Icon';
+import { Icon, IconTile, type IconName } from './Icon';
 import { ICON_NAMES } from './icon-registry';
 import { Button } from './Button';
 
@@ -49,6 +49,11 @@ const meta: Meta<typeof Icon> = {
         { name: 'strokeWidth', type: 'number', defaultValue: '2', description: '선 두께' },
         { name: 'color', type: 'string', defaultValue: 'currentColor' },
         { name: 'aria-label', type: 'string', description: '단독으로 의미를 전달할 때 지정' },
+        { name: 'IconTile size', type: 'xs | sm | md | lg | xl', defaultValue: 'md', description: '아이콘 타일 — 24 · 32 · 40 · 48 · 56px' },
+        { name: 'IconTile shape', type: 'square | circle', defaultValue: 'square' },
+        { name: 'IconTile tone', type: 'muted | ink | primary | info | success | warning | error', defaultValue: 'muted' },
+        { name: 'IconTile category', type: '1 – 6', description: '분류색(콘텐츠 종류) — tone 대신' },
+        { name: 'IconTile variant', type: 'soft | solid | outline', defaultValue: 'soft' },
       ],
     },
   },
@@ -248,6 +253,87 @@ export const InContext: Story = {
         <Icon name="sparkles" size={18} color="var(--nw-secondary)" />
         중요한 안내에만 보조 색상을 사용합니다.
       </p>
+    </div>
+  ),
+};
+
+/** IconTile — 아이콘을 둥근 사각형 · 원 바탕에 올린다. 크기 xs ~ xl */
+export const Tiles: Story = {
+  args: { name: 'house' },
+  render: () => (
+    <div className="ex-stack ex-gap-4">
+      {(['square', 'circle'] as const).map((shape) => (
+        <div key={shape} className="ex-row ex-gap-3 ex-items-end">
+          {(['xs', 'sm', 'md', 'lg', 'xl'] as const).map((size) => (
+            <IconTile key={size} name="folder" size={size} shape={shape} />
+          ))}
+          <span className="ex-caption">shape="{shape}"</span>
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+/** tone × variant — muted · ink는 회색, 나머지는 역할색. soft · solid · outline */
+export const TileTones: Story = {
+  args: { name: 'house' },
+  render: () => (
+    <div className="ex-stack ex-gap-3">
+      {(['soft', 'solid', 'outline'] as const).map((variant) => (
+        <div key={variant} className="ex-row ex-gap-3 ex-items-center">
+          {(
+            [
+              ['muted', 'file-text'],
+              ['ink', 'lock'],
+              ['primary', 'sparkles'],
+              ['info', 'info'],
+              ['success', 'check'],
+              ['warning', 'triangle-alert'],
+              ['error', 'trash-2'],
+            ] as const
+          ).map(([tone, icon]) => (
+            <IconTile key={tone} name={icon as IconName} tone={tone} variant={variant} />
+          ))}
+          <span className="ex-caption">{variant}</span>
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+/** category — 지출 분류 · 파일 종류처럼 콘텐츠의 종류는 분류색. 목록 줄 앞에 둔다 */
+export const TileList: Story = {
+  args: { name: 'house' },
+  render: () => (
+    <ul className="ex-stack ex-gap-3 ex-max-sm" style={{ margin: 0, padding: 0, listStyle: 'none' }}>
+      {(
+        [
+          [1, 'utensils', '점심 · 성수 국밥', '9,000원'],
+          [2, 'car', '교통 · 택시', '8,400원'],
+          [3, 'shopping-bag', '쇼핑 · 생활용품', '23,800원'],
+          [4, 'coffee', '카페 · 아메리카노', '4,500원'],
+        ] as const
+      ).map(([category, icon, label, amount]) => (
+        <li key={label} className="ex-row ex-gap-3 ex-items-center">
+          <IconTile name={icon as IconName} category={category} shape="circle" />
+          <span className="ex-grow ex-text-sm">{label}</span>
+          <strong className="ex-text-sm">{amount}</strong>
+        </li>
+      ))}
+    </ul>
+  ),
+};
+
+/** 글자 내용 · 읽히는 그림 — 확장자 같은 글자는 children, 뜻이 있으면 aria-label */
+export const TileContent: Story = {
+  args: { name: 'house' },
+  render: () => (
+    <div className="ex-row ex-gap-3 ex-items-center">
+      <IconTile size="lg">PDF</IconTile>
+      <IconTile size="lg" category={3}>
+        XLS
+      </IconTile>
+      <IconTile size="xl" shape="circle" tone="success" name="check" aria-label="결제 완료" />
     </div>
   ),
 };
