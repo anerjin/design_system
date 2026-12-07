@@ -23,7 +23,7 @@ const CONTROLS: Record<NumberInputControls, string> = {
 
 export interface NumberInputProps extends Omit<
   React.InputHTMLAttributes<HTMLInputElement>,
-  'size' | 'type' | 'value' | 'defaultValue' | 'onChange' | 'min' | 'max' | 'step'
+  'size' | 'type' | 'value' | 'defaultValue' | 'onChange' | 'min' | 'max' | 'step' | 'prefix'
 > {
   /** 값 (제어). 없으면 defaultValue로 비제어 */
   value?: number;
