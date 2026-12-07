@@ -3,12 +3,16 @@
  *   .nw-fieldset                 native <fieldset>
  *   .nw-fieldset--bordered       card surface with padding
  *   .nw-fieldset__legend         heading, floated inside the box (not on the border)
+ *   .nw-fieldset__description    muted lines under the legend (aria-describedby of the fieldset)
+ *   .nw-fieldset--columns        fields side by side: at most --_cols columns, each at least 10rem, wrapping when narrow
  *   .nw-fieldset__content        grid of label / control / hint
  *   .nw-fieldset__field          optional sub-group (label + control + hint)
  *   .nw-fieldset__hint           helper text under a control
  *     --info|success|warning|error   status text in the role's -strong ink; rises in when it appears
  *     --icon                     leading icon (FieldsetHint icon)
- *   .nw-label                    field label (+ .nw-label__required star)
+ *   .nw-label                    field label (+ .nw-label__required star, .nw-label__optional "(선택)")
+ *     --sm                       smaller label — dense forms, calculators
+ *   .nw-label-row                label + .nw-label__extra on one line (link, count, value read-out) at the end
  *   .nw-floating-label           label that floats onto the border once filled
  */
 @layer components {
@@ -45,6 +49,17 @@
     line-height: 1.5;
   }
 
+  .nw-fieldset__legend:has(+ .nw-fieldset__description) {
+    margin-bottom: 0.25rem;
+  }
+  .nw-fieldset__description {
+    clear: both;
+    margin: 0 0 1.25rem;
+    color: var(--nw-ink-muted);
+    font-size: var(--nw-text-sm);
+    line-height: var(--nw-text-sm-leading);
+  }
+
   .nw-fieldset__content {
     clear: both;
     display: grid;
@@ -59,6 +74,18 @@
   }
   .nw-fieldset__field + .nw-fieldset__field {
     margin-top: 0.75rem;
+  }
+
+  /* Columns: never more than --_cols, never narrower than 10rem — wraps on its own when the box is narrow */
+  .nw-fieldset--columns > .nw-fieldset__content {
+    grid-template-columns: repeat(auto-fit, minmax(max(10rem, (100% - (var(--_cols, 2) - 1) * 1rem) / var(--_cols, 2)), 1fr));
+    gap: 0.75rem 1rem;
+  }
+  .nw-fieldset--columns > .nw-fieldset__content > .nw-fieldset__field + .nw-fieldset__field {
+    margin-top: 0;
+  }
+  .nw-fieldset--columns > .nw-fieldset__content > :not(.nw-fieldset__field) {
+    grid-column: 1 / -1;
   }
 
   /* Text-like controls fill the row (checkbox, radio and range keep their size) */
@@ -140,6 +167,30 @@
 
   .nw-label__required {
     color: var(--nw-error-strong);
+  }
+
+  .nw-label__optional {
+    color: var(--nw-ink-muted);
+    font-size: 0.875em;
+    font-weight: var(--nw-weight-body);
+  }
+
+  .nw-label--sm {
+    font-size: var(--nw-control-fs-sm);
+  }
+
+  .nw-label-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 0.75rem;
+    min-width: 0;
+  }
+  .nw-label__extra {
+    color: var(--nw-ink-muted);
+    font-size: var(--nw-text-xs);
+    line-height: 1.5;
   }
 
   /* ---- Floating label ------------------------------------------------- */
