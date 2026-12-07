@@ -54,7 +54,7 @@ export { Swap } from './Swap';
 export type { SwapProps, SwapEffect } from './Swap';
 
 export { ThemeController, NEOWAVE_THEMES, DEFAULT_THEME } from './ThemeController';
-export type { ThemeControllerProps, ThemeControllerVariant, ThemeControllerAxis, NeowaveTheme } from './ThemeController';
+export type { ThemeControllerProps, ThemeControllerVariant, ThemeControllerSize, ThemeControllerAxis, NeowaveTheme } from './ThemeController';
 
 // 스타일 테마 · 모드 · 브랜드 색: applyAppearance, useAppearance, themeScript, resolveColor, observeTheme …
 export * from './theme';

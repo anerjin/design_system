@@ -13,7 +13,9 @@ const meta: Meta<typeof ThemeController> = {
     gallery: {
       description: 'NEOWAVE 라이트·다크 테마를 전환한다. 선택한 테마를 저장해 다음 방문에도 유지한다.',
       props: [
-        { name: 'variant', type: 'select | dropdown | toggle', defaultValue: 'select' },
+        { name: 'variant', type: 'select | dropdown | toggle | segmented | swatches', defaultValue: 'select', description: 'segmented · swatches의 mode는 light · dark · system' },
+        { name: 'size', type: 'sm | md | lg', description: 'segmented 버튼(기본 sm) · swatches 칩(기본 md) 크기' },
+        { name: 'block', type: 'boolean', defaultValue: 'false', description: 'segmented를 줄 폭에 꽉 채운다' },
         { name: 'themes', type: 'readonly string[]', defaultValue: "NEOWAVE_THEMES ('neowave-light', 'neowave-dark')", description: '고를 수 있는 테마' },
         { name: 'storageKey', type: 'string | null', defaultValue: "'neowave-theme'", description: 'null이면 저장하지 않는다' },
         { name: 'onChange', type: '(theme: string) => void' },
@@ -93,6 +95,27 @@ export const Preview: Story = {
           <p className="ex-note">표면 색과 모서리도 테마를 따릅니다.</p>
         </Card.Body>
       </Card>
+    </div>
+  ),
+};
+
+/** segmented — 라이트 · 다크 · 시스템을 버튼 묶음으로(설정 시트). block이면 줄 폭에 꽉 찬다 */
+export const Segmented: Story = {
+  render: () => (
+    <div className="ex-stack ex-gap-4 ex-max-sm">
+      <ThemeController axis="mode" variant="segmented" storageKey={null} />
+      <ThemeController axis="mode" variant="segmented" block size="md" storageKey={null} />
+    </div>
+  ),
+};
+
+/** swatches — 스타일 테마 · 브랜드 색을 색 칩으로 고른다(칩 이름은 화면 낭독기 이름이자 툴팁) */
+export const Swatches: Story = {
+  render: () => (
+    <div className="ex-stack ex-gap-4">
+      <ThemeController axis="theme" variant="swatches" size="lg" storageKey={null} />
+      <ThemeController axis="brand" variant="swatches" storageKey={null} />
+      <ThemeController axis="mode" variant="swatches" storageKey={null} />
     </div>
   ),
 };

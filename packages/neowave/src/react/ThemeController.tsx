@@ -4,6 +4,11 @@ import { cx } from './utils';
 import { Select } from './Select';
 import { Dropdown } from './Dropdown';
 import { Swap } from './Swap';
+import type { NeowaveMode } from './theme/appearance';
+import { Join } from './Join';
+import { Button } from './Button';
+import { Swatch, SwatchGroup } from './Swatch';
+import type { IconName } from './icon-registry';
 import { BRAND_PRESETS, NEOWAVE_STYLE_THEMES } from './theme/registry';
 import {
   APPEARANCE_STORAGE_KEY,
@@ -19,7 +24,12 @@ export const NEOWAVE_THEMES = ['neowave-light', 'neowave-dark'] as const;
 
 export type NeowaveTheme = (typeof NEOWAVE_THEMES)[number];
 
-export type ThemeControllerVariant = 'select' | 'dropdown' | 'toggle';
+/**
+ * 표시 형태. segmented(버튼 묶음) · swatches(색 칩)는 세 축 모두, mode에서는 light · dark · system(useAppearance)을 고른다
+ */
+export type ThemeControllerVariant = 'select' | 'dropdown' | 'toggle' | 'segmented' | 'swatches';
+/** segmented 버튼 · swatches 칩 크기 */
+export type ThemeControllerSize = 'sm' | 'md' | 'lg';
 
 /**
  * 무엇을 고르는지.
@@ -112,6 +122,45 @@ export interface ThemeControllerProps extends Omit<React.HTMLAttributes<HTMLDivE
 
   /** 테마가 바뀔 때 호출된다 */
   onChange?: (theme: string) => void;
+
+  /**
+   * segmented 버튼 · swatches 칩 크기
+   * @default segmented 'sm' · swatches 'md'
+   */
+  size?: ThemeControllerSize;
+
+  /**
+   * segmented를 줄 폭에 꽉 채운다(설정 시트 · 패널)
+   * @default false
+   */
+  block?: boolean;
+}
+
+/** segmented · swatches의 mode 선택지(useAppearance의 mode) */
+const APPEARANCE_MODES: { value: string; label: string; icon: IconName }[] = [
+  { value: 'light', label: '라이트', icon: 'sun' },
+  { value: 'dark', label: '다크', icon: 'moon' },
+  { value: 'system', label: '시스템', icon: 'monitor' },
+];
+
+/** mode 칩의 색 — 화면 테마와 상관없는 실제 밝기(시스템은 반반) */
+const MODE_SWATCH: Record<string, string | readonly string[]> = {
+  light: 'color-mix(in srgb, white 96%, black)',
+  dark: 'color-mix(in srgb, black 88%, white)',
+  system: ['color-mix(in srgb, white 96%, black)', 'color-mix(in srgb, black 88%, white)'],
+};
+
+function swatchColor(axis: ThemeControllerAxis, value: string): string | readonly string[] {
+  if (axis === 'mode') return MODE_SWATCH[value] ?? 'var(--nw-surface)';
+  if (axis === 'theme') return NEOWAVE_STYLE_THEMES.find((t) => t.id === value)?.swatch ?? 'var(--nw-surface)';
+  if (!value) return 'var(--nw-style-primary)';
+  return BRAND_PRESETS.find((p) => p.id === value)?.color ?? value;
+}
+
+function patchFor(axis: ThemeControllerAxis, value: string) {
+  if (axis === 'mode') return { mode: value as NeowaveMode };
+  if (axis === 'theme') return { theme: value };
+  return { brand: value || null };
 }
 
 /**
@@ -139,18 +188,25 @@ export const ThemeController = forwardRef<HTMLDivElement, ThemeControllerProps>(
       toggleThemes = [DEFAULT_THEME, 'neowave-dark'],
       storageKey: storageKeyProp,
       onChange,
+      size,
+      block = false,
       className,
       ...props
     },
     ref,
   ) => {
     const isControlled = value !== undefined;
-    const storageKey = storageKeyProp === undefined ? (axis === 'mode' ? DEFAULT_STORAGE_KEY : APPEARANCE_STORAGE_KEY) : storageKeyProp;
+    // segmented · swatches는 mode도 data-nw-mode(light · dark · system)를 useAppearance로 고른다
+    const usesAppearance = axis !== 'mode' || variant === 'segmented' || variant === 'swatches';
+    const storageKey =
+      storageKeyProp === undefined ? (usesAppearance ? APPEARANCE_STORAGE_KEY : DEFAULT_STORAGE_KEY) : storageKeyProp;
 
     // ---- mode: 예전 동작 ----------------------------------------------------
     // 첫 렌더부터 실제 테마로 시작한다. defaultValue로 먼저 칠한 뒤 저장값으로 바꾸면
     // 어두운 테마가 밝게 깜빡이고, <head>에서 미리 data-theme를 정한 스크립트도 덮어쓴다.
-    const [innerTheme, setInnerTheme] = useState(() => (axis === 'mode' ? readInitialTheme(storageKey, defaultValue) : ''));
+    const [innerTheme, setInnerTheme] = useState(() =>
+      axis === 'mode' && !usesAppearance ? readInitialTheme(storageKey, defaultValue) : '',
+    );
     const modeTheme = isControlled ? value : innerTheme;
 
     // 실제 적용. 이미 같은 값이면 건드리지 않는다. NEOWAVE 모드 값이면 data-nw-mode도 맞춘다.
@@ -158,7 +214,7 @@ export const ThemeController = forwardRef<HTMLDivElement, ThemeControllerProps>(
     // 그 뒤에 값이 바뀌면(사용자 선택, 제어 value) 명시적인 모드를 적는다.
     const mounted = useRef(false);
     useEffect(() => {
-      if (axis !== 'mode') return;
+      if (usesAppearance) return;
       const root = document.documentElement;
       const mode = MODE_VALUE.exec(modeTheme)?.[1];
       const keepSystem = !mounted.current && root.getAttribute('data-nw-mode') === 'system';
@@ -166,15 +222,16 @@ export const ThemeController = forwardRef<HTMLDivElement, ThemeControllerProps>(
       if (keepSystem) return;
       if (root.getAttribute('data-theme') !== modeTheme) root.setAttribute('data-theme', modeTheme);
       if (mode && root.getAttribute('data-nw-mode') !== mode) root.setAttribute('data-nw-mode', mode);
-    }, [axis, modeTheme]);
+    }, [usesAppearance, modeTheme]);
 
     // ---- theme · brand: data-nw-* ------------------------------------------
     const { appearance, setAppearance } = useAppearance({ storageKey });
-    const appearanceValue = axis === 'theme' ? appearance.theme : (appearance.brand ?? '');
+    const appearanceValue =
+      axis === 'theme' ? appearance.theme : axis === 'mode' ? appearance.mode : (appearance.brand ?? '');
 
     // 사전 스크립트(themeScript) 없이 쓰면 저장된 값을 마운트 때 한 번 되살린다(첫 페인트 뒤라 잠깐 기본값이 보인다)
     useEffect(() => {
-      if (axis === 'mode' || isControlled || !storageKey) return;
+      if (!usesAppearance || isControlled || !storageKey) return;
       if (document.documentElement.hasAttribute('data-nw-theme')) return;
       const stored = readStoredAppearance(storageKey);
       if (stored) applyAppearance(stored, { storageKey: null });
@@ -184,15 +241,15 @@ export const ThemeController = forwardRef<HTMLDivElement, ThemeControllerProps>(
 
     // 제어 모드에서는 받은 값을 문서에 적는다
     useEffect(() => {
-      if (axis === 'mode' || !isControlled) return;
-      setAppearance(axis === 'theme' ? { theme: value } : { brand: value || null });
-    }, [axis, isControlled, value, setAppearance]);
+      if (!usesAppearance || !isControlled) return;
+      setAppearance(patchFor(axis, value));
+    }, [axis, usesAppearance, isControlled, value, setAppearance]);
 
-    const current = axis === 'mode' ? modeTheme : isControlled ? value : appearanceValue;
+    const current = !usesAppearance ? modeTheme : isControlled ? value : appearanceValue;
 
     const apply = useCallback(
       (next: string) => {
-        if (axis === 'mode') {
+        if (!usesAppearance) {
           if (!isControlled) setInnerTheme(next);
           if (storageKey) {
             try {
@@ -208,14 +265,59 @@ export const ThemeController = forwardRef<HTMLDivElement, ThemeControllerProps>(
             patchStoredAppearance({ mode });
           }
         } else if (!isControlled) {
-          setAppearance(axis === 'theme' ? { theme: next } : { brand: next || null });
+          setAppearance(patchFor(axis, next));
         }
         onChange?.(next);
       },
-      [axis, isControlled, storageKey, onChange, setAppearance],
+      [axis, usesAppearance, isControlled, storageKey, onChange, setAppearance],
     );
 
-    const options = optionsFor(axis, themes, current);
+    const options = optionsFor(axis, themes, current, usesAppearance);
+
+    if (variant === 'segmented') {
+      return (
+        <div ref={ref} className={cx('nw-theme-controller', className)} {...props}>
+          <Join segmented fill={block} aria-label={ARIA_LABEL[axis]}>
+            {options.map((option) => {
+              const icon = axis === 'mode' ? APPEARANCE_MODES.find((mode) => mode.value === option.value)?.icon : undefined;
+              return (
+                <Button
+                  key={option.value || 'default'}
+                  size={size ?? 'sm'}
+                  aria-pressed={option.value === current}
+                  onClick={() => apply(option.value)}
+                >
+                  {icon && <Icon name={icon} size="1.1em" />}
+                  {option.label}
+                </Button>
+              );
+            })}
+          </Join>
+        </div>
+      );
+    }
+
+    if (variant === 'swatches') {
+      return (
+        <div ref={ref} className={cx('nw-theme-controller', className)} {...props}>
+          <SwatchGroup
+            aria-label={ARIA_LABEL[axis]}
+            size={size ?? 'md'}
+            value={current}
+            onChange={(event) => apply(event.target.value)}
+          >
+            {options.map((option) => (
+              <Swatch
+                key={option.value || 'default'}
+                value={option.value}
+                color={swatchColor(axis, option.value)}
+                label={option.label}
+              />
+            ))}
+          </SwatchGroup>
+        </div>
+      );
+    }
 
     if (variant === 'toggle' && axis === 'mode') {
       const [lightTheme, darkTheme] = toggleThemes;
@@ -267,9 +369,11 @@ const ARIA_LABEL: Record<ThemeControllerAxis, string> = {
 };
 
 /** 축별 선택지. 목록에 없는 현재 값(직접 고른 브랜드 hex 등)도 하나 넣어 둔다. */
-function optionsFor(axis: ThemeControllerAxis, only: readonly string[] | undefined, current: string) {
+function optionsFor(axis: ThemeControllerAxis, only: readonly string[] | undefined, current: string, appearanceMode = false) {
   let options: { value: string; label: string }[];
-  if (axis === 'mode') {
+  if (axis === 'mode' && appearanceMode) {
+    options = APPEARANCE_MODES.filter((m) => !only || only.includes(m.value)).map(({ value, label }) => ({ value, label }));
+  } else if (axis === 'mode') {
     options = (only ?? NEOWAVE_THEMES).map((name) => ({ value: name, label: name }));
   } else if (axis === 'theme') {
     options = NEOWAVE_STYLE_THEMES.filter((t) => !only || only.includes(t.id)).map((t) => ({ value: t.id, label: t.label }));
@@ -279,7 +383,9 @@ function optionsFor(axis: ThemeControllerAxis, only: readonly string[] | undefin
       ...BRAND_PRESETS.filter((p) => !only || only.includes(p.id)).map((p) => ({ value: p.id, label: p.label })),
     ];
   }
-  if (current && !options.some((option) => option.value === current)) options.push({ value: current, label: current });
+  if (current && !options.some((option) => option.value === current)) {
+    options.push({ value: current, label: axis === 'brand' ? `직접 고른 색 ${current}` : current });
+  }
   return options;
 }
 

@@ -155,3 +155,31 @@ describe('ThemeController — axis', () => {
     await waitFor(() => expect(screen.getByRole<HTMLSelectElement>('combobox').value).toBe('luxury'));
   });
 });
+
+describe('ThemeController — segmented · swatches', () => {
+  afterEach(() => {
+    for (const name of ['data-nw-theme', 'data-nw-mode', 'data-nw-brand', 'style']) document.documentElement.removeAttribute(name);
+  });
+
+  it('segmented mode는 라이트 · 다크 · 시스템 버튼이고, 누르면 data-nw-mode와 aria-pressed가 바뀐다', async () => {
+    render(<ThemeController axis="mode" variant="segmented" storageKey={null} />);
+    const group = screen.getByRole('group', { name: '테마 선택' });
+    expect([...group.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['라이트', '다크', '시스템']);
+    fireEvent.click(screen.getByRole('button', { name: '시스템' }));
+    expect(document.documentElement.getAttribute('data-nw-mode')).toBe('system');
+    await waitFor(() => expect(screen.getByRole('button', { name: '시스템' }).getAttribute('aria-pressed')).toBe('true'));
+    expect(screen.getByRole('button', { name: '라이트' }).getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('swatches brand는 기본색 · 프리셋 칩이고, 고르면 data-nw-brand에 적는다', () => {
+    render(<ThemeController axis="brand" variant="swatches" storageKey={null} />);
+    expect(screen.getByRole('radio', { name: '기본색' })).toHaveProperty('checked', true);
+    fireEvent.click(screen.getByRole('radio', { name: '청록' }));
+    expect(document.documentElement.getAttribute('data-nw-brand')).toBe('teal');
+  });
+
+  it('themes로 좁힌 segmented theme', () => {
+    render(<ThemeController axis="theme" variant="segmented" themes={['neowave', 'swiss']} storageKey={null} />);
+    expect(screen.getAllByRole('button')).toHaveLength(2);
+  });
+});
