@@ -9,47 +9,6 @@
   gap: 12px;
 }
 
-/* Trigger that reads like a search field */
-.command-palette-trigger {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  min-height: var(--nw-control-md);
-  padding: 0 8px 0 12px;
-  border: var(--nw-border-width) solid var(--nw-line-strong);
-  border-radius: var(--nw-radius-pill);
-  background: var(--nw-card);
-  color: var(--nw-ink-muted);
-  font: inherit;
-  font-size: var(--nw-text-sm);
-  text-align: start;
-  cursor: pointer;
-  transition:
-    border-color var(--nw-transition-fast),
-    box-shadow var(--nw-transition-fast),
-    scale var(--nw-spring-press);
-}
-.command-palette-trigger:focus-visible {
-  outline: none;
-  box-shadow: var(--nw-focus-ring);
-}
-.command-palette-trigger:active {
-  scale: var(--nw-scale-press);
-}
-@media (hover: hover) and (pointer: fine) {
-  .command-palette-trigger:hover {
-    border-color: var(--nw-ink-muted);
-  }
-}
-.command-palette-trigger-text {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .command-palette-heading {
   margin: 0;
   color: var(--nw-ink);

@@ -88,16 +88,8 @@ export function CommandPalette({
           id: `file:${path}`,
           label: path,
           icon: <FileIcon path={path} />,
-          content: (
-            <>
-              <span className="code-editor-palette-name">
-                <HighlightText variant="underline" text={name} indices={indices.map((index) => index - (path.length - name.length))} />
-              </span>
-              <span className="code-editor-palette-detail">
-                <HighlightText variant="underline" text={dirname(path)} indices={indices} />
-              </span>
-            </>
-          ),
+          content: <HighlightText variant="underline" text={name} indices={indices.map((index) => index - (path.length - name.length))} />,
+          detail: <HighlightText variant="underline" text={dirname(path)} indices={indices} />,
           trailing: path === activePath ? '열려 있음' : undefined,
         },
         { type: 'file', path },
@@ -117,12 +109,7 @@ export function CommandPalette({
           id: 'line',
           label: text,
           icon: <Icon name="arrow-right" size={16} />,
-          content: (
-            <>
-              <span className="code-editor-palette-name">{text}</span>
-              <span className="code-editor-palette-detail">{activePath}</span>
-            </>
-          ),
+          detail: activePath,
         },
         { type: 'line', line, col },
       );

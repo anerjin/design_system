@@ -1,6 +1,6 @@
 import './command-palette.css';
 import { useId, useMemo, useRef, useState } from 'react';
-import { Button, CommandDialog, EmptyState, Icon, KbdGroup, type CommandGroup, type CommandItem, type IconName } from '@neowave/core';
+import { Button, CommandDialog, CommandTrigger, EmptyState, Icon, type CommandGroup, type CommandItem, type IconName } from '@neowave/core';
 import { relativeTime } from '../shared/time';
 
 type GroupId = 'recent' | 'page' | 'action';
@@ -93,11 +93,7 @@ export function CommandPaletteModule() {
         }
       }}
     >
-      <button type="button" className="command-palette-trigger" onClick={show} aria-haspopup="dialog">
-        <Icon name="search" size={16} />
-        <span className="command-palette-trigger-text">페이지나 작업 찾기…</span>
-        <KbdGroup keys={['Ctrl', 'K']} size="xs" />
-      </button>
+      <CommandTrigger onClick={show}>페이지나 작업 찾기…</CommandTrigger>
       <p className="module-small">버튼에 포커스가 있을 때 Ctrl K로도 열 수 있습니다.</p>
 
       <section className="module-stack" aria-labelledby={`${id}-recent`}>

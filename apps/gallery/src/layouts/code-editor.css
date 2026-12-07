@@ -1214,25 +1214,9 @@
 }
 
 /* ---- Command palette / quick open (core CommandDialog) ---------------------------- */
-/* One line per result like VS Code: file name, then its folder (smaller, subtle). */
+/* One line per result like VS Code: file name, then its folder (CommandItem.detail) */
 .code-editor-palette-box .nw-command__label {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
   font-weight: inherit;
-}
-.code-editor-palette-name {
-  flex-shrink: 0;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.code-editor-palette-detail {
-  min-width: 0;
-  overflow: hidden;
-  color: var(--nw-ink-subtle);
-  font-size: var(--nw-text-xs);
-  text-overflow: ellipsis;
 }
 /* file-type colours give way to the row colour, as the other icons do */
 .code-editor-palette-box .code-editor-file-icon {
