@@ -229,13 +229,8 @@
   height: 1px;
   background: var(--nw-line);
 }
-/* Bubbles: core ChatBubble size="sm" + position (tail and avatar on the last of a run) + status */
-.chat-bubble:not([data-first]) > .nw-chat-bubble__header {
-  margin: 0;
-}
-.chat-bubble .nw-chat-bubble__message {
-  max-width: min(85%, 30rem);
-}
+/* Bubbles: core ChatBubble size="sm" narrow + position (tail and avatar on the last of a run) + status;
+ * later lines of a run keep the name · time for screen readers only (headerHidden) */
 .chat-time {
   color: var(--nw-ink-muted);
   font-weight: 400;

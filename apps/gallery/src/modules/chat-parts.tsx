@@ -289,10 +289,9 @@ export function ChatMessages({ conversation: active, typing, onRetry, onGreet }:
                   side={mine ? 'end' : 'start'}
                   color={mine ? 'primary' : undefined}
                   size="sm"
+                  narrow
                   position={group.messages.length === 1 ? 'single' : first ? 'first' : lastInGroup ? 'last' : 'middle'}
                   status={message.status === 'sending' ? 'sending' : failed ? 'failed' : undefined}
-                  className="chat-bubble"
-                  data-first={first || undefined}
                   avatar={mine ? undefined : avatarFor(group.from)}
                   header={
                     first ? (
@@ -303,11 +302,10 @@ export function ChatMessages({ conversation: active, typing, onRetry, onGreet }:
                         </time>
                       </>
                     ) : (
-                      <span className="nw-sr-only">
-                        {mine ? '나' : group.from}, {clock(message.at)}
-                      </span>
+                      `${mine ? '나' : group.from}, ${clock(message.at)}`
                     )
                   }
+                  headerHidden={!first}
                   footer={
                     mine && (failed || lastInGroup) ? (
                       failed ? (
@@ -346,7 +344,7 @@ export function ChatMessages({ conversation: active, typing, onRetry, onGreet }:
         );
       })}
       {typing && (
-        <ChatBubble side="start" size="sm" className="chat-bubble chat-typing-bubble" avatar={avatarFor(typing)} aria-hidden="true">
+        <ChatBubble side="start" size="sm" className="chat-typing-bubble" avatar={avatarFor(typing)} aria-hidden="true">
           <Loading variant="dots" size="xs" />
         </ChatBubble>
       )}
