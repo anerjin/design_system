@@ -6,6 +6,9 @@
  *   ready  slides .3s ease-out × --nw-motion (rule 9: reduced motion jumps; never a spring)
  *   hidden fades out in place
  * isolation + z-index: -1 keep the background under the items but above the container fill.
+ * Variants: --raised (card fill + small shadow — segmented controls), --outline (selected-strong ring, no fill),
+ * --underline (2px bar under the item — tabs; reads --_ind-h for the bottom edge), --rail (vertical table of contents:
+ * a 2px mark gliding over a 2px track on the start edge). --pill rounds the ends.
  * Override --_bg / --_radius for a different look.
  */
 @layer components {
@@ -37,6 +40,40 @@
       width var(--_glide),
       height var(--_glide),
       opacity var(--nw-transition-fast);
+  }
+
+  .nw-highlight--raised {
+    --_bg: var(--nw-card);
+  }
+  .nw-highlight--raised::before {
+    box-shadow: var(--nw-shadow-sm);
+  }
+  .nw-highlight--outline {
+    --_bg: transparent;
+  }
+  .nw-highlight--outline::before {
+    box-shadow: inset 0 0 0 var(--nw-border-width) var(--nw-selected-strong);
+  }
+  .nw-highlight--underline {
+    --_bg: var(--nw-selected-strong);
+    --_radius: var(--nw-radius-indicator);
+  }
+  .nw-highlight--underline::before {
+    height: 2px;
+    translate: var(--_ind-x, 0) calc(var(--_ind-y, 0px) + var(--_ind-h, 0px) - 2px);
+  }
+  .nw-highlight--rail {
+    --_bg: var(--nw-selected);
+    --_radius: var(--nw-radius-pill);
+
+    box-shadow: inset 2px 0 0 var(--nw-line);
+  }
+  .nw-highlight--rail::before {
+    width: 2px;
+    translate: 0 var(--_ind-y, 0);
+  }
+  .nw-highlight--pill {
+    --_radius: var(--nw-radius-pill);
   }
 
   .nw-highlight[data-indicator='init']::before,

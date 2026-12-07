@@ -4,6 +4,8 @@ import { useComposedRef } from './motion/shared';
 import { cx } from './utils';
 
 export type HighlightMode = 'hover' | 'active';
+/** 미끄러지는 표시의 모양 */
+export type HighlightVariant = 'fill' | 'raised' | 'outline' | 'underline' | 'rail';
 
 export interface HighlightProps extends React.HTMLAttributes<HTMLDivElement> {
   /**
@@ -22,6 +24,17 @@ export interface HighlightProps extends React.HTMLAttributes<HTMLDivElement> {
    * @default '[aria-selected="true"], [aria-current]:not([aria-current="false"]), [data-active]'
    */
   activeSelector?: string;
+  /**
+   * 모양 — fill: 옅은 선택 바탕 · raised: 카드 바탕 + 그림자(세그먼트) · outline: 테두리만 · underline: 항목 아래 막대(탭) ·
+   * rail: 세로 목차 — 왼쪽 2px 줄 위를 2px 표시가 미끄러진다
+   * @default 'fill'
+   */
+  variant?: HighlightVariant;
+  /**
+   * 알약 모양 모서리(underline에는 쓰지 않는다)
+   * @default false
+   */
+  pill?: boolean;
 }
 
 const DEFAULT_ITEM = '[data-highlight-item]';
@@ -30,6 +43,13 @@ const DEFAULT_ACTIVE = '[aria-selected="true"], [aria-current]:not([aria-current
 const MODE: Record<HighlightMode, string> = {
   hover: 'nw-highlight--hover',
   active: 'nw-highlight--active',
+};
+const VARIANT: Record<HighlightVariant, string | undefined> = {
+  fill: undefined,
+  raised: 'nw-highlight--raised',
+  outline: 'nw-highlight--outline',
+  underline: 'nw-highlight--underline',
+  rail: 'nw-highlight--rail',
 };
 
 /** 활성 상태를 바꿀 때 흔히 건드리는 속성 — 바뀌면 다시 잰다 */
@@ -55,6 +75,8 @@ export const Highlight = forwardRef<HTMLDivElement, HighlightProps>(({
   mode = 'hover',
   itemSelector = DEFAULT_ITEM,
   activeSelector = DEFAULT_ACTIVE,
+  variant = 'fill',
+  pill = false,
   className,
   children,
   ...props
@@ -88,7 +110,7 @@ export const Highlight = forwardRef<HTMLDivElement, HighlightProps>(({
   });
 
   return (
-    <div ref={setRef} className={cx('nw-highlight', MODE[mode], className)} {...props}>
+    <div ref={setRef} className={cx('nw-highlight', MODE[mode], VARIANT[variant], pill && 'nw-highlight--pill', className)} {...props}>
       {children}
     </div>
   );

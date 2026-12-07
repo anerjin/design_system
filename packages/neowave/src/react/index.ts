@@ -356,7 +356,7 @@ export { CountingNumber } from './CountingNumber';
 export type { CountingNumberProps } from './CountingNumber';
 
 export { Highlight } from './Highlight';
-export type { HighlightProps, HighlightMode } from './Highlight';
+export type { HighlightProps, HighlightMode, HighlightVariant } from './Highlight';
 
 export { RotatingText } from './RotatingText';
 export type { RotatingTextProps } from './RotatingText';
