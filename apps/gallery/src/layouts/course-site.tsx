@@ -4,7 +4,7 @@ import { Avatar, Badge, Icon } from '@neowave/core';
 import { formatNumber } from '../shared/format';
 import { durationText } from '../shared/time';
 import { layoutPage } from '../shared/hash';
-import { ListingCard, ListingPrice, ListingRating } from './listing-card';
+import { ListingCard, ListingPrice, ListingRating, type ListingRatingSize } from './listing-card';
 import { ThumbArt } from './thumb-art';
 import { SiteFrame } from './site-frame';
 import { isFree, levelLabel, type CatalogCourse } from './course-catalog-data';
@@ -107,8 +107,8 @@ export function CoursePrice({ course, size = 'md' }: { course: CatalogCourse; si
 export const courseMeta = (course: CatalogCourse) => `${levelLabel(course.level)} · ${durationText(course.minutes * 60)} · 수업 ${course.lessons}개`;
 
 /** ★ 4.8 (1,284) */
-export function CourseRating({ course, students = false }: { course: CatalogCourse; students?: boolean }) {
-  return <ListingRating value={course.rating} count={course.reviews} extra={students ? `· 수강생 ${formatNumber(course.students)}명` : undefined} />;
+export function CourseRating({ course, students = false, size }: { course: CatalogCourse; students?: boolean; size?: ListingRatingSize }) {
+  return <ListingRating value={course.rating} count={course.reviews} size={size} extra={students ? `· 수강생 ${formatNumber(course.students)}명` : undefined} />;
 }
 
 /* ---- 카드 ---------------------------------------------------------------- */

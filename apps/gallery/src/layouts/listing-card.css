@@ -134,8 +134,8 @@
   font-size: var(--nw-text-xs);
   font-variant-numeric: tabular-nums;
 }
-.listing-rating > svg {
-  color: var(--nw-warning);
+.listing-rating--sm {
+  font-size: var(--nw-text-sm);
 }
 
 /* ---- 가격 ---------------------------------------------------------------- */

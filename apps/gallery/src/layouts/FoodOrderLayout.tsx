@@ -1,6 +1,6 @@
 import './food-order.css';
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { Alert, Badge, Button, DescriptionList, Drawer, EmptyState, Icon, Input, Join, Modal } from '@neowave/core';
+import { Alert, Badge, Button, DescriptionList, Drawer, EmptyState, Icon, Input, Join, Modal, Rating } from '@neowave/core';
 import { CheckoutModule, type CheckoutOrder } from '../modules/CheckoutModule';
 import { MenuOptionsModule } from '../modules/MenuOptionsModule';
 import { cartLine, defaultSelection, type MenuCartLine, type MenuItem } from '../modules/menu-item';
@@ -205,10 +205,7 @@ export function FoodOrderLayout() {
                   <div>
                     <h1>{STORE.name}</h1>
                     <p className="food-order-meta">
-                      <span className="food-order-rating">
-                        <Icon name="star" size={14} />
-                        <strong>{STORE.rating}</strong> ({STORE.reviews.toLocaleString('ko-KR')})
-                      </span>
+                      <Rating variant="score" size="sm" value={STORE.rating} count={STORE.reviews} />
                       <span>{STORE.category}</span>
                       <span>{STORE.distance}</span>
                     </p>

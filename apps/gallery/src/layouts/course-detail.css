@@ -67,9 +67,6 @@
   align-items: center;
   gap: 6px 16px;
 }
-.course-detail-facts .listing-rating {
-  font-size: var(--nw-text-sm);
-}
 
 /* ---- 본문 + 신청 카드 ----------------------------------------------------- */
 .course-detail-main {

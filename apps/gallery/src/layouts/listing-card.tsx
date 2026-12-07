@@ -1,7 +1,7 @@
 import './listing-card.css';
 import type { ReactNode } from 'react';
-import { Button, Icon } from '@neowave/core';
-import { formatNumber, won } from '../shared/format';
+import { Button, Icon, Rating } from '@neowave/core';
+import { won } from '../shared/format';
 
 /*
  * 목록 카드 — 쇼핑몰 상품 · 강의 · 마켓 서비스가 같이 쓰는 카드 틀(catalog-browse 칸, 추천 줄, 관련 목록).
@@ -10,7 +10,7 @@ import { formatNumber, won } from '../shared/format';
  *     media    썸네일(ThumbArt 등). badges는 왼쪽 위, wish는 오른쪽 위 하트(찜) · 책갈피(저장, kind) 버튼, overlay는 화면이 자리 잡는 것
  *     title    href면 카드 전체를 덮는 링크(포커스 고리는 카드에), onOpen이면 제목만 누르는 버튼(cover면 카드 전체)
  *     before   제목 위 줄(판매자 등), children은 제목 아래 줄, foot은 맨 아래 양 끝 줄
- *   <ListingRating value count extra />   ★ 4.8 (1,284) · extra
+ *   <ListingRating value count extra size />   ★ 4.8 (1,284) · extra — core Rating variant="score"
  *   <ListingPrice price listPrice rate free from size />   20% ₩39,000 ₩49,000 / 무료 / ₩120,000~
  *
  * 테두리·hover 그림자, 제목 링크와 포커스 고리, 하트·배지 자리, 본문 여백, 제목 두 줄 자르기는 여기서 맡는다.
@@ -105,24 +105,30 @@ export function ListingCard({ media, badges, wish, overlay, before, title, href,
 
 /* ---- 평점 ---------------------------------------------------------------- */
 
+export type ListingRatingSize = 'xs' | 'sm';
+
+const RATING_SIZE: Record<ListingRatingSize, string> = {
+  xs: '',
+  sm: 'listing-rating--sm',
+};
+
 export interface ListingRatingProps {
   value: number;
   /** 후기 수 */
   count: number;
   /** 뒤에 흐리게 붙는 말 — ‘· 수강생 1,200명’ */
   extra?: ReactNode;
+  /** 글자 크기 — 카드 xs, 상세 머리 sm */
+  size?: ListingRatingSize;
 }
 
-export function ListingRating({ value, count, extra }: ListingRatingProps) {
+export function ListingRating({ value, count, extra, size = 'xs' }: ListingRatingProps) {
+  const score = <Rating variant="score" size={size} value={value} count={count} />;
+  if (!extra) return score;
   return (
-    <span className="listing-rating">
-      <Icon name="star" size={12} fill="currentColor" aria-hidden="true" />
-      <span className="nw-sr-only">평점 </span>
-      <strong>{value.toFixed(1)}</strong>
-      <span className="listing-muted">
-        <span className="nw-sr-only">후기 </span>({formatNumber(count)})
-      </span>
-      {extra && <span className="listing-muted">{extra}</span>}
+    <span className={cx('listing-rating', RATING_SIZE[size])}>
+      {score}
+      <span className="listing-muted">{extra}</span>
     </span>
   );
 }

@@ -72,16 +72,6 @@
   color: var(--nw-ink-muted);
   font-size: var(--nw-text-sm);
 }
-.food-order-rating {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--nw-ink);
-}
-.food-order-rating > svg {
-  color: var(--nw-warning);
-  fill: currentColor;
-}
 .food-order-store-actions {
   display: flex;
   gap: 6px;

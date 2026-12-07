@@ -330,10 +330,7 @@ export function StorefrontLayout() {
             <div className="storefront-quickview">
               <ProductArt product={quick} large />
               <div className="storefront-quick-info">
-                <div className="storefront-rating">
-                  <Rating value={Math.round(quick.rating)} readOnly size="sm" aria-label={`평점 ${quick.rating}점`} />
-                  {quick.rating.toFixed(1)} <span className="storefront-muted">리뷰 {quick.reviews}개</span>
-                </div>
+                <Rating value={quick.rating} half readOnly size="sm" showValue count={quick.reviews} />
                 <ListingPrice price={quick.price} listPrice={quick.listPrice} size="lg" />
                 <p className="storefront-muted">{quick.description}</p>
                 <label className="storefront-group-title" htmlFor={`${id}-color`}>

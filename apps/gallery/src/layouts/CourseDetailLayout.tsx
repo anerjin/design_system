@@ -150,7 +150,7 @@ function CourseDetail({ course }: { course: CatalogCourse }) {
             <h1>{course.title}</h1>
             <p className="course-detail-subtitle">{course.subtitle}</p>
             <div className="course-detail-facts">
-              <CourseRating course={course} students />
+              <CourseRating course={course} students size="sm" />
               <span>
                 강사 <strong>{course.instructor.name}</strong>
               </span>
