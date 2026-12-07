@@ -632,6 +632,7 @@ export function KanbanBoardLayout() {
           variant="ghost"
           size="xs"
           shape="square"
+          quiet
           className="kanban-board-column-add"
           aria-label={`${column.title} 열에 카드 추가`}
           data-add-trigger={swimlanes ? status : undefined}
@@ -656,6 +657,9 @@ export function KanbanBoardLayout() {
         <Button
           variant="ghost"
           size="sm"
+          block
+          align="start"
+          quiet
           className="kanban-board-add-trigger"
           data-add-trigger={status}
           onClick={() => startAdding(status)}

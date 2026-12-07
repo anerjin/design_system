@@ -80,7 +80,7 @@ export function EntryFeatures({ items }: { items: { icon: IconName; title: strin
 /** 카드 아래 '← 홈으로' 같은 조용한 링크 */
 export function EntryBackLink({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <Button as="a" href={href} variant="link" size="sm" className="entry-frame-back">
+    <Button as="a" href={href} variant="link" size="sm" quiet className="entry-frame-back">
       <Icon name="arrow-left" size={14} />
       {children}
     </Button>

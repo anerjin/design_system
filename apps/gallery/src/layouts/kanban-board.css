@@ -298,7 +298,6 @@
 }
 .kanban-board-column-add.nw-button {
   margin-left: auto;
-  color: var(--nw-ink-muted);
 }
 .kanban-board-wip-note {
   display: flex;
@@ -510,10 +509,7 @@
   padding: 0 10px 10px;
 }
 .kanban-board-add-trigger.nw-button {
-  justify-content: flex-start;
   gap: 6px;
-  width: 100%;
-  color: var(--nw-ink-muted);
 }
 .kanban-board-add {
   display: grid;

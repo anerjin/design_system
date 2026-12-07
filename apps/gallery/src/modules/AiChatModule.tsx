@@ -310,10 +310,10 @@ const plain = (text: string) =>
     .trim();
 
 /** 답변·코드 복사 — core CopyButton(복사 → 체크, 결과는 숨은 status로 알림) */
-function Copy({ text, label }: { text: string; label: string }) {
+function Copy({ text, label, quiet }: { text: string; label: string; quiet?: boolean }) {
   return (
     <Tooltip content={label}>
-      <CopyButton value={text} label={label} iconOnly size="xs" shape="circle" variant="ghost" />
+      <CopyButton value={text} label={label} iconOnly size="xs" shape="circle" variant="ghost" quiet={quiet} />
     </Tooltip>
   );
 }
@@ -677,7 +677,7 @@ function AnswerBubble({
                   중지됨
                 </Badge>
               )}
-              {source && <Copy text={plain(source)} label="답변 복사" />}
+              {source && <Copy text={plain(source)} label="답변 복사" quiet />}
               {source && (
                 <>
                   <Tooltip content="좋은 답변">
@@ -710,6 +710,7 @@ function AnswerBubble({
                 <Button
                   size="xs"
                   variant="ghost"
+                  quiet
                   className="ai-chat-regenerate"
                   leftIcon={<Icon name="refresh-cw" size={14} />}
                   onClick={onRegenerate}

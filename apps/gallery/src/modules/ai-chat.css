@@ -291,10 +291,7 @@
   gap: 2px;
   animation: nw-fade-in var(--nw-duration-base) var(--nw-ease-out);
 }
-/* Muted icon row; a pressed vote keeps core Button pressed colour */
-.ai-chat-actions .nw-button:not([aria-pressed='true']) {
-  color: var(--nw-ink-muted);
-}
+/* 흐린 도구 줄은 core Button quiet(복사 · 다시 생성)와 꺼진 토글(평가) */
 .ai-chat-stopped {
   margin-inline-end: 6px;
 }
@@ -302,9 +299,6 @@
   transition: rotate var(--nw-transition-slow);
 }
 @media (hover: hover) and (pointer: fine) {
-  .ai-chat-actions .nw-button:not([aria-pressed='true']):hover {
-    color: var(--nw-ink);
-  }
   .ai-chat-regenerate:hover svg {
     rotate: calc(var(--nw-motion) * 90deg);
   }

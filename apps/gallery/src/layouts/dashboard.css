@@ -101,7 +101,6 @@
   padding-top: 24px;
 }
 .dashboard-help.nw-button {
-  justify-content: flex-start;
   gap: 10px;
 }
 .dashboard-user {
@@ -388,13 +387,11 @@
 .dashboard-member.nw-button {
   --_bg: var(--nw-elevated);
   --_bg-hover: var(--nw-surface);
-  justify-content: flex-start;
   gap: 10px;
   height: auto;
   min-height: 60px;
   padding: 10px 12px;
   border-radius: var(--nw-radius-md);
-  text-align: left;
   white-space: normal;
 }
 .dashboard-member > span {

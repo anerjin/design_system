@@ -301,7 +301,7 @@ export function DashboardType01() {
             ]}
           />
           <div className="dashboard-sidebar-bottom">
-            <Button variant="ghost" size="sm" className="dashboard-help" onClick={() => setHelpOpen(true)}>
+            <Button variant="ghost" size="sm" align="start" className="dashboard-help" onClick={() => setHelpOpen(true)}>
               <Icon name="circle-help" size={16} />
               <span className="dashboard-help-label">사용 가이드</span>
             </Button>

@@ -1107,7 +1107,7 @@ export function DocsEditorLayout() {
         )}
       </div>
       <div className="docs-editor-sidebar-foot">
-        <Button size="sm" variant="ghost" block leftIcon={<Icon name="plus" size={16} />} onClick={() => addPage(null)}>
+        <Button size="sm" variant="ghost" block align="start" leftIcon={<Icon name="plus" size={16} />} onClick={() => addPage(null)}>
           새 페이지
         </Button>
       </div>

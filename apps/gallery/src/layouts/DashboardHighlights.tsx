@@ -86,6 +86,7 @@ export function DashboardDaily({
                 <Button
                   key={name}
                   variant="ghost"
+                  align="start"
                   className="dashboard-member"
                   onClick={() => onMember(name)}
                   aria-label={`${name} 담당 프로젝트 보기, 진행 ${count}개`}

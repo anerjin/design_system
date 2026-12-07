@@ -67,7 +67,6 @@
 }
 .entry-frame-back.nw-button {
   gap: 6px;
-  color: var(--nw-ink-muted);
   font-size: var(--nw-text-xs);
   text-decoration: none;
 }
@@ -75,9 +74,6 @@
   transition: translate var(--nw-transition-fast);
 }
 @media (hover: hover) and (pointer: fine) {
-  .entry-frame-back.nw-button:hover {
-    color: var(--nw-ink);
-  }
   .entry-frame-back.nw-button:hover > .nw-icon {
     translate: calc(var(--nw-motion) * -3px) 0;
   }

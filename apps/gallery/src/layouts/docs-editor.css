@@ -152,10 +152,6 @@
   padding-top: 8px;
   border-top: var(--nw-divider-width) solid var(--nw-divider-color);
 }
-.docs-editor-sidebar-foot .nw-button {
-  justify-content: flex-start;
-}
-
 /* Rows shared by favourites and search results (the page tree is a core Tree) */
 .docs-editor-favorites,
 .docs-editor-results {
