@@ -1,6 +1,7 @@
 import React, { forwardRef, useCallback, useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
 import { Button } from './Button';
 import { Icon } from './Icon';
+import { Kbd, KbdGroup } from './Kbd';
 import { cx } from './utils';
 
 /** stacked: 글 칸 아래 도구 막대 · inline: 글 칸 오른쪽에 도구와 보내기 (한 줄 댓글) */
@@ -66,6 +67,12 @@ export interface ComposerProps
    * @default submitKey에 맞는 안내 (+ onStop이 있으면 Esc 안내)
    */
   hint?: string | false;
+  /**
+   * 막대의 보내기 버튼 옆에 키 안내를 보인다(Kbd — 'Enter 보내기 · Shift+Enter 줄바꿈', mod-enter면 'Ctrl+Enter 보내기').
+   * 화면 낭독기는 `hint`로 이미 듣으므로 숨긴다. 막대가 좁으면 …로 줄어든다
+   * @default false
+   */
+  showHint?: boolean;
   /** 루트(테두리 상자)에 붙는 클래스. `style`도 루트에, 나머지 속성(`id`·`name`·`aria-*`·`placeholder`)과 ref는 안쪽 `<textarea>`에 붙는다 */
   className?: string;
 }
@@ -118,6 +125,7 @@ export const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(
       submitKey = 'enter',
       layout = 'stacked',
       hint,
+      showHint = false,
       className,
       style,
       rows = 1,
@@ -223,6 +231,19 @@ export const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(
         {!inline && attachments}
         <div className="nw-composer__bar">
           {tools && <div className="nw-composer__tools">{tools}</div>}
+          {showHint && (
+            <span className="nw-composer__keys" aria-hidden="true">
+              {submitKey === 'enter' ? (
+                <>
+                  <Kbd size="xs">Enter</Kbd> 보내기 · <KbdGroup keys={['Shift', 'Enter']} size="xs" /> 줄바꿈
+                </>
+              ) : (
+                <>
+                  <KbdGroup keys={['Ctrl', 'Enter']} size="xs" /> 보내기
+                </>
+              )}
+            </span>
+          )}
           <Button
             type="button"
             size="sm"

@@ -7,6 +7,7 @@
  *     (attachments)              소비자가 넣는 첨부 목록 — 글 칸과 막대 사이
  *     .nw-composer__bar          아래 막대: 도구 왼쪽, 보내기 오른쪽
  *     .nw-composer__tools        소비자 도구 버튼 묶음
+ *     .nw-composer__keys         showHint: 보내기 옆 키 안내(Kbd, aria-hidden). 좁으면 …로 줄어든다
  *     .nw-composer__submit       nw-button(primary, circle); [data-stop] = 중지 버튼
  *     .nw-composer__glyphs       보내기 아이콘(.nw-composer__send)과 중지 사각형(.nw-composer__stop)을 한 칸에 겹친다
  *
@@ -108,6 +109,20 @@
   .nw-composer__submit {
     flex: none;
     margin-inline-start: auto;
+  }
+
+  .nw-composer__keys {
+    flex: 0 1 auto;
+    min-width: 0;
+    margin-inline-start: auto;
+    overflow: hidden;
+    color: var(--nw-ink-subtle);
+    font-size: var(--nw-text-xs);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .nw-composer__keys + .nw-composer__submit {
+    margin-inline-start: 0;
   }
 
   /* 한 줄 댓글: 글 칸 오른쪽에 막대. 막대는 마지막 줄에 붙는다 */

@@ -180,3 +180,21 @@ describe('Composer', () => {
     expect(screen.getByRole('list', { name: '첨부 대기 파일' })).toBeTruthy();
   });
 });
+
+describe('Composer — showHint', () => {
+  it('보내기 옆 키 안내는 화면 낭독기에서 숨기고, mod-enter면 Ctrl+Enter', () => {
+    const { container, rerender } = render(<Composer aria-label="메시지" showHint />);
+    const keys = container.querySelector('.nw-composer__keys')!;
+    expect(keys.getAttribute('aria-hidden')).toBe('true');
+    expect(keys.textContent).toContain('보내기');
+    expect(keys.nextElementSibling?.className).toContain('nw-composer__submit');
+    rerender(<Composer aria-label="메시지" showHint submitKey="mod-enter" />);
+    expect(container.querySelector('.nw-composer__keys')?.textContent).toContain('Ctrl');
+  });
+
+  it('기본은 보이는 키 안내가 없다', () => {
+    const { container } = render(<Composer aria-label="메시지" />);
+    expect(container.querySelector('.nw-composer__keys')).toBeNull();
+  });
+});
+

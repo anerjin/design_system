@@ -29,6 +29,7 @@ const meta: Meta<typeof Composer> = {
         { name: 'submitKey', type: "'enter' | 'mod-enter'", defaultValue: "'enter'", description: 'mod-enter: Ctrl/⌘+Enter 보내기, 버튼 툴팁에 키 표시' },
         { name: 'layout', type: "'stacked' | 'inline'", defaultValue: "'stacked'", description: 'inline: 한 줄 댓글' },
         { name: 'hint', type: 'string | false', description: '화면 낭독기용 키 안내' },
+        { name: 'showHint', type: 'boolean', defaultValue: 'false', description: '막대의 보내기 옆에 키 안내(Kbd)를 보인다 — 좁으면 …' },
       ],
     },
   },
@@ -181,3 +182,32 @@ export const Disabled: Story = {
     </div>
   ),
 };
+
+/** `showHint` — 막대의 보내기 옆에 키 안내. 좁아지면 …로 줄어든다 */
+export const WithHint: Story = {
+  render: () => {
+    const [sent, setSent] = useState<string[]>([]);
+    return (
+      <div className="ex-stack" style={{ width: 'min(30rem, 90vw)' }}>
+        <Composer
+          showHint
+          aria-label="#디자인 채널에 메시지"
+          placeholder="#디자인에 메시지 보내기"
+          tools={
+            <>
+              <Button variant="ghost" size="xs" shape="square" aria-label="파일 첨부">
+                <Icon name="paperclip" size={16} />
+              </Button>
+              <Button variant="ghost" size="xs" shape="square" aria-label="멘션">
+                <Icon name="at-sign" size={16} />
+              </Button>
+            </>
+          }
+          onSubmit={(text) => setSent((list) => [...list, text])}
+        />
+        <span className="ex-caption">보낸 메시지 {sent.length}개</span>
+      </div>
+    );
+  },
+};
+
