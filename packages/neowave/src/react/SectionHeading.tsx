@@ -80,6 +80,18 @@ export interface SectionHeadingProps extends Omit<React.HTMLAttributes<HTMLEleme
    * @default 'header'
    */
   as?: SectionHeadingTag;
+
+  /** 제목 옆 개수("팀원 12"). 제목 안에 있어 함께 읽힌다 */
+  count?: React.ReactNode;
+
+  /** 제목 앞 아이콘 타일(장식) — 설정 · 관리 화면의 구역 머리. start 정렬에서만 */
+  icon?: React.ReactNode;
+
+  /**
+   * 아래에 구분선을 긋는다(머리와 내용 사이)
+   * @default false
+   */
+  divider?: boolean;
 }
 
 const isText = (node: React.ReactNode) => typeof node === 'string' || typeof node === 'number';
@@ -117,6 +129,9 @@ export const SectionHeading = forwardRef<HTMLElement, SectionHeadingProps>(
       titleAs: Title = 'h2',
       titleProps,
       as: Root = 'header',
+      count,
+      icon,
+      divider = false,
       className,
       ...props
     },
@@ -124,12 +139,18 @@ export const SectionHeading = forwardRef<HTMLElement, SectionHeadingProps>(
   ) => {
     let line = 0;
     const order = () => ({ '--_i': line++ }) as React.CSSProperties;
+    const hasIcon = icon !== undefined && icon !== null && align === 'start';
     return (
       <Root
         ref={ref as React.Ref<HTMLDivElement>}
-        className={cx('nw-section-heading', SIZE[size], VARIANT[variant], ALIGN[align], className)}
+        className={cx('nw-section-heading', SIZE[size], VARIANT[variant], ALIGN[align], divider && 'nw-section-heading--divider', className)}
         {...props}
       >
+        {hasIcon && (
+          <span className="nw-section-heading__icon" aria-hidden="true" style={order()}>
+            {icon}
+          </span>
+        )}
         <div className="nw-section-heading__text">
           {eyebrow !== undefined &&
             eyebrow !== null &&
@@ -149,6 +170,12 @@ export const SectionHeading = forwardRef<HTMLElement, SectionHeadingProps>(
             ))}
           <Title {...titleProps} className={cx('nw-section-heading__title', titleProps?.className)} style={{ ...order(), ...titleProps?.style }}>
             {title}
+            {count !== undefined && count !== null && (
+              <>
+                {' '}
+                <span className="nw-section-heading__count">{count}</span>
+              </>
+            )}
           </Title>
           {description !== undefined && description !== null && (
             <p className="nw-section-heading__description" style={order()}>

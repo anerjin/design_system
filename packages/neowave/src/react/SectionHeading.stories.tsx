@@ -25,6 +25,9 @@ const meta: Meta<typeof SectionHeading> = {
         { name: 'titleAs', type: "'h1' | 'h2' | 'h3' | 'h4'", defaultValue: 'h2' },
         { name: 'titleProps', type: 'HTMLAttributes<HTMLHeadingElement>' },
         { name: 'as', type: "'header' | 'div'", defaultValue: 'header' },
+        { name: 'count', type: 'ReactNode', description: '제목 옆 개수 — 제목 안이라 함께 읽힌다' },
+        { name: 'icon', type: 'ReactNode', description: '제목 앞 아이콘 타일(start 정렬)' },
+        { name: 'divider', type: 'boolean', defaultValue: 'false', description: '아래 구분선' },
       ],
     },
   },
@@ -105,5 +108,48 @@ export const Page: Story = {
       description="지난주보다 주문이 12% 늘었습니다."
       actions={<Button size="sm" variant="surface">내보내기</Button>}
     />
+  ),
+};
+
+/** icon · divider — 설정 화면의 구역 머리: 아이콘 타일 + 제목 + 설명, 아래 구분선 */
+export const WithIcon: Story = {
+  parameters: { layout: 'padded' },
+  render: () => (
+    <div className="ex-max-xl">
+      <SectionHeading
+        size="sm"
+        variant="page"
+        icon={<Icon name="bell" />}
+        title="알림"
+        description="어떤 소식을 어디로 받을지 정합니다."
+        actions={
+          <Button size="sm" variant="surface">
+            기본값으로
+          </Button>
+        }
+        divider
+      />
+    </div>
+  ),
+};
+
+/** count — 목록 머리의 개수 */
+export const Count: Story = {
+  parameters: { layout: 'padded' },
+  render: () => (
+    <div className="ex-max-xl ex-stack ex-gap-6">
+      <SectionHeading
+        size="sm"
+        variant="page"
+        title="팀원"
+        count={12}
+        actions={
+          <Button size="sm" color="primary">
+            초대하기
+          </Button>
+        }
+      />
+      <SectionHeading variant="page" title="열린 이슈" count="1,284" description="지난 7일 동안 새로 열린 이슈는 38개예요." divider />
+    </div>
   ),
 };

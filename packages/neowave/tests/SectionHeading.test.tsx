@@ -50,3 +50,17 @@ describe('SectionHeading', () => {
     expect(container.firstElementChild?.classList.contains('nw-section-heading--page')).toBe(true);
   });
 });
+
+describe('SectionHeading 형태', () => {
+  it('count · icon · divider — 개수는 제목 안에서 함께 읽히고 아이콘은 숨긴다', () => {
+    const { container } = render(<SectionHeading title="팀원" count={12} icon={<svg />} divider />);
+    expect(screen.getByRole('heading', { name: '팀원 12' })).toBeTruthy();
+    expect(container.querySelector('.nw-section-heading__icon')?.getAttribute('aria-hidden')).toBe('true');
+    expect(container.firstElementChild?.classList.contains('nw-section-heading--divider')).toBe(true);
+  });
+
+  it('center 정렬에서는 아이콘 타일을 그리지 않는다', () => {
+    const { container } = render(<SectionHeading title="요금제" align="center" icon={<svg />} />);
+    expect(container.querySelector('.nw-section-heading__icon')).toBeNull();
+  });
+});

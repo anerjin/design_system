@@ -10,6 +10,9 @@
  *       .nw-section-heading__title
  *       .nw-section-heading__description
  *     .nw-section-heading__actions
+ *     .nw-section-heading__icon            leading icon tile (start only); the text sits next to it
+ *     .nw-section-heading__count           muted count inside the title ("팀원 12")
+ *     --divider                            a divider line under the whole heading
  *
  * Sizes use container units (cqi) so a heading inside a narrow card or preview frame scales
  * with that box, not the window.
@@ -28,6 +31,53 @@
     justify-content: space-between;
     gap: 1rem 2rem;
     min-width: 0;
+  }
+
+  /* Icon tile: text moves next to it (the text block grows, actions stay at the end) */
+  .nw-section-heading:has(> .nw-section-heading__icon) {
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    gap: 0.875rem;
+  }
+  .nw-section-heading:has(> .nw-section-heading__icon) > .nw-section-heading__text {
+    flex: 1 1 auto;
+  }
+  .nw-section-heading__icon {
+    display: inline-grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: var(--nw-radius-md);
+    background: var(--nw-surface);
+    color: var(--nw-ink);
+    font-size: 1.25rem;
+    animation: nw-rise-in var(--nw-duration-slow) var(--nw-ease-out) backwards;
+  }
+  .nw-section-heading--sm > .nw-section-heading__icon {
+    width: 2rem;
+    height: 2rem;
+    border-radius: var(--nw-radius-sm);
+    font-size: 1rem;
+  }
+  .nw-section-heading--lg > .nw-section-heading__icon {
+    width: 3rem;
+    height: 3rem;
+    font-size: 1.5rem;
+  }
+
+  .nw-section-heading__count {
+    margin-inline-start: 0.1em;
+    color: var(--nw-ink-muted);
+    font-size: 0.7em;
+    font-weight: var(--nw-weight-medium);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+  }
+
+  .nw-section-heading--divider {
+    padding-block-end: 1rem;
+    border-bottom: var(--nw-divider-width) solid var(--nw-divider-color);
   }
 
   .nw-section-heading__text {
