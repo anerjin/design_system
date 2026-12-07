@@ -153,7 +153,7 @@ export type { TableProps, TableColumn, TableAlign, SortConfig, SortDirection } f
 export { Timeline } from './Timeline';
 export type { TimelineProps, TimelineItem, TimelineDirection } from './Timeline';
 export { DescriptionList } from './DescriptionList';
-export type { DescriptionListProps, DescriptionListItem, DescriptionListLayout, DescriptionListSize } from './DescriptionList';
+export type { DescriptionListProps, DescriptionListItem, DescriptionListLayout, DescriptionListSize, DescriptionListVariant, DescriptionListTone } from './DescriptionList';
 
 /* ------------------------------------------------------------------ */
 /* Navigation                                                         */

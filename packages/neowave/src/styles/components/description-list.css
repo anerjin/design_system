@@ -4,10 +4,15 @@
  *     --side                           a name column (as wide as the longest name, subgrid) + a value column (default)
  *     --row                            name at the start, value at the end (tabular numbers) — summaries, totals
  *     --stack                          name above value — narrow boxes, long values
- *     --divided                        a line between items
+ *     --grid                           small name above a strong figure, items side by side — stats, month summaries
+ *       --columns                      fixed column count (--_cols, set inline); otherwise items flow and wrap
+ *     --inline                         name + value on one baseline, items wrap in a line — header summaries
+ *     --tiles                          every item in a soft tile
+ *     --divided                        a line between items (side / row / stack)
  *     --sm                             caption text (12px) and tighter gaps — sidebars, inspectors
  *     .nw-description-list__item       one name + value (--_i: its index, set inline)
  *       --emphasis                     a total line: strong, one step larger, a line above it
+ *       --success | --warning | --error | --info   value ink (-strong, AA) when the value means something
  *       .nw-description-list__label    dt, muted
  *       .nw-description-list__value    dd
  *
@@ -22,6 +27,8 @@
     --_lh: var(--nw-text-sm-leading);
     --_fs-emphasis: var(--nw-text-lg);
     --_lh-emphasis: var(--nw-text-lg-leading);
+    --_fs-figure: var(--nw-text-base);
+    --_lh-figure: var(--nw-text-base-leading);
 
     display: grid;
     gap: var(--_gap);
@@ -37,6 +44,8 @@
     --_lh: var(--nw-text-xs-leading);
     --_fs-emphasis: var(--nw-text-sm);
     --_lh-emphasis: var(--nw-text-sm-leading);
+    --_fs-figure: var(--nw-text-sm);
+    --_lh-figure: var(--nw-text-sm-leading);
   }
 
   .nw-description-list__item {
@@ -95,14 +104,87 @@
     line-height: var(--nw-text-xs-leading);
   }
 
-  /* ---- Divided --------------------------------------------------------- */
-  .nw-description-list--divided {
+  /* ---- Grid: small name over a strong figure, side by side ------------- */
+  .nw-description-list--grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--_gap) var(--_col-gap);
+  }
+  .nw-description-list--grid.nw-description-list--columns {
+    display: grid;
+    grid-template-columns: repeat(var(--_cols, 2), minmax(0, 1fr));
+    gap: var(--_gap) calc(var(--_gap) * 1.5);
+  }
+  .nw-description-list--grid > .nw-description-list__item {
+    display: grid;
+    align-content: start;
+    gap: 0.125rem;
+  }
+  .nw-description-list--grid .nw-description-list__label {
+    font-size: var(--nw-text-xs);
+    line-height: var(--nw-text-xs-leading);
+  }
+  .nw-description-list--grid .nw-description-list__value {
+    font-size: var(--_fs-figure);
+    font-weight: var(--nw-weight-strong);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--_lh-figure);
+  }
+
+  /* ---- Inline: name + value on one baseline ----------------------------- */
+  .nw-description-list--inline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem var(--_col-gap);
+  }
+  .nw-description-list--inline > .nw-description-list__item {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.375rem;
+  }
+  .nw-description-list--inline .nw-description-list__label {
+    font-size: var(--nw-text-xs);
+    line-height: var(--nw-text-xs-leading);
+  }
+  .nw-description-list--inline .nw-description-list__value {
+    font-weight: var(--nw-weight-strong);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---- Tiles ------------------------------------------------------------ */
+  .nw-description-list--tiles > .nw-description-list__item {
+    padding: 0.625rem 0.75rem;
+    border-radius: var(--nw-radius-md);
+    background: var(--nw-elevated);
+  }
+  .nw-description-list--tiles.nw-description-list--sm > .nw-description-list__item {
+    padding: 0.5rem 0.625rem;
+    border-radius: var(--nw-radius-sm);
+  }
+
+  /* ---- Value tones -------------------------------------------------------- */
+  .nw-description-list__item--success > .nw-description-list__value {
+    color: var(--nw-success-strong);
+  }
+  .nw-description-list__item--warning > .nw-description-list__value {
+    color: var(--nw-warning-strong);
+  }
+  .nw-description-list__item--error > .nw-description-list__value {
+    color: var(--nw-error-strong);
+  }
+  .nw-description-list__item--info > .nw-description-list__value {
+    color: var(--nw-info-strong);
+  }
+
+  /* ---- Divided (block layouts) --------------------------------------------- */
+  .nw-description-list--divided:not(.nw-description-list--grid, .nw-description-list--inline) {
     row-gap: 0;
   }
-  .nw-description-list--divided > .nw-description-list__item {
+  .nw-description-list--divided:not(.nw-description-list--grid, .nw-description-list--inline) > .nw-description-list__item {
     padding-block: var(--_gap);
   }
-  .nw-description-list--divided > .nw-description-list__item + .nw-description-list__item {
+  .nw-description-list--divided:not(.nw-description-list--grid, .nw-description-list--inline) > .nw-description-list__item + .nw-description-list__item {
     border-top: var(--nw-divider-width) solid var(--nw-divider-color);
   }
 
@@ -115,7 +197,7 @@
   .nw-description-list__item--emphasis > .nw-description-list__label {
     color: var(--nw-ink);
   }
-  .nw-description-list:not(.nw-description-list--divided) > .nw-description-list__item--emphasis:not(:first-child) {
+  .nw-description-list:not(.nw-description-list--divided, .nw-description-list--grid, .nw-description-list--inline) > .nw-description-list__item--emphasis:not(:first-child) {
     padding-top: var(--_gap);
     border-top: var(--nw-divider-width) solid var(--nw-divider-color);
   }

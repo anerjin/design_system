@@ -10,12 +10,23 @@ const meta: Meta<typeof DescriptionList> = {
     layout: 'padded',
     gallery: {
       description:
-        '이름–값 목록(<dl>). 상세 정보는 이름 열을 맞추고(side), 요약·합계는 값을 끝에 붙이고(row), 좁은 칸은 위아래로 쌓는다(stack). 줄이 차례로 떠오른다.',
+        '이름–값 목록(<dl>). 상세 정보는 이름 열을 맞추고(side), 요약·합계는 값을 끝에 붙이고(row), 좁은 칸은 위아래로 쌓는다(stack). 통계는 작은 이름 위 굵은 값을 나란히(grid, 칸 tiles), 머리 줄 요약은 한 줄로(inline). 줄이 차례로 떠오른다.',
       cssClass: 'nw-description-list',
       props: [
-        { name: 'items', type: '{ key?, label, value, emphasis? }[]', description: 'value에는 글자·배지·작은 버튼도 들어간다. emphasis = 합계 줄' },
-        { name: 'layout', type: "'side' | 'row' | 'stack'", defaultValue: "'side'" },
-        { name: 'divided', type: 'boolean', defaultValue: 'false', description: '줄 사이 구분선' },
+        {
+          name: 'items',
+          type: '{ key?, label, value, emphasis?, tone? }[]',
+          description: 'value에는 글자·배지·작은 버튼도 들어간다. emphasis = 합계 줄, tone = 값 색(success · warning · error · info)',
+        },
+        {
+          name: 'layout',
+          type: "'side' | 'row' | 'stack' | 'grid' | 'inline'",
+          defaultValue: "'side'",
+          description: 'grid = 작은 이름 위 굵은 값을 나란히(통계), inline = 한 줄 요약',
+        },
+        { name: 'columns', type: 'number', description: 'grid의 칸 수. 없으면 글자 폭대로 흐른다' },
+        { name: 'variant', type: "'plain' | 'tiles'", defaultValue: "'plain'", description: 'tiles = 항목마다 옅은 바탕 칸' },
+        { name: 'divided', type: 'boolean', defaultValue: 'false', description: '줄 사이 구분선(side · row · stack)' },
         { name: 'size', type: "'sm' | 'md'", defaultValue: "'md'", description: 'sm = 캡션 글자(12px) — 사이드바·인스펙터' },
       ],
     },
@@ -96,4 +107,65 @@ export const Small: Story = {
       { label: '읽는 시간', value: '약 5분', emphasis: true },
     ],
   },
+};
+
+/** 통계 — 작은 이름 위 굵은 값을 나란히. 칸 수를 정하면 고르게, 값에 뜻이 있으면 tone */
+export const Stats: Story = {
+  render: () => (
+    <div className="ex-stack ex-gap-6 ex-max-md">
+      <DescriptionList
+        layout="grid"
+        items={[
+          { label: '수강생', value: '12,480명' },
+          { label: '강의', value: '8개' },
+          { label: '평점', value: '4.8' },
+          { label: '수강평', value: '1,024개' },
+        ]}
+      />
+      <DescriptionList
+        layout="grid"
+        columns={2}
+        items={[
+          { label: '12월 들어온 돈', value: '+3,240,000원', tone: 'success' },
+          { label: '나간 돈', value: '1,812,300원' },
+        ]}
+      />
+    </div>
+  ),
+};
+
+/** 칸 — 대화상자 · 카드 안 숫자 묶음. 작게 + 세 칸 */
+export const Tiles: Story = {
+  render: () => (
+    <div className="ex-max-md">
+      <DescriptionList
+        layout="grid"
+        columns={3}
+        variant="tiles"
+        size="sm"
+        items={[
+          { label: '단계', value: '프레임 렌더링' },
+          { label: '프레임', value: '1,204 / 3,600' },
+          { label: '남은 시간', value: '약 2분', tone: 'info' },
+        ]}
+      />
+    </div>
+  ),
+};
+
+/** 한 줄 요약 — 머리 줄에 이름 · 값을 이어서. 좁으면 줄을 바꾼다 */
+export const Inline: Story = {
+  render: () => (
+    <div className="ex-max-md">
+      <DescriptionList
+        layout="inline"
+        items={[
+          { label: '진행 중', value: '12건' },
+          { label: '이번 달 성사', value: '3건', tone: 'success' },
+          { label: '놓침', value: '1건', tone: 'error' },
+          { label: '예상 금액', value: '4,800만 원' },
+        ]}
+      />
+    </div>
+  ),
 };
