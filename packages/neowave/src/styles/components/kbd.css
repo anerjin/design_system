@@ -2,6 +2,15 @@
  *
  * A single keyboard key (`nw-kbd`) and a key combination (`nw-kbd-group`).
  * Sizes pair a key height with the shared control font sizes.
+ *
+ *   .nw-kbd
+ *     --xs … --xl          size
+ *     --outline            thin line, muted ink — inside a sentence or a help line
+ *     --soft               no line, faint ink wash — trailing shortcut in menus / command rows
+ *     --pressed            the key is held: it sinks 1px (× --nw-motion) and takes the selected colors
+ *
+ * Motion: pressed / released move translate and colors on --nw-transition-fast; the bottom border
+ * shrinks inside the fixed height so the line never shifts.
  */
 @layer components {
   .nw-kbd {
@@ -26,6 +35,32 @@
     line-height: 1;
     white-space: nowrap;
     vertical-align: middle;
+    transition:
+      translate var(--nw-transition-fast),
+      background-color var(--nw-transition-fast),
+      border-color var(--nw-transition-fast),
+      color var(--nw-transition-fast);
+  }
+
+  .nw-kbd--outline {
+    border-color: var(--nw-line);
+    border-bottom-width: var(--nw-border-width);
+    background: transparent;
+    color: var(--nw-ink-muted);
+  }
+  .nw-kbd--soft {
+    border-color: transparent;
+    border-bottom-width: var(--nw-border-width);
+    background: color-mix(in srgb, var(--nw-ink) 7%, transparent);
+    color: var(--nw-ink-muted);
+  }
+
+  .nw-kbd--pressed {
+    border-color: var(--nw-selected);
+    border-bottom-width: var(--nw-border-width);
+    background: var(--nw-selected-soft);
+    color: var(--nw-selected-strong);
+    translate: 0 calc(1px * var(--nw-motion));
   }
 
   .nw-kbd--xs {

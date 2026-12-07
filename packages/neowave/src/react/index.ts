@@ -120,7 +120,7 @@ export { HighlightText, splitHighlight, splitIndices } from './HighlightText';
 export type { HighlightTextProps, HighlightTextVariant } from './HighlightText';
 
 export { Kbd, KbdGroup } from './Kbd';
-export type { KbdProps, KbdGroupProps } from './Kbd';
+export type { KbdProps, KbdGroupProps, KbdVariant } from './Kbd';
 
 export { Mention, MentionText, splitMentions } from './Mention';
 export type { MentionProps, MentionTextProps, MentionSegment, MentionVariant } from './Mention';
