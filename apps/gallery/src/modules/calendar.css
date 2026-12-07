@@ -362,12 +362,7 @@ div.calendar-day-head {
   pointer-events: none;
 }
 
-/* ---- Event popover — 상자 · 모션 · 머리줄은 core Popover(nw-popover). 여기는 분류 칩과 안쪽 배치만 ---- */
-.calendar-popover-title {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
+/* ---- Event popover — 상자 · 머리줄 · 덧붙임 줄 · 버튼 줄은 core Popover. 여기는 분류 칩 모양만 ---- */
 /* 일정 팝오버 제목 앞의 분류 칩 — 둥근 네모라 상태 점(Status)과 다르다 */
 .calendar-chip {
   flex: none;
@@ -375,27 +370,6 @@ div.calendar-day-head {
   height: 10px;
   border-radius: calc(var(--nw-radius-mark) * 1.5);
   background: var(--calendar-tone);
-}
-/* 장소 · 사람 줄 — core 보조 줄(nw-popover__description)과 같은 모양, 여러 줄이면 아이콘은 첫 줄에 */
-.calendar-popover-meta {
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
-  margin: 0;
-  color: var(--nw-ink-muted);
-  font-size: var(--nw-text-xs);
-  line-height: var(--nw-text-xs-leading);
-}
-.calendar-popover-meta > svg {
-  flex: none;
-  margin-top: 1px;
-}
-.calendar-popover-actions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-top: 4px;
 }
 
 /* ---- Legend ------------------------------------------------------------ */

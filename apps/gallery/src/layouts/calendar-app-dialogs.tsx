@@ -10,6 +10,7 @@ import {
   Popover,
   PopoverContent,
   PopoverDescription,
+  PopoverDetail,
   DatePicker,
   Fieldset,
   FieldsetHint,
@@ -49,6 +50,10 @@ interface CalendarPopoverProps {
   open: boolean;
   /** 머리줄 제목(core PopoverContent title) */
   title: ReactNode;
+  /** 제목 앞(색 점) */
+  leading?: ReactNode;
+  /** 아래 버튼 줄 */
+  footer?: ReactNode;
   /** 머리줄 닫기 버튼 — false면 Esc · 바깥 누름으로만 */
   closeLabel?: string | false;
   anchor: () => Element | null;
@@ -62,7 +67,7 @@ interface CalendarPopoverProps {
   children: ReactNode;
 }
 
-function CalendarPopover({ open, title, closeLabel, anchor, onClose, category, initialFocus, finalFocus, children }: CalendarPopoverProps) {
+function CalendarPopover({ open, title, leading, footer, closeLabel, anchor, onClose, category, initialFocus, finalFocus, children }: CalendarPopoverProps) {
   return (
     <Popover open={open} onOpenChange={(next) => !next && onClose()}>
       <PopoverContent
@@ -72,6 +77,8 @@ function CalendarPopover({ open, title, closeLabel, anchor, onClose, category, i
         className="calendar-app-pop"
         data-cat={category}
         title={title}
+        leading={leading}
+        footer={footer}
         closeLabel={closeLabel}
         initialFocus={initialFocus}
         finalFocus={finalFocus}
@@ -188,11 +195,19 @@ export function EventPeek({ peek, onClose, onEdit, onDelete }: EventPeekProps) {
   return (
     <CalendarPopover
       open={!!peek}
-      title={
-        <span className="calendar-app-peek-title">
-          <Status size="lg" {...sourceDot(source.category)} aria-hidden="true" />
-          {event.title || '(제목 없음)'}
-        </span>
+      title={event.title || '(제목 없음)'}
+      leading={<Status size="lg" {...sourceDot(source.category)} />}
+      footer={
+        !readOnly && (
+          <>
+            <Button size="sm" variant="ghost" color="error" leftIcon={<Icon name="trash-2" size={14} />} onClick={() => onDelete(occ)}>
+              삭제
+            </Button>
+            <Button size="sm" variant="surface" leftIcon={<Icon name="pencil" size={14} />} onClick={() => onEdit(occ)}>
+              수정
+            </Button>
+          </>
+        )
       }
       anchor={() => (element.isConnected ? element : null)}
       category={source.category}
@@ -204,35 +219,11 @@ export function EventPeek({ peek, onClose, onEdit, onDelete }: EventPeekProps) {
           <Icon name="clock" size={14} />
           {event.allDay && event.days > 1 ? spanLabel(event, occ.origin) : `${dayLabel(occ.date)} · ${spanLabel(event)}`}
         </PopoverDescription>
-        {event.repeat !== 'none' && (
-          <p className="calendar-app-pop-meta">
-            <Icon name="repeat" size={14} />
-            {repeatLabel(event)}
-          </p>
-        )}
-        {event.place && (
-          <p className="calendar-app-pop-meta">
-            <Icon name="map-pin" size={14} />
-            {event.place}
-          </p>
-        )}
-        <p className="calendar-app-pop-meta">
-          <Icon name="calendar" size={14} />
-          {source.name}
-        </p>
+        {event.repeat !== 'none' && <PopoverDetail icon={<Icon name="repeat" size={14} />}>{repeatLabel(event)}</PopoverDetail>}
+        {event.place && <PopoverDetail icon={<Icon name="map-pin" size={14} />}>{event.place}</PopoverDetail>}
+        <PopoverDetail icon={<Icon name="calendar" size={14} />}>{source.name}</PopoverDetail>
         {event.note && <p className="calendar-app-peek-note">{event.note}</p>}
-        {readOnly ? (
-          <p className="calendar-app-peek-note">공휴일 캘린더는 바꿀 수 없어요.</p>
-        ) : (
-          <div className="calendar-app-pop-actions">
-            <Button size="sm" variant="ghost" color="error" leftIcon={<Icon name="trash-2" size={14} />} onClick={() => onDelete(occ)}>
-              삭제
-            </Button>
-            <Button size="sm" variant="surface" leftIcon={<Icon name="pencil" size={14} />} onClick={() => onEdit(occ)}>
-              수정
-            </Button>
-          </div>
-        )}
+        {readOnly && <p className="calendar-app-peek-note">공휴일 캘린더는 바꿀 수 없어요.</p>}
       </div>
     </CalendarPopover>
   );

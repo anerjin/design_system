@@ -26,6 +26,7 @@ import {
   Popover,
   PopoverContent,
   PopoverDescription,
+  PopoverDetail,
   PopoverTrigger,
   Radio,
   RadioGroup,
@@ -367,11 +368,23 @@ function CalendarGrid({
                               align="start"
                               className="calendar-popover"
                               data-cat={categoryOf(event.category).category}
-                              title={
-                                <span className="calendar-popover-title">
-                                  <span className="calendar-chip" aria-hidden="true" />
-                                  {event.title}
-                                </span>
+                              title={event.title}
+                              leading={<span className="calendar-chip" />}
+                              footer={
+                                <>
+                                  <Badge size="sm" variant="soft" category={category.category}>
+                                    {category.label}
+                                  </Badge>
+                                  <Button
+                                    size="xs"
+                                    variant="ghost"
+                                    color="error"
+                                    leftIcon={<Icon name="trash-2" size={12} />}
+                                    onClick={() => onDelete(event)}
+                                  >
+                                    삭제
+                                  </Button>
+                                </>
                               }
                             >
                               <PopoverDescription>
@@ -379,34 +392,13 @@ function CalendarGrid({
                                 {dayText(day)} · {span(event)}
                               </PopoverDescription>
                               {event.place && (
-                                <p className="calendar-popover-meta">
-                                  <Icon
-                                    name={event.place === '온라인' ? 'monitor' : 'compass'}
-                                    size={14}
-                                  />
+                                <PopoverDetail icon={<Icon name={event.place === '온라인' ? 'monitor' : 'compass'} size={14} />}>
                                   {event.place}
-                                </p>
+                                </PopoverDetail>
                               )}
                               {event.people && (
-                                <p className="calendar-popover-meta">
-                                  <Icon name="users" size={14} />
-                                  {event.people.join(', ')}
-                                </p>
+                                <PopoverDetail icon={<Icon name="users" size={14} />}>{event.people.join(', ')}</PopoverDetail>
                               )}
-                              <div className="calendar-popover-actions">
-                                <Badge size="sm" variant="soft" category={category.category}>
-                                  {category.label}
-                                </Badge>
-                                <Button
-                                  size="xs"
-                                  variant="ghost"
-                                  color="error"
-                                  leftIcon={<Icon name="trash-2" size={12} />}
-                                  onClick={() => onDelete(event)}
-                                >
-                                  삭제
-                                </Button>
-                              </div>
                             </PopoverContent>
                           </Popover>
                         );

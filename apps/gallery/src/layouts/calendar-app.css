@@ -760,16 +760,6 @@ button.calendar-app-dayhead:focus-visible {
   display: grid;
   gap: 10px;
 }
-/* 반복 · 장소 · 캘린더 줄 — core 보조 줄(nw-popover__description)과 같은 모양 */
-.calendar-app-pop-meta {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0;
-  color: var(--nw-ink-muted);
-  font-size: var(--nw-text-xs);
-  line-height: var(--nw-text-xs-leading);
-}
 .calendar-app-pop-source {
   display: flex;
   align-items: center;
@@ -782,12 +772,6 @@ button.calendar-app-dayhead:focus-visible {
   display: flex;
   justify-content: flex-end;
   gap: 6px;
-}
-/* 제목 앞 색 점 — 제목은 core 머리줄(nw-popover__title) */
-.calendar-app-peek-title {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
 }
 .calendar-app-peek-note {
   margin: 0;
