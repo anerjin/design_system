@@ -290,8 +290,9 @@ export function SettingsScreen() {
         open={loggingOut}
         onClose={() => setLoggingOut(false)}
         title="로그아웃할까요?"
+        footerLayout="stack"
         footer={
-          <div className="mb-settings-sheet-actions">
+          <>
             <Button
               color="error"
               block
@@ -307,7 +308,7 @@ export function SettingsScreen() {
             <Button variant="surface" block size="lg" onClick={() => setLoggingOut(false)}>
               취소
             </Button>
-          </div>
+          </>
         }
       >
         <p className="mb-settings-sheet-text">이 기기에서만 로그아웃됩니다. 저장한 설정은 계정에 남아 있어요.</p>

@@ -52,11 +52,6 @@
   transition: font-size var(--nw-transition-fast);
 }
 
-.mb-settings-sheet-actions {
-  display: grid;
-  gap: 8px;
-  width: 100%;
-}
 .mb-settings-sheet-text {
   margin: 0;
   color: var(--nw-ink-muted);

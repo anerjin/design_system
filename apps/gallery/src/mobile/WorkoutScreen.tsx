@@ -360,15 +360,16 @@ function WorkoutSession({ routine, onQuit, onFinish }: { routine: WorkoutRoutine
         open={quitting}
         onClose={() => setQuitting(false)}
         title="운동을 끝낼까요?"
+        footerLayout="stack"
         footer={
-          <div className="mb-workout-sheet-actions">
+          <>
             <Button color="error" size="lg" block onClick={onQuit}>
               끝내기
             </Button>
             <Button variant="surface" size="lg" block onClick={() => setQuitting(false)}>
               계속하기
             </Button>
-          </div>
+          </>
         }
       >
         <p className="mb-workout-sheet-text">지금까지 한 운동은 기록되지 않아요.</p>

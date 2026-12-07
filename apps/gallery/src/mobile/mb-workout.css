@@ -176,11 +176,6 @@
   animation: nw-pulse 1.6s ease-in-out infinite;
 }
 
-.mb-workout-sheet-actions {
-  display: grid;
-  gap: 8px;
-  width: 100%;
-}
 .mb-workout-sheet-text {
   margin: 0;
   color: var(--nw-ink-muted);
