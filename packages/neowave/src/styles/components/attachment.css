@@ -3,19 +3,23 @@
  *   .nw-attachment                        root (div); .is-error
  *     --sm                                pill: icon · name · meta · remove on one line (pending list above a field)
  *     --md                                card: icon tile · name over meta / progress / error · actions
+ *     --lg                                tile: big preview on top, name · meta below, ✕ floating at the top corner
+ *     --openable                          name is a link/button (.nw-attachment__open) whose ::after covers the card
  *     --info | --success | --warning | --error   icon tone (--_tone)
- *     .nw-attachment__icon
+ *     .nw-attachment__icon                (--preview: holds the preview, which covers it)
  *     .nw-attachment__text
  *       .nw-attachment__name              ellipsis; the full name is in title
  *       .nw-attachment__meta | __progress | __error
  *     .nw-attachment__remove              ghost xs Button
  *
  * Motion: a new attachment pops in (nw-pop on --nw-spring-pop: scale only, × --nw-motion).
- * The error state crossfades its border and background (fast).
+ * The error state crossfades its border and background (fast). An openable card tints on hover and
+ * springs when pressed (scale, --nw-spring-press); an lg preview zooms a little on hover (fine pointers, × --nw-motion).
  */
 @layer components {
   .nw-attachment {
     --_tone: var(--nw-ink-muted);
+    position: relative;
     display: flex;
     align-items: center;
     min-width: 0;
@@ -126,5 +130,120 @@
   .nw-attachment.is-error {
     border-color: color-mix(in srgb, var(--nw-error) 40%, transparent);
     background: color-mix(in srgb, var(--nw-error) 7%, var(--nw-card));
+  }
+
+  /* ---- preview -------------------------------------------------------- */
+  .nw-attachment__icon--preview {
+    overflow: hidden;
+  }
+  .nw-attachment__icon--preview > * {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .nw-attachment--sm .nw-attachment__icon--preview {
+    width: 1.125rem;
+    height: 1.125rem;
+    margin-inline-start: -0.25rem;
+    border-radius: var(--nw-radius-round);
+  }
+
+  /* ---- lg: tile ------------------------------------------------------- */
+  .nw-attachment--lg {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'preview preview'
+      'text action';
+    align-items: center;
+    width: 100%;
+    max-width: 12.5rem;
+    overflow: hidden;
+    border-radius: var(--nw-radius-md);
+    background: var(--nw-card);
+  }
+  .nw-attachment--lg .nw-attachment__icon {
+    display: grid;
+    grid-area: preview;
+    place-items: center;
+    aspect-ratio: 4 / 3;
+    border-bottom: var(--nw-border-width) solid var(--nw-line);
+    background: var(--nw-elevated);
+  }
+  .nw-attachment--lg .nw-attachment__icon--preview > * {
+    transition: scale var(--nw-transition-base);
+  }
+  .nw-attachment--lg .nw-attachment__text {
+    grid-area: text;
+    padding: 0.5rem 0.625rem;
+  }
+  .nw-attachment--lg .nw-attachment__name {
+    font-weight: var(--nw-weight-strong);
+  }
+  .nw-attachment--lg > :not(.nw-attachment__icon, .nw-attachment__text, .nw-attachment__remove) {
+    grid-area: action;
+    margin-inline-end: 0.375rem;
+  }
+  .nw-attachment--lg .nw-attachment__remove {
+    position: absolute;
+    top: 0.375rem;
+    right: 0.375rem;
+    background: color-mix(in srgb, var(--nw-card) 85%, transparent);
+    box-shadow: var(--nw-shadow-sm);
+  }
+
+  /* ---- openable: the name's ::after covers the card -------------------- */
+  .nw-attachment__open {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .nw-attachment__open::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: inherit;
+  }
+  .nw-attachment--openable {
+    cursor: pointer;
+    transition:
+      border-color var(--nw-transition-fast),
+      background-color var(--nw-transition-fast),
+      scale var(--nw-spring-press);
+  }
+  /* the other buttons stay above the covering hit area */
+  .nw-attachment--openable > :not(.nw-attachment__icon, .nw-attachment__text) {
+    position: relative;
+    z-index: 1;
+  }
+  .nw-attachment--lg.nw-attachment--openable > .nw-attachment__remove {
+    position: absolute;
+  }
+  .nw-attachment--openable:hover:not(.is-error) {
+    border-color: var(--nw-line-strong);
+  }
+  .nw-attachment--openable:active:not(:has(.nw-attachment__remove:active)) {
+    scale: var(--nw-scale-press);
+  }
+  .nw-attachment--openable:has(.nw-attachment__open:focus-visible) {
+    outline: var(--nw-focus-width) solid var(--nw-focus-color);
+    outline-offset: var(--nw-focus-offset);
+  }
+  .nw-attachment__open:focus-visible {
+    outline: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .nw-attachment--lg.nw-attachment--openable:hover .nw-attachment__icon--preview > * {
+      scale: calc(1 + var(--nw-motion) * 0.04);
+    }
   }
 }

@@ -27,4 +27,26 @@ describe('Attachment', () => {
     expect(screen.queryByRole('progressbar')).toBeNull();
     expect(container.firstElementChild?.classList.contains('is-error')).toBe(true);
   });
+
+  it('onOpen이면 이름이 버튼, ✕는 열지 않고 따로 눌린다', () => {
+    const onOpen = vi.fn();
+    const onRemove = vi.fn();
+    const { container } = render(<Attachment name="a.pdf" onOpen={onOpen} onRemove={onRemove} />);
+    fireEvent.click(screen.getByRole('button', { name: 'a.pdf' }));
+    expect(onOpen).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: 'a.pdf 첨부 취소' }));
+    expect(onRemove).toHaveBeenCalledTimes(1);
+    expect(onOpen).toHaveBeenCalledTimes(1);
+    expect(container.firstElementChild?.classList.contains('nw-attachment--openable')).toBe(true);
+  });
+
+  it('href면 링크, preview가 아이콘 자리를 채우고 오류면 경고 아이콘이 앞선다', () => {
+    const { container, rerender } = render(<Attachment size="lg" name="b.jpg" href="/b.jpg" preview={<img alt="" src="" />} />);
+    expect(screen.getByRole('link', { name: 'b.jpg' }).getAttribute('href')).toBe('/b.jpg');
+    expect(container.querySelector('.nw-attachment__icon--preview img')).not.toBeNull();
+    expect(container.firstElementChild?.classList.contains('nw-attachment--lg')).toBe(true);
+    rerender(<Attachment size="lg" name="b.jpg" preview={<img alt="" src="" />} error="올리지 못했어요" />);
+    expect(container.querySelector('.nw-attachment__icon--preview')).toBeNull();
+    expect(container.querySelector('img')).toBeNull();
+  });
 });
