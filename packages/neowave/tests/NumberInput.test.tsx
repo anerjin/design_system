@@ -139,7 +139,14 @@ describe('NumberInput', () => {
   it('크기 수정자, className은 루트에, ref는 input에', () => {
     let node: HTMLInputElement | null = null;
     const { container } = render(
-      <NumberInput aria-label="수량" size="lg" className="custom" ref={(el) => { node = el; }} />,
+      <NumberInput
+        aria-label="수량"
+        size="lg"
+        className="custom"
+        ref={(el) => {
+          node = el;
+        }}
+      />,
     );
     const root = container.firstElementChild as HTMLElement;
     expect(root.className).toContain('nw-number-input--lg');
@@ -184,5 +191,30 @@ describe('NumberInput — grouping(천 단위 쉼표)', () => {
   it('grouping이 없으면 그대로(쉼표 없이) 보인다', () => {
     render(<NumberInput aria-label="수량" defaultValue={12000} />);
     expect(screen.getByRole<HTMLInputElement>('spinbutton', { name: '수량' }).value).toBe('12000');
+  });
+
+  it("controls='end'는 오른쪽 끝에 늘리기 · 줄이기, 'none'은 버튼 없이 ↑↓만", () => {
+    const { container, rerender } = render(<NumberInput aria-label="크기" controls="end" defaultValue={3} />);
+    const buttons = Array.from(container.querySelectorAll('.nw-number-input__steps > button')).map((b) => b.getAttribute('aria-label'));
+    expect(buttons).toEqual(['값 늘리기', '값 줄이기']);
+    fireEvent.click(plus());
+    expect(field().value).toBe('4');
+    rerender(<NumberInput aria-label="크기" controls="none" defaultValue={3} />);
+    expect(screen.queryAllByRole('button')).toHaveLength(0);
+    fireEvent.keyDown(field(), { key: 'ArrowUp' });
+    expect(field().value).toBe('5');
+  });
+
+  it('글자 단위는 보이는 칸 밖에 두고 aria-valuetext에 붙인다', () => {
+    render(<NumberInput aria-label="금액" grouping suffix="원" defaultValue={12000} />);
+    expect(field().value).toBe('12,000');
+    expect(field().getAttribute('aria-valuetext')).toBe('12,000원');
+    fireEvent.click(plus());
+    expect(screen.getByText('12,001원', { selector: '[aria-live]' })).toBeTruthy();
+  });
+
+  it('block은 루트 클래스', () => {
+    const { container } = render(<NumberInput aria-label="수" block />);
+    expect(container.firstElementChild?.classList.contains('nw-number-input--block')).toBe(true);
   });
 });
