@@ -4,7 +4,7 @@
  *                              or a <label> shell when icons are given
  *   .nw-toggle__input          transparent checkbox covering the label shell
  *   .nw-toggle__icon--on/off   icons that ride on the thumb
- *   .nw-toggle-label           clickable <label> wrapper with text
+ *   .nw-toggle-label           clickable <label> wrapper with text (an xs toggle's label is caption size)
  *
  * Track height follows the size table (16 / 18 / 20 / 24 / 28px).
  * The thumb is ::before; "on" fill defaults to accent.
@@ -196,6 +196,12 @@
     font-size: var(--nw-control-fs-md);
     line-height: 1.25rem;
     cursor: pointer;
+  }
+
+  /* xs toggles sit in toolbars and list heads: the label drops to caption size */
+  .nw-toggle-label:has(> .nw-toggle--xs) {
+    gap: 0.5rem;
+    font-size: var(--nw-text-xs);
   }
 
   .nw-toggle-label:has(> .nw-toggle:disabled) {

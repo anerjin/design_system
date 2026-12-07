@@ -18,7 +18,7 @@ const meta: Meta<typeof Toggle> = {
       props: [
         { name: 'label', type: 'ReactNode' },
         { name: 'color', type: 'neutral | primary | … | error' },
-        { name: 'size', type: 'xs | sm | md | lg | xl', defaultValue: 'md' },
+        { name: 'size', type: 'xs | sm | md | lg | xl', defaultValue: 'md', description: 'xs는 라벨도 캡션 크기(12px) — 도구 막대 · 목록 머리용' },
         { name: 'onIcon', type: 'ReactNode', description: '스위치 안 아이콘 (켜짐)' },
         { name: 'offIcon', type: 'ReactNode', description: '스위치 안 아이콘 (꺼짐)' },
       ],
@@ -54,10 +54,17 @@ export const Colors: Story = {
 export const Sizes: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <div className="ex-row">
-      {SIZES.map((size) => (
-        <Toggle key={size} size={size} color="primary" defaultChecked aria-label={size} />
-      ))}
+    <div className="ex-stack ex-gap-3">
+      <div className="ex-row">
+        {SIZES.map((size) => (
+          <Toggle key={size} size={size} color="primary" defaultChecked aria-label={size} />
+        ))}
+      </div>
+      <div className="ex-row ex-items-center">
+        <Toggle size="xs" label="자동 재생" defaultChecked />
+        <Toggle size="sm" label="자동 재생" defaultChecked />
+        <Toggle label="자동 재생" defaultChecked />
+      </div>
     </div>
   ),
 };
