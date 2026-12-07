@@ -10,6 +10,7 @@ import {
   FilterBar,
   HighlightText,
   Icon,
+  IconTile,
   Input,
   Join,
   Select,
@@ -434,9 +435,14 @@ export function TransactionsModule({
                           aria-controls={expanded ? detailId : undefined}
                           onClick={() => toggle(txn)}
                         >
-                          <span className="transactions-icon" data-kind={transfer ? 'transfer' : txn.kind} data-changed={changed === txn.id || undefined}>
-                            <Icon name={cat.icon} size={16} />
-                          </span>
+                          <IconTile
+                            name={cat.icon}
+                            size="sm"
+                            shape="circle"
+                            tone={!transfer && txn.kind === 'in' ? 'success' : undefined}
+                            className="transactions-icon"
+                            data-changed={changed === txn.id || undefined}
+                          />
                           <span className="transactions-main">
                             <span className="transactions-title">
                               <HighlightText text={txn.title} query={query.trim()} />

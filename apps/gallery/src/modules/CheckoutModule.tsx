@@ -9,6 +9,7 @@ import {
   Fieldset,
   FieldsetHint,
   Icon,
+  IconTile,
   Input,
   Label,
   Radio,
@@ -204,9 +205,7 @@ export function CheckoutModule({
   if (done) {
     return (
       <div className="checkout-done" role="status">
-        <span className="checkout-done-icon">
-          <Icon name="circle-check-big" size={32} />
-        </span>
+        <IconTile name="circle-check-big" size="xl" shape="circle" tone="success" className="checkout-done-icon" />
         <strong>{doneTitle}</strong>
         <span className="module-muted">
           주문번호 {done} · {won(total)}
@@ -503,9 +502,7 @@ export function CheckoutModule({
           <ul className="checkout-items">
             {items.map((item) => (
               <li key={item.id}>
-                <span className="checkout-item-icon">
-                  <Icon name={item.icon ?? 'package'} size={18} />
-                </span>
+                <IconTile name={item.icon ?? 'package'} size="md" />
                 <span className="checkout-item-text">
                   <strong>{item.name}</strong>
                   <span className="module-small">{item.detail}</span>

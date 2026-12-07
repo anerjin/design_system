@@ -8,6 +8,7 @@ import {
   Fieldset,
   FieldsetHint,
   Icon,
+  IconTile,
   Input,
   Label,
   Radio,
@@ -158,9 +159,7 @@ export function AgencyContact({ preset }: AgencyContactProps) {
       <div className="landing-agency-contact-panel" data-reveal>
         {phase === 'sent' ? (
           <div className="landing-agency-sent">
-            <span className="landing-agency-sent-icon" aria-hidden="true">
-              <Icon name="circle-check" size={28} />
-            </span>
+            <IconTile name="circle-check" size="xl" shape="circle" tone="success" className="landing-agency-sent-icon" />
             <h3 ref={doneRef} tabIndex={-1}>
               문의가 접수됐어요
             </h3>

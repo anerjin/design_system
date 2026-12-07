@@ -1,6 +1,6 @@
 import './cta-banner.css';
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { Badge, Button, Icon, ShimmeringText, Shine } from '@neowave/core';
+import { Badge, Button, Icon, IconTile, ShimmeringText, Shine } from '@neowave/core';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 
 const defaultTrust = ['신용카드 등록 없이', '14일 무료 체험', '언제든 해지 가능'];
@@ -149,9 +149,7 @@ export function CtaBannerModule({
       <div className="cta-banner-collapse" data-open={promoOpen || undefined}>
         <div className="cta-banner-collapse-inner">
           <aside className="cta-banner-strip" aria-label="연말 프로모션">
-            <span className="cta-banner-strip-icon" aria-hidden="true">
-              <Icon name="sparkles" size={16} />
-            </span>
+            <IconTile name="sparkles" size="sm" variant="outline" className="cta-banner-strip-icon" />
             <p className="cta-banner-strip-text">
               <Badge size="sm" color="primary" className="cta-banner-strip-badge">
                 연말 혜택

@@ -50,15 +50,6 @@
     translate var(--nw-spring-press),
     scale var(--nw-spring-press);
 }
-.market-home-category-icon {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: var(--nw-radius-pill);
-  background: var(--nw-surface);
-  transition: background-color var(--nw-transition-fast);
-}
 .market-home-category-label {
   font-weight: 600;
 }

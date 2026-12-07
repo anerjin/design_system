@@ -8,6 +8,7 @@ import {
   DescriptionList,
   FieldsetHint,
   Icon,
+  IconTile,
   Join,
   Modal,
   Radio,
@@ -459,9 +460,7 @@ export function SubscriptionModule({ plans = DEFAULT_PLANS, initial, onChange, n
           )}
           {step === 1 && (
             <div className="subscription-step">
-              <span className="subscription-offer-icon" aria-hidden="true">
-                <Icon name={offer.icon} size={26} />
-              </span>
+              <IconTile name={offer.icon} size="lg" shape="circle" tone="primary" className="subscription-offer-icon" />
               <h3 className="subscription-step-title">{offer.title}</h3>
               <p className="module-muted">{offer.text}</p>
               <div className="subscription-step-actions">

@@ -48,21 +48,6 @@
   white-space: nowrap;
 }
 
-.mb-transfer-icon {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: var(--nw-radius-round);
-  background: var(--nw-elevated);
-  color: var(--nw-ink-muted);
-}
-.mb-transfer-icon[data-size='lg'] {
-  width: 56px;
-  height: 56px;
-}
-
 .mb-transfer-pick {
   display: inline-flex;
   align-items: center;

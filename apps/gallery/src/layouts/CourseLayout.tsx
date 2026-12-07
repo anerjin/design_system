@@ -9,6 +9,7 @@ import {
   EmptyState,
   FilterBar,
   Icon,
+  IconTile,
   Input,
   Progress,
   RadialProgress,
@@ -49,6 +50,9 @@ import { duration, durationText, relativeTime } from '../shared/time';
 
 /** 이 화면이 재생하는 강의 — 강의 목록 · 상세의 'design-system'과 같은 강의(커리큘럼을 그대로 쓴다) */
 const PLAYER_COURSE = 'design-system';
+
+/** 자료 종류마다 분류색 — 상태색은 받기 실패에만 남긴다 */
+const RESOURCE_CATEGORY: Record<CourseResource['kind'], 1 | 2 | 3 | 4 | 5 | 6> = { pdf: 4, zip: 2, fig: 5, link: 3 };
 
 type Download = { state: 'loading' | 'done' | 'error'; progress: number };
 
@@ -736,9 +740,12 @@ export function CourseLayout() {
         const icon = resource.kind === 'pdf' ? 'file' : resource.kind === 'fig' ? 'pen-tool' : resource.kind === 'zip' ? 'package' : 'link';
         return (
           <li key={resource.id} className="course-resource" data-state={entry?.state}>
-            <span className="course-resource-icon" data-kind={resource.kind} aria-hidden="true">
-              <Icon name={entry?.state === 'error' ? 'triangle-alert' : icon} size={18} />
-            </span>
+            <IconTile
+              name={entry?.state === 'error' ? 'triangle-alert' : icon}
+              size="md"
+              tone={entry?.state === 'error' ? 'error' : undefined}
+              category={entry?.state === 'error' ? undefined : RESOURCE_CATEGORY[resource.kind]}
+            />
             <span className="course-resource-meta">
               <strong>{resource.name}</strong>
               {entry?.state === 'loading' ? (

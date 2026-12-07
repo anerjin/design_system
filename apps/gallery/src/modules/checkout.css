@@ -84,16 +84,6 @@
   gap: 10px;
   font-size: var(--nw-text-sm);
 }
-.checkout-item-icon {
-  display: grid;
-  flex-shrink: 0;
-  place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: var(--nw-radius-sm);
-  background: var(--nw-card);
-  color: var(--nw-ink-muted);
-}
 .checkout-item-text {
   display: grid;
   flex: 1;
@@ -133,13 +123,6 @@
   font-size: var(--nw-text-lg);
 }
 .checkout-done-icon {
-  display: grid;
-  place-items: center;
-  width: 3.5rem;
-  height: 3.5rem;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--nw-success) 14%, transparent);
-  color: var(--nw-success-strong);
   animation: nw-pop var(--nw-spring-bounce);
 }
 

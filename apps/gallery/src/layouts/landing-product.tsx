@@ -1,5 +1,5 @@
 import { useEffect, useState, type CSSProperties } from 'react';
-import { Badge, Icon, Progress, ShimmeringText, Status, type BadgeCategory, type IconName } from '@neowave/core';
+import { Badge, Icon, IconTile, Progress, ShimmeringText, Status, type BadgeCategory, type IconName } from '@neowave/core';
 
 /* Hero product visual for the 랜딩 페이지 layout: an app window drawn with tokens only.
  * It plays one short story — the AI panel "thinks", then lists the decisions and two new
@@ -221,9 +221,7 @@ export function LandingProduct() {
         </span>
       </div>
       <div className="landing-product-float landing-product-float-toast" aria-hidden="true">
-        <span className="landing-product-toast-icon">
-          <Icon name="square-check" size={14} />
-        </span>
+        <IconTile name="square-check" size="xs" shape="circle" tone="success" variant="solid" />
         결정 사항이 할 일이 됐어요
       </div>
     </figure>

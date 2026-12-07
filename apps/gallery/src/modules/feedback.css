@@ -59,12 +59,5 @@
   font-size: var(--nw-text-lg);
 }
 .feedback-thanks-icon {
-  display: grid;
-  place-items: center;
-  width: 3.5rem;
-  height: 3.5rem;
-  border-radius: 50%;
-  background: var(--nw-elevated);
-  color: var(--nw-ink);
   animation: nw-pop var(--nw-spring-bounce);
 }

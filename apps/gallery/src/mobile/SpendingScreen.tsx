@@ -10,6 +10,7 @@ import {
   DescriptionList,
   EmptyState,
   Icon,
+  IconTile,
   List,
   Modal,
   Progress,
@@ -61,23 +62,6 @@ const CAT_VAR: Record<number, string> = {
   5: 'var(--nw-cat-5)',
   6: 'var(--nw-cat-6)',
 };
-const CAT_SOFT: Record<number, string> = {
-  1: 'var(--nw-cat-1-soft)',
-  2: 'var(--nw-cat-2-soft)',
-  3: 'var(--nw-cat-3-soft)',
-  4: 'var(--nw-cat-4-soft)',
-  5: 'var(--nw-cat-5-soft)',
-  6: 'var(--nw-cat-6-soft)',
-};
-const CAT_STRONG: Record<number, string> = {
-  1: 'var(--nw-cat-1-strong)',
-  2: 'var(--nw-cat-2-strong)',
-  3: 'var(--nw-cat-3-strong)',
-  4: 'var(--nw-cat-4-strong)',
-  5: 'var(--nw-cat-5-strong)',
-  6: 'var(--nw-cat-6-strong)',
-};
-
 const CARD = FINANCE_ACCOUNTS.find((account) => account.card) ?? FINANCE_ACCOUNTS[0];
 const PAY_FROM = FINANCE_ACCOUNTS.find((account) => account.id === 'daily');
 const LIMIT = 3_000_000;
@@ -174,10 +158,8 @@ export function SpendingScreen() {
     body = (
       <MobileBody>
         <MobileSection emphasis aria-label={`${detail.category.label} 지출`}>
-          <div className="mb-spending-hero" style={{ '--mb-spending-cat': CAT_SOFT[detail.cat], '--mb-spending-cat-ink': CAT_STRONG[detail.cat] } as CSSProperties}>
-            <span className="mb-spending-cat-icon" data-size="lg">
-              <Icon name={detail.category.icon} size={24} />
-            </span>
+          <div className="mb-spending-hero">
+            <IconTile name={detail.category.icon} size="xl" shape="circle" category={detail.cat} />
             <strong className="mb-spending-figure">
               <CountingNumber value={detail.amount} format={MONEY} locale="ko-KR" />
             </strong>
@@ -422,9 +404,7 @@ export function SpendingScreen() {
               items={ranked.map((item, index) => ({
                 id: item.id,
                 leading: (
-                  <span className="mb-spending-cat-icon" style={{ '--mb-spending-cat': CAT_SOFT[item.cat], '--mb-spending-cat-ink': CAT_STRONG[item.cat] } as CSSProperties}>
-                    <Icon name={item.category.icon} size={18} />
-                  </span>
+                  <IconTile name={item.category.icon} size="md" shape="circle" category={item.cat} />
                 ),
                 content: (
                   <>
@@ -522,8 +502,6 @@ function Compare({ diff, current }: { diff: number; current: boolean }) {
 
 function SettingIcon({ name }: { name: IconName }) {
   return (
-    <span className="mb-spending-cat-icon" data-size="sm">
-      <Icon name={name} size={16} />
-    </span>
+    <IconTile name={name} size="sm" shape="circle" />
   );
 }

@@ -1,6 +1,6 @@
 import './sessions.css';
 import { useEffect, useRef, useState } from 'react';
-import { Badge, Button, Icon, List, Modal, type IconName } from '@neowave/core';
+import { Badge, Button, Icon, IconTile, List, Modal, type IconName } from '@neowave/core';
 import { relativeTime } from '../shared/time';
 
 interface Session {
@@ -78,9 +78,7 @@ export function SessionsModule() {
           return {
             id: session.id,
             leading: (
-              <span className="sessions-device-icon" data-suspicious={session.suspicious || undefined}>
-                <Icon name={KIND_ICON[session.kind]} size={18} />
-              </span>
+              <IconTile name={KIND_ICON[session.kind]} size="md" tone={session.suspicious ? 'warning' : 'ink'} />
             ),
             content: (
               <div

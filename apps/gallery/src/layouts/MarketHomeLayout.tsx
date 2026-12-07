@@ -1,6 +1,6 @@
 import './market-home.css';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { Button, Carousel, EmptyState, Icon, Radio } from '@neowave/core';
+import { Button, Carousel, EmptyState, Icon, IconTile, Radio } from '@neowave/core';
 import { formatNumber, won } from '../shared/format';
 import { useHashParam } from '../shared/hash';
 import { scrollBehavior } from '../shared/motion';
@@ -305,9 +305,7 @@ export function MarketHomeLayout() {
                 aria-controls={`${id}-list`}
                 onClick={() => pickCategory(item.id)}
               >
-                <span className="market-home-category-icon">
-                  <Icon name={item.icon} size={20} />
-                </span>
+                <IconTile name={item.icon} size="md" shape="circle" className="market-home-category-icon" />
                 <span className="market-home-category-label">{item.label}</span>
                 <span className="market-muted market-home-category-count">{n}</span>
               </button>

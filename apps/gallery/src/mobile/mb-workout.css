@@ -1,6 +1,6 @@
 /* NW-MB-WORKOUT — WorkoutScreen.tsx · mb-workout-data.ts. 모든 클래스는 mb-workout- 접두사.
  * 링은 core RadialProgress(분류색 fill), 막대는 core Chart, 목록은 core List plain, 끝내기 확인은 BottomSheet.
- * 루틴 색은 분류색 --nw-cat-N(루틴마다 고정) — --mb-workout-tone으로 넘긴다.
+ * 루틴 색은 분류색 --nw-cat-N(루틴마다 고정) — IconTile category로 넘긴다.
  */
 /* 오늘 활동 링 셋 — 강조 상자(MobileSection emphasis) 안 */
 .mb-workout-rings {
@@ -37,19 +37,6 @@
 }
 
 /* 루틴 · 동작 행 */
-.mb-workout-routine-icon,
-.mb-workout-hero-icon {
-  display: grid;
-  flex-shrink: 0;
-  place-items: center;
-  border-radius: var(--nw-radius-md);
-  background: color-mix(in srgb, var(--mb-workout-tone) 16%, transparent);
-  color: var(--nw-ink);
-}
-.mb-workout-routine-icon {
-  width: 40px;
-  aspect-ratio: 1;
-}
 .mb-workout-exercise {
   display: grid;
   gap: 2px;
@@ -83,11 +70,6 @@
 .mb-workout-hero {
   display: grid;
   gap: 12px;
-}
-.mb-workout-hero-icon {
-  width: 64px;
-  aspect-ratio: 1;
-  border-radius: var(--nw-radius-lg);
 }
 .mb-workout-hero-meta {
   display: flex;

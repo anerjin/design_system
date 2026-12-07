@@ -1,6 +1,6 @@
 import './budget.css';
 import { useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
-import { AutoHeight, Badge, Button, CountingNumber, EmptyState, FieldsetHint, Icon, NumberInput, Progress } from '@neowave/core';
+import { AutoHeight, Badge, Button, CountingNumber, EmptyState, FieldsetHint, Icon, IconTile, NumberInput, Progress } from '@neowave/core';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { won } from '../shared/format';
 import {
@@ -222,9 +222,7 @@ export function BudgetModule({
                     return (
                       <li key={line.category} className="budget-edit-row">
                         <label htmlFor={inputId} className="budget-name">
-                          <span className="budget-icon">
-                            <Icon name={category.icon} size={15} />
-                          </span>
+                          <IconTile name={category.icon} size="xs" shape="circle" />
                           {category.label}
                         </label>
                         <NumberInput
@@ -276,9 +274,7 @@ export function BudgetModule({
                     <li key={line.category} className="budget-line" data-tone={tone} style={{ '--i': index } as CSSProperties}>
                       <div className="budget-line-head">
                         <span className="budget-name">
-                          <span className="budget-icon">
-                            <Icon name={category.icon} size={15} />
-                          </span>
+                          <IconTile name={category.icon} size="xs" shape="circle" />
                           {category.label}
                           {tone === 'over' && (
                             <Badge size="xs" variant="soft" color="error" className="budget-flag">

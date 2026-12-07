@@ -10,6 +10,7 @@ import {
   Hero,
   FieldsetHint,
   Icon,
+  IconTile,
   Input,
   Rating,
   RotatingText,
@@ -205,9 +206,7 @@ export function LandingHeroModule() {
             )}
             {step === 'sent' && (
               <div key="sent" className="landing-hero-sent" role="status">
-                <span className="landing-hero-sent-icon" aria-hidden="true">
-                  <Icon name="mail-check" size={20} />
-                </span>
+                <IconTile name="mail-check" size="sm" shape="circle" tone="success" variant="solid" className="landing-hero-sent-icon" />
                 <span>
                   <strong>{email.trim()}</strong>(으)로 시작 링크를 보냈어요. 메일함을 확인해 주세요.
                 </span>

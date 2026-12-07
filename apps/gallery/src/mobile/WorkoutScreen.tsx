@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   AppBar,
   Badge,
@@ -7,6 +7,7 @@ import {
   Chart,
   EmptyState,
   Icon,
+  IconTile,
   List,
   RadialProgress,
   Stat,
@@ -115,10 +116,8 @@ export function WorkoutScreen() {
         <MobilePage stack={stack}>
           <MobileBody>
           <MobileSection>
-          <div className="mb-workout-hero" style={{ '--mb-workout-tone': `var(--nw-cat-${routine.cat})` } as CSSProperties}>
-            <span className="mb-workout-hero-icon" aria-hidden="true">
-              <Icon name={routine.icon} size={32} />
-            </span>
+          <div className="mb-workout-hero">
+            <IconTile name={routine.icon} size="xl" category={routine.cat} />
             <div className="mb-workout-hero-meta">
               <Badge variant="soft">{routine.level}</Badge>
               <span>
@@ -166,9 +165,7 @@ export function WorkoutScreen() {
   const routineItems: ListItem[] = WORKOUT_ROUTINES.map((routine) => ({
     id: routine.id,
     leading: (
-      <span className="mb-workout-routine-icon" style={{ '--mb-workout-tone': `var(--nw-cat-${routine.cat})` } as CSSProperties} aria-hidden="true">
-        <Icon name={routine.icon} size={20} />
-      </span>
+      <IconTile name={routine.icon} size="md" category={routine.cat} />
     ),
     content: (
       <span className="mb-workout-exercise">

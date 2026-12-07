@@ -1,6 +1,6 @@
 import './danger-zone.css';
 import { useEffect, useId, useRef, useState } from 'react';
-import { Alert, AutoHeight, Button, Icon, Input, Label, Modal, Progress } from '@neowave/core';
+import { Alert, AutoHeight, Button, Icon, IconTile, Input, Label, Modal, Progress } from '@neowave/core';
 import { notify } from '../shared/toast';
 import { longDate } from '../shared/time';
 
@@ -79,9 +79,7 @@ export function DangerZoneModule({
     <div className="danger-zone">
       <section className="danger-zone-card" aria-labelledby={`${id}-export`}>
         <div className="danger-zone-card-head">
-          <span className="danger-zone-card-icon">
-            <Icon name="download" size={18} />
-          </span>
+          <IconTile name="download" size="md" tone="ink" />
           <div>
             <h3 id={`${id}-export`} className="danger-zone-title">
               데이터 내보내기
@@ -129,9 +127,7 @@ export function DangerZoneModule({
 
       <section className="danger-zone-card danger-zone-card--danger" aria-labelledby={`${id}-danger`}>
         <div className="danger-zone-card-head">
-          <span className="danger-zone-card-icon">
-            <Icon name="triangle-alert" size={18} />
-          </span>
+          <IconTile name="triangle-alert" size="md" tone="error" />
           <div>
             <h3 id={`${id}-danger`} className="danger-zone-title">
               {title}

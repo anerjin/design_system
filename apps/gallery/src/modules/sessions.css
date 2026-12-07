@@ -12,19 +12,6 @@
   interpolate-size: allow-keywords;
 }
 
-.sessions-device-icon {
-  display: grid;
-  place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: var(--nw-radius-md);
-  background: var(--nw-elevated);
-  color: var(--nw-ink);
-}
-.sessions-device-icon[data-suspicious] {
-  background: color-mix(in srgb, var(--nw-warning) 18%, transparent);
-  color: var(--nw-warning-strong);
-}
 
 .sessions-row {
   display: grid;

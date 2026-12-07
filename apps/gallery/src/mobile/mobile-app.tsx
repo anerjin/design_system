@@ -4,6 +4,7 @@ import {
   Dock,
   EmptyState,
   Icon,
+  IconTile,
   cx,
   observeTheme,
   readAppearance,
@@ -265,9 +266,7 @@ export function MobileTiles({ items, columns = 4, label, className }: { items: M
       {items.map((item) => {
         const inner = (
           <>
-            <span className="mb-tile-icon" aria-hidden="true">
-              <Icon name={item.icon} size={22} />
-            </span>
+            <IconTile name={item.icon} size="lg" className="mb-tile-icon" />
             <span className="mb-tile-label">{item.label}</span>
           </>
         );

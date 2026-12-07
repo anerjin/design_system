@@ -194,12 +194,6 @@ body.mb-screen-body {
   outline-offset: var(--nw-focus-offset);
 }
 .mb-tile-icon {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  aspect-ratio: 1;
-  border-radius: var(--nw-radius-tile);
-  background: var(--nw-elevated);
   transition: scale var(--nw-spring-press);
 }
 .mb-tile:active .mb-tile-icon {

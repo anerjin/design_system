@@ -33,15 +33,6 @@
   gap: 12px;
 }
 
-.quiz-intro-icon {
-  display: inline-grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  color: var(--nw-ink);
-  background: var(--nw-tone-4-soft);
-  border-radius: var(--nw-radius-md);
-}
 
 .quiz-facts {
   display: flex;

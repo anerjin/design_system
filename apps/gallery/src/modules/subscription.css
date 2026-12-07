@@ -150,13 +150,6 @@
   font-weight: 600;
 }
 .subscription-offer-icon {
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-  border-radius: var(--nw-radius-round);
-  background: var(--nw-selected-soft);
-  color: var(--nw-ink);
   animation: nw-pop var(--nw-spring-bounce) both;
 }
 .subscription-lose {

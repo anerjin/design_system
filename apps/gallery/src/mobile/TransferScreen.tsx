@@ -12,6 +12,7 @@ import {
   FieldsetHint,
   HighlightText,
   Icon,
+  IconTile,
   Input,
   Join,
   Label,
@@ -92,9 +93,7 @@ const ownPayees = (except: string): TransferPayee[] =>
 
 function PayeeMark({ payee, size = 'sm' }: { payee: TransferPayee; size?: 'sm' | 'lg' }) {
   return payee.icon ? (
-    <span className="mb-transfer-icon" data-size={size}>
-      <Icon name={payee.icon} size={size === 'lg' ? 26 : 18} />
-    </span>
+    <IconTile name={payee.icon} size={size === 'lg' ? 'xl' : 'md'} shape="circle" />
   ) : (
     <Avatar size={size} name={payee.name} />
   );
@@ -256,9 +255,7 @@ export function TransferScreen({ onExit, defaultFrom = 'daily', balances: balanc
               {
                 id: 'from',
                 leading: (
-                  <span className="mb-transfer-icon">
-                    <Icon name={fromAccount?.icon ?? 'landmark'} size={18} />
-                  </span>
+                  <IconTile name={fromAccount?.icon ?? 'landmark'} size="md" shape="circle" />
                 ),
                 content: (
                   <>
@@ -330,9 +327,7 @@ export function TransferScreen({ onExit, defaultFrom = 'daily', balances: balanc
           items={SENDABLE.filter((account) => !(amountPage && amountPage.payee.ownAccount === account.id)).map((account) => ({
             id: account.id,
             leading: (
-              <span className="mb-transfer-icon">
-                <Icon name={account.icon} size={18} />
-              </span>
+              <IconTile name={account.icon} size="md" shape="circle" />
             ),
             content: (
               <>

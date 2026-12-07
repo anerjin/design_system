@@ -110,21 +110,8 @@
   outline: none;
   box-shadow: var(--nw-focus-ring);
 }
-.transactions-icon {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: var(--nw-radius-round);
-  background: var(--nw-elevated);
-  color: var(--nw-ink-muted);
-}
 .transactions-item[data-open] .transactions-icon {
   background: var(--nw-card);
-}
-.transactions-icon[data-kind='in'] {
-  background: color-mix(in oklab, var(--nw-success) 14%, transparent);
-  color: var(--nw-success-strong);
 }
 .transactions-icon[data-changed] {
   animation: nw-pop var(--nw-spring-bounce);

@@ -252,16 +252,6 @@
   gap: 10px;
   padding-block: 2px;
 }
-.chat-file-icon {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: var(--nw-radius-sm);
-  background: var(--nw-elevated);
-  color: var(--nw-ink-muted);
-}
 .chat-file-body {
   display: grid;
   min-width: 0;

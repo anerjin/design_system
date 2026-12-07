@@ -1,6 +1,6 @@
 import './landing-agency.css';
 import { useId, useState, type CSSProperties } from 'react';
-import { Accordion, Avatar, Badge, Button, Icon, Status } from '@neowave/core';
+import { Accordion, Avatar, Badge, Button, Icon, IconTile, Status } from '@neowave/core';
 import { TestimonialsModule } from '../modules/TestimonialsModule';
 import { LandingSite, LandingSiteSection, LandingStats, useLandingSite } from './landing-site';
 import {
@@ -158,9 +158,7 @@ function AgencyTeam() {
         </li>
       ))}
       <li className="landing-agency-member landing-agency-hiring" data-reveal style={{ '--i': TEAM.length } as CSSProperties}>
-        <span className="landing-agency-hiring-icon" aria-hidden="true">
-          <Icon name="users" size={22} />
-        </span>
+        <IconTile name="users" size="xl" />
         <p className="landing-agency-member-name">함께할 사람을 찾아요</p>
         <p className="landing-agency-member-role">프로덕트 디자이너 · 모션 디자이너</p>
         <Button

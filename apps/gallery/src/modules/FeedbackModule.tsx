@@ -8,6 +8,7 @@ import {
   Filter,
   FieldsetHint,
   Icon,
+  IconTile,
   Input,
   Label,
   Rating,
@@ -121,9 +122,7 @@ export function FeedbackModule({
     <AutoHeight>
       {sent ? (
         <div className="feedback-thanks" role="status">
-          <span className="feedback-thanks-icon">
-            <Icon name="heart" size={28} />
-          </span>
+          <IconTile name="heart" size="xl" shape="circle" tone="ink" className="feedback-thanks-icon" />
           <strong>{thanksTitle}</strong>
           <span className="module-muted">
             {askRating && `${LABELS[sent.rating]} · `}

@@ -27,25 +27,6 @@
   color: var(--nw-ink-muted);
 }
 
-.mb-bank-home-icon {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: var(--nw-radius-round);
-  background: var(--nw-elevated);
-  color: var(--nw-ink-muted);
-}
-.mb-bank-home-icon[data-size='sm'] {
-  width: 32px;
-  height: 32px;
-}
-.mb-bank-home-icon[data-size='lg'] {
-  width: 56px;
-  height: 56px;
-}
-
 .mb-bank-home-skeleton {
   border-radius: var(--nw-radius-box);
 }
@@ -87,7 +68,6 @@
 }
 .mb-bank-home-hero .mb-bank-home-icon {
   margin-bottom: 4px;
-  color: var(--nw-ink);
 }
 .mb-bank-home-number {
   display: inline-flex;

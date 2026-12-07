@@ -8,6 +8,7 @@ import {
   CountingNumber,
   DescriptionList,
   Icon,
+  IconTile,
   Input,
   Modal,
   Progress,
@@ -438,9 +439,7 @@ export function DashboardType02() {
             <ol className="commerce-products">
               {commerceProducts.map((product, index) => (
                 <li key={product.name}>
-                  <span className="commerce-product-icon" aria-hidden="true">
-                    <Icon name="package" size={18} />
-                  </span>
+                  <IconTile name="package" size="md" />
                   <div>
                     <div>
                       <strong>{product.name}</strong>

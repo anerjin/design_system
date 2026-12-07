@@ -182,12 +182,6 @@
 }
 .help-center-category-icon {
   grid-area: icon;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: var(--nw-radius-md);
-  background: var(--nw-elevated);
 }
 .help-center-category > strong {
   grid-area: label;
@@ -278,14 +272,6 @@
 .help-center-still p {
   margin: 2px 0 0;
   color: var(--nw-ink-muted);
-}
-.help-center-still-icon {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: var(--nw-radius-round);
-  background: var(--nw-card);
 }
 
 /* ---- 분류 · 검색 결과 ---------------------------------------------------------------------- */

@@ -9,6 +9,7 @@ import {
   EmptyState,
   FieldsetHint,
   Icon,
+  IconTile,
   Input,
   Progress,
   Radio,
@@ -190,9 +191,7 @@ export function SurveyModule({
       <StepPanel step={panelKey} direction={direction}>
         {phase === 'intro' && (
           <div className="survey-intro">
-            <span className="survey-intro-icon" aria-hidden="true">
-              <Icon name="clipboard-list" size={22} />
-            </span>
+            <IconTile name="clipboard-list" size="md" tone="ink" />
             <h3 className="step-panel-title">{title}</h3>
             <p className="module-muted">{description}</p>
             <ul className="survey-facts">

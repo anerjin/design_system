@@ -44,15 +44,6 @@
   font-size: var(--nw-text-sm);
   font-weight: 600;
 }
-.stats-band-icon {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: var(--nw-radius-sm);
-  background: var(--nw-elevated);
-  color: var(--nw-ink);
-}
 .stats-band-figure {
   display: flex;
   flex-wrap: wrap;

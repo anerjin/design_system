@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from 'react';
-import { Badge, Icon, RadialProgress } from '@neowave/core';
+import { Badge, Icon, IconTile, RadialProgress } from '@neowave/core';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { HABIT_KINDS, HABITS, REPORT_CATEGORY, STREAK_CATEGORY, TEMPLATES, WEEK, type HowStep } from './landing-app-data';
 
@@ -60,9 +60,7 @@ export function AppTodayScreen() {
                 aria-pressed={checked}
                 onClick={() => toggle(habit.id, habit.label)}
               >
-                <span className="landing-app-kind-icon" aria-hidden="true">
-                  <Icon name={habit.icon} size={14} />
-                </span>
+                <IconTile name={habit.icon} size="xs" category={HABIT_KINDS[habit.kind].category} />
                 <span className="landing-app-habit-text">
                   <span className="landing-app-habit-label">{habit.label}</span>
                   <span className="landing-app-habit-detail">
@@ -104,9 +102,7 @@ export function AppStepScreen({ step }: { step: HowStep }) {
               data-picked={index === 1 || index === 2 || undefined}
               style={{ '--i': index } as CSSProperties}
             >
-              <span className="landing-app-kind-icon">
-                <Icon name={item.icon} size={14} />
-              </span>
+              <IconTile name={item.icon} size="xs" category={HABIT_KINDS[item.kind].category} />
               {item.label}
             </span>
           ))}

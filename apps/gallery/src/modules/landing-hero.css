@@ -195,13 +195,6 @@
   animation: nw-rise-in var(--nw-duration-slow) var(--nw-ease-out);
 }
 .landing-hero-sent-icon {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: var(--nw-success);
-  color: var(--nw-success-content);
   animation: nw-pop var(--nw-spring-bounce);
 }
 

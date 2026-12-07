@@ -318,16 +318,6 @@
   }
 }
 /* A habit's kind: icon chip in its category tint (today list and template grid) */
-.landing-app-kind-icon {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border-radius: var(--nw-radius-sm);
-  background: var(--landing-app-cat-soft);
-  color: var(--landing-app-cat-strong);
-}
 .landing-app-habit-text {
   display: grid;
   min-width: 0;

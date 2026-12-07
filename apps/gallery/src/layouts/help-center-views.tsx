@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from 'react';
-import { Breadcrumb, Button, EmptyState, Filter, HighlightText, Icon, Join } from '@neowave/core';
+import { Breadcrumb, Button, EmptyState, Filter, HighlightText, Icon, IconTile, Join } from '@neowave/core';
 import { ContactFormModule } from '../modules/ContactFormModule';
 import { FaqModule } from '../modules/FaqModule';
 import { compactNumber } from '../shared/format';
@@ -66,9 +66,7 @@ function ArticleRow({ article, terms, index }: { article: HelpArticle; terms?: s
 export function HelpContactCta({ from, title = '찾는 답이 없나요?', text }: { from?: string; title?: string; text: string }) {
   return (
     <aside className="help-center-still" aria-label="문의하기">
-      <span className="help-center-still-icon" aria-hidden="true">
-        <Icon name="message-circle" size={18} />
-      </span>
+      <IconTile name="message-circle" size="md" shape="circle" variant="outline" />
       <div>
         <strong>{title}</strong>
         <p>{text}</p>
@@ -104,9 +102,7 @@ export function HelpHome({ onOpenArticle, onSearch }: { onOpenArticle: (id: stri
           {HELP_CATEGORIES.map((category, index) => (
             <li key={category.id} style={{ '--i': index } as CSSProperties}>
               <a href={helpHref({ category: category.id })} className="help-center-category">
-                <span className="help-center-category-icon" aria-hidden="true">
-                  <Icon name={category.icon} size={20} />
-                </span>
+                <IconTile name={category.icon} size="md" className="help-center-category-icon" />
                 <strong>{category.label}</strong>
                 <span className="help-center-category-desc">{category.description}</span>
                 <span className="help-center-category-count">
@@ -164,9 +160,7 @@ export function HelpCategoryView({ category }: { category: HelpCategory }) {
     <div className="help-center-view">
       <Breadcrumb items={[{ id: 'home', label: '도움말 홈', href: helpHref() }, { id: category.id, label: category.label }]} />
       <header className="help-center-view-head">
-        <span className="help-center-category-icon" aria-hidden="true">
-          <Icon name={category.icon} size={20} />
-        </span>
+        <IconTile name={category.icon} size="md" className="help-center-category-icon" />
         <div>
           <h1 className="help-center-title" tabIndex={-1} data-help-title>
             {category.label}

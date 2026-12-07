@@ -38,26 +38,6 @@
   line-height: var(--nw-text-3xl-leading);
 }
 
-/* 분류 아이콘 — 분류색 짝(바탕 soft · 글자 strong). 설정 줄은 회색 */
-.mb-spending-cat-icon {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: var(--nw-radius-round);
-  background: var(--mb-spending-cat, var(--nw-elevated));
-  color: var(--mb-spending-cat-ink, var(--nw-ink-muted));
-}
-.mb-spending-cat-icon[data-size='sm'] {
-  width: 32px;
-  height: 32px;
-}
-.mb-spending-cat-icon[data-size='lg'] {
-  width: 56px;
-  height: 56px;
-}
-
 /* ---- 달 넘기기 · 합계(강조 상자) ------------------------------------------------------------ */
 .mb-spending-month {
   display: flex;

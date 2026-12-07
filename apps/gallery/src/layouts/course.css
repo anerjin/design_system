@@ -1374,31 +1374,6 @@
   border-color: color-mix(in srgb, var(--nw-error) 40%, transparent);
   background: color-mix(in srgb, var(--nw-error) 6%, var(--nw-card));
 }
-.course-resource-icon {
-  display: grid;
-  flex-shrink: 0;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: var(--nw-radius-sm);
-  background: var(--nw-elevated);
-}
-/* 자료 종류마다 분류색 — 상태색(빨강 · 파랑)은 받기 실패 같은 상태에만 남긴다(아래 error가 이긴다) */
-.course-resource-icon[data-kind='pdf'] {
-  color: var(--nw-cat-4-strong);
-}
-.course-resource-icon[data-kind='zip'] {
-  color: var(--nw-cat-2-strong);
-}
-.course-resource-icon[data-kind='fig'] {
-  color: var(--nw-cat-5-strong);
-}
-.course-resource-icon[data-kind='link'] {
-  color: var(--nw-cat-3-strong);
-}
-.course-resource[data-state='error'] .course-resource-icon {
-  color: var(--nw-error-strong);
-}
 .course-resource-meta {
   display: grid;
   flex: 1;

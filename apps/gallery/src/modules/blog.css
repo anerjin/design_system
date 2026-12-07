@@ -178,16 +178,6 @@
   padding: 12px;
   background-color: var(--nw-elevated);
 }
-.blog-cover-icon {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: var(--nw-radius-sm);
-  background: var(--nw-card);
-  color: var(--nw-ink);
-  box-shadow: var(--nw-shadow-sm);
-}
 .blog-cover--stripes {
   background: repeating-linear-gradient(135deg, var(--nw-surface) 0 10px, var(--nw-elevated) 10px 20px);
 }

@@ -1,6 +1,6 @@
 import './chat.css';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Avatar, Badge, Button, ChatBubble, EmptyState, Icon, Loading, ShimmeringText, cx } from '@neowave/core';
+import { Avatar, Badge, Button, ChatBubble, EmptyState, Icon, IconTile, Loading, ShimmeringText, cx } from '@neowave/core';
 import { fileSize } from '../shared/format';
 import { newId } from '../shared/ids';
 import { clock } from '../shared/time';
@@ -330,9 +330,7 @@ export function ChatMessages({ conversation: active, typing, onRetry, onGreet }:
                 >
                   {message.file ? (
                     <span className="chat-file">
-                      <span className="chat-file-icon" aria-hidden="true">
-                        <Icon name="file" size={16} />
-                      </span>
+                      <IconTile name="file" size="sm" />
                       <span className="chat-file-body">
                         <strong>{message.file.name}</strong>
                         <span>{fileSize(message.file.size)}</span>

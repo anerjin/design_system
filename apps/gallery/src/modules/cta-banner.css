@@ -316,13 +316,6 @@
 }
 .cta-banner-strip-icon {
   grid-area: icon;
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border: var(--nw-border-width) solid var(--nw-line);
-  border-radius: var(--nw-radius-sm);
-  background: var(--nw-card);
 }
 .cta-banner-strip-text {
   grid-area: text;

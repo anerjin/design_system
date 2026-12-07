@@ -11,6 +11,7 @@ import {
   DescriptionList,
   EmptyState,
   Icon,
+  IconTile,
   List,
   Modal,
   Progress,
@@ -254,9 +255,7 @@ export function BankHomeScreen() {
       <MobileBody>
         <MobileSection emphasis aria-label={`${account.name} 잔액`}>
           <div className="mb-bank-home-hero">
-            <span className="mb-bank-home-icon" data-size="lg">
-              <Icon name={account.icon} size={24} />
-            </span>
+            <IconTile name={account.icon} size="xl" shape="circle" tone="ink" className="mb-bank-home-icon" />
             {account.number && (
               <span className="mb-bank-home-number">
                 {account.number}
@@ -418,9 +417,7 @@ export function BankHomeScreen() {
             items={FINANCE_ACCOUNTS.map((item) => ({
               id: item.id,
               leading: (
-                <span className="mb-bank-home-icon">
-                  <Icon name={item.icon} size={18} />
-                </span>
+                <IconTile name={item.icon} size="md" shape="circle" />
               ),
               content: item.name,
               description: item.card ? item.type : (item.number ?? item.type),
@@ -511,8 +508,6 @@ export function BankHomeScreen() {
 
 function ListIcon({ name }: { name: IconName }) {
   return (
-    <span className="mb-bank-home-icon" data-size="sm">
-      <Icon name={name} size={16} />
-    </span>
+    <IconTile name={name} size="sm" shape="circle" />
   );
 }

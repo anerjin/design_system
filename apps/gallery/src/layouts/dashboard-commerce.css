@@ -419,16 +419,6 @@
   align-items: center;
   gap: 12px;
 }
-.commerce-product-icon {
-  display: grid;
-  flex-shrink: 0;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: var(--nw-radius-md);
-  background: var(--nw-elevated);
-  color: var(--nw-ink-muted);
-}
 .commerce-products li > div {
   flex: 1;
   min-width: 0;

@@ -1,6 +1,6 @@
 import './stats-band.css';
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
-import { Badge, Button, CountingNumber, Divider, Icon, Join, SectionHeading, SlidingNumber, type IconName } from '@neowave/core';
+import { Badge, Button, CountingNumber, Divider, Icon, IconTile, Join, SectionHeading, SlidingNumber, type IconName } from '@neowave/core';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { formatNumber } from '../shared/format';
 import { prefersReducedMotion } from '../shared/motion';
@@ -208,9 +208,7 @@ function StatCell({
       style={{ '--stats-band-i': index } as CSSProperties}
     >
       <dt className="stats-band-label">
-        <span className="stats-band-icon" aria-hidden="true">
-          <Icon name={icon} size={16} />
-        </span>
+        <IconTile name={icon} size="xs" tone="ink" />
         {label}
       </dt>
       <dd className="stats-band-figure">

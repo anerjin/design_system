@@ -490,14 +490,6 @@
   border-style: dashed;
   background: transparent;
 }
-.landing-agency-hiring-icon {
-  display: grid;
-  place-items: center;
-  width: 64px;
-  height: 64px;
-  border-radius: var(--nw-radius-tile);
-  background: var(--nw-surface);
-}
 .landing-agency-hiring > :last-child {
   margin-top: 12px;
 }
@@ -590,13 +582,6 @@
   color: var(--nw-ink-muted);
 }
 .landing-agency-sent-icon {
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  border-radius: var(--nw-radius-round);
-  background: color-mix(in srgb, var(--nw-success) 16%, transparent);
-  color: var(--nw-success-strong);
   animation: nw-pop var(--nw-spring-bounce) 120ms both;
 }
 .landing-agency-sent-summary {

@@ -889,15 +889,6 @@
   scale: 1;
   translate: 0 0;
 }
-.landing-product-toast-icon {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: var(--nw-success);
-  color: var(--nw-success-content);
-}
 
 @container landing-product (max-width: 980px) {
   .landing-product-body {

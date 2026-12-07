@@ -8,6 +8,7 @@ import {
   Checkbox,
   FieldsetHint,
   Icon,
+  IconTile,
   Input,
   Kbd,
   Progress,
@@ -229,9 +230,7 @@ export function QuizModule({
       <StepPanel step={phase === 'question' ? `${round}-${question?.id}` : `${phase}-${round}`} direction={direction}>
         {phase === 'intro' && (
           <div className="quiz-intro">
-            <span className="quiz-intro-icon" aria-hidden="true">
-              <Icon name="graduation-cap" size={22} />
-            </span>
+            <IconTile name="graduation-cap" size="md" tone="ink" />
             <h3 className="step-panel-title">{title}</h3>
             <p className="module-muted">{description}</p>
             <ul className="quiz-facts">
