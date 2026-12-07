@@ -93,7 +93,6 @@ export function LoginForm({
       <Button
         variant="link"
         inline
-        className="login-text-action"
         disabled={status === 'pending' || leaving}
         onClick={() => switchMode(mode === 'login' ? 'signup' : 'login', true)}
       >

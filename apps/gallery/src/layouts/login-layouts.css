@@ -45,10 +45,6 @@
 }
 /* The form, sign-up, reset and their states are the modules (SignInModule, SignUpModule, PasswordResetModule);
    this file adds only the card heading, the switch line and how a view enters. */
-.login-text-action.nw-button {
-  color: var(--nw-ink);
-  font-weight: 600;
-}
 .login-switch {
   margin: 0;
   color: var(--nw-ink-muted);

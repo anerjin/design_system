@@ -468,11 +468,6 @@
   display: grid;
   gap: 4px;
 }
-/* Button link inline: the row title reads as ink, not the link tone */
-.dashboard-project-name > .nw-button {
-  color: var(--nw-ink);
-  font-weight: 600;
-}
 .dashboard-project-name > span {
   color: var(--nw-ink-muted);
   font-size: var(--nw-text-xs);

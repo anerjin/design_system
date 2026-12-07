@@ -45,11 +45,11 @@ export function LoginType3() {
         footer={
           <>
             계속하면{' '}
-            <Button variant="link" size="xs" className="login-text-action" onClick={() => openPolicy('이용약관')}>
+            <Button variant="link" size="xs" onClick={() => openPolicy('이용약관')}>
               이용약관
             </Button>{' '}
             및{' '}
-            <Button variant="link" size="xs" className="login-text-action" onClick={() => openPolicy('개인정보 처리방침')}>
+            <Button variant="link" size="xs" onClick={() => openPolicy('개인정보 처리방침')}>
               개인정보 처리방침
             </Button>
             에 동의하게 됩니다.
