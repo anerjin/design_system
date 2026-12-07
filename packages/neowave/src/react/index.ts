@@ -162,7 +162,7 @@ export { AppBar, AppBarAction } from './AppBar';
 export type { AppBarProps, AppBarActionProps, AppBarAlign, AppBarDivider, AppBarTitleTag } from './AppBar';
 
 export { Breadcrumb } from './Breadcrumb';
-export type { BreadcrumbProps, BreadcrumbItem, BreadcrumbSeparator } from './Breadcrumb';
+export type { BreadcrumbProps, BreadcrumbItem, BreadcrumbSeparator, BreadcrumbOverflow } from './Breadcrumb';
 
 export { Dock } from './Dock';
 export type { DockProps, DockItem, DockVariant, DockLabels } from './Dock';

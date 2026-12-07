@@ -12,7 +12,7 @@ const nextFrame = () => act(() => new Promise<void>((resolve) => requestAnimatio
 describe('Breadcrumb', () => {
   it('기본은 꺾쇠, separator마다 리터럴 클래스 하나', () => {
     const { container, rerender } = render(<Breadcrumb items={deep} />);
-    expect(container.firstElementChild?.className).toBe('nw-breadcrumb nw-breadcrumb--sm nw-breadcrumb--chevron');
+    expect(container.firstElementChild?.className).toBe('nw-breadcrumb nw-breadcrumb--sm nw-breadcrumb--chevron nw-breadcrumb--scroll');
     rerender(<Breadcrumb items={deep} separator="slash" />);
     expect(container.firstElementChild?.classList.contains('nw-breadcrumb--slash')).toBe(true);
   });
@@ -32,4 +32,13 @@ describe('Breadcrumb', () => {
     render(<Breadcrumb items={deep.slice(0, 3)} maxItems={3} />);
     expect(screen.queryByRole('button')).toBeNull();
   });
+
+  it('overflow마다 리터럴 클래스 하나, 이름은 자를 수 있는 글 칸에', () => {
+    const { container, rerender } = render(<Breadcrumb items={deep} overflow="truncate" />);
+    expect(container.firstElementChild?.classList.contains('nw-breadcrumb--truncate')).toBe(true);
+    expect(container.querySelector('[aria-current="page"] > .nw-breadcrumb__text')).not.toBeNull();
+    rerender(<Breadcrumb items={deep} overflow="wrap" />);
+    expect(container.firstElementChild?.classList.contains('nw-breadcrumb--wrap')).toBe(true);
+  });
 });
+

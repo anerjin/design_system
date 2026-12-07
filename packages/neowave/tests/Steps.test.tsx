@@ -30,4 +30,11 @@ describe('Steps', () => {
     expect(screen.getByText(', 서류 대기').className).toBe('nw-sr-only');
     expect(screen.getByText(', 실패')).toBeTruthy();
   });
+
+  it('xs · auto도 리터럴 클래스 하나', () => {
+    const { container, rerender } = render(<Steps steps={['하나']} size="xs" />);
+    expect(container.firstElementChild?.className).toBe('nw-steps nw-steps--horizontal nw-steps--xs');
+    rerender(<Steps steps={['하나']} size="auto" />);
+    expect(container.firstElementChild?.className).toBe('nw-steps nw-steps--horizontal nw-steps--auto');
+  });
 });

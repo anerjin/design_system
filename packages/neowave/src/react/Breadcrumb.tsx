@@ -19,6 +19,15 @@ const SEPARATOR: Record<BreadcrumbSeparator, string> = {
   dot: 'nw-breadcrumb--dot',
 };
 
+/** 경로가 줄보다 길 때 — 가로 스크롤 · 줄바꿈 · 줄여 자르기 */
+export type BreadcrumbOverflow = 'scroll' | 'wrap' | 'truncate';
+
+const OVERFLOW: Record<BreadcrumbOverflow, string> = {
+  scroll: 'nw-breadcrumb--scroll',
+  wrap: 'nw-breadcrumb--wrap',
+  truncate: 'nw-breadcrumb--truncate',
+};
+
 export interface BreadcrumbItem {
   /** 고유 식별자 */
   id: string;
@@ -69,6 +78,13 @@ export interface BreadcrumbProps extends React.HTMLAttributes<HTMLElement> {
    * @default (count) => `경로 ${count}개 더 보기`
    */
   expandLabel?: (count: number) => string;
+
+  /**
+   * 경로가 줄보다 길 때. scroll은 가로로 스크롤, wrap은 다음 줄로 넘김,
+   * truncate는 줄이며 자르기 — 위 항목부터 줄고, 현재 페이지는 끝에 …로(머리 줄 · 도구 막대 안)
+   * @default 'scroll'
+   */
+  overflow?: BreadcrumbOverflow;
 }
 
 /**
@@ -76,7 +92,7 @@ export interface BreadcrumbProps extends React.HTMLAttributes<HTMLElement> {
  *
  * 구분자는 CSS가 그린다 — 모양만 `separator`로 고른다(꺾쇠 · 빗금 · 점).
  * 경로가 길면 `maxItems`로 가운데를 '…' 버튼으로 접는다(누르면 그 자리에서 펼친다).
- * 항목이 넘치면 가로 스크롤되며, `max-width`를 주면(`style={{ maxWidth: '20rem' }}`) 폭을 제한할 수 있다.
+ * 항목이 넘치면 가로 스크롤되며(`overflow`로 줄바꿈 · 줄여 자르기), `max-width`를 주면(`style={{ maxWidth: '20rem' }}`) 폭을 제한할 수 있다.
  *
  * @example
  * ```tsx
@@ -96,6 +112,7 @@ export const Breadcrumb = forwardRef<HTMLElement, BreadcrumbProps>(({
   maxItems,
   itemsBeforeCollapse = 1,
   expandLabel = (count) => `경로 ${count}개 더 보기`,
+  overflow = 'scroll',
   className,
   'aria-label': ariaLabel = '경로',
   ...props
@@ -131,12 +148,12 @@ export const Breadcrumb = forwardRef<HTMLElement, BreadcrumbProps>(({
         {item.href && !isLast ? (
           <a href={item.href} className="nw-breadcrumb__link" onClick={item.onClick}>
             {item.icon}
-            {item.label}
+            <span className="nw-breadcrumb__text">{item.label}</span>
           </a>
         ) : (
           <>
             {item.icon}
-            {item.label}
+            <span className="nw-breadcrumb__text">{item.label}</span>
           </>
         )}
       </li>
@@ -147,7 +164,7 @@ export const Breadcrumb = forwardRef<HTMLElement, BreadcrumbProps>(({
     <nav
       ref={ref}
       aria-label={ariaLabel}
-      className={cx('nw-breadcrumb', SIZE[size], SEPARATOR[separator], className)}
+      className={cx('nw-breadcrumb', SIZE[size], SEPARATOR[separator], OVERFLOW[overflow], className)}
       {...props}
     >
       <ul ref={listRef} className="nw-breadcrumb__list">

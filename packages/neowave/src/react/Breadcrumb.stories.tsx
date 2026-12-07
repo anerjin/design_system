@@ -24,6 +24,12 @@ const meta: Meta<typeof Breadcrumb> = {
           description: "넘으면 가운데를 '…' 버튼으로 접는다. 누르면 그 자리에서 펼치고 포커스는 펼친 첫 항목으로",
         },
         { name: 'expandLabel', type: '(count) => string', defaultValue: '`경로 ${count}개 더 보기`' },
+        {
+          name: 'overflow',
+          type: "'scroll' | 'wrap' | 'truncate'",
+          defaultValue: "'scroll'",
+          description: '길 때 — 가로 스크롤 · 다음 줄로 · 줄여 자르기(위 항목부터 줄고 현재 페이지는 …)',
+        },
       ],
     },
   },
@@ -74,19 +80,22 @@ export const WithIcons: Story = {
   ),
 };
 
-/** 항목이 넘치면 가로 스크롤된다. `className`으로 폭을 제한한다 */
+const LONG_TRAIL = [
+  { id: '1', label: '아주 긴 최상위 경로', href: '/' },
+  { id: '2', label: '두 번째 단계', href: '/2' },
+  { id: '3', label: '세 번째 단계', href: '/3' },
+  { id: '4', label: '네 번째 단계', href: '/4' },
+  { id: '5', label: '현재 페이지 제목이 아주 긴 문서' },
+];
+
+/** 넘칠 때 — 기본은 가로 스크롤, `overflow="wrap"`은 다음 줄로, `"truncate"`는 위 항목부터 줄이고 현재 페이지는 …로 */
 export const Overflow: Story = {
   render: () => (
-    <Breadcrumb
-      className="ex-max-xs"
-      items={[
-        { id: '1', label: '아주 긴 최상위 경로', href: '/' },
-        { id: '2', label: '두 번째 단계', href: '/2' },
-        { id: '3', label: '세 번째 단계', href: '/3' },
-        { id: '4', label: '네 번째 단계', href: '/4' },
-        { id: '5', label: '현재 페이지' },
-      ]}
-    />
+    <div className="ex-stack ex-gap-4 ex-max-xs">
+      <Breadcrumb items={LONG_TRAIL} />
+      <Breadcrumb items={LONG_TRAIL} overflow="wrap" />
+      <Breadcrumb items={LONG_TRAIL} overflow="truncate" />
+    </div>
   ),
 };
 

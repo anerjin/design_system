@@ -9,6 +9,9 @@
  *   .nw-breadcrumb--chevron | --slash | --dot   separator drawn by ::before (default chevron)
  *   .nw-breadcrumb__more      '…' button standing in for the collapsed middle (maxItems)
  *   [data-revealed]           items the '…' button just revealed — they fade in (nw-fade-in)
+ *   .nw-breadcrumb__text      the label (an ellipsis box under --truncate)
+ *   .nw-breadcrumb--scroll | --wrap | --truncate   overflow: scroll sideways (default) | wrap to the next line |
+ *                             shrink — ancestors give way first, the current page ends in …
  */
 @layer components {
   .nw-breadcrumb {
@@ -143,4 +146,38 @@
   .nw-breadcrumb__item[data-revealed] {
     animation: nw-fade-in var(--nw-transition-base);
   }
+
+  /* ---- Overflow: wrap ---------------------------------------------------- */
+  .nw-breadcrumb--wrap {
+    overflow: visible;
+  }
+  .nw-breadcrumb--wrap .nw-breadcrumb__list {
+    flex-wrap: wrap;
+    row-gap: 0.125rem;
+  }
+
+  /* ---- Overflow: truncate ------------------------------------------------ */
+  .nw-breadcrumb--truncate {
+    min-width: 0;
+    overflow: visible;
+  }
+  /* Ancestors shrink four times faster than the current page; the focus ring may paint past the clip */
+  .nw-breadcrumb--truncate .nw-breadcrumb__item {
+    flex-shrink: 4;
+    min-width: 0;
+    overflow: clip;
+    overflow-clip-margin: calc(var(--nw-focus-width) + var(--nw-focus-offset));
+  }
+  .nw-breadcrumb--truncate .nw-breadcrumb__item[aria-current='page'] {
+    flex-shrink: 1;
+  }
+  .nw-breadcrumb--truncate .nw-breadcrumb__link {
+    min-width: 0;
+  }
+  .nw-breadcrumb--truncate .nw-breadcrumb__text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 }
+

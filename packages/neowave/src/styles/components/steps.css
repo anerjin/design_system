@@ -10,6 +10,8 @@
  *   .nw-steps__step--icon            marker is the .nw-steps__icon element instead of ::after
  *   .nw-steps__icon / __label / __description (small line under the label)
  *   .nw-steps--sm                    1.5rem marker, 13px text (inside a card or side pane)
+ *   .nw-steps--xs                    1.125rem marker (a checklist inside an answer or a list)
+ *   .nw-steps--auto                  fills its row; a size container (nw-steps) that turns sm below 26rem
  *   .nw-steps__step--error | --warning   status tone on that step (--_tone), marker shows '!'
  *   .nw-steps__step--loading         marker holds a spinner (nw-loading, reduced: its own fallback)
  *
@@ -242,4 +244,56 @@
   .nw-steps__step--error > .nw-steps__label {
     color: var(--nw-error-strong);
   }
+
+  /* ---- Extra small: checklist ------------------------------------------ */
+  .nw-steps--xs {
+    --_marker: 1.125rem;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+  .nw-steps--xs > .nw-steps__step {
+    row-gap: 0.375rem;
+    min-width: 3.5rem;
+  }
+  .nw-steps--xs > .nw-steps__step::after,
+  .nw-steps--xs > .nw-steps__step > .nw-steps__icon {
+    border-width: var(--nw-border-width);
+    font-size: 0.625rem;
+  }
+  .nw-steps--xs > .nw-steps__step[aria-current='step']::after,
+  .nw-steps--xs > .nw-steps__step[aria-current='step'] > .nw-steps__icon {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--_tone) 18%, transparent);
+  }
+  .nw-steps--xs > .nw-steps__step > .nw-steps__icon > .nw-loading {
+    --_size: 0.75rem;
+  }
+  .nw-steps--xs.nw-steps--vertical > .nw-steps__step {
+    grid-template-rows: minmax(1.625rem, auto);
+    column-gap: 0.5rem;
+  }
+
+  /* ---- Auto: md, sm when its own row is narrow ------------------------- */
+  .nw-steps--auto {
+    container: nw-steps / inline-size;
+    display: grid;
+    width: 100%;
+  }
+  @container nw-steps (max-width: 26rem) {
+    .nw-steps--auto > .nw-steps__step {
+      --_marker: 1.5rem;
+      row-gap: 0.5rem;
+      min-width: 4.5rem;
+      font-size: 0.8125rem;
+      line-height: 1.4;
+    }
+    .nw-steps--auto > .nw-steps__step::after,
+    .nw-steps--auto > .nw-steps__step > .nw-steps__icon {
+      font-size: 0.6875rem;
+    }
+    .nw-steps--auto.nw-steps--vertical > .nw-steps__step {
+      grid-template-rows: minmax(2.75rem, auto);
+      column-gap: 0.625rem;
+    }
+  }
 }
+

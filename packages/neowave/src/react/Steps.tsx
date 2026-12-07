@@ -23,8 +23,8 @@ const DIRECTION: Record<StepsDirection, string> = {
 /** 단계의 따로 된 상태 — 실패 · 확인이 필요함 · 하는 중 */
 export type StepStatus = 'error' | 'warning' | 'loading';
 
-/** 크기 — sm은 카드 · 옆 칸 안의 작은 진행 표시 */
-export type StepsSize = 'sm' | 'md';
+/** 크기 — sm은 카드 · 옆 칸 안, xs는 답변 · 목록 안의 작은 체크리스트, auto는 제 폭에 맞춰 md ↔ sm */
+export type StepsSize = 'xs' | 'sm' | 'md' | 'auto';
 
 const STATUS: Record<StepStatus, string> = {
   error: 'nw-steps__step--error',
@@ -40,8 +40,10 @@ const STATUS_LABEL: Record<StepStatus, string> = {
 };
 
 const SIZE: Record<StepsSize, string> = {
+  xs: 'nw-steps--xs',
   sm: 'nw-steps--sm',
   md: 'nw-steps--md',
+  auto: 'nw-steps--auto',
 };
 
 export interface StepItem {
@@ -89,7 +91,8 @@ export interface StepsProps extends React.HTMLAttributes<HTMLUListElement> {
    */
   direction?: StepsDirection;
   /**
-   * 크기 — sm은 원 1.5rem · 13px 글자(카드 · 옆 칸 안)
+   * 크기 — sm은 원 1.5rem · 13px 글자(카드 · 옆 칸 안), xs는 원 1.125rem(답변 · 목록 안의 체크리스트).
+   * auto는 줄 폭을 채우고, 그 폭이 26rem보다 좁으면 sm으로 줄인다(자기 폭을 재는 컨테이너 쿼리)
    * @default 'md'
    */
   size?: StepsSize;

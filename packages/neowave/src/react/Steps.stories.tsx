@@ -22,7 +22,12 @@ const meta: Meta<typeof Steps> = {
         { name: 'currentStep', type: 'number', defaultValue: '0', description: '0부터 시작' },
         { name: 'color', type: 'neutral | primary | … | error', description: '완료 단계 색. 없으면 테마의 선택 색(selected)' },
         { name: 'direction', type: 'horizontal | vertical', defaultValue: 'horizontal' },
-        { name: 'size', type: "'sm' | 'md'", defaultValue: "'md'", description: 'sm은 원 1.5rem · 13px(카드 · 옆 칸)' },
+        {
+          name: 'size',
+          type: "'xs' | 'sm' | 'md' | 'auto'",
+          defaultValue: "'md'",
+          description: 'sm 원 1.5rem(카드 · 옆 칸) · xs 원 1.125rem(답변 안 체크리스트) · auto는 줄 폭을 채우고 26rem보다 좁으면 sm',
+        },
         { name: 'StepItem.description', type: 'ReactNode', description: '라벨 아래 작은 줄(날짜 · 걸린 시간)' },
         {
           name: 'StepItem.status / statusLabel',
@@ -145,6 +150,29 @@ export const Status: Story = {
         currentStep={1}
         steps={['계정 만들기', { label: '본인 확인', status: 'warning', description: '서류를 기다리는 중' }, '결제 수단', '완료']}
       />
+    </div>
+  ),
+};
+
+/** `size="xs"` — 답변 안의 작은 체크리스트 · `size="auto"` — 좁은 카드에서 저절로 sm */
+export const Compact: Story = {
+  render: () => (
+    <div className="ex-stack ex-gap-6">
+      <Steps
+        direction="vertical"
+        size="xs"
+        currentStep={2}
+        aria-label="진행 단계"
+        steps={[
+          { label: '요청 읽기', content: <Icon name="check" size={11} /> },
+          { label: '파일 구조 정하기', content: <Icon name="check" size={11} /> },
+          { label: '코드 쓰기', status: 'loading' },
+          '미리보기 만들기',
+        ]}
+      />
+      <div style={{ width: 300, padding: 12, border: '1px dashed var(--nw-line-strong)', borderRadius: 8 }}>
+        <Steps size="auto" currentStep={2} steps={['주문', '결제', '출고', '배송 중', '도착']} />
+      </div>
     </div>
   ),
 };
