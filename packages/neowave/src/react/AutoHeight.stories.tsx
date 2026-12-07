@@ -14,6 +14,9 @@ const meta: Meta<typeof AutoHeight> = {
       cssClass: 'nw-auto-height',
       props: [
         { name: 'children', type: 'ReactNode', description: '높이를 따라갈 내용' },
+        { name: 'axis', type: "'height' | 'width' | 'both'", defaultValue: "'height'", description: '따라갈 크기 — width · both는 내용 폭만큼(줄바꿈 없음)' },
+        { name: 'contentKey', type: 'Key', description: '바꾸면 새 내용이 enter 모양으로 나타난다(단계 · 탭 · 결과)' },
+        { name: 'enter', type: "'fade' | 'rise'", defaultValue: "'fade'", description: 'contentKey가 바뀔 때 나타나는 모양' },
         { name: '...props', type: 'HTMLAttributes<HTMLDivElement>', description: '바깥 상자에 그대로 전달' },
       ],
     },
@@ -76,6 +79,59 @@ export const GrowingList: Story = {
           </ul>
         </AutoHeight>
       </div>
+    );
+  },
+};
+
+const STEPS = [
+  { title: '1. 계정 만들기', body: '이메일과 비밀번호만 있으면 됩니다.' },
+  {
+    title: '2. 팀 초대하기',
+    body: '함께 일할 사람의 이메일을 적으면 초대장이 갑니다. 초대받은 사람은 링크를 눌러 바로 들어올 수 있고, 나중에 권한을 바꿀 수 있어요.',
+  },
+  { title: '3. 첫 프로젝트', body: '템플릿을 고르거나 빈 프로젝트로 시작하세요.' },
+];
+
+/** contentKey + enter="rise" — 단계를 넘기면 높이가 따라가고 새 내용이 아래에서 올라온다 */
+export const Steps: Story = {
+  render: function StepsStory() {
+    const [step, setStep] = useState(0);
+    const current = STEPS[step];
+    return (
+      <div className="ex-stack ex-gap-3 ex-max-sm">
+        <AutoHeight contentKey={step} enter="rise" className="ex-card">
+          <strong className="ex-text-sm">{current.title}</strong>
+          <p className="ex-note" style={{ marginTop: '6px' }}>{current.body}</p>
+        </AutoHeight>
+        <div className="ex-row ex-gap-2">
+          <Button size="sm" variant="surface" disabled={step === 0} onClick={() => setStep((s) => s - 1)}>
+            이전
+          </Button>
+          <Button size="sm" color="primary" disabled={step === STEPS.length - 1} onClick={() => setStep((s) => s + 1)}>
+            다음
+          </Button>
+        </div>
+      </div>
+    );
+  },
+};
+
+/** axis="width" — 버튼 문구가 바뀌면 폭이 부드럽게 따라간다 */
+export const Width: Story = {
+  render: function WidthStory() {
+    const [copied, setCopied] = useState(false);
+    return (
+      <Button
+        variant="surface"
+        onClick={() => {
+          setCopied(true);
+          setTimeout(() => setCopied(false), 1600);
+        }}
+      >
+        <AutoHeight axis="width" contentKey={copied ? 'done' : 'idle'}>
+          {copied ? '링크를 복사했어요' : '복사'}
+        </AutoHeight>
+      </Button>
     );
   },
 };

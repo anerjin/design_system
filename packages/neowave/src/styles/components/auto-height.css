@@ -5,10 +5,32 @@
  * spring. [data-ready] skips the first measurement; [data-animating] clips only while the
  * height moves so focus rings and popovers are not cut off at rest.
  * --nw-transition-height is 0s under reduced motion: the height jumps (no layout movement).
+ *
+ * --width / --both: the box is inline-block and the content keeps its max-content width, so the
+ *   measured width is the text's own (button labels, chips); width uses the same size transition.
+ * __swap (contentKey): a keyed child re-mounts on every key change and enters from @starting-style —
+ *   opacity, plus a short rise (× --nw-motion) with --enter-rise. Only after [data-ready], so the
+ *   first paint does not fade in.
  */
 @layer components {
   .nw-auto-height[data-ready] {
     transition: height var(--nw-transition-height);
+  }
+
+  .nw-auto-height--width,
+  .nw-auto-height--both {
+    display: inline-block;
+    vertical-align: top;
+  }
+
+  .nw-auto-height--width[data-ready] {
+    transition: width var(--nw-transition-height);
+  }
+
+  .nw-auto-height--both[data-ready] {
+    transition:
+      height var(--nw-transition-height),
+      width var(--nw-transition-height);
   }
 
   .nw-auto-height[data-animating] {
@@ -18,5 +40,26 @@
   /* flow-root keeps child margins inside the measured box */
   .nw-auto-height__content {
     display: flow-root;
+  }
+
+  .nw-auto-height--width > .nw-auto-height__content,
+  .nw-auto-height--both > .nw-auto-height__content {
+    width: max-content;
+  }
+
+  .nw-auto-height__swap {
+    transition:
+      opacity var(--nw-duration-base) var(--nw-ease-out),
+      translate var(--nw-duration-base) var(--nw-ease-out);
+  }
+
+  @starting-style {
+    .nw-auto-height[data-ready] .nw-auto-height__swap {
+      opacity: 0;
+    }
+
+    .nw-auto-height--enter-rise[data-ready] .nw-auto-height__swap {
+      translate: 0 calc(8px * var(--nw-motion));
+    }
   }
 }

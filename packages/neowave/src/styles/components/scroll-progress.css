@@ -5,14 +5,29 @@
  *    @supports (animation-timeline: scroll()) and (prefers-reduced-motion: no-preference).
  *  - Otherwise (no support, reduced motion, or a container target) the component writes
  *    --_progress (0..1) from a scroll listener + rAF. It is a direct mapping, never transitioned.
- * Decorative: the component sets aria-hidden.
+ * Sizes: --xs 2px · sm 3px (default) · --md 5px for the bar; 32 · 44 · 56px for the ring.
+ * --ring: an SVG circle (pathLength 1) whose dash offset is 1 − progress, started at 12 o'clock.
+ *   Fixed rings sit in the bottom-end corner; __center holds children (a back-to-top button) and
+ *   takes pointer events again.
+ * Decorative: the component sets aria-hidden (only on the ring drawing when children are given).
  */
 @layer components {
   .nw-scroll-progress {
     --_size: 3px;
+    --_diameter: 44px;
 
     height: var(--_size);
     pointer-events: none;
+  }
+
+  .nw-scroll-progress--xs {
+    --_size: 2px;
+    --_diameter: 32px;
+  }
+
+  .nw-scroll-progress--md {
+    --_size: 5px;
+    --_diameter: 56px;
   }
 
   .nw-scroll-progress--fixed {
@@ -39,10 +54,65 @@
     transform-origin: 100% 50%;
   }
 
+  /* ring */
+  .nw-scroll-progress--ring {
+    display: inline-grid;
+    place-items: center;
+    width: var(--_diameter);
+    height: var(--_diameter);
+  }
+
+  .nw-scroll-progress--ring.nw-scroll-progress--fixed {
+    inset: auto;
+    inset-block-end: 24px;
+    inset-inline-end: 24px;
+  }
+
+  .nw-scroll-progress--ring.nw-scroll-progress--inline {
+    width: var(--_diameter);
+  }
+
+  .nw-scroll-progress__ring {
+    grid-area: 1 / 1;
+    width: 100%;
+    height: 100%;
+    rotate: -90deg;
+    overflow: visible;
+  }
+
+  .nw-scroll-progress__track,
+  .nw-scroll-progress__value {
+    fill: none;
+    stroke-width: 3;
+  }
+
+  .nw-scroll-progress__track {
+    stroke: var(--nw-line);
+  }
+
+  .nw-scroll-progress__value {
+    stroke: var(--nw-selected);
+    stroke-linecap: round;
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: calc(1 - var(--_progress, 0));
+  }
+
+  .nw-scroll-progress__center {
+    grid-area: 1 / 1;
+    display: grid;
+    place-items: center;
+    pointer-events: auto;
+  }
+
   @supports (animation-timeline: scroll()) {
     @media (prefers-reduced-motion: no-preference) {
       .nw-scroll-progress[data-source='root'] .nw-scroll-progress__bar {
         animation: nw-scroll-progress linear both;
+        animation-timeline: scroll(root block);
+      }
+
+      .nw-scroll-progress[data-source='root'] .nw-scroll-progress__value {
+        animation: nw-scroll-progress-ring linear both;
         animation-timeline: scroll(root block);
       }
     }
@@ -51,6 +121,14 @@
   @media (forced-colors: active) {
     .nw-scroll-progress__bar {
       background: Highlight;
+    }
+
+    .nw-scroll-progress__value {
+      stroke: Highlight;
+    }
+
+    .nw-scroll-progress__track {
+      stroke: CanvasText;
     }
   }
 }
@@ -61,5 +139,14 @@
   }
   to {
     scale: 1 1;
+  }
+}
+
+@keyframes nw-scroll-progress-ring {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
   }
 }

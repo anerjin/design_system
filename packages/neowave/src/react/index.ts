@@ -350,7 +350,7 @@ export type {
 /* Effects — 다른 컴포넌트에 얹어 쓰는 모션 효과 (opt-in)               */
 /* ------------------------------------------------------------------ */
 export { AutoHeight } from './AutoHeight';
-export type { AutoHeightProps } from './AutoHeight';
+export type { AutoHeightProps, AutoHeightAxis, AutoHeightEnter } from './AutoHeight';
 
 export { CountingNumber } from './CountingNumber';
 export type { CountingNumberProps } from './CountingNumber';
@@ -362,19 +362,19 @@ export { RotatingText } from './RotatingText';
 export type { RotatingTextProps, RotatingTextEffect, RotatingTextEmphasis } from './RotatingText';
 
 export { ScrollProgress } from './ScrollProgress';
-export type { ScrollProgressProps, ScrollProgressPosition } from './ScrollProgress';
+export type { ScrollProgressProps, ScrollProgressPosition, ScrollProgressVariant, ScrollProgressSize } from './ScrollProgress';
 
 export { ShimmeringText } from './ShimmeringText';
 export type { ShimmeringTextProps, ShimmeringTextTone, ShimmeringTextVariant } from './ShimmeringText';
 
 export { Shine } from './Shine';
-export type { ShineProps, ShineTrigger, ShineRadius } from './Shine';
+export type { ShineProps, ShineTrigger, ShineRadius, ShineVariant } from './Shine';
 
 export { SlidingNumber } from './SlidingNumber';
 export type { SlidingNumberProps } from './SlidingNumber';
 
 export { Tilt } from './Tilt';
-export type { TiltProps } from './Tilt';
+export type { TiltProps, TiltRadius } from './Tilt';
 
 export { TypingText } from './TypingText';
 export type { TypingTextProps, TypingTextCaret, TypingTextUnit } from './TypingText';

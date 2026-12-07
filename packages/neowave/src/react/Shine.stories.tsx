@@ -15,6 +15,7 @@ const meta: Meta<typeof Shine> = {
         { name: 'trigger', type: "'hover' | 'loop'", defaultValue: "'hover'", description: 'hover는 포인터·focus-visible, loop는 interval마다' },
         { name: 'interval', type: 'number', defaultValue: '5000', description: 'loop 간격(ms)' },
         { name: 'radius', type: "'none' | 'sm' | 'md' | 'lg' | 'xl' | 'pill'", defaultValue: "'lg'", description: '감싼 요소의 라운드와 맞춘다' },
+        { name: 'variant', type: "'sweep' | 'border' | 'spotlight'", defaultValue: "'sweep'", description: '사선 빛 띠 · 테두리를 도는 빛줄기 · 포인터 아래 은은한 빛(trigger 없음)' },
         { name: 'children', type: 'ReactNode', description: '빛을 얹을 요소' },
       ],
     },
@@ -69,6 +70,41 @@ export const OnDark: Story = {
       <Shine trigger="loop" interval={2500} radius="lg">
         <div className="ex-card ex-p-4 ex-text-sm">loop 카드</div>
       </Shine>
+    </div>
+  ),
+};
+
+/** variant="border" — 테두리를 따라 빛줄기가 돈다(loop는 계속, hover는 올렸을 때만) */
+export const Border: Story = {
+  parameters: { layout: 'padded' },
+  render: () => (
+    <div className="ex-row ex-gap-4">
+      <Shine variant="border" trigger="loop" radius="lg">
+        <div className="ex-card ex-p-4 ex-text-sm" style={{ width: '14rem' }}>
+          <strong>새 기능</strong>
+          <p className="ex-note">테두리를 따라 빛이 돌며 눈길을 끈다.</p>
+        </div>
+      </Shine>
+      <Shine variant="border" radius="pill">
+        <Button variant="surface">올려 보세요</Button>
+      </Shine>
+    </div>
+  ),
+};
+
+/** variant="spotlight" — 포인터 아래가 은은하게 밝아지는 카드 묶음 */
+export const Spotlight: Story = {
+  parameters: { layout: 'padded' },
+  render: () => (
+    <div className="ex-grid ex-gap-3" style={{ gridTemplateColumns: 'repeat(3, 12rem)' }}>
+      {['토큰', '모션', '테마'].map((label) => (
+        <Shine key={label} variant="spotlight" radius="lg">
+          <div className="ex-card ex-p-4" style={{ width: '100%' }}>
+            <strong className="ex-text-sm">{label}</strong>
+            <p className="ex-note">포인터를 움직여 보세요.</p>
+          </div>
+        </Shine>
+      ))}
     </div>
   ),
 };

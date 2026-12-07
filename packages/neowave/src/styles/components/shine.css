@@ -7,7 +7,17 @@
  * (the band is off-box at both ends) and every trigger replays from the start.
  * Light comes from mix-blend-mode: screen on a mid gray (--nw-tone-3), so it brightens dark
  * surfaces in both themes. Reduced motion: off.
+ *
+ * --border: a primary beam (::before, conic-gradient masked to a 1.5px ring) runs around the edge —
+ *   always with loop, on hover/focus with hover. The angle is a registered property (--_shine-angle).
+ * --spotlight: usePointerVars writes --_px/--_py; a faint ink glow sits under the pointer (no blend,
+ *   so it shows on light and dark surfaces). Fine pointers only.
  */
+@property --_shine-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
 @layer components {
   .nw-shine {
     --_radius: var(--nw-radius-box);
@@ -36,6 +46,53 @@
     translate: -100% 0;
   }
 
+  /* border: the sweep band is off; a beam circles the edge */
+  .nw-shine--border::after,
+  .nw-shine--spotlight::after {
+    translate: none;
+  }
+  .nw-shine--border::after {
+    display: none;
+  }
+  .nw-shine--border::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    padding: 1.5px;
+    border-radius: inherit;
+    background: conic-gradient(
+      from var(--_shine-angle),
+      transparent 0 70%,
+      var(--nw-primary) 88%,
+      transparent 100%
+    );
+    mask:
+      linear-gradient(var(--nw-ink), var(--nw-ink)) content-box exclude,
+      linear-gradient(var(--nw-ink), var(--nw-ink));
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--nw-transition-base);
+    animation: nw-shine-border 3s linear infinite paused;
+  }
+  .nw-shine--border.nw-shine--loop::before,
+  .nw-shine--border.nw-shine--hover:has(:focus-visible)::before {
+    opacity: 1;
+    animation-play-state: running;
+  }
+
+  /* spotlight: a glow under the pointer */
+  .nw-shine--spotlight::after {
+    background: radial-gradient(
+      circle 10rem at calc(var(--_px, 0.5) * 100%) calc(var(--_py, 0.5) * 100%),
+      color-mix(in srgb, var(--nw-ink) 9%, transparent),
+      transparent 100%
+    );
+    mix-blend-mode: normal;
+    opacity: 0;
+    transition: opacity var(--nw-transition-base);
+  }
+
   .nw-shine--radius-none { --_radius: 0; }
   .nw-shine--radius-sm { --_radius: var(--nw-radius-sm); }
   .nw-shine--radius-md { --_radius: var(--nw-radius-md); }
@@ -59,17 +116,32 @@
       translate: 100% 0;
       transition: translate calc(var(--nw-duration-slow) * 2) var(--nw-ease-in-out);
     }
+    .nw-shine--border.nw-shine--hover:hover::before {
+      opacity: 1;
+      animation-play-state: running;
+    }
+    .nw-shine--spotlight[data-pointer='in']::after {
+      opacity: 1;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .nw-shine::after {
+    .nw-shine::after,
+    .nw-shine::before {
       display: none;
     }
   }
 
   @media (forced-colors: active) {
-    .nw-shine::after {
+    .nw-shine::after,
+    .nw-shine::before {
       display: none;
     }
+  }
+}
+
+@keyframes nw-shine-border {
+  to {
+    --_shine-angle: 360deg;
   }
 }

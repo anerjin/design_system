@@ -1,9 +1,11 @@
 import React, { forwardRef, useEffect, useRef } from 'react';
-import { useReducedMotion } from './motion';
+import { usePointerVars, useReducedMotion } from './motion';
 import { useComposedRef } from './motion/shared';
 import { cx } from './utils';
 
 export type ShineTrigger = 'hover' | 'loop';
+/** sweep: 사선의 빛 띠가 쓸고 지나간다 · border: 테두리를 따라 빛줄기가 돈다 · spotlight: 포인터 아래가 은은하게 밝아진다 */
+export type ShineVariant = 'sweep' | 'border' | 'spotlight';
 export type ShineRadius = 'none' | 'sm' | 'md' | 'lg' | 'xl' | 'pill';
 
 export interface ShineProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -23,11 +25,22 @@ export interface ShineProps extends React.HTMLAttributes<HTMLDivElement> {
    * @default 'lg'
    */
   radius?: ShineRadius;
+  /**
+   * 빛의 모양. spotlight는 정밀 포인터(마우스 · 펜)에서만 보이고 trigger를 쓰지 않는다
+   * @default 'sweep'
+   */
+  variant?: ShineVariant;
 }
 
 const TRIGGER: Record<ShineTrigger, string> = {
   hover: 'nw-shine--hover',
   loop: 'nw-shine--loop',
+};
+
+const VARIANT: Record<ShineVariant, string | undefined> = {
+  sweep: undefined,
+  border: 'nw-shine--border',
+  spotlight: 'nw-shine--spotlight',
 };
 
 const RADIUS: Record<ShineRadius, string> = {
@@ -55,6 +68,7 @@ export const Shine = forwardRef<HTMLDivElement, ShineProps>(({
   trigger = 'hover',
   interval = 5000,
   radius = 'lg',
+  variant = 'sweep',
   className,
   children,
   ...props
@@ -62,11 +76,12 @@ export const Shine = forwardRef<HTMLDivElement, ShineProps>(({
   const inner = useRef<HTMLDivElement | null>(null);
   const setRef = useComposedRef(inner, ref);
   const reduced = useReducedMotion();
+  usePointerVars(inner, variant === 'spotlight' && !reduced);
 
   // loop: 속성을 뗐다 붙여 transition을 다시 건다(떼면 transition 없이 출발점으로 돌아간다)
   useEffect(() => {
     const element = inner.current;
-    if (!element || trigger !== 'loop' || reduced) return;
+    if (!element || trigger !== 'loop' || variant !== 'sweep' || reduced) return;
     const sweep = () => {
       element.removeAttribute('data-shine');
       void element.offsetWidth;
@@ -79,10 +94,10 @@ export const Shine = forwardRef<HTMLDivElement, ShineProps>(({
       clearInterval(timer);
       element.removeAttribute('data-shine');
     };
-  }, [trigger, interval, reduced]);
+  }, [trigger, interval, variant, reduced]);
 
   return (
-    <div ref={setRef} className={cx('nw-shine', TRIGGER[trigger], RADIUS[radius], className)} {...props}>
+    <div ref={setRef} className={cx('nw-shine', variant !== 'spotlight' && TRIGGER[trigger], VARIANT[variant], RADIUS[radius], className)} {...props}>
       {children}
     </div>
   );

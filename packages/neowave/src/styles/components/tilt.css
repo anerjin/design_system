@@ -4,15 +4,19 @@
  * The side under the pointer leans away; the angle is multiplied by --nw-motion.
  * While the pointer moves the transform follows on a short ease-out (smooths rAF steps);
  * on leave it springs home on --nw-spring-pop (springs only on transforms).
- * Reduced motion: no tilt at all.
+ * --lift: grows 3% while the pointer is in (--_lift inside the same transform list, so it interpolates).
+ * --glare: a soft light (::after, mix-blend-mode: screen on --nw-tone-3) sits under the pointer —
+ *   it brightens dark surfaces (photos, dark cards) and is invisible on white. --radius-* clips it.
+ * Reduced motion: no tilt, no lift, no glare.
  */
 @layer components {
   .nw-tilt {
     --_max: 6deg;
     --_perspective: 800px;
+    --_lift: 1;
 
     display: block;
-    transform: perspective(var(--_perspective)) rotateX(0deg) rotateY(0deg);
+    transform: perspective(var(--_perspective)) rotateX(0deg) rotateY(0deg) scale(var(--_lift));
     transition: transform var(--nw-spring-pop);
   }
 
@@ -20,16 +24,55 @@
     .nw-tilt[data-pointer='in'] {
       transform: perspective(var(--_perspective))
         rotateX(calc((0.5 - var(--_py, 0.5)) * 2 * var(--_max) * var(--nw-motion)))
-        rotateY(calc((var(--_px, 0.5) - 0.5) * 2 * var(--_max) * var(--nw-motion)));
+        rotateY(calc((var(--_px, 0.5) - 0.5) * 2 * var(--_max) * var(--nw-motion)))
+        scale(var(--_lift));
       transition: transform var(--nw-transition-instant);
     }
+    .nw-tilt--lift[data-pointer='in'] {
+      --_lift: calc(1 + 0.03 * var(--nw-motion));
+    }
+    .nw-tilt--glare[data-pointer='in']::after {
+      opacity: 1;
+    }
   }
+
+  .nw-tilt--glare {
+    --_radius: var(--nw-radius-lg);
+
+    position: relative;
+    isolation: isolate;
+    border-radius: var(--_radius);
+  }
+  .nw-tilt--glare::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    background: radial-gradient(
+      circle at calc(var(--_px, 0.5) * 100%) calc(var(--_py, 0.5) * 100%),
+      color-mix(in srgb, var(--nw-tone-3) 60%, transparent),
+      transparent 60%
+    );
+    mix-blend-mode: screen;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--nw-transition-base);
+  }
+  .nw-tilt--radius-none { --_radius: 0; }
+  .nw-tilt--radius-sm { --_radius: var(--nw-radius-sm); }
+  .nw-tilt--radius-md { --_radius: var(--nw-radius-md); }
+  .nw-tilt--radius-lg { --_radius: var(--nw-radius-lg); }
+  .nw-tilt--radius-xl { --_radius: var(--nw-radius-xl); }
 
   @media (prefers-reduced-motion: reduce) {
     .nw-tilt,
     .nw-tilt[data-pointer='in'] {
       transform: none;
       transition: none;
+    }
+    .nw-tilt--glare::after {
+      display: none;
     }
   }
 }

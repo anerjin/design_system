@@ -184,3 +184,80 @@ describe('Effects — 동작', () => {
     expect(screen.getByText('내용').parentElement?.className).toBe('nw-auto-height__content');
   });
 });
+
+describe('Effects — 형태', () => {
+  it('Tilt: glare · lift가 클래스로 붙고, radius는 glare에서만', () => {
+    const { container, rerender } = render(<Tilt radius="sm">x</Tilt>);
+    const root = () => container.querySelector('.nw-tilt') as HTMLElement;
+    expect(root().className).toBe('nw-tilt');
+    rerender(<Tilt glare lift radius="sm">x</Tilt>);
+    expect(root().className).toBe('nw-tilt nw-tilt--glare nw-tilt--radius-sm nw-tilt--lift');
+  });
+
+  it('Shine: spotlight는 trigger 클래스가 없고, border는 loop여도 data-shine을 걸지 않는다', () => {
+    vi.useFakeTimers({ toFake: [...FAKE] });
+    const spot = render(<Shine variant="spotlight" trigger="loop">x</Shine>);
+    const spotRoot = spot.container.querySelector('.nw-shine') as HTMLElement;
+    expect(spotRoot.className).toBe('nw-shine nw-shine--spotlight nw-shine--radius-lg');
+    spot.unmount();
+
+    const { container } = render(<Shine variant="border" trigger="loop" interval={1000}>x</Shine>);
+    const root = container.querySelector('.nw-shine') as HTMLElement;
+    expect(root.classList.contains('nw-shine--border')).toBe(true);
+    expect(root.classList.contains('nw-shine--loop')).toBe(true);
+    act(() => vi.advanceTimersByTime(3000));
+    expect(root.hasAttribute('data-shine')).toBe(false);
+  });
+
+  it('ScrollProgress ring: 고리 그림은 숨기고 children(맨 위로 버튼)은 읽힌다', () => {
+    function Box() {
+      const ref = useRef<HTMLDivElement>(null);
+      return (
+        <div ref={ref}>
+          <ScrollProgress variant="ring" size="md" position="inline" container={ref} data-testid="ring">
+            <button type="button">맨 위로</button>
+          </ScrollProgress>
+        </div>
+      );
+    }
+    render(<Box />);
+    const ring = screen.getByTestId('ring');
+    expect(ring.hasAttribute('aria-hidden')).toBe(false);
+    expect(ring.className).toContain('nw-scroll-progress--ring');
+    expect(ring.className).toContain('nw-scroll-progress--md');
+    expect(ring.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
+    expect(ring.querySelectorAll('circle')).toHaveLength(2);
+    expect(screen.getByRole('button', { name: '맨 위로' })).toBeTruthy();
+    expect(ring.style.getPropertyValue('--_progress')).toBe('0.0000');
+  });
+
+  it('ScrollProgress ring: children이 없으면 통째로 aria-hidden', () => {
+    const { container } = render(<ScrollProgress variant="ring" />);
+    expect(container.firstElementChild?.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('AutoHeight: contentKey가 바뀌면 새 내용 상자로 바꿔 끼운다(enter 클래스), 없으면 감싸지 않는다', () => {
+    function Steps() {
+      const [step, setStep] = useState(0);
+      return (
+        <>
+          <AutoHeight contentKey={step} enter="rise" axis="width" data-testid="ah">
+            <span>단계 {step}</span>
+          </AutoHeight>
+          <button type="button" onClick={() => setStep((n) => n + 1)}>
+            다음
+          </button>
+        </>
+      );
+    }
+    render(<Steps />);
+    const box = screen.getByTestId('ah');
+    expect(box.className).toBe('nw-auto-height nw-auto-height--width nw-auto-height--enter-rise');
+    const first = box.querySelector('.nw-auto-height__swap');
+    expect(first?.textContent).toBe('단계 0');
+    act(() => screen.getByRole('button', { name: '다음' }).click());
+    const second = box.querySelector('.nw-auto-height__swap');
+    expect(second?.textContent).toBe('단계 1');
+    expect(second).not.toBe(first);
+  });
+});

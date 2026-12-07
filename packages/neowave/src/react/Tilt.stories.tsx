@@ -15,6 +15,9 @@ const meta: Meta<typeof Tilt> = {
       props: [
         { name: 'max', type: 'number', defaultValue: '6', description: '최대 기울기(도), 0~6' },
         { name: 'perspective', type: 'number', defaultValue: '800', description: '원근 거리(px)' },
+        { name: 'glare', type: 'boolean', defaultValue: 'false', description: '포인터 쪽 반사광 — 어두운 면(사진 · 어두운 카드)에서 보인다' },
+        { name: 'lift', type: 'boolean', defaultValue: 'false', description: '포인터가 올라오면 3% 커지며 떠오른다' },
+        { name: 'radius', type: "'none' | 'sm' | 'md' | 'lg' | 'xl'", defaultValue: "'lg'", description: '반사광을 자를 모서리 — 감싼 요소의 라운드와 맞춘다' },
         { name: 'children', type: 'ReactNode', description: '기울일 내용' },
       ],
     },
@@ -23,6 +26,8 @@ const meta: Meta<typeof Tilt> = {
   argTypes: {
     max: { control: { type: 'range', min: 0, max: 6, step: 0.5 } },
     perspective: { control: { type: 'range', min: 300, max: 1600, step: 50 } },
+    glare: { control: 'boolean' },
+    lift: { control: 'boolean' },
   },
 };
 
@@ -66,5 +71,48 @@ export const Subtle: Story = {
         </span>
       </div>
     </Tilt>
+  ),
+};
+
+/** glare + lift — 어두운 카드 위로 반사광이 포인터를 따라가고, 카드가 살짝 떠오른다 */
+export const Glare: Story = {
+  render: () => (
+    <Tilt glare lift radius="xl">
+      <div
+        data-theme="neowave-dark"
+        className="ex-stack ex-gap-2"
+        style={{
+          width: '20rem',
+          padding: '1.5rem',
+          borderRadius: 'var(--nw-radius-xl)',
+          background: 'var(--nw-canvas)',
+          color: 'var(--nw-ink)',
+          boxShadow: 'var(--nw-shadow-lg)',
+        }}
+      >
+        <span className="ex-caption">MEMBERSHIP</span>
+        <span className="ex-text-2xl ex-strong">NEOWAVE Pro</span>
+        <span className="ex-note">2027. 12. 31.까지</span>
+      </div>
+    </Tilt>
+  ),
+};
+
+/** lift만 — 기울기를 줄이고 떠오름으로 고르는 카드 목록 */
+export const Lift: Story = {
+  parameters: { layout: 'padded' },
+  render: () => (
+    <div className="ex-row ex-gap-4">
+      {['베이직', '프로', '팀'].map((plan) => (
+        <Tilt key={plan} lift max={3}>
+          <Card variant="border" style={{ width: '11rem' }}>
+            <CardBody>
+              <CardTitle>{plan}</CardTitle>
+              <p className="ex-note">포인터를 올려 보세요.</p>
+            </CardBody>
+          </Card>
+        </Tilt>
+      ))}
+    </div>
   ),
 };

@@ -3,6 +3,17 @@ import { usePointerVars, useReducedMotion } from './motion';
 import { useComposedRef } from './motion/shared';
 import { cx } from './utils';
 
+/** glare가 넘치지 않게 자를 모서리 — 감싼 요소의 라운드와 맞춘다 */
+export type TiltRadius = 'none' | 'sm' | 'md' | 'lg' | 'xl';
+
+const RADIUS: Record<TiltRadius, string> = {
+  none: 'nw-tilt--radius-none',
+  sm: 'nw-tilt--radius-sm',
+  md: 'nw-tilt--radius-md',
+  lg: 'nw-tilt--radius-lg',
+  xl: 'nw-tilt--radius-xl',
+};
+
 export interface TiltProps extends React.HTMLAttributes<HTMLDivElement> {
   /**
    * 가장자리에서의 최대 기울기(도). 0~6으로 제한한다
@@ -14,6 +25,21 @@ export interface TiltProps extends React.HTMLAttributes<HTMLDivElement> {
    * @default 800
    */
   perspective?: number;
+  /**
+   * 포인터 쪽에 번지는 반사광 — 어두운 면(사진 · 어두운 카드)에서 보인다
+   * @default false
+   */
+  glare?: boolean;
+  /**
+   * 포인터가 올라오면 살짝 커지며 떠오른다(3%)
+   * @default false
+   */
+  lift?: boolean;
+  /**
+   * 반사광을 자를 모서리(glare에서만)
+   * @default 'lg'
+   */
+  radius?: TiltRadius;
 }
 
 /**
@@ -31,6 +57,9 @@ export interface TiltProps extends React.HTMLAttributes<HTMLDivElement> {
 export const Tilt = forwardRef<HTMLDivElement, TiltProps>(({
   max = 6,
   perspective = 800,
+  glare = false,
+  lift = false,
+  radius = 'lg',
   className,
   style,
   children,
@@ -46,7 +75,7 @@ export const Tilt = forwardRef<HTMLDivElement, TiltProps>(({
   return (
     <div
       ref={setRef}
-      className={cx('nw-tilt', className)}
+      className={cx('nw-tilt', glare && 'nw-tilt--glare', glare && RADIUS[radius], lift && 'nw-tilt--lift', className)}
       style={{ '--_max': `${angle}deg`, '--_perspective': `${perspective}px`, ...style } as React.CSSProperties}
       {...props}
     >
