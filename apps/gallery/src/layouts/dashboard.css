@@ -369,32 +369,10 @@
   font-size: var(--nw-text-xs);
   font-variant-numeric: tabular-nums;
 }
-.dashboard-agenda-task {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-}
-/* Checking an item strikes it through: the line fades in with the color change */
-.dashboard-agenda-task strong {
-  display: block;
+/* 체크하면 흐려지고 줄이 그어지는 것은 core Checkbox strike — 여기는 제목 글꼴만 */
+.dashboard-agenda-title {
   font-size: var(--nw-control-fs-sm);
   font-weight: 600;
-  line-height: 1.5;
-  text-decoration: line-through transparent;
-  transition:
-    color var(--nw-transition-fast),
-    text-decoration-color var(--nw-transition-fast);
-}
-.dashboard-agenda-list li[data-done='true'] strong {
-  color: var(--nw-ink-muted);
-  text-decoration-color: currentColor;
-}
-.dashboard-agenda-task span {
-  display: block;
-  margin-top: 2px;
-  color: var(--nw-ink-muted);
-  font-size: var(--nw-text-xs);
 }
 .dashboard-team-caption {
   margin: 0;

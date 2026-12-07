@@ -51,25 +51,21 @@ export function DashboardDaily({
         <Card.Body>
           <ol className="dashboard-agenda-list">
             {agenda.map((item) => (
-              <li key={item.id} data-done={finished.includes(item.id)}>
+              <li key={item.id}>
                 <time dateTime={item.time}>{item.time}</time>
-                <div className="dashboard-agenda-task">
-                  <Checkbox
-                    size="xs"
-                    color="primary"
-                    aria-label={`${item.title} 완료`}
-                    checked={finished.includes(item.id)}
-                    onChange={(event) =>
-                      setFinished((current) =>
-                        event.target.checked ? [...current, item.id] : current.filter((id) => id !== item.id),
-                      )
-                    }
-                  />
-                  <div>
-                    <strong>{item.title}</strong>
-                    <span>{item.note}</span>
-                  </div>
-                </div>
+                <Checkbox
+                  size="xs"
+                  color="primary"
+                  strike
+                  label={<strong className="dashboard-agenda-title">{item.title}</strong>}
+                  description={item.note}
+                  checked={finished.includes(item.id)}
+                  onChange={(event) =>
+                    setFinished((current) =>
+                      event.target.checked ? [...current, item.id] : current.filter((id) => id !== item.id),
+                    )
+                  }
+                />
                 <span className="dashboard-agenda-duration">{item.duration}</span>
               </li>
             ))}
