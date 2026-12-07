@@ -3,6 +3,13 @@
  * Native <select>. The chevron is drawn with two gradients so it follows the
  * theme. Browsers that support `appearance: base-select` get a styled, animated
  * picker; the rest keep their native list.
+ *
+ *   .nw-select
+ *     --<color> | --ghost   border / focus color, ghost = no box until hover
+ *     --xs … --xl           size
+ *     --block               fill the parent (default stops at 20rem)
+ *     --fit                 as wide as the chosen text — sort / scope pickers in toolbars
+ *     --pill                round ends — filter chip rows, sort above mobile lists
  */
 @layer components {
   .nw-select {
@@ -276,6 +283,15 @@
   /* block: fill the parent instead of stopping at 20rem */
   .nw-select--block {
     width: 100%;
+  }
+  /* fit: the chosen text decides the width */
+  .nw-select--fit {
+    width: auto;
+    max-width: 100%;
+  }
+
+  .nw-select--pill {
+    border-radius: var(--nw-radius-round);
   }
 
   /* ---- Sizes ---------------------------------------------------------- */

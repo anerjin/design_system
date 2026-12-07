@@ -22,6 +22,13 @@ const SIZE: Record<Size, string> = {
   xl: 'nw-select--xl',
 };
 
+export type SelectShape = 'default' | 'pill';
+
+const SHAPE: Record<SelectShape, string> = {
+  default: '',
+  pill: 'nw-select--pill',
+};
+
 export interface SelectOption {
   value: string;
   label: React.ReactNode;
@@ -51,6 +58,18 @@ export interface SelectProps extends Omit<React.SelectHTMLAttributes<HTMLSelectE
    * @default false
    */
   block?: boolean;
+
+  /**
+   * 고른 글자 폭만큼만 — 도구 막대의 정렬 · 범위 고르기처럼 옆 글자와 한 줄에 둘 때
+   * @default false
+   */
+  fit?: boolean;
+
+  /**
+   * 모양 — pill은 양끝이 둥근 알약(필터 칩 줄, 모바일 목록 위 정렬)
+   * @default 'default'
+   */
+  shape?: SelectShape;
 }
 
 /**
@@ -58,6 +77,7 @@ export interface SelectProps extends Omit<React.SelectHTMLAttributes<HTMLSelectE
  *
  * 네이티브 `<select>`다. `appearance: base-select`를 지원하는 브라우저에서는
  * 펼친 목록도 NEOWAVE 패널 모양으로 그려진다.
+ * 도구 막대에서는 `fit`(글자 폭만큼), 필터 칩 줄에서는 `shape="pill"`.
  *
  * @example
  * ```tsx
@@ -77,6 +97,8 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(({
   placeholder,
   children,
   block = false,
+  fit = false,
+  shape = 'default',
   className,
   defaultValue,
   value,
@@ -84,7 +106,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(({
 }, ref) => (
   <select
     ref={ref}
-    className={cx('nw-select', color && COLOR[color], SIZE[size], block && 'nw-select--block', className)}
+    className={cx('nw-select', color && COLOR[color], SIZE[size], SHAPE[shape], block && 'nw-select--block', fit && 'nw-select--fit', className)}
     // placeholder를 쓰면서 값이 지정되지 않았다면 안내 문구가 선택된 상태로 시작한다
     defaultValue={defaultValue ?? (placeholder && value === undefined ? '' : undefined)}
     value={value}
