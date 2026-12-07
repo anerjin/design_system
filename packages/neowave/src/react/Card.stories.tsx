@@ -41,6 +41,8 @@ const meta: Meta<typeof Card> = {
         { name: 'Card.Body', type: 'ReactNode', description: '본문 영역. Header와 Footer의 형제로 배치' },
         { name: 'Card.Footer', type: 'ReactNode', description: '선택 영역. 취소·삭제·확인 등 하단 액션' },
         { name: 'Card.Footer.align', type: 'start | center | end | between', defaultValue: 'center' },
+        { name: 'Card.Header.icon', type: 'ReactNode', description: '머리 끝의 장식 아이콘 — 흐린 색, 화면 낭독기에는 숨김' },
+        { name: 'Card.Title.size', type: "'auto' | 'sm'", defaultValue: "'auto'", description: 'sm: 여백은 그대로 두고 제목만 본문 크기(14px) — 대시보드 패널' },
       ],
     },
   },
@@ -401,6 +403,34 @@ export const ActionAlignment: Story = {
           </Card.Footer>
         </Card>
       ))}
+    </div>
+  ),
+};
+
+/** 대시보드 패널 — `Card.Title size="sm"`(여백은 그대로, 제목만 작게) + `Card.Header icon`(끝에 흐린 아이콘) */
+export const DashboardPanel: Story = {
+  render: () => (
+    <div className="ex-grid ex-gap-4" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(16rem, 1fr))', maxWidth: '40rem' }}>
+      <Card variant="border">
+        <Card.Header icon={<Icon name="chart-line" size={16} />}>
+          <Card.Title level="h3" size="sm">
+            작업 완료 추이
+          </Card.Title>
+        </Card.Header>
+        <Card.Body>
+          <p className="ex-text-sm">이번 주 176개 완료 · 지난주보다 28% 늘었습니다.</p>
+        </Card.Body>
+      </Card>
+      <Card variant="border">
+        <Card.Header icon={<Icon name="users" size={16} />}>
+          <Card.Title level="h3" size="sm">
+            팀 업무 분포
+          </Card.Title>
+        </Card.Header>
+        <Card.Body>
+          <p className="ex-text-sm">멤버 4명이 프로젝트 4개를 맡고 있습니다.</p>
+        </Card.Body>
+      </Card>
     </div>
   ),
 };

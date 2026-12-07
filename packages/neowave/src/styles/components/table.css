@@ -4,6 +4,7 @@
  *   .nw-table--xs … --xl            cell padding + font size (default md)
  *   .nw-table--bordered             hairline border + soft shadow around the card
  *   .nw-table--zebra                even rows on --nw-elevated
+ *   .nw-table--caption-header       head labels at caption size (rows keep the size scale)
  *   .nw-table--hover                neutral row highlight on hover
  *   .nw-table--pin-rows             sticky header (and footer)
  *   .nw-table--pin-cols             sticky first column
@@ -77,6 +78,10 @@
     font-weight: var(--nw-weight-ui);
     text-transform: var(--nw-label-transform);
     white-space: nowrap;
+  }
+
+  .nw-table--caption-header .nw-table__table > thead > tr > th {
+    font-size: var(--nw-text-xs);
   }
 
   .nw-table__head-label {

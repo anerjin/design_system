@@ -9,8 +9,9 @@
  *     --zoom                                  opt-in: figure content zooms on hover
  *   .nw-card__figure                          cover; corners follow the card
  *   .nw-card__header                          title row with a divider below
+ *     __header-icon                           decorative icon at the end (muted)
  *   .nw-card__body                            main content
- *   .nw-card__title
+ *   .nw-card__title    --sm                  sm: body-size title, padding unchanged (dashboard panels)
  *   .nw-card__actions  --start|--center|--end|--between   inline action group
  *   .nw-card__footer   --start|--center|--end|--between   divided bottom actions
  *
@@ -186,6 +187,11 @@
   .nw-card__header > * {
     min-width: 0;
   }
+  .nw-card__header-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    color: var(--nw-ink-muted);
+  }
 
   /* ---- Body ----------------------------------------------------------- */
   .nw-card__body {
@@ -210,6 +216,9 @@
     letter-spacing: var(--nw-heading-tracking);
     text-transform: var(--nw-heading-transform);
     line-height: 1.4;
+  }
+  .nw-card__title--sm {
+    font-size: var(--nw-text-sm);
   }
 
   /* ---- Actions (inline group) ----------------------------------------- */

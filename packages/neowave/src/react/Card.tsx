@@ -62,6 +62,11 @@ export interface CardBodyProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 export interface CardHeaderProps extends React.HTMLAttributes<HTMLElement> {
+  /**
+   * 머리 끝의 장식 아이콘 — 흐린 글자색(ink-muted)으로 놓이고 화면 낭독기에는 숨긴다(대시보드 패널의 종류 표시)
+   */
+  icon?: React.ReactNode;
+
   children: React.ReactNode;
 }
 
@@ -78,8 +83,22 @@ export interface CardTitleProps extends React.HTMLAttributes<HTMLHeadingElement>
    */
   level?: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
 
+  /**
+   * 제목 크기. 'auto'는 카드 size를 따르고, 'sm'은 본문 크기(14px) — 여백은 그대로 두고 제목만 작게(대시보드 패널처럼 내용이 주인공일 때)
+   * @default 'auto'
+   */
+  size?: CardTitleSize;
+
   children: React.ReactNode;
 }
+
+/** 제목 크기 — auto: 카드 size를 따른다 · sm: 본문 크기 */
+export type CardTitleSize = 'auto' | 'sm';
+
+const TITLE_SIZE: Record<CardTitleSize, string> = {
+  auto: '',
+  sm: 'nw-card__title--sm',
+};
 
 export type CardActionsAlign = 'start' | 'center' | 'end' | 'between';
 
@@ -161,9 +180,14 @@ CardFigure.displayName = 'CardFigure';
 
 /** Card.Header — 제목과 보조 동작. 생략하면 헤더 없는 카드가 된다. */
 export const CardHeader = forwardRef<HTMLElement, CardHeaderProps>(
-  ({ className, children, ...props }, ref) => (
+  ({ icon, className, children, ...props }, ref) => (
     <header ref={ref} className={cx('nw-card__header', className)} {...props}>
       {children}
+      {icon && (
+        <span className="nw-card__header-icon" aria-hidden="true">
+          {icon}
+        </span>
+      )}
     </header>
   ),
 );
@@ -182,8 +206,8 @@ CardBody.displayName = 'CardBody';
 
 /** Card.Title */
 export const CardTitle = forwardRef<HTMLHeadingElement, CardTitleProps>(
-  ({ level: Heading = 'h2', className, children, ...props }, ref) => (
-    <Heading ref={ref} className={cx('nw-card__title', className)} {...props}>
+  ({ level: Heading = 'h2', size = 'auto', className, children, ...props }, ref) => (
+    <Heading ref={ref} className={cx('nw-card__title', TITLE_SIZE[size], className)} {...props}>
       {children}
     </Heading>
   ),

@@ -197,3 +197,14 @@ describe('Table — animateSort', () => {
     }
   });
 });
+
+describe('Table — captionHeader', () => {
+  it('루트에 리터럴 클래스 하나, 기본은 없음', () => {
+    const cols: TableColumn<{ id: string; name: string }>[] = [{ key: 'name', label: '이름' }];
+    const rows = [{ id: '1', name: '도윤' }];
+    const { container, rerender } = render(<Table columns={cols} data={rows} />);
+    expect(container.querySelector('.nw-table--caption-header')).toBeNull();
+    rerender(<Table columns={cols} data={rows} captionHeader />);
+    expect(container.querySelector('.nw-table--caption-header')).not.toBeNull();
+  });
+});

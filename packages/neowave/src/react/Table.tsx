@@ -117,6 +117,12 @@ export interface TableProps<T = Record<string, unknown>> extends Omit<
   showHeader?: boolean;
 
   /**
+   * 머리글 글자를 캡션 크기(12px)로 — 행은 size대로 두고 머리만 한 단계 작게(대시보드 패널의 표)
+   * @default false
+   */
+  captionHeader?: boolean;
+
+  /**
    * 행 선택 체크박스 표시
    * @default false
    */
@@ -214,6 +220,7 @@ function TableImpl<T>(
     pinRows = false,
     pinCols = false,
     showHeader = true,
+    captionHeader = false,
     selectable = false,
     selectedRowKeys,
     onSelectionChange,
@@ -339,6 +346,7 @@ function TableImpl<T>(
         'nw-table',
         SIZE[size],
         zebra && 'nw-table--zebra',
+        captionHeader && 'nw-table--caption-header',
         hoverable && 'nw-table--hover',
         bordered && 'nw-table--bordered',
         pinRows && 'nw-table--pin-rows',

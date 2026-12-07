@@ -76,6 +76,7 @@ const meta: Meta<typeof Table<Member>> = {
         { name: 'columns', type: 'TableColumn<T>[]', description: 'key · label · align · sortable · render' },
         { name: 'data', type: 'T[]' },
         { name: 'zebra', type: 'boolean', defaultValue: 'false', description: '줄무늬 배경' },
+        { name: 'captionHeader', type: 'boolean', defaultValue: 'false', description: '머리글만 캡션 크기(12px) — 대시보드 패널의 표' },
         { name: 'selectable', type: 'boolean', defaultValue: 'false', description: '행 선택 체크박스' },
         { name: 'pinRows', type: 'boolean', defaultValue: 'false', description: '헤더 고정' },
         { name: 'pinCols', type: 'boolean', defaultValue: 'false', description: '첫 열 고정' },
@@ -235,4 +236,9 @@ export const PinnedColumn: Story = {
       />
     </div>
   ),
+};
+
+/** `captionHeader` — 행은 size대로, 머리글만 캡션 크기(12px). 대시보드 패널 안의 표 */
+export const CaptionHeader: Story = {
+  render: () => <Table size="sm" captionHeader columns={columns} data={members} />,
 };

@@ -87,6 +87,7 @@ export type {
   CardBodyProps,
   CardFooterProps,
   CardTitleProps,
+  CardTitleSize,
   CardActionsProps,
   CardActionsAlign,
 } from './Card';
