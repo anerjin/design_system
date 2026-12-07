@@ -98,3 +98,26 @@ describe('Dropdown — 트리거 ARIA와 포커스 복귀', () => {
     expect(button.getAttribute('aria-controls')).toBeTruthy();
   });
 });
+
+describe('Dropdown — columns(격자)', () => {
+  const grid = ['a', 'b', 'c', 'd', 'e', 'f', 'g'].map((key) => ({ key, icon: <svg />, label: `반응 ${key}` }));
+
+  it('격자 클래스 · 칸 수, 이름은 화면 읽기에만, ←→ 한 칸 · ↓ 한 줄', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<Dropdown label="반응" columns={3} items={grid} />);
+    const menu = container.querySelector('.nw-dropdown__content') as HTMLElement;
+    expect(menu.className).toContain('nw-dropdown__content--grid');
+    expect(menu.style.getPropertyValue('--_columns')).toBe('3');
+    const first = screen.getByRole('button', { name: '반응 a' });
+    expect(first.querySelector('.nw-sr-only')?.textContent).toBe('반응 a');
+    await user.click(screen.getByRole('button', { name: '반응' }));
+    first.focus();
+    fireEvent.keyDown(first, { key: 'ArrowRight' });
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: '반응 b' }));
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: '반응 e' }));
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowLeft' });
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: '반응 d' }));
+  });
+});
+

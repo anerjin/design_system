@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Icon } from './Icon';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Dropdown } from './Dropdown';
@@ -30,6 +31,11 @@ const meta: Meta<typeof Dropdown> = {
         { name: 'placement', type: 'top | bottom | left | right', defaultValue: 'bottom' },
         { name: 'align', type: 'start | center | end' },
         { name: 'hover', type: 'boolean', defaultValue: 'false', description: '마우스를 올리면 열린다' },
+        {
+          name: 'columns',
+          type: 'number',
+          description: '격자 메뉴(반응 · 이모지 · 색) — 정사각형 아이콘 칸, 이름은 화면 읽기에만. ←→ 한 칸, ↑↓ 한 줄',
+        },
       ],
     },
   },
@@ -135,3 +141,46 @@ export const HoverToOpen: Story = {
     </div>
   ),
 };
+
+const REACTIONS = [
+  { icon: 'thumbs-up', label: '좋아요' },
+  { icon: 'heart', label: '하트' },
+  { icon: 'sparkles', label: '반짝' },
+  { icon: 'smile', label: '웃음' },
+  { icon: 'eye', label: '확인했어요' },
+  { icon: 'flame', label: '불꽃' },
+  { icon: 'rocket', label: '로켓' },
+  { icon: 'check', label: '완료' },
+  { icon: 'star', label: '별' },
+  { icon: 'hand', label: '손 들기' },
+] as const;
+
+/** `columns` — 반응 고르기처럼 아이콘 격자. 이름은 화면 읽기에만, ←→ 한 칸 · ↑↓ 한 줄 */
+export const Grid: Story = {
+  render: function GridStory() {
+    const [picked, setPicked] = useState<string[]>(['heart']);
+    return (
+      <div className="ex-row" style={{ paddingBottom: 120 }}>
+        <Dropdown
+          size="sm"
+          columns={5}
+          trigger={
+            <Button variant="surface" size="sm" shape="square" aria-label="반응 추가">
+              <Icon name="smile-plus" size={16} />
+            </Button>
+          }
+          items={REACTIONS.map((reaction) => ({
+            key: reaction.icon,
+            icon: <Icon name={reaction.icon} size={18} />,
+            label: reaction.label,
+            active: picked.includes(reaction.icon),
+            onClick: () =>
+              setPicked((list) => (list.includes(reaction.icon) ? list.filter((value) => value !== reaction.icon) : [...list, reaction.icon])),
+          }))}
+        />
+        <span className="ex-note">고른 반응 {picked.length}개</span>
+      </div>
+    );
+  },
+};
+

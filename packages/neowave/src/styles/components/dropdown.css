@@ -6,6 +6,9 @@
  * Centering uses the `translate` property and the open motion uses `scale`, because
  * usePopupBounds writes the `transform` property inline.
  *
+ * .nw-dropdown__content--grid (columns): square icon cells in --_columns columns (reactions,
+ * emoji, colours); labels are screen-reader only.
+ *
  * Motion: the menu grows from the trigger corner (scale from --nw-scale-menu on
  * --nw-spring-pop) and closes faster than it opens (instant).
  */
@@ -241,4 +244,21 @@
     --_item-px: 1rem;
     --_fs: var(--nw-control-fs-xl);
   }
+
+  /* ---- Grid (columns): reactions, emoji, colours ------------------------- */
+  .nw-dropdown__content--grid {
+    --_cell: calc(var(--_item-h) + 0.25rem);
+    display: grid;
+    grid-template-columns: repeat(var(--_columns, 5), var(--_cell));
+    gap: 2px;
+    width: max-content;
+  }
+  .nw-dropdown__content--grid .nw-dropdown__item {
+    justify-content: center;
+    width: var(--_cell);
+    height: var(--_cell);
+    min-height: 0;
+    padding: 0;
+  }
 }
+

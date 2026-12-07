@@ -98,6 +98,12 @@ export interface DropdownProps extends React.HTMLAttributes<HTMLDivElement> {
   /** 메뉴에 적용할 추가 클래스 (폭 조절 등) */
   menuClassName?: string;
 
+  /**
+   * 주면 메뉴가 이 수만큼 칸이 있는 격자가 된다 — 반응 · 이모지 · 색 고르기. 항목은 아이콘만 보이는 정사각형 칸이고
+   * 이름(`label`)은 화면 읽기에만 남는다. ←→는 한 칸, ↑↓는 한 줄씩 움직인다
+   */
+  columns?: number;
+
   children?: React.ReactNode;
 }
 
@@ -145,11 +151,13 @@ export const Dropdown = forwardRef<HTMLDivElement, DropdownProps>(
       size = 'md',
       className,
       menuClassName,
+      columns,
       children,
       ...props
     },
     ref,
   ) => {
+    const grid = columns !== undefined && columns > 0;
     const menuRef = useRef<HTMLUListElement>(null);
     const rootRef = useRef<HTMLDivElement | null>(null);
     const menuId = useId();
@@ -214,7 +222,20 @@ export const Dropdown = forwardRef<HTMLDivElement, DropdownProps>(
         if (items.length === 0) return;
         event.preventDefault();
         const index = items.indexOf(document.activeElement as HTMLElement);
-        const next = event.key === 'ArrowDown' ? index + 1 : index - 1;
+        // 격자면 한 줄(columns칸)씩
+        const step = grid ? columns : 1;
+        const next = event.key === 'ArrowDown' ? index + step : index - step;
+        items[((next % items.length) + items.length) % items.length].focus();
+        return;
+      }
+      if (!onTrigger && grid && (event.key === 'ArrowRight' || event.key === 'ArrowLeft')) {
+        const items = menuItems();
+        if (items.length === 0) return;
+        event.preventDefault();
+        const index = items.indexOf(document.activeElement as HTMLElement);
+        const rtl = !!menuRef.current && getComputedStyle(menuRef.current).direction === 'rtl';
+        const forward = (event.key === 'ArrowRight') !== rtl;
+        const next = forward ? index + 1 : index - 1;
         items[(next + items.length) % items.length].focus();
       }
     };
@@ -289,7 +310,13 @@ export const Dropdown = forwardRef<HTMLDivElement, DropdownProps>(
           </Button>
         )}
 
-        <ul ref={menuRef} id={menuId} tabIndex={0} className={cx('nw-dropdown__content', menuClassName)}>
+        <ul
+          ref={menuRef}
+          id={menuId}
+          tabIndex={0}
+          className={cx('nw-dropdown__content', grid && 'nw-dropdown__content--grid', menuClassName)}
+          style={grid ? ({ '--_columns': columns } as React.CSSProperties) : undefined}
+        >
           {items
             ? items.map((item) => {
                 if (item.type === 'divider') {
@@ -303,10 +330,11 @@ export const Dropdown = forwardRef<HTMLDivElement, DropdownProps>(
                   );
                 }
 
+                // 격자 칸에는 아이콘만 — 이름은 화면 읽기용으로
                 const content = (
                   <>
                     {item.icon}
-                    {item.label}
+                    {grid && item.icon ? <span className="nw-sr-only">{item.label}</span> : item.label}
                   </>
                 );
 
