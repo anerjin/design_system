@@ -101,36 +101,6 @@
   background: var(--nw-canvas);
   color: var(--nw-ink);
 }
-.landing-site-footer-columns {
-  grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr));
-}
-.landing-site-footer-brand {
-  gap: 12px;
-}
-.landing-site-footer-text {
-  max-width: 300px;
-  margin: 0;
-  color: var(--nw-ink-muted);
-}
-.landing-site-legal {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 24px;
-  margin-top: 40px;
-  padding-top: 20px;
-  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
-  color: var(--nw-ink-muted);
-  font-size: var(--landing-text-caption);
-}
-.landing-site-legal p {
-  margin: 0;
-}
-.landing-site-legal nav {
-  display: flex;
-  gap: 16px;
-}
 
 /* ---- Stats (LandingStats) ------------------------------------------------- */
 /* Its own container, so it answers to its width in any page frame (LandingLayout too) */
@@ -246,14 +216,6 @@
 }
 
 /* ---- Narrow -------------------------------------------------------------- */
-@container landing-site (max-width: 760px) {
-  .landing-site-footer-columns {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .landing-site-footer-brand {
-    grid-column: 1 / -1;
-  }
-}
 @container landing-site (max-width: 480px) {
   .landing-site-footer-columns {
     grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -260,17 +260,32 @@ export function LandingSite({ pageId, className, brand, sections, actions, foote
 
         <footer className="landing-site-footer">
           <div className="landing-site-container">
-            <Footer className="landing-site-footer-columns">
-              <div className="landing-site-footer-brand">
-                <span className="landing-site-brand">
-                  <span className="landing-site-brand-mark" aria-hidden="true">
-                    {brand.mark}
+            <Footer
+              brand={
+                <>
+                  <span className="landing-site-brand">
+                    <span className="landing-site-brand-mark" aria-hidden="true">
+                      {brand.mark}
+                    </span>
+                    <span className="landing-site-brand-name">{brand.name}</span>
                   </span>
-                  <span className="landing-site-brand-name">{brand.name}</span>
-                </span>
-                <p className="landing-site-footer-text">{footer.description}</p>
-                {footer.extra}
-              </div>
+                  <p>{footer.description}</p>
+                  {footer.extra}
+                </>
+              }
+              bottom={
+                <>
+                  <p>{footer.legal}</p>
+                  <nav aria-label="약관">
+                    {['개인정보처리방침', '이용약관'].map((label) => (
+                      <Link key={label} hoverOnly href={pageHref} onClick={(event) => context.demoLink(event, label)}>
+                        {label}
+                      </Link>
+                    ))}
+                  </nav>
+                </>
+              }
+            >
               {footer.columns.map((column) => (
                 <nav key={column.title} aria-label={`푸터 ${column.title}`}>
                   <Footer.Title>{column.title}</Footer.Title>
@@ -282,16 +297,6 @@ export function LandingSite({ pageId, className, brand, sections, actions, foote
                 </nav>
               ))}
             </Footer>
-            <div className="landing-site-legal">
-              <p>{footer.legal}</p>
-              <nav aria-label="약관">
-                {['개인정보처리방침', '이용약관'].map((label) => (
-                  <Link key={label} hoverOnly href={pageHref} onClick={(event) => context.demoLink(event, label)}>
-                    {label}
-                  </Link>
-                ))}
-              </nav>
-            </div>
           </div>
         </footer>
       </div>
