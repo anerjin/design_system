@@ -181,7 +181,7 @@ export const Floating: Story = {
               key={name}
               variant={selected.includes(name) ? 'soft' : 'surface'}
               aria-pressed={selected.includes(name)}
-              style={{ height: 96 }}
+              style={{ height: 96, borderRadius: 'var(--nw-radius-box)' }}
               onClick={() => toggle(name)}
             >
               {name}
