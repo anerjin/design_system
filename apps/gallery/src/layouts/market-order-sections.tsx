@@ -669,7 +669,9 @@ function ReviewForm({ service, titleId, act }: OrderStagePanelProps) {
           )}
         </div>
         <div className="module-field">
-          <Label htmlFor={`${id}-text`}>후기 (선택)</Label>
+          <Label htmlFor={`${id}-text`} optional>
+            후기
+          </Label>
           <Textarea
             id={`${id}-text`}
             rows={4}

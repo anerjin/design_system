@@ -23,14 +23,6 @@
   gap: 6px;
   min-width: 0;
 }
-.loan-calculator-field-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 4px 8px;
-}
-.loan-calculator-field-head label,
 .loan-calculator-label {
   font-size: var(--nw-text-sm);
   font-weight: var(--nw-weight-medium);

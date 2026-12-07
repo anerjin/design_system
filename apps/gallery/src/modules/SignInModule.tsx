@@ -283,20 +283,23 @@ export function SignInModule({
         {fieldHint('email', errors.email)}
       </div>
       <div className="module-field">
-        <div className="sign-in-label-row">
-          <Label htmlFor={`${id}-password`} required>
-            비밀번호
-          </Label>
-          {!forgotPassword ? null : onForgotPassword ? (
-            <Button variant="link" inline className="module-small" onClick={() => onForgotPassword(email.trim())}>
-              비밀번호를 잊으셨나요?
-            </Button>
-          ) : (
-            <Link href="#/modules?module=NW-M-PASSWORD-RESET" className="module-small">
-              비밀번호를 잊으셨나요?
-            </Link>
-          )}
-        </div>
+        <Label
+          htmlFor={`${id}-password`}
+          required
+          extra={
+            !forgotPassword ? null : onForgotPassword ? (
+              <Button variant="link" inline className="module-small" onClick={() => onForgotPassword(email.trim())}>
+                비밀번호를 잊으셨나요?
+              </Button>
+            ) : (
+              <Link href="#/modules?module=NW-M-PASSWORD-RESET" className="module-small">
+                비밀번호를 잊으셨나요?
+              </Link>
+            )
+          }
+        >
+          비밀번호
+        </Label>
         <Input
           ref={passwordRef}
           id={`${id}-password`}

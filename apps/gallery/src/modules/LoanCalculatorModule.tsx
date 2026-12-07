@@ -9,6 +9,7 @@ import {
   FieldsetHint,
   Icon,
   Join,
+  Label,
   NumberInput,
   Progress,
   Range,
@@ -200,10 +201,9 @@ export function LoanCalculatorModule({ defaultTerms, maxSaved = 3, previewRows =
     <div className="loan-calculator">
       <div className="loan-calculator-inputs">
         <div className="loan-calculator-field">
-          <div className="loan-calculator-field-head">
-            <label htmlFor={ids.amount}>대출 금액</label>
-            <span className="module-small module-muted">{koreanWon(terms.amount)}</span>
-          </div>
+          <Label htmlFor={ids.amount} size="sm" extra={koreanWon(terms.amount)}>
+            대출 금액
+          </Label>
           <NumberInput id={ids.amount} size="sm" grouping {...LIMITS.amount} value={terms.amount} onChange={(amount) => set({ amount })} className="loan-calculator-number" />
           <Range
             size="xs"
@@ -215,18 +215,16 @@ export function LoanCalculatorModule({ defaultTerms, maxSaved = 3, previewRows =
           />
         </div>
         <div className="loan-calculator-field">
-          <div className="loan-calculator-field-head">
-            <label htmlFor={ids.rate}>연 이자율 (%)</label>
-            <span className="module-small module-muted">월 {formatNumber(terms.rate / 12, { maximumFractionDigits: 3 })}%</span>
-          </div>
+          <Label htmlFor={ids.rate} size="sm" extra={`월 ${formatNumber(terms.rate / 12, { maximumFractionDigits: 3 })}%`}>
+            연 이자율 (%)
+          </Label>
           <NumberInput id={ids.rate} size="sm" {...LIMITS.rate} value={terms.rate} onChange={(rate) => set({ rate: Math.round(rate * 100) / 100 })} className="loan-calculator-number" />
           <Range size="xs" aria-label="연 이자율 조절" aria-valuetext={`${terms.rate}%`} {...LIMITS.rate} value={terms.rate} onChange={(event) => set({ rate: Number(event.target.value) })} />
         </div>
         <div className="loan-calculator-field">
-          <div className="loan-calculator-field-head">
-            <label htmlFor={ids.years}>기간 (년)</label>
-            <span className="module-small module-muted">{terms.months}개월</span>
-          </div>
+          <Label htmlFor={ids.years} size="sm" extra={`${terms.months}개월`}>
+            기간 (년)
+          </Label>
           <NumberInput id={ids.years} size="sm" {...LIMITS.years} value={years} onChange={(value) => set({ months: Math.round(value) * 12 })} className="loan-calculator-number" />
           <Range size="xs" aria-label="기간 조절" aria-valuetext={`${years}년`} {...LIMITS.years} value={years} onChange={(event) => set({ months: Number(event.target.value) * 12 })} />
         </div>

@@ -20,14 +20,6 @@
   animation: nw-shake 0.4s var(--nw-ease-out);
 }
 
-.sign-in-label-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 4px 12px;
-}
-
 .sign-in-demo {
   display: flex;
   flex-wrap: wrap;
