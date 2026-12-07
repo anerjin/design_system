@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { Command, CommandDialog, type CommandGroup } from '../src/react/Command';
+import { Command, CommandDialog, CommandTrigger, type CommandGroup } from '../src/react/Command';
 
 // jsdom에는 showModal/close가 없다. 열림 속성과 close 이벤트만 흉내 낸다.
 beforeAll(() => {
@@ -190,3 +190,42 @@ describe('CommandDialog', () => {
     expect((screen.getByRole('combobox', { hidden: true }) as HTMLInputElement).value).toBe('');
   });
 });
+
+describe('Command — detail · loading · CommandTrigger', () => {
+  it('detail은 이름과 같은 줄, 글이면 거르기에도 쓴다', () => {
+    render(
+      <Command
+        defaultQuery="styles"
+        groups={[
+          {
+            id: 'f',
+            items: [
+              { id: 'a', label: 'button.css', detail: 'src/styles' },
+              { id: 'b', label: 'Button.tsx', detail: 'src/react' },
+            ],
+          },
+        ]}
+      />,
+    );
+    const options = screen.getAllByRole('option');
+    expect(options).toHaveLength(1);
+    expect(options[0].querySelector('.nw-command__label > .nw-command__detail')?.textContent).toBe('src/styles');
+  });
+
+  it('loading이면 aria-busy, 결과가 없으면 찾는 중 안내', () => {
+    const { container } = render(<Command loading groups={[{ id: 'g', items: [] }]} />);
+    expect(container.firstElementChild?.getAttribute('aria-busy')).toBe('true');
+    expect(screen.getByRole('status').textContent).toBe('찾는 중…');
+  });
+
+  it('CommandTrigger — 이름은 안내 글, 단축키는 aria-keyshortcuts', () => {
+    const onClick = vi.fn();
+    render(<CommandTrigger shortcut={['Ctrl', 'Shift', 'P']} onClick={onClick}>명령 찾기</CommandTrigger>);
+    const trigger = screen.getByRole('button', { name: '명령 찾기' });
+    expect(trigger.getAttribute('aria-haspopup')).toBe('dialog');
+    expect(trigger.getAttribute('aria-keyshortcuts')).toBe('Control+Shift+P');
+    fireEvent.click(trigger);
+    expect(onClick).toHaveBeenCalledOnce();
+  });
+});
+

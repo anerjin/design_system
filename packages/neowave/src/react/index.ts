@@ -44,8 +44,8 @@ export type { ModalProps, ModalSize, ModalPlacement, ModalComponent, ModalSectio
 export { BottomSheet } from './BottomSheet';
 export type { BottomSheetProps, BottomSheetHeight, BottomSheetVariant, BottomSheetFooterLayout } from './BottomSheet';
 
-export { Command, CommandDialog, COMMAND_DIALOG_KEYS } from './Command';
-export type { CommandProps, CommandDialogProps, CommandItem, CommandGroup } from './Command';
+export { Command, CommandDialog, CommandTrigger, COMMAND_DIALOG_KEYS } from './Command';
+export type { CommandProps, CommandDialogProps, CommandItem, CommandGroup, CommandTriggerProps } from './Command';
 
 export { Suggestions, suggestionId, suggestionsKeyDown } from './Suggestions';
 export type { SuggestionsProps, SuggestionItem, SuggestionsPlacement, SuggestionsKeyOptions, SuggestionsIconStyle } from './Suggestions';

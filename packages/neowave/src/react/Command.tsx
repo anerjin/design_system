@@ -1,6 +1,7 @@
 import React, { forwardRef, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { cx } from './utils';
 import { AutoHeight } from './AutoHeight';
+import { Loading } from './Loading';
 import { Highlight } from './Highlight';
 import { Icon } from './Icon';
 import { Input } from './Input';
@@ -37,6 +38,12 @@ export interface CommandItem {
 
   /** 단축키 앞, 오른쪽 끝에 붙는 내용(상태 태그 등) */
   trailing?: React.ReactNode;
+
+  /**
+   * 이름 바로 뒤, 같은 줄의 흐린 작은 글 — 파일의 폴더 · 현재 위치(VS Code 빠르게 열기).
+   * 두 줄로 놓을 설명은 `description`. 글이면 거르기에도 쓴다
+   */
+  detail?: React.ReactNode;
 }
 
 export interface CommandGroup {
@@ -109,6 +116,18 @@ export interface CommandProps extends Omit<React.HTMLAttributes<HTMLDivElement>,
    * 입력란 keydown. 내장 키 처리보다 먼저 불리고, `event.preventDefault()`하면 내장 처리를 건너뛴다
    */
   onInputKeyDown?: (event: React.KeyboardEvent<HTMLInputElement>) => void;
+
+  /**
+   * 결과를 불러오는 중(서버 검색) — 입력의 아이콘이 도는 표시로 바뀌고 목록에 aria-busy.
+   * 결과가 아직 없으면 빈 안내 대신 `loadingLabel`
+   * @default false
+   */
+  loading?: boolean;
+
+  /**
+   * @default '찾는 중…'
+   */
+  loadingLabel?: React.ReactNode;
 }
 
 const keywordsOf = (item: CommandItem) =>
@@ -117,7 +136,8 @@ const keywordsOf = (item: CommandItem) =>
 function matches(item: CommandItem, needle: string) {
   if (!needle) return true;
   const description = typeof item.description === 'string' ? item.description : '';
-  return `${item.label} ${description} ${keywordsOf(item)}`.toLowerCase().includes(needle);
+  const detail = typeof item.detail === 'string' ? item.detail : '';
+  return `${item.label} ${description} ${detail} ${keywordsOf(item)}`.toLowerCase().includes(needle);
 }
 
 /** 이름에서 검색어와 맞은 부분을 <mark>로 */
@@ -168,6 +188,8 @@ export const Command = forwardRef<HTMLDivElement, CommandProps>(
       footer,
       inputRef,
       onInputKeyDown,
+      loading = false,
+      loadingLabel = '찾는 중…',
       className,
       ...props
     },
@@ -264,11 +286,11 @@ export const Command = forwardRef<HTMLDivElement, CommandProps>(
       typeof empty === 'function' ? empty(query.trim()) : empty ?? (query.trim() ? `‘${query.trim()}’에 맞는 결과가 없습니다` : '항목이 없습니다');
 
     return (
-      <div ref={ref} className={cx('nw-command', className)} {...props}>
+      <div ref={ref} className={cx('nw-command', loading && 'nw-command--loading', className)} aria-busy={loading || undefined} {...props}>
         <Input
           ref={inputRef}
           className="nw-command__input"
-          leftIcon={icon ?? <Icon name="search" size="1em" />}
+          leftIcon={loading ? <Loading variant="spinner" size="xs" aria-hidden="true" /> : (icon ?? <Icon name="search" size="1em" />)}
           placeholder={placeholder}
           aria-label={inputLabel ?? placeholder ?? '명령 검색'}
           role="combobox"
@@ -327,7 +349,16 @@ export const Command = forwardRef<HTMLDivElement, CommandProps>(
                             </span>
                           )}
                           <span className="nw-command__text">
-                            <span className="nw-command__label">{item.content ?? <Marked text={item.label} needle={needle} />}</span>
+                            <span className="nw-command__label">
+                              {item.detail != null && item.detail !== false ? (
+                                <>
+                                  <span className="nw-command__name">{item.content ?? <Marked text={item.label} needle={needle} />}</span>
+                                  <span className="nw-command__detail">{item.detail}</span>
+                                </>
+                              ) : (
+                                (item.content ?? <Marked text={item.label} needle={needle} />)
+                              )}
+                            </span>
                             {item.description && <span className="nw-command__description">{item.description}</span>}
                           </span>
                           {item.trailing && <span className="nw-command__trailing">{item.trailing}</span>}
@@ -341,7 +372,7 @@ export const Command = forwardRef<HTMLDivElement, CommandProps>(
             </Highlight>
           ) : (
             <div className="nw-command__empty" role="status">
-              {emptyContent}
+              {loading ? loadingLabel : emptyContent}
             </div>
           )}
         </AutoHeight>
@@ -455,5 +486,84 @@ export const CommandDialog = forwardRef<HTMLDivElement, CommandDialogProps>(
 );
 
 CommandDialog.displayName = 'CommandDialog';
+
+/** 단축키 글자 → aria-keyshortcuts 이름 */
+const KEY_NAME: Record<string, string> = {
+  Ctrl: 'Control',
+  '⌃': 'Control',
+  Cmd: 'Meta',
+  '⌘': 'Meta',
+  Alt: 'Alt',
+  Option: 'Alt',
+  '⌥': 'Alt',
+  Shift: 'Shift',
+  '⇧': 'Shift',
+};
+
+const TRIGGER_SIZE: Record<'sm' | 'md', string> = {
+  sm: 'nw-command-trigger--sm',
+  md: 'nw-command-trigger--md',
+};
+
+export interface CommandTriggerProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'children'> {
+  /**
+   * 칸 안의 흐린 안내(버튼 이름이 된다)
+   * @default '검색'
+   */
+  children?: React.ReactNode;
+  /**
+   * 오른쪽 끝 단축키 안내. `null`이면 숨긴다. 글자면 `aria-keyshortcuts`도 채운다(Ctrl → Control, ⌘ → Meta).
+   * 단축키를 실제로 받는 것은 쓰는 쪽이다
+   * @default ['Ctrl', 'K']
+   */
+  shortcut?: readonly React.ReactNode[] | null;
+  /** 앞 아이콘. 기본은 돋보기 */
+  icon?: React.ReactNode;
+  /**
+   * 높이 — Input의 sm · md와 같다
+   * @default 'md'
+   */
+  size?: 'sm' | 'md';
+}
+
+/**
+ * NEOWAVE CommandTrigger — `nw-command-trigger`
+ *
+ * 검색칸처럼 보이는 버튼 — 누르면 `CommandDialog`를 연다(`aria-haspopup="dialog"`). 돋보기 · 흐린 안내 · 단축키(Kbd).
+ * 부모 폭을 채운다. 단축키 안내는 보이기만 하고 읽지 않으며(`aria-keyshortcuts`로 알린다), 키를 받는 것은 쓰는 쪽이다.
+ *
+ * @example
+ * ```tsx
+ * <CommandTrigger onClick={() => setOpen(true)}>페이지나 작업 찾기…</CommandTrigger>
+ * <CommandDialog open={open} onClose={() => setOpen(false)} groups={groups} onSelect={run} />
+ * ```
+ */
+export const CommandTrigger = forwardRef<HTMLButtonElement, CommandTriggerProps>(
+  ({ children = '검색', shortcut = ['Ctrl', 'K'], icon, size = 'md', className, ...props }, ref) => {
+    const keys = shortcut?.every((key) => typeof key === 'string')
+      ? (shortcut as readonly string[]).map((key) => KEY_NAME[key] ?? key).join('+')
+      : undefined;
+    return (
+      <button
+        ref={ref}
+        type="button"
+        aria-haspopup="dialog"
+        aria-keyshortcuts={keys}
+        className={cx('nw-command-trigger', TRIGGER_SIZE[size], className)}
+        {...props}
+      >
+        <span className="nw-command-trigger__icon" aria-hidden="true">
+          {icon ?? <Icon name="search" size="1em" />}
+        </span>
+        <span className="nw-command-trigger__text">{children}</span>
+        {shortcut && shortcut.length > 0 && (
+          <KbdGroup keys={[...shortcut]} size="xs" className="nw-command-trigger__keys" aria-hidden="true" />
+        )}
+      </button>
+    );
+  },
+);
+
+CommandTrigger.displayName = 'CommandTrigger';
 
 export default Command;
