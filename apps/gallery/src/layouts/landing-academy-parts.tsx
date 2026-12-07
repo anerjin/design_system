@@ -9,10 +9,15 @@ import type { SkillGroup } from './landing-academy-data';
 
 const join = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(' ');
 
-/** 사진 대신 쓰는 강사 그림 — 어둠 속 조명 아래 상반신. 아래쪽은 바탕으로 번진다(장식) */
-export function AcademyPortrait({ className }: { className?: string }) {
+/** 사진 대신 쓰는 강사 그림 — 조명 아래 상반신(장식). fade면 아래쪽이 바탕으로 번진다 */
+export function AcademyPortrait({ className, fade = true }: { className?: string; fade?: boolean }) {
   return (
-    <Mask fade="bottom" fadeSize="lg" className={join('landing-academy-portrait', className)} aria-hidden="true">
+    <Mask
+      fade={fade ? 'bottom' : undefined}
+      fadeSize={fade ? 'lg' : undefined}
+      className={join('landing-academy-portrait', className)}
+      aria-hidden="true"
+    >
       <svg viewBox="0 0 400 480" preserveAspectRatio="xMidYMax meet" focusable="false">
         <path className="landing-academy-portrait-shirt" d="M24 480c10-92 70-132 136-146l40 30 40-30c66 14 126 54 136 146z" />
         <path className="landing-academy-portrait-collar" d="M160 334l40 30 40-30-10-14-30 22-30-22z" />

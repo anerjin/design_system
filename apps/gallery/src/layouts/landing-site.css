@@ -40,6 +40,26 @@
   pointer-events: none;
 }
 
+/* ---- Boxed: one fixed-width box with side rules ----------------------------------
+ * The page outside the box is a shade darker; the content keeps a wide inner margin, the header too,
+ * so the logo lines up with the content edge. */
+.landing-site--boxed {
+  padding-inline: 8px;
+  background: color-mix(in srgb, var(--nw-canvas), var(--nw-overlay) 30%);
+}
+.landing-site-box {
+  --landing-site-gutter: clamp(1rem, 3.2cqi, 44px);
+
+  position: relative;
+  max-width: 1440px;
+  margin-inline: auto;
+  border-inline: var(--nw-border-width) solid var(--nw-line);
+  background: var(--nw-canvas);
+}
+.landing-site-box .landing-site-header > .nw-navbar {
+  padding-inline: var(--landing-site-gutter);
+}
+
 /* ---- Banner: one line above the header, scrolls away ----------------------- */
 .landing-site-banner {
   display: flex;
@@ -231,6 +251,12 @@
 
 /* ---- Narrow -------------------------------------------------------------- */
 @container landing-site (max-width: 480px) {
+  .landing-site--boxed {
+    padding-inline: 0;
+  }
+  .landing-site-box {
+    border-inline: 0;
+  }
   .landing-site-footer-columns {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

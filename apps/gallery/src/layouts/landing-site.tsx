@@ -1,6 +1,7 @@
 import './landing-site.css';
 import './landing-type.css';
 import {
+  Fragment,
   createContext,
   useCallback,
   useContext,
@@ -105,6 +106,11 @@ export interface LandingSiteProps {
   banner?: ReactNode;
   /** 이 랜딩만 밝게 · 어둡게(없으면 갤러리 모드를 따른다) */
   mode?: 'light' | 'dark';
+  /**
+   * 고정 폭 박스 사이트 — 머리줄부터 푸터까지 가운데 1440px 박스(양옆 테두리) 안에 두고, 박스 밖은 한 단계 어두운 바탕.
+   * 박스 안 여백은 넓을 때 44px
+   */
+  boxed?: boolean;
   footer: {
     /** 브랜드 칸 설명 — description · extra가 모두 없으면 브랜드 칸 없이 링크 칸만 */
     description?: ReactNode;
@@ -127,9 +133,11 @@ export function LandingSite({
   navAlign,
   banner,
   mode,
+  boxed = false,
   footer,
   children,
 }: LandingSiteProps) {
+  const Frame = boxed ? LandingSiteBox : Fragment;
   const uid = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const sentinelRef = useRef<HTMLSpanElement>(null);
@@ -248,94 +256,101 @@ export function LandingSite({
     <LandingSiteContext.Provider value={context}>
       <div
         ref={rootRef}
-        className={join('landing-site landing-type', className)}
+        className={join('landing-site landing-type', boxed && 'landing-site--boxed', className)}
         data-nw-mode={mode}
         // CSS hides unrevealed elements only when the observer can show them again
         data-reveal-ready={canObserve || undefined}
       >
-        {banner && <div className="landing-site-banner">{banner}</div>}
-        <span ref={sentinelRef} className="landing-site-sentinel" aria-hidden="true" />
-        <header
-          className="landing-site-header"
-          data-scrolled={scrolled || undefined}
-          onClickCapture={(event) => {
-            // The brand link goes to the top of this page instead of re-opening it
-            if ((event.target as HTMLElement).closest('.nw-navbar__brand')) context.onSectionLink(event, 'top');
-          }}
-        >
-          <Navbar
-            aria-label={`${brand.name} 섹션`}
-            variant={scrolled ? 'default' : 'ghost'}
-            shadow={scrolled}
-            align={navAlign}
-            brand={
-              <span className="landing-site-brand">
-                <span className="landing-site-brand-mark" aria-hidden="true">
-                  {brand.mark}
-                </span>
-                <span className="landing-site-brand-name">{brand.name}</span>
-              </span>
-            }
-            brandHref={pageHref}
-            items={items}
-            actions={actions}
-          />
-        </header>
-
-        {children}
-
-        <footer className="landing-site-footer">
-          <div className="landing-site-container">
-            <Footer
+        <Frame>
+          {banner && <div className="landing-site-banner">{banner}</div>}
+          <span ref={sentinelRef} className="landing-site-sentinel" aria-hidden="true" />
+          <header
+            className="landing-site-header"
+            data-scrolled={scrolled || undefined}
+            onClickCapture={(event) => {
+              // The brand link goes to the top of this page instead of re-opening it
+              if ((event.target as HTMLElement).closest('.nw-navbar__brand')) context.onSectionLink(event, 'top');
+            }}
+          >
+            <Navbar
+              aria-label={`${brand.name} 섹션`}
+              variant={scrolled ? 'default' : 'ghost'}
+              shadow={scrolled}
+              align={navAlign}
               brand={
-                footer.description || footer.extra ? (
-                  <>
-                    <span className="landing-site-brand">
-                      <span className="landing-site-brand-mark" aria-hidden="true">
-                        {brand.mark}
+                <span className="landing-site-brand">
+                  <span className="landing-site-brand-mark" aria-hidden="true">
+                    {brand.mark}
+                  </span>
+                  <span className="landing-site-brand-name">{brand.name}</span>
+                </span>
+              }
+              brandHref={pageHref}
+              items={items}
+              actions={actions}
+            />
+          </header>
+
+          {children}
+
+          <footer className="landing-site-footer">
+            <div className="landing-site-container">
+              <Footer
+                brand={
+                  footer.description || footer.extra ? (
+                    <>
+                      <span className="landing-site-brand">
+                        <span className="landing-site-brand-mark" aria-hidden="true">
+                          {brand.mark}
+                        </span>
+                        <span className="landing-site-brand-name">{brand.name}</span>
                       </span>
-                      <span className="landing-site-brand-name">{brand.name}</span>
-                    </span>
-                    {footer.description && <p>{footer.description}</p>}
-                    {footer.extra}
-                  </>
-                ) : undefined
-              }
-              bottom={
-                footer.bottom ?? (
-                  <>
-                    {footer.legal && <p>{footer.legal}</p>}
-                    <nav aria-label="약관">
-                      {['개인정보처리방침', '이용약관'].map((label) => (
-                        <Link key={label} hoverOnly href={pageHref} onClick={(event) => context.demoLink(event, label)}>
-                          {label}
-                        </Link>
-                      ))}
-                    </nav>
-                  </>
-                )
-              }
-            >
-              {footer.columns.map((column) => (
-                <nav
-                  key={column.title}
-                  aria-label={`푸터 ${column.title}`}
-                  className={column.mono ? 'landing-site-footer-mono' : undefined}
-                >
-                  <Footer.Title>{column.title}</Footer.Title>
-                  {column.links.map((label) => (
-                    <Link key={label} hoverOnly href={pageHref} onClick={(event) => context.demoLink(event, label)}>
-                      {label}
-                    </Link>
-                  ))}
-                </nav>
-              ))}
-            </Footer>
-          </div>
-        </footer>
+                      {footer.description && <p>{footer.description}</p>}
+                      {footer.extra}
+                    </>
+                  ) : undefined
+                }
+                bottom={
+                  footer.bottom ?? (
+                    <>
+                      {footer.legal && <p>{footer.legal}</p>}
+                      <nav aria-label="약관">
+                        {['개인정보처리방침', '이용약관'].map((label) => (
+                          <Link key={label} hoverOnly href={pageHref} onClick={(event) => context.demoLink(event, label)}>
+                            {label}
+                          </Link>
+                        ))}
+                      </nav>
+                    </>
+                  )
+                }
+              >
+                {footer.columns.map((column) => (
+                  <nav
+                    key={column.title}
+                    aria-label={`푸터 ${column.title}`}
+                    className={column.mono ? 'landing-site-footer-mono' : undefined}
+                  >
+                    <Footer.Title>{column.title}</Footer.Title>
+                    {column.links.map((label) => (
+                      <Link key={label} hoverOnly href={pageHref} onClick={(event) => context.demoLink(event, label)}>
+                        {label}
+                      </Link>
+                    ))}
+                  </nav>
+                ))}
+              </Footer>
+            </div>
+          </footer>
+        </Frame>
       </div>
     </LandingSiteContext.Provider>
   );
+}
+
+/** boxed: 머리줄부터 푸터까지 담는 고정 폭 박스 */
+function LandingSiteBox({ children }: { children: ReactNode }) {
+  return <div className="landing-site-box">{children}</div>;
 }
 
 const STATS_VARIANT = {

@@ -38,8 +38,9 @@ import { AcademyPortrait, AcademySignup, SkillInstallModal } from './landing-aca
 /*
  * NW-L-LANDING-ACADEMY — 개발 교육 브랜드 랜딩(가상의 ‘리얼코드’). 강사 한 사람이 이끄는 무료 스킬 · 글 · 기수 강의 사이트.
  *
+ *   틀: 고정 폭 박스(landing-site boxed) — 양옆 테두리, 박스 밖은 한 단계 어두운 바탕
  *   머리: 공지 띠 + 로고 옆 메뉴(섹션 추적) + 검색(CommandDialog) · 뉴스레터 · 로그인 · 무료 강의 받기
- *   첫 화면: 머리글 · 큰 제목 · 설명 · 두 버튼 · 숫자 줄(LandingStats rule) | 강사 그림(아래로 번짐)
+ *   첫 화면: 머리글 · 큰 제목 · 설명 · 두 버튼 · 숫자 줄(LandingStats rule) | 박스 오른쪽 끝에 붙은 강사 그림 판
  *   주장: 왼쪽 제목 | 오른쪽 문단 셋
  *   스킬: 한 테두리 안 3×2 칸 — 번호 · 이름 · 설명 · 명령 칩(눌러 복사) · ‘…로 시작’(설치 창)
  *   학습 지도: 질문 네 줄 — 왼쪽 태그 · 질문 · 더 보기 | 오른쪽 글 · 영상 세 줄(core List)
@@ -103,7 +104,7 @@ function AcademyHero({ onFreeCourse }: { onFreeCourse: () => void }) {
   const { sectionHref, onSectionLink } = useLandingSite();
   return (
     <section className="landing-academy-hero" aria-labelledby={`${uid}-title`}>
-      <div className="landing-site-container landing-academy-hero-grid">
+      <div className="landing-site-container">
         <div className="landing-academy-hero-copy">
           <p className="landing-academy-eyebrow">진짜 AI 엔지니어링 · {ACADEMY_INSTRUCTOR}</p>
           <h1 id={`${uid}-title`} className="landing-academy-hero-title" tabIndex={-1}>
@@ -130,8 +131,9 @@ function AcademyHero({ onFreeCourse }: { onFreeCourse: () => void }) {
           </div>
           <LandingStats variant="rule" className="landing-academy-hero-stats" items={HERO_STATS} />
         </div>
-        <AcademyPortrait className="landing-academy-hero-portrait" />
       </div>
+      {/* Flush with the box's end edge and the band's top and bottom */}
+      <AcademyPortrait className="landing-academy-hero-portrait" fade={false} />
     </section>
   );
 }
@@ -539,6 +541,7 @@ export function LandingAcademyLayout() {
       brand={{ name: '리얼코드', mark: <Icon name="terminal" size={18} /> }}
       sections={ACADEMY_SECTIONS}
       navAlign="start"
+      boxed
       mode={theme === 'system' ? undefined : theme}
       banner={<AcademyBanner />}
       actions={<FreeCourseActions onSearch={() => setSearchOpen(true)} nameRef={nameRef} />}
