@@ -4,17 +4,22 @@
  *   .nw-list__title     heading row (li)
  *   .nw-list__row       li; one grid row, children laid out left to right
  *   .nw-list__grow      the column that takes the remaining width
+ *     .nw-list__label        name line when the item has a description (medium weight, one line)
+ *     .nw-list__description  muted second line under the name (xs, one line, ellipsis)
  *   .nw-list__wrap      content pushed onto a second line, under the grow column
  *
  *   .nw-list--plain     no border · surface · shadow — sits flush in its place (mobile screen sections)
+ *   .nw-list--sm        lower rows, xs text — sidebars, popovers, narrow panels
  *   .nw-list__item      li around a pressable row (item onClick / href)
  *   .nw-list__row--action  the row as a button or link: hover (fine pointer) · pressed surface · focus ring
  *   .nw-list__row--error   danger row text (log out · delete)
+ *   .nw-list__row--selected the row being shown (aria-current): selected-soft surface, selected-strong name
  *   .nw-list__chevron   trailing chevron of a row that opens the next screen
  *
  * Rows are separated by an inset --nw-line hairline.
  *
- * Motion: a pressable row's surface fades in on hover / press (--nw-transition-fast); the chevron nudges
+ * Motion: a pressable row's surface fades in on hover / press (--nw-transition-fast), the selected surface
+ * crossfades on --nw-transition-fast; the chevron nudges
  * toward where the row leads on hover (× --nw-motion — still in reduced motion).
  */
 @layer components {
@@ -87,6 +92,45 @@
     min-width: 0;
   }
 
+  .nw-list__label,
+  .nw-list__description {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .nw-list__label {
+    font-weight: var(--nw-weight-medium);
+  }
+  .nw-list__description {
+    color: var(--nw-ink-muted);
+    font-size: var(--nw-text-xs);
+    line-height: var(--nw-text-xs-leading);
+  }
+
+  /* ---- Small ------------------------------------------------------------------------------ */
+  .nw-list--sm {
+    font-size: var(--nw-text-xs);
+  }
+  .nw-list--sm > .nw-list__title {
+    padding: 0.625rem 0.75rem 0.25rem;
+    font-size: 0.6875rem;
+  }
+  .nw-list--sm .nw-list__row {
+    gap: 0.125rem 0.75rem;
+    padding: 0.5rem 0.75rem;
+  }
+  .nw-list--sm .nw-list__row--action {
+    min-height: 2.25rem;
+  }
+  .nw-list--sm > .nw-list__row:not(:last-child)::after,
+  .nw-list--sm > .nw-list__item:not(:last-child) > .nw-list__row::after {
+    inset-inline: 0.75rem;
+  }
+  .nw-list--sm .nw-list__description {
+    font-size: 0.6875rem;
+  }
+
   .nw-list__row > .nw-list__wrap {
     grid-row-start: 2;
     grid-column: 1 / -1;
@@ -149,6 +193,14 @@
     color: var(--nw-error-strong);
   }
 
+  .nw-list__row--selected {
+    background: var(--nw-selected-soft);
+    transition: background-color var(--nw-transition-fast);
+  }
+  .nw-list__row--selected > .nw-list__grow {
+    color: var(--nw-selected-strong);
+  }
+
   .nw-list__chevron {
     flex: none;
     color: var(--nw-ink-muted);
@@ -156,7 +208,7 @@
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .nw-list__row--action:not(:disabled, [aria-disabled='true']):hover {
+    .nw-list__row--action:not(:disabled, [aria-disabled='true'], .nw-list__row--selected):hover {
       background: var(--nw-card-hover);
     }
 

@@ -36,4 +36,40 @@ describe('List', () => {
     expect(container.querySelector('li.nw-list__row')?.classList.contains('nw-list__row--error')).toBe(true);
     expect(screen.queryByRole('button')).toBeNull();
   });
+
+  it('description은 이름 줄 아래 한 줄, 없으면 본문을 그대로 둔다', () => {
+    const { container } = render(
+      <List
+        items={[
+          { id: 'a', content: '입출금 통장', description: '123-45-678901' },
+          { id: 'b', content: '적금' },
+        ]}
+      />,
+    );
+    const [first, second] = Array.from(container.querySelectorAll('.nw-list__grow'));
+    expect(first.querySelector('.nw-list__label')?.textContent).toBe('입출금 통장');
+    expect(first.querySelector('.nw-list__description')?.textContent).toBe('123-45-678901');
+    expect(second.children).toHaveLength(0);
+    expect(second.textContent).toBe('적금');
+  });
+
+  it('selected는 aria-current — 링크는 page, 버튼 · 정적 행은 true', () => {
+    render(
+      <List
+        items={[
+          { id: 'a', content: '프로필', href: '#profile', selected: true },
+          { id: 'b', content: '알림', onClick: () => {}, selected: true },
+          { id: 'c', content: '보안', onClick: () => {} },
+        ]}
+      />,
+    );
+    expect(screen.getByRole('link', { name: '프로필' }).getAttribute('aria-current')).toBe('page');
+    expect(screen.getByRole('button', { name: '알림' }).getAttribute('aria-current')).toBe('true');
+    expect(screen.getByRole('button', { name: '보안' }).hasAttribute('aria-current')).toBe(false);
+  });
+
+  it("size='sm'은 루트 클래스", () => {
+    const { container } = render(<List size="sm" items={[{ id: 'a', content: 'x' }]} />);
+    expect(container.querySelector('ul')?.classList.contains('nw-list--sm')).toBe(true);
+  });
 });

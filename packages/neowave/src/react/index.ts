@@ -129,7 +129,7 @@ export { Legend, legendSeriesColor } from './Legend';
 export type { LegendProps, LegendItem, LegendShape, LegendDirection, LegendVariant, LegendValueAlign } from './Legend';
 
 export { List } from './List';
-export type { ListProps, ListItem, ListVariant, ListItemTone } from './List';
+export type { ListProps, ListItem, ListVariant, ListItemTone, ListSize } from './List';
 export { SwipeActions } from './SwipeActions';
 export type { SwipeActionsProps, SwipeAction, SwipeActionsVariant } from './SwipeActions';
 
