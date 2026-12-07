@@ -3,7 +3,7 @@
  * 내보내기는 렌더링을 흉내 낸다(실제 파일을 만들지 않는다). 진행 중에 모달을 닫으면 상단 바에서 계속 보인다.
  */
 import { Fragment, useId, type ReactNode } from 'react';
-import { Button, Icon, Input, Modal, Progress, Range, Select, SlidingNumber, Toggle } from '@neowave/core';
+import { Button, DescriptionList, Icon, Input, Modal, Progress, Range, Select, SlidingNumber, Toggle } from '@neowave/core';
 import { ShortcutList, type ShortcutItem } from '@neowave/core';
 import { ASPECTS, formatDuration, type AspectRatio } from './video-editor-model';
 import { formatNumber } from '../shared/format';
@@ -91,22 +91,17 @@ export function ExportModal({ open, job, settings, aspect, duration, onSettings,
           <span>%</span>
         </p>
         <Progress value={job.progress} size="md" aria-label="내보내기 진행률" className="video-editor-export__bar" />
-        <dl className="video-editor-export__stats">
-          <div>
-            <dt>단계</dt>
-            <dd>{job.progress < 88 ? '프레임 렌더링' : job.progress < 97 ? '오디오 믹싱' : '파일 마무리'}</dd>
-          </div>
-          <div>
-            <dt>프레임</dt>
-            <dd>
-              {formatNumber(done)} / {formatNumber(frames)}
-            </dd>
-          </div>
-          <div>
-            <dt>남은 시간</dt>
-            <dd>{remain === null ? '계산 중…' : `약 ${remain}초`}</dd>
-          </div>
-        </dl>
+        <DescriptionList
+          layout="grid"
+          columns={3}
+          variant="tiles"
+          size="sm"
+          items={[
+            { key: 'stage', label: '단계', value: job.progress < 88 ? '프레임 렌더링' : job.progress < 97 ? '오디오 믹싱' : '파일 마무리' },
+            { key: 'frames', label: '프레임', value: `${formatNumber(done)} / ${formatNumber(frames)}` },
+            { key: 'remain', label: '남은 시간', value: remain === null ? '계산 중…' : `약 ${remain}초` },
+          ]}
+        />
         <p className="video-editor-export__file">
           <Icon name="file" size={14} />
           {job.settings.fileName}.{job.settings.format}

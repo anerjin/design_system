@@ -1,7 +1,7 @@
 import './crm.css';
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
-import { Button, CountingNumber, Drawer, Icon, Input, Join, Modal, ShortcutList, Tooltip, TooltipShortcut } from '@neowave/core';
+import { Button, CountingNumber, DescriptionList, Drawer, Icon, Input, Join, Modal, ShortcutList, Tooltip, TooltipShortcut } from '@neowave/core';
 import type { ThreadComment } from '../modules/commentsData';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { boardKeyTarget, placeInColumn, useBoardDrag, type BoardHit } from '../shared/board-drag';
@@ -390,32 +390,16 @@ export function CrmLayout() {
           <Icon name="briefcase" size={18} />
           고객 관리
         </h1>
-        <dl className="crm-summary">
-          <div>
-            <dt>진행 중</dt>
-            <dd>
-              <CountingNumber value={summary.open} duration={400} />건
-            </dd>
-          </div>
-          <div>
-            <dt>파이프라인</dt>
-            <dd>
-              <CountingNumber value={summary.total} format={{ notation: 'compact', maximumSignificantDigits: 4 }} locale="ko-KR" duration={500} />원
-            </dd>
-          </div>
-          <div>
-            <dt>가중 예상</dt>
-            <dd>
-              <CountingNumber value={summary.weighted} format={{ notation: 'compact', maximumSignificantDigits: 4 }} locale="ko-KR" duration={500} />원
-            </dd>
-          </div>
-          <div data-key="won">
-            <dt>성사</dt>
-            <dd>
-              <CountingNumber value={summary.won} format={{ notation: 'compact', maximumSignificantDigits: 4 }} locale="ko-KR" duration={500} />원
-            </dd>
-          </div>
-        </dl>
+        <DescriptionList
+          className="crm-summary"
+          layout="inline"
+          items={[
+            { key: 'open', label: '진행 중', value: <><CountingNumber value={summary.open} duration={400} />건</> },
+            { key: 'total', label: '파이프라인', value: <><CountingNumber value={summary.total} format={{ notation: 'compact', maximumSignificantDigits: 4 }} locale="ko-KR" duration={500} />원</> },
+            { key: 'weighted', label: '가중 예상', value: <><CountingNumber value={summary.weighted} format={{ notation: 'compact', maximumSignificantDigits: 4 }} locale="ko-KR" duration={500} />원</> },
+            { key: 'won', label: '성사', tone: 'success', value: <><CountingNumber value={summary.won} format={{ notation: 'compact', maximumSignificantDigits: 4 }} locale="ko-KR" duration={500} />원</> },
+          ]}
+        />
         <Tooltip content={<TooltipShortcut label="단축키" keys={['?']} />} placement="bottom">
           <Button size="sm" variant="ghost" shape="circle" aria-label="단축키 보기" aria-keyshortcuts="?" onClick={() => setHelp(true)}>
             <Icon name="circle-help" size={18} />

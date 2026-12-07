@@ -52,27 +52,7 @@
   white-space: nowrap;
 }
 .crm-summary {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 20px;
   margin: 0 0 0 auto;
-}
-.crm-summary > div {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-}
-.crm-summary dt {
-  color: var(--nw-ink-muted);
-  font-size: var(--nw-text-xs);
-}
-.crm-summary dd {
-  margin: 0;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-.crm-summary [data-key='won'] dd {
-  color: var(--nw-success-strong);
 }
 .crm-toolbar {
   display: flex;
@@ -569,7 +549,7 @@
 
 /* ---- 좁은 화면 -------------------------------------------------------------- */
 @container crm (max-width: 720px) {
-  .crm-summary > div:not([data-key='won']):not(:first-child) {
+  .crm-summary > .nw-description-list__item:not(:first-child, :last-child) {
     display: none;
   }
   .crm-board {

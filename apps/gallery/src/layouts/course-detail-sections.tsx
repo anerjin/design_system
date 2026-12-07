@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import { Accordion, Avatar, Badge, Button, Comment, EmptyState, Icon, Rating, RatingSummary, Select, type IconName } from '@neowave/core';
+import { Accordion, Avatar, Badge, Button, Comment, DescriptionList, EmptyState, Icon, Rating, RatingSummary, Select, type IconName } from '@neowave/core';
 import { formatNumber } from '../shared/format';
 import { durationText, duration } from '../shared/time';
 import { notify } from '../shared/toast';
@@ -95,20 +95,16 @@ export function CourseInstructorCard({ course }: { course: CatalogCourse }) {
       <div className="course-detail-instructor-body">
         <p className="course-detail-instructor-name">{instructor.name}</p>
         <p className="course-muted">{instructor.title}</p>
-        <dl className="course-detail-instructor-stats">
-          <div>
-            <dt>수강생</dt>
-            <dd>{formatNumber(instructor.students)}명</dd>
-          </div>
-          <div>
-            <dt>강의</dt>
-            <dd>{theirs.length}개</dd>
-          </div>
-          <div>
-            <dt>평균 평점</dt>
-            <dd>{rating.toFixed(1)}</dd>
-          </div>
-        </dl>
+        <DescriptionList
+          className="course-detail-instructor-stats"
+          layout="grid"
+          size="sm"
+          items={[
+            { key: 'students', label: '수강생', value: `${formatNumber(instructor.students)}명` },
+            { key: 'courses', label: '강의', value: `${theirs.length}개` },
+            { key: 'rating', label: '평균 평점', value: rating.toFixed(1) },
+          ]}
+        />
         <p>{instructor.bio}</p>
       </div>
     </div>

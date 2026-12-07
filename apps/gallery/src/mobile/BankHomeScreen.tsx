@@ -8,6 +8,7 @@ import {
   Button,
   CopyButton,
   CountingNumber,
+  DescriptionList,
   EmptyState,
   Icon,
   List,
@@ -388,16 +389,15 @@ export function BankHomeScreen() {
               <Swap interactive={false} checked={hidden} on={<Icon name="eye-off" size={18} />} off={<Icon name="eye" size={18} />} />
             </Button>
           </div>
-          <dl className="mb-bank-home-month">
-            <div>
-              <dt>{monthLabel(now, now)} 들어온 돈</dt>
-              <dd data-kind="in">{hidden ? '••••' : `+${won(month.income)}`}</dd>
-            </div>
-            <div>
-              <dt>나간 돈</dt>
-              <dd>{hidden ? '••••' : `−${won(month.expense)}`}</dd>
-            </div>
-          </dl>
+          <DescriptionList
+            className="mb-bank-home-month"
+            layout="grid"
+            columns={2}
+            items={[
+              { key: 'in', label: `${monthLabel(now, now)} 들어온 돈`, value: hidden ? '••••' : `+${won(month.income)}`, tone: hidden ? undefined : 'success' },
+              { key: 'out', label: '나간 돈', value: hidden ? '••••' : `−${won(month.expense)}` },
+            ]}
+          />
         </MobileSection>
 
         <MobileSection>

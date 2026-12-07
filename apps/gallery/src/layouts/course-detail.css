@@ -328,22 +328,7 @@
   font-weight: 700;
 }
 .course-detail-instructor-stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 24px;
   margin: 6px 0;
-}
-.course-detail-instructor-stats div {
-  display: grid;
-}
-.course-detail-instructor-stats dt {
-  color: var(--nw-ink-muted);
-  font-size: var(--nw-text-xs);
-}
-.course-detail-instructor-stats dd {
-  margin: 0;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
 }
 
 /* 수강평 */
