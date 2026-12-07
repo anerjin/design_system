@@ -1428,10 +1428,6 @@
   margin: 0;
   font-size: var(--nw-text-base);
 }
-.course-curriculum-title .nw-toggle-label,
-.course-curriculum-title label {
-  font-size: var(--nw-text-xs);
-}
 .course-curriculum-head p {
   margin: 0;
   color: var(--nw-ink-muted);

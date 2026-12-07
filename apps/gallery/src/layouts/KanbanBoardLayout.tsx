@@ -1005,7 +1005,7 @@ export function KanbanBoardLayout() {
                 actions={
                   <>
                     <Toggle
-                      size="sm"
+                      size="xs"
                       label="담당자별 레인"
                       checked={swimlanes}
                       disabled={view !== 'board'}

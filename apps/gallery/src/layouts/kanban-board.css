@@ -195,8 +195,6 @@
   clip-path: inset(50%);
 }
 .kanban-board-toolbar .nw-toggle-label {
-  gap: 8px;
-  font-size: 12px;
   white-space: nowrap;
 }
 .kanban-board-view > .nw-button {
