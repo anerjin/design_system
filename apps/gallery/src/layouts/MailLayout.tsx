@@ -313,6 +313,7 @@ export function MailLayout() {
         <Menu
           variant="plain"
           size="sm"
+          rail
           className="mail-folders"
           items={FOLDERS.map((item) => ({
             id: item.id,
@@ -337,6 +338,7 @@ export function MailLayout() {
         <Menu
           variant="plain"
           size="sm"
+          rail
           className="mail-folders"
           title="라벨"
           items={LABELS.map((item) => ({

@@ -96,19 +96,13 @@
   font-size: var(--nw-text-xs);
   line-height: 1.7;
 }
-/* Document list: Menu variant="plain" (see-through hover fill on the elevated sidebar). Only its
- * place and the one-line names are set here. */
+/* Document list: Menu variant="plain" truncate (see-through hover fill on the elevated sidebar,
+ * one-line names). Only its place is set here. */
 .three-column-doc-menu.nw-menu {
   margin-inline: -8px;
 }
 .three-column-doc-menu .nw-menu__item {
   padding-inline: 8px;
-  white-space: nowrap;
-}
-.three-column-doc-menu .nw-menu__label {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .three-column-menu-note {
   display: grid;

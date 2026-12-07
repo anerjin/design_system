@@ -468,23 +468,9 @@
     align-items: center;
     padding-inline: 8px;
   }
-  /* Icons only: the names stay for screen readers, counts and the label heading go */
-  .mail-rail-text,
-  .mail-folders .nw-menu__trailing,
-  .mail-folders .nw-menu__title {
+  /* Icons only: the folder menus fold themselves (Menu rail, under 5rem); the compose label goes */
+  .mail-rail-text {
     display: none;
-  }
-  .mail-folders .nw-menu__label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-  .mail-folders .nw-menu__item {
-    justify-content: center;
-    padding-inline: 0;
   }
   .mail-compose-button {
     width: 2.5rem;

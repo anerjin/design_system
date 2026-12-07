@@ -66,6 +66,7 @@ export function ThreeColumnLayout() {
         <Menu
           variant="plain"
           size="sm"
+          truncate
           className="three-column-doc-menu"
           aria-labelledby={docListId}
           items={documents.map((item) => ({
