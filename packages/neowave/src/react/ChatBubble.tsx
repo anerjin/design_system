@@ -89,6 +89,19 @@ export interface ChatBubbleProps extends React.HTMLAttributes<HTMLDivElement> {
   /** 말풍선 위 정보 (이름·시각) */
   header?: React.ReactNode;
 
+  /**
+   * 머리를 화면 읽기 프로그램에만 — 자리를 차지하지 않는다. 한 사람이 이어 보낸 둘째 줄부터,
+   * 또는 내 말풍선처럼 이름을 보여 줄 필요가 없을 때(듣는 이에게는 "나, 오후 3:02"로 읽힌다)
+   * @default false
+   */
+  headerHidden?: boolean;
+
+  /**
+   * 말풍선 최대 폭을 줄인다(min(80%, 30rem)) — 메신저 · 질문 말풍선처럼 줄이 짧아야 읽기 쉬울 때. plain에는 효과가 없다
+   * @default false
+   */
+  narrow?: boolean;
+
   /** 말풍선 아래 정보 (읽음·전송 상태) */
   footer?: React.ReactNode;
 
@@ -110,6 +123,7 @@ export interface ChatBubbleProps extends React.HTMLAttributes<HTMLDivElement> {
  * <ChatBubble size="sm" position="first" header="김서준" avatar={avatar}>첫 줄</ChatBubble>
  * <ChatBubble size="sm" position="last" avatar={avatar}>마지막 줄 — 꼬리와 아바타</ChatBubble>
  * <ChatBubble variant="plain" size="sm" header="NEOWAVE" avatar={botAvatar}>긴 답변…</ChatBubble>
+ * <ChatBubble side="end" size="sm" narrow header="나, 오후 3:02" headerHidden>둘째 줄</ChatBubble>
  * ```
  */
 export const ChatBubble = forwardRef<HTMLDivElement, ChatBubbleProps>(({
@@ -121,6 +135,8 @@ export const ChatBubble = forwardRef<HTMLDivElement, ChatBubbleProps>(({
   status = 'sent',
   avatar,
   header,
+  headerHidden = false,
+  narrow = false,
   footer,
   className,
   children,
@@ -136,12 +152,13 @@ export const ChatBubble = forwardRef<HTMLDivElement, ChatBubbleProps>(({
       VARIANT[variant],
       POSITION[position],
       STATUS[status],
+      narrow && 'nw-chat-bubble--narrow',
       className,
     )}
     {...props}
   >
     {avatar && <div className="nw-chat-bubble__avatar">{avatar}</div>}
-    {header && <div className="nw-chat-bubble__header">{header}</div>}
+    {header && <div className={cx('nw-chat-bubble__header', headerHidden && 'nw-chat-bubble__header--hidden')}>{header}</div>}
     <div className="nw-chat-bubble__message">{children}</div>
     {footer && <div className="nw-chat-bubble__footer">{footer}</div>}
   </div>

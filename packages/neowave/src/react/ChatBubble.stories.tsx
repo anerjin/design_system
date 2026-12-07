@@ -32,6 +32,8 @@ const meta: Meta<typeof ChatBubble> = {
           description: '잇단 메시지 묶음 — 꼬리·아바타는 last에만',
         },
         { name: 'status', type: 'sent | sending | failed', defaultValue: 'sent', description: '보내는 중(흐림)·실패(오류 톤)' },
+        { name: 'headerHidden', type: 'boolean', defaultValue: 'false', description: '머리를 화면 읽기 프로그램에만(자리 없음) — 이어 보낸 둘째 줄부터 · 내 말풍선' },
+        { name: 'narrow', type: 'boolean', defaultValue: 'false', description: '말풍선 최대 폭 min(80%, 30rem) — 메신저 · 질문 말풍선' },
       ],
     },
   },
@@ -181,4 +183,25 @@ export const Plain: Story = {
       </ChatBubble>
     </div>
   ),
+};
+
+/** 메신저 — 좁은 말풍선(narrow), 둘째 줄부터는 이름 · 시각을 화면 읽기 프로그램에만(headerHidden) */
+export const Messenger: Story = {
+  parameters: { layout: 'padded' },
+  render: () => {
+    const avatar = <Avatar size="xs" name="이하은" color="secondary" />;
+    return (
+      <div className="ex-stack ex-max-md" style={{ gap: 0 }}>
+        <ChatBubble size="sm" narrow position="first" avatar={avatar} header="이하은 오후 3:02">
+          내일 발표 순서 정해졌어요?
+        </ChatBubble>
+        <ChatBubble size="sm" narrow position="last" avatar={avatar} header="이하은, 오후 3:02" headerHidden>
+          저는 마지막이 좋을 것 같아요. 데모가 길어서 앞 순서를 잡아먹을까 봐요.
+        </ChatBubble>
+        <ChatBubble size="sm" narrow side="end" color="primary" header="나, 오후 3:04" headerHidden footer="읽음">
+          좋아요, 그렇게 올려 둘게요.
+        </ChatBubble>
+      </div>
+    );
+  },
 };

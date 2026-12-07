@@ -5,9 +5,11 @@
  *     --neutral … --error              message fill
  *   .nw-chat-bubble__avatar            bottom-aligned with the message
  *   .nw-chat-bubble__header            name · time above the message
+ *     --hidden                         read by screen readers only, takes no space (later lines of a run, own bubbles)
  *   .nw-chat-bubble__message           the bubble
  *   .nw-chat-bubble__footer            delivery state below the message
  *     --sm                             14px body, tighter padding (cards, panels)
+ *     --narrow                         message at most min(80%, 30rem) wide (messengers, question bubbles)
  *     --plain                          no bubble: text only, full width, avatar at the top (AI answers)
  *     --first | --middle | --last      place in a run from one sender: the tail and the avatar
  *                                      only on the last; the hidden avatar keeps its column
@@ -95,6 +97,17 @@
     font-size: var(--nw-control-fs-xs);
     font-weight: var(--nw-weight-ui);
     line-height: 1.5;
+  }
+
+  .nw-chat-bubble__header--hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
   }
 
   .nw-chat-bubble__message {
@@ -185,6 +198,10 @@
     min-height: 2.25rem;
     padding: 0.5rem 0.875rem;
     font-size: var(--nw-text-sm);
+  }
+
+  .nw-chat-bubble--narrow > .nw-chat-bubble__message {
+    max-width: min(80%, 30rem);
   }
 
   /* ---- Plain (no bubble) ---------------------------------------------- */

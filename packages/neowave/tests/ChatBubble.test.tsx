@@ -25,7 +25,11 @@ describe('ChatBubble', () => {
   });
 
   it('position="first"·"last", status="sending"', () => {
-    const { container, rerender } = render(<ChatBubble position="first" status="sending">a</ChatBubble>);
+    const { container, rerender } = render(
+      <ChatBubble position="first" status="sending">
+        a
+      </ChatBubble>,
+    );
     expect(root(container).classList.contains('nw-chat-bubble--first')).toBe(true);
     expect(root(container).classList.contains('nw-chat-bubble--sending')).toBe(true);
     rerender(<ChatBubble position="last">a</ChatBubble>);
@@ -40,5 +44,17 @@ describe('ChatBubble', () => {
       </ChatBubble>,
     );
     expect(root(container).querySelector('.nw-chat-bubble__avatar')).not.toBeNull();
+  });
+
+  it('headerHidden은 머리에 숨김 클래스를 붙이고 글은 남긴다, narrow는 루트에 클래스', () => {
+    const { container } = render(
+      <ChatBubble header="나, 오후 3:04" headerHidden narrow>
+        좋아요
+      </ChatBubble>,
+    );
+    const header = root(container).querySelector('.nw-chat-bubble__header')!;
+    expect(header.className).toBe('nw-chat-bubble__header nw-chat-bubble__header--hidden');
+    expect(header.textContent).toBe('나, 오후 3:04');
+    expect(root(container).classList.contains('nw-chat-bubble--narrow')).toBe(true);
   });
 });
