@@ -219,14 +219,6 @@
 .landing-hero-proof-text strong {
   font-variant-numeric: tabular-nums;
 }
-.landing-hero-rating {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--nw-ink-muted);
-  font-size: 12px;
-}
-
 @container (max-width: 480px) {
   .landing-hero-actions > *,
   .landing-hero-actions > * > .nw-button,

@@ -237,10 +237,7 @@ export function LandingHeroModule() {
                 </strong>
                 이 사용 중
               </p>
-              <div className="landing-hero-rating">
-                <Rating readOnly size="xs" value={5} aria-label="평점 5점 만점에 4.9점" />
-                4.9 · 리뷰 1,280개
-              </div>
+              <Rating value={4.9} half readOnly size="xs" showValue count={1280} />
             </div>
           </div>
         </div>
