@@ -131,6 +131,26 @@ export const MockupBrowser = forwardRef<HTMLDivElement, MockupBrowserProps>(({
 
 MockupBrowser.displayName = 'MockupBrowser';
 
+/** 줄 글자색 — 밝은 바탕에서도 읽히는 `--nw-<역할>-strong` */
+export type MockupCodeTone = 'info' | 'success' | 'warning' | 'error';
+/** 바뀐 줄 — added: 더한 줄(+, 옅은 success 바탕) · removed: 뺀 줄(−, 옅은 error 바탕) */
+export type MockupCodeDiff = 'added' | 'removed';
+
+const LINE_TONE: Record<MockupCodeTone, string> = {
+  info: 'nw-mockup__line--info',
+  success: 'nw-mockup__line--success',
+  warning: 'nw-mockup__line--warning',
+  error: 'nw-mockup__line--error',
+};
+const LINE_DIFF: Record<MockupCodeDiff, string> = {
+  added: 'nw-mockup__line--added',
+  removed: 'nw-mockup__line--removed',
+};
+const DIFF_MARK: Record<MockupCodeDiff, string> = {
+  added: '+',
+  removed: '−',
+};
+
 export interface MockupCodeLine {
   /** 줄 앞에 붙는 표식 (`$`, `>`, 줄 번호 등) */
   prefix?: string;
@@ -140,14 +160,38 @@ export interface MockupCodeLine {
 
   /**
    * 줄에 붙일 클래스. 줄 색은 `nw-mockup__line--info` · `--success` · `--warning` · `--error`,
-   * 강조 줄은 `nw-mockup__line--highlight`를 준다.
+   * 강조 줄은 `nw-mockup__line--highlight`를 준다. 보통은 tone · highlight · diff를 쓴다.
    */
   className?: string;
+
+  /** 줄 글자색 */
+  tone?: MockupCodeTone;
+
+  /** 이 줄을 강조한다(accent 옅은 바탕) */
+  highlight?: boolean;
+
+  /** 바뀐 줄 — prefix가 없고 lineNumbers도 아니면 +/− 표식이 붙는다 */
+  diff?: MockupCodeDiff;
 }
 
-export interface MockupCodeProps extends React.HTMLAttributes<HTMLDivElement> {
+export interface MockupCodeProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title'> {
   /** 코드 줄 목록 */
   lines: MockupCodeLine[];
+
+  /** 위 줄에 보일 이름(파일 이름 · 셸). 주면 창 버튼과 같은 줄에 놓인다 */
+  title?: React.ReactNode;
+
+  /**
+   * 창 버튼 — mac: 왼쪽 점 세 개 · windows: 오른쪽 끝 최소화 · 최대화 · 닫기 · none: 없음
+   * @default 'mac'
+   */
+  buttons?: MockupWindowButtons;
+
+  /**
+   * 줄 번호(1부터). 줄에 prefix가 있으면 그것을 쓴다
+   * @default false
+   */
+  lineNumbers?: boolean;
 }
 
 /**
@@ -169,17 +213,49 @@ export interface MockupCodeProps extends React.HTMLAttributes<HTMLDivElement> {
  */
 export const MockupCode = forwardRef<HTMLDivElement, MockupCodeProps>(({
   lines,
+  title,
+  buttons = 'mac',
+  lineNumbers = false,
   className,
   ...props
-}, ref) => (
-  <div ref={ref} className={cx('nw-mockup', 'nw-mockup--code', className)} {...props}>
-    {lines.map((line, index) => (
-      <pre key={index} data-prefix={line.prefix} className={cx('nw-mockup__line', line.className)}>
-        <code>{line.content}</code>
-      </pre>
-    ))}
-  </div>
-));
+}, ref) => {
+  // 이름이 있거나 windows 버튼이면 창 버튼 · 이름을 한 줄(toolbar)에 놓는다
+  const toolbar = title != null || buttons === 'windows';
+  // diff 줄이 있으면 바뀌지 않은 줄에도 빈 표식 칸을 두어 글자가 맞게 한다
+  const diffGutter = !lineNumbers && lines.some((line) => line.diff);
+  return (
+    <div
+      ref={ref}
+      className={cx('nw-mockup', 'nw-mockup--code', BUTTONS[buttons], toolbar && 'nw-mockup--code-titled', className)}
+      {...props}
+    >
+      {toolbar && (
+        <div className="nw-mockup__toolbar">
+          {title != null && <span className="nw-mockup__title">{title}</span>}
+          {buttons === 'windows' && <WindowsButtons />}
+        </div>
+      )}
+      {lines.map((line, index) => {
+        const prefix = line.prefix ?? (lineNumbers ? String(index + 1) : line.diff ? DIFF_MARK[line.diff] : diffGutter ? ' ' : undefined);
+        return (
+          <pre
+            key={index}
+            data-prefix={prefix}
+            className={cx(
+              'nw-mockup__line',
+              line.tone && LINE_TONE[line.tone],
+              line.highlight && 'nw-mockup__line--highlight',
+              line.diff && LINE_DIFF[line.diff],
+              line.className,
+            )}
+          >
+            <code>{line.content}</code>
+          </pre>
+        );
+      })}
+    </div>
+  );
+});
 
 MockupCode.displayName = 'MockupCode';
 

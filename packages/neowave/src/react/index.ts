@@ -312,6 +312,8 @@ export type {
   MockupBrowserProps,
   MockupCodeProps,
   MockupCodeLine,
+  MockupCodeTone,
+  MockupCodeDiff,
   MockupPhoneProps,
   MockupPhoneCamera,
   MockupPhoneOrientation,

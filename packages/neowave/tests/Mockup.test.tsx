@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { MockupBrowser, MockupPhone, MockupWindow } from '../src/react/Mockup';
+import { MockupBrowser, MockupCode, MockupPhone, MockupWindow } from '../src/react/Mockup';
 
 describe('MockupPhone', () => {
   it('기본은 내용을 화면에 바로 넣고 가운데 알약 카메라를 그린다', () => {
@@ -68,5 +68,33 @@ describe('MockupWindow', () => {
   it('창 이름을 제목 표시줄에 쓴다', () => {
     render(<MockupWindow title="메모">내용</MockupWindow>);
     expect(screen.getByText('메모').classList.contains('nw-mockup__title')).toBe(true);
+  });
+});
+
+describe('MockupCode', () => {
+  it('lineNumbers는 1부터 번호를, 줄의 prefix가 있으면 그것을 쓴다 · tone · highlight는 클래스로', () => {
+    const { container } = render(
+      <MockupCode lineNumbers lines={[{ content: 'a' }, { content: 'b', prefix: '>', tone: 'error' }, { content: 'c', highlight: true }]} />,
+    );
+    const lines = container.querySelectorAll('.nw-mockup__line');
+    expect(Array.from(lines).map((line) => line.getAttribute('data-prefix'))).toEqual(['1', '>', '3']);
+    expect(lines[1].classList.contains('nw-mockup__line--error')).toBe(true);
+    expect(lines[2].classList.contains('nw-mockup__line--highlight')).toBe(true);
+  });
+
+  it('diff 줄은 +/− 표식, 바뀌지 않은 줄은 빈 칸으로 맞춘다', () => {
+    const { container } = render(
+      <MockupCode lines={[{ content: 'a' }, { content: 'b', diff: 'removed' }, { content: 'c', diff: 'added' }]} />,
+    );
+    const lines = container.querySelectorAll('.nw-mockup__line');
+    expect(Array.from(lines).map((line) => line.getAttribute('data-prefix'))).toEqual([' ', '−', '+']);
+    expect(lines[2].classList.contains('nw-mockup__line--added')).toBe(true);
+  });
+
+  it('title이 있으면 창 버튼 줄에 이름을 쓴다', () => {
+    const { container } = render(<MockupCode title="app.ts" buttons="windows" lines={[{ content: 'x' }]} />);
+    expect(container.firstElementChild?.classList.contains('nw-mockup--code-titled')).toBe(true);
+    expect(screen.getByText('app.ts').classList.contains('nw-mockup__title')).toBe(true);
+    expect(container.querySelector('.nw-mockup__window-buttons')).toBeTruthy();
   });
 });
