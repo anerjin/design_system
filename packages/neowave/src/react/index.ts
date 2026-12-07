@@ -114,7 +114,7 @@ export { Countdown, CountdownTimer } from './Countdown';
 export type { CountdownProps, CountdownTimerProps, CountdownTimerSize, CountdownVariant } from './Countdown';
 
 export { Diff } from './Diff';
-export type { DiffProps } from './Diff';
+export type { DiffProps, DiffHandle } from './Diff';
 
 export { HighlightText, splitHighlight } from './HighlightText';
 export type { HighlightTextProps } from './HighlightText';

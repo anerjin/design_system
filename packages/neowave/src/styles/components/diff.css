@@ -12,7 +12,13 @@
  *   - The knob is drawn on `__after::after`, at the right edge of the column.
  *   - Keyboard focus on the figure snaps the divider near the end so the
  *     "before" side can be inspected without a pointer.
+ *   - --_pos (0–100, inline from defaultPosition) is the divider's first spot.
+ *   - .nw-diff__label--before | --after: corner chips inside each panel, so the
+ *     divider hides them together with their panel.
+ *   - --bar (default): the knob is a pill drawn on __after::after.
+ *     --arrows: a round .nw-diff__knob with ‹ › replaces it (photo comparisons).
  * Give the figure a height (`aspect-*` or `h-*`).
+ * Motion: the knob grows on hover (pill: height; round: scale × --nw-motion, fine pointers only).
  */
 @layer components {
   .nw-diff {
@@ -44,7 +50,7 @@
     isolation: isolate;
     grid-row-start: 2;
     grid-column-start: 1;
-    width: 50cqi;
+    width: calc(var(--_pos, 50) * 1cqi);
     min-width: 1rem;
     max-width: calc(100cqi - 1rem);
     height: 0.75rem;
@@ -75,8 +81,8 @@
   }
 
   /* Both panels paint their content at the full figure width */
-  .nw-diff__before > *,
-  .nw-diff__after > * {
+  .nw-diff__before > :not(.nw-diff__label),
+  .nw-diff__after > :not(.nw-diff__label, .nw-diff__knob) {
     position: absolute;
     top: 0;
     bottom: 0;
@@ -111,5 +117,71 @@
   }
   .nw-diff:hover .nw-diff__after::after {
     height: 2.5rem;
+  }
+
+  /* ---- Corner labels ------------------------------------------------ */
+  .nw-diff__label {
+    position: absolute;
+    top: 0.75rem;
+    z-index: 1;
+    max-width: 40cqi;
+    padding: 0.125rem 0.5rem;
+    overflow: hidden;
+    border-radius: var(--nw-radius-badge);
+    background: color-mix(in srgb, var(--nw-inverse) 72%, transparent);
+    color: var(--nw-inverse-content);
+    font-size: var(--nw-text-xs);
+    font-weight: var(--nw-weight-strong);
+    line-height: var(--nw-text-xs-leading);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .nw-diff__label--before {
+    left: 0.75rem;
+  }
+  /* __after is only as wide as the divider column; its content spans the figure */
+  .nw-diff__label--after {
+    left: calc(100cqi - 0.75rem);
+    translate: -100% 0;
+  }
+
+  /* ---- Round knob with arrows --------------------------------------- */
+  .nw-diff--arrows .nw-diff__after::after {
+    content: none;
+  }
+  .nw-diff__knob {
+    position: absolute;
+    top: 50%;
+    right: 1px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 2px solid var(--nw-card);
+    border-radius: var(--nw-radius-round);
+    background: var(--nw-card);
+    color: var(--nw-ink);
+    outline: 1px solid var(--nw-line-strong);
+    box-shadow: var(--nw-shadow-md);
+    translate: 50% -50%;
+    pointer-events: none;
+    transition: scale var(--nw-spring-press);
+  }
+  .nw-diff__knob > svg {
+    margin-inline: -2px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .nw-diff:hover .nw-diff__knob {
+      scale: calc(1 + var(--nw-motion) * 0.12);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .nw-diff__label {
+      outline: 1px solid CanvasText;
+    }
   }
 }

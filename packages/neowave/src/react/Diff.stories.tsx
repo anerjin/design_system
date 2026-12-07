@@ -48,11 +48,14 @@ const meta: Meta<typeof Diff> = {
   parameters: {
     layout: 'padded',
     gallery: {
-      description: '손잡이를 끌어 두 내용을 겹쳐 비교한다.',
+      description: '손잡이를 끌어 두 내용을 겹쳐 비교한다. 모서리 표시 · 처음 위치 · 동그란 화살표 손잡이를 고를 수 있다.',
       cssClass: 'nw-diff',
       props: [
         { name: 'before', type: 'ReactNode', description: '왼쪽(기준) 내용' },
         { name: 'after', type: 'ReactNode', description: '오른쪽(비교) 내용' },
+        { name: 'beforeLabel / afterLabel', type: 'ReactNode', description: '왼쪽 위 · 오른쪽 위 모서리 표시(판과 함께 가려진다)' },
+        { name: 'defaultPosition', type: 'number', defaultValue: '50', description: '처음 손잡이 위치(왼쪽에서 %)' },
+        { name: 'handle', type: 'bar | arrows', defaultValue: 'bar', description: 'arrows = 좌우 화살표가 든 동그라미' },
         { name: 'className', type: 'string', description: '높이를 직접 줘야 한다 (aspect-* 등)' },
       ],
     },
@@ -90,6 +93,59 @@ export const TextComparison: Story = {
           NEOWAVE
         </div>
       )}
+    />
+  ),
+};
+
+/** 사진처럼 보이는 판 — 원본은 흐린 회색, 보정본은 분류색 노을 */
+const SCENE = (tint: boolean): CSSProperties => ({
+  background: tint
+    ? 'linear-gradient(180deg, var(--nw-cat-5) 0%, var(--nw-cat-3) 48%, var(--nw-cat-1) 100%)'
+    : 'linear-gradient(180deg, var(--nw-elevated) 0%, var(--nw-surface) 48%, var(--nw-line-strong) 100%)',
+});
+
+/** 모서리 표시 — 손잡이가 지나가면 그 판과 함께 가려진다 */
+export const Labels: Story = {
+  render: () => (
+    <Diff
+      className="ex-max-xl"
+      style={{ aspectRatio: '16 / 9', borderRadius: 'var(--nw-radius-lg)' }}
+      label="보정 전후 사진"
+      beforeLabel="원본"
+      afterLabel="보정"
+      before={<div style={SCENE(false)} />}
+      after={<div style={SCENE(true)} />}
+    />
+  ),
+};
+
+/** 처음 위치 — 바뀐 쪽을 더 넓게 보여 주고 시작한다(defaultPosition 30) */
+export const StartPosition: Story = {
+  render: () => (
+    <Diff
+      className="ex-max-xl"
+      style={{ aspectRatio: '16 / 9', borderRadius: 'var(--nw-radius-lg)' }}
+      defaultPosition={30}
+      beforeLabel="지난 버전"
+      afterLabel="새 버전"
+      before={<Panel align="start" style={{ background: 'var(--nw-surface)', color: 'var(--nw-ink)' }} label="v2" />}
+      after={<Panel align="end" style={{ background: 'var(--nw-primary)', color: 'var(--nw-primary-content)' }} label="v3" />}
+    />
+  ),
+};
+
+/** 동그란 화살표 손잡이 — 사진 보정 · 부동산 전후 비교처럼 사진을 견줄 때 */
+export const ArrowsHandle: Story = {
+  render: () => (
+    <Diff
+      className="ex-max-xl"
+      style={{ aspectRatio: '4 / 3', borderRadius: 'var(--nw-radius-lg)' }}
+      handle="arrows"
+      label="리모델링 전후"
+      beforeLabel="전"
+      afterLabel="후"
+      before={<div style={SCENE(false)} />}
+      after={<div style={SCENE(true)} />}
     />
   ),
 };
