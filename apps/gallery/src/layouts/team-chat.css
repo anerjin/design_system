@@ -935,17 +935,6 @@
   color: var(--nw-ink-muted);
   font-size: var(--nw-text-xs);
 }
-.team-chat-composer-hint {
-  margin-inline-start: auto;
-  overflow: hidden;
-  color: var(--nw-ink-subtle);
-  font-size: 11px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.team-chat-composer[data-thread] .team-chat-composer-hint {
-  display: none;
-}
 .team-chat-attachment {
   margin: 4px 8px 0;
 }
@@ -1087,8 +1076,7 @@
   }
 }
 @container team-chat (max-width: 640px) {
-  .team-chat-members,
-  .team-chat-composer-hint {
+  .team-chat-members {
     display: none;
   }
   .team-chat-search {

@@ -179,6 +179,7 @@ export const TcComposer = forwardRef<TcComposerHandle, TcComposerProps>(
           ref={area}
           className="team-chat-composer-box"
           maxRows={7}
+          showHint={!thread}
           value={draft}
           aria-label={label}
           placeholder={placeholder}
@@ -285,9 +286,6 @@ export const TcComposer = forwardRef<TcComposerHandle, TcComposerProps>(
                 />
                 <input ref={fileInput} type="file" hidden onChange={onPick} />
               </div>
-              <span className="team-chat-composer-hint" aria-hidden="true">
-                Enter 보내기 · Shift+Enter 줄바꿈
-              </span>
             </>
           }
         />
