@@ -3,7 +3,7 @@ import { useCountUp, type CountUpStart } from './motion';
 import { useComposedRef } from './motion/shared';
 import { cx } from './utils';
 
-export interface CountingNumberProps extends Omit<React.HTMLAttributes<HTMLSpanElement>, 'children'> {
+export interface CountingNumberProps extends Omit<React.HTMLAttributes<HTMLSpanElement>, 'children' | 'prefix'> {
   /** 최종 값 */
   value: number;
   /** `Intl.NumberFormat` 옵션 (통화·퍼센트·소수 자릿수 …) */
@@ -25,6 +25,10 @@ export interface CountingNumberProps extends Omit<React.HTMLAttributes<HTMLSpanE
    * @default 0
    */
   from?: number;
+  /** 숫자 앞에 붙는 단위(₩ · +). 작고 옅은 글자로, 읽기 순서대로 읽힌다 */
+  prefix?: React.ReactNode;
+  /** 숫자 뒤에 붙는 단위(원 · 건 · % · 명). 작고 옅은 글자로, 읽기 순서대로 읽힌다 */
+  suffix?: React.ReactNode;
 }
 
 /**
@@ -45,6 +49,8 @@ export const CountingNumber = forwardRef<HTMLSpanElement, CountingNumberProps>((
   duration,
   start = 'mount',
   from,
+  prefix,
+  suffix,
   className,
   ...props
 }, ref) => {
@@ -57,10 +63,12 @@ export const CountingNumber = forwardRef<HTMLSpanElement, CountingNumberProps>((
 
   return (
     <span ref={setRef} className={cx('nw-counting-number', className)} {...props}>
+      {prefix != null && <span className="nw-counting-number__unit nw-counting-number__unit--prefix">{prefix}</span>}
       <span className="nw-counting-number__value" aria-hidden="true">
         {text}
       </span>
       <span className="nw-sr-only">{final}</span>
+      {suffix != null && <span className="nw-counting-number__unit">{suffix}</span>}
     </span>
   );
 });

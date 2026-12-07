@@ -3,6 +3,7 @@
  * Count-up text from useCountUp. Digits are tabular so the width does not jitter while counting.
  * The animated digits are aria-hidden; the final value lives in a .nw-sr-only sibling.
  * Reduced motion is handled by the hook (final value at once).
+ * __unit (prefix / suffix): a smaller muted unit next to the number (원 · 건 · %), at least --nw-text-xs.
  */
 @layer components {
   .nw-counting-number {
@@ -10,5 +11,17 @@
     display: inline-block;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
+  }
+
+  .nw-counting-number__unit {
+    margin-inline-start: 0.25em;
+    color: var(--nw-ink-muted);
+    font-size: max(var(--nw-text-xs), 0.5em);
+    font-weight: var(--nw-weight-body);
+    letter-spacing: 0;
+  }
+
+  .nw-counting-number__unit--prefix {
+    margin-inline: 0 0.2em;
   }
 }

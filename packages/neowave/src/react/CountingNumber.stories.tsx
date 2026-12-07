@@ -19,6 +19,8 @@ const meta: Meta<typeof CountingNumber> = {
         { name: 'duration', type: 'number', defaultValue: '1200', description: '세는 시간(ms)' },
         { name: 'start', type: "'mount' | 'visible'", defaultValue: "'mount'", description: 'visible이면 30% 보일 때 센다' },
         { name: 'from', type: 'number', defaultValue: '0', description: '처음 셀 때 출발 값' },
+        { name: 'prefix', type: 'ReactNode', description: '숫자 앞 단위(₩ · +) — 작고 옅은 글자' },
+        { name: 'suffix', type: 'ReactNode', description: '숫자 뒤 단위(원 · 건 · % · 명) — 작고 옅은 글자' },
       ],
     },
   },
@@ -107,6 +109,27 @@ export const OnVisible: Story = {
         </span>
       </div>
       <div style={{ height: '6rem' }} />
+    </div>
+  ),
+};
+
+/** prefix · suffix — 대시보드 지표처럼 숫자 옆에 작고 옅은 단위 */
+export const Units: Story = {
+  parameters: { layout: 'padded' },
+  render: () => (
+    <div className="ex-row ex-gap-6">
+      {[
+        { label: '이번 달 매출', value: 4280, suffix: '만원' },
+        { label: '새 가입', value: 1284, prefix: '+', suffix: '명' },
+        { label: '전환율', value: 12.4, suffix: '%', format: { maximumFractionDigits: 1 } },
+      ].map((kpi) => (
+        <div key={kpi.label} className="ex-stack ex-gap-1">
+          <span className="ex-caption">{kpi.label}</span>
+          <span className="ex-text-3xl ex-strong">
+            <CountingNumber value={kpi.value} prefix={kpi.prefix} suffix={kpi.suffix} format={kpi.format} locale="ko-KR" />
+          </span>
+        </div>
+      ))}
     </div>
   ),
 };

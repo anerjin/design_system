@@ -261,3 +261,16 @@ describe('Effects — 형태', () => {
     expect(second).not.toBe(first);
   });
 });
+
+describe('CountingNumber 단위', () => {
+  it('CountingNumber: prefix · suffix는 숫자 양옆 단위로, 최종값과 함께 읽힌다', () => {
+    const { container } = render(<CountingNumber value={1284} prefix="+" suffix="명" locale="ko-KR" />);
+    const root = container.querySelector('.nw-counting-number') as HTMLElement;
+    const units = root.querySelectorAll('.nw-counting-number__unit');
+    expect(Array.from(units).map((u) => u.textContent)).toEqual(['+', '명']);
+    expect(units[0].classList.contains('nw-counting-number__unit--prefix')).toBe(true);
+    expect(root.firstElementChild).toBe(units[0]);
+    expect(root.lastElementChild).toBe(units[1]);
+    expect(root.querySelector('.nw-sr-only')?.textContent).toBe('1,284');
+  });
+});
