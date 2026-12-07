@@ -8,7 +8,6 @@ import {
   EmptyState,
   Icon,
   List,
-  Progress,
   RadialProgress,
   Stat,
   type ListItem,
@@ -296,11 +295,12 @@ function WorkoutSession({ routine, onQuit, onFinish }: { routine: WorkoutRoutine
           onBack={() => setQuitting(true)}
           backLabel="운동 끝내기"
           align="center"
+          progress={(moveIndex / Math.max(1, moveCount)) * 100}
+          progressLabel={`진행 ${moveIndex} / ${moveCount}`}
         />
       }
     >
       <div className="mb-workout-live" data-rest={step.kind === 'rest' || undefined}>
-        <Progress value={moveIndex} max={moveCount} size="sm" aria-label={`진행 ${moveIndex} / ${moveCount}`} />
 
         <div key={at} className="mb-workout-stage">
           <RadialProgress

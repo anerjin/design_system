@@ -232,7 +232,7 @@ export function FeedScreen() {
       : [
           { id: 'home', icon: <Icon name="house" size="1em" />, label: '홈', active: tab === 'home', onClick: () => switchTab('home') },
           { id: 'explore', icon: <Icon name="search" size="1em" />, label: '탐색', active: tab === 'explore', onClick: () => switchTab('explore') },
-          { id: 'compose', icon: <Icon name="plus" size="1em" />, label: '새 글', onClick: () => stack.push({ kind: 'compose' }) },
+          { id: 'compose', icon: <Icon name="plus" size="1em" />, label: '새 글', primary: true, onClick: () => stack.push({ kind: 'compose' }) },
           {
             id: 'activity',
             icon: <Icon name="bell" size="1em" />,
