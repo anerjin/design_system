@@ -23,7 +23,12 @@ const meta: Meta<typeof ActionBar> = {
         { name: 'actions', type: 'ReactNode', description: '끝으로 밀린 버튼들' },
         { name: 'onClear / clearLabel', type: '() => void / string', defaultValue: "'선택 해제'", description: '✕ 버튼과 Escape' },
         { name: 'saved / savedLabel', type: 'boolean / ReactNode', defaultValue: "'저장했습니다'", description: '저장 바의 저장 완료 — 버튼이 비켜나고 성공 아이콘과 글, aria-live로 알림' },
-        { name: 'position', type: "'sticky-bottom' | 'inline'", defaultValue: "'sticky-bottom'" },
+        {
+          name: 'position',
+          type: "'sticky-bottom' | 'inline' | 'floating' | 'embedded'",
+          defaultValue: "'sticky-bottom'",
+          description: '스크롤 영역 아래 · 제자리에서 열림 · 화면 아래 가운데(내용 폭) · 다른 도구 줄 안(테두리 · 바탕 없음)',
+        },
       ],
     },
   },
@@ -154,6 +159,109 @@ export const SaveBar: Story = {
             </>
           }
         />
+      </div>
+    );
+  },
+};
+
+const PHOTOS = Array.from({ length: 12 }, (_, index) => `사진 ${index + 1}`);
+
+/** `position="floating"` — 페이지 전체가 목록일 때. 화면 아래 가운데에 내용 폭으로 떠 있다 */
+export const Floating: Story = {
+  parameters: { layout: 'fullscreen' },
+  render: function Photos() {
+    const [selected, setSelected] = useState<string[]>(['사진 2', '사진 5']);
+    const toggle = (name: string) =>
+      setSelected((list) => (list.includes(name) ? list.filter((item) => item !== name) : [...list, name]));
+    return (
+      <div style={{ minHeight: 420, padding: 16 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(96px, 1fr))', gap: 8 }}>
+          {PHOTOS.map((name) => (
+            <Button
+              key={name}
+              variant={selected.includes(name) ? 'soft' : 'surface'}
+              aria-pressed={selected.includes(name)}
+              style={{ height: 96 }}
+              onClick={() => toggle(name)}
+            >
+              {name}
+            </Button>
+          ))}
+        </div>
+        <ActionBar
+          position="floating"
+          open={selected.length > 0}
+          count={selected.length}
+          label="장 선택"
+          onClear={() => setSelected([])}
+          actions={
+            <>
+              <Button size="sm" variant="ghost" leftIcon={<Icon name="share-2" size={16} />}>
+                공유
+              </Button>
+              <Button size="sm" variant="ghost" leftIcon={<Icon name="download" size={16} />}>
+                받기
+              </Button>
+              <Button size="sm" variant="soft" color="error" leftIcon={<Icon name="trash-2" size={16} />}>
+                삭제
+              </Button>
+            </>
+          }
+        />
+      </div>
+    );
+  },
+};
+
+const MAILS = ['주간 회의록', '디자인 검토 요청', '3분기 예산안', '신규 입사자 안내'];
+
+/** `position="embedded"` — 목록 위 도구 줄 안에서 고르면 그 자리의 도구(범위 글)를 대신한다 */
+export const Embedded: Story = {
+  render: function Mail() {
+    const [checked, setChecked] = useState<string[]>([MAILS[1]]);
+    const all = checked.length === MAILS.length;
+    return (
+      <div style={{ maxWidth: 480, border: '1px solid var(--nw-line)', borderRadius: 'var(--nw-radius-box)' }}>
+        <div className="ex-row ex-gap-2" style={{ minHeight: 44, padding: '6px 12px', borderBottom: '1px solid var(--nw-line)' }}>
+          <Checkbox
+            aria-label="모두 선택"
+            checked={all}
+            indeterminate={!all && checked.length > 0}
+            onChange={(event) => setChecked(event.target.checked ? [...MAILS] : [])}
+          />
+          <ActionBar
+            position="embedded"
+            open={checked.length > 0}
+            count={checked.length}
+            label="통 선택"
+            actions={
+              <>
+                <Button size="xs" variant="ghost" shape="circle" aria-label="선택한 메일 보관">
+                  <Icon name="box" size={15} />
+                </Button>
+                <Button size="xs" variant="ghost" shape="circle" aria-label="선택한 메일 읽음으로 표시">
+                  <Icon name="mail-check" size={15} />
+                </Button>
+                <Button size="xs" variant="ghost" shape="circle" aria-label="선택한 메일 삭제" onClick={() => setChecked([])}>
+                  <Icon name="trash-2" size={15} />
+                </Button>
+              </>
+            }
+          />
+          {checked.length === 0 && <span className="ex-caption">1–{MAILS.length} / 128</span>}
+        </div>
+        <div className="ex-stack" style={{ gap: 10, padding: 12 }}>
+          {MAILS.map((name) => (
+            <Checkbox
+              key={name}
+              label={name}
+              checked={checked.includes(name)}
+              onChange={(event) =>
+                setChecked((list) => (event.target.checked ? [...list, name] : list.filter((item) => item !== name)))
+              }
+            />
+          ))}
+        </div>
       </div>
     );
   },

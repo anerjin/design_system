@@ -4,11 +4,13 @@ import { Icon } from './Icon';
 import { SlidingNumber } from './SlidingNumber';
 import { cx } from './utils';
 
-export type ActionBarPosition = 'sticky-bottom' | 'inline';
+export type ActionBarPosition = 'sticky-bottom' | 'inline' | 'floating' | 'embedded';
 
 const POSITION: Record<ActionBarPosition, string> = {
   'sticky-bottom': 'nw-action-bar--sticky-bottom',
   inline: 'nw-action-bar--inline',
+  floating: 'nw-action-bar--floating',
+  embedded: 'nw-action-bar--embedded',
 };
 
 /** 막대 안에서 화살표로 오갈 수 있는 것 */
@@ -54,7 +56,9 @@ export interface ActionBarProps extends Omit<React.HTMLAttributes<HTMLDivElement
 
   /**
    * 놓는 방식. sticky-bottom = 스크롤 영역 아래에 붙어 떠오르는 막대(그림자),
-   * inline = 제자리에서 높이를 열며 내려오는 납작한 막대
+   * inline = 제자리에서 높이를 열며 내려오는 납작한 막대,
+   * floating = 화면(뷰포트) 아래 가운데에 떠 있는 내용 폭의 막대 — 페이지 전체가 목록일 때(사진 · 파일),
+   * embedded = 이미 있는 도구 줄 안에 테두리 · 바탕 없이 들어가 그 자리의 도구를 대신한다(메일 목록 위 줄)
    * @default 'sticky-bottom'
    */
   position?: ActionBarPosition;
@@ -67,6 +71,7 @@ export interface ActionBarProps extends Omit<React.HTMLAttributes<HTMLDivElement
  * 담는 막대. `role="toolbar"`이고 이름은 요약 글(개수 + label)이 된다(aria-label로 바꿀 수 있다).
  * ←→·Home·End로 버튼 사이를 오가고, `onClear`가 있으면 Escape가 선택을 지운다.
  * 열 때는 떠오르고 닫을 때는 바로 사라진다. 닫힌 막대에 포커스가 있었다면 옮기는 것은 화면 몫이다.
+ * 놓는 곳(`position`)은 스크롤 영역 아래 · 제자리 · 화면 아래 가운데 · 다른 도구 줄 안.
  *
  * @example
  * ```tsx

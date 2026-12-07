@@ -3,6 +3,8 @@
  *   .nw-action-bar                      root (className, style); .is-open while shown
  *     --sticky-bottom                   sticks to the bottom of the scroller, floats with a shadow (default)
  *     --inline                          opens its height in place, flat
+ *     --floating                        fixed to the viewport, bottom center, as wide as its content
+ *     --embedded                        inside another toolbar row: no border, background or padding
  *     .nw-action-bar__clip              height clip for --inline
  *       .nw-action-bar__bar             role="toolbar" (ref, aria-*)
  *         .nw-action-bar__summary       count + label — the toolbar's name
@@ -13,7 +15,8 @@
  *         .nw-action-bar__clear         ✕ (onClear; Escape does the same)
  *
  * Motion: opening rises in (sticky: from below with --nw-spring-pop; inline: the height opens with
- * --nw-transition-height while the bar drops in from above). Closing is instant. Distances × --nw-motion.
+ * --nw-transition-height while the bar drops in from above; floating rises like sticky; embedded fades in
+ * where the tools it replaces were). Closing is instant. Distances × --nw-motion.
  * Saved: the actions step aside at once, the text fades in and the tick pops (nw-pop on --nw-spring-bounce,
  * scale × --nw-motion — under reduced motion only the short fade is left).
  */
@@ -57,6 +60,67 @@
       opacity: 0;
       translate: 0 calc(var(--nw-motion) * var(--nw-shift-lg));
     }
+  }
+
+  /* ---- floating: the viewport's bottom center --------------------------- */
+  .nw-action-bar--floating {
+    position: fixed;
+    inset-block-end: calc(1rem + env(safe-area-inset-bottom));
+    inset-inline: 1rem;
+    z-index: var(--nw-z-sticky);
+    display: flex;
+    justify-content: center;
+    pointer-events: none; /* the empty sides let clicks through to the page */
+  }
+  .nw-action-bar--floating:not(.is-open) {
+    display: none;
+  }
+  .nw-action-bar--floating > .nw-action-bar__clip {
+    min-width: 0;
+    max-width: 44rem;
+    pointer-events: auto;
+  }
+  .nw-action-bar--floating .nw-action-bar__bar {
+    gap: 0.5rem 0.75rem;
+    padding-inline-start: 1rem;
+    border-color: var(--nw-line-strong);
+    border-radius: var(--nw-radius-box);
+    background: var(--nw-card);
+    box-shadow: var(--nw-depth-overlay);
+    transition:
+      opacity var(--nw-transition-fast),
+      translate var(--nw-spring-pop);
+  }
+  @starting-style {
+    .nw-action-bar--floating.is-open .nw-action-bar__bar {
+      opacity: 0;
+      translate: 0 calc(var(--nw-motion) * var(--nw-shift-lg));
+    }
+  }
+
+  /* ---- embedded: in another toolbar's row ----------------------------------- */
+  .nw-action-bar--embedded:not(.is-open) {
+    display: none;
+  }
+  .nw-action-bar--embedded .nw-action-bar__bar {
+    gap: 0.25rem 0.5rem;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    animation: nw-fade-in var(--nw-transition-fast);
+  }
+  /* right after the count — the row it sits in places the rest */
+  .nw-action-bar--embedded .nw-action-bar__actions {
+    gap: 0.125rem;
+    margin-inline-start: 0;
+  }
+  .nw-action-bar--embedded .nw-action-bar__summary {
+    gap: 0.25rem;
+    font-size: var(--nw-control-fs-xs);
+  }
+  .nw-action-bar--embedded .nw-action-bar__count {
+    min-width: 1.5rem;
+    height: 1.25rem;
   }
 
   /* ---- inline ----------------------------------------------------------- */
