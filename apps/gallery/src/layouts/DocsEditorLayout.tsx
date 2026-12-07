@@ -187,15 +187,12 @@ export function DocsEditorLayout() {
         key: command.type,
         label: command.label,
         description: command.hint,
-        icon: (
-          <span className="docs-editor-slash-icon" data-level={command.type}>
-            {command.type === 'h1' || command.type === 'h2' || command.type === 'h3' ? (
-              <strong>{command.type.toUpperCase()}</strong>
-            ) : (
-              <Icon name={docsBlockIcons[command.type]} size={16} />
-            )}
-          </span>
-        ),
+        icon:
+          command.type === 'h1' || command.type === 'h2' || command.type === 'h3' ? (
+            <strong>{command.type.toUpperCase()}</strong>
+          ) : (
+            <Icon name={docsBlockIcons[command.type]} size={16} />
+          ),
       })),
     [slashOptions],
   );
@@ -1547,6 +1544,7 @@ export function DocsEditorLayout() {
                           ref={slashMenu}
                           id={slashMenuId}
                           label="넣을 블록"
+                          iconStyle="tile"
                           heading={slash.query ? `‘${slash.query}’ 검색` : '기본 블록'}
                           empty="일치하는 블록이 없습니다"
                           style={{ top: slash.top, left: slash.left }}

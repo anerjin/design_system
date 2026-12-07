@@ -774,22 +774,6 @@
   }
 }
 
-/* ---- Slash menu (core Suggestions, placed at the caret from JS) ------------------------- */
-.docs-editor-slash-icon {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border: var(--nw-border-width) solid var(--nw-line);
-  border-radius: var(--nw-radius-sm);
-  background: var(--nw-card);
-  color: var(--nw-ink);
-}
-.docs-editor-slash-icon strong {
-  font-size: 12px;
-  letter-spacing: 0.02em;
-}
-
 /* ---- Outline & page info ------------------------------------------------------------- */
 .docs-editor-outline {
   display: flex;
