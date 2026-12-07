@@ -77,4 +77,31 @@ describe('CalendarHeatmap', () => {
     render(<CalendarHeatmap data={DATA} start="2026-03-01" end="2026-03-31" weekStart={1} />);
     expect(screen.getAllByRole('rowheader')[0].textContent).toBe('월');
   });
+
+  it('month — 요일 열 × 주 행, 칸 안 날짜 숫자, ←→ 하루 · ↑↓ 한 주', () => {
+    const { container } = render(<CalendarHeatmap layout="month" shape="circle" size="lg" data={DATA} start="2026-03-01" end="2026-03-31" />);
+    const root = container.querySelector('.nw-calendar-heatmap')!;
+    expect(root.className).toContain('nw-calendar-heatmap--month');
+    expect(root.className).toContain('nw-calendar-heatmap--circle');
+    expect(screen.getAllByRole('columnheader').map((h) => h.textContent)).toEqual(['일', '월', '화', '수', '목', '금', '토']);
+    expect(screen.queryAllByRole('rowheader')).toHaveLength(0);
+    // 2026-03-01은 일요일 — 첫 주 첫 칸
+    const rows = screen.getAllByRole('row').slice(1);
+    expect(rows[0].querySelector('[data-date]')?.getAttribute('data-date')).toBe('2026-03-01');
+    expect(cell(/3월 4일/).textContent).toBe('4');
+
+    const start = cell(/3월 4일/);
+    start.focus();
+    fireEvent.keyDown(start, { key: 'ArrowRight' });
+    expect(document.activeElement?.getAttribute('data-date')).toBe('2026-03-05');
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowDown' });
+    expect(document.activeElement?.getAttribute('data-date')).toBe('2026-03-12');
+  });
+
+  it('month — start를 주지 않으면 끝날이 든 달의 1일부터', () => {
+    render(<CalendarHeatmap layout="month" data={DATA} end="2026-02-10" />);
+    const days = Array.from(document.querySelectorAll('[data-date]')).map((el) => el.getAttribute('data-date'));
+    expect(days[0]).toBe('2026-02-01');
+    expect(days).toHaveLength(10);
+  });
 });

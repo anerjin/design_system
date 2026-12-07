@@ -140,7 +140,7 @@ export { Stat, describeStatDelta } from './Stat';
 export type { StatProps, StatItem, StatsDirection, StatFigurePosition, StatFigureTile, StatDelta, StatDeltaFormat, StatSize } from './Stat';
 
 export { CalendarHeatmap } from './CalendarHeatmap';
-export type { CalendarHeatmapProps, CalendarHeatmapDay, CalendarHeatmapColor, CalendarHeatmapSize } from './CalendarHeatmap';
+export type { CalendarHeatmapProps, CalendarHeatmapDay, CalendarHeatmapColor, CalendarHeatmapSize, CalendarHeatmapShape, CalendarHeatmapLayout } from './CalendarHeatmap';
 export { RatingSummary } from './RatingSummary';
 export type { RatingSummaryProps, RatingSummaryLayout, RatingSummarySize } from './RatingSummary';
 

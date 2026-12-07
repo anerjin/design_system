@@ -1,11 +1,14 @@
 /* NEOWAVE CalendarHeatmap — 날짜별 값을 주(열) × 요일(행) 칸으로
  *
- *   .nw-calendar-heatmap              루트 (--_weeks = 열 수)
- *     --sm | --md                     칸 크기
+ *   .nw-calendar-heatmap              루트 (--_weeks = 주 수)
+ *     --year(기본) | --month          배치 — year: 주(열) × 요일(행), month: 요일(열) × 주(행) + 칸 안 날짜 숫자
+ *     --sm | --md | --lg              칸 크기 (year 10 · 12 · 16px, month 24 · 32 · 40px)
+ *     --circle                        둥근 칸
  *     --success(기본, 초록 잔디) | --neutral | --primary | --info | --warning | --error   단계 색(--_tone)
  *     .nw-calendar-heatmap__scroll    가로 스크롤 상자(좁을 때)
  *       .nw-calendar-heatmap__grid    role=grid, CSS grid(요일 이름 열 + 주 열)
- *         __months / __month          위쪽 월 이름 줄(aria-hidden)
+ *         __months / __month          위쪽 월 이름 줄(aria-hidden, year)
+ *         __weekdays                  role=row, 위쪽 요일 이름 줄(month, columnheader)
  *         __row                       role=row, subgrid
  *           __day                     role=rowheader(요일)
  *           __cell                    role=gridcell; [data-level=0..4] 단계, [data-out] 기간 밖,
@@ -24,6 +27,7 @@
 @layer components {
   .nw-calendar-heatmap {
     --_tone: var(--nw-success);
+    --_on-tone: var(--nw-success-content);
     --_cell: 0.75rem;
     --_gap: 3px;
     --_label: 1.5rem;
@@ -42,23 +46,52 @@
     --_gap: 2px;
     --_label: 1.25rem;
   }
+  .nw-calendar-heatmap--lg {
+    --_cell: 1rem;
+    --_gap: 4px;
+    --_label: 1.75rem;
+  }
+
+  /* month: 칸이 크고 날짜 숫자가 든다. 위 줄은 요일 이름 */
+  .nw-calendar-heatmap--month {
+    --_cell: 2rem;
+    --_gap: 4px;
+    --_months: 1.5rem;
+    --_num: var(--nw-text-xs);
+  }
+  .nw-calendar-heatmap--month.nw-calendar-heatmap--sm {
+    --_cell: 1.5rem;
+    --_gap: 3px;
+    --_num: 0.625rem;
+  }
+  .nw-calendar-heatmap--month.nw-calendar-heatmap--lg {
+    --_cell: 2.5rem;
+    --_gap: 6px;
+    --_num: var(--nw-text-sm);
+  }
 
   .nw-calendar-heatmap--neutral {
+    --_on-tone: var(--nw-inverse-content);
     --_tone: var(--nw-ink);
   }
   .nw-calendar-heatmap--primary {
+    --_on-tone: var(--nw-primary-content);
     --_tone: var(--nw-primary);
   }
   .nw-calendar-heatmap--info {
+    --_on-tone: var(--nw-info-content);
     --_tone: var(--nw-info);
   }
   .nw-calendar-heatmap--success {
+    --_on-tone: var(--nw-success-content);
     --_tone: var(--nw-success);
   }
   .nw-calendar-heatmap--warning {
+    --_on-tone: var(--nw-warning-content);
     --_tone: var(--nw-warning);
   }
   .nw-calendar-heatmap--error {
+    --_on-tone: var(--nw-error-content);
     --_tone: var(--nw-error);
   }
 
@@ -82,7 +115,13 @@
     width: max-content;
   }
 
+  .nw-calendar-heatmap--month .nw-calendar-heatmap__grid {
+    grid-template-columns: repeat(7, var(--_cell));
+    grid-template-rows: var(--_months) repeat(var(--_weeks), var(--_cell));
+  }
+
   .nw-calendar-heatmap__months,
+  .nw-calendar-heatmap__weekdays,
   .nw-calendar-heatmap__row {
     display: grid;
     grid-column: 1 / -1;
@@ -101,6 +140,11 @@
     font-size: 0.625rem;
     line-height: var(--_cell);
     white-space: nowrap;
+  }
+  .nw-calendar-heatmap__weekdays > .nw-calendar-heatmap__day {
+    font-size: var(--nw-text-xs);
+    line-height: var(--_months);
+    text-align: center;
   }
 
   /* ---- 칸 ---------------------------------------------------------------- */
@@ -156,6 +200,31 @@
     animation: none;
   }
 
+  .nw-calendar-heatmap--circle :is(.nw-calendar-heatmap__cell, .nw-calendar-heatmap__swatch) {
+    border-radius: var(--nw-radius-round);
+  }
+
+  /* month: 날짜 숫자 — 진한 단계에서는 단계 색 위 글자색 */
+  .nw-calendar-heatmap--month .nw-calendar-heatmap__cell {
+    display: grid;
+    place-items: center;
+    border-radius: var(--nw-radius-sm);
+    color: var(--nw-ink-muted);
+    font-size: var(--_num);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+  .nw-calendar-heatmap--month.nw-calendar-heatmap--circle .nw-calendar-heatmap__cell {
+    border-radius: var(--nw-radius-round);
+  }
+  .nw-calendar-heatmap--month .nw-calendar-heatmap__cell:is([data-level='1'], [data-level='2']) {
+    color: var(--nw-ink);
+  }
+  .nw-calendar-heatmap--month .nw-calendar-heatmap__cell:is([data-level='3'], [data-level='4']) {
+    color: var(--_on-tone);
+    font-weight: var(--nw-weight-strong);
+  }
+
   .nw-calendar-heatmap__cell[data-date] {
     cursor: default;
   }
@@ -176,6 +245,9 @@
   @media (hover: hover) and (pointer: fine) {
     .nw-calendar-heatmap__cell[data-date]:hover {
       scale: calc(1 + var(--nw-motion) * 0.25);
+    }
+    .nw-calendar-heatmap--month .nw-calendar-heatmap__cell[data-date]:hover {
+      scale: calc(1 + var(--nw-motion) * 0.08);
     }
   }
 
@@ -215,6 +287,10 @@
     }
   }
 
+  .nw-calendar-heatmap--month .nw-calendar-heatmap__tip {
+    --_x: calc(var(--_col) * (var(--_cell) + var(--_gap)) + var(--_cell) / 2);
+  }
+
   .nw-calendar-heatmap__tip[data-below] {
     transform: translate(var(--_tx), calc(var(--_cell) + 6px));
     transform-origin: 50% 0;
@@ -249,6 +325,11 @@
     align-items: center;
     gap: var(--_gap);
     margin-inline-start: auto;
+  }
+  /* month 칸은 크다 — 범례 칸은 year md 크기로 */
+  .nw-calendar-heatmap--month .nw-calendar-heatmap__swatch {
+    width: 0.75rem;
+    height: 0.75rem;
   }
   .nw-calendar-heatmap__legend > span:first-child {
     margin-inline-end: 0.25rem;
