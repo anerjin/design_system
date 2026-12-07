@@ -14,7 +14,7 @@ const meta: Meta<typeof Comment> = {
     layout: 'padded',
     gallery: {
       description:
-        '댓글 하나 — 아바타·이름(+배지)·시각·본문·동작 줄·답글. 모양만 맡고 좋아요·수정·삭제 상태는 화면이 갖는다. 본문은 줄바꿈을 지키고, 답글은 왼쪽 선 뒤에 들여 놓인다. 방금 단 댓글(fresh)은 튀어 나오며 바탕이 잠깐 밝아진다.',
+        '댓글 하나 — 아바타·이름(+배지)·시각·본문·동작 줄·답글. 모양만 맡고 좋아요·수정·삭제 상태는 화면이 갖는다. 본문은 줄바꿈을 지키고, 답글은 왼쪽 선 뒤에 들여 놓인다. 방금 단 댓글(fresh)은 튀어 나오며 바탕이 잠깐 밝아진다. 말풍선(bubble) · 카드(card) 모양과, 주소로 찾아온 · 고정한 댓글 강조(highlighted)가 있다.',
       cssClass: 'nw-comment',
       props: [
         { name: 'author', type: 'ReactNode', description: '쓴 사람 이름' },
@@ -28,6 +28,8 @@ const meta: Meta<typeof Comment> = {
         { name: 'fresh', type: 'boolean', description: '방금 단 댓글 — 튀어 나오며 강조' },
         { name: 'muted', type: 'boolean', description: '비밀·삭제 안내처럼 본문을 흐리게' },
         { name: 'size', type: 'sm | md', defaultValue: 'md' },
+        { name: 'variant', type: 'plain | bubble | card', defaultValue: 'plain', description: 'bubble = 이름 · 본문이 옅은 말풍선에, card = 머리 띠가 있는 테두리 상자' },
+        { name: 'highlighted', type: 'boolean', description: '주소로 찾아온 · 고정한 댓글 — 선택색으로 계속 강조' },
       ],
     },
   },
@@ -183,4 +185,88 @@ export const Small: Story = {
       </Comment>
     </div>
   ),
+};
+
+/** 말풍선 — 이름과 본문이 글 길이만큼의 옅은 상자에. 소셜 · 모바일 댓글 */
+export const Bubble: Story = {
+  render: () => (
+    <div className="ex-stack ex-gap-4 ex-max-md">
+      <Comment
+        variant="bubble"
+        avatar={<Avatar size="2xs" initials="서준" />}
+        author="박서준"
+        time="12분"
+        actions={
+          <>
+            <Button variant="ghost" size="xs">
+              좋아요
+            </Button>
+            <Button variant="ghost" size="xs">
+              답글
+            </Button>
+          </>
+        }
+        replies={
+          <Comment variant="bubble" size="sm" avatar={<Avatar size="2xs" initials="하린" />} author="김하린" badges={<Badge size="xs" variant="soft">글쓴이</Badge>} time="5분">
+            감사합니다 🙌
+          </Comment>
+        }
+      >
+        사진 색감이 정말 좋네요. 어디서 찍으셨어요?
+      </Comment>
+      <Comment variant="bubble" avatar={<Avatar size="2xs" initials="도윤" />} author="이도윤" time="3분">
+        저도 다음 주에 가 보려고요!
+      </Comment>
+    </div>
+  ),
+};
+
+/** 카드 — 이름 띠가 있는 테두리 상자. 코드 리뷰 · 이슈 토론처럼 긴 글이 오갈 때 */
+export const Card: Story = {
+  render: () => (
+    <div className="ex-stack ex-gap-4 ex-max-lg">
+      <Comment
+        variant="card"
+        avatar={<Avatar size="xs" initials="하린" />}
+        author="김하린"
+        badges={<Badge size="xs" variant="outline">작성자</Badge>}
+        time="어제"
+        dateTime="2026-12-06T15:20:00+09:00"
+        extra={
+          <Button variant="ghost" size="xs" shape="square" aria-label="댓글 더보기">
+            <Icon name="ellipsis" size={14} />
+          </Button>
+        }
+      >
+        {`버튼 높이를 토큰으로 바꿨어요.
+sm · md · lg가 입력칸과 같은 높이가 되니 한 줄에 둘 때 맞습니다.`}
+      </Comment>
+      <Comment variant="card" avatar={<Avatar size="xs" initials="서준" />} author="박서준" time="3시간 전">
+        확인했어요. 다크 모드 대비만 한 번 더 봐 주세요.
+      </Comment>
+    </div>
+  ),
+};
+
+/** 강조 — 알림 · 주소로 찾아온 댓글이나 고정한 댓글. 세 모양 모두 선택색으로 */
+export const Highlighted: Story = {
+  render: function HighlightedStory() {
+    const [on, setOn] = useState(true);
+    return (
+      <div className="ex-stack ex-gap-4 ex-max-md">
+        <Button size="sm" variant="surface" pressed={on} onClick={() => setOn((v) => !v)} style={{ justifySelf: 'start' }}>
+          {on ? '강조 끄기' : '강조 켜기'}
+        </Button>
+        <Comment highlighted={on} avatar={<Avatar size="xs" initials="도윤" />} author="이도윤" badges={<Badge size="xs" variant="soft">고정</Badge>} time="2일 전">
+          공지: 12월 배포는 9일 오후 2시예요.
+        </Comment>
+        <Comment highlighted={on} variant="bubble" avatar={<Avatar size="2xs" initials="서준" />} author="박서준" time="1시간">
+          이 댓글로 바로 왔어요(알림에서).
+        </Comment>
+        <Comment highlighted={on} variant="card" avatar={<Avatar size="xs" initials="하린" />} author="김하린" time="방금">
+          리뷰 요청한 줄은 여기예요.
+        </Comment>
+      </div>
+    );
+  },
 };

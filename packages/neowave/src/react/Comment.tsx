@@ -2,10 +2,16 @@ import React, { forwardRef } from 'react';
 import { cx } from './utils';
 
 export type CommentSize = 'sm' | 'md';
+export type CommentVariant = 'plain' | 'bubble' | 'card';
 
 const SIZE: Record<CommentSize, string> = {
   sm: 'nw-comment--sm',
   md: 'nw-comment--md',
+};
+const VARIANT: Record<CommentVariant, string> = {
+  plain: '',
+  bubble: 'nw-comment--bubble',
+  card: 'nw-comment--card',
 };
 
 export interface CommentProps extends Omit<React.HTMLAttributes<HTMLElement>, 'title'> {
@@ -30,6 +36,14 @@ export interface CommentProps extends Omit<React.HTMLAttributes<HTMLElement>, 't
   /** 볼 수 없거나 지워진 댓글(비밀 댓글·삭제 안내) — 본문을 흐리게 */
   muted?: boolean;
   /**
+   * 모양 — plain은 글만, bubble은 이름 · 본문을 옅은 말풍선에(소셜 · 모바일 댓글),
+   * card는 머리 띠가 있는 테두리 상자(코드 리뷰 · 이슈 토론)
+   * @default 'plain'
+   */
+  variant?: CommentVariant;
+  /** 주소로 찾아온 · 고정한 댓글 — 선택색 바탕과 테두리로 계속 눈에 띄게 */
+  highlighted?: boolean;
+  /**
    * 크기. `sm` = 카드·사이드 패널 안의 작은 댓글(12px 글자, 좁은 간격)
    * @default 'md'
    */
@@ -41,6 +55,8 @@ export interface CommentProps extends Omit<React.HTMLAttributes<HTMLElement>, 't
  *
  * 댓글 하나: 아바타 · 이름(+배지) · 시각 · 본문 · 동작 줄 · 답글. 모양만 맡고 상태(좋아요, 수정, 삭제)는 쓰는 쪽이 갖는다.
  * 본문은 줄바꿈을 그대로 보여 준다. `fresh`면 새로 단 댓글로 튀어 나온다(reduced motion에서는 바탕 강조만).
+ * 모양은 글만(plain) · 말풍선(bubble, 이름 · 본문이 옅은 상자에 — 소셜 · 모바일) · 카드(card, 머리 띠가 있는 상자 — 코드 리뷰).
+ * 주소로 찾아온 · 고정한 댓글은 `highlighted`.
  *
  * @example
  * ```tsx
@@ -58,7 +74,24 @@ export interface CommentProps extends Omit<React.HTMLAttributes<HTMLElement>, 't
  */
 export const Comment = forwardRef<HTMLElement, CommentProps>(
   (
-    { avatar, author, badges, time, dateTime, extra, actions, replies, fresh, muted, size = 'md', className, children, ...props },
+    {
+      avatar,
+      author,
+      badges,
+      time,
+      dateTime,
+      extra,
+      actions,
+      replies,
+      fresh,
+      muted,
+      size = 'md',
+      variant = 'plain',
+      highlighted,
+      className,
+      children,
+      ...props
+    },
     ref,
   ) => (
     <article
@@ -66,7 +99,9 @@ export const Comment = forwardRef<HTMLElement, CommentProps>(
       className={cx(
         'nw-comment',
         SIZE[size],
+        VARIANT[variant],
         !avatar && 'nw-comment--no-avatar',
+        highlighted && 'nw-comment--highlighted',
         muted && 'nw-comment--muted',
         fresh && 'is-fresh',
         className,
@@ -75,20 +110,23 @@ export const Comment = forwardRef<HTMLElement, CommentProps>(
     >
       {avatar && <div className="nw-comment__avatar">{avatar}</div>}
       <div className="nw-comment__main">
-        <div className="nw-comment__head">
-          <span className="nw-comment__author">{author}</span>
-          {badges}
-          {time != null && time !== false &&
-            (dateTime ? (
-              <time className="nw-comment__time" dateTime={dateTime}>
-                {time}
-              </time>
-            ) : (
-              <span className="nw-comment__time">{time}</span>
-            ))}
-          {extra && <span className="nw-comment__extra">{extra}</span>}
+        <div className="nw-comment__content">
+          <div className="nw-comment__head">
+            <span className="nw-comment__author">{author}</span>
+            {badges}
+            {time != null &&
+              time !== false &&
+              (dateTime ? (
+                <time className="nw-comment__time" dateTime={dateTime}>
+                  {time}
+                </time>
+              ) : (
+                <span className="nw-comment__time">{time}</span>
+              ))}
+            {extra && <span className="nw-comment__extra">{extra}</span>}
+          </div>
+          <div className="nw-comment__body">{children}</div>
         </div>
-        <div className="nw-comment__body">{children}</div>
         {actions && <div className="nw-comment__actions">{actions}</div>}
         {replies && <div className="nw-comment__replies">{replies}</div>}
       </div>

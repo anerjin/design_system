@@ -92,7 +92,7 @@ export type {
 } from './Card';
 
 export { Comment } from './Comment';
-export type { CommentProps, CommentSize } from './Comment';
+export type { CommentProps, CommentSize, CommentVariant } from './Comment';
 
 export { Carousel, CarouselDots } from './Carousel';
 export type { CarouselProps, CarouselItem, CarouselDirection, CarouselSnap, CarouselEffect, CarouselDotsProps } from './Carousel';

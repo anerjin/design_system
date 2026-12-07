@@ -4,9 +4,13 @@
  *     --sm | --md                  size (sm: 12px text, tighter gaps — cards, side panels)
  *     --no-avatar                  one column
  *     --muted                      body in muted ink (secret / deleted notice)
+ *     --bubble                     name + body in a soft bubble that fits the text (social, mobile)
+ *     --card                       name bar + body in an outlined box (code review, issue threads)
+ *     --highlighted                linked / pinned: a selected-soft wash and ring that stays
  *     .is-fresh                    just posted: pops in, its background glows and fades
  *     .nw-comment__avatar
  *     .nw-comment__main
+ *       .nw-comment__content       head + body (the bubble / the card box)
  *       .nw-comment__head          name, badges, time, extra (pushed to the end)
  *         .nw-comment__author
  *         .nw-comment__time        <time> when dateTime is given
@@ -17,6 +21,7 @@
  *
  * Motion: a fresh comment pops in (nw-pop, scale × --nw-motion, --nw-spring-pop) and fades in while a
  * selected-soft glow behind it fades out over 1.8s. Reduced motion: no scale — the fade and glow stay.
+ * Highlighted fades its wash in (@starting-style, base) and drops it at once; in bubble / card the box colors crossfade.
  */
 @layer components {
   .nw-comment {
@@ -83,7 +88,13 @@
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
-  .nw-comment--muted > .nw-comment__main > .nw-comment__body {
+  .nw-comment__content {
+    display: grid;
+    gap: 0.25rem;
+    min-width: 0;
+  }
+
+  .nw-comment--muted > .nw-comment__main > .nw-comment__content > .nw-comment__body {
     color: var(--nw-ink-muted);
   }
 
@@ -101,6 +112,80 @@
     margin-top: 0.5rem;
     padding-inline-start: var(--_gap);
     border-inline-start: var(--nw-border-width) solid var(--nw-line);
+  }
+
+  /* ---- Bubble: head + body in a soft bubble ------------------------- */
+  .nw-comment--bubble > .nw-comment__main > .nw-comment__content {
+    justify-self: start;
+    max-width: 100%;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--nw-radius-lg);
+    background: var(--nw-surface);
+    transition: background-color var(--nw-transition-base);
+  }
+  .nw-comment--bubble.nw-comment--sm > .nw-comment__main > .nw-comment__content {
+    padding: 0.375rem 0.625rem;
+    border-radius: var(--nw-radius-md);
+  }
+  .nw-comment--bubble > .nw-comment__main > .nw-comment__content > .nw-comment__head,
+  .nw-comment--bubble > .nw-comment__main > .nw-comment__content > .nw-comment__body {
+    gap: 0.125rem 0.5rem;
+  }
+  .nw-comment--bubble > .nw-comment__main > .nw-comment__actions {
+    padding-inline-start: 0.25rem;
+  }
+
+  /* ---- Card: a name bar over the body in an outlined box ------------- */
+  .nw-comment--card > .nw-comment__main > .nw-comment__content {
+    gap: 0;
+    overflow: hidden;
+    border: var(--nw-border-width) solid var(--nw-line);
+    border-radius: var(--nw-radius-md);
+    background: var(--nw-card);
+    transition: border-color var(--nw-transition-base);
+  }
+  .nw-comment--card > .nw-comment__main > .nw-comment__content > .nw-comment__head {
+    padding: 0.375rem 0.75rem;
+    border-bottom: var(--nw-divider-width) solid var(--nw-divider-color);
+    background: var(--nw-surface);
+    transition: background-color var(--nw-transition-base);
+  }
+  .nw-comment--card > .nw-comment__main > .nw-comment__content > .nw-comment__body {
+    padding: 0.625rem 0.75rem;
+  }
+  .nw-comment--card.nw-comment--sm > .nw-comment__main > .nw-comment__content > .nw-comment__head {
+    padding: 0.25rem 0.625rem;
+  }
+  .nw-comment--card.nw-comment--sm > .nw-comment__main > .nw-comment__content > .nw-comment__body {
+    padding: 0.5rem 0.625rem;
+  }
+
+  /* ---- Highlighted: linked / pinned ---------------------------------- */
+  /* only when highlighted — an always-present wash would widen scroll containers */
+  .nw-comment--highlighted:not(.nw-comment--card, .nw-comment--bubble)::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -0.375rem -0.5rem;
+    border-radius: var(--nw-radius-md);
+    background: var(--nw-selected-soft);
+    box-shadow: inset 0 0 0 var(--nw-border-width) color-mix(in srgb, var(--nw-selected) 45%, transparent);
+    pointer-events: none;
+    transition: opacity var(--nw-transition-base);
+  }
+  @starting-style {
+    .nw-comment--highlighted::after {
+      opacity: 0;
+    }
+  }
+  .nw-comment--bubble.nw-comment--highlighted > .nw-comment__main > .nw-comment__content {
+    background: var(--nw-selected-soft);
+  }
+  .nw-comment--card.nw-comment--highlighted > .nw-comment__main > .nw-comment__content {
+    border-color: var(--nw-selected);
+  }
+  .nw-comment--card.nw-comment--highlighted > .nw-comment__main > .nw-comment__content > .nw-comment__head {
+    background: var(--nw-selected-soft);
   }
 
   /* ---- Fresh: pop in + a glow that fades ----------------------------- */

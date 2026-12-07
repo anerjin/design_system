@@ -58,4 +58,18 @@ describe('Comment', () => {
     expect(ref.current).toBe(root);
     expect(screen.getByRole('article', { name: '가 님 댓글' })).toBe(root);
   });
+
+  it('variant · highlighted는 루트 클래스, 이름과 본문은 __content 하나에 든다', () => {
+    const { container } = render(
+      <Comment variant="card" highlighted author="김하린" time="방금">
+        본문
+      </Comment>,
+    );
+    const root = container.firstElementChild!;
+    expect(root.classList.contains('nw-comment--card')).toBe(true);
+    expect(root.classList.contains('nw-comment--highlighted')).toBe(true);
+    const content = root.querySelector('.nw-comment__main > .nw-comment__content')!;
+    expect(content.querySelector('.nw-comment__head .nw-comment__author')?.textContent).toBe('김하린');
+    expect(content.querySelector('.nw-comment__body')?.textContent).toBe('본문');
+  });
 });
