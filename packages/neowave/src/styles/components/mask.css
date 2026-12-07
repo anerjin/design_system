@@ -3,6 +3,10 @@
  * Clips an element (usually an image) to a shape. Each shape is an inline SVG
  * used as `mask-image`; only its alpha matters, so the fill keyword inside the
  * data URI is not a theme color. `--half-1/--half-2` show the start/end half.
+ *
+ * Fades (--fade-x | -y | -top | -bottom): a linear-gradient mask whose opaque stop is a token
+ * (only alpha matters). --_fade is the transparent run: sm 6% · md 12% · lg 25% · full 100%
+ * (one-sided only; on x / y "full" peaks in the middle). A fade keeps the element's own display.
  */
 @layer components {
   .nw-mask {
@@ -11,6 +15,45 @@
     mask-position: center;
     mask-repeat: no-repeat;
     mask-size: contain;
+  }
+
+  .nw-mask:where(.nw-mask--fade-x, .nw-mask--fade-y, .nw-mask--fade-top, .nw-mask--fade-bottom) {
+    --_fade: 12%;
+
+    display: revert-layer;
+    mask-size: 100% 100%;
+  }
+  .nw-mask--fade-sm {
+    --_fade: 6%;
+  }
+  .nw-mask--fade-lg {
+    --_fade: 25%;
+  }
+  .nw-mask--fade-full {
+    --_fade: 100%;
+  }
+  .nw-mask--fade-x {
+    mask-image: linear-gradient(
+      90deg,
+      transparent,
+      var(--nw-ink) min(var(--_fade), 50%),
+      var(--nw-ink) max(calc(100% - var(--_fade)), 50%),
+      transparent
+    );
+  }
+  .nw-mask--fade-y {
+    mask-image: linear-gradient(
+      transparent,
+      var(--nw-ink) min(var(--_fade), 50%),
+      var(--nw-ink) max(calc(100% - var(--_fade)), 50%),
+      transparent
+    );
+  }
+  .nw-mask--fade-top {
+    mask-image: linear-gradient(transparent, var(--nw-ink) var(--_fade));
+  }
+  .nw-mask--fade-bottom {
+    mask-image: linear-gradient(var(--nw-ink) calc(100% - var(--_fade)), transparent);
   }
 
   .nw-mask--half-1 {

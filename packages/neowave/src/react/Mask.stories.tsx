@@ -110,3 +110,36 @@ export const OnImage: Story = {
     </div>
   ),
 };
+
+/** fade="x" — 흐르는 띠의 양옆을 흐린다(로고 · 후기 띠) */
+export const FadeEdges: Story = {
+  render: () => (
+    <Mask fade="x" className="ex-max-lg" style={{ display: 'block', overflow: 'hidden' }}>
+      <div className="ex-row ex-gap-2 ex-nowrap" style={{ width: 'max-content' }}>
+        {['토큰', '모션', '테마', '접근성', '컴포넌트', '모듈', '레이아웃', '모바일', '갤러리', '스토리'].map((label) => (
+          <span key={label} className="ex-card ex-p-3 ex-text-sm">
+            {label}
+          </span>
+        ))}
+      </div>
+    </Mask>
+  ),
+};
+
+/** fade="bottom" — 그림 아래쪽이 바탕으로 번진다(fadeSize lg · full) */
+export const FadeBottom: Story = {
+  render: () => (
+    <div className="ex-row ex-gap-4">
+      {(['md', 'lg', 'full'] as const).map((size) => (
+        <figure key={size} className="ex-stack ex-gap-2" style={{ margin: 0 }}>
+          <Mask
+            fade="bottom"
+            fadeSize={size}
+            style={{ display: 'block', width: '10rem', height: '8rem', borderRadius: 'var(--nw-radius-lg)', background: 'var(--nw-primary)' }}
+          />
+          <figcaption className="ex-caption">fadeSize="{size}"</figcaption>
+        </figure>
+      ))}
+    </div>
+  ),
+};

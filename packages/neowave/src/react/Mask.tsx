@@ -34,9 +34,35 @@ const HALF: Record<MaskHalf, string> = {
 // `as`로 어떤 태그든 렌더할 수 있으므로 속성도 넓게 받는다.
 // HTMLAttributes만 쓰면 `as="img"`일 때 src/alt를 넘길 수 없다.
 // AllHTMLAttributes에도 `as`(=<link as>)가 있어 이름이 겹치므로 걷어낸다.
+/** 가장자리를 투명하게 — x: 양옆(흐르는 띠) · y: 위아래(스크롤 목록) · top · bottom: 한쪽(바닥으로 번지는 그림) */
+export type MaskFade = 'x' | 'y' | 'top' | 'bottom';
+/** 투명해지는 길이 — sm 6% · md 12% · lg 25% · full 끝까지(한쪽 fade에서 전체 그라데이션) */
+export type MaskFadeSize = 'sm' | 'md' | 'lg' | 'full';
+
+const FADE: Record<MaskFade, string> = {
+  x: 'nw-mask--fade-x',
+  y: 'nw-mask--fade-y',
+  top: 'nw-mask--fade-top',
+  bottom: 'nw-mask--fade-bottom',
+};
+
+const FADE_SIZE: Record<MaskFadeSize, string | undefined> = {
+  sm: 'nw-mask--fade-sm',
+  md: undefined,
+  lg: 'nw-mask--fade-lg',
+  full: 'nw-mask--fade-full',
+};
+
 export interface MaskProps extends Omit<React.AllHTMLAttributes<HTMLElement>, 'as'> {
-  /** 잘라낼 모양 */
-  shape: MaskShape;
+  /** 잘라낼 모양. fade만 쓸 때는 비운다 */
+  shape?: MaskShape;
+  /** 가장자리를 투명하게 흐린다(모양과 함께 쓰지 않는다) */
+  fade?: MaskFade;
+  /**
+   * 흐려지는 길이
+   * @default 'md'
+   */
+  fadeSize?: MaskFadeSize;
 
   /** 모양의 절반만 보여준다 (1 = 위/왼쪽, 2 = 아래/오른쪽) */
   half?: MaskHalf;
@@ -63,6 +89,8 @@ export interface MaskProps extends Omit<React.AllHTMLAttributes<HTMLElement>, 'a
  */
 export const Mask = forwardRef<HTMLElement, MaskProps>(({
   shape,
+  fade,
+  fadeSize = 'md',
   half,
   as: Component = 'div',
   className,
@@ -71,7 +99,14 @@ export const Mask = forwardRef<HTMLElement, MaskProps>(({
 }, ref) => (
   <Component
     ref={ref}
-    className={cx('nw-mask', SHAPE[shape], half && HALF[half], className)}
+    className={cx(
+      'nw-mask',
+      shape && SHAPE[shape],
+      half && HALF[half],
+      fade && FADE[fade],
+      fade && FADE_SIZE[fadeSize],
+      className,
+    )}
     {...props}
   >
     {children}

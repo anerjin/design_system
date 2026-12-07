@@ -299,7 +299,7 @@ export { Join, JoinItem } from './Join';
 export type { JoinProps, JoinItemProps, JoinDirection, JoinComponent } from './Join';
 
 export { Mask } from './Mask';
-export type { MaskProps, MaskShape, MaskHalf } from './Mask';
+export type { MaskProps, MaskShape, MaskHalf, MaskFade, MaskFadeSize } from './Mask';
 
 export { Stack } from './Stack';
 export type { StackProps, StackAlign, StackVariant } from './Stack';
