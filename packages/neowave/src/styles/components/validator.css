@@ -3,6 +3,11 @@
  *   .nw-validator                    wrapper around one form control
  *   .nw-validator__hint              message shown when the control is invalid
  *   .nw-validator__hint--collapse    takes no space until shown
+ *   .nw-validator__hint--icon        leading status icon (circle-x / circle-check)
+ *   .nw-validator__messages          one slot where help, hint and success sit on top of each other (grid 1/1),
+ *                                    as tall as the tallest — nothing below moves when one replaces another
+ *     .nw-validator__help            muted help, shown until the value is invalid (or valid with a success line)
+ *     .nw-validator__success         success-strong line once the value is valid (:user-valid)
  *
  * Relies on native constraint validation. :user-invalid / :user-valid only match
  * after the user has changed the value (or tried to submit), so untouched
@@ -89,5 +94,76 @@
       opacity: 0;
       translate: 0 calc(var(--nw-motion) * var(--nw-shift-sm) * -1);
     }
+  }
+
+  /* ---- Icon ------------------------------------------------------------ */
+  .nw-validator__hint--icon {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.375em;
+  }
+  .nw-validator__hint--icon > :where(svg, .nw-icon) {
+    flex-shrink: 0;
+    margin-block-start: 0.125em;
+  }
+
+  /* ---- Messages: help / hint / success in one slot -------------------- */
+  .nw-validator__messages {
+    display: grid;
+    margin-top: 0.375rem;
+  }
+  .nw-validator__messages > * {
+    grid-area: 1 / 1;
+    margin: 0;
+  }
+  .nw-validator__help {
+    color: var(--nw-ink-muted);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    transition:
+      opacity var(--nw-transition-fast),
+      visibility 0s;
+  }
+  .nw-validator__success {
+    color: var(--nw-success-strong);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    visibility: hidden;
+    opacity: 0;
+    translate: 0 calc(var(--nw-motion) * var(--nw-shift-sm) * -1);
+    transition:
+      opacity var(--nw-transition-instant),
+      translate var(--nw-transition-instant),
+      visibility 0s linear var(--nw-duration-instant);
+  }
+
+  /* Invalid: the hint takes the slot */
+  .nw-validator:has(:user-invalid) > .nw-validator__messages > .nw-validator__hint {
+    visibility: visible;
+    opacity: 1;
+    translate: 0 0;
+    transition:
+      opacity var(--nw-transition-fast),
+      translate var(--nw-spring-pop),
+      visibility 0s;
+  }
+  /* Valid: the success line takes the slot */
+  .nw-validator:has(:user-valid):not(:has(:user-invalid)) > .nw-validator__messages > .nw-validator__success {
+    visibility: visible;
+    opacity: 1;
+    translate: 0 0;
+    transition:
+      opacity var(--nw-transition-fast),
+      translate var(--nw-spring-pop),
+      visibility 0s;
+  }
+  /* Help steps aside for whichever message is showing */
+  .nw-validator:has(:user-invalid) > .nw-validator__messages > .nw-validator__help,
+  .nw-validator:has(:user-valid):not(:has(:user-invalid)) > .nw-validator__messages:has(> .nw-validator__success) > .nw-validator__help {
+    visibility: hidden;
+    opacity: 0;
+    transition:
+      opacity var(--nw-transition-instant),
+      visibility 0s linear var(--nw-duration-instant);
   }
 }
