@@ -73,6 +73,29 @@ export interface AppBarProps extends Omit<React.HTMLAttributes<HTMLElement>, 'ti
    * @default 'h1'
    */
   titleAs?: AppBarTitleTag;
+
+  /**
+   * 머리 아래에 붙어 함께 따라오는 줄 — 탭 · 묶음 칩 · 검색칸. 큰 제목이 접혀도 남는다
+   */
+  bottom?: React.ReactNode;
+
+  /**
+   * 머리 아래 가장자리의 진행 선(0–100) — 단계가 있는 흐름(운동 · 가입) · 불러오는 중
+   */
+  progress?: number;
+
+  /**
+   * 진행 선의 이름
+   * @default '진행'
+   */
+  progressLabel?: string;
+
+  /**
+   * 스크롤하기 전엔 바탕 없이 투명하다 — 위에 큰 사진이 있는 상세 화면. 본문이 밑으로 들어가면 바탕이 생긴다(`sticky`일 때).
+   * 사진을 머리 밑까지 올리려면 사진에 `margin-top: calc(var(--nw-app-bar-height) * -1)`
+   * @default false
+   */
+  transparent?: boolean;
 }
 
 /** 머리를 스크롤하는 상자. 문서가 스크롤하면 null(= window) */
@@ -92,6 +115,7 @@ function scrollParent(node: HTMLElement): HTMLElement | null {
  * 기본으로 화면 위에 붙어 있고(sticky) 본문이 밑으로 스크롤되면 아래선이 생긴다.
  * `large`면 큰 제목이 머리 아래에 있다가 스크롤하면 머리 밑으로 들어가고, 그때 머리에 작은 제목이 나타난다.
  * 바탕은 페이지 색(`--nw-canvas`) — 카드 묶음 바탕(`--nw-canvas-grouped`) 화면이면 조상에 `--nw-app-bar-bg`를 준다.
+ * 머리 아래에 따라오는 줄(`bottom` — 탭 · 칩), 가장자리 진행 선(`progress`), 사진 위 투명한 머리(`transparent`)를 고를 수 있다.
  *
  * @example
  * ```tsx
@@ -116,6 +140,10 @@ export const AppBar = forwardRef<HTMLElement, AppBarProps>(
       divider = 'scroll',
       align = 'start',
       titleAs = 'h1',
+      bottom,
+      progress,
+      progressLabel = '진행',
+      transparent = false,
       className,
       ...props
     },
@@ -179,6 +207,7 @@ export const AppBar = forwardRef<HTMLElement, AppBarProps>(
           DIVIDER[divider],
           sticky && 'nw-app-bar--sticky',
           large && 'nw-app-bar--large',
+          transparent && 'nw-app-bar--transparent',
           className,
         )}
         {...props}
@@ -211,6 +240,18 @@ export const AppBar = forwardRef<HTMLElement, AppBarProps>(
             {hasTitle && <Title className="nw-app-bar__large-title">{title}</Title>}
             {subtitle && <p className="nw-app-bar__subtitle">{subtitle}</p>}
           </div>
+        )}
+        {bottom != null && bottom !== false && <div className="nw-app-bar__bottom">{bottom}</div>}
+        {progress !== undefined && (
+          <div
+            className="nw-app-bar__progress"
+            role="progressbar"
+            aria-label={progressLabel}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(Math.min(100, Math.max(0, progress)))}
+            style={{ '--_progress': Math.min(100, Math.max(0, progress)) / 100 } as React.CSSProperties}
+          />
         )}
       </header>
     );

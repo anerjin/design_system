@@ -12,6 +12,9 @@
  *       .nw-app-bar__heading               .nw-app-bar__title + .nw-app-bar__subtitle
  *       .nw-app-bar__actions               AppBarAction buttons (.nw-app-bar__action)
  *     .nw-app-bar__large                   large only: .nw-app-bar__large-title (+ subtitle)
+ *     .nw-app-bar__bottom                  a row that rides under the bar (tabs, chips) — stays when large collapses
+ *     .nw-app-bar__progress                a progress line on the bottom edge (--_progress 0–1, scale × spring)
+ *     --transparent                        no background until [data-scrolled] (over a hero photo)
  *
  * Large title: the header sticks at top: -(large row height) and the bar inside it sticks at
  * top: 0, so scrolling slides the large row up under the bar while the bar stays put — no
@@ -171,5 +174,56 @@
     .nw-app-bar--divider-scroll[data-scrolled] > .nw-app-bar__bar {
       border-bottom: 1px solid CanvasText;
     }
+  }
+
+  /* ---- Bottom row ------------------------------------------------------ */
+  .nw-app-bar__bottom {
+    position: relative;
+    z-index: 1;
+    padding: 0.25rem 1rem 0.5rem;
+    background: var(--_bg);
+    box-shadow: 0 var(--nw-divider-width) 0 var(--_divider);
+    -webkit-backdrop-filter: blur(16px) saturate(1.2);
+    backdrop-filter: blur(16px) saturate(1.2);
+    transition:
+      box-shadow var(--nw-transition-fast),
+      background-color var(--nw-transition-fast);
+  }
+  /* The divider moves to the bottom row's edge */
+  .nw-app-bar:has(> .nw-app-bar__bottom) > .nw-app-bar__bar {
+    box-shadow: none;
+  }
+
+  /* ---- Progress line --------------------------------------------------- */
+  .nw-app-bar__progress {
+    position: relative;
+    z-index: 1;
+    height: 3px;
+    background: var(--nw-track);
+  }
+  .nw-app-bar__progress::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--nw-primary);
+    transform-origin: left center;
+    scale: var(--_progress, 0) 1;
+    transition: scale var(--nw-transition-base);
+  }
+  .nw-app-bar__progress:dir(rtl)::before {
+    transform-origin: right center;
+  }
+
+  /* ---- Transparent until scrolled -------------------------------------- */
+  .nw-app-bar--transparent:not([data-scrolled]) > :is(.nw-app-bar__bar, .nw-app-bar__bottom) {
+    background: transparent;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .nw-app-bar--transparent > .nw-app-bar__bar {
+    transition:
+      box-shadow var(--nw-transition-fast),
+      background-color var(--nw-transition-base);
   }
 }

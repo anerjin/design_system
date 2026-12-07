@@ -2,6 +2,7 @@ import { useState, type CSSProperties, type ReactNode } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { AppBar, AppBarAction } from './AppBar';
 import { Icon } from './Icon';
+import { Button } from './Button';
 
 const meta: Meta<typeof AppBar> = {
   title: 'Navigation/AppBar',
@@ -44,6 +45,9 @@ const meta: Meta<typeof AppBar> = {
         },
         { name: 'align', type: 'start | center', defaultValue: 'start' },
         { name: 'titleAs', type: 'h1 | h2 | h3 | div', defaultValue: 'h1' },
+        { name: 'bottom', type: 'ReactNode', description: '머리 아래에 붙어 따라오는 줄 — 탭 · 묶음 칩 · 검색칸' },
+        { name: 'progress / progressLabel', type: "number(0–100) / string", defaultValue: "— / '진행'", description: '아래 가장자리 진행 선' },
+        { name: 'transparent', type: 'boolean', defaultValue: 'false', description: '스크롤 전엔 투명 — 큰 사진 위 상세 화면' },
       ],
     },
   },
@@ -176,3 +180,75 @@ export const LeadingAndDivider: Story = {
     </Phone>
   ),
 };
+
+const GROUPS = ['추천', '셔츠', '팬츠', '가방', '신발'];
+
+/** `bottom` — 머리 아래에 붙어 따라오는 묶음 칩 */
+export const WithBottom: Story = {
+  render: function WithBottomStory() {
+    const [group, setGroup] = useState('추천');
+    return (
+      <Phone>
+        <AppBar
+          title="카테고리"
+          onBack={() => undefined}
+          bottom={
+            <div className="ex-row ex-gap-2 ex-nowrap" role="group" aria-label="묶음" style={{ overflowX: 'auto' }}>
+              {GROUPS.map((name) => (
+                <Button key={name} size="sm" variant={group === name ? 'solid' : 'surface'} aria-pressed={group === name} onClick={() => setGroup(name)}>
+                  {name}
+                </Button>
+              ))}
+            </div>
+          }
+        />
+        <Body />
+      </Phone>
+    );
+  },
+};
+
+/** `progress` — 단계가 있는 흐름. 머리 아래 가장자리 선이 차오른다 */
+export const WithProgress: Story = {
+  render: function WithProgressStory() {
+    const [step, setStep] = useState(1);
+    return (
+      <Phone>
+        <AppBar title="가입하기" subtitle={`${step} / 4 단계`} align="center" onBack={() => setStep((value) => Math.max(1, value - 1))} progress={(step / 4) * 100} progressLabel="가입 진행" />
+        <div className="ex-stack ex-gap-3 ex-p-4">
+          <p className="ex-note">다음을 누르면 선이 차오릅니다.</p>
+          <Button color="primary" onClick={() => setStep((value) => Math.min(4, value + 1))}>
+            다음
+          </Button>
+        </div>
+      </Phone>
+    );
+  },
+};
+
+/** `transparent` — 큰 사진 위에서는 바탕 없이, 스크롤하면 바탕이 생긴다 */
+export const Transparent: Story = {
+  render: () => (
+    <Phone>
+      <AppBar
+        transparent
+        onBack={() => undefined}
+        actions={<AppBarAction icon={<Icon name="heart" size={22} />} label="찜하기" />}
+      />
+      <div
+        aria-hidden="true"
+        style={{
+          height: 240,
+          marginTop: 'calc(var(--nw-app-bar-height) * -1)',
+          background: 'linear-gradient(160deg, color-mix(in srgb, var(--nw-cat-2) 55%, var(--nw-canvas)), color-mix(in srgb, var(--nw-cat-5) 45%, var(--nw-canvas)))',
+        }}
+      />
+      <div className="ex-stack ex-gap-2 ex-p-4">
+        <strong>오션뷰 스위트</strong>
+        <span className="ex-note">부산 · 해운대</span>
+      </div>
+      <Body />
+    </Phone>
+  ),
+};
+

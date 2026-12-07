@@ -100,3 +100,22 @@ describe('Dock — badge · href', () => {
     expect(link.getAttribute('aria-current')).toBe('page');
   });
 });
+
+describe('AppBar — 아래 줄 · 진행 선 · 투명', () => {
+  it('bottom은 머리 안 아래 줄, progress는 0–100으로 자른 progressbar', () => {
+    const { container } = render(<AppBar title="가입" bottom={<span>칩</span>} progress={140} progressLabel="가입 진행" transparent />);
+    const header = container.querySelector('header')!;
+    expect(header.className).toContain('nw-app-bar--transparent');
+    expect(header.querySelector('.nw-app-bar__bottom')?.textContent).toBe('칩');
+    const bar = screen.getByRole('progressbar', { name: '가입 진행' });
+    expect(bar.getAttribute('aria-valuenow')).toBe('100');
+    expect(bar.getAttribute('style')).toContain('--_progress: 1');
+  });
+
+  it('주지 않으면 아래 줄 · 진행 선이 없다', () => {
+    const { container } = render(<AppBar title="홈" />);
+    expect(container.querySelector('.nw-app-bar__bottom, .nw-app-bar__progress')).toBeNull();
+    expect(container.querySelector('header')?.className).not.toContain('--transparent');
+  });
+});
+
