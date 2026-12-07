@@ -31,6 +31,8 @@ export interface EntryFrameProps {
   width?: 'sm' | 'md';
   /** 카드에 붙일 화면 클래스 */
   cardClassName?: string;
+  /** 갤러리 페이지 안이 아니라 화면 전체를 채운다(사이트 입구 로그인 등) */
+  fullPage?: boolean;
 }
 
 const VARIANT: Record<EntryFrameVariant, string> = {
@@ -100,12 +102,14 @@ export function EntryFrame({
   footer,
   width = 'sm',
   cardClassName,
+  fullPage = false,
 }: EntryFrameProps) {
+  const full = fullPage ? '' : undefined;
   const cardClass = (base: string) => [base, cardClassName].filter(Boolean).join(' ');
 
   if (variant === 'split') {
     return (
-      <section className={VARIANT.split} aria-label={label}>
+      <section className={VARIANT.split} aria-label={label} data-full-page={full}>
         <aside className="entry-frame-story" aria-label="NEOWAVE 소개">
           <EntryBrand />
           <div className="entry-frame-story-content">{story}</div>
@@ -123,7 +127,7 @@ export function EntryFrame({
 
   if (variant === 'showcase') {
     return (
-      <section className={VARIANT.showcase} aria-label={label}>
+      <section className={VARIANT.showcase} aria-label={label} data-full-page={full}>
         <div className="entry-frame-wide">
           <Card variant="border" className={cardClass('entry-frame-card entry-frame-card--wide')}>
             <Card.Body>{children}</Card.Body>
@@ -145,7 +149,7 @@ export function EntryFrame({
   }
 
   return (
-    <section className={VARIANT.center} aria-label={label}>
+    <section className={VARIANT.center} aria-label={label} data-full-page={full}>
       <div className="entry-frame-stack" data-width={width}>
         <EntryBrand />
         <Card variant="border" className={cardClass('entry-frame-card')}>

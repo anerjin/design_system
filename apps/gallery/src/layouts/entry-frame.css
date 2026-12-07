@@ -23,6 +23,11 @@
   font-size: var(--nw-text-sm);
   line-height: 1.6;
 }
+/* fullPage — 갤러리 머리 · 도구 줄 없이 화면 전체(사이트 입구 로그인) */
+.entry-frame[data-full-page] {
+  min-height: 100dvh;
+  border-top: 0;
+}
 .entry-frame-card {
   width: 100%;
   min-width: 0;

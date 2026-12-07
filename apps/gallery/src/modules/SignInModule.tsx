@@ -26,8 +26,10 @@ export type SignInProvider = 'google' | 'apple' | 'github';
 export type SignInStatus = 'idle' | 'pending' | 'success' | 'error';
 export interface SignInUser {
   name: string;
-  /** '이메일' 또는 소셜 이름 */
+  /** '이메일' · '아이디' 또는 소셜 이름 */
   via: string;
+  /** '로그인 상태 유지'를 켰는지 — 페이지가 저장 위치(localStorage · sessionStorage)를 고른다 */
+  remember?: boolean;
 }
 
 export interface SignInModuleProps {
@@ -54,6 +56,18 @@ export interface SignInModuleProps {
   initialEmail?: string;
   /** 처음 그릴 때 첫 빈 칸에 포커스 — 버튼으로 이 폼을 연 경우 */
   autoFocus?: boolean;
+  /**
+   * 첫 칸 — email: 이메일(형식 확인) · id: 아이디(형식 확인 없음)
+   * @default 'email'
+   */
+  identifier?: 'email' | 'id';
+  /** 계정 확인. 주면 데모 계정 대신 이것으로 확인하고 데모 계정 안내를 숨긴다 */
+  verify?: (identifier: string, password: string) => boolean;
+  /**
+   * '비밀번호를 잊으셨나요?' — 찾을 길이 없는 계정(관리자 하나)이면 false
+   * @default true
+   */
+  forgotPassword?: boolean;
 }
 
 /** 데모 계정 — 실제로는 서버가 확인한다 */
@@ -73,6 +87,8 @@ function emailProblem(value: string) {
   return isEmail(email) ? undefined : '이메일 형식이 올바르지 않습니다. 예: name@company.com';
 }
 
+const idProblem = (value: string) => (value.trim() ? undefined : '아이디를 입력해 주세요.');
+
 export function SignInModule({
   heading,
   magicLink = true,
@@ -83,7 +99,12 @@ export function SignInModule({
   footer,
   initialEmail = '',
   autoFocus = false,
+  identifier = 'email',
+  verify,
+  forgotPassword = true,
 }: SignInModuleProps = {}) {
+  const byId = identifier === 'id';
+  const idLabel = byId ? '아이디' : '이메일';
   const id = useId();
   const [tab, setTab] = useState('password');
   const [email, setEmail] = useState(initialEmail);
@@ -134,10 +155,11 @@ export function SignInModule({
     setShake((n) => n + 1);
   };
 
-  const finish = (next: SignInUser) => {
-    setUser(next);
+  const finish = (next: Omit<SignInUser, 'remember'>) => {
+    const signed = { ...next, remember };
+    setUser(signed);
     onStatusChange?.('success');
-    if (onSignedIn) onSignedIn(next);
+    if (onSignedIn) onSignedIn(signed);
     else setPending(null);
   };
 
@@ -152,7 +174,7 @@ export function SignInModule({
 
   const signIn = () => {
     if (busy) return;
-    const found = { email: emailProblem(email), password: password ? undefined : '비밀번호를 입력해 주세요.' };
+    const found = { email: (byId ? idProblem : emailProblem)(email), password: password ? undefined : '비밀번호를 입력해 주세요.' };
     setErrors(found);
     setError('');
     if (found.email || found.password) {
@@ -162,12 +184,13 @@ export function SignInModule({
     setPending('password');
     onStatusChange?.('pending');
     timer.current = window.setTimeout(() => {
-      if (email.trim().toLowerCase() === DEMO.email && password === DEMO.password) {
-        finish({ name: DEMO.name, via: '이메일' });
+      const typed = email.trim();
+      if (verify ? verify(typed, password) : typed.toLowerCase() === DEMO.email && password === DEMO.password) {
+        finish({ name: verify ? typed : DEMO.name, via: idLabel });
         return;
       }
       setPending(null);
-      setError('이메일 또는 비밀번호가 올바르지 않습니다. 다시 확인해 주세요.');
+      setError(`${idLabel} 또는 비밀번호가 올바르지 않습니다. 다시 확인해 주세요.`);
       setPassword('');
       onStatusChange?.('error');
       fail('password');
@@ -239,18 +262,18 @@ export function SignInModule({
       {error && <Alert color="error" description={error} />}
       <div className="module-field">
         <Label htmlFor={`${id}-email`} required>
-          이메일
+          {idLabel}
         </Label>
         <Input
           ref={emailRef}
           id={`${id}-email`}
           className="module-fill"
-          type="email"
+          type={byId ? 'text' : 'email'}
           required
           autoComplete="username"
           autoCapitalize="none"
           spellCheck={false}
-          placeholder="you@example.com"
+          placeholder={byId ? undefined : 'you@example.com'}
           readOnly={busy}
           value={email}
           aria-invalid={errors.email || error ? true : undefined}
@@ -264,7 +287,7 @@ export function SignInModule({
           <Label htmlFor={`${id}-password`} required>
             비밀번호
           </Label>
-          {onForgotPassword ? (
+          {!forgotPassword ? null : onForgotPassword ? (
             <Button variant="link" inline className="module-small" onClick={() => onForgotPassword(email.trim())}>
               비밀번호를 잊으셨나요?
             </Button>
@@ -297,9 +320,11 @@ export function SignInModule({
       <Button type="submit" color="primary" block loading={pending === 'password' && !user} disabled={busy}>
         {user ? '로그인했습니다' : '로그인'}
       </Button>
-      <span className="sign-in-demo module-small">
-        데모 계정 <Badge size="sm" variant="soft">{DEMO.email}</Badge> <Badge size="sm" variant="soft">{DEMO.password}</Badge>
-      </span>
+      {!verify && (
+        <span className="sign-in-demo module-small">
+          데모 계정 <Badge size="sm" variant="soft">{DEMO.email}</Badge> <Badge size="sm" variant="soft">{DEMO.password}</Badge>
+        </span>
+      )}
     </form>
   );
 

@@ -1,5 +1,5 @@
 ﻿import { useEffect, useRef, useState } from 'react';
-import { useAppearance } from '@neowave/core';
+import { Icon, useAppearance } from '@neowave/core';
 import { Sidebar } from './components/Sidebar';
 import { BrandLogo, Glyph } from './components/Glyph';
 import { SearchDialog } from './components/SearchDialog';
@@ -17,6 +17,7 @@ import { findMobile } from './mobile/catalog';
 import { defaultModuleCategory } from './modules/catalog';
 import { withViewTransition } from './viewTransition';
 import { NavPill } from './components/NavPill';
+import { accessGated, signOutOfGallery } from './components/AccessGate';
 
 export function App() {
   const route = useRoute();
@@ -139,6 +140,11 @@ export function App() {
             >
               <Glyph name={dark ? 'moon' : 'sun'} size={19} />
             </button>
+            {accessGated && (
+              <button className="icon-button theme-toggle" aria-label="로그아웃" onClick={signOutOfGallery}>
+                <Icon name="log-out" size={18} />
+              </button>
+            )}
             <a href={docsHref} className="ui-button primary header-start">
               시작하기
               <Glyph name="right" size={14} />

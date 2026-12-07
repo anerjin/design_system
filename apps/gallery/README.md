@@ -38,6 +38,8 @@ Ctrl/Cmd+K로 검색을 열고, 방향키와 Enter로 이동합니다. 모바일
   압축 설정을 두었습니다(JS 3.5MB → 1.1MB). 이 파일이 사라지면 `scripts/nas-nginx-gzip.sh`를 NAS에서 root로 한 번 실행합니다.
   예를 들어 제어판 › 작업 스케줄러 › 사용자 정의 스크립트를 root로 만들어 `bash <스크립트 경로>`로 한 번 돌리고, 끝나면 작업을 지웁니다.
 - DNS: 가비아 `xplay.kr`에 `ui` CNAME → `anerjin.synology.me.`(시놀로지 DDNS)
+- 입구 로그인: 배포 빌드는 첫 화면이 로그인입니다(`src/components/AccessGate.tsx`, 로그인 템플릿 NW-L-LOGIN-1의 틀 + SignInModule).
+  개발 서버는 그대로 열립니다. 정적 파일이라 화면 잠금일 뿐 보안 장치가 아닙니다. 계정은 번들에 SHA-256 값으로만 있고, 바꾸는 법은 그 파일 머리 주석에 있습니다.
 
 ## 페이지 ID로 위치 찾기
 

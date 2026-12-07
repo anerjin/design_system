@@ -22,7 +22,7 @@
 .login-form-heading {
   margin-bottom: 8px;
 }
-.login-form-heading h2 {
+.login-form-heading :is(h1, h2) {
   margin: 0 0 6px;
   font-size: var(--nw-text-xl);
   font-weight: var(--nw-weight-strong);
@@ -37,7 +37,7 @@
 .login-form-heading-centered {
   text-align: center;
 }
-.login-form-heading-centered h2 {
+.login-form-heading-centered :is(h1, h2) {
   font-size: var(--nw-text-2xl);
 }
 .login-tabbed-heading {
