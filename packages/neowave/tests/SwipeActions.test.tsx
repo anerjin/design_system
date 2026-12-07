@@ -1,6 +1,15 @@
 import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { SwipeActions } from '../src/react/SwipeActions';
+
+/** jsdom에는 PointerEvent가 없다 — MouseEvent에 pointerId · pointerType을 붙여 흉내 낸다(useSwipeDismiss 테스트와 같다) */
+function pointer(type: string, target: Element, x: number, y = 100) {
+  const event = new MouseEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, button: 0 });
+  Object.defineProperties(event, { pointerId: { value: 1 }, pointerType: { value: 'touch' } });
+  act(() => {
+    target.dispatchEvent(event);
+  });
+}
 
 function setup(onDelete = vi.fn(), onRead = vi.fn()) {
   const utils = render(
@@ -46,5 +55,30 @@ describe('SwipeActions', () => {
       </SwipeActions>,
     );
     expect(screen.queryByRole('button', { name: '지우기' })).toBeNull();
+  });
+
+  it('끝까지 밀면 data-armed로 표시하고, 놓으면 첫 동작을 실행한다', () => {
+    const { root, onDelete } = setup();
+    // jsdom에는 폭이 없다 — 행 폭 300px, 실행 지점은 그 60%(180px)
+    Object.defineProperty(root, 'offsetWidth', { configurable: true, value: 300 });
+    pointer('pointerdown', root, 280);
+    pointer('pointermove', root, 200);
+    expect(root.hasAttribute('data-armed')).toBe(false);
+    pointer('pointermove', root, 60);
+    expect(root.getAttribute('data-armed')).toBe('end');
+    pointer('pointerup', root, 60);
+    expect(root.hasAttribute('data-armed')).toBe(false);
+    expect(onDelete).toHaveBeenCalledTimes(1);
+  });
+
+  it('showLabels=false면 글자를 숨기되 버튼 이름으로 남기고, variant는 루트 클래스다', () => {
+    const { container } = render(
+      <SwipeActions variant="rounded" showLabels={false} actions={[{ id: 'delete', label: '지우기', icon: <svg />, onAction: () => {} }]}>
+        <span>행</span>
+      </SwipeActions>,
+    );
+    const button = screen.getByRole('button', { name: '지우기' });
+    expect(button.querySelector('span')?.className).toBe('nw-sr-only');
+    expect(container.querySelector('.nw-swipe')?.classList.contains('nw-swipe--rounded')).toBe(true);
   });
 });

@@ -34,6 +34,13 @@ export interface SwipeAction {
 
 type Side = 'start' | 'end';
 
+export type SwipeActionsVariant = 'fill' | 'rounded';
+
+const VARIANT: Record<SwipeActionsVariant, string> = {
+  fill: 'nw-swipe--fill',
+  rounded: 'nw-swipe--rounded',
+};
+
 export interface SwipeActionsProps extends React.HTMLAttributes<HTMLDivElement> {
   /** 왼쪽으로 밀면 오른쪽에서 나오는 동작(보통 삭제). 첫 항목이 가장 바깥 */
   actions?: SwipeAction[];
@@ -53,6 +60,18 @@ export interface SwipeActionsProps extends React.HTMLAttributes<HTMLDivElement> 
   /** 내용 칸 클래스(바탕은 `--nw-swipe-bg`, 기본 card) */
   contentClassName?: string;
 
+  /**
+   * 동작 버튼 모양 — fill은 행 높이를 꽉 채운 색 칸(메일 · 목록 행), rounded는 둘레에 틈을 둔 둥근 버튼(카드 행 · 모바일 앱)
+   * @default 'fill'
+   */
+  variant?: SwipeActionsVariant;
+
+  /**
+   * 버튼 글자를 보인다. false면 아이콘만 보이고 글자는 스크린 리더 이름으로만 남는다
+   * @default true
+   */
+  showLabels?: boolean;
+
   children: React.ReactNode;
 }
 
@@ -64,6 +83,7 @@ const FULL = 0.6;
  *
  * 목록 행을 옆으로 밀어 뒤에 숨은 동작 버튼(삭제 · 읽음 …)을 꺼낸다. 세로 스크롤은 그대로(`touch-action: pan-y`),
  * 가로로 8px 넘게 움직여야 밀기가 시작된다. 절반 넘게 밀면 열린 채 멈추고, 끝까지 밀면 첫 동작을 실행한다.
+ * 버튼보다 더 밀면 버튼이 함께 늘어나고, 놓으면 실행되는 지점을 넘으면 첫 동작(가장 바깥)이 그쪽을 다 차지한다(`data-armed`).
  * 키보드 · 스크린 리더: 동작 버튼은 늘 DOM에 있고, Tab으로 닿으면 그쪽이 열린다. Escape · 바깥 누르기로 닫힌다.
  * 밀어서만 할 수 있는 일을 만들지 않는다 — 같은 동작을 행의 다른 곳(더보기 메뉴 등)에도 둔다.
  *
@@ -76,7 +96,19 @@ const FULL = 0.6;
  */
 export const SwipeActions = forwardRef<HTMLDivElement, SwipeActionsProps>(
   (
-    { actions = [], startActions = [], fullSwipe = true, disabled = false, contentClassName, className, children, onKeyDown, ...props },
+    {
+      actions = [],
+      startActions = [],
+      fullSwipe = true,
+      disabled = false,
+      contentClassName,
+      variant = 'fill',
+      showLabels = true,
+      className,
+      children,
+      onKeyDown,
+      ...props
+    },
     ref,
   ) => {
     const root = useRef<HTMLDivElement | null>(null);
@@ -84,6 +116,10 @@ export const SwipeActions = forwardRef<HTMLDivElement, SwipeActionsProps>(
     const endBox = useRef<HTMLDivElement>(null);
     const [offset, setOffset] = useState(0);
     const [dragging, setDragging] = useState(false);
+    /** 놓으면 첫 동작이 실행되는 쪽(끝까지 민 상태) */
+    const [armed, setArmed] = useState<Side | null>(null);
+    /** 밀기 시작할 때 잰 버튼 묶음의 제 폭 — 더 밀면 묶음이 늘어나므로 그 뒤로는 이 값을 쓴다 */
+    const natural = useRef({ start: 0, end: 0 });
     const drag = useRef<{ id: number; x: number; y: number; from: number; locked: boolean; moved: boolean } | null>(null);
     const offsetRef = useRef(0);
     offsetRef.current = offset;
@@ -100,7 +136,7 @@ export const SwipeActions = forwardRef<HTMLDivElement, SwipeActionsProps>(
     );
 
     const width = (side: Side) => (side === 'start' ? startBox.current?.offsetWidth : endBox.current?.offsetWidth) ?? 0;
-    const open = (side: Side | null) => setOffset(side === 'start' ? width('start') : side === 'end' ? -width('end') : 0);
+    const open = (side: Side | null, size = side ? width(side) : 0) => setOffset(side === 'start' ? size : side === 'end' ? -size : 0);
     const run = (action: SwipeAction) => {
       setOffset(0);
       action.onAction();
@@ -115,6 +151,13 @@ export const SwipeActions = forwardRef<HTMLDivElement, SwipeActionsProps>(
       document.addEventListener('pointerdown', close);
       return () => document.removeEventListener('pointerdown', close);
     }, [offset, dragging]);
+
+    const renderAction = (action: SwipeAction) => (
+      <button key={action.id} type="button" className={cx('nw-swipe__action', COLOR[action.color ?? 'neutral'])} onClick={() => run(action)}>
+        {action.icon}
+        <span className={showLabels ? undefined : 'nw-sr-only'}>{action.label}</span>
+      </button>
+    );
 
     const canStart = !disabled && startActions.length > 0;
     const canEnd = !disabled && actions.length > 0;
@@ -143,20 +186,27 @@ export const SwipeActions = forwardRef<HTMLDivElement, SwipeActionsProps>(
         } catch {
           // 이미 끝난 포인터(취소 · 합성 이벤트) — 잡지 않고 계속 민다
         }
+        // 지금은 묶음이 늘어나 있지 않다(닫혔거나 제 폭으로 열림) — 제 폭을 잰다
+        natural.current = { start: width('start'), end: width('end') };
         setDragging(true);
       }
       state.moved = true;
       const full = event.currentTarget.offsetWidth;
       const next = state.from + dx;
-      const max = canStart ? (fullSwipe ? full : width('start') * 1.25) : 0;
-      const min = canEnd ? -(fullSwipe ? full : width('end') * 1.25) : 0;
-      setOffset(Math.min(max, Math.max(min, next)));
+      const max = canStart ? (fullSwipe ? full : natural.current.start * 1.25) : 0;
+      const min = canEnd ? -(fullSwipe ? full : natural.current.end * 1.25) : 0;
+      const clamped = Math.min(max, Math.max(min, next));
+      setOffset(clamped);
+      const side: Side = clamped > 0 ? 'start' : 'end';
+      const first = (side === 'start' ? startActions : actions)[0];
+      setArmed(fullSwipe && first && Math.abs(clamped) > full * FULL ? side : null);
     };
     const finish = (event: React.PointerEvent<HTMLDivElement>) => {
       const state = drag.current;
       drag.current = null;
       if (!state?.locked) return;
       setDragging(false);
+      setArmed(null);
       swallowClick.current = true;
       window.setTimeout(() => {
         swallowClick.current = false;
@@ -170,14 +220,16 @@ export const SwipeActions = forwardRef<HTMLDivElement, SwipeActionsProps>(
         run(list[0]);
         return;
       }
-      open(Math.abs(current) > width(side) / 2 ? side : null);
+      const size = natural.current[side];
+      open(Math.abs(current) > size / 2 ? side : null, size);
     };
 
     return (
       <div
         ref={setRefs}
-        className={cx('nw-swipe', className)}
+        className={cx('nw-swipe', VARIANT[variant], className)}
         data-dragging={dragging || undefined}
+        data-armed={armed ?? undefined}
         data-open={offset > 0 ? 'start' : offset < 0 ? 'end' : undefined}
         {...props}
         onPointerDown={onPointerDown}
@@ -224,33 +276,23 @@ export const SwipeActions = forwardRef<HTMLDivElement, SwipeActionsProps>(
           {children}
         </div>
         {canStart && (
-          <div ref={startBox} className="nw-swipe__actions nw-swipe__actions--start" data-side="start">
-            {startActions.map((action) => (
-              <button
-                key={action.id}
-                type="button"
-                className={cx('nw-swipe__action', COLOR[action.color ?? 'neutral'])}
-                onClick={() => run(action)}
-              >
-                {action.icon}
-                <span>{action.label}</span>
-              </button>
-            ))}
+          <div
+            ref={startBox}
+            className="nw-swipe__actions nw-swipe__actions--start"
+            data-side="start"
+            style={{ '--_reveal': `${Math.max(0, offset)}px` } as React.CSSProperties}
+          >
+            {startActions.map(renderAction)}
           </div>
         )}
         {canEnd && (
-          <div ref={endBox} className="nw-swipe__actions nw-swipe__actions--end" data-side="end">
-            {actions.map((action) => (
-              <button
-                key={action.id}
-                type="button"
-                className={cx('nw-swipe__action', COLOR[action.color ?? 'neutral'])}
-                onClick={() => run(action)}
-              >
-                {action.icon}
-                <span>{action.label}</span>
-              </button>
-            ))}
+          <div
+            ref={endBox}
+            className="nw-swipe__actions nw-swipe__actions--end"
+            data-side="end"
+            style={{ '--_reveal': `${Math.max(0, -offset)}px` } as React.CSSProperties}
+          >
+            {actions.map(renderAction)}
           </div>
         )}
       </div>
