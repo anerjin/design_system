@@ -1,7 +1,9 @@
 /* NEOWAVE Swap — owner: session-b5
  *
  * Two layers stacked in one grid cell; a visually hidden checkbox picks which
- * one shows. `--rotate` and `--flip` add a transition between them.
+ * one shows. `--rotate`, `--flip` and `--slide` add a transition between them.
+ * `--static` (interactive={false}): no checkbox — `data-checked` on the root picks the layer,
+ * for an icon inside a button that already exists.
  * Motion: the outgoing layer shrinks and blurs away while the incoming one pops in
  * (scale from 0.5 x --nw-motion, --nw-blur-sm) — quick, because swaps are frequent.
  */
@@ -46,6 +48,7 @@
       scale var(--nw-spring-pop),
       filter var(--nw-transition-fast),
       rotate var(--nw-spring-pop),
+      translate var(--nw-spring-pop),
       transform var(--nw-transition-fast);
   }
 
@@ -105,5 +108,66 @@
     .nw-swap--flip .nw-swap__input:checked ~ .nw-swap__off {
       opacity: 0;
     }
+  }
+
+  /* ---- Display only (interactive={false}) ------------------------------ */
+  .nw-swap--static {
+    cursor: inherit;
+  }
+  .nw-swap--static[data-checked] > .nw-swap__off {
+    opacity: 0;
+    scale: calc(1 - var(--nw-motion) * 0.5);
+    filter: blur(var(--nw-blur-sm));
+  }
+  .nw-swap--static[data-checked] > .nw-swap__on {
+    opacity: 1;
+    scale: 1;
+    filter: none;
+  }
+  .nw-swap--rotate.nw-swap--static[data-checked] > .nw-swap__on {
+    rotate: 0deg;
+  }
+  .nw-swap--rotate.nw-swap--static[data-checked] > .nw-swap__off {
+    rotate: calc(var(--nw-motion) * -45deg);
+  }
+  .nw-swap--flip.nw-swap--static > :is(.nw-swap__on, .nw-swap__off) {
+    scale: 1;
+    filter: none;
+  }
+  .nw-swap--flip.nw-swap--static[data-checked] > .nw-swap__on {
+    transform: rotateY(0deg);
+  }
+  .nw-swap--flip.nw-swap--static[data-checked] > .nw-swap__off {
+    opacity: 1;
+    backface-visibility: hidden;
+    transform: rotateY(-180deg);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .nw-swap--flip.nw-swap--static > :is(.nw-swap__on, .nw-swap__off) {
+      transform: none;
+    }
+    .nw-swap--flip.nw-swap--static[data-checked] > .nw-swap__off {
+      opacity: 0;
+    }
+  }
+
+  /* ---- Slide: off leaves upward, on rises from below ------------------- */
+  .nw-swap--slide {
+    overflow: hidden;
+  }
+  .nw-swap.nw-swap--slide > :is(.nw-swap__on, .nw-swap__off) {
+    scale: 1;
+    filter: none;
+  }
+  .nw-swap.nw-swap--slide > .nw-swap__on {
+    translate: 0 calc(var(--nw-motion) * 100%);
+  }
+  .nw-swap--slide .nw-swap__input:checked ~ .nw-swap__on,
+  .nw-swap--slide.nw-swap--static[data-checked] > .nw-swap__on {
+    translate: 0 0;
+  }
+  .nw-swap--slide .nw-swap__input:checked ~ .nw-swap__off,
+  .nw-swap--slide.nw-swap--static[data-checked] > .nw-swap__off {
+    translate: 0 calc(var(--nw-motion) * -100%);
   }
 }

@@ -1,12 +1,13 @@
 import React, { forwardRef } from 'react';
 import { cx } from './utils';
 
-export type SwapEffect = 'none' | 'rotate' | 'flip';
+export type SwapEffect = 'none' | 'rotate' | 'flip' | 'slide';
 
 const EFFECT: Record<SwapEffect, string> = {
   none: '',
   rotate: 'nw-swap--rotate',
   flip: 'nw-swap--flip',
+  slide: 'nw-swap--slide',
 };
 
 export interface SwapProps extends Omit<React.LabelHTMLAttributes<HTMLLabelElement>, 'onChange'> {
@@ -17,10 +18,17 @@ export interface SwapProps extends Omit<React.LabelHTMLAttributes<HTMLLabelEleme
   off: React.ReactNode;
 
   /**
-   * 전환 효과
+   * 전환 효과. slide는 꺼짐이 위로 빠지고 켜짐이 아래에서 올라온다(글자 바꾸기 — '복사' → '복사됨')
    * @default 'none'
    */
   effect?: SwapEffect;
+  /**
+   * false면 누를 수 없는 그림만 — 체크박스 없이 `checked`가 어느 쪽을 보일지 정한다.
+   * 이미 있는 버튼 안의 아이콘(메뉴 ↔ 닫기, 마이크 켬 ↔ 끔)에 쓴다. 이름 · 눌림 상태는 바깥 버튼 몫이고,
+   * 숨은 쪽은 읽히지 않는다. 이때 ref는 비어 있다
+   * @default true
+   */
+  interactive?: boolean;
 
   /** 켜짐 여부 (제어) */
   checked?: boolean;
@@ -39,6 +47,7 @@ export interface SwapProps extends Omit<React.LabelHTMLAttributes<HTMLLabelEleme
  * NEOWAVE Swap — `nw-swap`
  *
  * 두 내용을 자리 바꿔 보여준다. 숨은 체크박스로 동작한다.
+ * 이미 있는 버튼 안에서 아이콘만 바꿀 때는 `interactive={false}` — 상태는 `checked`로 받는다.
  *
  * @example
  * ```tsx
@@ -48,6 +57,10 @@ export interface SwapProps extends Omit<React.LabelHTMLAttributes<HTMLLabelEleme
  *   on={<Icon name="sun" size={24} />}
  *   off={<Icon name="moon" size={24} />}
  * />
+ *
+ * <Button aria-label="메뉴" aria-expanded={open} onClick={toggle}>
+ *   <Swap interactive={false} effect="rotate" checked={open} on={<Icon name="x" />} off={<Icon name="menu" />} />
+ * </Button>
  * ```
  */
 export const Swap = forwardRef<HTMLInputElement, SwapProps>(({
@@ -58,9 +71,28 @@ export const Swap = forwardRef<HTMLInputElement, SwapProps>(({
   defaultChecked,
   onChange,
   label,
+  interactive = true,
   className,
   ...props
-}, ref) => (
+}, ref) => {
+  if (!interactive) {
+    const shown = !!checked;
+    return (
+      <span
+        className={cx('nw-swap', 'nw-swap--static', EFFECT[effect], className)}
+        data-checked={shown || undefined}
+        {...(props as React.HTMLAttributes<HTMLSpanElement>)}
+      >
+        <span className="nw-swap__on" aria-hidden={!shown || undefined}>
+          {on}
+        </span>
+        <span className="nw-swap__off" aria-hidden={shown || undefined}>
+          {off}
+        </span>
+      </span>
+    );
+  }
+  return (
   <label className={cx('nw-swap', EFFECT[effect], className)} {...props}>
     <input
       ref={ref}
@@ -74,7 +106,8 @@ export const Swap = forwardRef<HTMLInputElement, SwapProps>(({
     <div className="nw-swap__on">{on}</div>
     <div className="nw-swap__off">{off}</div>
   </label>
-));
+  );
+});
 
 Swap.displayName = 'Swap';
 

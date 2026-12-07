@@ -1,10 +1,11 @@
 import { Icon } from './Icon';
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Button } from './Button';
 import { Swap } from './Swap';
 import type { SwapEffect } from './Swap';
 
-const EFFECTS: SwapEffect[] = ['none', 'rotate', 'flip'];
+const EFFECTS: SwapEffect[] = ['none', 'rotate', 'flip', 'slide'];
 
 const meta: Meta<typeof Swap> = {
   title: 'Actions/Swap',
@@ -17,7 +18,13 @@ const meta: Meta<typeof Swap> = {
       props: [
         { name: 'on', type: 'ReactNode', description: '켜짐 상태에 보여줄 내용' },
         { name: 'off', type: 'ReactNode', description: '꺼짐 상태에 보여줄 내용' },
-        { name: 'effect', type: 'none | rotate | flip', defaultValue: 'none' },
+        { name: 'effect', type: 'none | rotate | flip | slide', defaultValue: 'none', description: 'slide는 위로 빠지고 아래에서 올라온다' },
+        {
+          name: 'interactive',
+          type: 'boolean',
+          defaultValue: 'true',
+          description: 'false면 그림만 — checked로 쪽을 정한다. 이미 있는 버튼 안 아이콘(이름 · 눌림은 버튼 몫)',
+        },
         { name: 'checked', type: 'boolean', description: '제어 컴포넌트로 쓸 때' },
       ],
     },
@@ -117,3 +124,65 @@ export const Controlled: Story = {
     );
   },
 };
+
+/** `interactive={false}` — 이미 있는 버튼 안의 아이콘만 바꾼다. 이름 · 눌림 상태는 버튼이 갖는다 */
+export const InsideButton: Story = {
+  parameters: { layout: 'padded' },
+  render: function InsideButtonStory() {
+    const [muted, setMuted] = useState(false);
+    const [open, setOpen] = useState(false);
+    return (
+      <div className="ex-row ex-gap-3">
+        <Button
+          shape="circle"
+          variant={muted ? 'solid' : 'surface'}
+          color={muted ? 'error' : undefined}
+          pressed={muted}
+          aria-label="마이크 끄기"
+          onClick={() => setMuted((value) => !value)}
+        >
+          <Swap interactive={false} checked={muted} on={<Icon name="mic-off" size={18} />} off={<Icon name="mic" size={18} />} />
+        </Button>
+        <Button shape="circle" variant="ghost" aria-label={open ? '메뉴 닫기' : '메뉴 열기'} aria-expanded={open} onClick={() => setOpen((value) => !value)}>
+          <Swap interactive={false} effect="rotate" checked={open} on={<Icon name="x" size={18} />} off={<Icon name="menu" size={18} />} />
+        </Button>
+      </div>
+    );
+  },
+};
+
+/** `effect="slide"` — 버튼 글자 바꾸기. 누르면 '복사됨'이 아래에서 올라온다 */
+export const SlideText: Story = {
+  parameters: { layout: 'padded' },
+  render: function SlideTextStory() {
+    const [copied, setCopied] = useState(false);
+    return (
+      <Button
+        variant="surface"
+        onClick={() => {
+          setCopied(true);
+          window.setTimeout(() => setCopied(false), 1500);
+        }}
+      >
+        <Swap
+          interactive={false}
+          effect="slide"
+          checked={copied}
+          on={
+            <span className="ex-row ex-gap-1 ex-items-center">
+              <Icon name="check" size={14} />
+              복사됨
+            </span>
+          }
+          off={
+            <span className="ex-row ex-gap-1 ex-items-center">
+              <Icon name="copy" size={14} />
+              링크 복사
+            </span>
+          }
+        />
+      </Button>
+    );
+  },
+};
+
