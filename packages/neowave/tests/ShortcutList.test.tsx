@@ -5,7 +5,12 @@ import { ShortcutList } from '../src/react/ShortcutList';
 describe('ShortcutList', () => {
   it('하는 일과 키를 dt/dd로 짝짓고, 대안은 또는으로, 조합은 +로 잇는다', () => {
     const { container } = render(
-      <ShortcutList items={[{ label: '5초 이동', keys: ['←', '→'] }, { label: '명령 팔레트', keys: [['Ctrl', 'K']] }]} />,
+      <ShortcutList
+        items={[
+          { label: '5초 이동', keys: ['←', '→'] },
+          { label: '명령 팔레트', keys: [['Ctrl', 'K']] },
+        ]}
+      />,
     );
     const terms = [...container.querySelectorAll('dt')].map((node) => node.textContent);
     const details = [...container.querySelectorAll('dd')].map((node) => node.textContent);
@@ -36,8 +41,41 @@ describe('ShortcutList', () => {
 
   it('항목의 between이 orLabel보다 앞선다(차례로 누름 · 키마다 다른 동작)', () => {
     const { container } = render(
-      <ShortcutList items={[{ label: '나가기', keys: ['Esc', 'Tab'], between: '다음' }, { label: '이동', keys: ['J', 'L'] }]} />,
+      <ShortcutList
+        items={[
+          { label: '나가기', keys: ['Esc', 'Tab'], between: '다음' },
+          { label: '이동', keys: ['J', 'L'] },
+        ]}
+      />,
     );
     expect([...container.querySelectorAll('dd')].map((node) => node.textContent)).toEqual(['Esc다음Tab', 'J또는L']);
+  });
+
+  it('query — 이름 · 키 이름 · keywords로 거르고 이름을 강조, 빈 묶음은 숨기고 없으면 empty', () => {
+    const groups = [
+      {
+        title: '일반',
+        items: [
+          { label: '명령 팔레트', keys: [['Ctrl', 'K']] },
+          { label: '도움말', keys: ['?'], keywords: 'help' },
+        ],
+      },
+      { title: '재생', items: [{ label: '5초 이동', keys: ['←', '→'] }] },
+    ];
+    const { container, rerender } = render(<ShortcutList groups={groups} query="팔레트" />);
+    expect(screen.getAllByRole('heading').map((h) => h.textContent)).toEqual(['일반']);
+    expect(container.querySelector('mark')?.textContent).toBe('팔레트');
+    rerender(<ShortcutList groups={groups} query="ctrl" />);
+    expect(container.querySelectorAll('dt')).toHaveLength(1);
+    rerender(<ShortcutList groups={groups} query="HELP" />);
+    expect(container.querySelector('dt')?.textContent).toBe('도움말');
+    rerender(<ShortcutList groups={groups} query="없는 말" empty="없어요" />);
+    expect(screen.getByRole('status').textContent).toBe('없어요');
+    expect(screen.queryAllByRole('heading')).toHaveLength(0);
+  });
+
+  it("variant='boxed'는 루트 클래스", () => {
+    const { container } = render(<ShortcutList variant="boxed" items={[{ label: '저장', keys: [['Ctrl', 'S']] }]} />);
+    expect(container.firstElementChild?.classList.contains('nw-shortcut-list--boxed')).toBe(true);
   });
 });

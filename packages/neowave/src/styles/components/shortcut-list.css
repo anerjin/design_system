@@ -2,6 +2,7 @@
  *
  *   .nw-shortcut-list                 루트. 묶음이 있으면 auto-fit 칸으로 흐른다
  *     --sm | --md                     크기 (sm = 좁은 패널, 글자 xs·Kbd xs)
+ *     --boxed                         묶음(묶음이 없으면 목록)마다 테두리 상자
  *     .nw-shortcut-list__group        묶음 (section, --i = 순서)
  *       .nw-shortcut-list__title      묶음 이름 (overline)
  *     .nw-shortcut-list__items        dl
@@ -9,6 +10,7 @@
  *         .nw-shortcut-list__label    dt
  *         .nw-shortcut-list__keys     dd (KbdGroup들)
  *           .nw-shortcut-list__or     대안 사이 '또는'
+ *     .nw-shortcut-list__empty        query와 맞는 줄이 없을 때(role=status). 맞은 부분은 core HighlightText
  *
  * Motion: 묶음이 순서대로 떠오른다(nw-rise-in + --nw-stagger). reduced motion에서는 거리가 0.
  */
@@ -83,5 +85,31 @@
   .nw-shortcut-list__or {
     color: var(--nw-ink-subtle);
     font-size: var(--nw-text-xs);
+  }
+
+  .nw-shortcut-list__empty {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding: 1rem 0;
+    color: var(--nw-ink-muted);
+    text-align: center;
+    animation: nw-fade-in var(--nw-transition-fast);
+  }
+
+  /* ---- boxed: 묶음마다 상자 ------------------------------------------- */
+  .nw-shortcut-list--boxed {
+    gap: 0.75rem;
+  }
+  .nw-shortcut-list--boxed > :is(.nw-shortcut-list__group, .nw-shortcut-list__items) {
+    padding: 0.75rem 1rem;
+    border: var(--nw-border-width) solid var(--nw-line);
+    border-radius: var(--nw-radius-box);
+    background: var(--nw-card);
+  }
+  .nw-shortcut-list--boxed.nw-shortcut-list--sm > :is(.nw-shortcut-list__group, .nw-shortcut-list__items) {
+    padding: 0.5rem 0.75rem;
+  }
+  .nw-shortcut-list--boxed .nw-shortcut-list__group > .nw-shortcut-list__title {
+    padding-bottom: 0.25rem;
   }
 }

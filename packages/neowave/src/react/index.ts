@@ -133,8 +133,8 @@ export type { ListProps, ListItem, ListVariant, ListItemTone } from './List';
 export { SwipeActions } from './SwipeActions';
 export type { SwipeActionsProps, SwipeAction, SwipeActionsVariant } from './SwipeActions';
 
-export { ShortcutList } from './ShortcutList';
-export type { ShortcutListProps, ShortcutItem, ShortcutGroup, ShortcutCombo, ShortcutListSize, ShortcutListTitleTag } from './ShortcutList';
+export { ShortcutList, matchShortcut } from './ShortcutList';
+export type { ShortcutListProps, ShortcutItem, ShortcutGroup, ShortcutCombo, ShortcutListSize, ShortcutListTitleTag, ShortcutListVariant } from './ShortcutList';
 
 export { Stat, describeStatDelta } from './Stat';
 export type { StatProps, StatItem, StatsDirection, StatFigurePosition, StatFigureTile, StatDelta, StatDeltaFormat, StatSize } from './Stat';
