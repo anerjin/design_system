@@ -38,3 +38,19 @@ describe('Menu', () => {
     expect(item.classList.contains('is-active')).toBe(true);
   });
 });
+
+describe('Menu 형태', () => {
+  it('truncate · rail은 클래스를 더하고, rail에서도 이름은 접근 이름으로 남는다', () => {
+    render(
+      <Menu
+        truncate
+        rail
+        items={[{ id: 'inbox', label: '받은편지함', icon: <span aria-hidden="true">✉</span>, trailing: <span>12</span> }]}
+      />,
+    );
+    const list = screen.getByRole('list');
+    expect(list.className).toContain('nw-menu--truncate');
+    expect(list.className).toContain('nw-menu--rail');
+    expect(screen.getByRole('button', { name: /받은편지함/ })).toBeTruthy();
+  });
+});

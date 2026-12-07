@@ -34,6 +34,8 @@ const meta: Meta<typeof Menu> = {
         { name: 'direction', type: 'vertical | horizontal', defaultValue: 'vertical' },
         { name: 'variant', type: 'card | plain', defaultValue: 'card', description: 'plain: 바탕·여백 없음(사이드바)' },
         { name: 'size', type: 'xs | sm | md | lg | xl', defaultValue: 'md' },
+        { name: 'truncate', type: 'boolean', defaultValue: 'false', description: '이름 한 줄, 넘치면 …' },
+        { name: 'rail', type: 'boolean', defaultValue: 'false', description: '폭 5rem 이하면 아이콘만(접히는 레일)' },
         { name: 'title', type: 'ReactNode', description: '목록 맨 위 제목' },
       ],
     },
@@ -252,4 +254,32 @@ export const AsSidebar: Story = {
       </div>
     );
   },
+};
+
+const DOCS: MenuItem[] = [
+  { id: 'd1', label: '2026 하반기 디자인 시스템 로드맵과 우선순위 정리', icon: <Icon name="file-text" size="1em" />, active: true },
+  { id: 'd2', label: '컴포넌트 접근성 점검표(키보드 · 화면 낭독기 · 대비)', icon: <Icon name="file-text" size="1em" /> },
+  { id: 'd3', label: '회의록', icon: <Icon name="file-text" size="1em" /> },
+];
+
+/** truncate — 긴 문서 이름을 한 줄로 두고 …로 줄인다 */
+export const Truncate: Story = {
+  render: () => (
+    <div style={{ width: '15rem', padding: '0.75rem', borderRadius: 'var(--nw-radius-lg)', background: 'var(--nw-elevated)' }}>
+      <DemoMenu variant="plain" size="sm" truncate title="문서" items={DOCS} />
+    </div>
+  ),
+};
+
+/** rail — 메뉴 폭이 5rem 이하면 아이콘만 남는다(이름은 화면 낭독기가 읽는다). 왼쪽은 접힌 레일, 오른쪽은 펼친 사이드바 */
+export const Rail: Story = {
+  render: () => (
+    <div className="ex-row ex-gap-6 ex-items-start">
+      {['4rem', '14rem'].map((width) => (
+        <div key={width} style={{ width, padding: '0.5rem', borderRadius: 'var(--nw-radius-lg)', background: 'var(--nw-elevated)' }}>
+          <DemoMenu variant="plain" size="sm" rail title="워크스페이스" items={items} />
+        </div>
+      ))}
+    </div>
+  ),
 };

@@ -128,6 +128,19 @@ export interface MenuProps extends Omit<React.HTMLAttributes<HTMLUListElement>, 
   /** 목록 맨 위 제목 */
   title?: React.ReactNode;
 
+  /**
+   * 항목 이름을 한 줄로 두고 넘치면 …로 줄인다(문서 · 채널처럼 이름이 긴 사이드바)
+   * @default false
+   */
+  truncate?: boolean;
+
+  /**
+   * 메뉴 폭이 5rem 이하로 좁아지면 아이콘만 남는다 — 이름은 화면 낭독기용으로 남고 꼬리 · 제목은 숨는다.
+   * 접히는 레일 사이드바용(세로 메뉴). 폭을 부모에게서 받는 자리에 둔다(메뉴가 크기 컨테이너가 된다)
+   * @default false
+   */
+  rail?: boolean;
+
   children?: React.ReactNode;
 }
 
@@ -229,7 +242,10 @@ function renderItem(item: MenuItem): React.ReactNode {
  * ```
  */
 export const Menu = forwardRef<HTMLUListElement, MenuProps>(
-  ({ items, direction = 'vertical', variant = 'card', size = 'md', title, className, children, ...props }, ref) => {
+  (
+    { items, direction = 'vertical', variant = 'card', size = 'md', title, truncate = false, rail = false, className, children, ...props },
+    ref,
+  ) => {
     // One highlight on the list slides between items (its ::before). Each item's own
     // hover / active fill stays as the fallback until the hook marks the list.
     const listRef = useRef<HTMLUListElement | null>(null);
@@ -247,7 +263,15 @@ export const Menu = forwardRef<HTMLUListElement, MenuProps>(
           if (typeof ref === 'function') ref(node);
           else if (ref) ref.current = node;
         }}
-        className={cx('nw-menu', DIRECTION[direction], VARIANT[variant], SIZE[size], className)}
+        className={cx(
+          'nw-menu',
+          DIRECTION[direction],
+          VARIANT[variant],
+          SIZE[size],
+          truncate && 'nw-menu--truncate',
+          rail && 'nw-menu--rail',
+          className,
+        )}
         {...props}
       >
         {title && <li className="nw-menu__title">{title}</li>}
