@@ -136,4 +136,23 @@ describe('BottomSheet', () => {
     expect(onClose).not.toHaveBeenCalled();
     expect(document.querySelector('.nw-bottom-sheet__handle')).toBeNull();
   });
+
+  it('variant · footerLayout은 시트 수정자로 붙고 기본은 attached · end', () => {
+    const { rerender } = render(
+      <BottomSheet open title="확인" footer={<button type="button">확인</button>}>
+        본문
+      </BottomSheet>,
+    );
+    const dialog = document.querySelector('dialog')!;
+    expect(dialog.classList.contains('nw-bottom-sheet--attached')).toBe(true);
+    expect(dialog.classList.contains('nw-bottom-sheet--footer-end')).toBe(true);
+    rerender(
+      <BottomSheet open title="확인" variant="floating" footerLayout="stack" footer={<button type="button">확인</button>}>
+        본문
+      </BottomSheet>,
+    );
+    expect(dialog.classList.contains('nw-bottom-sheet--floating')).toBe(true);
+    expect(dialog.classList.contains('nw-bottom-sheet--footer-stack')).toBe(true);
+    expect(dialog.querySelector('.nw-modal__footer button')?.textContent).toBe('확인');
+  });
 });

@@ -12,6 +12,23 @@ const HEIGHT: Record<BottomSheetHeight, string> = {
   full: 'nw-bottom-sheet--full',
 };
 
+/** 시트 모양 — 화면 아래 가장자리에 붙음 · 가장자리에서 떨어져 네 모서리가 둥근 카드 */
+export type BottomSheetVariant = 'attached' | 'floating';
+
+const VARIANT: Record<BottomSheetVariant, string> = {
+  attached: 'nw-bottom-sheet--attached',
+  floating: 'nw-bottom-sheet--floating',
+};
+
+/** 아래 버튼 줄 — 끝에 나란히(Modal과 같음) · 폭을 채워 위아래로 쌓기(확인 시트) · 같은 폭으로 나누기 */
+export type BottomSheetFooterLayout = 'end' | 'stack' | 'split';
+
+const FOOTER_LAYOUT: Record<BottomSheetFooterLayout, string> = {
+  end: 'nw-bottom-sheet--footer-end',
+  stack: 'nw-bottom-sheet--footer-stack',
+  split: 'nw-bottom-sheet--footer-split',
+};
+
 export interface BottomSheetProps extends Omit<ModalProps, 'placement' | 'size' | 'header'> {
   /**
    * 시트 높이. `half` · `full`이면 본문이 남은 높이를 채우고 그 안에서 스크롤한다
@@ -30,6 +47,19 @@ export interface BottomSheetProps extends Omit<ModalProps, 'placement' | 'size' 
    * @default dragToClose
    */
   handle?: boolean;
+
+  /**
+   * 모양. floating은 화면 가장자리에서 조금 떨어져 네 모서리가 둥근 카드로 뜬다(짧은 선택 · 확인 시트)
+   * @default 'attached'
+   */
+  variant?: BottomSheetVariant;
+
+  /**
+   * `footer` 버튼의 배치. stack은 버튼이 폭을 채워 위아래로 쌓이고(첫 버튼이 위 — 확인 · 파괴적 동작 시트),
+   * split은 같은 폭으로 나란히(장바구니 담기 · 바로 구매)
+   * @default 'end'
+   */
+  footerLayout?: BottomSheetFooterLayout;
 }
 
 /**
@@ -38,12 +68,17 @@ export interface BottomSheetProps extends Omit<ModalProps, 'placement' | 'size' 
  * 화면 아래에서 올라오는 시트. 포커스 가두기 · Escape · 배경 누르기 · 닫힌 뒤 포커스 복귀는 Modal과 같다.
  * 머리(손잡이 · 제목 줄)를 아래로 끌어 닫을 수 있고, 키보드로는 Escape와 닫기 버튼으로 닫는다.
  * 열림은 `open`만 정한다 — `onClose`에서 `open`을 `false`로 바꿔야 닫힌다(끌어 닫기도 같다).
+ * 가장자리에서 뜬 카드 모양(`variant="floating"`), 버튼을 쌓거나 나누는 아래 줄(`footerLayout`)을 고를 수 있다.
  *
  * @example
  * ```tsx
  * <BottomSheet open={open} onClose={() => setOpen(false)} title="옵션 선택" height="half"
  *   footer={<Button color="primary" block onClick={add}>담기</Button>}>
  *   …
+ * </BottomSheet>
+ * <BottomSheet open={asking} onClose={close} title="로그아웃할까요?" variant="floating" footerLayout="stack"
+ *   footer={<><Button color="error" size="lg" onClick={logOut}>로그아웃</Button><Button variant="surface" size="lg" onClick={close}>취소</Button></>}>
+ *   이 기기에서만 로그아웃됩니다.
  * </BottomSheet>
  * ```
  */
@@ -54,6 +89,8 @@ export const BottomSheet = forwardRef<HTMLDialogElement, BottomSheetProps>(
       height = 'auto',
       dragToClose = true,
       handle = dragToClose,
+      variant = 'attached',
+      footerLayout = 'end',
       title,
       closable = true,
       onClose,
@@ -117,6 +154,8 @@ export const BottomSheet = forwardRef<HTMLDialogElement, BottomSheetProps>(
         className={cx(
           'nw-bottom-sheet',
           HEIGHT[height],
+          VARIANT[variant],
+          FOOTER_LAYOUT[footerLayout],
           !hasTitle && !closable && 'nw-bottom-sheet--bare',
           className,
         )}
