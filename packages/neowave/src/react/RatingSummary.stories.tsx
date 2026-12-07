@@ -18,6 +18,9 @@ const meta: Meta<typeof RatingSummary> = {
         { name: 'allLabel', type: 'string', defaultValue: '전체 리뷰' },
         { name: 'layout', type: "'stack' | 'side'", defaultValue: 'stack', description: 'stack = 옆 칸, side = 본문 폭(평균 왼쪽)' },
         { name: 'size', type: "'sm' | 'md'", defaultValue: 'md' },
+        { name: 'countFormat', type: "'count' | 'percent'", defaultValue: 'count', description: '점수 줄 끝 숫자 — 개수 또는 비율' },
+        { name: 'aspects', type: '{ key?, label, value }[]', description: '항목별 평균(청결도 · 위치 …) — 분포 아래 이름 · 막대 · 점수' },
+        { name: 'aspectsLabel', type: 'string', defaultValue: '항목별 점수' },
       ],
     },
   },
@@ -60,4 +63,42 @@ export const Side: Story = {
       </div>
     );
   },
+};
+
+/** 항목별 평균 — 숙소 · 강의처럼 항목마다 점수가 있을 때 분포 아래에 이름 · 막대 · 점수로 */
+export const Aspects: Story = {
+  render: (args) => (
+    <div style={{ maxWidth: 320 }}>
+      <RatingSummary
+        {...args}
+        size="sm"
+        counts={[412, 88, 21, 6, 3]}
+        countLabel={(total) => `후기 ${total}개`}
+        aspects={[
+          { key: 'clean', label: '청결도', value: 4.9 },
+          { key: 'place', label: '위치', value: 4.7 },
+          { key: 'value', label: '가격 대비', value: 4.5 },
+          { key: 'host', label: '소통', value: 4.8 },
+        ]}
+      />
+    </div>
+  ),
+};
+
+/** 비율 — 줄 끝에 개수 대신 %. side 배치에서는 항목별 점수가 막대 아래 오른쪽 칸에 온다 */
+export const Percent: Story = {
+  render: (args) => (
+    <div style={{ maxWidth: 560 }}>
+      <RatingSummary
+        {...args}
+        layout="side"
+        countFormat="percent"
+        caption="구매자 만족도"
+        aspects={[
+          { key: 'fit', label: '사이즈', value: 4.4 },
+          { key: 'quality', label: '품질', value: 4.6 },
+        ]}
+      />
+    </div>
+  ),
 };

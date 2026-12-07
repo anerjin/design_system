@@ -7,8 +7,9 @@
  *       .nw-rating-summary__all   '전체' 토글(고를 수 있을 때)
  *       .nw-rating-summary__row   점수 · 막대 · 개수; 버튼이면 [aria-pressed]
  *         __label | __track > __fill | __count
+ *     .nw-rating-summary__aspects  항목별 평균 목록(aspects): 이름 · 막대 · 점수 — side에서는 막대 아래 둘째 줄 오른쪽 칸
  *
- * Motion: 막대가 처음 그려질 때 왼쪽에서 자란다(@starting-style, scale × --nw-motion, base).
+ * Motion: 막대가 처음 그려질 때 왼쪽에서 자란다(@starting-style, scale × --nw-motion, base). 항목별 막대도 같다.
  * 고른 줄의 배경·글자색은 빠르게 바뀐다. 움직이는 hover는 없다(색만).
  */
 @layer components {
@@ -148,5 +149,40 @@
   }
   [aria-pressed='true'] > .nw-rating-summary__count {
     color: inherit;
+  }
+
+  /* ---- 항목별 평균 ------------------------------------------------------ */
+  .nw-rating-summary__aspects {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0.875rem 0.5rem 0;
+    border-top: var(--nw-divider-width) solid var(--nw-divider-color);
+    list-style: none;
+  }
+  .nw-rating-summary--side .nw-rating-summary__aspects {
+    grid-column: 2;
+  }
+  .nw-rating-summary__aspect {
+    display: grid;
+    grid-template-columns: minmax(4.5rem, max-content) minmax(0, 1fr) 2.25rem;
+    align-items: center;
+    gap: 0.625rem;
+    font-size: var(--nw-text-sm);
+  }
+  .nw-rating-summary__aspect-label {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--nw-ink);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .nw-rating-summary__aspect .nw-rating-summary__fill {
+    background: var(--nw-primary);
+  }
+  .nw-rating-summary__aspect-value {
+    color: var(--nw-ink);
+    font-size: var(--nw-text-sm);
+    font-weight: var(--nw-weight-strong);
   }
 }

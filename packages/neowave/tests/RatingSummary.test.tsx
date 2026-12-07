@@ -36,4 +36,17 @@ describe('RatingSummary', () => {
     expect(rows[1].style.getPropertyValue('--_share')).toBe('0.75');
     expect(container.querySelector('.nw-rating-summary__value')?.textContent).toBe('1.2');
   });
+
+  it('aspects는 분포 아래 이름 있는 목록, 값은 만점 안으로 맞춘다', () => {
+    render(<RatingSummary counts={[3, 1, 0, 0, 0]} aspects={[{ label: '청결도', value: 4.9 }, { label: '위치', value: 7 }]} />);
+    const list = screen.getByRole('list', { name: '항목별 점수' });
+    const items = Array.from(list.querySelectorAll('li')).map((li) => li.getAttribute('aria-label'));
+    expect(items).toEqual(['청결도 5점 만점에 4.9점', '위치 5점 만점에 5.0점']);
+  });
+
+  it("countFormat='percent'면 줄 끝에 비율", () => {
+    const { container } = render(<RatingSummary counts={[3, 1, 0, 0, 0]} countFormat="percent" />);
+    const counts = Array.from(container.querySelectorAll('.nw-rating-summary__row .nw-rating-summary__count')).map((el) => el.textContent);
+    expect(counts).toEqual(['75%', '25%', '0%', '0%', '0%']);
+  });
 });

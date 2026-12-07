@@ -5,6 +5,16 @@ import { cx } from './utils';
 
 export type RatingSummaryLayout = 'stack' | 'side';
 export type RatingSummarySize = 'sm' | 'md';
+export type RatingSummaryCountFormat = 'count' | 'percent';
+
+export interface RatingSummaryAspect {
+  /** 고유 키. 없으면 순서 */
+  key?: string;
+  /** 항목 이름 — "청결도", "위치" */
+  label: string;
+  /** 그 항목의 평균(0 – 만점) */
+  value: number;
+}
 
 const LAYOUT: Record<RatingSummaryLayout, string> = {
   stack: 'nw-rating-summary--stack',
@@ -48,6 +58,18 @@ export interface RatingSummaryProps extends Omit<React.HTMLAttributes<HTMLDivEle
    * @default 고를 수 있으면 '점수별 리뷰 보기', 아니면 '별점 분포'
    */
   barsLabel?: string;
+  /**
+   * 점수 줄 끝 숫자 — count는 개수, percent는 비율(%)
+   * @default 'count'
+   */
+  countFormat?: RatingSummaryCountFormat;
+  /** 항목별 평균(청결도 · 위치 · 친절 …) — 분포 아래에 이름 · 막대 · 점수 줄로 */
+  aspects?: readonly RatingSummaryAspect[];
+  /**
+   * 항목별 점수 묶음의 이름
+   * @default '항목별 점수'
+   */
+  aspectsLabel?: string;
 }
 
 const fmt = (n: number) => n.toLocaleString('ko-KR');
@@ -57,11 +79,13 @@ const fmt = (n: number) => n.toLocaleString('ko-KR');
  *
  * 평균 점수(큰 숫자 + 별) · 리뷰 개수 · 점수별 분포 막대. `onSelect`를 주면 막대 줄이
  * 토글 버튼(aria-pressed)이 되어 그 점수의 리뷰만 고르게 한다 — 목록 거르기는 화면이 한다.
+ * 숙소 · 강의처럼 항목별 평균이 있으면 `aspects`로 분포 아래에 함께 그린다. 줄 끝 숫자는 `countFormat`으로 개수 · 비율.
  * 모션: 막대가 처음 그려질 때 왼쪽에서 자라고(× --nw-motion), 고른 줄은 선택 배경이 빠르게 바뀐다.
  *
  * @example
  * ```tsx
  * <RatingSummary counts={[980, 180, 40, 20, 14]} selected={score} onSelect={setScore} />
+ * <RatingSummary counts={counts} aspects={[{ label: '청결도', value: 4.8 }, { label: '위치', value: 4.6 }]} countFormat="percent" />
  * ```
  */
 export const RatingSummary = forwardRef<HTMLDivElement, RatingSummaryProps>(
@@ -77,6 +101,9 @@ export const RatingSummary = forwardRef<HTMLDivElement, RatingSummaryProps>(
       layout = 'stack',
       size = 'md',
       barsLabel,
+      countFormat = 'count',
+      aspects,
+      aspectsLabel = '항목별 점수',
       className,
       ...props
     },
@@ -139,7 +166,7 @@ export const RatingSummary = forwardRef<HTMLDivElement, RatingSummaryProps>(
                   <span className="nw-rating-summary__fill" />
                 </span>
                 <span className="nw-rating-summary__count" aria-hidden="true">
-                  {fmt(count)}
+                  {countFormat === 'percent' ? `${percent}%` : fmt(count)}
                 </span>
               </>
             );
@@ -164,6 +191,32 @@ export const RatingSummary = forwardRef<HTMLDivElement, RatingSummaryProps>(
             );
           })}
         </div>
+
+        {aspects && aspects.length > 0 && (
+          <ul className="nw-rating-summary__aspects" aria-label={aspectsLabel}>
+            {aspects.map((aspect, index) => {
+              const value = Math.min(max, Math.max(0, aspect.value));
+              return (
+                <li
+                  key={aspect.key ?? index}
+                  className="nw-rating-summary__aspect"
+                  style={{ '--_share': value / max } as React.CSSProperties}
+                  aria-label={`${aspect.label} ${max}점 만점에 ${value.toFixed(1)}점`}
+                >
+                  <span className="nw-rating-summary__aspect-label" aria-hidden="true">
+                    {aspect.label}
+                  </span>
+                  <span className="nw-rating-summary__track" aria-hidden="true">
+                    <span className="nw-rating-summary__fill" />
+                  </span>
+                  <span className="nw-rating-summary__count nw-rating-summary__aspect-value" aria-hidden="true">
+                    {value.toFixed(1)}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </div>
     );
   },

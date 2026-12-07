@@ -142,7 +142,7 @@ export type { StatProps, StatItem, StatsDirection, StatFigurePosition, StatFigur
 export { CalendarHeatmap } from './CalendarHeatmap';
 export type { CalendarHeatmapProps, CalendarHeatmapDay, CalendarHeatmapColor, CalendarHeatmapSize, CalendarHeatmapShape, CalendarHeatmapLayout } from './CalendarHeatmap';
 export { RatingSummary } from './RatingSummary';
-export type { RatingSummaryProps, RatingSummaryLayout, RatingSummarySize } from './RatingSummary';
+export type { RatingSummaryProps, RatingSummaryLayout, RatingSummarySize, RatingSummaryCountFormat, RatingSummaryAspect } from './RatingSummary';
 
 export { Status } from './Status';
 export type { StatusProps, StatusVariant } from './Status';
