@@ -130,9 +130,8 @@ export function TcAvatar({ userId, className, size = 'xs' }: { userId: string; c
       size={size}
       initials={user.initials}
       color={user.color}
-      status={user.status === 'online' ? 'online' : 'offline'}
+      status={user.status}
       className={className}
-      data-presence={user.status}
       aria-hidden="true"
     />
   );

@@ -539,8 +539,7 @@ export function TeamChatLayout() {
                 size="xs"
                 initials={me.initials}
                 color={me.color}
-                status={myStatus === 'online' ? 'online' : 'offline'}
-                data-presence={myStatus}
+                status={myStatus}
               />
             </span>
           }

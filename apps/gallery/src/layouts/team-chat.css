@@ -27,9 +27,6 @@
   color: var(--nw-ink);
   font-size: var(--nw-text-sm);
 }
-.team-chat .nw-avatar[data-presence='away'] {
-  --_status: var(--nw-warning);
-}
 
 /* Drawer (narrow only): the core's full-screen overlay — focus, Esc, inert and dialog role come from Drawer */
 .team-chat-drawer-panel {
