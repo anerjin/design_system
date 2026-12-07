@@ -538,6 +538,16 @@ export const moduleCatalog: ModuleDefinition[] = [
     source: 'SignInModule.tsx',
   },
   {
+    id: 'social-sign-in',
+    pageId: 'NW-M-SOCIAL-SIGN-IN',
+    title: '소셜 간편 로그인',
+    description: '회원가입 없이 카카오 · 네이버 · 구글 계정으로만 로그인하세요.',
+    category: '인증 & 계정',
+    icon: 'user-round',
+    components: ['Button', 'Badge', 'Link', 'Avatar', 'EmptyState', 'AutoHeight'],
+    source: 'SocialSignInModule.tsx',
+  },
+  {
     id: 'seat-picker',
     pageId: 'NW-M-SEAT-PICKER',
     title: '좌석 선택',

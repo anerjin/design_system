@@ -16,6 +16,11 @@ export interface EntryFrameProps {
   children: ReactNode;
   /** split: 브랜드 아래 이야기(SectionHeading, EntryFeatures …). 좁으면 제목만 남는다 */
   story?: ReactNode;
+  /**
+   * split: 이야기 상자의 자리 — start 왼쪽 · end 오른쪽(카드가 왼쪽). 좁으면 어느 쪽이든 위의 한 줄 띠
+   * @default 'start'
+   */
+  storySide?: 'start' | 'end';
   /** showcase: 그림 칸의 그림. 좁으면 띠의 왼쪽 작은 그림 */
   visual?: ReactNode;
   /** showcase: 그림 아래 문구. 좁으면 제목만 한 줄 */
@@ -96,6 +101,7 @@ export function EntryFrame({
   label,
   children,
   story,
+  storySide = 'start',
   visual,
   caption,
   visualProps,
@@ -109,7 +115,12 @@ export function EntryFrame({
 
   if (variant === 'split') {
     return (
-      <section className={VARIANT.split} aria-label={label} data-full-page={full}>
+      <section
+        className={VARIANT.split}
+        aria-label={label}
+        data-full-page={full}
+        data-story-side={storySide === 'end' ? 'end' : undefined}
+      >
         <aside className="entry-frame-story" aria-label="NEOWAVE 소개">
           <EntryBrand />
           <div className="entry-frame-story-content">{story}</div>

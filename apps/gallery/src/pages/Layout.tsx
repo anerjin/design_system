@@ -5,6 +5,7 @@ import { ThreeColumnLayout } from '../layouts/ThreeColumnLayout';
 import { LoginType1 } from '../layouts/LoginType1';
 import { LoginType2 } from '../layouts/LoginType2';
 import { LoginType3 } from '../layouts/LoginType3';
+import { LoginType4 } from '../layouts/LoginType4';
 import { SignUpLayout } from '../layouts/SignUpLayout';
 import { PasswordResetLayout } from '../layouts/PasswordResetLayout';
 import { OnboardingLayout } from '../layouts/OnboardingLayout';
@@ -68,6 +69,7 @@ const examples = {
   'login-1': LoginType1,
   'login-2': LoginType2,
   'login-3': LoginType3,
+  'login-4': LoginType4,
   'sign-up': SignUpLayout,
   'password-reset': PasswordResetLayout,
   onboarding: OnboardingLayout,

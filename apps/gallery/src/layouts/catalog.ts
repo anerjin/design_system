@@ -390,6 +390,14 @@ export const layoutCatalog = [
     source: 'LoginType3.tsx',
   },
   {
+    id: 'login-4',
+    pageId: 'NW-L-LOGIN-4',
+    title: '로그인 타입 4',
+    tab: 'etc',
+    group: '인증',
+    source: 'LoginType4.tsx',
+  },
+  {
     id: 'sign-up',
     pageId: 'NW-L-SIGN-UP',
     title: '회원가입',

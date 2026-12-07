@@ -51,6 +51,7 @@ import { MenuOptionsModule } from '../modules/MenuOptionsModule';
 import { WishlistModule } from '../modules/WishlistModule';
 import { LandingHeroModule } from '../modules/LandingHeroModule';
 import { SignInModule } from '../modules/SignInModule';
+import { SocialSignInModule } from '../modules/SocialSignInModule';
 import { SignUpModule } from '../modules/SignUpModule';
 import { PasswordResetModule } from '../modules/PasswordResetModule';
 import { SessionsModule } from '../modules/SessionsModule';
@@ -134,6 +135,7 @@ const components: Record<string, ComponentType> = {
   'invoice': InvoiceModule,
   'landing-hero': LandingHeroModule,
   'sign-in': SignInModule,
+  'social-sign-in': SocialSignInModule,
   'order-tracking': OrderTrackingModule,
   'review-write': ReviewWriteModule,
   'subscription': SubscriptionModule,

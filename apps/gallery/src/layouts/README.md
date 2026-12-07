@@ -61,6 +61,7 @@ gallery toolbar and preview container. Without a page ID the first layout (the l
 | 도구 · 커뮤니케이션 | `NW-L-MAIL` | 메일 | `MailLayout.tsx`, `MailData.ts`, `mail.css` |
 | 도구 · 커뮤니케이션 | `NW-L-MEETING` | 화상 회의 | `MeetingLayout.tsx`, `meeting-model.ts`, `meeting-stage.tsx`, `meeting-panel.tsx`, `meeting.css` |
 | 기타 · 인증 | `NW-L-LOGIN-1` · `-2` · `-3` | 로그인 타입 1~3 | `LoginType1~3.tsx`, `LoginForm.tsx`, `login-layouts.css` (+ 공용 틀 `EntryFrame.tsx`·`entry-frame.css`) |
+| 기타 · 인증 | `NW-L-LOGIN-4` | 로그인 타입 4 | `LoginType4.tsx` (+ `SocialSignInModule`, 공용 틀 `EntryFrame.tsx`·`entry-frame.css`) |
 | 기타 · 인증 | `NW-L-SIGN-UP` | 회원가입 | `SignUpLayout.tsx` (+ EntryFrame, `SignUpModule`) |
 | 기타 · 인증 | `NW-L-PASSWORD-RESET` | 비밀번호 재설정 | `PasswordResetLayout.tsx` (+ EntryFrame, `PasswordResetModule`) |
 | 기타 · 인증 | `NW-L-ONBOARDING` | 온보딩 | `OnboardingLayout.tsx` (+ EntryFrame, `OnboardingModule`) |
@@ -107,6 +108,10 @@ gallery toolbar and preview container. Without a page ID the first layout (the l
 - `LoginType1.tsx` / `LoginType2.tsx` / `LoginType3.tsx`: centered card, full split
   and split-card compositions. Login type 3 turns its visual panel into a brand strip on
   narrow widths and its orbit visual reacts to the form status.
+- `LoginType4.tsx`: social-only sign-in — no sign-up, no password; Kakao · Naver · Google through
+  `SocialSignInModule`. Login type 2's split frame with the story box on the right (`storySide="end"`; still the
+  banner on top when narrow). The pressed button connects (others locked, “연결 취소” returns focus), the last used
+  provider carries a “최근 사용” badge (localStorage), and a sign-in confirms on the button, then goes to the dashboard.
 - `LoginForm.tsx`: shared login/signup form, password visibility and recovery modal.
   A successful login (email or social) only confirms and then goes straight to `redirect`
   (default `NW-L-DASHBOARD-01`) — there is no welcome step with a "go" button.

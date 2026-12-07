@@ -1,0 +1,78 @@
+/* 소셜 간편 로그인 (SocialSignInModule). Scope every rule under .social-sign-in-… classes; tokens only.
+ * The buttons are NEOWAVE outline buttons; the only colour is each provider's official mark (social-logos.tsx).
+ *
+ * Motion: the buttons rise in one after another on first paint (nw-rise-in × --nw-stagger); the pressed
+ * button shows core Button's loading spinner; success swaps the list for the welcome card inside AutoHeight.
+ * Reduced motion: distances are × --nw-motion, so only fades remain.
+ */
+.social-sign-in {
+  display: grid;
+  gap: 16px;
+}
+
+.social-sign-in-heading {
+  margin-bottom: 8px;
+}
+.social-sign-in-heading > h2 {
+  margin: 0 0 6px;
+  font-size: var(--nw-text-xl);
+  font-weight: var(--nw-weight-strong);
+  line-height: 1.4;
+}
+.social-sign-in-heading > p {
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-control-fs-sm);
+}
+
+.social-sign-in-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.social-sign-in-list > li {
+  animation: nw-rise-in var(--nw-duration-slow) var(--nw-ease-out) backwards;
+}
+.social-sign-in-list > li:nth-child(2) {
+  animation-delay: calc(var(--nw-stagger) * 2);
+}
+.social-sign-in-list > li:nth-child(3) {
+  animation-delay: calc(var(--nw-stagger) * 4);
+}
+
+/* The 'recent' badge rides on the end edge of the row */
+.social-sign-in-button {
+  position: relative;
+}
+.social-sign-in-label {
+  min-width: 0;
+}
+.social-sign-in-last {
+  position: absolute;
+  inset-inline-end: 12px;
+}
+
+.social-sign-in-cancel {
+  justify-self: center;
+}
+
+.social-sign-in-terms {
+  margin: 4px 0 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  line-height: 1.7;
+  text-align: center;
+  text-wrap: pretty;
+}
+
+.social-sign-in-welcome:focus-visible {
+  outline: none;
+}
+
+@container (max-width: 360px) {
+  .social-sign-in-last {
+    display: none;
+  }
+}

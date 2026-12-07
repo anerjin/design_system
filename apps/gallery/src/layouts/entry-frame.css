@@ -123,6 +123,10 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   padding: clamp(12px, 1.5cqi, 20px);
 }
+/* storySide="end": the story box on the right, the card on the left */
+.entry-frame--split[data-story-side='end'] > .entry-frame-story {
+  order: 1;
+}
 .entry-frame-story {
   display: flex;
   flex-direction: column;
@@ -301,6 +305,10 @@
   .entry-frame--split {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto 1fr;
+  }
+  /* Either side, the story is the banner on top when narrow */
+  .entry-frame--split[data-story-side='end'] > .entry-frame-story {
+    order: 0;
   }
   .entry-frame-story {
     gap: 16px;
