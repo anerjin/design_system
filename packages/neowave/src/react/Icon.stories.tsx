@@ -49,6 +49,7 @@ const meta: Meta<typeof Icon> = {
         { name: 'strokeWidth', type: 'number', defaultValue: '2', description: '선 두께' },
         { name: 'color', type: 'string', defaultValue: 'currentColor' },
         { name: 'aria-label', type: 'string', description: '단독으로 의미를 전달할 때 지정' },
+        { name: 'spin', type: 'boolean', defaultValue: 'false', description: '제자리에서 돈다 — 새로고침 · 동기화 중(동작 줄이면 흐려졌다 돌아옴)' },
         { name: 'IconTile size', type: 'xs | sm | md | lg | xl', defaultValue: 'md', description: '아이콘 타일 — 24 · 32 · 40 · 48 · 56px' },
         { name: 'IconTile shape', type: 'square | circle', defaultValue: 'square' },
         { name: 'IconTile tone', type: 'muted | ink | primary | info | success | warning | error', defaultValue: 'muted' },
@@ -337,3 +338,25 @@ export const TileContent: Story = {
     </div>
   ),
 };
+
+/** `spin` — 새로고침 · 동기화 중인 아이콘. 누르면 2초 동안 돈다 */
+export const Spin: Story = {
+  render: function SpinStory() {
+    const [busy, setBusy] = useState(false);
+    const refresh = () => {
+      setBusy(true);
+      window.setTimeout(() => setBusy(false), 2000);
+    };
+    return (
+      <div className="ex-row ex-gap-3 ex-items-center">
+        <Button variant="surface" shape="circle" aria-label="새로고침" aria-busy={busy} onClick={refresh}>
+          <Icon name="refresh-cw" size={16} spin={busy} />
+        </Button>
+        <span className="ex-caption" aria-live="polite">
+          {busy ? '불러오는 중…' : '방금 갱신'}
+        </span>
+      </div>
+    );
+  },
+};
+

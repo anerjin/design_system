@@ -7,15 +7,22 @@ export type { IconName } from './icon-registry';
 export interface IconProps extends Omit<LucideProps, 'ref'> {
   /** Lucide name from the project's shared icon vocabulary. */
   name: IconName;
+  /**
+   * 제자리에서 돈다 — 새로고침 · 동기화 중인 버튼의 아이콘. 동작을 줄이면 돌지 않고 숨 쉬듯 흐려졌다 돌아온다.
+   * 버튼에는 `aria-busy`를 함께 둔다
+   * @default false
+   */
+  spin?: boolean;
 }
 
 /** Official NEOWAVE icon: Lucide SVG, currentColor and the theme's stroke (`--nw-icon-stroke`, 2 by default).
  * Passing `strokeWidth` (or `absoluteStrokeWidth`) fixes this icon's stroke regardless of the theme.
  * Decorative icons are hidden from assistive technology. Supply aria-label for standalone meaning.
  * @example <Icon name="house" size={20} />
+ * @example <Button shape="circle" aria-busy={busy} aria-label="새로고침"><Icon name="refresh-cw" spin={busy} /></Button>
  */
 export const Icon = forwardRef<SVGSVGElement, IconProps>(
-  ({ name, size = 20, color = 'currentColor', strokeWidth, className = '', ...props }, ref) => {
+  ({ name, size = 20, color = 'currentColor', strokeWidth, spin = false, className, ...props }, ref) => {
     const Component = ICONS[name];
     if (!Component) return null;
     const labelled = !!(props['aria-label'] || props['aria-labelledby']);
@@ -30,7 +37,7 @@ export const Icon = forwardRef<SVGSVGElement, IconProps>(
         data-stroke={ownStroke ? '' : undefined}
         aria-hidden={labelled ? undefined : true}
         role={labelled ? 'img' : undefined}
-        className={`nw-icon ${className}`.trim()}
+        className={cx('nw-icon', spin && 'nw-icon--spin', className)}
         {...props}
       />
     );

@@ -2,6 +2,7 @@
  *
  * `.nw-icon` itself lives in base.css because every component may render an
  * icon. Icons follow currentColor and take their size from the `size` prop.
+ *   .nw-icon--spin                turns in place while busy (refresh · sync); reduced motion pulses (nw-pulse)
  *
  * IconTile — an icon on a rounded tile or circle (list row lead, feature / section head, done screen)
  *   .nw-icon-tile                 md 2.5rem, --nw-radius-tile, elevated ground, muted glyph
@@ -159,3 +160,21 @@
     background: var(--nw-card);
   }
 }
+
+@layer components {
+  /* ---- Icon spin: a busy refresh / sync glyph turns in place ------------- */
+  .nw-icon--spin {
+    animation: nw-icon-spin 0.9s linear infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .nw-icon--spin {
+      animation: nw-pulse 2s var(--nw-ease-in-out) infinite;
+    }
+  }
+  @keyframes nw-icon-spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+}
+
