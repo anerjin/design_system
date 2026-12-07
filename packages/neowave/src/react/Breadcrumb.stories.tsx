@@ -16,12 +16,21 @@ const meta: Meta<typeof Breadcrumb> = {
       props: [
         { name: 'items', type: 'BreadcrumbItem[]', description: 'id · label · href · icon' },
         { name: 'size', type: 'xs | sm | md | lg | xl', defaultValue: 'sm' },
+        { name: 'separator', type: "'chevron' | 'slash' | 'dot'", defaultValue: "'chevron'", description: '구분자 모양' },
+        {
+          name: 'maxItems / itemsBeforeCollapse',
+          type: 'number / number',
+          defaultValue: '— / 1',
+          description: "넘으면 가운데를 '…' 버튼으로 접는다. 누르면 그 자리에서 펼치고 포커스는 펼친 첫 항목으로",
+        },
+        { name: 'expandLabel', type: '(count) => string', defaultValue: '`경로 ${count}개 더 보기`' },
       ],
     },
   },
   tags: ['autodocs'],
   argTypes: {
     size: { control: 'select', options: SIZES },
+    separator: { control: 'inline-radio', options: ['chevron', 'slash', 'dot'] },
   },
 };
 
@@ -84,3 +93,44 @@ export const Overflow: Story = {
 export const SingleItem: Story = {
   args: { items: [{ id: 'home', label: '홈' }] },
 };
+
+/** `separator` — 꺾쇠(기본) · 빗금(파일 경로 · 저장소) · 가운데 점 */
+export const Separators: Story = {
+  render: () => (
+    <div className="ex-stack ex-gap-3">
+      <Breadcrumb items={items} />
+      <Breadcrumb
+        separator="slash"
+        aria-label="파일 경로"
+        items={[
+          { id: 'repo', label: 'neowave', href: '#', icon: <Icon name="git-branch" size={14} /> },
+          { id: 'src', label: 'src', href: '#' },
+          { id: 'react', label: 'react', href: '#' },
+          { id: 'file', label: 'Breadcrumb.tsx' },
+        ]}
+      />
+      <Breadcrumb separator="dot" items={items} />
+    </div>
+  ),
+};
+
+const deep = [
+  { id: 'home', label: '홈', href: '#' },
+  { id: 'drive', label: '내 드라이브', href: '#' },
+  { id: 'team', label: '디자인팀', href: '#' },
+  { id: '2026', label: '2026', href: '#' },
+  { id: 'q4', label: '4분기', href: '#' },
+  { id: 'review', label: '리뷰 자료', href: '#' },
+  { id: 'file', label: '최종안.fig' },
+];
+
+/** `maxItems` — 깊은 경로는 가운데를 '…'로 접는다. 누르면 그 자리에서 펼친다 */
+export const Collapsed: Story = {
+  render: () => (
+    <div className="ex-stack ex-gap-3">
+      <Breadcrumb maxItems={4} items={deep} />
+      <Breadcrumb maxItems={5} itemsBeforeCollapse={2} separator="slash" items={deep} />
+    </div>
+  ),
+};
+

@@ -6,6 +6,9 @@
  *   .nw-breadcrumb__item      li; the chevron separator is drawn by ::before
  *   .nw-breadcrumb__link      a (every item except the current page)
  *   [aria-current='page']     current page, last item
+ *   .nw-breadcrumb--chevron | --slash | --dot   separator drawn by ::before (default chevron)
+ *   .nw-breadcrumb__more      '…' button standing in for the collapsed middle (maxItems)
+ *   [data-revealed]           items the '…' button just revealed — they fade in (nw-fade-in)
  */
 @layer components {
   .nw-breadcrumb {
@@ -88,4 +91,56 @@
   .nw-breadcrumb--md { font-size: 1rem; }
   .nw-breadcrumb--lg { font-size: 1.125rem; }
   .nw-breadcrumb--xl { font-size: 1.25rem; }
+
+  /* ---- Separators ------------------------------------------------------ */
+  .nw-breadcrumb--slash .nw-breadcrumb__item + .nw-breadcrumb__item::before,
+  .nw-breadcrumb--dot .nw-breadcrumb__item + .nw-breadcrumb__item::before {
+    width: auto;
+    height: auto;
+    border: 0;
+    rotate: none;
+  }
+  .nw-breadcrumb--slash .nw-breadcrumb__item + .nw-breadcrumb__item::before {
+    content: '/';
+    margin-inline: 0.375em 0.5em;
+  }
+  .nw-breadcrumb--dot .nw-breadcrumb__item + .nw-breadcrumb__item::before {
+    content: '';
+    width: 0.25em;
+    height: 0.25em;
+    margin-inline: 0.5em 0.625em;
+    border-radius: var(--nw-radius-round);
+    background: currentColor;
+  }
+
+  /* ---- Collapsed middle ------------------------------------------------- */
+  .nw-breadcrumb__more {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.75em;
+    height: 1.5em;
+    padding: 0 0.25em;
+    border: 0;
+    border-radius: var(--nw-radius-inline);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    line-height: 1;
+    cursor: pointer;
+    transition:
+      background-color var(--nw-transition-fast),
+      color var(--nw-transition-fast);
+  }
+  .nw-breadcrumb__more:hover {
+    background: var(--nw-card-hover);
+    color: var(--nw-ink);
+  }
+  .nw-breadcrumb__more:focus-visible,
+  .nw-breadcrumb__item[tabindex='-1']:focus-visible {
+    outline: var(--nw-focus-width) solid var(--nw-focus-color);
+    outline-offset: var(--nw-focus-offset);
+  }
+  .nw-breadcrumb__item[data-revealed] {
+    animation: nw-fade-in var(--nw-transition-base);
+  }
 }
