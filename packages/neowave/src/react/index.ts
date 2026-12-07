@@ -237,7 +237,7 @@ export { FileInput } from './FileInput';
 export type { FileInputProps } from './FileInput';
 
 export { Filter } from './Filter';
-export type { FilterProps, FilterOption } from './Filter';
+export type { FilterProps, FilterOption, FilterSize } from './Filter';
 export { FilterBar, FilterChips } from './FilterBar';
 export type { FilterBarProps, FilterChip, FilterChipsProps } from './FilterBar';
 

@@ -2,9 +2,11 @@
  *
  *   .nw-filter            <form> of radio chips
  *   .nw-filter__reset     <input type="reset"> shown once something is picked
- *   .nw-filter__option    radio drawn as a pill chip; its text is aria-label
+ *   .nw-filter__option    radio drawn as a pill chip; its text is data-label (::before), the count data-count (::after)
+ *     --md                bigger chips (control-md) — mobile, roomy toolbars
+ *     --keep              picking keeps every chip in place; only the picked one is filled
  *
- * Picking an option collapses the others; the reset chip brings them back.
+ * Picking an option collapses the others (unless --keep); the reset chip brings them back.
  *
  * Motion: collapsing chips shrink away (scale on --nw-spring-pop, fade) while their
  * width closes. width: auto -> 0 only animates where interpolate-size is supported;
@@ -56,8 +58,30 @@
       border-width var(--_resize);
   }
 
-  .nw-filter__option::after {
-    content: attr(aria-label);
+  .nw-filter__option::before {
+    content: attr(data-label);
+  }
+  .nw-filter__option[data-count]::after {
+    content: attr(data-count);
+    margin-inline-start: 0.375rem;
+    color: var(--nw-ink-muted);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--nw-weight-body);
+    transition: color var(--nw-transition-fast);
+  }
+  .nw-filter__option[data-count]:checked::after {
+    color: inherit;
+  }
+
+  .nw-filter--md :is(.nw-filter__reset, .nw-filter__option) {
+    height: var(--nw-control-md);
+    font-size: var(--nw-control-fs-md);
+  }
+  .nw-filter--md .nw-filter__option {
+    padding-inline: 1rem;
+  }
+  .nw-filter--md .nw-filter__reset {
+    width: var(--nw-control-md);
   }
 
   .nw-filter__reset {
@@ -93,7 +117,7 @@
   /* Nothing picked: hide the reset chip */
   .nw-filter:not(:has(.nw-filter__option:checked)) .nw-filter__reset,
   /* Something picked: collapse the other options */
-  .nw-filter:has(.nw-filter__option:checked) .nw-filter__option:not(:checked) {
+  .nw-filter:not(.nw-filter--keep):has(.nw-filter__option:checked) .nw-filter__option:not(:checked) {
     width: 0;
     margin-inline: -0.1875rem;
     padding-inline: 0;
