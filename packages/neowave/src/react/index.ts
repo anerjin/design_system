@@ -293,7 +293,7 @@ export { Hero } from './Hero';
 export type { HeroProps, HeroAlign } from './Hero';
 
 export { Indicator } from './Indicator';
-export type { IndicatorProps, IndicatorPlacement, IndicatorTag } from './Indicator';
+export type { IndicatorProps, IndicatorPlacement, IndicatorTag, IndicatorOffset } from './Indicator';
 
 export { Join, JoinItem } from './Join';
 export type { JoinProps, JoinItemProps, JoinDirection, JoinComponent } from './Join';

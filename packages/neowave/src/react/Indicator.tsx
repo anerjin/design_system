@@ -18,6 +18,18 @@ const PLACEMENT: Record<IndicatorPlacement, string> = {
   'bottom-end': 'nw-indicator__item--bottom nw-indicator__item--end',
 };
 
+/**
+ * 항목을 어디에 맞출지 — corner: 모서리 점에 가운데를 맞춘다(기본) · inset: 모서리 안쪽에 붙인다(아이콘 위 점) ·
+ * circle: 둥근 대상(아바타)의 45° 테두리 점에 맞춘다
+ */
+export type IndicatorOffset = 'corner' | 'inset' | 'circle';
+
+const OFFSET: Record<IndicatorOffset, string | undefined> = {
+  corner: undefined,
+  inset: 'nw-indicator--inset',
+  circle: 'nw-indicator--circle',
+};
+
 /** 감싸는 요소. 버튼 · 링크 안(아이콘 위 개수)에서는 `span` */
 export type IndicatorTag = 'div' | 'span';
 
@@ -36,6 +48,16 @@ export interface IndicatorProps extends React.HTMLAttributes<HTMLElement> {
    * @default 'top-end'
    */
   placement?: IndicatorPlacement;
+  /**
+   * 항목을 맞출 자리 — 둥근 아바타는 circle, 아이콘 위 작은 점은 inset
+   * @default 'corner'
+   */
+  offset?: IndicatorOffset;
+  /**
+   * 항목 둘레를 카드 바탕색 고리로 잘라 대상과 떼어 놓는다(--nw-ring-cutout)
+   * @default false
+   */
+  cutout?: boolean;
 
   children: React.ReactNode;
 }
@@ -66,6 +88,8 @@ export const Indicator = forwardRef<HTMLElement, IndicatorProps>(({
   item,
   as = 'div',
   placement = 'top-end',
+  offset = 'corner',
+  cutout = false,
   className,
   children,
   ...props
@@ -79,7 +103,7 @@ export const Indicator = forwardRef<HTMLElement, IndicatorProps>(({
   // 'div' | 'span' — 둘 다 같은 속성을 받는다
   const Tag = as as 'div';
   return (
-    <Tag ref={ref as React.Ref<HTMLDivElement>} className={cx('nw-indicator', className)} {...props}>
+    <Tag ref={ref as React.Ref<HTMLDivElement>} className={cx('nw-indicator', OFFSET[offset], cutout && 'nw-indicator--cutout', className)} {...props}>
       {item && (
         <IndicatorItem pop={mounted.current} className={cx('nw-indicator__item', PLACEMENT[placement])}>
           {item}

@@ -8,6 +8,10 @@
  * Indicator.tsx; nw-pop on --nw-spring-bounce, scale difference x --nw-motion). Items
  * already there on page load do not. Content changes are animated by the item itself
  * (e.g. Badge), so the indicator does not pop twice.
+ *
+ * Offsets: --inset puts edge items inside the corner (no centering translate; --_inset, default 0, pulls
+ * them further in), --circle moves edge anchors 14.6% in — the 45° point on a round child (avatars).
+ * --cutout: a --nw-ring-cutout ring around the item separates it from the child.
  */
 @layer components {
   .nw-indicator {
@@ -76,5 +80,45 @@
     --_top: auto;
     --_bottom: 0;
     --_y: 50%;
+  }
+
+  /* Offset: inside the corner */
+  .nw-indicator--inset {
+    --_inset: 0px;
+  }
+  .nw-indicator--inset > .nw-indicator__item--top {
+    --_top: var(--_inset);
+    --_y: 0%;
+  }
+  .nw-indicator--inset > .nw-indicator__item--bottom {
+    --_bottom: var(--_inset);
+    --_y: 0%;
+  }
+  .nw-indicator--inset > .nw-indicator__item--start {
+    --_start: var(--_inset);
+    --_x: 0%;
+  }
+  .nw-indicator--inset > .nw-indicator__item--end {
+    --_end: var(--_inset);
+    --_x: 0%;
+  }
+
+  /* Offset: the 45° point of a round child — (1 − 1/√2) / 2 ≈ 14.6% */
+  .nw-indicator--circle > .nw-indicator__item--top {
+    --_top: 14.6%;
+  }
+  .nw-indicator--circle > .nw-indicator__item--bottom {
+    --_bottom: 14.6%;
+  }
+  .nw-indicator--circle > .nw-indicator__item--start {
+    --_start: 14.6%;
+  }
+  .nw-indicator--circle > .nw-indicator__item--end {
+    --_end: 14.6%;
+  }
+
+  .nw-indicator--cutout > .nw-indicator__item {
+    border-radius: var(--nw-radius-pill);
+    box-shadow: var(--nw-ring-cutout);
   }
 }

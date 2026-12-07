@@ -38,8 +38,6 @@ const PANEL = 'ex-card';
 const PANEL_STYLE: CSSProperties = { width: 420, maxWidth: '100%', padding: 24, color: 'var(--nw-ink)' };
 
 /** 표시를 바탕에서 떼어 보이게 하는 카드색 테두리 (3px 링) */
-const SEPARATED: CSSProperties = { boxShadow: '0 0 0 3px var(--nw-card)' };
-
 /** 1열에서 시작해 폭이 넉넉하면 2열이 되는 격자 (미디어 쿼리 없이) */
 const TWO_UP: CSSProperties = { gridTemplateColumns: 'repeat(auto-fit, minmax(max(16rem, calc((100% - 20px) / 2)), 1fr))' };
 
@@ -55,12 +53,17 @@ const meta: Meta<typeof Indicator> = {
       props: [
         { name: 'item', type: 'ReactNode', description: '모서리에 띄울 내용' },
         { name: 'placement', type: 'top-start … bottom-end', defaultValue: 'top-end', description: '9방향' },
+        { name: 'offset', type: "'corner' | 'inset' | 'circle'", defaultValue: "'corner'", description: '모서리 점 가운데 · 모서리 안쪽(아이콘 위 점) · 둥근 대상의 45° 점(아바타)' },
+        { name: 'cutout', type: 'boolean', defaultValue: 'false', description: '항목 둘레를 카드 바탕색 고리로 잘라 대상과 뗀다' },
+        { name: 'as', type: "'div' | 'span'", defaultValue: "'div'", description: '버튼 · 링크 안에서는 span' },
       ],
     },
   },
   tags: ['autodocs'],
   argTypes: {
     placement: { control: 'select', options: PLACEMENTS },
+    offset: { control: 'inline-radio', options: ['corner', 'inset', 'circle'] },
+    cutout: { control: 'boolean' },
   },
 };
 
@@ -76,10 +79,11 @@ export const Default: Story = {
         <p className="ex-note">새 메시지를 숫자 배지로 표시합니다.</p>
         <div className="ex-row ex-gap-0 ex-nowrap ex-items-center ex-justify-center ex-p-6" style={{ minHeight: '132px' }}>
           <Indicator
+            cutout
             {...args}
             item={
               unread > 0 ? (
-                <Badge color="primary" size="sm" style={SEPARATED}>
+                <Badge color="primary" size="sm">
                   {unread}
                 </Badge>
               ) : undefined
@@ -110,11 +114,12 @@ export const Placements: Story = {
       {PLACEMENTS.map((placement, index) => (
         <figure className="ex-center-text ex-p-3" style={{ margin: 0, minWidth: 0 }} key={placement}>
           <Indicator
+            cutout
             placement={placement}
             className="ex-w-full" style={{ maxWidth: '144px' }}
             item={
               <span
-                style={{ display: 'block', width: 14, height: 14, borderRadius: 9999, background: 'var(--nw-accent)', ...SEPARATED }}
+                style={{ display: 'block', width: 14, height: 14, borderRadius: 9999, background: 'var(--nw-accent)' }}
                 aria-hidden="true"
               />
             }
@@ -144,17 +149,12 @@ export const OnAvatar: Story = {
         { name: '이하린', initials: '이', status: '오프라인', online: false },
       ].map((member) => (
         <div className="ex-row ex-gap-4 ex-nowrap ex-items-center" style={{ borderTop: '1px solid var(--nw-line)', marginTop: '20px', paddingTop: '20px' }} key={member.name}>
-          {/* 둥근 아바타라 점을 모서리에서 원 쪽으로 조금 당긴다 */}
+          {/* 둥근 아바타 — offset="circle"이 점을 원의 45° 테두리에 맞추고, cutout이 둘레를 자른다 */}
           <Indicator
             placement="bottom-end"
-            item={
-              <Status
-                color={member.online ? 'success' : undefined}
-                size="md"
-                label={member.status}
-                style={{ translate: '-4px -4px', ...SEPARATED }}
-              />
-            }
+            offset="circle"
+            cutout
+            item={<Status color={member.online ? 'success' : undefined} size="md" label={member.status} />}
           >
             <Avatar initials={member.initials} size="sm" />
           </Indicator>
@@ -175,8 +175,9 @@ export const OnButton: Story = {
       <figure className="ex-card ex-center-text" style={{ margin: 0, paddingBottom: '24px', paddingTop: '12px', paddingInline: '16px' }}>
         <div className="ex-row ex-gap-0 ex-nowrap ex-items-center ex-justify-center ex-p-6" style={{ minHeight: '132px' }}>
           <Indicator
+            cutout
             item={
-              <Badge color="primary" size="sm" style={SEPARATED}>
+              <Badge color="primary" size="sm">
                 99+
               </Badge>
             }
@@ -194,8 +195,9 @@ export const OnButton: Story = {
       <figure className="ex-card ex-center-text" style={{ margin: 0, paddingBottom: '24px', paddingTop: '12px', paddingInline: '16px' }}>
         <div className="ex-row ex-gap-0 ex-nowrap ex-items-center ex-justify-center ex-p-6" style={{ minHeight: '132px' }}>
           <Indicator
+            cutout
             item={
-              <Badge color="secondary" size="sm" style={SEPARATED}>
+              <Badge color="secondary" size="sm">
                 2
               </Badge>
             }
@@ -210,6 +212,41 @@ export const OnButton: Story = {
           <strong className="ex-text-sm" style={{ fontWeight: 500, display: 'block' }}>상품 수</strong>
           <span className="ex-caption" style={{ display: 'block', marginTop: '6px' }}>보조 강조에는 옅은 회색(secondary)</span>
         </figcaption>
+      </figure>
+    </div>
+  ),
+};
+
+/** offset — corner(모서리 점 가운데) · inset(모서리 안쪽, 아이콘 위 점) · circle(둥근 대상) */
+export const Offsets: Story = {
+  parameters: { layout: 'padded' },
+  render: () => (
+    <div className="ex-row ex-gap-6 ex-items-center">
+      <figure className="ex-stack ex-gap-2 ex-items-center" style={{ margin: 0 }}>
+        <Indicator item={<Badge color="primary" size="sm">3</Badge>}>
+          <Button variant="surface">알림</Button>
+        </Indicator>
+        <figcaption className="ex-caption">corner</figcaption>
+      </figure>
+      <figure className="ex-stack ex-gap-2 ex-items-center" style={{ margin: 0 }}>
+        <Button variant="ghost" shape="square" aria-label="메뉴 — 새 소식 있음">
+          <Indicator as="span" offset="inset" cutout item={<Status color="error" aria-hidden="true" />}>
+            <Icon name="menu" size={20} />
+          </Indicator>
+        </Button>
+        <figcaption className="ex-caption">inset · cutout</figcaption>
+      </figure>
+      <figure className="ex-stack ex-gap-2 ex-items-center" style={{ margin: 0 }}>
+        <Indicator offset="circle" cutout placement="bottom-end" item={<Status color="success" size="md" label="활동 중" />}>
+          <Avatar initials="서" size="md" />
+        </Indicator>
+        <figcaption className="ex-caption">circle · cutout</figcaption>
+      </figure>
+      <figure className="ex-stack ex-gap-2 ex-items-center" style={{ margin: 0 }}>
+        <Indicator offset="circle" cutout placement="top-end" item={<Badge color="error" size="xs">2</Badge>}>
+          <Avatar initials="하" size="md" />
+        </Indicator>
+        <figcaption className="ex-caption">circle · top-end</figcaption>
       </figure>
     </div>
   ),
