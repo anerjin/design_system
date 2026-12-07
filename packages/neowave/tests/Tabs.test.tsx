@@ -154,3 +154,12 @@ describe('Tabs — 개수 알약과 패널 여백', () => {
     expect(container.firstElementChild?.className).toContain('nw-tabs--panel-none');
   });
 });
+
+describe('Tabs — fill', () => {
+  it('fill이면 루트에 리터럴 클래스 하나, 기본은 없음', () => {
+    const { container, rerender } = render(<Tabs items={items} />);
+    expect(container.firstElementChild?.classList.contains('nw-tabs--fill')).toBe(false);
+    rerender(<Tabs items={items} fill />);
+    expect(container.firstElementChild?.classList.contains('nw-tabs--fill')).toBe(true);
+  });
+});

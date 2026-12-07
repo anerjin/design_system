@@ -12,6 +12,7 @@
  *   .nw-tabs__icon / __badge           leading icon / trailing badge
  *   .nw-tabs__count                    count pill (items[].count; selected tab = selected tone)
  *   --panel-none|sm|md|lg              gap between the tab row and the panel (none below)
+ *   .nw-tabs--fill                     fill a height-bound parent; the panel area takes the rest and scrolls
  *   .nw-tabs__panels / __panel         role=tabpanel wrappers
  *
  * Rules use child combinators so tabs nested inside a panel keep their own look.
@@ -86,6 +87,27 @@
   /* 탭 줄과 내용 사이만 띄운다 — 내용 아래 여백은 바깥 배치가 정한다 */
   .nw-tabs__panels {
     padding-block: var(--_panel-gap, 1rem) 0;
+  }
+
+  /* fill: take a height-bound parent — the list keeps its height, the panel area takes the rest and scrolls */
+  .nw-tabs--fill {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .nw-tabs--fill > .nw-tabs__list {
+    flex-shrink: 0;
+  }
+  .nw-tabs--fill > .nw-tabs__panels {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden auto;
+    scrollbar-width: thin;
+  }
+  .nw-tabs--fill > .nw-tabs__panels > .nw-tabs__panel {
+    height: 100%;
+    min-height: 0;
   }
 
   .nw-tabs--panel-none {

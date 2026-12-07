@@ -26,6 +26,7 @@ const meta: Meta<typeof Tabs> = {
       props: [
         { name: 'items', type: 'TabItem[]', description: 'key · label · content · icon · badge · count' },
         { name: 'panelSpacing', type: 'none | sm | md | lg', defaultValue: 'md' },
+        { name: 'fill', type: 'boolean', defaultValue: 'false', description: '높이가 정해진 칸을 채운다 — 탭 줄은 그대로, 내용 칸만 스크롤(옆 · 아래 패널)' },
         { name: 'countLabel', type: '(count) => string', defaultValue: '(n) => `${n}개`' },
         { name: 'variant', type: 'plain | box | border | lift', defaultValue: 'border' },
         { name: 'size', type: 'xs | sm | md | lg | xl', defaultValue: 'md' },
@@ -209,4 +210,36 @@ export const Closable: Story = {
       </div>
     );
   },
+};
+
+const LOG = Array.from({ length: 24 }, (_, index) => `12:0${index % 10} 빌드 ${index + 1}단계 완료`);
+
+/** `fill` — 높이가 정해진 아래 패널을 채운다. 탭 줄은 남고 내용 칸만 스크롤 */
+export const Fill: Story = {
+  render: () => (
+    <div
+      className="ex-stack"
+      style={{ height: '14rem', width: 'min(28rem, 90vw)', border: 'var(--nw-border-width) solid var(--nw-line)', borderRadius: 'var(--nw-radius-box)', padding: '0 0.75rem' }}
+    >
+      <Tabs
+        fill
+        size="sm"
+        panelSpacing="sm"
+        items={[
+          {
+            key: 'output',
+            label: '출력',
+            content: (
+              <ol className="ex-text-sm" style={{ margin: 0, paddingInlineStart: '1.25rem' }}>
+                {LOG.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ol>
+            ),
+          },
+          { key: 'problems', label: '문제', count: 0, content: <p className="ex-caption">문제가 없습니다.</p> },
+        ]}
+      />
+    </div>
+  ),
 };

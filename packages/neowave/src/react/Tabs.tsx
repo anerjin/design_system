@@ -158,6 +158,13 @@ export interface TabsProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'o
   panelSpacing?: TabsPanelSpacing;
 
   /**
+   * 높이가 정해진 칸(옆 패널 · 아래 패널 · 화면 전체)을 채운다 — 탭 줄은 그대로, 내용 칸이 남은 높이를 갖고 넘치면 그 안에서 스크롤.
+   * 보이는 패널은 내용 칸 높이를 다 쓴다(터미널 · 목록이 제 안에서 스크롤할 수 있게)
+   * @default false
+   */
+  fill?: boolean;
+
+  /**
    * `count`를 화면 낭독기에 읽어 줄 말
    * @default (count) => `${count}개`
    */
@@ -205,6 +212,7 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(({
   closeLabel = '닫기',
   dirtyLabel = '저장 안 됨',
   panelSpacing = 'md',
+  fill = false,
   countLabel = (count: number) => `${count}개`,
   id,
   ...props
@@ -424,6 +432,7 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(({
         PLACEMENT[placement],
         PANEL_SPACING[panelSpacing],
         justified && 'nw-tabs--justified',
+        fill && 'nw-tabs--fill',
         className,
       )}
       id={id}
