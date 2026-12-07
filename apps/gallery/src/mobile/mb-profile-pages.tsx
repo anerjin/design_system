@@ -122,7 +122,7 @@ export function ProfilePeople({ list, onListChange, loading, followerIds, follow
           <div className="mb-profile-skeleton" role="status" aria-label="목록을 불러오는 중">
             {[0, 1, 2, 3].map((index) => (
               <div key={index} className="mb-profile-skeleton-row" aria-hidden="true">
-                <Skeleton className="mb-profile-skeleton-avatar" />
+                <Skeleton shape="circle" size={36} />
                 <Skeleton className="mb-profile-skeleton-line" />
               </div>
             ))}

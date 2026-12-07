@@ -227,7 +227,7 @@ export function DeviceCheckModule({
           notice={
             searching ? (
               <>
-                <Skeleton className="device-check-skeleton" />
+                <Skeleton shape="circle" size={56} />
                 <span>기기를 찾는 중…</span>
               </>
             ) : cameraMissing && settings.cameraOn ? (
@@ -323,7 +323,7 @@ export function DeviceCheckModule({
           <div className="module-field">
             <Label htmlFor={`${uid}-camera`}>카메라</Label>
             {searching ? (
-              <Skeleton className="device-check-select-skeleton" />
+              <Skeleton shape="field" height="var(--nw-control-sm)" />
             ) : (
               <Select
                 id={`${uid}-camera`}
@@ -351,7 +351,7 @@ export function DeviceCheckModule({
           <div className="module-field">
             <Label htmlFor={`${uid}-mic`}>마이크</Label>
             {searching ? (
-              <Skeleton className="device-check-select-skeleton" />
+              <Skeleton shape="field" height="var(--nw-control-sm)" />
             ) : (
               <Select
                 id={`${uid}-mic`}
@@ -376,7 +376,7 @@ export function DeviceCheckModule({
             <Label htmlFor={`${uid}-speaker`}>스피커</Label>
             <div className="device-check-speaker">
               {searching ? (
-                <Skeleton className="device-check-select-skeleton" />
+                <Skeleton shape="field" height="var(--nw-control-sm)" />
               ) : (
                 <Select
                   id={`${uid}-speaker`}

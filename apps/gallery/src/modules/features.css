@@ -21,26 +21,9 @@
 /* ---- Header ------------------------------------------------------------- */
 .features-all,
 .features-more {
-  display: inline-flex;
   flex: none;
-  align-items: center;
-  gap: 6px;
   font-size: var(--nw-text-sm);
   font-weight: 600;
-}
-.features-all > .nw-icon,
-.features-more > .nw-icon {
-  transition: translate var(--nw-spring-pop);
-}
-.features-all:focus-visible > .nw-icon,
-.features-more:focus-visible > .nw-icon {
-  translate: calc(var(--nw-motion) * 4px) 0;
-}
-@media (hover: hover) and (pointer: fine) {
-  .features-all:hover > .nw-icon,
-  .features-more:hover > .nw-icon {
-    translate: calc(var(--nw-motion) * 4px) 0;
-  }
 }
 
 /* ---- Grid (Highlight container) ---------------------------------------- */

@@ -47,7 +47,7 @@ function PostSkeleton() {
   return (
     <div className="mb-feed-skeleton" aria-hidden="true">
       <div className="mb-feed-skeleton-head">
-        <Skeleton className="mb-feed-skeleton-avatar" />
+        <Skeleton shape="circle" size={32} />
         <div className="mb-feed-skeleton-lines">
           <Skeleton className="mb-feed-skeleton-line" style={{ width: '42%' }} />
           <Skeleton className="mb-feed-skeleton-line" style={{ width: '64%' }} />

@@ -143,9 +143,8 @@ export function FeaturesModule({
         description={description}
         actions={
           more && (
-            <Link href={more.href} hoverOnly className="features-all" onClick={more.onClick}>
+            <Link href={more.href} hoverOnly arrow className="features-all" onClick={more.onClick}>
               {more.label}
-              <Icon name="arrow-right" size={16} />
             </Link>
           )
         }
@@ -182,9 +181,8 @@ export function FeaturesModule({
                     <li>공용 keyframes 5종</li>
                     <li>reduced motion 자동 대응</li>
                   </ul>
-                  <Link href="#/docs" hoverOnly className="features-more">
+                  <Link href="#/docs" hoverOnly arrow className="features-more">
                     모션 가이드 읽기
-                    <Icon name="arrow-right" size={14} />
                   </Link>
                 </div>
                 <EaseCurve />

@@ -64,12 +64,6 @@
   align-items: center;
   gap: 12px;
 }
-.mb-profile-skeleton-avatar {
-  flex-shrink: 0;
-  width: 36px;
-  height: 36px;
-  border-radius: var(--nw-radius-round);
-}
 .mb-profile-skeleton-line {
   flex: 1;
   height: 14px;

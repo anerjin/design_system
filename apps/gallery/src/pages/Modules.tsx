@@ -277,8 +277,8 @@ export function Modules({
       </section>
       <footer className="modules-footer">
         <span>변경 사항은 현재 화면에서만 유지됩니다.</span>
-        <Link href="#/components" hoverOnly>
-          전체 컴포넌트 보기 <Icon name="arrow-right" size={14} />
+        <Link href="#/components" hoverOnly arrow>
+          전체 컴포넌트 보기
         </Link>
       </footer>
     </div>

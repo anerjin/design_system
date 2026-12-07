@@ -44,11 +44,6 @@
     margin-block-start: 10px;
   }
 }
-.device-check-skeleton {
-  width: 56px;
-  height: 56px;
-  border-radius: var(--nw-radius-round);
-}
 
 .device-check-side {
   display: grid;
@@ -69,10 +64,6 @@
 .device-check-devices {
   display: grid;
   gap: 14px;
-}
-.device-check-select-skeleton {
-  height: 32px;
-  border-radius: var(--nw-radius-field);
 }
 .device-check-meter-text {
   margin: 0;

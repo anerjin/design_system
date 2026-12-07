@@ -31,11 +31,6 @@
   align-items: center;
   gap: 10px;
 }
-.mb-feed-skeleton-avatar {
-  width: 32px;
-  height: 32px;
-  border-radius: var(--nw-radius-round);
-}
 .mb-feed-skeleton-lines {
   display: grid;
   flex: 1;
