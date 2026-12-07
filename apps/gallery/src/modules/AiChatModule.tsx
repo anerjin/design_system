@@ -563,8 +563,9 @@ export function AiChatModule() {
                   side="end"
                   color="primary"
                   size="sm"
-                  className="ai-chat-user"
-                  header={<span className="nw-sr-only">나</span>}
+                  narrow
+                  header="나"
+                  headerHidden
                 >
                   {message.text}
                 </ChatBubble>

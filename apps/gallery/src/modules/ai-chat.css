@@ -170,13 +170,7 @@
 }
 
 /* ---- Messages ---------------------------------------------------------- */
-/* Questions: core ChatBubble size="sm"; answers: variant="plain" (no bubble, avatar on top) */
-.ai-chat-user .nw-chat-bubble__message {
-  max-width: min(80%, 34rem);
-}
-.ai-chat-user > .nw-chat-bubble__header {
-  margin: 0;
-}
+/* Questions: core ChatBubble size="sm" narrow; answers: variant="plain" (no bubble, avatar on top) */
 .ai-chat-avatar {
   width: 28px;
   height: 28px;
