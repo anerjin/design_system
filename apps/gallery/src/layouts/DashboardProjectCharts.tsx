@@ -56,9 +56,8 @@ export function DashboardCumulativeChart({ period, order }: { period: DashboardP
   const completed = cumulative[cumulative.length - 1]?.value ?? 0;
   return (
     <Card variant="border" className="dashboard-panel" style={stagger(order)}>
-      <Card.Header>
-        <Card.Title level="h3">누적 작업 완료</Card.Title>
-        <Icon name="circle-check" size={16} />
+      <Card.Header icon={<Icon name="circle-check" size={16} />}>
+        <Card.Title level="h3" size="sm">누적 작업 완료</Card.Title>
       </Card.Header>
       <Card.Body>
         <div className="dashboard-chart-summary">
@@ -112,7 +111,7 @@ export function DashboardProjectCharts({ projects, order }: { projects: Dashboar
     <div className="dashboard-project-charts">
       <Card variant="border" className="dashboard-panel" style={stagger(order)}>
         <Card.Header>
-          <Card.Title level="h3">주요 프로젝트 진행률</Card.Title>
+          <Card.Title level="h3" size="sm">주요 프로젝트 진행률</Card.Title>
           <Badge variant="outline" size="sm">
             {progress.length}개 프로젝트
           </Badge>
@@ -134,9 +133,8 @@ export function DashboardProjectCharts({ projects, order }: { projects: Dashboar
         </Card.Body>
       </Card>
       <Card variant="border" className="dashboard-panel" style={stagger(order + 1)}>
-        <Card.Header>
-          <Card.Title level="h3">담당자별 진행 프로젝트</Card.Title>
-          <Icon name="users" size={16} />
+        <Card.Header icon={<Icon name="users" size={16} />}>
+          <Card.Title level="h3" size="sm">담당자별 진행 프로젝트</Card.Title>
         </Card.Header>
         <Card.Body>
           <p className="dashboard-chart-caption">

@@ -43,7 +43,7 @@ export function DashboardDaily({
     <div className="dashboard-daily-grid">
       <Card variant="border" className="dashboard-panel" style={stagger(order)}>
         <Card.Header>
-          <Card.Title level="h3">오늘의 일정</Card.Title>
+          <Card.Title level="h3" size="sm">오늘의 일정</Card.Title>
           <Badge variant="outline" size="sm">
             {finished.length} / {agenda.length} 완료
           </Badge>
@@ -73,9 +73,8 @@ export function DashboardDaily({
         </Card.Body>
       </Card>
       <Card variant="border" className="dashboard-panel" style={stagger(order + 1)}>
-        <Card.Header>
-          <Card.Title level="h3">팀 업무 분포</Card.Title>
-          <Icon name="users" size={16} />
+        <Card.Header icon={<Icon name="users" size={16} />}>
+          <Card.Title level="h3" size="sm">팀 업무 분포</Card.Title>
         </Card.Header>
         <Card.Body>
           <p className="dashboard-team-caption">멤버를 선택해 담당 프로젝트를 확인하세요.</p>

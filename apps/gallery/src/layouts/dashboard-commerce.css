@@ -172,13 +172,6 @@
   min-width: 0;
   height: 100%;
 }
-.commerce-panel .nw-card__title {
-  font-size: var(--nw-text-sm);
-}
-.commerce-panel > .nw-card__header > svg {
-  flex-shrink: 0;
-  color: var(--nw-ink-muted);
-}
 .commerce-panel > .nw-card__body {
   gap: 16px;
 }
@@ -299,12 +292,8 @@
 .commerce-table-body .nw-table__table {
   min-width: 440px;
 }
-.commerce-table-body .nw-table__table th {
-  font-size: var(--nw-text-xs);
-}
 .commerce-table-body .nw-table__table td {
   padding-block: 14px;
-  font-size: var(--nw-control-fs-sm);
   font-variant-numeric: tabular-nums;
 }
 /* A shipped order: its row flashes once (color only, also under reduced motion) */

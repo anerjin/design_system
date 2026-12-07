@@ -195,13 +195,6 @@
   height: 100%;
   border-radius: var(--nw-radius-md);
 }
-.dashboard-panel .nw-card__title {
-  font-size: var(--nw-text-sm);
-}
-.dashboard-panel > .nw-card__header > svg {
-  flex-shrink: 0;
-  color: var(--nw-ink-muted);
-}
 .dashboard-panel > .nw-card__body {
   gap: 16px;
 }
@@ -452,9 +445,6 @@
 }
 .dashboard-table-body .nw-table__table {
   min-width: 420px;
-}
-.dashboard-table-body .nw-table__table th {
-  font-size: var(--nw-text-xs);
 }
 .dashboard-table-body .nw-table__table td {
   padding-block: 12px;

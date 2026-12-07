@@ -275,7 +275,7 @@ export function DashboardType02() {
           <div className="commerce-chart-grid">
             <Card className="commerce-panel" style={stagger(4)}>
               <Card.Header>
-                <Card.Title level="h3">매출 흐름</Card.Title>
+                <Card.Title level="h3" size="sm">매출 흐름</Card.Title>
                 <Badge size="sm" variant="soft" color={growth >= 0 ? 'success' : 'error'}>
                   {growthText}
                 </Badge>
@@ -300,9 +300,8 @@ export function DashboardType02() {
               </Card.Body>
             </Card>
             <Card className="commerce-panel" style={stagger(5)}>
-              <Card.Header>
-                <Card.Title level="h3">방문 채널</Card.Title>
-                <Icon name="users" size={16} />
+              <Card.Header icon={<Icon name="users" size={16} />}>
+                <Card.Title level="h3" size="sm">방문 채널</Card.Title>
               </Card.Header>
               <Card.Body className="commerce-channel-body">
                 <div className="commerce-channel">
@@ -345,7 +344,7 @@ export function DashboardType02() {
         <section ref={nav.refs.orders} className="commerce-section" aria-labelledby={`${id}-orders`}>
           <Card className="commerce-panel" style={stagger(6)}>
             <Card.Header>
-              <Card.Title level="h3" id={`${id}-orders`} tabIndex={-1} data-section-heading>
+              <Card.Title level="h3" size="sm" id={`${id}-orders`} tabIndex={-1} data-section-heading>
                 최근 주문
               </Card.Title>
               <Badge variant="outline" size="sm">
@@ -381,6 +380,7 @@ export function DashboardType02() {
                 rowKey={(order) => order.id}
                 rowClassName={(order) => (order.id === flashId ? 'commerce-row-flash' : '')}
                 size="sm"
+                captionHeader
                 hoverable
                 animateSort
                 aria-label="스토어 최근 주문"
@@ -400,9 +400,8 @@ export function DashboardType02() {
           <Icon name="layout-grid" size={16} />
         </div>
         <Card className="commerce-panel commerce-goal" style={stagger(7)}>
-          <Card.Header>
-            <Card.Title level="h3">매출 목표</Card.Title>
-            <Icon name="flag" size={16} />
+          <Card.Header icon={<Icon name="flag" size={16} />}>
+            <Card.Title level="h3" size="sm">매출 목표</Card.Title>
           </Card.Header>
           <Card.Body>
             <div className="commerce-goal-ring">
@@ -433,7 +432,7 @@ export function DashboardType02() {
         </Card>
         <Card className="commerce-panel" style={stagger(8)}>
           <Card.Header>
-            <Card.Title level="h3">인기 상품</Card.Title>
+            <Card.Title level="h3" size="sm">인기 상품</Card.Title>
             <span className="commerce-muted">판매 비중</span>
           </Card.Header>
           <Card.Body>
@@ -465,7 +464,7 @@ export function DashboardType02() {
         <section ref={nav.refs.campaigns} className="commerce-section" aria-labelledby={`${id}-campaigns`}>
           <Card className="commerce-panel" style={stagger(9)}>
             <Card.Header>
-              <Card.Title level="h3" id={`${id}-campaigns`} tabIndex={-1} data-section-heading>
+              <Card.Title level="h3" size="sm" id={`${id}-campaigns`} tabIndex={-1} data-section-heading>
                 캠페인
               </Card.Title>
               <Badge variant="soft" color={runningCampaigns > 0 ? 'success' : undefined} size="sm">

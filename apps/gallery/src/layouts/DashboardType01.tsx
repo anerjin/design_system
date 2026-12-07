@@ -359,7 +359,7 @@ export function DashboardType01() {
           <div className="dashboard-primary-charts">
             <Card variant="border" className="dashboard-panel dashboard-trend" style={stagger(4)}>
               <Card.Header>
-                <Card.Title level="h3">작업 완료 추이</Card.Title>
+                <Card.Title level="h3" size="sm">작업 완료 추이</Card.Title>
                 <Badge variant="soft" color={growth >= 0 ? 'success' : 'error'} size="sm">
                   {signedPercent(growth)}
                 </Badge>
@@ -384,9 +384,8 @@ export function DashboardType01() {
               </Card.Body>
             </Card>
             <Card variant="border" className="dashboard-panel" style={stagger(5)}>
-              <Card.Header>
-                <Card.Title level="h3">프로젝트 현황</Card.Title>
-                <Icon name="chart-line" size={16} />
+              <Card.Header icon={<Icon name="chart-line" size={16} />}>
+                <Card.Title level="h3" size="sm">프로젝트 현황</Card.Title>
               </Card.Header>
               <Card.Body className="dashboard-status-body">
                 <div className="dashboard-status" ref={statusChart}>
@@ -442,7 +441,7 @@ export function DashboardType01() {
           <section ref={nav.refs.projects} className="dashboard-section" aria-labelledby={`${id}-projects`}>
             <Card variant="border" className="dashboard-panel" style={stagger(11)}>
               <Card.Header>
-                <Card.Title level="h3" id={`${id}-projects`} tabIndex={-1} data-section-heading>
+                <Card.Title level="h3" size="sm" id={`${id}-projects`} tabIndex={-1} data-section-heading>
                   프로젝트
                 </Card.Title>
                 <Button variant="ghost" size="xs" onClick={downloadReport} aria-label="프로젝트 목록 CSV 다운로드">
@@ -480,6 +479,7 @@ export function DashboardType01() {
                   rowKey={(project) => project.id}
                   rowClassName={(project) => (project.id === flashId ? 'dashboard-row-flash' : '')}
                   size="sm"
+                  captionHeader
                   hoverable
                   animateSort
                   emptyText="조건에 맞는 프로젝트가 없습니다."
@@ -492,11 +492,10 @@ export function DashboardType01() {
           </section>
           <section ref={nav.refs.activity} className="dashboard-section" aria-labelledby={`${id}-activity`}>
             <Card variant="border" className="dashboard-panel" style={stagger(12)}>
-              <Card.Header>
-                <Card.Title level="h3" id={`${id}-activity`} tabIndex={-1} data-section-heading>
+              <Card.Header icon={<Icon name="clock" size={16} />}>
+                <Card.Title level="h3" size="sm" id={`${id}-activity`} tabIndex={-1} data-section-heading>
                   최근 활동
                 </Card.Title>
-                <Icon name="clock" size={16} />
               </Card.Header>
               <Card.Body>
                 <ul className="dashboard-activity">
