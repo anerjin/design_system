@@ -55,4 +55,12 @@ describe('Rating — 폼 값 (audit #7)', () => {
     screen.getByRole('radio', { name: '4점' }).click();
     expect(value()).toBe('4.0');
   });
+
+  it('readOnly에 평균을 주면 가까운 칸까지 채우고, 숫자는 그대로 보인다', () => {
+    const { container } = render(<Rating value={4.6} readOnly half showValue />);
+    const checked = container.querySelector<HTMLInputElement>('input:checked');
+    expect(checked?.value).toBe('4.5');
+    expect(container.querySelector('.nw-rating__value')?.textContent).toBe('4.6');
+    expect(screen.getByRole('img').getAttribute('aria-label')).toBe('4.6점 / 5점');
+  });
 });

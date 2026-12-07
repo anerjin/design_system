@@ -172,6 +172,10 @@ export const Rating = forwardRef<HTMLDivElement, RatingProps>(
     // 반 칸 모드에서는 항목마다 왼쪽/오른쪽 두 개의 라디오가 들어간다
     const steps = half ? max * 2 : max;
     const unit = half ? 0.5 : 1;
+    // 보여 주기만 할 때는 평균(4.6)도 가까운 칸(5, 반 칸이면 4.5)까지 채운다 — 숫자는 showValue가 그대로 보여 준다
+    const lit = readOnly ? Math.min(max, Math.max(0, Math.round(current / unit) * unit)) : undefined;
+    const checkedAt = (at: number) => (lit !== undefined ? lit === at : isControlled ? value === at : undefined);
+    const defaultAt = (at: number) => (lit !== undefined || isControlled ? undefined : (defaultValue ?? 0) === at);
 
     // 역할 색은 묶음의 수정자로, 그 밖의 값은 항목마다 붙는 사용자 클래스로 쓴다
     const colorClass = colorModifier(color);
@@ -222,8 +226,8 @@ export const Rating = forwardRef<HTMLDivElement, RatingProps>(
           className="nw-rating__clear"
           value="0"
           aria-label="점수 없음"
-          checked={isControlled ? value === 0 : undefined}
-          defaultChecked={isControlled ? undefined : (defaultValue ?? 0) === 0}
+          checked={checkedAt(0)}
+          defaultChecked={defaultAt(0)}
           disabled={readOnly}
           onChange={() => choose(0)}
         />
@@ -244,8 +248,8 @@ export const Rating = forwardRef<HTMLDivElement, RatingProps>(
               )}
               value={String(itemValue)}
               aria-label={`${itemValue}점`}
-              checked={isControlled ? value === itemValue : undefined}
-              defaultChecked={isControlled ? undefined : defaultValue === itemValue}
+              checked={checkedAt(itemValue)}
+              defaultChecked={defaultAt(itemValue)}
               disabled={readOnly}
               onChange={() => choose(itemValue)}
             />
