@@ -254,7 +254,7 @@ export const Highlighted: Story = {
     const [on, setOn] = useState(true);
     return (
       <div className="ex-stack ex-gap-4 ex-max-md">
-        <Button size="sm" variant="surface" pressed={on} onClick={() => setOn((v) => !v)} style={{ justifySelf: 'start' }}>
+        <Button size="sm" variant="surface" pressed={on} onClick={() => setOn((v) => !v)} style={{ alignSelf: 'flex-start' }}>
           {on ? '강조 끄기' : '강조 켜기'}
         </Button>
         <Comment highlighted={on} avatar={<Avatar size="xs" initials="도윤" />} author="이도윤" badges={<Badge size="xs" variant="soft">고정</Badge>} time="2일 전">
