@@ -17,6 +17,13 @@ const meta: Meta<typeof Link> = {
       props: [
         { name: 'color', type: 'neutral | primary | … | error' },
         { name: 'hoverOnly', type: 'boolean', defaultValue: 'false', description: '올리거나 포커스하면 밑줄을 그린다' },
+        {
+          name: 'external / externalLabel',
+          type: "boolean / string",
+          defaultValue: "false / '새 창에서 열림'",
+          description: '새 창으로 열고 끝에 ↗, 화면 읽기에는 새 창 안내',
+        },
+        { name: 'arrow', type: 'boolean', defaultValue: 'false', description: "끝에 → — 올리면 앞으로 조금 나간다('자세히 보기')" },
         { name: 'as', type: 'ElementType', defaultValue: "'a'", description: 'Next.js Link 등' },
       ],
     },
@@ -83,3 +90,31 @@ export const CustomElement: Story = {
     </div>
   ),
 };
+
+/** `external` — 바깥 사이트. 새 창으로 열고 끝에 ↗, 화면 읽기에는 '새 창에서 열림' */
+export const External: Story = {
+  render: () => (
+    <p className="ex-note" style={{ maxWidth: 420 }}>
+      아이콘은 <Link href="https://lucide.dev" external>Lucide</Link>, 글꼴은{' '}
+      <Link href="https://github.com/orioncactus/pretendard" external>
+        Pretendard
+      </Link>
+      를 씁니다.
+    </p>
+  ),
+};
+
+/** `arrow` — 따로 선 '자세히 보기' 링크. 올리거나 포커스하면 화살표가 앞으로 나간다 */
+export const Arrow: Story = {
+  render: () => (
+    <div className="ex-stack ex-gap-3">
+      <Link href="#" arrow hoverOnly>
+        변경 내역 보기
+      </Link>
+      <Link href="#" arrow color="primary">
+        요금제 비교하기
+      </Link>
+    </div>
+  ),
+};
+

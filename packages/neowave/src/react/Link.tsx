@@ -1,4 +1,5 @@
 import React, { forwardRef } from 'react';
+import { Icon } from './Icon';
 import { cx, type Color } from './utils';
 
 const COLOR: Record<Color, string> = {
@@ -24,6 +25,25 @@ export interface LinkProps extends React.AnchorHTMLAttributes<HTMLAnchorElement>
   hoverOnly?: boolean;
 
   /**
+   * 바깥 사이트 — 새 창으로 열고(`target="_blank"` · `rel="noopener noreferrer"`), 끝에 ↗ 표시와
+   * 화면 읽기용 `externalLabel`을 붙인다
+   * @default false
+   */
+  external?: boolean;
+
+  /**
+   * 새 창 안내(화면 읽기 프로그램만 읽는다)
+   * @default '새 창에서 열림'
+   */
+  externalLabel?: string;
+
+  /**
+   * 끝에 → 화살표 — '자세히 보기' 같은 따로 선 링크. 올리거나 포커스하면 화살표가 앞으로 조금 나간다
+   * @default false
+   */
+  arrow?: boolean;
+
+  /**
    * 렌더할 컴포넌트. Next.js의 `Link` 등을 끼워 넣을 때 쓴다.
    * @default 'a'
    */
@@ -42,11 +62,16 @@ export interface LinkProps extends React.AnchorHTMLAttributes<HTMLAnchorElement>
  * ```tsx
  * <Link href="/docs">문서 보기</Link>
  * <Link href="/pricing" color="primary" hoverOnly>가격</Link>
+ * <Link href="https://github.com" external>GitHub</Link>
+ * <Link href="/changelog" arrow hoverOnly>변경 내역 보기</Link>
  * ```
  */
 export const Link = forwardRef<HTMLAnchorElement, LinkProps>(({
   color,
   hoverOnly = false,
+  external = false,
+  externalLabel = '새 창에서 열림',
+  arrow = false,
   as: Component = 'a',
   className,
   children,
@@ -54,10 +79,18 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(({
 }, ref) => (
   <Component
     ref={ref}
-    className={cx('nw-link', color && COLOR[color], hoverOnly && 'nw-link--hover', className)}
+    className={cx('nw-link', color && COLOR[color], hoverOnly && 'nw-link--hover', arrow && 'nw-link--arrow', className)}
+    {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : null)}
     {...props}
   >
     {children}
+    {external && (
+      <>
+        <Icon name="arrow-up-right" size="0.9em" className="nw-link__mark" aria-hidden="true" />
+        <span className="nw-sr-only"> ({externalLabel})</span>
+      </>
+    )}
+    {arrow && <Icon name="arrow-right" size="0.9em" className="nw-link__arrow" aria-hidden="true" />}
   </Component>
 ));
 

@@ -3,6 +3,8 @@
  *   .nw-link                 inherits the surrounding text color, underlined
  *   .nw-link--<color>        AA-safe role text (--nw-<role>-strong)
  *   .nw-link--hover          underline only on hover / focus, drawn from the inline start
+ *   .nw-link__mark           ↗ after an external link (external); the "새 창" note is .nw-sr-only
+ *   .nw-link--arrow          → after the text; it steps forward on hover / focus (spring × --nw-motion)
  *
  * No color is set on the block itself so a link inside a footer, navbar or
  * colored surface keeps that surface's text color.
@@ -99,6 +101,36 @@
       transition:
         color var(--nw-transition-fast),
         text-decoration-color var(--nw-transition-fast);
+    }
+  }
+
+  /* ---- External mark · arrow ------------------------------------------- */
+  .nw-link__mark,
+  .nw-link__arrow {
+    display: inline-block;
+    margin-inline-start: 0.15em;
+    vertical-align: -0.1em;
+  }
+  .nw-link__mark {
+    opacity: 0.7;
+  }
+  .nw-link--arrow {
+    --_dir: 1;
+  }
+  .nw-link--arrow:dir(rtl) {
+    --_dir: -1;
+  }
+  .nw-link__arrow {
+    margin-inline-start: 0.25em;
+    scale: var(--_dir) 1;
+    transition: translate var(--nw-spring-press);
+  }
+  .nw-link--arrow:focus-visible .nw-link__arrow {
+    translate: calc(var(--_dir) * 0.2em * var(--nw-motion)) 0;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .nw-link--arrow:hover .nw-link__arrow {
+      translate: calc(var(--_dir) * 0.2em * var(--nw-motion)) 0;
     }
   }
 }
