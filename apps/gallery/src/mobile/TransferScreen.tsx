@@ -363,6 +363,7 @@ export function TransferScreen({ onExit, defaultFrom = 'daily', balances: balanc
             length={6}
             type="numeric"
             size="lg"
+            mask
             autoFocus
             value={pin}
             invalid={!!pinError && pin.length === 0}
