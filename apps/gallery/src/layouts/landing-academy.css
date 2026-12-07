@@ -1,0 +1,610 @@
+/* NW-L-LANDING-ACADEMY — 개발 교육 브랜드 랜딩. Scope every rule under .landing-academy-… classes; tokens only.
+ *
+ * Frame: the page sits between two thin side rules and every section is split by a top rule — one ruled column.
+ * Shape comes from core (Navbar, Footer, Button, Badge, CopyButton, List, Card, AvatarLabel, Mask) and the
+ * landing-site frame; this file places them and sets the landing-type roles.
+ *
+ * Motion: sections reveal through landing-site ([data-reveal]); post thumbnails lift on hover (fine pointers only).
+ */
+
+.landing-academy {
+  --landing-academy-rule: var(--nw-border-width) solid var(--nw-line);
+}
+
+/* The two side rules of the ruled column */
+.landing-academy::after {
+  position: absolute;
+  inset: 0 clamp(0px, 0.6cqi, 9px);
+  z-index: 0;
+  border-inline: var(--landing-academy-rule);
+  content: '';
+  pointer-events: none;
+}
+
+/* ---- Banner + header actions ------------------------------------------------ */
+.landing-academy-banner {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--nw-ink);
+  text-decoration: none;
+}
+.landing-academy-banner > svg {
+  transition: translate var(--nw-transition-fast);
+}
+@media (hover: hover) and (pointer: fine) {
+  .landing-academy-banner:hover > svg {
+    translate: calc(var(--nw-motion) * 3px) 0;
+  }
+}
+.landing-academy-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ---- Shared type ---------------------------------------------------------------- */
+/* Small muted labels. Monospace only where the text is code or digits — Hangul in a monospace face spreads apart */
+.landing-academy-eyebrow,
+.landing-academy-label {
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--landing-text-small);
+}
+.landing-academy-h2 {
+  margin: 0;
+  font-family: var(--nw-font-heading);
+  font-size: var(--landing-text-figure);
+  font-weight: var(--landing-weight-display);
+  letter-spacing: var(--nw-tracking-display);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.landing-academy-h2:focus-visible,
+.landing-academy-hero-title:focus-visible,
+.landing-academy-cohort-title:focus-visible {
+  outline: none;
+}
+.landing-academy-lead {
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--landing-text-lead);
+  line-height: 1.6;
+}
+.landing-academy-fine {
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--landing-text-caption);
+}
+.landing-academy-figure {
+  font-family: var(--nw-font-mono);
+  font-size: var(--landing-text-figure);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Every section after the first screen starts with a rule */
+.landing-academy-section {
+  position: relative;
+  border-top: var(--landing-academy-rule);
+}
+
+/* ---- First screen ---------------------------------------------------------------- */
+.landing-academy-hero {
+  position: relative;
+  border-top: var(--landing-academy-rule);
+}
+.landing-academy-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: clamp(24px, 4cqi, 64px);
+  align-items: end;
+}
+.landing-academy-hero-copy {
+  display: grid;
+  gap: 20px;
+  padding-block: clamp(56px, 7cqi, 88px) clamp(48px, 5cqi, 72px);
+}
+.landing-academy-hero-title {
+  margin: 0;
+  font-family: var(--nw-font-heading);
+  font-size: var(--landing-text-hero);
+  font-weight: var(--landing-weight-display);
+  letter-spacing: var(--nw-tracking-display);
+  line-height: 1.05;
+  text-wrap: balance;
+}
+.landing-academy-hero-lead {
+  max-width: 30rem;
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--landing-text-lead);
+  line-height: 1.6;
+}
+.landing-academy-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+.landing-academy-hero-stats {
+  max-width: 36rem;
+  margin-top: 20px;
+}
+.landing-academy-hero-portrait {
+  align-self: end;
+  height: clamp(360px, 44cqi, 600px);
+}
+
+/* ---- Portrait art (AcademyPortrait): a spotlit head and shoulders ------------------ */
+.landing-academy-portrait {
+  display: grid;
+  min-width: 0;
+  background: radial-gradient(60% 55% at 50% 42%, var(--nw-tone-1-soft), transparent 70%);
+}
+.landing-academy-portrait > svg {
+  width: 100%;
+  height: 100%;
+}
+.landing-academy-portrait-shirt {
+  fill: var(--nw-tone-4);
+}
+.landing-academy-portrait-collar {
+  fill: color-mix(in srgb, var(--nw-tone-4) 70%, var(--nw-ink));
+}
+.landing-academy-portrait-skin {
+  fill: var(--nw-tone-2);
+}
+.landing-academy-portrait-light {
+  fill: color-mix(in srgb, var(--nw-tone-2) 60%, var(--nw-card));
+}
+.landing-academy-portrait-glasses {
+  fill: none;
+  stroke: var(--nw-ink);
+  stroke-linecap: round;
+  stroke-width: 5;
+}
+
+/* ---- Statement: title | three paragraphs ------------------------------------------- */
+.landing-academy-statement {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(24px, 5cqi, 64px);
+}
+.landing-academy-statement-body {
+  display: grid;
+  gap: 20px;
+}
+.landing-academy-statement-body > p {
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--landing-text-lead);
+  line-height: 1.7;
+}
+
+/* ---- Ruled cells: one border, rules between cells (skills · voices) ---------------- */
+.landing-academy-cells {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--nw-border-width);
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: var(--landing-academy-rule);
+  border-radius: var(--nw-radius-lg);
+  background: var(--nw-line);
+  list-style: none;
+}
+.landing-academy-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 24px;
+  background: var(--nw-canvas);
+}
+
+/* ---- Skills ------------------------------------------------------------------------- */
+.landing-academy-skill-title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  font-size: var(--landing-text-title);
+  font-weight: var(--landing-weight-title);
+}
+.landing-academy-skill-num {
+  color: var(--nw-ink-muted);
+  font-family: var(--nw-font-mono);
+  font-size: var(--landing-text-caption);
+}
+.landing-academy-skill-text {
+  max-width: 22rem;
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--landing-text-small);
+}
+.landing-academy-skill-commands {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+/* The start button sits at the foot of every cell, so the six line up */
+.landing-academy-skill-start {
+  margin-top: auto;
+}
+.landing-academy-skill-start-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- Learning paths ------------------------------------------------------------------ */
+.landing-academy-paths-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: clamp(20px, 3cqi, 40px);
+  align-items: end;
+  margin-bottom: clamp(32px, 4cqi, 48px);
+}
+.landing-academy-paths-head .landing-academy-lead {
+  max-width: 26rem;
+  margin-top: 16px;
+}
+.landing-academy-paths-art {
+  display: grid;
+  place-items: center;
+  width: clamp(96px, 11cqi, 160px);
+  aspect-ratio: 1;
+  border-radius: var(--nw-radius-lg);
+  background: radial-gradient(circle at 50% 40%, var(--nw-tone-1-soft), transparent 72%);
+  color: var(--nw-ink-muted);
+}
+.landing-academy-paths {
+  display: grid;
+}
+.landing-academy-path {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(20px, 4cqi, 48px);
+  padding-block: 32px;
+  border-top: var(--landing-academy-rule);
+}
+.landing-academy-path-question {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+.landing-academy-path-question > h3 {
+  max-width: 24rem;
+  margin: 0;
+  font-size: var(--landing-text-title);
+  font-weight: var(--landing-weight-title);
+  text-wrap: balance;
+}
+.landing-academy-kind {
+  min-width: 3.25rem;
+  justify-content: center;
+}
+
+/* ---- Cohort -------------------------------------------------------------------------- */
+.landing-academy-cohort {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(24px, 5cqi, 72px);
+}
+.landing-academy-cohort-copy {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+}
+.landing-academy-cohort-title {
+  max-width: 34rem;
+  margin: 0;
+  font-family: var(--nw-font-heading);
+  font-size: var(--landing-text-hero);
+  font-weight: var(--landing-weight-display);
+  letter-spacing: var(--nw-tracking-display);
+  line-height: 1.08;
+  text-wrap: balance;
+}
+.landing-academy-cohort-lead {
+  max-width: 34rem;
+  margin: 0;
+  color: var(--nw-selected-strong);
+  font-size: var(--landing-text-lead);
+  line-height: 1.5;
+}
+.landing-academy-cohort-waitlist {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  max-width: 36rem;
+  margin-top: 24px;
+}
+.landing-academy-cohort-waitlist > h3 {
+  margin: 0;
+  font-size: var(--landing-text-title);
+  font-weight: var(--landing-weight-title);
+}
+.landing-academy-cohort-waitlist > p:not(.landing-academy-fine) {
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--landing-text-small);
+}
+.landing-academy-cohort-aside {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 20px;
+}
+.landing-academy-skill-start-label > code {
+  font-family: var(--nw-font-mono);
+}
+.landing-academy-cohort-video {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--nw-radius-lg);
+  background: none;
+  cursor: pointer;
+}
+.landing-academy-cohort-video:focus-visible {
+  outline: var(--nw-focus-width) solid var(--nw-focus-color);
+  outline-offset: 3px;
+}
+.landing-academy-cohort-thumb {
+  width: 100%;
+}
+.landing-academy-more {
+  margin: 0;
+  font-size: var(--landing-text-small);
+}
+.landing-academy-cohort-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 40px;
+  align-items: end;
+  margin: 0;
+}
+.landing-academy-cohort-facts > div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 4px;
+}
+.landing-academy-cohort-facts dt {
+  color: var(--nw-ink-muted);
+  font-size: var(--landing-text-small);
+}
+.landing-academy-cohort-facts dd {
+  margin: 0;
+  font-weight: var(--landing-weight-title);
+}
+
+/* ---- Signup row (AcademySignup) -------------------------------------------------------- */
+.landing-academy-signup {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  margin-top: 6px;
+}
+.landing-academy-signup-row {
+  display: grid;
+  grid-template-columns: minmax(0, 0.6fr) minmax(0, 1.3fr) auto;
+  gap: 10px;
+}
+.landing-academy-signup-error {
+  margin: 0;
+  color: var(--nw-error-strong);
+  font-size: var(--landing-text-caption);
+}
+.landing-academy-signup--done {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: center;
+}
+.landing-academy-signup--done > p {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  font-weight: var(--landing-weight-title);
+}
+.landing-academy-signup--done > p > svg {
+  flex: none;
+  color: var(--nw-success-strong);
+}
+.landing-academy-signup--done > p:focus-visible {
+  outline: none;
+}
+
+/* ---- Voices + logos -------------------------------------------------------------------- */
+.landing-academy-voices {
+  margin-top: 24px;
+}
+.landing-academy-voice {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 32px;
+  height: 100%;
+  margin: 0;
+}
+.landing-academy-voice > blockquote {
+  margin: 0;
+  font-size: var(--landing-text-lead);
+  line-height: 1.6;
+}
+.landing-academy-logos {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+  margin-top: clamp(32px, 4cqi, 48px);
+}
+.landing-academy-logos > ul {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 28px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.landing-academy-logos li {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  color: var(--nw-ink-muted);
+  font-family: var(--nw-font-heading);
+  font-weight: var(--landing-weight-title);
+  white-space: nowrap;
+}
+
+/* ---- Posts ------------------------------------------------------------------------------- */
+.landing-academy-posts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.landing-academy-post {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  color: inherit;
+  text-decoration: none;
+}
+.landing-academy-post-thumb {
+  width: 100%;
+  transition: scale var(--nw-transition-base);
+}
+.landing-academy-post > h3 {
+  margin: 0;
+  font-size: var(--landing-text-body);
+  font-weight: var(--landing-weight-title);
+  text-wrap: pretty;
+}
+.landing-academy-post:focus-visible {
+  border-radius: var(--nw-radius-sm);
+  outline: var(--nw-focus-width) solid var(--nw-focus-color);
+  outline-offset: 4px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .landing-academy-post:hover > .landing-academy-post-thumb {
+    scale: calc(1 + var(--nw-motion) * 0.015);
+  }
+  .landing-academy-post:hover > h3 {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+
+/* ---- About + free course card -------------------------------------------------------------- */
+.landing-academy-about {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: clamp(24px, 5cqi, 72px);
+  align-items: center;
+}
+.landing-academy-about-portrait {
+  height: clamp(320px, 34cqi, 460px);
+}
+.landing-academy-about-copy {
+  display: grid;
+  gap: 16px;
+}
+.landing-academy-newsletter {
+  margin-top: 16px;
+}
+.landing-academy-newsletter-body {
+  display: grid;
+  gap: 12px;
+}
+.landing-academy-newsletter-body > p {
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--landing-text-small);
+}
+.landing-academy-newsletter-title {
+  margin: 0;
+  font-family: var(--nw-font-heading);
+  font-size: var(--landing-text-title);
+  font-weight: var(--landing-weight-display);
+}
+
+/* ---- Footer bottom row ----------------------------------------------------------------------- */
+.landing-academy-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+}
+
+/* ---- Install modal (SkillInstallModal) --------------------------------------------------------- */
+.landing-academy-install {
+  display: grid;
+  gap: 12px;
+}
+.landing-academy-install > p {
+  margin: 0;
+  color: var(--nw-ink-muted);
+}
+
+/* ---- Narrow ----------------------------------------------------------------------------------- */
+@container landing-site (max-width: 1023px) {
+  .landing-academy-actions-extra {
+    display: none;
+  }
+  .landing-academy-cells,
+  .landing-academy-posts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .landing-academy-logos > ul {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@container landing-site (max-width: 767px) {
+  .landing-academy-hero-grid,
+  .landing-academy-statement,
+  .landing-academy-path,
+  .landing-academy-cohort,
+  .landing-academy-about,
+  .landing-academy-logos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .landing-academy-hero-portrait {
+    display: none;
+  }
+  .landing-academy-paths-head {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+  .landing-academy-paths-art {
+    display: none;
+  }
+  .landing-academy-about-portrait {
+    height: 280px;
+  }
+}
+@container landing-site (max-width: 560px) {
+  .landing-academy-cells,
+  .landing-academy-posts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .landing-academy-logos > ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .landing-academy-signup-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

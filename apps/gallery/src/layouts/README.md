@@ -20,6 +20,7 @@ gallery toolbar and preview container. Without a page ID the first layout (the l
 | 랜딩 · 커머스 | `NW-L-STOREFRONT` | 쇼핑몰 | `StorefrontLayout.tsx`, `StorefrontData.ts`, `storefront.css`, 공용 틀 `site-frame.*`·`catalog-browse.*`·`thumb-art.*`·`listing-card.*` |
 | 랜딩 · 제품 | `NW-L-LANDING-APP` | 앱 소개 | `LandingAppLayout.tsx`, `landing-app-*.ts(x)`, `landing-app.css`, 공용 틀 `landing-site.tsx`·`landing-site.css` |
 | 랜딩 · 포트폴리오 | `NW-L-LANDING-AGENCY` | 에이전시 | `LandingAgencyLayout.tsx`, `landing-agency-*.ts(x)`, `landing-agency.css`, 공용 틀 `landing-site.*` |
+| 랜딩 · 온라인 강의 | `NW-L-LANDING-ACADEMY` | 개발 교육 | `LandingAcademyLayout.tsx`, `landing-academy-data.ts`, `landing-academy-parts.tsx`, `landing-academy.css`, 공용 틀 `landing-site.*`·`thumb-art.*` |
 | 랜딩 · 온라인 강의 | `NW-L-COURSE-CATALOG` | 강의 목록 | `CourseCatalogLayout.tsx`, `course-catalog.css`, 강의 사이트 공용 `course-site.*`·`course-catalog-data.ts` (+ site-frame, catalog-browse, thumb-art, listing-card) |
 | 랜딩 · 온라인 강의 | `NW-L-COURSE-DETAIL` | 강의 상세 | `CourseDetailLayout.tsx`, `course-detail-sections.tsx`, `course-detail.css` (+ course-site, `section-nav.*`, CheckoutModule·FaqModule) |
 | 랜딩 · 온라인 강의 | `NW-L-COURSE` | 강의 수강 | `CourseLayout.tsx`, `course-data.ts`, `course-player.tsx`, `course.css` (+ course-site) |
@@ -389,6 +390,16 @@ Every one keeps its data in memory for the mounted example and contacts no servi
   (MockupPhone) whose habit list really checks off, FeaturesModule, three-step how-to on core Tabs
   with a changing phone screen, reviews filtered by score bars (EmptyState when none), FaqModule,
   CtaBannerModule, and a download dialog (store choice, QR, text-me-a-link form with validation).
+- **개발 교육** (`LandingAcademyLayout`): one-person developer-education brand ‘리얼코드’ in a ruled column (side rules,
+  a rule above every section). Announcement strip and a start-aligned menu (landing-site `banner` · `navAlign`);
+  search opens a CommandDialog over skills and posts. First screen: eyebrow, large title, two buttons, LandingStats
+  rule | a spotlit portrait drawing that fades into the page (Mask fade). Statement title | three paragraphs; six
+  skill groups in one bordered 3×2 grid (command chips copy with CopyButton showValue, “…로 시작” opens an install
+  dialog with CopyField); four learning-path rows (question | core List of articles · videos); cohort waitlist and
+  the free email course share one name · email · button form (validate → sending → done, focus moves to the result);
+  three quote cells + twelve client marks; 3×2 post cards (ThumbArt); footer of four link columns without a brand
+  column (`footer.bottom`) whose theme button cycles system → light → dark for this page only (`mode`).
+  Narrow: grids 3 → 2 → 1, the hero drawing hides under 768px, the signup row stacks under 560px.
 - **에이전시** (`LandingAgencyLayout`): design studio ‘결’ — a headline that rises line by line, counted
   stats and clients; work grid filtered by service chips and industry (EmptyState with reset) opening a
   case dialog (previous/next, “ask about a similar project”); client reviews from TestimonialsModule

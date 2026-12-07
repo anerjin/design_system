@@ -35,6 +35,7 @@ import { BoardViewLayout } from '../layouts/BoardViewLayout';
 import { BoardWriteLayout } from '../layouts/BoardWriteLayout';
 import { LandingLayout } from '../layouts/LandingLayout';
 import { LandingAppLayout } from '../layouts/LandingAppLayout';
+import { LandingAcademyLayout } from '../layouts/LandingAcademyLayout';
 import { LandingAgencyLayout } from '../layouts/LandingAgencyLayout';
 import { LandingEventLayout } from '../layouts/LandingEventLayout';
 import { EventSeatsLayout } from '../layouts/EventSeatsLayout';
@@ -99,6 +100,7 @@ const examples = {
   'landing': LandingLayout,
   'landing-app': LandingAppLayout,
   'landing-agency': LandingAgencyLayout,
+  'landing-academy': LandingAcademyLayout,
   'landing-event': LandingEventLayout,
   'event-seats': EventSeatsLayout,
   'video-editor': VideoEditorLayout,

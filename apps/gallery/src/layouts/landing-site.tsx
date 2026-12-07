@@ -23,6 +23,7 @@ import {
   Navbar,
   SectionHeading,
   type IconName,
+  type NavbarAlign,
   type NavItem,
   type SectionHeadingAlign,
 } from '@neowave/core';
@@ -58,6 +59,8 @@ export interface LandingSiteLink {
 export interface LandingSiteFooterColumn {
   title: string;
   links: string[];
+  /** 파일 이름 · 경로 같은 링크 — 고정폭 글자 */
+  mono?: boolean;
 }
 
 interface LandingSiteContextValue {
@@ -96,17 +99,37 @@ export interface LandingSiteProps {
   sections: LandingSiteLink[];
   /** 상단 오른쪽 버튼들 */
   actions?: ReactNode;
+  /** 메뉴 위치 — center(기본) · start(로고 바로 옆) */
+  navAlign?: NavbarAlign;
+  /** 머리줄 위 공지 띠(스크롤하면 함께 올라간다) */
+  banner?: ReactNode;
+  /** 이 랜딩만 밝게 · 어둡게(없으면 갤러리 모드를 따른다) */
+  mode?: 'light' | 'dark';
   footer: {
-    description: ReactNode;
+    /** 브랜드 칸 설명 — description · extra가 모두 없으면 브랜드 칸 없이 링크 칸만 */
+    description?: ReactNode;
     columns: LandingSiteFooterColumn[];
-    legal: ReactNode;
+    legal?: ReactNode;
     /** 브랜드 칸 아래(상태·소셜 등) */
     extra?: ReactNode;
+    /** 맨 아래 줄을 통째로 바꾼다(없으면 legal + 약관 링크) */
+    bottom?: ReactNode;
   };
   children: ReactNode;
 }
 
-export function LandingSite({ pageId, className, brand, sections, actions, footer, children }: LandingSiteProps) {
+export function LandingSite({
+  pageId,
+  className,
+  brand,
+  sections,
+  actions,
+  navAlign,
+  banner,
+  mode,
+  footer,
+  children,
+}: LandingSiteProps) {
   const uid = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const sentinelRef = useRef<HTMLSpanElement>(null);
@@ -226,9 +249,11 @@ export function LandingSite({ pageId, className, brand, sections, actions, foote
       <div
         ref={rootRef}
         className={join('landing-site landing-type', className)}
+        data-nw-mode={mode}
         // CSS hides unrevealed elements only when the observer can show them again
         data-reveal-ready={canObserve || undefined}
       >
+        {banner && <div className="landing-site-banner">{banner}</div>}
         <span ref={sentinelRef} className="landing-site-sentinel" aria-hidden="true" />
         <header
           className="landing-site-header"
@@ -242,6 +267,7 @@ export function LandingSite({ pageId, className, brand, sections, actions, foote
             aria-label={`${brand.name} 섹션`}
             variant={scrolled ? 'default' : 'ghost'}
             shadow={scrolled}
+            align={navAlign}
             brand={
               <span className="landing-site-brand">
                 <span className="landing-site-brand-mark" aria-hidden="true">
@@ -262,32 +288,40 @@ export function LandingSite({ pageId, className, brand, sections, actions, foote
           <div className="landing-site-container">
             <Footer
               brand={
-                <>
-                  <span className="landing-site-brand">
-                    <span className="landing-site-brand-mark" aria-hidden="true">
-                      {brand.mark}
+                footer.description || footer.extra ? (
+                  <>
+                    <span className="landing-site-brand">
+                      <span className="landing-site-brand-mark" aria-hidden="true">
+                        {brand.mark}
+                      </span>
+                      <span className="landing-site-brand-name">{brand.name}</span>
                     </span>
-                    <span className="landing-site-brand-name">{brand.name}</span>
-                  </span>
-                  <p>{footer.description}</p>
-                  {footer.extra}
-                </>
+                    {footer.description && <p>{footer.description}</p>}
+                    {footer.extra}
+                  </>
+                ) : undefined
               }
               bottom={
-                <>
-                  <p>{footer.legal}</p>
-                  <nav aria-label="약관">
-                    {['개인정보처리방침', '이용약관'].map((label) => (
-                      <Link key={label} hoverOnly href={pageHref} onClick={(event) => context.demoLink(event, label)}>
-                        {label}
-                      </Link>
-                    ))}
-                  </nav>
-                </>
+                footer.bottom ?? (
+                  <>
+                    {footer.legal && <p>{footer.legal}</p>}
+                    <nav aria-label="약관">
+                      {['개인정보처리방침', '이용약관'].map((label) => (
+                        <Link key={label} hoverOnly href={pageHref} onClick={(event) => context.demoLink(event, label)}>
+                          {label}
+                        </Link>
+                      ))}
+                    </nav>
+                  </>
+                )
               }
             >
               {footer.columns.map((column) => (
-                <nav key={column.title} aria-label={`푸터 ${column.title}`}>
+                <nav
+                  key={column.title}
+                  aria-label={`푸터 ${column.title}`}
+                  className={column.mono ? 'landing-site-footer-mono' : undefined}
+                >
                   <Footer.Title>{column.title}</Footer.Title>
                   {column.links.map((label) => (
                     <Link key={label} hoverOnly href={pageHref} onClick={(event) => context.demoLink(event, label)}>
