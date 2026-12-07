@@ -96,6 +96,9 @@ NEOWAVE는 React 디자인 시스템(`packages/neowave`, `@neowave/core`)과 그
 - 단축키 목록을 `<dl>` + `Kbd`로 짠다 → core `ShortcutList`(`groups`, 대안 키는 배열 항목, 조합은 배열 안 배열, 차례·다른 동작은 `between`).
 - 전역 단축키의 "입력 중이면 건너뛰기"를 복사한다 → `shared/keyboard`의 `isTypingTarget(target, { except })`.
 - core 컴포넌트 모양을 화면 CSS로 덮는다(Button 높이를 0으로, Tabs 패널 여백, ChatBubble 글자 크기 …) → 같은 덮어쓰기가 다른 화면에도 있으면 core 옵션으로.
+- 회색 · 색 바탕 위 아이콘(목록 줄 앞, 기능 · 구역 머리)을 화면 CSS 상자로 짠다 → core `IconTile`(`tone` · `category` · `shape`), 구역 머리 앞이면 `SectionHeading icon`. 갤러리 30곳이 따로 그렸었다.
+- core에 있는 모양을 글자 · div로 흉내 낸다 — `★★★★★ 4.9`, 읽기 전용 칸 + 복사 버튼, 점 셋 + 주소 막대, 지울 때 접히는 줄 목록 → `Rating variant="score"`·`showValue count`, `CopyField`, `MockupBrowser url`, `CommentList`.
+- 가장자리 흐림을 화면마다 `mask-image: linear-gradient(…)`로 쓴다 → `Mask fade`(x · y · top · bottom) · `fadeSize`.
 
 ## 5. 레퍼런스
 

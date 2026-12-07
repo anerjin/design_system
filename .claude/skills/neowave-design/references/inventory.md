@@ -10,13 +10,14 @@
 | 하나 고르는 토글 묶음, 기간 선택(일/주/월) | `<Join segmented>` (+ `fill`로 꽉 채움) |
 | 여러 컨트롤을 한 덩어리로 붙이기 | `Join` / `JoinItem` |
 | 직접 만든 목록·메뉴에 미끄러지는 선택 배경 | `Highlight mode="active"`(선택 따라감) / `"hover"` |
-| 탭, 닫기·재정렬되는 편집기 탭 | `Tabs` (`variant`, `items[].closable/dirty`, `onClose`, `onReorder`, `listLabel`, `panels={false}` + `controls`) · 탭 옆 개수 `items[].count` · 패널 위 여백 `panelSpacing` none·sm·md·lg(`.nw-tabs__panels`를 덮지 않는다) |
+| 탭, 닫기·재정렬되는 편집기 탭 | `Tabs` (`variant`, `items[].closable/dirty`, `onClose`, `onReorder`, `listLabel`, `panels={false}` + `controls`) · 탭 옆 개수 `items[].count` · 패널 위 여백 `panelSpacing` none·sm·md·lg(`.nw-tabs__panels`를 덮지 않는다) · 높이가 정해진 칸(편집기 아래 패널 · 오류 페이지)을 채우고 내용만 스크롤 `fill` |
 | 파일·페이지 트리 | `Tree` (items 데이터, 로빙 포커스, `renderLabel`·`actions`·`contextMenu` 슬롯) |
-| 명령 팔레트, 빠른 열기 | `Command` / `CommandDialog` |
+| 명령 팔레트, 빠른 열기 | `Command` / `CommandDialog` (이름 뒤 흐린 폴더 · 위치 `CommandItem.detail`, 서버 검색 중 `loading`) · 여는 버튼은 검색칸처럼 생긴 `CommandTrigger shortcut`(돋보기 · 흐린 안내 · Kbd) — 손으로 짜지 않는다 |
 | @멘션, /명령, 입력 중 자동완성 | `Suggestions` + `suggestionsKeyDown` + `suggestionId` |
 | 우클릭 메뉴 | `ContextMenu`, `ContextMenuTrigger`, `ContextMenuContent`, `ContextMenuItem` … |
-| 누른 것 옆에 붙는 작은 상자(일정 미리보기 · 빠른 만들기 · 이모지 고르기) | `Popover` / `PopoverTrigger` / `PopoverContent`(`title` 머리줄 + 닫기, `size` auto·sm·md·lg, `side`·`align`, 트리거 없이 `anchor` + `open`, `initialFocus`·`finalFocus`) · `PopoverDescription` · `PopoverClose` — base-ui Popover를 화면에서 직접 쓰고 상자를 그리지 않는다 |
-| 드롭다운 메뉴 | `Dropdown` · 사이드바/가로 메뉴 `Menu`(사이드바 안에서는 `variant="plain"` — 바탕·여백 없음) · 상단 바 `Navbar` |
+| 누른 것 옆에 붙는 작은 상자(일정 미리보기 · 빠른 만들기 · 이모지 고르기) | `Popover` / `PopoverTrigger` / `PopoverContent`(`title` 머리줄 + 닫기, `size` auto·sm·md·lg, `side`·`align`, 트리거 없이 `anchor` + `open`, `initialFocus`·`finalFocus`) · `PopoverDescription` · `PopoverClose` · 제목 앞 점 · 아이콘 `leading`, 아래 버튼 줄 `footer`, 장소 · 참석자 줄 `PopoverDetail icon` — base-ui Popover를 화면에서 직접 쓰고 상자를 그리지 않는다 |
+| 드롭다운 메뉴 | `Dropdown`(반응 · 이모지 격자는 `columns`) · 사이드바/가로 메뉴 `Menu`(사이드바 안에서는 `variant="plain"` — 바탕·여백 없음) · 상단 바 `Navbar` |
+| 접히는 레일 사이드바(좁으면 아이콘만) · 긴 문서 · 채널 이름 말줄임 | `Menu rail`(메뉴 폭 5rem 이하면 아이콘만, 이름은 화면 낭독기에 남음) · `Menu truncate`(한 줄, 넘치면 …) — 접힌 사이드바의 이름 · 개수를 화면 CSS로 숨기지 않는다 |
 | 분할 패널, 접히는 패널 | `ResizablePanelGroup` / `ResizablePanel`(`collapsible`, `collapsed`, `onCollapsedChange`) / `ResizableHandle` |
 | 옆에서 나오는 패널(좁은 화면의 사이드바) | `Drawer` (`open`, `onOpenChange`, `side`, 칸마다 스크롤하는 앱 화면을 감싸면 `fill` — height·grid-template-rows를 덮어쓰지 않는다, 패널 폭은 `size` sm·md·lg·xl = 18·20·24·30rem — sidebarClassName으로 width를 주지 않는다) · 좁을 때 서랍으로 바꾸기는 `shared/size`의 `useElementWidth` |
 | 대화상자, 확인 | `Modal` (네이티브 dialog) · 휴대폰에서 아래에서 올라오는 시트 `BottomSheet`(`height` auto·half·full, 끌어내려 닫기, `footer`) |
@@ -25,25 +26,27 @@
 | 한 줄에 여러 칸인 목록(이름·설명·버튼) | `List` (`items` 모드, 행마다 클래스·애니메이션이 필요하면 children 모드 + `nw-list__row`/`nw-list__grow`) · 설정 · 메뉴처럼 행 전체를 누르면 `items[].onClick`/`href` + `chevron` · 위험 행 `tone="error"`, 상자 없이 폭 그대로 `variant="plain"` |
 | 목록 행을 밀어 숨은 동작(삭제 · 읽음 · 완료) | `SwipeActions actions startActions`(끝까지 밀면 첫 동작, Tab으로 닿으면 열림) — 같은 동작을 행 안 버튼 · 메뉴에도 둔다 |
 | 지표 숫자 | `Stat`(카드 안에서는 `bare`, 작은 카드 하나에 지표 하나면 `size="sm"` — 값이 카드 폭을 따라 줄고 설명이 줄바꿈, 증감 알약 `items[].delta` — `{ value, format, goodWhen }`, 칸을 누르면(팔로워 목록 · 상세 보고서) `items[].onClick`/`href`/`label` — `.nw-stat__item`을 덮지 않는다) · KPI 카드 줄은 갤러리 `layouts/MetricCards.tsx` · 차트 `Chart`(Chart.js, 색은 토큰, 카드 제목과 겹치면 `hideTitle`) · 범례 `Legend`(색을 안 주면 Chart 계열 순서, `onToggle`이면 켜고 끄는 버튼) |
-| 진행률 | `Progress`(라벨·막대·값 한 줄 `layout="inline"`, 단계 폼의 "3 / 8"은 `layout="inline" showValue formatValue` — 막대 옆 글자를 화면 CSS로 만들지 않는다, 칸 나뉜 막대·비밀번호 강도 `segments`) · 원형 `RadialProgress`(종류를 칠하면 `fill="var(--nw-cat-N)"`) · 단계 `Steps` · 시간 흐름 `Timeline`. 목표까지의 진행은 기본(primary) 색 — `accent`(잉크)로 칠하지 않는다. 상태를 뜻할 때만 상태색 |
+| 진행률 | `Progress`(라벨·막대·값 한 줄 `layout="inline"`, 단계 폼의 "3 / 8"은 `layout="inline" showValue formatValue` — 막대 옆 글자를 화면 CSS로 만들지 않는다, 칸 나뉜 막대·비밀번호 강도 `segments`) · 원형 `RadialProgress`(종류를 칠하면 `fill="var(--nw-cat-N)"`) · 단계 `Steps` · 시간 흐름 `Timeline`(항목 상태색 `tone`, 내용을 줄 끝까지 `fill`). 목표까지의 진행은 기본(primary) 색 — `accent`(잉크)로 칠하지 않는다. 상태를 뜻할 때만 상태색 |
 | 상태 점 / 글자 붙은 상태 / 안 읽은 수·개수 | `Status` / `Badge` / `Badge count={n} max={99}`(한 자리면 원, 넘으면 `99+`) |
 | 분류 태그(트랙·분야·종류·제품 — 상태가 아닌 구분) | `Badge category={1…6} variant="soft"`(분류색 `--nw-cat-N` 짝). 같은 종류는 늘 같은 번호. 직접 칠하면 `var(--nw-cat-N-soft)` 바탕 + `var(--nw-cat-N-strong)` 글자, 점·막대는 `var(--nw-cat-N)`(Status `fill`) |
-| 사람 | `Avatar`(`name`이면 이니셜 자동, `size` 2xs~xl — `--_size`를 덮지 않는다) · 겹친 줄 `AvatarGroup` · 아바타+이름+한 줄 `AvatarLabel` · 알림 수 `Indicator` |
+| 사람 | `Avatar`(`name`이면 이니셜 자동, `size` 2xs~xl — `--_size`를 덮지 않는다) · 겹친 줄 `AvatarGroup` · 아바타+이름+한 줄 `AvatarLabel` · 알림 수 `Indicator` · 상태 점 `Avatar status`(online · away · busy · offline — 점을 화면 CSS로 얹지 않는다) · 함께 보는 사람 고리 `ring`(true · 1~6) |
 | 숫자가 세어 올라감 / 자리 굴림 / 카운트다운 | `CountingNumber` / `SlidingNumber` / `Countdown`(글자 사이에 끼우면 `variant="inline"`), 남은 시간 상자는 `CountdownTimer`(문장 옆 한 줄 "2일 03:12:09"는 `size="sm"` — 화면 CSS로 글자 크기를 줄이지 않는다) |
 | 높이가 부드럽게 바뀌는 상자, 접기 | `AutoHeight` · 하나 접기 `Collapse` · 여럿 `Accordion`(사이드바 목차는 `variant="flush"` + `headingLevel`, 열림 제어 `activeIds`/`onChange`) |
 | 불러오는 중 | `Loading` · 자리 표시 `Skeleton` · "생각하는 중…" `ShimmeringText` · 입력 중 점 3개 `Loading variant="dots"` |
-| 비었음·결과 없음·완료/실패 결과 화면 | `EmptyState` (`icon`·`title`·`description`·`actions`, `variant` plain·dashed·soft, `size`, `align`, 결과 화면 `color`) |
+| 비었음·결과 없음·완료/실패 결과 화면 | `EmptyState` (`icon`·`title`·`description`·`actions`, `variant` plain·dashed·soft, 캔버스 · 지도 위 떠 있는 안내 `card`, `size`, `align`, 빈 편집 칸 높이를 채우면 `fill`, 결과 화면 `color`) |
 | 글자 효과 | `TypingText`, `RotatingText`, `Shine`, `Tilt`, 스크롤 진행 막대 `ScrollProgress` · 검색어 표시 `HighlightText`(`<mark>` 쪼개기 대신) |
-| 폼 필드(라벨·설명·오류) | `Fieldset`(+ `nw-fieldset__field`), `Label`/`FloatingLabel`, `Validator` · 상태색 도움말 `FieldsetHint color icon`(key로 다시 떠오름) |
+| 폼 필드(라벨·설명·오류) | `Fieldset`(+ `nw-fieldset__field`, 제목 아래 설명 `description`, 나란히 `columns`), `Label`/`FloatingLabel`("(선택)" `optional`, 줄 끝 링크 `extra`, 작게 `size="sm"` — 라벨 줄을 화면 CSS로 짜지 않는다), `Validator`(늘 보이는 도움말 `help`, 확인 글 `success`) · 상태색 도움말 `FieldsetHint color icon`(key로 다시 떠오름) |
 | 수량·숫자 올리기/내리기 | `NumberInput` (`min`·`max`·`step`, −/+ 버튼, ↑↓·PageUp/Down·Home/End, 제어/비제어, 돈·큰 수는 천 단위 쉼표 `grouping`) |
 | 입력 | 부모 폭을 꽉 채우면 `block`(Input · Textarea · Select — 화면 CSS로 width를 덮지 않는다) · `Input`(지우기 ✕ `clearable`, 비밀번호 보기 `revealable`, 제목 칸 글자 수 `showCount` — 필드 안 오른쪽), 글자 수 `Textarea showCount`, `Textarea`(`./Input`), `NumberInput`, `Select`, `Checkbox`, `Radio`, `Toggle`, `Range`, `Rating`, `FileInput`, `DatePicker`(`id`·`aria-label`·`aria-describedby`는 안쪽 input으로, `errorMessage`는 자동 연결), 색 `Swatch`/`SwatchGroup`, 고르면 접히는 선택 `Filter` |
-| 버튼 | `Button`(`color`, `variant`, `size`, `leftIcon`, square/circle), 켜짐/꺼짐(좋아요·북마크·반응) `pressed`, 글 사이 링크 버튼 `variant="link" inline`, 떠 있는 버튼 `Fab`, 두 상태 바꾸기 `Swap` |
+| 버튼 | `Button`(`color`, `variant`, `size`, `leftIcon`, square/circle), 켜짐/꺼짐(좋아요·북마크·반응) `pressed`, 글 사이 링크 버튼 `variant="link" inline`, 떠 있는 버튼 `Fab`, 두 상태 바꾸기 `Swap`, 줄 전체 버튼의 시작 정렬(사이드바 '새 페이지' · '카드 추가') `align="start"`, 흐린 보조 동작 `quiet` |
 | 복사 버튼(복사 → 복사됨 → 돌아옴) | `CopyButton value`(`iconOnly`+`label`, `copiedLabel`, 실패 알림 내장) · 버튼 없이 복사만 `copyToClipboard`(갤러리는 `shared/clipboard`의 `copyText`·`copyWithToast`) |
-| 테마 바꾸기 | `ThemeController axis="mode|theme|brand"`, `applyAppearance`, `useAppearance` |
+| 값이 보이는 칸 + 복사(공유 링크 · API 키 · 삽입 코드) | `CopyField value`(`multiline` · `mono` · `iconOnly`, 포커스하면 전체 선택) · 값 자체가 버튼(주문 번호 · 쿠폰) `CopyButton showValue`, 글이 안 바뀌는 버튼은 `feedback="bubble"` — 읽기 전용 Input + CopyButton을 손으로 붙이지 않는다 |
+| 테마 바꾸기 | `ThemeController axis="mode|theme|brand"`(`variant` segmented 버튼 묶음 · swatches 색 칩, 줄 폭 `block`) — 라이트 · 다크 버튼이나 테마 색 칩을 화면에서 짜지 않는다 · `applyAppearance`, `useAppearance` |
 | 첨부 파일(이름·크기·첨부 취소, 업로드 진행·오류, 내려받기) | `Attachment` — 입력창 위 대기 목록 `size="sm"`(알약), 업로드·메시지·메일 속 파일 `md`(카드) · `progress`(100 미만이면 막대)·`error`·`onRemove`·`action`(내려받기 `Button as="a"`)·종류 색 `tone`. 목록 `<ul>` 간격은 화면 |
 | 선택·저장 막대(n개 선택됨 + 동작 + 해제) | `ActionBar open count label actions onClear` (`position` sticky-bottom·inline, ←→ 이동·Escape 해제) |
 | 설정 한 줄(이름·설명 | 컨트롤) | `SettingRow label description icon` + 자식에 Toggle·Select 등(이름이 컨트롤 라벨, 설명은 aria-describedby) |
 | 태그·주제 알약 고르기(여럿) · 알약 필터(하나) | `Checkbox variant="chip"` · `Radio variant="chip"` — aria-pressed 알약 버튼을 직접 짜지 않는다. 기간 같은 짧은 묶음은 `Join segmented` |
+| 할 일 목록(끝내면 이름에 줄) | `Checkbox strike` — 체크하면 이름이 흐려지며 줄이 서서히 그어진다. `text-decoration`을 화면 CSS로 주지 않는다 |
 | 카드 | `Card`(`Card.Header/Body/Footer/Title`) · 겹친 카드 `Stack` · 구분선 `Divider` |
 | 인증 코드(OTP) 칸 | `CodeInput` (자리 수 `length`, 붙여넣기·자동 완성, 틀리면 흔들림) — 칸을 직접 늘어놓지 않는다 |
 | 단계 폼 본문(다음·이전으로 미끄러짐, 높이 따라감) | `StepPanel` (`step` 키, 방향 추론, 바뀐 단계의 제목으로 포커스) — 모듈마다 방향 상태를 만들지 않는다 |
@@ -51,16 +54,20 @@
 | 설문 · 퀴즈 · 청구서 | 모듈 `SurveyModule`(문항 `questions` — single·multi·matrix·scale·text, `when` 조건) · `QuizModule`(`questions`, `passRate`, `onComplete`) · `InvoiceModule`(작성) + `InvoicePaper`(청구서 한 장, 미리보기·상세 공용) |
 | 대기 후 다시 보내기(코드·링크 재전송) | `ResendButton` (`seconds`, `onResend`, 대기 문장 `waitText`) — 숫자는 매초 읽지 않는다 |
 | 이름–값 목록(상세 정보, 요약·합계) | `DescriptionList items layout`(side 이름 열 맞춤 · row 값 끝 · stack 위아래), `divided`, 좁은 곳 `size="sm"`, 합계 줄 `items[].emphasis` — `<dl>`를 손으로 쓰지 않는다 |
-| 목록·표 위 검색·거르기 줄 | `FilterBar search actions` + 자식에 Select·Join·Toggle — 검색이 남는 폭, Select 10rem부터, 좁으면 줄바꿈. 화면 CSS로 `-toolbar`·`-search` 폭을 만들지 않는다 |
+| 목록·표 위 검색·거르기 줄 | `FilterBar search actions` + 자식에 Select·Join·Toggle — 검색이 남는 폭, Select 10rem부터, 좁으면 줄바꿈. 적용한 거르기 칩 줄 `chips`(`FilterChips`), 스크롤 위에 붙기 `sticky`. 화면 CSS로 `-toolbar`·`-search` 폭을 만들지 않는다 |
 | 키 표시 | `Kbd`, `KbdGroup` · 단축키 안내 목록(? 대화상자) `ShortcutList` (`items`/`groups`, 대안·조합·`between`) |
 | 링크·경로 | `Link`(`as`로 라우터 Link), `Breadcrumb`, `Pagination` |
 | 모바일 하단 탭 · 위 머리 | `Dock`(items[].`badge` 수 · 점, `href`) · `AppBar`(`onBack`, `actions`, 큰 제목 `large`) + `AppBarAction icon label badge` · 그 아래 sticky top은 `--nw-app-bar-height`. 모바일 화면 틀은 `references/mobile.md` |
 | 모바일 본문 구성(구역 제목 + 카드 상자 · 강조 상자 · 아이콘 바로가기) | 갤러리 `mobile/mobile-app.tsx`의 `MobileBody` · `MobileSection`(`box` card · flush · none, `emphasis`, `action`) · `MobileTiles` — core 아님, NW-MB 화면 전용. `references/mobile.md` 3절 |
-| 말풍선 | `ChatBubble`(`size="sm"`, AI 답변 `variant="plain"`, 연속 메시지 `position` first·middle·last, `status` sending·failed) |
+| 말풍선 | `ChatBubble`(`size="sm"`, AI 답변 `variant="plain"`, 연속 메시지 `position` first·middle·last, `status` sending·failed, 내 말풍선 폭 `narrow`, 이어지는 메시지 이름 숨김 `headerHidden`) |
+| 댓글 줄 목록(간격 · 구분선 · 빈 상태 · 지울 때 접힘) | `CommentList divided size empty` + `CommentList.Item leaving`(흐려지며 높이째 접힘, 다 접힌 뒤 목록에서 뺀다) — 답글은 Comment `replies`에 `size="sm"` 목록. 댓글 하나는 `Comment`(`variant` bubble · card, `highlighted`) |
 | 슬라이드 | `Carousel`(지금 칸 `index` · `onIndexChange`) + 위치 점 `CarouselDots count index onSelect` · 겹쳐 비교 `Diff` · 모양 자르기 `Mask` |
+| 가장자리 흐림(흐르는 띠 양옆 · 스크롤 목록 위아래 · 바탕으로 번지는 그림) | `Mask fade`(x · y · top · bottom) + `fadeSize`(sm · md · lg · full) — `mask-image` 그라데이션을 화면 CSS로 쓰지 않는다 |
 | 페이지 첫 화면 / 하단 | `Hero` / `Footer` |
-| 기기·창 틀 | `MockupBrowser`, `MockupWindow`, `MockupPhone`, `MockupCode` |
-| 아이콘 | `Icon name="…"` (Lucide, 레지스트리에 있는 이름만) |
+| 기기·창 틀, 제품 화면 · 스크린샷 틀 | `MockupBrowser`(주소 `url`, 탭 `tabs` · `activeTab`, `navigation`) — 점 셋 · 주소 막대를 손으로 그리지 않는다 · `MockupWindow`(`title`, `buttons`), `MockupPhone`(`statusBar` · `homeIndicator` · `camera`), `MockupCode`(`title`, `lineNumbers`, 줄 `tone` · `highlight` · `diff`) |
+| 아이콘 | `Icon name="…"` (Lucide, 레지스트리에 있는 이름만, 새로고침 · 동기화 중 `spin`) |
+| 회색 · 색 바탕 위 아이콘(목록 줄 앞, 기능 · 구역 머리, 확장자 칸) | `IconTile name`(`size` xs~xl, `shape` square · circle, `tone` muted · ink · primary · 상태, 분류 `category` 1~6, `variant` soft · solid · outline, 글자는 children) · 구역 머리 앞이면 `SectionHeading icon` — 바탕 칸을 화면 CSS로 그리지 않는다 |
+| 별점 한 줄(★ 4.9 · 리뷰 1,280개) | 별 하나 + 점수 + 후기 수 `Rating variant="score" value count` · 별 다섯 + 점수 `Rating readOnly half showValue count` — 별 · 점수 · 개수를 글자로 늘어놓지 않는다 |
 | 평균 점수 + 별 + 점수별 분포 막대(누르면 그 점수만) | `RatingSummary counts={[5점…1점]} selected onSelect` (`layout` stack/side, `size` sm/md, `allLabel`, `countLabel`). 리뷰·수강평·후기 화면에서 막대를 손으로 그리지 않는다 |
 | 새 비밀번호 입력(강도 막대 + 확인 칸 + 규칙 목록) | `modules/NewPasswordFields` (`rules`, `revealable`, `columns={2}`, `showMismatch`) + `newPasswordState(password, confirm)` — 가입·재설정·변경이 같이 쓴다 |
 | 디지털 상품 결제(강의·서비스 — 배송 없음) | `CheckoutModule shipping={false}` (+ `subtotalLabel`·`doneTitle`·`doneActions`)를 Modal 안에. 결제 수단·쿠폰·확인·완료 화면을 다시 만들지 않는다 |
