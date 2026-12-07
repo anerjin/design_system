@@ -2,17 +2,28 @@
  *
  *   .nw-mockup                      frame block (rounded, clipped)
  *   .nw-mockup--browser             toolbar with window buttons + address pill
- *   .nw-mockup--window              toolbar with window buttons only
+ *   .nw-mockup--window              toolbar with window buttons only (+ __title)
  *   .nw-mockup--code                code / terminal lines on the elevated surface
  *   .nw-mockup--phone               phone bezel; content goes in __display
  *   .nw-mockup--bordered            hairline frame + divider under the toolbar
+ *   .nw-mockup--buttons-windows     window buttons as minimize · maximize · close at the end (__window-buttons)
+ *   .nw-mockup--buttons-none        no window buttons
  *   .nw-mockup__toolbar             ::before draws the window buttons (three gray tones)
+ *   .nw-mockup__toolbar--tabs       browser tab strip (__tabs > __tab[data-active] + __tab-new); the address moves to __addressbar
+ *   .nw-mockup__nav                 back · forward · reload marks before the address (browser)
  *   .nw-mockup__address / __url     address bar pill (browser)
+ *   .nw-mockup__title               window name (window): centered for mac buttons, at the start for windows
  *   .nw-mockup__body                content area (browser, window)
  *   .nw-mockup__line                one <pre> line (code); [data-prefix] shows a gutter mark
  *   .nw-mockup__line--<status>      line text in info / success / warning / error (-strong)
  *   .nw-mockup__line--highlight     highlighted line (accent-soft fill)
  *   .nw-mockup__camera / __display  phone parts
+ *   .nw-mockup--camera-notch | --camera-punch   camera shape (default island pill; none = no __camera)
+ *   .nw-mockup--landscape           phone on its side, camera on the left
+ *   .nw-mockup__display--framed     __status (status bar) + __screen (content) + __home (home indicator);
+ *                                   sizes follow the screen width (container units, 390 px reference)
+ *
+ * Motion: none — mockups are still pictures of a screen; what moves is the content inside.
  */
 @layer components {
   .nw-mockup {
@@ -64,9 +75,61 @@
     margin-inline-end: calc(var(--_dot) * 3.2 + 1rem);
   }
 
-  /* Keep the address pill centered against the window buttons */
-  .nw-mockup--browser > .nw-mockup__toolbar {
+  /* Keep the address pill (and a mac window title) centered against the window buttons */
+  .nw-mockup--browser > .nw-mockup__toolbar,
+  .nw-mockup--window > .nw-mockup__toolbar:has(> .nw-mockup__title) {
     padding-inline-end: calc(1rem + var(--_dot) * 4.2 + 1rem);
+  }
+
+  /* Window buttons: windows (minimize · maximize · close at the end) or none */
+  .nw-mockup--buttons-windows > .nw-mockup__toolbar::before,
+  .nw-mockup--buttons-none > .nw-mockup__toolbar::before {
+    display: none;
+  }
+  .nw-mockup.nw-mockup--buttons-windows > .nw-mockup__toolbar,
+  .nw-mockup.nw-mockup--buttons-none > .nw-mockup__toolbar {
+    padding-inline-end: 1rem;
+  }
+  .nw-mockup__window-buttons {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 1.25rem;
+    margin-inline-start: auto;
+    padding-inline-start: 1rem;
+    color: var(--nw-ink-muted);
+    font-size: 0.875rem;
+  }
+  .nw-mockup--buttons-windows > .nw-mockup__toolbar--tabs > .nw-mockup__window-buttons {
+    align-self: center;
+  }
+
+  .nw-mockup__title {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--nw-ink-muted);
+    font-size: 0.8125rem;
+    font-weight: var(--nw-weight-medium);
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .nw-mockup--buttons-windows .nw-mockup__title {
+    text-align: start;
+  }
+
+  .nw-mockup__nav {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.875rem;
+    margin-inline-end: 1rem;
+    color: var(--nw-ink-muted);
+    font-size: 0.875rem;
+  }
+  .nw-mockup__nav-off {
+    opacity: 0.45;
   }
 
   .nw-mockup__address {
@@ -95,6 +158,72 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  /* Tab strip: tabs sit on the frame color, the current tab joins the address row below */
+  .nw-mockup__toolbar--tabs {
+    align-items: flex-end;
+    padding-block: 0.5rem 0;
+    background: var(--nw-elevated);
+  }
+  .nw-mockup--browser > .nw-mockup__toolbar--tabs {
+    padding-inline-end: 1rem;
+  }
+  .nw-mockup__toolbar--tabs::before {
+    align-self: center;
+  }
+  .nw-mockup__tabs {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: flex-end;
+    gap: 0.25rem;
+    min-width: 0;
+  }
+  .nw-mockup__tab {
+    display: inline-flex;
+    flex: 0 1 11rem;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    height: 2.125rem;
+    padding-inline: 0.875rem 0.625rem;
+    border-radius: var(--nw-radius-item) var(--nw-radius-item) 0 0;
+    color: var(--nw-ink-muted);
+    font-size: 0.75rem;
+  }
+  .nw-mockup__tab[data-active] {
+    background: var(--nw-card);
+    color: var(--nw-ink);
+    font-weight: var(--nw-weight-medium);
+  }
+  .nw-mockup__tab-label {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .nw-mockup__tab-close {
+    flex-shrink: 0;
+    opacity: 0.6;
+  }
+  .nw-mockup__tab-new {
+    flex-shrink: 0;
+    align-self: center;
+    margin-inline-start: 0.5rem;
+    color: var(--nw-ink-muted);
+  }
+  .nw-mockup__addressbar {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.5rem 1rem;
+  }
+  /* Under a tab strip the address fills the row, like a real browser */
+  .nw-mockup__addressbar > .nw-mockup__address {
+    max-width: none;
+    margin-inline: 0;
   }
 
   .nw-mockup__body {
@@ -165,6 +294,7 @@
     box-shadow: var(--nw-shadow-lg);
   }
 
+  /* Camera — percentages of the phone: island pill (default), notch on the top edge, punch hole */
   .nw-mockup__camera {
     z-index: 1;
     grid-area: 1 / 1;
@@ -173,6 +303,18 @@
     margin-top: 3%;
     border-radius: var(--nw-radius-pill);
     background: var(--nw-device);
+  }
+  .nw-mockup--camera-notch > .nw-mockup__camera {
+    width: 40%;
+    height: 4.4%;
+    margin-top: 0;
+    border-radius: 0 0 14% 14% / 0 0 45% 45%;
+  }
+  .nw-mockup--camera-punch > .nw-mockup__camera {
+    /* 둥근 구멍 — 폭 3.6%(462 기준)와 같은 길이가 높이 1.7%(978 기준) */
+    width: 3.6%;
+    height: 1.7%;
+    margin-top: 3.2%;
   }
 
   .nw-mockup__display {
@@ -184,9 +326,87 @@
     background: var(--nw-card);
     color: var(--nw-ink);
   }
-  .nw-mockup__display > img {
+  .nw-mockup__display > img,
+  .nw-mockup__screen > img {
     width: 100%;
     height: 100%;
     object-fit: cover;
+  }
+
+  /* Landscape: the same phone on its side — swapped ratio and corners, camera at the start edge */
+  .nw-mockup--landscape {
+    max-width: 46rem;
+    aspect-ratio: 978 / 462;
+    border-radius: 6.6% / 14%;
+    align-items: center;
+    justify-items: start;
+  }
+  .nw-mockup--landscape > .nw-mockup__display {
+    border-radius: 5.8% / 12.5%;
+  }
+  .nw-mockup--landscape > .nw-mockup__camera {
+    width: 3.7%;
+    height: 28%;
+    margin: 0 0 0 1.42%;
+  }
+  .nw-mockup--landscape.nw-mockup--camera-notch > .nw-mockup__camera {
+    width: 4.4%;
+    height: 40%;
+    margin: 0;
+    border-radius: 0 45% 45% 0 / 0 14% 14% 0;
+  }
+  .nw-mockup--landscape.nw-mockup--camera-punch > .nw-mockup__camera {
+    width: 1.7%;
+    height: 3.6%;
+    margin: 0 0 0 1.51%;
+  }
+
+  /* Status bar · home indicator — sized from the screen width as on a 390 px phone (844 px on its side) */
+  .nw-mockup__display--framed {
+    --_u: calc(100cqi / 390);
+
+    display: flex;
+    flex-direction: column;
+    container-type: inline-size;
+  }
+  .nw-mockup--landscape > .nw-mockup__display--framed {
+    --_u: calc(100cqi / 844);
+  }
+  .nw-mockup__status {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: space-between;
+    height: calc(var(--_u) * 44);
+    padding: calc(var(--_u) * 4) calc(var(--_u) * 30) 0 calc(var(--_u) * 34);
+    color: var(--nw-ink);
+    font-size: calc(var(--_u) * 15);
+    font-weight: var(--nw-weight-strong);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+  .nw-mockup__status-icons {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--_u) * 5);
+  }
+  .nw-mockup__screen {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .nw-mockup__home {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    height: calc(var(--_u) * 20);
+  }
+  .nw-mockup__home::before {
+    content: '';
+    width: calc(var(--_u) * 128);
+    height: calc(var(--_u) * 5);
+    border-radius: var(--nw-radius-pill);
+    background: var(--nw-ink);
   }
 }

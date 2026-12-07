@@ -2,6 +2,26 @@ import React, { forwardRef } from 'react';
 import { Icon } from './Icon';
 import { cx } from './utils';
 
+/** 창 버튼 — mac: 왼쪽 점 세 개 · windows: 오른쪽 끝 최소화 · 최대화 · 닫기 · none: 없음 */
+export type MockupWindowButtons = 'mac' | 'windows' | 'none';
+
+const BUTTONS: Record<MockupWindowButtons, string | undefined> = {
+  mac: undefined,
+  windows: 'nw-mockup--buttons-windows',
+  none: 'nw-mockup--buttons-none',
+};
+
+/** windows 창 버튼 — 장식이라 읽지 않는다 */
+function WindowsButtons() {
+  return (
+    <span className="nw-mockup__window-buttons" aria-hidden="true">
+      <Icon name="minus" size="1em" />
+      <Icon name="square" size="0.8em" />
+      <Icon name="x" size="1em" />
+    </span>
+  );
+}
+
 export interface MockupBrowserProps extends React.HTMLAttributes<HTMLDivElement> {
   /** 주소 표시줄에 넣을 주소 */
   url?: string;
@@ -12,16 +32,37 @@ export interface MockupBrowserProps extends React.HTMLAttributes<HTMLDivElement>
    */
   bordered?: boolean;
 
+  /**
+   * 창 버튼 모양
+   * @default 'mac'
+   */
+  buttons?: MockupWindowButtons;
+
+  /**
+   * 주소 표시줄 앞에 뒤로 · 앞으로 · 새로고침 버튼(장식)
+   * @default false
+   */
+  navigation?: boolean;
+
+  /** 위 탭 줄의 탭 이름들. 주면 탭 줄 아래에 주소 줄이 따로 생긴다 */
+  tabs?: readonly string[];
+
+  /**
+   * 지금 탭(tabs의 순서)
+   * @default 0
+   */
+  activeTab?: number;
+
   children: React.ReactNode;
 }
 
 /**
  * NEOWAVE MockupBrowser — `nw-mockup nw-mockup--browser`
  *
- * 창 버튼 세 개(밝기가 다른 회색 톤)와 알약 모양 주소 표시줄이 있는 브라우저 틀.
+ * 창 버튼과 알약 모양 주소 표시줄이 있는 브라우저 틀. 탭 줄(`tabs`) · 이동 버튼(`navigation`) · 창 버튼 모양(`buttons`)을 고른다.
  * @example
  * ```tsx
- * <MockupBrowser url="https://example.com">
+ * <MockupBrowser url="https://example.com" navigation tabs={['NEOWAVE', '문서']}>
  *   <img src="/screenshot.png" alt="서비스 첫 화면" style={{ display: 'block', width: '100%' }} />
  * </MockupBrowser>
  * ```
@@ -29,26 +70,64 @@ export interface MockupBrowserProps extends React.HTMLAttributes<HTMLDivElement>
 export const MockupBrowser = forwardRef<HTMLDivElement, MockupBrowserProps>(({
   url,
   bordered = true,
+  buttons = 'mac',
+  navigation = false,
+  tabs,
+  activeTab = 0,
   className,
   children,
   ...props
-}, ref) => (
-  <div
-    ref={ref}
-    className={cx('nw-mockup', 'nw-mockup--browser', bordered && 'nw-mockup--bordered', className)}
-    {...props}
-  >
-    <div className="nw-mockup__toolbar">
-      {url && (
-        <div className="nw-mockup__address">
-          <Icon name="lock" size="1em" aria-hidden="true" />
-          <span className="nw-mockup__url">{url}</span>
+}, ref) => {
+  const nav = navigation && (
+    <span className="nw-mockup__nav" aria-hidden="true">
+      <Icon name="arrow-left" size="1em" />
+      <Icon name="arrow-right" size="1em" className="nw-mockup__nav-off" />
+      <Icon name="refresh-cw" size="0.9em" />
+    </span>
+  );
+  const address = url && (
+    <div className="nw-mockup__address">
+      <Icon name="lock" size="1em" aria-hidden="true" />
+      <span className="nw-mockup__url">{url}</span>
+    </div>
+  );
+  const tabbed = Boolean(tabs?.length);
+
+  return (
+    <div
+      ref={ref}
+      className={cx('nw-mockup', 'nw-mockup--browser', bordered && 'nw-mockup--bordered', BUTTONS[buttons], className)}
+      {...props}
+    >
+      <div className={cx('nw-mockup__toolbar', tabbed && 'nw-mockup__toolbar--tabs')}>
+        {tabbed ? (
+          <div className="nw-mockup__tabs">
+            {tabs?.map((tab, index) => (
+              <span key={`${index}-${tab}`} className="nw-mockup__tab" data-active={index === activeTab ? '' : undefined}>
+                <span className="nw-mockup__tab-label">{tab}</span>
+                <Icon name="x" size="0.875em" className="nw-mockup__tab-close" aria-hidden="true" />
+              </span>
+            ))}
+            <Icon name="plus" size="1em" className="nw-mockup__tab-new" aria-hidden="true" />
+          </div>
+        ) : (
+          <>
+            {nav}
+            {address}
+          </>
+        )}
+        {buttons === 'windows' && <WindowsButtons />}
+      </div>
+      {tabbed && (nav || address) && (
+        <div className="nw-mockup__addressbar">
+          {nav}
+          {address}
         </div>
       )}
+      <div className="nw-mockup__body">{children}</div>
     </div>
-    <div className="nw-mockup__body">{children}</div>
-  </div>
-));
+  );
+});
 
 MockupBrowser.displayName = 'MockupBrowser';
 
@@ -104,40 +183,124 @@ export const MockupCode = forwardRef<HTMLDivElement, MockupCodeProps>(({
 
 MockupCode.displayName = 'MockupCode';
 
+/** 전면 카메라 — island: 가운데 알약 · notch: 위 가장자리에 붙은 홈 · punch: 작은 구멍 · none: 없음 */
+export type MockupPhoneCamera = 'island' | 'notch' | 'punch' | 'none';
+export type MockupPhoneOrientation = 'portrait' | 'landscape';
+
+const CAMERA: Record<MockupPhoneCamera, string | undefined> = {
+  island: undefined,
+  notch: 'nw-mockup--camera-notch',
+  punch: 'nw-mockup--camera-punch',
+  none: undefined,
+};
+const ORIENTATION: Record<MockupPhoneOrientation, string | undefined> = {
+  portrait: undefined,
+  landscape: 'nw-mockup--landscape',
+};
+
 export interface MockupPhoneProps extends React.HTMLAttributes<HTMLDivElement> {
+  /**
+   * 전면 카메라 모양
+   * @default 'island'
+   */
+  camera?: MockupPhoneCamera;
+
+  /**
+   * 화면 위 상태 표시줄(시각 · 신호 · 와이파이 · 배터리, 장식). 켜면 내용은 상태 표시줄 아래에 들어간다
+   * @default false
+   */
+  statusBar?: boolean;
+
+  /**
+   * 상태 표시줄의 시각
+   * @default '9:41'
+   */
+  time?: string;
+
+  /**
+   * 화면 아래 홈 막대(장식). 켜면 내용은 그 위에서 끝난다
+   * @default false
+   */
+  homeIndicator?: boolean;
+
+  /**
+   * 방향 — landscape는 옆으로 눕힌 휴대폰(카메라가 왼쪽)
+   * @default 'portrait'
+   */
+  orientation?: MockupPhoneOrientation;
+
   children: React.ReactNode;
 }
 
 /**
  * NEOWAVE MockupPhone — `nw-mockup nw-mockup--phone`
  *
- * 최대 너비 22rem의 휴대폰 틀. `max-width`를 바꾸면(`style={{ maxWidth: '16rem' }}`) 비율을 유지한 채 크기가 바뀐다.
+ * 최대 너비 22rem(가로 방향은 46rem)의 휴대폰 틀. `max-width`를 바꾸면(`style={{ maxWidth: '16rem' }}`) 비율을 유지한 채 크기가 바뀐다.
+ * 상태 표시줄 · 홈 막대는 화면 폭에 맞춰 함께 커지고 줄어든다.
  * @example
  * ```tsx
- * <MockupPhone>
+ * <MockupPhone statusBar homeIndicator>
  *   <img src="/app-screen.png" alt="앱 화면" />
  * </MockupPhone>
  * ```
  */
 export const MockupPhone = forwardRef<HTMLDivElement, MockupPhoneProps>(({
+  camera = 'island',
+  statusBar = false,
+  time = '9:41',
+  homeIndicator = false,
+  orientation = 'portrait',
   className,
   children,
   ...props
-}, ref) => (
-  <div ref={ref} className={cx('nw-mockup', 'nw-mockup--phone', className)} {...props}>
-    <div className="nw-mockup__camera" />
-    <div className="nw-mockup__display">{children}</div>
-  </div>
-));
+}, ref) => {
+  const framed = statusBar || homeIndicator;
+  return (
+    <div
+      ref={ref}
+      className={cx('nw-mockup', 'nw-mockup--phone', CAMERA[camera], ORIENTATION[orientation], className)}
+      {...props}
+    >
+      {camera !== 'none' && <div className="nw-mockup__camera" />}
+      {framed ? (
+        <div className="nw-mockup__display nw-mockup__display--framed">
+          {statusBar && (
+            <div className="nw-mockup__status" aria-hidden="true">
+              <span>{time}</span>
+              <span className="nw-mockup__status-icons">
+                <Icon name="signal" size="1em" />
+                <Icon name="wifi" size="1em" />
+                <Icon name="battery-full" size="1.2em" />
+              </span>
+            </div>
+          )}
+          <div className="nw-mockup__screen">{children}</div>
+          {homeIndicator && <div className="nw-mockup__home" aria-hidden="true" />}
+        </div>
+      ) : (
+        <div className="nw-mockup__display">{children}</div>
+      )}
+    </div>
+  );
+});
 
 MockupPhone.displayName = 'MockupPhone';
 
-export interface MockupWindowProps extends React.HTMLAttributes<HTMLDivElement> {
+export interface MockupWindowProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title'> {
   /**
    * 테두리를 그린다
    * @default true
    */
   bordered?: boolean;
+
+  /**
+   * 창 버튼 모양
+   * @default 'mac'
+   */
+  buttons?: MockupWindowButtons;
+
+  /** 제목 표시줄의 창 이름 — mac은 가운데, windows는 왼쪽 */
+  title?: React.ReactNode;
 
   children: React.ReactNode;
 }
@@ -145,26 +308,31 @@ export interface MockupWindowProps extends React.HTMLAttributes<HTMLDivElement> 
 /**
  * NEOWAVE MockupWindow — `nw-mockup nw-mockup--window`
  *
- * 주소 표시줄 없이 창 버튼만 있는 데스크톱 창 틀.
+ * 주소 표시줄 없이 창 버튼(과 창 이름)만 있는 데스크톱 창 틀.
  * @example
  * ```tsx
- * <MockupWindow>
+ * <MockupWindow title="메모" buttons="windows">
  *   <img src="/desktop-app.png" alt="데스크톱 앱 화면" style={{ display: 'block', width: '100%' }} />
  * </MockupWindow>
  * ```
  */
 export const MockupWindow = forwardRef<HTMLDivElement, MockupWindowProps>(({
   bordered = true,
+  buttons = 'mac',
+  title,
   className,
   children,
   ...props
 }, ref) => (
   <div
     ref={ref}
-    className={cx('nw-mockup', 'nw-mockup--window', bordered && 'nw-mockup--bordered', className)}
+    className={cx('nw-mockup', 'nw-mockup--window', bordered && 'nw-mockup--bordered', BUTTONS[buttons], className)}
     {...props}
   >
-    <div className="nw-mockup__toolbar" />
+    <div className="nw-mockup__toolbar">
+      {title && <span className="nw-mockup__title">{title}</span>}
+      {buttons === 'windows' && <WindowsButtons />}
+    </div>
     <div className="nw-mockup__body">{children}</div>
   </div>
 ));
