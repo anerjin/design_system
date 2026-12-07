@@ -46,23 +46,23 @@ function terminalLines(session: CodeSession): MockupCodeLine[] {
     if (index > 0) lines.push({ content: ' ' });
     lines.push({ prefix: '$', content: `wave run "${short(turn.prompt)}"` });
     for (let step = 0; step < turn.done; step += 1) {
-      lines.push({ prefix: '>', content: `✓ ${STEPS[step]}`, className: 'nw-mockup__line--success' });
+      lines.push({ prefix: '>', content: `✓ ${STEPS[step]}`, tone: 'success' });
       if (step === FILES_DONE - 1) {
         for (const file of turn.files) lines.push({ prefix: '>', content: `  + ${file}` });
       }
     }
     if (turn.status === 'running' && turn.done < STEPS.length) {
-      lines.push({ prefix: '>', content: `… ${STEPS[turn.done]}`, className: 'nw-mockup__line--info' });
+      lines.push({ prefix: '>', content: `… ${STEPS[turn.done]}`, tone: 'info' });
     }
     if (turn.status === 'waiting') {
-      lines.push({ prefix: '?', content: '계획 확인을 기다리는 중', className: 'nw-mockup__line--warning' });
+      lines.push({ prefix: '?', content: '계획 확인을 기다리는 중', tone: 'warning' });
     }
     if (turn.status === 'error') {
-      lines.push({ prefix: '!', content: turn.error ?? '오류', className: 'nw-mockup__line--error' });
+      lines.push({ prefix: '!', content: turn.error ?? '오류', tone: 'error' });
     }
-    if (turn.status === 'stopped') lines.push({ prefix: '■', content: '중지됨', className: 'nw-mockup__line--warning' });
+    if (turn.status === 'stopped') lines.push({ prefix: '■', content: '중지됨', tone: 'warning' });
     if (turn.status === 'done') {
-      lines.push({ prefix: '>', content: '로컬 서버 — http://localhost:5173', className: 'nw-mockup__line--success' });
+      lines.push({ prefix: '>', content: '로컬 서버 — http://localhost:5173', tone: 'success' });
     }
   });
   return lines;
@@ -168,7 +168,8 @@ export function CodeStartPanel({ id, session, tab, onTab, file, onFile, onClose,
         <div className="code-start-panel-source" tabIndex={0} aria-label={current ? `${current} 소스` : '소스'}>
           <MockupCode
             key={current}
-            lines={source.split('\n').map((line, index) => ({ prefix: String(index + 1), content: line || ' ' }))}
+            lineNumbers
+            lines={source.split('\n').map((line) => ({ content: line || ' ' }))}
           />
         </div>
       </div>
