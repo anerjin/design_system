@@ -1,4 +1,4 @@
-import { forwardRef, type ComponentProps, type ReactNode } from 'react';
+import React, { forwardRef, type ComponentProps, type ReactNode } from 'react';
 import { Popover as Primitive } from '@base-ui/react/popover';
 import { Button } from './Button';
 import { Icon } from './Icon';
@@ -21,6 +21,15 @@ type Styled<T> = Omit<T, 'className'> & { className?: string };
  *   <PopoverTrigger render={<Button size="sm" />}>미리보기</PopoverTrigger>
  *   <PopoverContent title="디자인 리뷰" side="right" align="start">
  *     <PopoverDescription>오늘 오후 2:00–3:00</PopoverDescription>
+ *   </PopoverContent>
+ * </Popover>
+ *
+ * // 분류 점 · 덧붙임 줄 · 버튼 줄
+ * <Popover>
+ *   <PopoverTrigger render={<Button size="sm" />}>일정</PopoverTrigger>
+ *   <PopoverContent title="주간 회의" leading={<Status color="info" />} footer={<Button size="sm">수정</Button>}>
+ *     <PopoverDescription>오늘 오후 2:00–3:00</PopoverDescription>
+ *     <PopoverDetail icon={<Icon name="map-pin" size={14} />}>3층 회의실</PopoverDetail>
  *   </PopoverContent>
  * </Popover>
  * ```
@@ -62,6 +71,12 @@ export interface PopoverContentProps extends Omit<Styled<ComponentProps<typeof P
   size?: PopoverSize;
   /** 머리줄 제목 — 주면 대화 상자 이름(aria-labelledby)이 되고 닫기 버튼이 붙는다 */
   title?: ReactNode;
+  /** 제목 앞 — 분류 점 · 아이콘 · 작은 아바타. 이름에는 들어가지 않는다(`aria-hidden`을 붙여 준다) */
+  leading?: ReactNode;
+  /**
+   * 아래 버튼 줄 — 오른쪽 끝에 모인다. 버튼이 아닌 첫 요소(배지 · 짧은 글)는 왼쪽 끝에 남는다
+   */
+  footer?: ReactNode;
   /**
    * 머리줄 닫기 버튼의 이름. `false`면 버튼 없이(Esc · 바깥 누름으로만) 닫는다
    * @default '닫기'
@@ -81,6 +96,8 @@ export const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>(
       collisionPadding = 12,
       size = 'md',
       title,
+      leading,
+      footer,
       closeLabel = '닫기',
       children,
       ...props
@@ -100,6 +117,11 @@ export const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>(
         <Primitive.Popup ref={ref} className={cx('nw-popover', SIZE[size], className)} {...props}>
           {title !== undefined && (
             <div className="nw-popover__head">
+              {leading != null && leading !== false && (
+                <span className="nw-popover__leading" aria-hidden="true">
+                  {leading}
+                </span>
+              )}
               <Primitive.Title className="nw-popover__title">{title}</Primitive.Title>
               {closeLabel !== false && (
                 <Primitive.Close
@@ -113,6 +135,7 @@ export const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>(
             </div>
           )}
           {children}
+          {footer != null && footer !== false && <div className="nw-popover__footer">{footer}</div>}
         </Primitive.Popup>
       </Primitive.Positioner>
     </Primitive.Portal>
@@ -133,6 +156,27 @@ export const PopoverDescription = forwardRef<HTMLParagraphElement, Styled<Compon
   ),
 );
 PopoverDescription.displayName = 'PopoverDescription';
+
+export interface PopoverDetailProps extends React.HTMLAttributes<HTMLParagraphElement> {
+  /** 줄 앞 아이콘(14px 권장) — 여러 줄이 되어도 첫 줄에 붙는다 */
+  icon?: ReactNode;
+}
+
+/**
+ * 덧붙임 줄(장소 · 참석자 · 반복) — 보조 줄과 같은 모양이지만 대화 상자 설명(aria-describedby)에는 들어가지 않는다.
+ * 줄이 넘쳐도 아이콘은 첫 줄에 남는다
+ */
+export const PopoverDetail = forwardRef<HTMLParagraphElement, PopoverDetailProps>(({ icon, className, children, ...props }, ref) => (
+  <p ref={ref} className={cx('nw-popover__detail', className)} {...props}>
+    {icon != null && icon !== false && (
+      <span className="nw-popover__detail-icon" aria-hidden="true">
+        {icon}
+      </span>
+    )}
+    <span>{children}</span>
+  </p>
+));
+PopoverDetail.displayName = 'PopoverDetail';
 
 /** 안의 버튼으로 닫기 — `render={<Button … />}` */
 export const PopoverClose = Primitive.Close;

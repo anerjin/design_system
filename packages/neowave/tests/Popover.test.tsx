@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { describe, expect, it } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { Popover, PopoverTrigger, PopoverContent, PopoverDescription } from '../src/react/Popover';
+import { Popover, PopoverTrigger, PopoverContent, PopoverDescription, PopoverDetail } from '../src/react/Popover';
 
 describe('Popover', () => {
   it('트리거로 열고, 제목이 대화 상자 이름 · 보조 줄이 설명이 되며, Esc로 닫으면 트리거로 포커스가 돌아온다', async () => {
@@ -69,5 +69,30 @@ describe('Popover', () => {
     render(<Anchored />);
     const field = await screen.findByLabelText('제목');
     await waitFor(() => expect(document.activeElement).toBe(field));
+  });
+});
+
+describe('PopoverContent — leading · footer · PopoverDetail', () => {
+  it('제목 앞 표시는 이름에 들어가지 않고, 덧붙임 줄은 설명에 들어가지 않는다', async () => {
+    render(
+      <Popover open>
+        <PopoverContent
+          title="주간 회의"
+          leading={<span>●</span>}
+          footer={<button type="button">수정</button>}
+        >
+          <PopoverDescription>오전 10:00</PopoverDescription>
+          <PopoverDetail icon={<svg />}>3층 회의실</PopoverDetail>
+        </PopoverContent>
+      </Popover>,
+    );
+    const dialog = await screen.findByRole('dialog', { name: '주간 회의' });
+    expect(dialog.querySelector('.nw-popover__leading')?.getAttribute('aria-hidden')).toBe('true');
+    const describedBy = dialog.getAttribute('aria-describedby') ?? '';
+    const described = describedBy.split(' ').map((id) => document.getElementById(id)?.textContent).join(' ');
+    expect(described).toContain('오전 10:00');
+    expect(described).not.toContain('3층 회의실');
+    expect(dialog.querySelector('.nw-popover__footer')?.textContent).toBe('수정');
+    expect(dialog.querySelector('.nw-popover__detail-icon')?.getAttribute('aria-hidden')).toBe('true');
   });
 });

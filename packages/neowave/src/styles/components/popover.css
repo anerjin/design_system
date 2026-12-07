@@ -7,6 +7,9 @@
  *   .nw-popover__head           제목 + 닫기
  *   .nw-popover__title          제목
  *   .nw-popover__description    보조 줄
+ *   .nw-popover__leading        제목 앞(분류 점 · 아이콘)
+ *   .nw-popover__detail         덧붙임 줄(아이콘 + 글, 아이콘은 첫 줄에) — PopoverDetail
+ *   .nw-popover__footer         아래 버튼 줄 — 오른쪽 끝, 버튼이 아닌 첫 요소는 왼쪽 끝
  *
  * 모션: 붙은 곳(--transform-origin)에서 커지며(--nw-scale-popover, 스프링) 나타나고, 닫힘은 즉시.
  * reduced: --nw-scale-popover가 1이 되어 불투명도만.
@@ -103,5 +106,37 @@
     font-size: var(--nw-text-xs);
     line-height: var(--nw-text-xs-leading);
     color: var(--nw-ink-muted);
+  }
+  .nw-popover__leading {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+  }
+  .nw-popover__detail {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    margin: 0;
+    font-size: var(--nw-text-xs);
+    line-height: var(--nw-text-xs-leading);
+    color: var(--nw-ink-muted);
+    overflow-wrap: anywhere;
+  }
+  .nw-popover__detail-icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    height: calc(var(--nw-text-xs) * var(--nw-text-xs-leading));
+  }
+  .nw-popover__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    margin-top: 4px;
+  }
+  .nw-popover__footer > :first-child:not(:only-child, button, .nw-button) {
+    margin-inline-end: auto;
   }
 }

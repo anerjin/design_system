@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Popover, PopoverTrigger, PopoverContent, PopoverDescription, PopoverClose } from './Popover';
+import { Popover, PopoverTrigger, PopoverContent, PopoverDescription, PopoverDetail, PopoverClose } from './Popover';
+import { Badge } from './Badge';
+import { Avatar } from './Avatar';
 import { Button } from './Button';
 import { Icon } from './Icon';
 import { Input } from './Input';
@@ -25,6 +27,13 @@ const meta: Meta<typeof Popover> = {
         { name: 'PopoverContent.side / align', type: 'top | bottom | left | right … / start | center | end', defaultValue: 'bottom / center', description: '화면 경계에 맞춰 자동 배치' },
         { name: 'PopoverContent.anchor', type: 'Element | RefObject | VirtualElement', description: '트리거 대신 붙을 요소' },
         { name: 'PopoverContent.initialFocus / finalFocus', type: 'RefObject<HTMLElement>', description: '열 때 · 닫을 때 포커스할 곳' },
+        { name: 'PopoverContent.leading', type: 'ReactNode', description: '제목 앞 — 분류 점 · 아이콘 · 작은 아바타(이름에는 안 들어감)' },
+        {
+          name: 'PopoverContent.footer',
+          type: 'ReactNode',
+          description: '아래 버튼 줄 — 오른쪽 끝, 버튼이 아닌 첫 요소(배지 · 글)는 왼쪽 끝',
+        },
+        { name: 'PopoverDetail.icon', type: 'ReactNode', description: '덧붙임 줄(장소 · 참석자) — 설명에 안 들어가고, 아이콘은 첫 줄에' },
       ],
     },
   },
@@ -141,3 +150,64 @@ export const NoHeader: Story = {
     </Popover>
   ),
 };
+
+/** `leading` · `PopoverDetail` · `footer` — 일정 미리보기. 분류 칩, 덧붙임 줄, 왼쪽 배지 + 오른쪽 버튼 */
+export const EventPeek: Story = {
+  render: () => (
+    <Popover>
+      <PopoverTrigger render={<Button size="sm" variant="surface" />}>주간 디자인 회의</PopoverTrigger>
+      <PopoverContent
+        title="주간 디자인 회의"
+        side="right"
+        align="start"
+        leading={<span style={{ width: 10, height: 10, borderRadius: 3, background: 'var(--nw-cat-3)' }} />}
+        footer={
+          <>
+            <Badge size="sm" variant="soft" category={3}>
+              회의
+            </Badge>
+            <Button size="xs" variant="ghost" color="error" leftIcon={<Icon name="trash-2" size={12} />}>
+              삭제
+            </Button>
+            <Button size="xs" variant="surface" leftIcon={<Icon name="pencil" size={12} />}>
+              수정
+            </Button>
+          </>
+        }
+      >
+        <PopoverDescription>
+          <Icon name="clock" size={14} />
+          12월 8일 월요일 · 오전 10:00–11:00
+        </PopoverDescription>
+        <PopoverDetail icon={<Icon name="map-pin" size={14} />}>3층 큰 회의실</PopoverDetail>
+        <PopoverDetail icon={<Icon name="users" size={14} />}>김하늘, 이도윤, 박서준, 최유나, 정민재, 한지우</PopoverDetail>
+      </PopoverContent>
+    </Popover>
+  ),
+};
+
+/** 사람 미리보기 — 아바타를 `leading`에, 버튼 줄은 `footer` */
+export const ProfilePeek: Story = {
+  render: () => (
+    <Popover>
+      <PopoverTrigger render={<Button size="sm" variant="ghost" />}>@김하늘</PopoverTrigger>
+      <PopoverContent
+        size="sm"
+        title="김하늘"
+        leading={<Avatar size="xs" initials="김" />}
+        footer={
+          <>
+            <span className="ex-caption">온라인</span>
+            <Button size="xs" color="primary" leftIcon={<Icon name="message-circle" size={12} />}>
+              메시지
+            </Button>
+          </>
+        }
+      >
+        <PopoverDescription>프로덕트 디자이너 · 디자인팀</PopoverDescription>
+        <PopoverDetail icon={<Icon name="clock" size={14} />}>현지 시간 오후 3:12</PopoverDetail>
+      </PopoverContent>
+    </Popover>
+  ),
+};
+
