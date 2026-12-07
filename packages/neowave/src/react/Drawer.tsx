@@ -1,4 +1,6 @@
 import React, { forwardRef, useEffect, useId, useRef, useState } from 'react';
+import { Button } from './Button';
+import { Icon } from './Icon';
 import { resetSwipe, useSwipeDismiss, type SwipeDirection } from './motion';
 import { cx } from './utils';
 
@@ -6,6 +8,14 @@ export type DrawerSide = 'start' | 'end';
 
 /** 서랍 패널 폭 — sm 18rem(목록 · 메뉴) · md 20rem(사이드바 · 정보 칸) · lg 24rem(장바구니 · 필터 · 상세) · xl 30rem(편집 폼) */
 export type DrawerSize = 'sm' | 'md' | 'lg' | 'xl';
+
+/** 패널 모양 — 화면 가장자리에 붙음 · 가장자리에서 조금 떨어져 네 모서리가 둥근 카드 */
+export type DrawerVariant = 'attached' | 'floating';
+
+const VARIANT: Record<DrawerVariant, string> = {
+  attached: 'nw-drawer--attached',
+  floating: 'nw-drawer--floating',
+};
 
 const SIZE: Record<DrawerSize, string> = {
   sm: 'nw-drawer--sm',
@@ -54,7 +64,28 @@ export interface DrawerProps extends React.HTMLAttributes<HTMLDivElement> {
    */
   size?: DrawerSize;
 
-  /** 서랍 안에 들어갈 내용 (보통 `Menu`) */
+  /**
+   * 패널 모양. floating은 화면 가장자리에서 조금 떨어져 네 모서리가 둥근 카드로 뜬다
+   * @default 'attached'
+   */
+  variant?: DrawerVariant;
+
+  /**
+   * 패널 머리의 제목. 주면 머리(제목 + 닫기 버튼) · 스크롤하는 본문 · `footer`로 짜이고, 패널 이름이 이 제목이 된다
+   * (장바구니 · 필터 · 상세). 넓은 화면에 붙은 사이드바(`alwaysOpenOnDesktop`)에서는 닫기 버튼이 숨는다
+   */
+  title?: React.ReactNode;
+
+  /** 패널 아래에 붙는 버튼 줄(본문만 스크롤한다) — `title`과 함께 쓰거나 혼자 써도 된다 */
+  footer?: React.ReactNode;
+
+  /**
+   * 머리의 닫기 버튼 이름
+   * @default '닫기'
+   */
+  closeLabel?: string;
+
+  /** 서랍 안에 들어갈 내용 (보통 `Menu`). `title` · `footer`가 있으면 그 사이의 스크롤 본문 */
   sidebar: React.ReactNode;
 
   /** 서랍 패널에 적용할 추가 클래스 (안쪽 배치 등 — 폭은 `size`) */
@@ -112,7 +143,10 @@ function canRestoreFocus(element: HTMLElement | null): element is HTMLElement {
  * 패널이 `role="dialog"` · `aria-modal="true"`가 되고, 본문(`nw-drawer__content`)은 `inert`가 되며,
  * 포커스가 패널 안 첫 요소로 옮겨 가 Tab·Shift+Tab이 패널 안에서 돈다. Esc로 닫히고, 닫히면 연 요소로
  * 포커스가 돌아간다(그 요소가 사라졌으면 그대로 둔다). 넓은 화면에 붙은 사이드바는 해당하지 않는다.
- * 소비자는 포커스·inert·Esc를 따로 처리하지 않는다. 패널 이름은 `sidebarProps`로 준다.
+ * 소비자는 포커스·inert·Esc를 따로 처리하지 않는다. 패널 이름은 `sidebarProps`로 준다(`title`을 주면 그 제목).
+ *
+ * `title` · `footer`를 주면 패널이 머리(제목 + 닫기) · 스크롤하는 본문 · 아래 버튼 줄로 짜인다(장바구니 · 필터).
+ * `variant="floating"`은 가장자리에서 떨어진 카드로 뜬다.
  *
  * @example
  * ```tsx
@@ -142,6 +176,10 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(({
   alwaysOpenOnDesktop = false,
   fill = false,
   size = 'sm',
+  variant = 'attached',
+  title,
+  footer,
+  closeLabel = '닫기',
   sidebar,
   sidebarClassName,
   sidebarProps,
@@ -151,6 +189,12 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(({
 }, ref) => {
   const generatedId = useId();
   const toggleId = toggleIdProp ?? generatedId;
+  const titleId = `${generatedId}-title`;
+  const hasTitle = title !== undefined && title !== null && title !== false;
+  const hasFooter = footer !== undefined && footer !== null && footer !== false;
+  const composed = hasTitle || hasFooter;
+  /** 패널 이름 — 쓰는 쪽이 준 이름이 먼저, 없으면 제목 */
+  const named = !!(sidebarProps?.['aria-label'] || sidebarProps?.['aria-labelledby']);
   const isControlled = open !== undefined;
   // 비제어에서도 열림을 알아야 포커스를 옮길 수 있다 — 체크박스 변경을 따라간다
   const [innerOpen, setInnerOpen] = useState(false);
@@ -300,6 +344,7 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(({
         alwaysOpenOnDesktop && 'nw-drawer--open-lg',
         fill && 'nw-drawer--fill',
         SIZE[size],
+        VARIANT[variant],
         className,
       )}
       {...props}
@@ -329,12 +374,37 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(({
         <div
           {...sidebarProps}
           ref={panelRef}
-          className={cx('nw-drawer__panel', sidebarClassName, sidebarProps?.className)}
+          className={cx('nw-drawer__panel', composed && 'nw-drawer__panel--composed', sidebarClassName, sidebarProps?.className)}
           role={modal ? 'dialog' : sidebarProps?.role}
           aria-modal={modal ? true : undefined}
+          aria-labelledby={hasTitle && !named ? titleId : sidebarProps?.['aria-labelledby']}
           tabIndex={modal ? -1 : sidebarProps?.tabIndex}
         >
-          {sidebar}
+          {composed ? (
+            <>
+              {hasTitle && (
+                <div className="nw-drawer__header">
+                  <h2 id={titleId} className="nw-drawer__title">
+                    {title}
+                  </h2>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    shape="circle"
+                    className="nw-drawer__close"
+                    aria-label={closeLabel}
+                    onClick={requestClose}
+                  >
+                    <Icon name="x" size={16} />
+                  </Button>
+                </div>
+              )}
+              <div className="nw-drawer__body">{sidebar}</div>
+              {hasFooter && <div className="nw-drawer__footer">{footer}</div>}
+            </>
+          ) : (
+            sidebar
+          )}
         </div>
       </div>
     </div>

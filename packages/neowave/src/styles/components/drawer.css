@@ -5,6 +5,9 @@
  * a sticky sidebar from the `lg` breakpoint (64rem) up. .nw-drawer--fill makes it fill its parent
  * (one row of minmax(0, 1fr)) and the panel fill the side, so app panes inside scroll on their own.
  * .nw-drawer--sm/md/lg/xl set the panel width (18 / 20 / 24 / 30rem), capped at the side minus 3rem.
+ * .nw-drawer--floating lifts the overlay panel off the screen edges (margin, all corners round).
+ * .nw-drawer__panel--composed (title / footer): __header (title + close) · __body (scrolls) · __footer;
+ * the close button hides while the panel is docked (--open-lg, wide screens).
  *
  * Motion: the panel slides in on --nw-ease-drawer (a hint of overshoot) and slides
  * out faster on ease-out. Under reduced motion the slide distance is 0 and the
@@ -203,6 +206,90 @@
       box-shadow: none;
       translate: 0 0;
       opacity: 1;
+    }
+  }
+
+  /* ---- Composed panel: header · scrolling body · footer ---------------- */
+  .nw-drawer__panel--composed {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+  }
+  .nw-drawer__header {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-height: 3.25rem;
+    padding: 0.5rem 0.75rem 0.5rem 1.25rem;
+    border-bottom: var(--nw-divider-width) solid var(--nw-divider-color);
+  }
+  .nw-drawer__title {
+    min-width: 0;
+    margin: 0;
+    font-size: var(--nw-text-base);
+    font-weight: var(--nw-weight-strong);
+    line-height: 1.4;
+  }
+  .nw-drawer__body {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 1rem 1.25rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .nw-drawer__footer {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    padding: 0.75rem 1.25rem calc(0.75rem + env(safe-area-inset-bottom));
+    border-top: var(--nw-divider-width) solid var(--nw-divider-color);
+    background: color-mix(in srgb, var(--nw-elevated) 45%, var(--nw-card));
+  }
+  @media (min-width: 64rem) {
+    .nw-drawer--open-lg > .nw-drawer__side > .nw-drawer__panel .nw-drawer__close {
+      display: none;
+    }
+  }
+
+  /* ---- Floating: off the edges, a card --------------------------------- */
+  .nw-drawer--floating > .nw-drawer__side > .nw-drawer__panel {
+    --_inset: 0.5rem;
+
+    max-width: calc(100% - 3rem - var(--_inset) * 2);
+    height: calc(100% - var(--_inset) * 2);
+    min-height: 0;
+    margin: var(--_inset);
+    border: var(--nw-border-width) solid var(--nw-line);
+    border-radius: var(--nw-radius-box);
+    translate: calc(var(--nw-motion) * (-100% - var(--_inset) * 2)) 0;
+  }
+  [dir='rtl'] .nw-drawer--floating > .nw-drawer__side > .nw-drawer__panel,
+  .nw-drawer--floating.nw-drawer--end > .nw-drawer__side > .nw-drawer__panel {
+    border-radius: var(--nw-radius-box);
+    translate: calc(var(--nw-motion) * (100% + var(--_inset) * 2)) 0;
+  }
+  [dir='rtl'] .nw-drawer--floating.nw-drawer--end > .nw-drawer__side > .nw-drawer__panel {
+    translate: calc(var(--nw-motion) * (-100% - var(--_inset) * 2)) 0;
+  }
+  /* open — above every closed offset above (RTL end included) */
+  .nw-drawer.nw-drawer--floating > .nw-drawer__toggle:checked ~ .nw-drawer__side > .nw-drawer__panel {
+    translate: 0 0;
+  }
+  @media (min-width: 64rem) {
+    /* docked: a plain sidebar again */
+    .nw-drawer.nw-drawer--floating.nw-drawer--open-lg > .nw-drawer__side > .nw-drawer__panel {
+      height: auto;
+      min-height: 100%;
+      margin: 0;
+      border: 0;
+      border-radius: 0;
+      translate: 0 0;
     }
   }
 }

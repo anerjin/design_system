@@ -284,7 +284,7 @@ export { Divider } from './Divider';
 export type { DividerProps, DividerDirection, DividerPlacement } from './Divider';
 
 export { Drawer } from './Drawer';
-export type { DrawerProps, DrawerSide, DrawerSize } from './Drawer';
+export type { DrawerProps, DrawerSide, DrawerSize, DrawerVariant } from './Drawer';
 
 export { Footer, FooterTitle } from './Footer';
 export type { FooterProps, FooterTitleProps, FooterDirection, FooterComponent } from './Footer';

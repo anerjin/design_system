@@ -203,3 +203,55 @@ describe('Drawer fill', () => {
     expect(container.firstElementChild?.classList.contains('nw-drawer--fill')).toBe(true);
   });
 });
+
+describe('Drawer — title · footer', () => {
+  useOverlayStyle();
+
+  function CartDrawer({ onOpenChange }: { onOpenChange: (open: boolean) => void }) {
+    const [open, setOpen] = useState(true);
+    return (
+      <Drawer
+        open={open}
+        onOpenChange={(next) => {
+          setOpen(next);
+          onOpenChange(next);
+        }}
+        title="장바구니"
+        footer={<button type="button">주문하기</button>}
+        sidebar={<p>담은 상품</p>}
+      >
+        <p>본문</p>
+      </Drawer>
+    );
+  }
+
+  it('제목이 패널 이름이 되고, 머리의 닫기 버튼이 onOpenChange(false)를 부른다', async () => {
+    const onOpenChange = vi.fn();
+    const { container } = render(<CartDrawer onOpenChange={onOpenChange} />);
+    const dialog = await screen.findByRole('dialog', { name: '장바구니' });
+    expect(dialog.querySelector('.nw-drawer__body')?.textContent).toBe('담은 상품');
+    expect(dialog.querySelector('.nw-drawer__footer button')?.textContent).toBe('주문하기');
+    fireEvent.click(screen.getByRole('button', { name: '닫기' }));
+    expect(onOpenChange).toHaveBeenLastCalledWith(false);
+    expect(container.querySelector<HTMLInputElement>('.nw-drawer__toggle')?.checked).toBe(false);
+  });
+
+  it('sidebarProps로 준 이름이 제목보다 먼저다. title이 없으면 짜지 않는다', () => {
+    const { container, rerender } = render(
+      <Drawer open title="필터" sidebarProps={{ 'aria-label': '검색 조건' }} sidebar={<p>조건</p>}>
+        <p>본문</p>
+      </Drawer>,
+    );
+    const panel = container.querySelector('.nw-drawer__panel')!;
+    expect(panel.getAttribute('aria-label')).toBe('검색 조건');
+    expect(panel.hasAttribute('aria-labelledby')).toBe(false);
+    rerender(
+      <Drawer open sidebar={<p>조건</p>}>
+        <p>본문</p>
+      </Drawer>,
+    );
+    expect(container.querySelector('.nw-drawer__panel--composed')).toBeNull();
+    expect(container.querySelector('.nw-drawer__panel')?.textContent).toBe('조건');
+  });
+});
+
