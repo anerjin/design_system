@@ -134,13 +134,13 @@
     opacity: 1;
   }
   .nw-stack.nw-stack--scatter > :nth-child(2) {
-    --_tilt: -4;
+    --_tilt: -6;
   }
   .nw-stack.nw-stack--scatter > :nth-child(3) {
-    --_tilt: 3.5;
+    --_tilt: 5;
   }
   .nw-stack.nw-stack--scatter > :nth-child(n + 4) {
-    --_tilt: -1.5;
+    --_tilt: -2.5;
   }
   @media (hover: hover) and (pointer: fine) {
     .nw-stack.nw-stack--scatter:hover > :nth-child(n) {
