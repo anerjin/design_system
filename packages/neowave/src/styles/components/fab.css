@@ -8,6 +8,9 @@
  *   nw-fab__main      optional; replaces the trigger with a real action
  *   nw-fab__action    one per extra action (label chip + round button)
  *   nw-fab__button    the round button used by all of the above
+ *   nw-fab--single    no actions: the trigger is a real <button> for one action
+ *   nw-fab__button--extended / nw-fab__text   icon + text pill (`text`); `nw-fab--collapsed` folds
+ *                     the text away (its column 1fr → 0fr, padding → 0) and leaves the circle
  *
  * The block does not position itself on the page: pass `fixed bottom-6 end-6`
  * (or `absolute …`) through `className`. Actions stack upward from the trigger;
@@ -279,5 +282,44 @@
   }
   .nw-fab--flower:has(> :nth-child(4 of .nw-fab__action)) > :nth-child(4 of .nw-fab__action) {
     --_angle: 90deg;
+  }
+
+  /* ---- Extended: icon + text ------------------------------------------- */
+  .nw-fab__button--extended {
+    grid-auto-flow: column;
+    width: auto;
+    min-width: var(--_size);
+    padding-inline: 1rem 1.25rem;
+    font-weight: var(--nw-weight-ui);
+    transition:
+      background-color var(--nw-transition-fast),
+      color var(--nw-transition-fast),
+      border-color var(--nw-transition-fast),
+      box-shadow var(--nw-transition-fast),
+      opacity var(--nw-transition-fast),
+      padding var(--nw-transition-base),
+      rotate var(--nw-spring-pop),
+      scale var(--nw-spring-press);
+  }
+  .nw-fab__text {
+    display: grid;
+    grid-template-columns: 1fr;
+    margin-inline-start: 0.5rem;
+    transition:
+      grid-template-columns var(--nw-transition-base),
+      margin var(--nw-transition-base),
+      opacity var(--nw-transition-fast);
+  }
+  .nw-fab__text > span {
+    min-width: 0;
+    overflow: hidden;
+  }
+  .nw-fab--collapsed .nw-fab__button--extended {
+    padding-inline: 0;
+  }
+  .nw-fab--collapsed .nw-fab__text {
+    grid-template-columns: 0fr;
+    margin-inline-start: 0;
+    opacity: 0;
   }
 }
