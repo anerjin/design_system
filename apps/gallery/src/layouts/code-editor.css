@@ -380,9 +380,6 @@
   gap: 4px;
   min-width: 0;
 }
-.code-editor-tree-edit-field > .nw-input {
-  width: 100%;
-}
 .code-editor-tree-error {
   padding: 4px 6px;
   border-radius: var(--nw-radius-mark);
@@ -447,7 +444,6 @@
   min-width: 0;
 }
 .code-editor-search-fields .nw-input {
-  width: 100%;
   min-width: 0;
 }
 .code-editor-search-replace {
@@ -544,7 +540,6 @@
   padding: 0 14px 8px;
 }
 .code-editor-commit .nw-textarea {
-  width: 100%;
   resize: vertical;
 }
 .code-editor-commit .code-editor-view-meta {
@@ -627,9 +622,6 @@
 }
 .code-editor-setting > label {
   font-weight: var(--nw-weight-medium);
-}
-.code-editor-setting .nw-select {
-  width: 100%;
 }
 .code-editor-setting--toggle {
   grid-template-columns: minmax(0, 1fr) auto;

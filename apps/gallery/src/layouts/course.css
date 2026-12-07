@@ -1077,7 +1077,6 @@
   background: var(--nw-card);
 }
 .course-note-form .nw-textarea {
-  width: 100%;
   min-height: 0;
 }
 .course-note-label {
@@ -1197,7 +1196,6 @@
   font-weight: 600;
 }
 .course-ask .nw-textarea {
-  width: 100%;
   min-height: 0;
 }
 .course-ask-actions {

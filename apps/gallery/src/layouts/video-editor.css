@@ -1053,7 +1053,6 @@
   min-width: 0;
 }
 .video-editor-insp__name .nw-input {
-  width: 100%;
   font-weight: var(--nw-weight-strong);
 }
 .video-editor-insp__sub {
@@ -1151,7 +1150,6 @@
   font-size: var(--nw-text-xs);
 }
 .video-editor-timing__cell .nw-input {
-  width: 100%;
   font-variant-numeric: tabular-nums;
 }
 .video-editor-timing__tc {
@@ -2076,10 +2074,6 @@
   color: var(--nw-ink-muted);
   font-size: var(--nw-text-xs);
   font-weight: var(--nw-weight-strong);
-}
-.video-editor-export__field .nw-select,
-.video-editor-export__field .nw-input {
-  width: 100%;
 }
 .video-editor-export__field--wide {
   grid-column: 1 / -1;

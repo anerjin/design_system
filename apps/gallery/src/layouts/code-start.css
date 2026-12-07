@@ -170,9 +170,6 @@
   padding-inline: 0.125rem;
   animation: nw-fade-in var(--nw-transition-fast) both;
 }
-.code-start-search .nw-input {
-  width: 100%;
-}
 .code-start-filter-note {
   display: flex;
   align-items: center;

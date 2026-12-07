@@ -89,9 +89,6 @@
   padding: 0 20px 16px;
   border-bottom: var(--nw-divider-width) solid var(--nw-divider-color);
 }
-.chat-model-controls > .nw-input {
-  width: 100%;
-}
 .chat-model-filter-row {
   display: flex;
   flex-wrap: wrap;

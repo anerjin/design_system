@@ -101,6 +101,7 @@ export function SearchView({
           <Input
             ref={inputRef}
             size="sm"
+            block
             type="search"
             value={state.query}
             placeholder="검색"
@@ -128,6 +129,7 @@ export function SearchView({
             <div className="code-editor-search-replace">
               <Input
                 size="sm"
+                block
                 value={state.replace}
                 placeholder="바꾸기"
                 aria-label="바꿀 내용"
@@ -290,6 +292,7 @@ export function ChangesView({
       >
         <Textarea
           size="sm"
+          block
           rows={2}
           value={message}
           aria-label="커밋 메시지"
@@ -427,6 +430,7 @@ export function SettingsView({
           <Select
             id={`${baseId}-font`}
             size="sm"
+            block
             value={settings.fontSize}
             options={FONT_OPTIONS}
             onChange={(event) => onSettings({ fontSize: event.target.value as CodeFontSize })}
@@ -437,6 +441,7 @@ export function SettingsView({
           <Select
             id={`${baseId}-indent`}
             size="sm"
+            block
             value={String(settings.defaultIndent)}
             options={[
               { value: '2', label: '공백 2칸' },

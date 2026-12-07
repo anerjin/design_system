@@ -457,6 +457,7 @@ export function DashboardType01() {
                     aria-label="프로젝트 검색"
                     placeholder="프로젝트 검색…"
                     size="sm"
+                    block
                     leftIcon={<Icon name="search" size={15} />}
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}

@@ -113,9 +113,6 @@
   flex: 1 1 220px;
   min-width: 0;
 }
-.newsletter-validator .nw-input {
-  width: 100%;
-}
 .newsletter-submit {
   flex: none;
 }

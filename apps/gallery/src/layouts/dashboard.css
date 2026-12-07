@@ -686,7 +686,6 @@
   .dashboard-project-tools > .nw-input,
   .dashboard-project-tools > .nw-select {
     flex-basis: 100%;
-    width: 100%;
   }
   /* The table fits the phone: owner column and progress bar go (the percentage stays) */
   .dashboard-table-body .nw-table__table {

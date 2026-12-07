@@ -821,10 +821,6 @@
   color: var(--nw-ink-muted);
   font-weight: 500;
 }
-.kanban-board-detail-props > .nw-select,
-.kanban-board-detail-props .nw-input {
-  width: 100%;
-}
 .kanban-board-detail-due {
   display: flex;
   align-items: center;

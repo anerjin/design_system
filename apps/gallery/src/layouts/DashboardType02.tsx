@@ -357,6 +357,7 @@ export function DashboardType02() {
                 <Input
                   type="search"
                   size="sm"
+                  block
                   aria-label="주문 검색"
                   placeholder="주문번호, 고객, 상품 검색"
                   leftIcon={<Icon name="search" size={15} />}

@@ -131,6 +131,7 @@ export function ThreeColumnLayout() {
                   <label className="three-column-field">
                     <span>문서 내용</span>
                     <Textarea
+                      block
                       value={document.body}
                       rows={9}
                       readOnly={readOnly}

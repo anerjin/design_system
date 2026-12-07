@@ -594,7 +594,6 @@
   .commerce-order-tools > .nw-input,
   .commerce-order-tools > .nw-select {
     flex-basis: 100%;
-    width: 100%;
   }
   /* The table fits the phone: the customer column goes (it is in the order dialog) */
   .commerce-table-body .nw-table__table {

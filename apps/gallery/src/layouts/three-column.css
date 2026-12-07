@@ -230,7 +230,6 @@
   font-size: var(--nw-text-xs);
 }
 .three-column-field :is(.nw-input, .nw-select, .nw-textarea) {
-  width: 100%;
   min-width: 0;
 }
 .three-column-field .nw-textarea {

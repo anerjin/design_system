@@ -44,6 +44,7 @@ export function LayoutOptions({
           <span>문서 제목</span>
           <Input
             size="sm"
+            block
             value={document.title}
             maxLength={80}
             readOnly={readOnly}
@@ -54,6 +55,7 @@ export function LayoutOptions({
           <span>문서 상태</span>
           <Select
             size="sm"
+            block
             value={status}
             onChange={(event) => onDocumentChange({ status: event.target.value as LayoutDocument['status'] })}
             options={[
@@ -66,6 +68,7 @@ export function LayoutOptions({
           <span>우선순위</span>
           <Select
             size="sm"
+            block
             value={priority}
             onChange={(event) =>
               onDocumentChange({ priority: event.target.value as LayoutDocument['priority'] })
@@ -105,6 +108,7 @@ export function LayoutOptions({
           <span>줄 간격</span>
           <Select
             size="sm"
+            block
             value={lineHeight}
             onChange={(event) => onDisplayChange({ lineHeight: event.target.value })}
             options={[

@@ -194,6 +194,7 @@ export function CodeStartSidebar({
             <Input
               ref={searchInput}
               size="sm"
+              block
               type="search"
               aria-label="세션 이름으로 찾기"
               placeholder="세션 이름으로 찾기"

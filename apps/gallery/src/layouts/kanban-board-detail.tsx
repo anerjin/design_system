@@ -118,6 +118,7 @@ export function KanbanDetail({ task, titleId, closeRef, onClose, onUpdate, onAnn
             <Select
               id={`${id}-status`}
               size="sm"
+              block
               value={task.status}
               options={COLUMNS.map((column) => ({ value: column.id, label: column.title }))}
               onChange={(event) => {
@@ -133,6 +134,7 @@ export function KanbanDetail({ task, titleId, closeRef, onClose, onUpdate, onAnn
             <Select
               id={`${id}-assignee`}
               size="sm"
+              block
               value={task.assignee ?? ''}
               options={[
                 { value: '', label: '담당자 없음' },
@@ -149,6 +151,7 @@ export function KanbanDetail({ task, titleId, closeRef, onClose, onUpdate, onAnn
                 id={`${id}-due`}
                 type="date"
                 size="sm"
+                block
                 value={task.due ?? ''}
                 onChange={(event) => update({ due: event.target.value || null })}
               />
@@ -169,6 +172,7 @@ export function KanbanDetail({ task, titleId, closeRef, onClose, onUpdate, onAnn
             <Select
               id={`${id}-priority`}
               size="sm"
+              block
               value={task.priority}
               options={PRIORITIES}
               onChange={(event) => update({ priority: event.target.value as KanbanPriority })}

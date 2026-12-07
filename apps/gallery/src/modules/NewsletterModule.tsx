@@ -186,6 +186,7 @@ export function NewsletterModule() {
                 <Input
                   ref={inputRef}
                   id={`${uid}-email`}
+                  block
                   type="email"
                   required
                   pattern={EMAIL_PATTERN.source}

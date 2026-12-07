@@ -401,6 +401,7 @@ export function CourseLayout() {
         <Textarea
           ref={noteInput}
           id={`${baseId}-note`}
+          block
           rows={2}
           size="sm"
           value={noteDraft}
@@ -599,6 +600,7 @@ export function CourseLayout() {
             <Textarea
               id={`${baseId}-ask-body`}
               size="sm"
+              block
               rows={3}
               value={askBody}
               placeholder={`${duration(second)} 장면에서 궁금한 점, 시도해 본 방법을 적어 주세요.`}

@@ -113,6 +113,7 @@ export function ChatModelPicker({
             <Input
               ref={search}
               size="sm"
+              block
               aria-label="모델 검색"
               placeholder="모델명, 개발사 또는 모델 ID 검색"
               leftIcon={<Icon name="search" size={16} />}

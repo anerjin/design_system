@@ -185,6 +185,7 @@ export function Explorer(props: ExplorerProps) {
       <span className="code-editor-tree-edit-field">
         <Input
           size="xs"
+          block
           autoFocus
           value={editing?.value ?? ''}
           aria-label={kind === 'rename' ? `${basename(path)} 새 이름` : kind === 'file' ? '새 파일 이름' : '새 폴더 이름'}

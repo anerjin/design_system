@@ -173,6 +173,7 @@ export function ExportModal({ open, job, settings, aspect, duration, onSettings,
           <label htmlFor={`${id}-name`}>파일 이름</label>
           <Input
             id={`${id}-name`}
+            block
             value={settings.fileName}
             color={fileValid ? undefined : 'error'}
             aria-invalid={!fileValid}
@@ -188,12 +189,13 @@ export function ExportModal({ open, job, settings, aspect, duration, onSettings,
         </div>
         <div className="video-editor-export__field">
           <label htmlFor={`${id}-format`}>형식</label>
-          <Select id={`${id}-format`} value={settings.format} options={FORMATS} onChange={(e) => set({ format: e.target.value as ExportFormat })} />
+          <Select id={`${id}-format`} block value={settings.format} options={FORMATS} onChange={(e) => set({ format: e.target.value as ExportFormat })} />
         </div>
         <div className="video-editor-export__field">
           <label htmlFor={`${id}-res`}>해상도</label>
           <Select
             id={`${id}-res`}
+            block
             value={settings.resolution}
             onChange={(e) => set({ resolution: e.target.value as ExportResolution })}
             options={(['720', '1080', '2160'] as ExportResolution[]).map((r) => {
@@ -206,6 +208,7 @@ export function ExportModal({ open, job, settings, aspect, duration, onSettings,
           <label htmlFor={`${id}-fps`}>프레임 속도</label>
           <Select
             id={`${id}-fps`}
+            block
             value={settings.fps}
             onChange={(e) => set({ fps: e.target.value as ExportSettings['fps'] })}
             options={[

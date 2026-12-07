@@ -110,6 +110,7 @@ function SecondsInput({ label, value, min, onCommit, disabled }: { label: string
       <Input
         id={id}
         size="sm"
+        block
         type="number"
         inputMode="decimal"
         step={0.1}
@@ -194,7 +195,7 @@ function SingleClip({ clip, doc, aspect, onPatch, onTiming, onSpeed, onAction }:
           <label htmlFor={nameId} className="nw-sr-only">
             클립 이름
           </label>
-          <Input id={nameId} size="sm" value={clip.name} maxLength={40} onChange={(e) => patch({ name: e.target.value }, '이름 변경', 'name')} />
+          <Input id={nameId} size="sm" block value={clip.name} maxLength={40} onChange={(e) => patch({ name: e.target.value }, '이름 변경', 'name')} />
           <span className="video-editor-insp__sub">
             {KIND_LABEL[clip.kind]} · {track.id} {track.name}
           </span>
