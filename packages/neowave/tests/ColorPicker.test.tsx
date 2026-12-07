@@ -74,9 +74,7 @@ describe('ColorPicker', () => {
 
   it('추천 색을 고르면 그 hex로 바뀌고, 제어형이면 value를 따른다', () => {
     const onChange = vi.fn();
-    const { rerender } = render(
-      <ColorPicker aria-label="색" value="#3b82f6" onChange={onChange} presets={['#ef4444', { color: '#22C55E', label: '초록' }]} />,
-    );
+    const { rerender } = render(<ColorPicker aria-label="색" value="#3b82f6" onChange={onChange} presets={['#ef4444', { color: '#22C55E', label: '초록' }]} />);
     fireEvent.click(trigger());
 
     fireEvent.click(screen.getByRole('radio', { name: '초록' }));
@@ -94,5 +92,39 @@ describe('ColorPicker', () => {
     const hidden = container.querySelector<HTMLInputElement>('input[type="hidden"][name="brand"]');
     expect(hidden?.value).toBe('#aabbcc');
     expect(field().hasAttribute('name')).toBe(false);
+  });
+
+  it('swatch는 색 버튼만 — 16진수 칸은 판이 열렸을 때 판 안에 있다', () => {
+    const onChange = vi.fn();
+    render(<ColorPicker variant="swatch" aria-label="글자 색" defaultValue="#112233" onChange={onChange} />);
+
+    expect(screen.queryByRole('textbox')).toBeNull();
+    const button = screen.getByRole('button', { name: '글자 색' });
+    expect(button.getAttribute('title')).toBe('색 고르기 #112233');
+
+    fireEvent.click(button);
+    const hex = screen.getByRole<HTMLInputElement>('textbox', { name: '16진수 색 값' });
+    expect(screen.getByRole('dialog').contains(hex)).toBe(true);
+    fireEvent.change(hex, { target: { value: '#abcdef' } });
+    expect(onChange).toHaveBeenLastCalledWith('#abcdef');
+  });
+
+  it('inline은 판이 늘 펼쳐져 있고, 잠기면 면 · 막대도 함께 잠긴다', () => {
+    const onChange = vi.fn();
+    const { rerender } = render(<ColorPicker variant="inline" aria-label="브랜드 색" defaultValue="#ff0000" onChange={onChange} />);
+
+    expect(screen.getByRole('group', { name: '색 고르기' })).toBeTruthy();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByRole('button', { name: '색 고르기' })).toBeNull();
+    fireEvent.keyDown(screen.getByRole('slider', { name: '채도와 밝기' }), { key: 'Home' });
+    expect(onChange).toHaveBeenLastCalledWith('#ffffff');
+
+    onChange.mockClear();
+    rerender(<ColorPicker variant="inline" aria-label="브랜드 색" defaultValue="#ff0000" onChange={onChange} disabled />);
+    const thumb = screen.getByRole('slider', { name: '채도와 밝기' });
+    expect(thumb.getAttribute('tabindex')).toBe('-1');
+    fireEvent.keyDown(thumb, { key: 'End' });
+    expect(onChange).not.toHaveBeenCalled();
+    expect(screen.getByRole<HTMLInputElement>('slider', { name: '색상' }).disabled).toBe(true);
   });
 });

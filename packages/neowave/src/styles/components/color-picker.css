@@ -2,9 +2,13 @@
  *
  *   .nw-color-picker              root (inline-block); --_color = picked hex, --_hue = hue 0–360
  *     --sm | --md | --lg          field width, panel width, plane height
+ *     --swatch                    the color button alone (a field-high square); the hex field moves into the popup
+ *     --inline                    the panel always shown in place (.nw-color-picker__panel), hex field at its foot
  *   .nw-color-picker__field       core Input shell holding the hex text (mono digits)
  *   .nw-color-picker__trigger     color square inside the field; opens the panel
+ *   .nw-color-picker__preview     the same square, not pressable (inline panel, popup hex field)
  *   .nw-color-picker__popup       panel (role=dialog), placed like the DatePicker calendar
+ *   .nw-color-picker__panel       inline panel (role=group) on the card surface; [aria-disabled] dims it
  *     .nw-color-picker__area      saturation (x) × brightness (y) plane for --_hue
  *       .nw-color-picker__thumb   role=slider on the plane; [data-dragging]
  *     .nw-color-picker__tools     eyedropper (when supported) + hue strip
@@ -44,7 +48,8 @@
     font-variant-numeric: tabular-nums;
   }
 
-  .nw-color-picker__trigger {
+  .nw-color-picker__trigger,
+  .nw-color-picker__preview {
     display: block;
     width: 1.25em;
     height: 1.25em;
@@ -53,6 +58,9 @@
     border-radius: var(--nw-radius-mark);
     background: var(--_color);
     box-shadow: inset 0 0 0 var(--nw-border-width) color-mix(in srgb, var(--nw-ink) 18%, transparent);
+    transition: background-color var(--nw-transition-fast);
+  }
+  .nw-color-picker__trigger {
     cursor: pointer;
     transition:
       background-color var(--nw-transition-fast),
@@ -101,6 +109,50 @@
     transition:
       opacity var(--nw-transition-instant),
       scale var(--nw-transition-instant);
+  }
+
+  /* ---- Swatch: the color button alone --------------------------------- */
+  .nw-color-picker--swatch {
+    --_swatch: var(--nw-control-md);
+  }
+  .nw-color-picker--swatch > .nw-color-picker__trigger {
+    width: var(--_swatch);
+    height: var(--_swatch);
+    border-radius: var(--nw-radius-field);
+    box-shadow:
+      inset 0 0 0 var(--nw-border-width) color-mix(in srgb, var(--nw-ink) 18%, transparent),
+      inset 0 0 0 calc(var(--nw-border-width) + 2px) color-mix(in srgb, var(--nw-card) 70%, transparent);
+  }
+  .nw-color-picker--swatch > .nw-color-picker__trigger:disabled {
+    opacity: 0.5;
+  }
+  .nw-color-picker__popup > .nw-color-picker__field {
+    width: 100%;
+  }
+
+  /* ---- Inline: the panel in place -------------------------------------- */
+  .nw-color-picker--inline {
+    display: block;
+    width: var(--_panel-w);
+  }
+  .nw-color-picker__panel {
+    display: grid;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    border: var(--nw-border-width) solid var(--nw-line);
+    border-radius: var(--nw-radius-box);
+    background: var(--nw-card);
+    color: var(--nw-ink);
+    transition: opacity var(--nw-transition-fast);
+  }
+  .nw-color-picker__panel > .nw-color-picker__field {
+    width: 100%;
+  }
+  .nw-color-picker__panel[aria-disabled='true'] {
+    opacity: 0.6;
+  }
+  .nw-color-picker__panel[aria-disabled='true'] .nw-color-picker__area {
+    cursor: not-allowed;
   }
 
   /* ---- Saturation × brightness plane ---------------------------------- */
@@ -200,6 +252,7 @@
 
   /* ---- Sizes ---------------------------------------------------------- */
   .nw-color-picker--sm {
+    --_swatch: var(--nw-control-sm);
     --_field-w: 8.5rem;
     --_panel-w: 13.5rem;
     --_area-h: 8rem;
@@ -212,6 +265,7 @@
     --_knob: 1rem;
   }
   .nw-color-picker--lg {
+    --_swatch: var(--nw-control-lg);
     --_field-w: 11rem;
     --_panel-w: 17rem;
     --_area-h: 11rem;
