@@ -244,7 +244,12 @@ export const ResendButton = forwardRef<HTMLElement, ResendButtonProps>(
         {...hold}
       >
         {children}
-        {counting && <span className="nw-resend-button__left">{left}</span>}
+        {counting && (
+          <span className="nw-resend-button__left">
+            {left}
+            {format === 'seconds' && <span aria-hidden="true">초</span>}
+          </span>
+        )}
       </Button>
     );
   },
