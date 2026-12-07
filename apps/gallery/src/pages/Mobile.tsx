@@ -15,10 +15,8 @@ const DEVICES = [
 type DeviceId = (typeof DEVICES)[number]['id'];
 
 const DEVICE_KEY = 'nw-mobile-device';
-/** 휴대폰 틀 두께(테두리 5 + 안쪽 6, 양쪽) · 위 상태 표시줄 · 아래 홈 막대 */
+/** 휴대폰 틀 두께(테두리 5 + 안쪽 6, 양쪽). 상태 표시줄 · 홈 막대는 core MockupPhone이 화면 안에 그린다 */
 const BEZEL = 22;
-const STATUS_BAR = 44;
-const HOME_BAR = 20;
 const STAGE_PAD = 24;
 
 function savedDevice(): DeviceId {
@@ -152,26 +150,13 @@ export function Mobile({ screenId }: { screenId?: string }) {
                 '--mobile-w': `${device.width}px`,
                 '--mobile-h': `${device.height}px`,
                 '--mobile-scale': scale,
-                '--mobile-status': `${STATUS_BAR}px`,
-                '--mobile-home': `${HOME_BAR}px`,
                 width: outerWidth * scale,
                 height: outerHeight * scale,
               } as CSSProperties
             }
           >
-            <MockupPhone className="mobile-phone">
-              <div className="mobile-screen">
-                <div className="mobile-status" aria-hidden="true">
-                  <span>9:41</span>
-                  <span className="mobile-status-icons">
-                    <Icon name="signal" size={15} />
-                    <Icon name="wifi" size={15} />
-                    <Icon name="battery-full" size={18} />
-                  </span>
-                </div>
-                {frame}
-                <div className="mobile-home" aria-hidden="true" />
-              </div>
+            <MockupPhone className="mobile-phone" statusBar homeIndicator>
+              {frame}
             </MockupPhone>
           </div>
         )}
