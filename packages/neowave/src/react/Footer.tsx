@@ -1,4 +1,4 @@
-import React, { forwardRef } from 'react';
+import React, { Children, forwardRef } from 'react';
 import { cx } from './utils';
 
 export type FooterDirection = 'vertical' | 'horizontal';
@@ -54,12 +54,19 @@ const Footer = forwardRef<HTMLElement, FooterProps>(({
   brand,
   bottom,
   className,
+  style,
   children,
   ...props
 }, ref) => (
   <footer
     ref={ref}
     className={cx('nw-footer', DIRECTION[direction], center && 'nw-footer--center', brand != null && 'nw-footer--brand', className)}
+    // The closing row spans every track, so the columns are counted to size the tracks (footer.css)
+    style={
+      bottom != null
+        ? ({ '--_columns': Children.toArray(children).length + (brand != null ? 2 : 0), ...style } as React.CSSProperties)
+        : style
+    }
     {...props}
   >
     {brand != null && <div className="nw-footer__brand">{brand}</div>}
