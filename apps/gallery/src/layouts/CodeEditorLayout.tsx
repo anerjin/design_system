@@ -495,23 +495,16 @@ export function CodeEditorLayout() {
     setFolders((current) => current.filter((item) => !doomed(item)));
     setDeleting(null);
     log('info', `삭제: ${path}`);
-    let handle: { close: () => void } | undefined;
-    handle = notify.info(`‘${basename(path)}’ ${folder ? '폴더를' : '파일을'} 삭제했습니다.`, {
+    notify.info(`‘${basename(path)}’ ${folder ? '폴더를' : '파일을'} 삭제했습니다.`, {
       autoClose: 6000,
-      actions: (
-        <Button
-          size="xs"
-          variant="ghost"
-          onClick={() => {
-            setDocs((current) => ({ ...current, ...removedDocs }));
-            setFolders((current) => Array.from(new Set([...current, ...removedFolders])));
-            handle?.close();
-            announce('삭제를 되돌렸습니다.');
-          }}
-        >
-          되돌리기
-        </Button>
-      ),
+      action: {
+        label: '되돌리기',
+        onClick: () => {
+          setDocs((current) => ({ ...current, ...removedDocs }));
+          setFolders((current) => Array.from(new Set([...current, ...removedFolders])));
+          announce('삭제를 되돌렸습니다.');
+        },
+      },
     });
   };
 

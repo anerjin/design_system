@@ -130,11 +130,7 @@ export function FoodDeliveryScreen() {
     notify.success(lines.length > 1 ? `메뉴 ${lines.length}가지를 담았어요` : first.optionText || '장바구니에서 수량을 바꿀 수 있어요.', {
       title: lines.length > 1 ? '같은 메뉴를 다시 담았어요' : `${first.name} ${first.quantity}개를 담았어요`,
       autoClose: 3200,
-      actions: (
-        <Button size="xs" variant="surface" onClick={() => stack.push({ kind: 'cart' })}>
-          장바구니 보기
-        </Button>
-      ),
+      action: { label: '장바구니 보기', onClick: () => stack.push({ kind: 'cart' }) },
     });
   };
 

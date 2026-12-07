@@ -133,24 +133,18 @@ export function FormBuilderLayout() {
     focusCard(neighbour?.id);
     const title = `Q${at + 1} ‘${question.title || '제목 없음'}’을(를) 지웠어요`;
     announce(title);
-    const handle = notify.info(dependents ? `이 문항을 조건으로 쓰던 문항 ${dependents}개를 확인해 주세요.` : '되돌리면 같은 자리로 돌아와요.', {
+    notify.info(dependents ? `이 문항을 조건으로 쓰던 문항 ${dependents}개를 확인해 주세요.` : '되돌리면 같은 자리로 돌아와요.', {
       title,
       autoClose: 6000,
-      actions: (
-        <Button
-          size="xs"
-          variant="ghost"
-          onClick={() => {
-            setQuestions(before);
-            setSelected(question.id);
-            handle?.close();
-            announce('되돌렸어요.');
-            focusCard(question.id);
-          }}
-        >
-          되돌리기
-        </Button>
-      ),
+      action: {
+        label: '되돌리기',
+        onClick: () => {
+          setQuestions(before);
+          setSelected(question.id);
+          announce('되돌렸어요.');
+          focusCard(question.id);
+        },
+      },
     });
   };
 

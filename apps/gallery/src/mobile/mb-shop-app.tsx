@@ -119,11 +119,7 @@ export function ShopApp({ start }: { start: ShopStart }) {
     notify.success(`${product.name} · ${color} · ${quantity}개`, {
       title: '장바구니에 담았어요',
       autoClose: 3200,
-      actions: (
-        <Button size="xs" variant="surface" onClick={() => goTab('cart')}>
-          장바구니 보기
-        </Button>
-      ),
+      action: { label: '장바구니 보기', onClick: () => goTab('cart') },
     });
   };
 

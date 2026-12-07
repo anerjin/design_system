@@ -122,23 +122,17 @@ export function WishlistModule({ initialItems = DEMO }: WishlistModuleProps = {}
       ? `${names.length > 1 ? `${names[0]} 외 ${names.length - 1}개를` : `${names[0]}을`} 장바구니로 옮겼어요`
       : `${names.length > 1 ? `${names[0]} 외 ${names.length - 1}개의` : `${names[0]}의`} 찜을 풀었어요`;
     announce(text);
-    const handle = notify.success(toCart ? '찜 목록에서는 빠졌어요.' : '되돌리면 같은 자리로 돌아와요.', {
+    notify.success(toCart ? '찜 목록에서는 빠졌어요.' : '되돌리면 같은 자리로 돌아와요.', {
       title: text,
       autoClose: 6000,
-      actions: (
-        <Button
-          size="xs"
-          variant="ghost"
-          onClick={() => {
-            setGone((current) => new Set([...current].filter((id) => !ids.includes(id))));
-            if (toCart) setCart((current) => current.filter((id) => !ids.includes(id)));
-            handle?.close();
-            announce('되돌렸어요.');
-          }}
-        >
-          되돌리기
-        </Button>
-      ),
+      action: {
+        label: '되돌리기',
+        onClick: () => {
+          setGone((current) => new Set([...current].filter((id) => !ids.includes(id))));
+          if (toCart) setCart((current) => current.filter((id) => !ids.includes(id)));
+          announce('되돌렸어요.');
+        },
+      },
     });
   };
 

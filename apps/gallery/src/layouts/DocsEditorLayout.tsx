@@ -505,22 +505,15 @@ export function DocsEditorLayout() {
     setPages(remaining);
     if (doomed.has(currentId)) openPage(target?.parentId && !doomed.has(target.parentId) ? target.parentId : remaining[0].id);
     markDirty();
-    let handle: { close: () => void } | undefined;
-    handle = notify.info(`‘${target?.title || '제목 없음'}’ 페이지를 삭제했습니다.`, {
+    notify.info(`‘${target?.title || '제목 없음'}’ 페이지를 삭제했습니다.`, {
       autoClose: 6000,
-      actions: (
-        <Button
-          size="xs"
-          variant="ghost"
-          onClick={() => {
-            setPages(snapshot);
-            handle?.close();
-            announce('삭제를 되돌렸습니다.');
-          }}
-        >
-          되돌리기
-        </Button>
-      ),
+      action: {
+        label: '되돌리기',
+        onClick: () => {
+          setPages(snapshot);
+          announce('삭제를 되돌렸습니다.');
+        },
+      },
     });
   }
 
