@@ -152,33 +152,15 @@
 .settings-segmented {
   justify-self: start;
 }
-/* SettingRow lists inside a card: rows divided, flush with the card padding */
-.settings-rows {
-  display: grid;
-}
-.settings-rows > * + * {
-  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
-}
-.settings-rows .nw-setting-row {
-  padding-block: 14px;
-}
-.settings-rows > :first-child .nw-setting-row,
-.settings-rows > .nw-setting-row:first-child {
-  padding-top: 0;
-}
-.settings-rows > :last-child .nw-setting-row:last-child,
-.settings-rows > .nw-setting-row:last-child {
-  padding-bottom: 0;
-}
 .settings-row-select {
   width: 9rem;
 }
+/* Inside a SettingRow detail (the row's toggle opens it) */
 .settings-subrow {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  padding-bottom: 14px;
 }
 .settings-subrow.settings-form {
   display: grid;

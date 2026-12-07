@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   Alert,
-  AutoHeight,
   Badge,
   Button,
   Card,
@@ -15,6 +14,7 @@ import {
   Modal,
   SectionHeading,
   Select,
+  SettingGroup,
   SettingRow,
   Table,
   Toggle,
@@ -195,14 +195,14 @@ function ProfileSection({ base, values, set }: SettingsSectionProps) {
       </Panel>
 
       <Panel base={base} name="privacy" title="공개 범위">
-        <div className="settings-rows">
+        <SettingGroup>
           <SettingRow label="프로필 공개" description="워크스페이스 밖의 사람도 이름과 사진을 볼 수 있습니다." htmlFor={`${base}-publicProfile`}>
             <Toggle id={`${base}-publicProfile`} color="primary" checked={values.publicProfile} onChange={(event) => set('publicProfile', event.target.checked)} />
           </SettingRow>
           <SettingRow label="활동 상태 표시" description="접속해 있으면 사진 옆에 초록 점이 보입니다." htmlFor={`${base}-showStatus`}>
             <Toggle id={`${base}-showStatus`} color="primary" checked={values.showStatus} onChange={(event) => set('showStatus', event.target.checked)} />
           </SettingRow>
-        </div>
+        </SettingGroup>
       </Panel>
     </>
   );
@@ -268,11 +268,11 @@ function NotificationsSection({ base, values, set }: SettingsSectionProps) {
             <FieldsetHint>이 시간에는 푸시를 보내지 않고 앱 안에만 쌓아 둡니다.</FieldsetHint>
           </div>
         </div>
-        <div className="settings-rows">
+        <SettingGroup>
           <SettingRow label="주말에는 푸시 끄기" description="토요일과 일요일에는 멘션도 앱 안에만 쌓아 둡니다." htmlFor={`${base}-quietWeekend`}>
             <Toggle id={`${base}-quietWeekend`} color="primary" checked={values.quietWeekend} onChange={(event) => set('quietWeekend', event.target.checked)} />
           </SettingRow>
-        </div>
+        </SettingGroup>
       </Panel>
     </>
   );
@@ -326,7 +326,7 @@ function SecuritySection({ base, values, set }: SettingsSectionProps) {
       </Panel>
 
       <Panel base={base} name="login" title="로그인 보호">
-        <div className="settings-rows">
+        <SettingGroup>
           <SettingRow label="새 기기 로그인 알림" description="처음 보는 기기에서 로그인하면 이메일과 푸시로 알립니다." htmlFor={`${base}-loginAlert`}>
             <Toggle id={`${base}-loginAlert`} color="primary" checked={values.loginAlert} onChange={(event) => set('loginAlert', event.target.checked)} />
           </SettingRow>
@@ -345,7 +345,7 @@ function SecuritySection({ base, values, set }: SettingsSectionProps) {
               ]}
             />
           </SettingRow>
-        </div>
+        </SettingGroup>
       </Panel>
 
       <Modal open={setupOpen} onClose={() => setSetupOpen(false)} size="sm" title="2단계 인증 켜기">
@@ -433,7 +433,7 @@ function GeneralSection({ base, values, set, errors }: SettingsSectionProps) {
       </Panel>
 
       <Panel base={base} name="join" title="가입과 초대" description="새 멤버가 들어오는 길과 처음 받는 역할입니다.">
-        <div className="settings-rows">
+        <SettingGroup>
           <SettingRow label="기본 역할" description="초대받아 들어온 사람의 첫 역할입니다." htmlFor={`${base}-defaultRole`}>
             <Select
               id={`${base}-defaultRole`}
@@ -448,25 +448,27 @@ function GeneralSection({ base, values, set, errors }: SettingsSectionProps) {
               ]}
             />
           </SettingRow>
-          <div>
-            <SettingRow label="초대 링크" description="링크를 가진 누구나 참여를 요청할 수 있습니다." htmlFor={`${base}-inviteLinks`}>
-              <Toggle id={`${base}-inviteLinks`} color="primary" checked={values.inviteLinks} onChange={(event) => set('inviteLinks', event.target.checked)} />
-            </SettingRow>
-            <AutoHeight>
-              {values.inviteLinks && (
+          <SettingRow
+            label="초대 링크"
+            description="링크를 가진 누구나 참여를 요청할 수 있습니다."
+            htmlFor={`${base}-inviteLinks`}
+            detail={
+              values.inviteLinks && (
                 <div className="settings-subrow">
                   <code className="settings-code">neowave.app/join/{values.workspaceSlug}</code>
                   <CopyButton value={`https://neowave.app/join/${values.workspaceSlug}`} label="링크 복사" size="xs" variant="surface" />
                 </div>
-              )}
-            </AutoHeight>
-          </div>
-          <div>
-            <SettingRow label="도메인 자동 가입" description="이 도메인 이메일로 가입하면 승인 없이 들어옵니다." htmlFor={`${base}-domainJoin`}>
-              <Toggle id={`${base}-domainJoin`} color="primary" checked={values.domainJoin} onChange={(event) => set('domainJoin', event.target.checked)} />
-            </SettingRow>
-            <AutoHeight>
-              {values.domainJoin && (
+              )
+            }
+          >
+            <Toggle id={`${base}-inviteLinks`} color="primary" checked={values.inviteLinks} onChange={(event) => set('inviteLinks', event.target.checked)} />
+          </SettingRow>
+          <SettingRow
+            label="도메인 자동 가입"
+            description="이 도메인 이메일로 가입하면 승인 없이 들어옵니다."
+            htmlFor={`${base}-domainJoin`}
+            detail={
+              values.domainJoin && (
                 <div className="settings-subrow settings-form">
                   <Field id={`${base}-domain`} label="도메인" error={errors.domain}>
                     <Input
@@ -480,10 +482,12 @@ function GeneralSection({ base, values, set, errors }: SettingsSectionProps) {
                     />
                   </Field>
                 </div>
-              )}
-            </AutoHeight>
-          </div>
-        </div>
+              )
+            }
+          >
+            <Toggle id={`${base}-domainJoin`} color="primary" checked={values.domainJoin} onChange={(event) => set('domainJoin', event.target.checked)} />
+          </SettingRow>
+        </SettingGroup>
       </Panel>
     </>
   );

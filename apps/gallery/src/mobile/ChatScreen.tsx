@@ -12,6 +12,7 @@ import {
   Join,
   List,
   Modal,
+  SettingGroup,
   SettingRow,
   SwipeActions,
   Toggle,
@@ -424,23 +425,20 @@ export function ChatScreen() {
               {tab === 'settings' && (
                 <>
                   <MobileSection title="대화 목록">
-                    <div className="mb-chat-settings-group">
+                    <SettingGroup>
                       <SettingRow label="메시지 미리보기" description="목록에 마지막 메시지 내용을 보여요" icon={<Icon name="message-circle" size={16} />}>
                         <Toggle checked={showPreview} onChange={(event) => setShowPreview(event.target.checked)} />
                       </SettingRow>
-                      <div className="mb-chat-sort">
-                        <span className="mb-chat-sort-label" id="mb-chat-sort">
-                          정렬
-                        </span>
-                        <Join segmented fill role="group" aria-labelledby="mb-chat-sort">
+                      <SettingRow layout="stacked" label="정렬" icon={<Icon name="arrow-up-down" size={16} />}>
+                        <Join segmented fill role="group">
                           {SORTS.map((item) => (
                             <Button key={item.value} aria-pressed={sort === item.value} onClick={() => setSort(item.value)}>
                               {item.label}
                             </Button>
                           ))}
                         </Join>
-                      </div>
-                    </div>
+                      </SettingRow>
+                    </SettingGroup>
                   </MobileSection>
                   <MobileSection title="보내기">
                     <SettingRow label="Enter로 보내기" description="끄면 Enter는 줄바꿈, Ctrl+Enter로 보내요" icon={<Icon name="pencil" size={16} />}>

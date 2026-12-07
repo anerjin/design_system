@@ -59,21 +59,6 @@
   color: var(--nw-ink-muted);
 }
 
-/* ---- 설정 — 한 상자 안의 설정 줄 + 정렬 ----------------------------------------------------- */
-.mb-chat-settings-group {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
-}
-.mb-chat-sort {
-  display: grid;
-  gap: 8px;
-}
-.mb-chat-sort-label {
-  font-size: var(--nw-text-sm);
-  font-weight: var(--nw-weight-medium);
-}
-
 /* ---- 대화방 — 문서가 스크롤한다. 메시지가 적으면 아래(입력창 쪽)에 붙는다 ---------------- */
 .mb-chat-room {
   display: flex;
