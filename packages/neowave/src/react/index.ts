@@ -302,7 +302,7 @@ export { Mask } from './Mask';
 export type { MaskProps, MaskShape, MaskHalf } from './Mask';
 
 export { Stack } from './Stack';
-export type { StackProps, StackAlign } from './Stack';
+export type { StackProps, StackAlign, StackVariant } from './Stack';
 
 /* ------------------------------------------------------------------ */
 /* Mockup                                                              */

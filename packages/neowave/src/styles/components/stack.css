@@ -7,6 +7,11 @@
  * Motion: on hover (fine pointers only) the back layers fan out further toward the
  * peek side, one after another (--nw-stagger, --nw-spring-pop). --_dx / --_dy hold
  * that side's direction; the distance is multiplied by --nw-motion.
+ *
+ * .nw-stack--scatter: every layer covers the same box and the back ones turn a few degrees
+ * (--_tilt), a pile of photos; hover turns them a little further on --nw-spring-pop (× --nw-motion).
+ * .nw-stack--expanded: the layers unfold into a column; the back ones settle in one after another
+ * (nw-stack-rise, --nw-stagger). Folding back is instant. Reduced motion: no distance, a fade.
  */
 @layer components {
   .nw-stack {
@@ -25,6 +30,7 @@
     height: 100%;
     transition:
       translate var(--nw-spring-pop),
+      rotate var(--nw-spring-pop),
       opacity var(--nw-transition-fast);
   }
   .nw-stack > :nth-child(2) {
@@ -119,5 +125,55 @@
   }
   .nw-stack.nw-stack--end > :first-child {
     grid-area: 1 / 1 / 6 / 4;
+  }
+
+  /* ---- Scatter: turned photos ------------------------------------------ */
+  .nw-stack.nw-stack--scatter > :nth-child(n) {
+    grid-area: 1 / 1 / 6 / 6;
+    rotate: calc(var(--_tilt, 0) * 1deg);
+    opacity: 1;
+  }
+  .nw-stack.nw-stack--scatter > :nth-child(2) {
+    --_tilt: -4;
+  }
+  .nw-stack.nw-stack--scatter > :nth-child(3) {
+    --_tilt: 3.5;
+  }
+  .nw-stack.nw-stack--scatter > :nth-child(n + 4) {
+    --_tilt: -1.5;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .nw-stack.nw-stack--scatter:hover > :nth-child(n) {
+      translate: 0 0;
+      rotate: calc(var(--_tilt, 0) * (1 + 0.75 * var(--nw-motion)) * 1deg);
+    }
+  }
+
+  /* ---- Expanded: a column ---------------------------------------------- */
+  .nw-stack.nw-stack--expanded {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .nw-stack.nw-stack--expanded > :nth-child(n) {
+    height: auto;
+    translate: 0 0;
+    rotate: 0deg;
+    opacity: 1;
+  }
+  .nw-stack.nw-stack--expanded > :nth-child(n + 2) {
+    animation: nw-stack-rise var(--nw-transition-base) both;
+  }
+  .nw-stack.nw-stack--expanded > :nth-child(3) {
+    animation-delay: var(--nw-stagger);
+  }
+  .nw-stack.nw-stack--expanded > :nth-child(n + 4) {
+    animation-delay: calc(var(--nw-stagger) * 2);
+  }
+  @keyframes nw-stack-rise {
+    from {
+      opacity: 0;
+      translate: 0 calc(var(--nw-motion) * var(--nw-shift-md) * -1);
+    }
   }
 }
