@@ -238,8 +238,8 @@ export function EventTickets() {
               <strong>{order.email}</strong>로 티켓과 영수증을 보냈어요. 입장할 때 QR을 보여 주세요.
             </p>
             <span className="landing-event-issued-code">
-              주문 번호 <code>{order.code}</code>
-              <CopyButton value={order.code} size="xs" label="복사" copiedLabel="복사됨" />
+              주문 번호
+              <CopyButton value={order.code} showValue feedback="bubble" size="xs" variant="surface" />
             </span>
             <Button variant="surface" onClick={closeCheckout}>
               닫기

@@ -639,20 +639,6 @@
   margin: 0;
   font-weight: var(--nw-weight-strong);
 }
-.form-builder-copy {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 8px;
-}
-.form-builder-copy--block {
-  align-items: start;
-}
-.form-builder-code {
-  font-family: var(--nw-font-mono);
-  font-size: var(--nw-text-xs);
-  resize: none;
-}
 
 /* 좁을 때 — 머리를 두 줄로 */
 @container form-builder (max-width: 720px) {

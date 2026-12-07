@@ -1,16 +1,7 @@
-﻿import { useEffect, useRef, useState } from 'react';
-import { copyText } from '../shared/clipboard';
+﻿import { CopyButton } from '@neowave/core';
 import { Glyph } from './Glyph';
 
 export function CodeBlock({ code, title = 'TypeScript / React' }: { code: string; title?: string }) {
-  const [status, setStatus] = useState<'idle' | 'copied' | 'error'>('idle');
-  const timer = useRef<ReturnType<typeof setTimeout>>();
-  useEffect(() => () => clearTimeout(timer.current), []);
-  async function copy() {
-    setStatus((await copyText(code)) ? 'copied' : 'error');
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => setStatus('idle'), 2200);
-  }
   return (
     <div className="code-block">
       <div className="code-heading">
@@ -18,12 +9,7 @@ export function CodeBlock({ code, title = 'TypeScript / React' }: { code: string
           <Glyph name="code" size={14} />
           {title}
         </span>
-        <button onClick={copy} className="code-copy" aria-label="코드 복사">
-          <Glyph name={status === 'copied' ? 'check' : 'copy'} size={14} />
-          <span role="status">
-            {status === 'copied' ? '복사됨' : status === 'error' ? '직접 선택하여 복사해 주세요' : '복사'}
-          </span>
-        </button>
+        <CopyButton value={code} size="xs" variant="ghost" aria-label="코드 복사" />
       </div>
       <pre tabIndex={0}>
         <code>

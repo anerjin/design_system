@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import {
   Alert,
   Button,
+  CopyButton,
   Countdown,
   Icon,
   Input,
@@ -12,7 +13,6 @@ import {
 } from '@neowave/core';
 import { notify } from '../shared/toast';
 import { LiveRegion } from '../shared/announce';
-import { copyWithToast } from '../shared/clipboard';
 import { useNow } from '../shared/time';
 import { MaintenanceCountdown } from '../modules/MaintenanceModule';
 
@@ -208,16 +208,7 @@ export function ErrorPagesLayout() {
         </p>
         <div className="error-pages-id">
           <span>오류 ID</span>
-          <code>{ERROR_ID}</code>
-          <Button
-            size="xs"
-            variant="ghost"
-            aria-label="오류 ID 복사"
-            leftIcon={<Icon name="copy" size={12} />}
-            onClick={() => void copyWithToast(ERROR_ID, { ok: '오류 ID를 복사했어요.' })}
-          >
-            복사
-          </Button>
+          <CopyButton value={ERROR_ID} showValue feedback="bubble" size="xs" variant="ghost" copiedLabel="복사했어요" />
         </div>
       </Page>
     ),

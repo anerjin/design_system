@@ -7,7 +7,7 @@
  */
 import './form-builder.css';
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
-import { Badge, Button, CopyButton, Drawer, Dropdown, EmptyState, Icon, Input, Join, Modal, Status, Textarea, Toggle, type IconName } from '@neowave/core';
+import { Badge, Button, CopyField, Drawer, Dropdown, EmptyState, Icon, Input, Join, Modal, Status, Textarea, Toggle, type IconName } from '@neowave/core';
 import { SurveyModule } from '../modules/SurveyModule';
 import { answerText, visibleQuestions, type SurveyAnswers, type SurveyOthers } from '../modules/surveyData';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
@@ -620,17 +620,18 @@ export function FormBuilderLayout() {
             </div>
             <div className="form-builder-field">
               <label htmlFor={`${uid}-link`}>링크</label>
-              <div className="form-builder-copy">
-                <Input id={`${uid}-link`} size="sm" readOnly value={link} onFocus={(event) => event.target.select()} />
-                <CopyButton size="sm" value={link} onCopy={() => announce('링크를 복사했어요.')} />
-              </div>
+              <CopyField id={`${uid}-link`} size="sm" value={link} onCopy={() => announce('링크를 복사했어요.')} />
             </div>
             <div className="form-builder-field">
               <label htmlFor={`${uid}-embed`}>웹페이지에 넣기</label>
-              <div className="form-builder-copy form-builder-copy--block">
-                <Textarea id={`${uid}-embed`} size="sm" readOnly rows={3} className="form-builder-code" value={embed} onFocus={(event) => event.target.select()} />
-                <CopyButton size="sm" value={embed} label="코드 복사" onCopy={() => announce('삽입 코드를 복사했어요.')} />
-              </div>
+              <CopyField
+                id={`${uid}-embed`}
+                size="sm"
+                multiline
+                value={embed}
+                copyLabel="코드 복사"
+                onCopy={() => announce('삽입 코드를 복사했어요.')}
+              />
             </div>
             <Toggle
               label="응답 받기"

@@ -1071,28 +1071,13 @@ kbd {
   font-weight: 600;
   color: var(--nw-ink-muted);
 }
-.code-heading > span,
-.code-copy {
+.code-heading > span {
   display: flex;
   align-items: center;
   gap: 7px;
 }
 .code-heading > span > svg {
   color: var(--nw-accent-strong);
-}
-.code-copy {
-  padding: 4px 10px;
-  color: var(--nw-ink-muted);
-  font-size: 12px;
-  font-weight: 600;
-  border-radius: var(--nw-radius-pill);
-  transition:
-    color var(--nw-transition-fast),
-    background-color var(--nw-transition-fast);
-}
-.code-copy:hover {
-  color: var(--nw-ink);
-  background: var(--shell-wash-strong);
 }
 .code-block pre {
   overflow: auto;
