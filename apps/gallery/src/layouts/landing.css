@@ -439,51 +439,11 @@
   font-size: var(--landing-text-caption);
   text-align: start;
 }
+/* The window is core MockupBrowser (chrome, URL bar, border); only its lift is set here */
 .landing-product-window {
-  overflow: hidden;
-  border: var(--nw-border-width) solid var(--nw-line);
-  border-radius: var(--nw-radius-lg);
-  background: var(--nw-card);
   box-shadow:
     var(--nw-shadow-lg),
     0 48px 96px -48px var(--nw-accent-glow);
-  /* Bleeds into the page at the bottom */
-  mask-image: linear-gradient(var(--nw-ink) 74%, transparent);
-}
-.landing-product-chrome {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  height: 40px;
-  padding: 0 14px;
-  border-bottom: var(--nw-border-width) solid var(--nw-line);
-  background: var(--nw-elevated);
-}
-.landing-product-dots {
-  display: flex;
-  flex: none;
-  gap: 6px;
-}
-.landing-product-dots i {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--nw-tone-4);
-}
-.landing-product-url {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  margin-inline: auto;
-  padding: 3px 14px;
-  overflow: hidden;
-  border: var(--nw-border-width) solid var(--nw-line);
-  border-radius: var(--nw-radius-pill);
-  background: var(--nw-card);
-  color: var(--nw-ink-muted);
-  font-size: 11px; /* art */
-  white-space: nowrap;
 }
 .landing-product-body {
   display: grid;
@@ -924,9 +884,6 @@
   .landing-product-float-toast {
     bottom: 22%;
     left: 12px;
-  }
-  .landing-product-url {
-    margin-inline: 8px 0;
   }
 }
 
