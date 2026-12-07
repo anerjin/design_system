@@ -93,10 +93,6 @@
 .order-tracking-eta strong {
   font-size: var(--nw-text-base);
 }
-.order-tracking-steps {
-  width: 100%;
-}
-
 .order-tracking-log-head {
   display: flex;
   align-items: center;
@@ -136,8 +132,5 @@
 @container order-tracking (max-width: 380px) {
   .order-tracking-fields {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .order-tracking-steps {
-    font-size: var(--nw-text-xs);
   }
 }

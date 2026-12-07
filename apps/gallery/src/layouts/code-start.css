@@ -609,47 +609,6 @@
   min-width: 0;
 }
 
-.code-start-steps {
-  display: grid;
-  gap: 0.5rem;
-  margin: 0;
-  padding: 0.125rem 0 0;
-  list-style: none;
-}
-.code-start-steps li {
-  display: flex;
-  align-items: center;
-  gap: 0.625rem;
-  color: var(--nw-ink-subtle);
-}
-.code-start-steps li[data-state='done'],
-.code-start-steps li[data-state='current'],
-.code-start-steps li[data-state='paused'] {
-  color: var(--nw-ink);
-}
-.code-start-step-icon {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 1.125rem;
-  height: 1.125rem;
-  border: var(--nw-border-width) solid var(--nw-line-strong);
-  border-radius: var(--nw-radius-round);
-}
-.code-start-steps li[data-state='done'] .code-start-step-icon {
-  border-color: transparent;
-  background: var(--nw-selected);
-  color: var(--nw-selected-content);
-  animation: nw-pop var(--nw-spring-bounce) both;
-}
-.code-start-steps li[data-state='current'] .code-start-step-icon {
-  border-color: transparent;
-}
-.code-start-steps li[data-state='paused'] .code-start-step-icon {
-  border-color: var(--nw-warning);
-  background: color-mix(in srgb, var(--nw-warning) 18%, transparent);
-}
-
 .code-start-plan {
   display: grid;
   gap: 0.5rem;

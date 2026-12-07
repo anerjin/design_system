@@ -371,7 +371,7 @@ export function OrderTrackingModule({ shipments: initial, carriers = DEFAULT_CAR
             </p>
 
             <Steps
-              className="order-tracking-steps"
+              size="auto"
               currentStep={stage}
               color={shipment.issue ? 'warning' : undefined}
               steps={TRACKING_STAGES.map((label, i) => ({ label, content: <Icon name={STAGE_ICON[i as TrackingStage]} size={14} /> }))}

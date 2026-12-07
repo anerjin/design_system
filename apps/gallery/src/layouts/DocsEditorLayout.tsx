@@ -1353,7 +1353,7 @@ export function DocsEditorLayout() {
                   <Icon name="menu" size={18} />
                 </Button>
               )}
-              <Breadcrumb className="docs-editor-crumbs" aria-label="페이지 경로" items={crumbs} />
+              <Breadcrumb className="docs-editor-crumbs" aria-label="페이지 경로" overflow="truncate" items={crumbs} />
               <span className="docs-editor-save" data-state={saveState}>
                 {saveState === 'saving' ? (
                   <>

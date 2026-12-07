@@ -1,5 +1,5 @@
 import { forwardRef, useEffect, useRef } from 'react';
-import { Alert, Avatar, Badge, Button, Icon, Loading, ShimmeringText, Tooltip, TooltipShortcut, type BadgeProps } from '@neowave/core';
+import { Alert, Avatar, Badge, Button, Icon, ShimmeringText, Steps, Tooltip, TooltipShortcut, type BadgeProps } from '@neowave/core';
 import { scrollBehavior } from '../shared/motion';
 import { relativeTime } from '../shared/time';
 import { CODE_EDITOR_HREF, CODE_USER, EFFORTS, MODELS, MODES } from './code-start-data';
@@ -81,27 +81,23 @@ function Turn({ turn, latest, onApprove, onStop, onRetry, onOpenFile, onOpenPrev
           <Icon name="sparkles" size={14} />
         </span>
         <div className="code-start-answer-body">
-          <ol className="code-start-steps" aria-label="진행 단계">
-            {STEPS.map((step, index) => {
+          <Steps
+            direction="vertical"
+            size="xs"
+            aria-label="진행 단계"
+            // 지금 단계가 있으면 그 단계, 다 끝났으면 모두, 멈췄으면(오류 · 중지) 마지막으로 끝난 단계까지
+            currentStep={stepState(turn, turn.done) === 'current' ? turn.done : turn.done >= STEPS.length ? STEPS.length : turn.done - 1}
+            steps={STEPS.map((step, index) => {
               const state = stepState(turn, index);
               const paused = state === 'current' && waiting;
-              return (
-                <li key={step} data-state={paused ? 'paused' : state}>
-                  <span className="code-start-step-icon" aria-hidden="true">
-                    {state === 'done' ? (
-                      <Icon name="check" size={12} />
-                    ) : state === 'current' && !paused ? (
-                      <Loading size="xs" variant="spinner" />
-                    ) : null}
-                  </span>
-                  {state === 'current' && !paused ? <ShimmeringText>{step}</ShimmeringText> : <span>{step}</span>}
-                  <span className="nw-sr-only">
-                    , {state === 'done' ? '끝남' : paused ? '확인 기다림' : state === 'current' ? '진행 중' : '대기'}
-                  </span>
-                </li>
-              );
+              return {
+                label: state === 'current' && !paused ? <ShimmeringText>{step}</ShimmeringText> : step,
+                content: state === 'done' ? <Icon name="check" size={11} /> : undefined,
+                status: state === 'current' ? (paused ? 'warning' : 'loading') : undefined,
+                statusLabel: paused ? '확인 기다림' : undefined,
+              };
             })}
-          </ol>
+          />
 
           {waiting && (
             <div className="code-start-plan">

@@ -31,9 +31,6 @@
 .file-manager-path {
   min-width: 0;
 }
-.file-manager-path .nw-breadcrumb__list {
-  flex-wrap: wrap;
-}
 
 /* ---- Bulk actions ------------------------------------------------------ */
 .file-manager-bulk-move {

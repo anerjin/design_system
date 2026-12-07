@@ -258,13 +258,7 @@
 }
 .docs-editor-crumbs {
   flex: 0 1 auto;
-  min-width: 0;
   padding-block: 0;
-  scrollbar-width: none;
-}
-.docs-editor-crumbs .nw-breadcrumb__item:last-child {
-  flex-shrink: 1;
-  min-width: 0;
 }
 .docs-editor-save {
   display: inline-flex;
@@ -1063,11 +1057,7 @@
     padding: 8px 10px;
   }
   .docs-editor-hide-sm,
-  .docs-editor-save-time,
-  .docs-editor-crumbs .nw-breadcrumb__item:not(:last-child) {
-    display: none;
-  }
-  .docs-editor-crumbs .nw-breadcrumb__item:last-child::before {
+  .docs-editor-save-time {
     display: none;
   }
   .docs-editor-comments-toggle,

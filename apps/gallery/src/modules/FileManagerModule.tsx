@@ -437,6 +437,7 @@ export function FileManagerModule() {
         <Breadcrumb
           className="file-manager-path"
           aria-label="폴더 경로"
+          overflow="wrap"
           items={[
             {
               id: ROOT,
