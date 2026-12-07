@@ -165,7 +165,7 @@ export { Breadcrumb } from './Breadcrumb';
 export type { BreadcrumbProps, BreadcrumbItem, BreadcrumbSeparator } from './Breadcrumb';
 
 export { Dock } from './Dock';
-export type { DockProps, DockItem } from './Dock';
+export type { DockProps, DockItem, DockVariant, DockLabels } from './Dock';
 
 export { Link } from './Link';
 export type { LinkProps } from './Link';

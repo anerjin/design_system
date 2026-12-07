@@ -18,6 +18,14 @@ const meta: Meta<typeof Dock> = {
       props: [
         { name: 'items', type: 'DockItem[]', description: 'icon · label · active · onClick · badge(수 | true) · badgeLabel · href' },
         { name: 'size', type: 'xs | sm | md | lg | xl', defaultValue: 'md' },
+        { name: 'variant', type: "'bar' | 'floating'", defaultValue: "'bar'", description: 'floating은 가장자리에서 떠 있는 알약' },
+        {
+          name: 'labels',
+          type: "'always' | 'active' | 'none'",
+          defaultValue: "'always'",
+          description: '아이콘 아래 글자 — 현재 항목만 · 숨김(화면 읽기에는 남음)',
+        },
+        { name: 'DockItem.primary', type: 'boolean', description: '가운데 주요 동작 — 주요 색 원 안 아이콘(글자는 화면 읽기에만)' },
       ],
     },
   },
@@ -122,3 +130,44 @@ export const Badges: Story = {
     );
   },
 };
+
+/** `DockItem.primary` — 가운데 주요 동작(새 글). 원 안 아이콘, 글자는 화면 읽기에만 */
+export const PrimaryAction: Story = {
+  render: function PrimaryActionStory() {
+    const [active, setActive] = useState('home');
+    const [posts, setPosts] = useState(0);
+    const items = [baseItems[0], baseItems[1], { id: 'compose', icon: <Icon name="plus" size="1em" className="ex-text-xl" />, label: '새 글' }, baseItems[2], baseItems[3]];
+    return (
+      <div className="ex-stage" style={{ height: '18rem' }}>
+        <div className="ex-note ex-p-6">새 글 {posts}개</div>
+        <Dock
+          className="ex-absolute"
+          items={items.map((item) =>
+            item.id === 'compose'
+              ? { ...item, primary: true, onClick: () => setPosts((value) => value + 1) }
+              : { ...item, active: item.id === active, onClick: () => setActive(item.id) },
+          )}
+        />
+      </div>
+    );
+  },
+};
+
+/** `variant="floating"` · `labels="active"` — 떠 있는 알약, 글자는 현재 항목만 */
+export const Floating: Story = {
+  render: function FloatingStory() {
+    const [active, setActive] = useState('home');
+    return (
+      <div className="ex-stage" style={{ height: '18rem' }}>
+        <div className="ex-note ex-p-6">본문 영역</div>
+        <Dock
+          className="ex-absolute"
+          variant="floating"
+          labels="active"
+          items={baseItems.map((item) => ({ ...item, active: item.id === active, onClick: () => setActive(item.id) }))}
+        />
+      </div>
+    );
+  },
+};
+
