@@ -2,7 +2,7 @@
  *
  *   .nw-calendar-heatmap              루트 (--_weeks = 열 수)
  *     --sm | --md                     칸 크기
- *     --neutral | --primary | --info | --success | --warning | --error   단계 색(--_tone)
+ *     --success(기본, 초록 잔디) | --neutral | --primary | --info | --warning | --error   단계 색(--_tone)
  *     .nw-calendar-heatmap__scroll    가로 스크롤 상자(좁을 때)
  *       .nw-calendar-heatmap__grid    role=grid, CSS grid(요일 이름 열 + 주 열)
  *         __months / __month          위쪽 월 이름 줄(aria-hidden)
@@ -13,6 +13,9 @@
  *         __tip                       말풍선 하나 — --_col/--_row로 칸 위(아래)에 놓인다
  *     __footer / __summary / __legend / __swatch
  *
+ * 단계 색: 단계 색(--_tone)을 바탕(--nw-card)에 섞되, 옅은 단계도 채도를 되살려(oklch c × --_chroma) 잔디처럼 맑게 —
+ * 라이트는 연두 → 초록, 다크는 짙은 초록 → 밝은 초록. 상대 색 문법이 없는 브라우저는 그냥 섞은 색.
+ *
  * Motion: 칸이 주 순서대로(--_w × 4ms) 작게 커지며 들어온다(nw-pop + 페이드). 단계 색은 바뀔 때 번진다.
  * 말풍선은 처음에 칸 쪽에서 커지고(@starting-style, --nw-spring-pop) 칸을 옮기면 미끄러진다(translate).
  * 올린 칸은 살짝 커진다(hover 가능한 기기만, --nw-spring-press).
@@ -20,7 +23,7 @@
  */
 @layer components {
   .nw-calendar-heatmap {
-    --_tone: var(--nw-ink);
+    --_tone: var(--nw-success);
     --_cell: 0.75rem;
     --_gap: 3px;
     --_label: 1.5rem;
@@ -40,6 +43,9 @@
     --_label: 1.25rem;
   }
 
+  .nw-calendar-heatmap--neutral {
+    --_tone: var(--nw-ink);
+  }
   .nw-calendar-heatmap--primary {
     --_tone: var(--nw-primary);
   }
@@ -101,23 +107,34 @@
   .nw-calendar-heatmap__cell,
   .nw-calendar-heatmap__swatch {
     --_mix: 7%;
+    --_chroma: 1;
     width: var(--_cell);
     height: var(--_cell);
     border-radius: var(--nw-radius-mark);
     background: color-mix(in srgb, var(--_tone) var(--_mix), var(--nw-card));
   }
+  @supports (color: oklch(from red l c h)) {
+    .nw-calendar-heatmap__cell,
+    .nw-calendar-heatmap__swatch {
+      background: oklch(from color-mix(in oklch, var(--_tone) var(--_mix), var(--nw-card)) l calc(c * var(--_chroma)) h);
+    }
+  }
   .nw-calendar-heatmap__cell[data-level='0'],
   .nw-calendar-heatmap__swatch[data-level='0'] {
     background: color-mix(in srgb, var(--nw-ink) var(--_mix), var(--nw-card));
   }
+  /* --_chroma: 섞여 줄어든 채도의 60%를 되살린다(1 + (100 / mix - 1) × 0.6) */
   .nw-calendar-heatmap [data-level='1'] {
     --_mix: 28%;
+    --_chroma: 2.54;
   }
   .nw-calendar-heatmap [data-level='2'] {
     --_mix: 50%;
+    --_chroma: 1.6;
   }
   .nw-calendar-heatmap [data-level='3'] {
     --_mix: 74%;
+    --_chroma: 1.21;
   }
   .nw-calendar-heatmap [data-level='4'] {
     --_mix: 100%;

@@ -40,7 +40,7 @@ export interface CalendarHeatmapProps extends Omit<React.HTMLAttributes<HTMLDivE
    * 1~4단계의 하한값 4개(오름차순). 없으면 기간의 최댓값을 4등분한다
    */
   thresholds?: readonly [number, number, number, number];
-  /** @default 'neutral' */
+  /** 단계 색 — 기본은 초록 잔디(success). neutral은 회색 @default 'success' */
   color?: CalendarHeatmapColor;
   /** 칸 크기 — sm 10px, md 12px @default 'md' */
   size?: CalendarHeatmapSize;
@@ -110,7 +110,7 @@ export const CalendarHeatmap = forwardRef<HTMLDivElement, CalendarHeatmapProps>(
       end,
       weekStart = 0,
       thresholds,
-      color = 'neutral',
+      color = 'success',
       size = 'md',
       formatValue = defaultValue,
       formatDate = defaultDate,
