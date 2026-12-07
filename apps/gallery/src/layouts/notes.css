@@ -239,14 +239,8 @@
   overflow-y: auto;
 }
 
-.notes-editor,
-.notes-editor-empty {
+.notes-editor {
   min-height: 100%;
-}
-.notes-editor-empty {
-  display: grid;
-  place-items: center;
-  padding: 24px;
 }
 
 .notes-editor {

@@ -14,6 +14,7 @@ import {
   Modal,
   Progress,
   Skeleton,
+  Swap,
   Toggle,
   type DockItem,
   type IconName,
@@ -384,7 +385,7 @@ export function BankHomeScreen() {
           <div className="mb-bank-home-total">
             <strong className="mb-bank-home-figure">{hidden ? HIDDEN : <CountingNumber value={netWorth} format={MONEY} locale="ko-KR" />}</strong>
             <Button size="sm" variant="ghost" shape="circle" aria-label="잔액 숨기기" pressed={hidden} onClick={() => setHidden((value) => !value)}>
-              <Icon name={hidden ? 'eye-off' : 'eye'} size={18} />
+              <Swap interactive={false} checked={hidden} on={<Icon name="eye-off" size={18} />} off={<Icon name="eye" size={18} />} />
             </Button>
           </div>
           <dl className="mb-bank-home-month">

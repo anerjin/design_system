@@ -481,6 +481,7 @@ export function WhiteboardLayout() {
             {!board.items.length && (
               <div className="whiteboard-empty" data-ui>
                 <EmptyState
+                  variant="card"
                   size="sm"
                   icon={<Icon name="sticky-note" />}
                   title="빈 보드예요"

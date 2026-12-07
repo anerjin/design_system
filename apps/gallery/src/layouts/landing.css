@@ -259,25 +259,6 @@
 .landing-menu-button:active {
   scale: var(--nw-scale-press);
 }
-.landing-menu-icon {
-  display: grid;
-  grid-area: 1 / 1;
-  transition:
-    opacity var(--nw-transition-fast),
-    rotate var(--nw-spring-pop),
-    scale var(--nw-spring-pop);
-}
-.landing-menu-icon[data-icon='close'],
-.landing-nav[data-menu-open] .landing-menu-icon[data-icon='menu'] {
-  opacity: 0;
-  rotate: calc(var(--nw-motion) * -90deg);
-  scale: calc(1 - var(--nw-motion) * 0.4);
-}
-.landing-nav[data-menu-open] .landing-menu-icon[data-icon='close'] {
-  opacity: 1;
-  rotate: 0deg;
-  scale: 1;
-}
 
 /* Disclosure panel under the bar — overlays the page, closes instantly */
 .landing-menu {

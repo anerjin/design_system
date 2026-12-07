@@ -536,15 +536,10 @@
   pointer-events: none;
 }
 
+/* 카드 모양은 core EmptyState variant="card" — 여기는 폭과 누를 수 있게만 */
 .whiteboard-empty > * {
   max-width: 360px;
-  padding: 24px;
-  background: var(--nw-card);
-  border: var(--nw-border-width) solid var(--nw-line);
-  border-radius: var(--nw-radius-box);
-  box-shadow: var(--nw-shadow-md);
   pointer-events: auto;
-  animation: nw-rise-in var(--nw-duration-slow) var(--nw-ease-out) both;
 }
 
 /* ---- 개체 목록(옆 칸) ---------------------------------------------------- */

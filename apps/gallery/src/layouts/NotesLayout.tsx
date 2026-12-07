@@ -483,19 +483,18 @@ export function NotesLayout() {
       onDeleteForever={() => setConfirm({ kind: 'delete', note: selected })}
     />
   ) : (
-    <div className="notes-editor-empty">
-      <EmptyState
-        size="sm"
-        icon={<Icon name="file-text" size={28} />}
-        title={list.length ? '메모를 골라 주세요' : '열린 메모가 없어요'}
-        description={list.length ? '목록에서 메모를 누르거나 ↑↓로 고르세요.' : 'N을 누르면 새 메모를 만들어요.'}
-        actions={
-          <Button size="sm" variant="surface" leftIcon={<Icon name="plus" size={14} />} onClick={create}>
-            새 메모
-          </Button>
-        }
-      />
-    </div>
+    <EmptyState
+      fill
+      size="sm"
+      icon={<Icon name="file-text" size={28} />}
+      title={list.length ? '메모를 골라 주세요' : '열린 메모가 없어요'}
+      description={list.length ? '목록에서 메모를 누르거나 ↑↓로 고르세요.' : 'N을 누르면 새 메모를 만들어요.'}
+      actions={
+        <Button size="sm" variant="surface" leftIcon={<Icon name="plus" size={14} />} onClick={create}>
+          새 메모
+        </Button>
+      }
+    />
   );
 
   return (

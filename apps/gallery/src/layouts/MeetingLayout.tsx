@@ -16,6 +16,7 @@ import {
   Rating,
   ShortcutList,
   Status,
+  Swap,
   Tooltip,
   TooltipShortcut,
 } from '@neowave/core';
@@ -508,7 +509,7 @@ export function MeetingLayout() {
               aria-label="마이크 끄기"
               onClick={toggleMic}
             >
-              <Icon name={me.micOn ? 'mic' : 'mic-off'} size={18} />
+              <Swap interactive={false} checked={!me.micOn} on={<Icon name="mic-off" size={18} />} off={<Icon name="mic" size={18} />} />
             </Button>
           </Control>
           <Control label={me.cameraOn ? '카메라 끄기' : '카메라 켜기'} keys={['V']}>
@@ -520,7 +521,7 @@ export function MeetingLayout() {
               aria-label="카메라 끄기"
               onClick={toggleCamera}
             >
-              <Icon name={me.cameraOn ? 'video' : 'video-off'} size={18} />
+              <Swap interactive={false} checked={!me.cameraOn} on={<Icon name="video-off" size={18} />} off={<Icon name="video" size={18} />} />
             </Button>
           </Control>
           {!tiny && (

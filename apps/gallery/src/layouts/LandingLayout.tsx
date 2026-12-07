@@ -23,6 +23,7 @@ import {
   Shine,
   SlidingNumber,
   Status,
+  Swap,
   Tilt,
 } from '@neowave/core';
 import { notify } from '../shared/toast';
@@ -390,12 +391,13 @@ export function LandingLayout() {
               aria-label={menuOpen ? '메뉴 닫기' : '메뉴 열기'}
               onClick={() => setMenuOpen((open) => !open)}
             >
-              <span className="landing-menu-icon" data-icon="menu">
-                <Icon name="menu" size={18} />
-              </span>
-              <span className="landing-menu-icon" data-icon="close">
-                <Icon name="x" size={18} />
-              </span>
+              <Swap
+                interactive={false}
+                effect="rotate"
+                checked={menuOpen}
+                on={<Icon name="x" size={18} />}
+                off={<Icon name="menu" size={18} />}
+              />
             </button>
           </div>
         </div>
