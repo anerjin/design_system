@@ -6,6 +6,7 @@ import {
   Badge,
   Button,
   Carousel,
+  CarouselDots,
   CountingNumber,
   Icon,
   Mask,
@@ -343,18 +344,14 @@ export function TestimonialsModule({
             >
               <Icon name="chevron-right" size={16} />
             </Button>
-            <div className="testimonials-dots" role="group" aria-label="후기 선택">
-              {featured.map((voice, index) => (
-                <button
-                  key={voice.name}
-                  type="button"
-                  className="testimonials-dot"
-                  aria-label={`${index + 1}번째 후기: ${voice.name}`}
-                  aria-current={slide === index || undefined}
-                  onClick={() => goTo(index)}
-                />
-              ))}
-            </div>
+            <CarouselDots
+              count={featured.length}
+              index={slide}
+              onSelect={goTo}
+              itemLabel={(index) => `${index + 1}번째 후기: ${featured[index].name}`}
+              aria-label="후기 선택"
+              className="testimonials-dots"
+            />
           </div>
           <LiveRegion message={announcement} />
         </div>
