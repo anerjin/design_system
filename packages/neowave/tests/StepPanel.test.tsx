@@ -57,4 +57,17 @@ describe('StepPanel', () => {
     fireEvent.click(next);
     expect(document.activeElement?.tagName).not.toBe('H3');
   });
+
+  it('transition은 루트 수정자로 붙고 기본은 slide', () => {
+    const { container, rerender } = render(<StepPanel step={0}>내용</StepPanel>);
+    expect(container.querySelector('.nw-step-panel')?.classList.contains('nw-step-panel--slide')).toBe(true);
+    rerender(
+      <StepPanel step={1} transition="rise">
+        내용
+      </StepPanel>,
+    );
+    const root = container.querySelector('.nw-step-panel');
+    expect(root?.classList.contains('nw-step-panel--rise')).toBe(true);
+    expect(container.querySelector('.nw-step-panel__body--next')).toBeTruthy();
+  });
 });

@@ -4,8 +4,15 @@
  * Button (.nw-resend-button is a plain Button). The line keeps the button's height so the row does
  * not jump when they swap.
  *
+ *   .nw-resend-button--text       (default) the button turns into the muted line while it counts
+ *   .nw-resend-button--button     the button stays (aria-disabled, keeps focus) and carries the time left
+ *     .nw-resend-button__left     the time left at the end of the label
+ *   .nw-resend-button__clock      m:ss — two inline Countdowns, seconds padded (--digits: 2)
+ *   .nw-resend-button__wait--limit  maxAttempts used up: the line holds limitText and wraps
+ *
  * Motion: the number rolls (Countdown inline). The line takes focus when the pressed button turns
- * into it; it shows a ring only for the keyboard.
+ * into it; it shows a ring only for the keyboard. While an async onResend runs (aria-busy) the
+ * refresh icon spins; under reduced motion it pulses instead.
  */
 @layer components {
   .nw-resend-button__wait {
@@ -40,5 +47,39 @@
   .nw-resend-button__wait:focus-visible {
     border-radius: var(--nw-radius-xs);
     box-shadow: var(--nw-focus-ring);
+  }
+
+  .nw-resend-button__wait--limit {
+    flex-wrap: wrap;
+    text-wrap: pretty;
+  }
+
+  .nw-resend-button__clock {
+    display: inline-flex;
+    align-items: baseline;
+  }
+  .nw-resend-button__left {
+    display: inline-flex;
+    margin-inline-start: 0.375em;
+    font-variant-numeric: tabular-nums;
+  }
+  /* The label's own color (on a solid or tinted button), not the sentence ink */
+  .nw-resend-button__left .nw-countdown--inline {
+    color: inherit;
+  }
+
+  .nw-resend-button[aria-busy='true'] .nw-resend-button__icon {
+    animation: nw-resend-button-spin 0.9s linear infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .nw-resend-button[aria-busy='true'] .nw-resend-button__icon {
+      animation: nw-pulse 2s var(--nw-ease-in-out) infinite;
+    }
+  }
+
+  @keyframes nw-resend-button-spin {
+    to {
+      rotate: 1turn;
+    }
   }
 }

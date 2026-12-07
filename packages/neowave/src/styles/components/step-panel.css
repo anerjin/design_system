@@ -3,11 +3,27 @@
  * The body of a multi-step form. The panel is keyed by its step: the old one leaves at once and the
  * new one slides in from the side it comes from; the outer AutoHeight eases the height.
  *
+ *   .nw-step-panel--slide | --rise | --fade    transition: from the side (default) · from below/above · in place
+ *
  * Motion: enter translate shift-lg x --nw-motion with spring-pop (transform only) and a fade; no
- * motion on the first paint. Reduced motion: --nw-motion is 0, so only the fade remains.
+ * motion on the first paint. --_ax / --_ay pick the axis (slide x, rise y: next from below, back from
+ * above); fade moves nowhere. Reduced motion: --nw-motion is 0, so only the fade remains.
  * Focus: the step heading takes focus after a change; it shows a ring only for the keyboard.
  */
 @layer components {
+  .nw-step-panel {
+    --_ax: 1;
+    --_ay: 0;
+  }
+  .nw-step-panel--rise {
+    --_ax: 0;
+    --_ay: 1;
+  }
+  .nw-step-panel--fade {
+    --_ax: 0;
+    --_ay: 0;
+  }
+
   .nw-step-panel__body {
     display: grid;
     min-width: 0;
@@ -21,6 +37,10 @@
     --_from: -1;
     animation: nw-step-panel-in var(--nw-spring-pop);
   }
+  /* In place: no travel, so no spring — a plain fade */
+  .nw-step-panel--fade .nw-step-panel__body:is(.nw-step-panel__body--next, .nw-step-panel__body--back) {
+    animation: nw-step-panel-in var(--nw-transition-base);
+  }
   .nw-step-panel__body :is(h1, h2, h3, h4, h5, h6, [data-step-focus])[tabindex='-1']:focus {
     outline: none;
   }
@@ -32,7 +52,9 @@
   @keyframes nw-step-panel-in {
     from {
       opacity: 0;
-      translate: calc(var(--_from) * var(--nw-motion) * var(--nw-shift-lg)) 0;
+      translate:
+        calc(var(--_from) * var(--_ax) * var(--nw-motion) * var(--nw-shift-lg))
+        calc(var(--_from) * var(--_ay) * var(--nw-motion) * var(--nw-shift-lg));
     }
   }
 }

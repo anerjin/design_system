@@ -22,7 +22,7 @@ export { CopyButton, copyToClipboard } from './CopyButton';
 export type { CopyButtonProps, CopyButtonStatus } from './CopyButton';
 
 export { ResendButton } from './ResendButton';
-export type { ResendButtonProps } from './ResendButton';
+export type { ResendButtonProps, ResendButtonDisplay, ResendButtonFormat } from './ResendButton';
 
 export { SectionHeading } from './SectionHeading';
 export type {
@@ -183,7 +183,7 @@ export { Steps } from './Steps';
 export type { StepsProps, StepItem, StepsDirection } from './Steps';
 
 export { StepPanel } from './StepPanel';
-export type { StepPanelProps, StepPanelDirection } from './StepPanel';
+export type { StepPanelProps, StepPanelDirection, StepPanelTransition } from './StepPanel';
 
 export { Tabs } from './Tabs';
 export type { TabsProps, TabItem, TabsVariant, TabsPlacement } from './Tabs';
