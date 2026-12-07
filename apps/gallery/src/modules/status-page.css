@@ -176,25 +176,10 @@
 }
 /* Each cell sits in its own Tooltip; the bar handles the pointer, so the wrappers never take hover */
 .status-page-bar > .status-page-tip {
-  --_delay: 0s;
   display: block;
   flex: 1 1 0;
   min-width: 0;
   pointer-events: none;
-}
-.status-page-tip:not(.is-open) > .nw-tooltip__content,
-.status-page-tip:not(.is-open)::after {
-  display: none;
-}
-@starting-style {
-  .status-page-tip.is-open > .nw-tooltip__content {
-    opacity: 0;
-    scale: calc(1 - var(--nw-motion) * 0.08);
-    filter: blur(var(--nw-blur-sm));
-  }
-  .status-page-tip.is-open::after {
-    opacity: 0;
-  }
 }
 .status-page-tip-body {
   display: grid;
@@ -290,9 +275,6 @@
 }
 .status-page-timeline {
   width: 100%;
-}
-.status-page-marker {
-  display: inline-flex;
 }
 .status-page-incident-time {
   font-size: 12px;

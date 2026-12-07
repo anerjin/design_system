@@ -466,6 +466,7 @@ export function StatusPageModule() {
               <Tooltip
                 key={day.daysAgo}
                 className="status-page-tip"
+                manual
                 align={index < days.length / 3 ? 'start' : index >= (days.length * 2) / 3 ? 'end' : 'center'}
                 style={{ '--i': index, '--n': days.length } as CSSProperties}
                 open={tipOpen && index === cursorIndex}
@@ -539,15 +540,9 @@ export function StatusPageModule() {
                   return {
                     id: item.id,
                     done: item.resolved,
+                    tone: item.resolved ? undefined : STATE_COLOR[item.state],
                     box: false,
-                    icon: (
-                      <span className={cx('status-page-marker', !item.resolved && STATE_TEXT[item.state])}>
-                        <Icon
-                          name={item.resolved ? 'circle-check' : item.state === 'maintenance' ? 'clock' : 'triangle-alert'}
-                          size="1em"
-                        />
-                      </span>
-                    ),
+                    icon: <Icon name={item.resolved ? 'circle-check' : item.state === 'maintenance' ? 'clock' : 'triangle-alert'} size="1em" />,
                     start: (
                       <time className="status-page-incident-time" dateTime={isoDate(item.daysAgo)}>
                         {item.daysAgo === 0 ? '오늘' : dayLabel(item.daysAgo)} {item.start}

@@ -51,15 +51,6 @@
   font-weight: 600;
   color: var(--nw-ink-muted);
 }
-/* Wide content column; the marker keeps its own narrow track */
-.audit-log-timeline > .nw-timeline__item > .nw-timeline__content {
-  justify-self: stretch;
-  align-items: stretch;
-  margin-block: 6px;
-}
-.audit-log-timeline > .nw-timeline__item:has(.audit-log-entry[data-failed]) > .nw-timeline__middle {
-  color: var(--nw-error-strong);
-}
 
 /* ---- Entry ------------------------------------------------------------- */
 .audit-log-entry {

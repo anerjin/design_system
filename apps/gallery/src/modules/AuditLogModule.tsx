@@ -286,9 +286,11 @@ export function AuditLogModule() {
               <Timeline
                 compact
                 snapIcon
+                fill
                 className="audit-log-timeline"
                 items={group.events.map((event) => ({
                   id: event.id,
+                  tone: event.failed ? 'error' : undefined,
                   icon: <Icon name={ACTION_ICON[event.action]} size="1em" />,
                   end: (
                     <AuditEntry
