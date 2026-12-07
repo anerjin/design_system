@@ -2,7 +2,8 @@
  *
  *   .nw-empty-state                     루트 (grid)
  *     --sm | --md | --lg                크기: 아이콘 타일·여백·글자 (로컬 --_tile, --_pad, --_gap)
- *     --plain | --dashed | --soft       테두리·배경
+ *     --plain | --dashed | --soft | --card   테두리·배경 (card = 그림자 있는 떠 있는 카드)
+ *     --fill                            부모 높이를 채우고 내용을 세로 가운데에
  *     --center | --start                정렬 (start = 목록 안의 한 줄처럼 왼쪽에 아이콘)
  *     --info | --success | --warning | --error   결과 화면: 아이콘 타일 색 (로컬 --_tone)
  *     .nw-empty-state__icon             둥근 타일 안의 아이콘 (장식)
@@ -55,6 +56,19 @@
 
   .nw-empty-state--soft {
     background: var(--nw-card-hover);
+  }
+  .nw-empty-state--card {
+    border: var(--nw-border-width) solid var(--nw-line);
+    background: var(--nw-sheen-box) var(--nw-card);
+    box-shadow: var(--nw-shadow-md);
+  }
+  .nw-empty-state--fill {
+    box-sizing: border-box;
+    flex: 1 1 auto;
+    align-self: stretch;
+    justify-self: stretch;
+    align-content: center;
+    min-height: 100%;
   }
 
   .nw-empty-state__icon {

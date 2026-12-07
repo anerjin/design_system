@@ -35,3 +35,16 @@ describe('EmptyState', () => {
     expect(container.querySelector('.nw-empty-state__actions')).toBeNull();
   });
 });
+
+describe('EmptyState — card · fill', () => {
+  it('variant="card"와 fill은 리터럴 클래스 하나씩, 기본은 둘 다 없다', () => {
+    const { container, rerender } = render(<EmptyState title="비었어요" />);
+    const root = () => container.firstElementChild as HTMLElement;
+    expect(root().classList.contains('nw-empty-state--fill')).toBe(false);
+    rerender(<EmptyState title="비었어요" variant="card" fill />);
+    expect(root().classList.contains('nw-empty-state--card')).toBe(true);
+    expect(root().classList.contains('nw-empty-state--plain')).toBe(false);
+    expect(root().classList.contains('nw-empty-state--fill')).toBe(true);
+  });
+});
+

@@ -2,7 +2,7 @@ import React, { forwardRef } from 'react';
 import { cx, type StatusColor } from './utils';
 
 export type EmptyStateSize = 'sm' | 'md' | 'lg';
-export type EmptyStateVariant = 'plain' | 'dashed' | 'soft';
+export type EmptyStateVariant = 'plain' | 'dashed' | 'soft' | 'card';
 export type EmptyStateAlign = 'center' | 'start';
 export type EmptyStateTitleTag = 'p' | 'h2' | 'h3' | 'h4';
 
@@ -14,6 +14,7 @@ const SIZE: Record<EmptyStateSize, string> = {
 
 const VARIANT: Record<EmptyStateVariant, string> = {
   plain: 'nw-empty-state--plain',
+  card: 'nw-empty-state--card',
   dashed: 'nw-empty-state--dashed',
   soft: 'nw-empty-state--soft',
 };
@@ -45,10 +46,16 @@ export interface EmptyStateProps extends Omit<React.HTMLAttributes<HTMLDivElemen
   /** 버튼 자리(필터 초기화, 새로 만들기 …) */
   actions?: React.ReactNode;
   /**
-   * 테두리·배경. plain = 없음, dashed = 점선 상자, soft = 옅은 바탕
+   * 테두리·배경. plain = 없음, dashed = 점선 상자, soft = 옅은 바탕,
+   * card = 그림자 있는 카드(캔버스 · 지도 위에 떠 있는 안내)
    * @default 'plain'
    */
   variant?: EmptyStateVariant;
+  /**
+   * 부모 높이를 채우고 그 가운데에 놓는다 — 고른 것이 없는 편집 칸 · 대화 칸처럼 빈 칸 전체가 비었을 때
+   * @default false
+   */
+  fill?: boolean;
   /**
    * 크기 — 아이콘·여백·글자. sm은 사이드바·패널, lg는 화면 한가운데
    * @default 'md'
@@ -96,6 +103,7 @@ export const EmptyState = forwardRef<HTMLDivElement, EmptyStateProps>(
       variant = 'plain',
       size = 'md',
       align = 'center',
+      fill = false,
       color,
       className,
       children,
@@ -103,7 +111,15 @@ export const EmptyState = forwardRef<HTMLDivElement, EmptyStateProps>(
     },
     ref,
   ) => (
-    <div ref={ref} className={cx('nw-empty-state', SIZE[size], VARIANT[variant], ALIGN[align], color && COLOR[color], className)} {...props}>
+    <div ref={ref} className={cx(
+        'nw-empty-state',
+        SIZE[size],
+        VARIANT[variant],
+        ALIGN[align],
+        color && COLOR[color],
+        fill && 'nw-empty-state--fill',
+        className,
+      )} {...props}>
       {icon && (
         <span className="nw-empty-state__icon" aria-hidden="true">
           {icon}

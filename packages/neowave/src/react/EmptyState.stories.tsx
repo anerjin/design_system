@@ -20,7 +20,8 @@ const meta: Meta<typeof EmptyState> = {
         { name: 'titleAs', type: "'p' | 'h2' | 'h3' | 'h4'", defaultValue: 'p' },
         { name: 'description', type: 'ReactNode' },
         { name: 'actions', type: 'ReactNode' },
-        { name: 'variant', type: 'plain | dashed | soft', defaultValue: 'plain' },
+        { name: 'variant', type: 'plain | dashed | soft | card', defaultValue: 'plain', description: 'card는 캔버스 · 지도 위에 뜬 카드' },
+        { name: 'fill', type: 'boolean', defaultValue: 'false', description: '부모 높이를 채우고 가운데에 — 빈 편집 칸 · 대화 칸' },
         { name: 'size', type: 'sm | md | lg', defaultValue: 'md' },
         { name: 'align', type: 'center | start', defaultValue: 'center' },
         { name: 'color', type: 'info | success | warning | error' },
@@ -72,7 +73,7 @@ export const Default: Story = {
 export const Variants: Story = {
   render: () => (
     <div className="ex-grid">
-      {(['plain', 'dashed', 'soft'] as const).map((variant) => (
+      {(['plain', 'dashed', 'soft', 'card'] as const).map((variant) => (
         <EmptyState
           key={variant}
           variant={variant}
@@ -149,3 +150,63 @@ export const Start: Story = {
     />
   ),
 };
+
+/** `variant="card"` — 캔버스 · 지도 위에 떠 있는 안내 카드(배경 격자 위) */
+export const OverCanvas: Story = {
+  render: () => (
+    <div
+      style={{
+        display: 'grid',
+        placeItems: 'center',
+        height: 320,
+        padding: 24,
+        borderRadius: 'var(--nw-radius-box)',
+        backgroundColor: 'var(--nw-surface)',
+        backgroundImage: 'radial-gradient(var(--nw-line-strong) 1px, transparent 1px)',
+        backgroundSize: '20px 20px',
+      }}
+    >
+      <EmptyState
+        variant="card"
+        size="sm"
+        style={{ maxWidth: 340 }}
+        icon={<Icon name="sticky-note" />}
+        title="빈 보드예요"
+        description="포스트잇이나 도형을 놓아 생각을 펼쳐 보세요."
+        actions={
+          <Button size="sm" color="primary">
+            포스트잇 놓기
+          </Button>
+        }
+      />
+    </div>
+  ),
+};
+
+/** `fill` — 고른 것이 없는 편집 칸. 칸 높이를 채우고 가운데에 놓인다 */
+export const FillPane: Story = {
+  render: () => (
+    <div
+      style={{
+        display: 'grid',
+        gridTemplateColumns: '180px minmax(0, 1fr)',
+        height: 300,
+        border: '1px solid var(--nw-line)',
+        borderRadius: 'var(--nw-radius-box)',
+        overflow: 'hidden',
+      }}
+    >
+      <div className="ex-p-4 ex-note" style={{ borderInlineEnd: '1px solid var(--nw-line)' }}>
+        메모 목록
+      </div>
+      <EmptyState
+        fill
+        size="sm"
+        icon={<Icon name="file-text" />}
+        title="메모를 골라 주세요"
+        description="목록에서 메모를 누르거나 ↑↓로 고르세요."
+      />
+    </div>
+  ),
+};
+
