@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from 'react';
-import { bounds, intersects, rectFromPoints, toWorld, useCanvasWheel, type Rect, type View, type ZoomRange } from '../shared/canvas';
+import { bounds, intersects, rectFromPoints, toWorld, useCanvasTouch, useCanvasWheel, type Rect, type View, type ZoomRange } from '../shared/canvas';
 import { handleEdges, resizeRect, roundRect, snapToRects, type Guide, type Handle } from '../shared/transform';
 import { GuideLines, TransformBox } from './transform-box';
 import { ElementBody, SlidePaper, elementBox, textStyle } from './presentation-slide';
@@ -8,7 +8,7 @@ import { SLIDE, describe, hasText, patchElements, type Deck, type Slide, type Sl
 /*
  * 프레젠테이션 캔버스 — 슬라이드 한 장과 그 위의 개체.
  * 포인터: 개체 끌기 = 옮기기(다른 개체 · 슬라이드의 변과 가운데에 붙는 안내선, Alt = 붙지 않기), 손잡이 = 크기(Shift = 비율 지키기, 그림은 반대),
- * 빈 곳 끌기 = 범위 선택, 스페이스 · 가운데 버튼 + 끌기 = 화면 이동, 두 번 누르기 = 글 고치기. 휠 = 이동, Ctrl · ⌘ + 휠 = 확대.
+ * 빈 곳 끌기 = 범위 선택, 스페이스 · 가운데 버튼 + 끌기 = 화면 이동, 두 번 누르기 = 글 고치기. 휠 · 두 손가락 = 이동, Ctrl · ⌘ + 휠 · 벌리기 = 확대.
  * 키보드는 레이아웃이 받는다(개체는 Tab으로 가는 버튼).
  */
 
@@ -99,6 +99,21 @@ export function PresentationCanvas({
   }, [editing]);
 
   useCanvasWheel(viewportRef, view, onView, { range: PRESENTATION_ZOOM });
+  /** 누르기 전에 고른 것 — 두 손가락으로 화면을 잡으면 돌려놓는다 */
+  const before = useRef(selected);
+  useCanvasTouch(
+    viewportRef,
+    view,
+    onView,
+    () => {
+      drag.current = null;
+      lastDown.current = null;
+      setPreview(null);
+      setPanning(false);
+      onSelect(before.current);
+    },
+    { range: PRESENTATION_ZOOM },
+  );
 
   /* 글을 마치면 그 개체로 포커스(그린 뒤) */
   useEffect(() => {
@@ -129,6 +144,7 @@ export function PresentationCanvas({
     if (target.closest('[data-ui], textarea')) return;
     const { sx, sy } = local(event);
     event.currentTarget.setPointerCapture(event.pointerId);
+    before.current = selected;
 
     if (spaceDown || event.button === 1) {
       event.preventDefault();
