@@ -617,6 +617,8 @@
   color: var(--nw-ink);
   opacity: 1;
   transition: opacity var(--nw-duration-base) var(--nw-ease-out);
+  /* 컨테이너는 root가 아니라 여기 — root의 칸도 좁으면 바뀐다 */
+  container: presentation-show / inline-size;
 
   @starting-style {
     opacity: 0;
@@ -630,7 +632,6 @@
   grid-template-columns: minmax(0, 1fr);
   width: 100%;
   height: 100%;
-  container: presentation-show / inline-size;
   background: var(--nw-canvas);
 }
 
@@ -895,5 +896,38 @@
 
   .presentation-show-root[data-presenter] .presentation-show-bar {
     justify-content: space-between;
+  }
+}
+
+/* 휴대폰 세로 — 지금 장 · 다음 장 · 메모를 한 줄로 쌓는다 */
+@container presentation-show (width <= 560px) {
+  .presentation-show-root[data-presenter] {
+    grid-template-areas:
+      'head'
+      'stage'
+      'side'
+      'bar';
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px;
+  }
+
+  .presentation-show-root[data-presenter] .presentation-show-stage {
+    max-height: 50dvh;
+    aspect-ratio: 16 / 9;
+  }
+
+  .presentation-show-next {
+    width: 50%;
+  }
+}
+
+@container presentation-show (width <= 360px) {
+  .presentation-show-bar {
+    gap: 0;
+  }
+
+  .presentation-show-count {
+    min-width: 40px;
   }
 }

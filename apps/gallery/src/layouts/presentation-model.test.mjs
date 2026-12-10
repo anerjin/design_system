@@ -22,7 +22,7 @@ import {
   talkSeconds,
 } from './presentation-model.ts';
 import { sampleDeck } from './presentation-data.ts';
-import { resizeRect, snapToRects } from '../shared/transform.ts';
+import { resizeRect, roundRect, snapToRects } from '../shared/transform.ts';
 
 let n = 0;
 const newId = (prefix) => `${prefix}-t${(n += 1)}`;
@@ -89,12 +89,18 @@ test('개체: 정렬(하나는 슬라이드에, 여럿은 서로에), 간격 같
   assert.equal(order(reorderElements(slide, ['a'], 'front')), 'bca');
   assert.equal(order(reorderElements(slide, ['c'], 'back')), 'cab');
   assert.equal(reorderElements(slide, ['c'], 'forward'), slide);
+  // 이미 맞았으면 그대로 — 되돌리기에 빈 단계가 생기지 않는다
+  const aligned = alignElements(slide, ['a', 'b', 'c'], 'top');
+  assert.equal(alignElements(aligned, ['a', 'b', 'c'], 'top'), aligned);
 });
 
 test('붙여넣기: 같은 자리면 비켜서, 다른 장이면 그 자리에', () => {
   const slide = slideOf(box('a', 40, 40));
   assert.equal(pasteElements(slide, slide.elements, newId).slide.elements[1].x, 64);
   assert.equal(pasteElements(slideOf(), slide.elements, newId).slide.elements[0].x, 40);
+  // 같은 것을 또 붙여도 앞서 붙인 것 위에 겹치지 않는다
+  const twice = pasteElements(pasteElements(slide, slide.elements, newId).slide, slide.elements, newId).slide;
+  assert.deepEqual(twice.elements.map((element) => element.x), [40, 64, 88]);
 });
 
 test('transform: 크기 바꾸기는 반대쪽이 제자리, 비율 지키기, 가장 작은 크기', () => {
@@ -103,6 +109,7 @@ test('transform: 크기 바꾸기는 반대쪽이 제자리, 비율 지키기, �
   assert.deepEqual(resizeRect(start, 'e', 30, 999), { x: 100, y: 100, w: 230, h: 100 });
   assert.deepEqual(resizeRect(start, 'se', 100, 0, { ratio: 2 }), { x: 100, y: 100, w: 300, h: 150 });
   assert.deepEqual(resizeRect(start, 'w', 999, 0, { min: 20 }), { x: 280, y: 100, w: 20, h: 100 });
+  assert.deepEqual(roundRect(resizeRect(start, 'w', 0.5, 0)), { x: 101, y: 100, w: 199, h: 100 });
 });
 
 test('transform: 안내선은 가까운 변 · 가운데에 붙고, 멀면 붙지 않는다', () => {

@@ -66,6 +66,10 @@ export function PresentationSlides({ deck, current, strip, idPrefix, listRef, on
   };
   const reorder = useReorder({ ids, onMove, name: nameOf, announce: onAnnounce });
   const templates = useMemo(() => TEMPLATES.map((item) => ({ ...item, slide: buildTemplate(item.id, newId) })), []);
+  const move = (id: string, to: number) => {
+    onMove(id, to);
+    onAnnounce(`${to + 1}번째로 옮겼어요. 전체 ${ids.length}장.`);
+  };
   const focus = (id: string) => requestAnimationFrame(() => document.getElementById(slideDomId(idPrefix, id))?.focus());
 
   const onKeyDown = (event: KeyboardEvent<HTMLElement>, id: string) => {
@@ -78,8 +82,7 @@ export function PresentationSlides({ deck, current, strip, idPrefix, listRef, on
       const to = index + step;
       if (to < 0 || to >= ids.length) return;
       if (event.ctrlKey || event.metaKey) {
-        onMove(id, to);
-        onAnnounce(`${to + 1}번째로 옮겼어요. 전체 ${ids.length}장.`);
+        move(id, to);
         focus(id);
       } else {
         onPick(ids[to]);
@@ -179,10 +182,10 @@ export function PresentationSlides({ deck, current, strip, idPrefix, listRef, on
                   <ContextMenuItem onClick={() => onDuplicate(slide.id)}>복제</ContextMenuItem>
                   <ContextMenuItem onClick={() => onToggleHidden(slide.id)}>{slide.hidden ? '발표할 때 보이기' : '발표할 때 숨기기'}</ContextMenuItem>
                   <ContextMenuSeparator />
-                  <ContextMenuItem disabled={index === 0} onClick={() => onMove(slide.id, index - 1)}>
+                  <ContextMenuItem disabled={index === 0} onClick={() => move(slide.id, index - 1)}>
                     앞으로 옮기기
                   </ContextMenuItem>
-                  <ContextMenuItem disabled={index === ids.length - 1} onClick={() => onMove(slide.id, index + 1)}>
+                  <ContextMenuItem disabled={index === ids.length - 1} onClick={() => move(slide.id, index + 1)}>
                     뒤로 옮기기
                   </ContextMenuItem>
                   <ContextMenuSeparator />

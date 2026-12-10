@@ -337,10 +337,15 @@ export function showStart(deck: Deck, id: string): number {
 
 /* ---- 개체 바꾸기(한 장 안) ---------------------------------------------------------- */
 
-export const patchElements = (slide: Slide, ids: readonly string[], change: (element: SlideElement) => ElementPatch): Slide => ({
-  ...slide,
-  elements: slide.elements.map((element) => (ids.includes(element.id) ? ({ ...element, ...change(element) } as SlideElement) : element)),
-});
+/** 바뀐 값이 없으면 같은 slide를 돌려준다 — 되돌리기에 빈 단계가 남지 않게 */
+export function patchElements(slide: Slide, ids: readonly string[], change: (element: SlideElement) => ElementPatch): Slide {
+  const elements = slide.elements.map((element) => {
+    if (!ids.includes(element.id)) return element;
+    const next = { ...element, ...change(element) } as SlideElement;
+    return (Object.keys(next) as (keyof SlideElement)[]).every((key) => next[key] === element[key]) ? element : next;
+  });
+  return elements.every((element, index) => element === slide.elements[index]) ? slide : { ...slide, elements };
+}
 
 export const addElements = (slide: Slide, elements: SlideElement[]): Slide => ({ ...slide, elements: [...slide.elements, ...elements] });
 
@@ -349,10 +354,10 @@ export const removeElements = (slide: Slide, ids: readonly string[]): Slide => (
   elements: slide.elements.filter((element) => !ids.includes(element.id)),
 });
 
-/** 붙여넣기 · 복제 — 같은 자리에 있으면 24px 비켜서 */
+/** 붙여넣기 · 복제 — 같은 자리에 있으면 빈 자리가 나올 때까지 24px씩 비켜서 */
 export function pasteElements(slide: Slide, elements: readonly SlideElement[], newId: MakeId): { slide: Slide; ids: string[] } {
-  const taken = elements.some((element) => slide.elements.some((item) => item.x === element.x && item.y === element.y));
-  const shift = taken ? 24 : 0;
+  let shift = 0;
+  while (elements.some((element) => slide.elements.some((item) => item.x === element.x + shift && item.y === element.y + shift))) shift += 24;
   const copies = elements.map((element) => {
     const copy = copyElement(element, newId);
     return { ...copy, x: copy.x + shift, y: copy.y + shift };

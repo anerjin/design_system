@@ -81,7 +81,10 @@ function SlideProps({ deck, slide, onDeckMode, onSlide }: InspectorProps) {
   const transitionId = useId();
   return (
     <>
-      <h2 className="presentation-inspector-title">슬라이드</h2>
+      {/* 서랍 안에서 개체를 지우면 여기로 포커스가 온다 */}
+      <h2 className="presentation-inspector-title" tabIndex={-1}>
+        슬라이드
+      </h2>
       <InspectorSection title="배경">
         {/* 견본이 문서와 같은 모드의 색으로 보이게 */}
         <div data-nw-mode={deck.mode} className="presentation-swatches">

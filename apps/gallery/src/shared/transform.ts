@@ -43,6 +43,12 @@ export function resizeRect(start: Rect, handle: Handle, dx: number, dy: number, 
   };
 }
 
+/** 정수 좌표로. 폭이 아니라 변을 반올림해서 움직이지 않은 변은 제자리에 남는다 */
+export function roundRect({ x, y, w, h }: Rect): Rect {
+  const [left, top] = [Math.round(x), Math.round(y)];
+  return { x: left, y: top, w: Math.round(x + w) - left, h: Math.round(y + h) - top };
+}
+
 /** 안내선 한 줄 — x축 선은 세로선(at = x), from~to는 선이 뻗는 범위 */
 export interface Guide {
   axis: 'x' | 'y';

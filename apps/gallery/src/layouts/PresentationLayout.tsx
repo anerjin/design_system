@@ -133,9 +133,15 @@ export function PresentationLayout() {
   const size = useElementSize(viewportRef, { width: 0, height: 0 });
 
   /** 되돌리기로 사라진 슬라이드 · 개체는 고른 것에서 빠진다 */
-  const slide = deck.slides.find((item) => item.id === currentRaw) ?? deck.slides[0];
+  const found = deck.slides.findIndex((item) => item.id === currentRaw);
+  /** 보던 장이 사라지면 그 앞 장 — 새 장은 보던 장 바로 뒤에 들어가므로 되돌리면 보던 장으로 온다 */
+  const lastIndex = useRef(0);
+  useEffect(() => {
+    if (found >= 0) lastIndex.current = found;
+  }, [found]);
+  const index = found >= 0 ? found : Math.min(deck.slides.length - 1, Math.max(0, lastIndex.current - 1));
+  const slide = deck.slides[index];
   const current = slide.id;
-  const index = deck.slides.indexOf(slide);
   const selected = selectedRaw.filter((id) => slide.elements.some((element) => element.id === id));
   const selectedElements = slide.elements.filter((element) => selected.includes(element.id));
 
@@ -162,6 +168,14 @@ export function PresentationLayout() {
   const focusElement = (id: string) => requestAnimationFrame(() => document.getElementById(elementDomId(uid, id))?.focus({ preventScroll: true }));
   const focusCanvas = () => requestAnimationFrame(() => viewportRef.current?.focus({ preventScroll: true }));
   const focusSlide = (id: string) => requestAnimationFrame(() => document.getElementById(slideDomId(uid, id))?.focus());
+  /** 장을 넘기거나 되돌려서 포커스가 있던 것이 사라져도 단축키가 이어지게 — 목록에 있었으면 지금 장, 아니면 캔버스 */
+  const keepFocus = () => {
+    const inList = listRef.current?.contains(document.activeElement);
+    requestAnimationFrame(() => {
+      if (inList) listRef.current?.querySelector<HTMLElement>('[aria-current]')?.focus();
+      else if (document.activeElement === document.body) viewportRef.current?.focus({ preventScroll: true });
+    });
+  };
 
   /* ---- 슬라이드 ----------------------------------------------------------- */
   const pick = (id: string) => {
@@ -174,7 +188,9 @@ export function PresentationLayout() {
   };
   const step = (by: number) => {
     const target = deck.slides[index + by];
-    if (target) pick(target.id);
+    if (!target) return;
+    pick(target.id);
+    keepFocus();
   };
   const open = (id: string) => {
     setCurrent(id);
@@ -212,12 +228,15 @@ export function PresentationLayout() {
     history.commit((value) => patchSlide(value, id, () => ({ hidden })), hidden ? '슬라이드 숨기기' : '슬라이드 보이기');
     announce(hidden ? '발표할 때 건너뛰어요.' : '발표할 때 보여요.');
   };
-  const reorderSlide = (id: string, to: number) => history.commit((value) => moveSlide(value, id, to), '슬라이드 순서');
+  const reorderSlide = (id: string, to: number) => {
+    history.commit((value) => moveSlide(value, id, to), '슬라이드 순서');
+    keepFocus();
+  };
 
   /* ---- 개체 ------------------------------------------------------------- */
   const commitSlide = useCallback(
     (next: Slide, label: string, message?: string, merge?: string) => {
-      history.commit((value) => ({ ...value, slides: value.slides.map((item) => (item.id === next.id ? (next === item ? item : next) : item)) }), label, { merge });
+      history.commit((value) => (value.slides.includes(next) ? value : { ...value, slides: value.slides.map((item) => (item.id === next.id ? next : item)) }), label, { merge });
       if (message) announce(message);
     },
     [announce, history.commit],
@@ -241,7 +260,9 @@ export function PresentationLayout() {
     commitSlide(removeElements(slide, ids), '지우기', `${ids.length}개를 지웠어요. Ctrl+Z로 되돌릴 수 있어요.`);
     setSelected([]);
     setEditing(null);
-    focusCanvas();
+    // 서랍이 열려 있으면 캔버스는 inert라 서랍 안의 제목으로
+    if (compact && panelOpen) requestAnimationFrame(() => rootRef.current?.querySelector<HTMLElement>('.presentation-inspector-title')?.focus());
+    else focusCanvas();
   };
   const paste = (elements: SlideElement[], label: string) => {
     if (!elements.length) return;
@@ -268,12 +289,14 @@ export function PresentationLayout() {
     const label = history.undo();
     if (!label) return;
     setEditing(null);
+    keepFocus();
     announce(`되돌렸어요 — ${label}`);
   };
   const doRedo = () => {
     const label = history.redo();
     if (!label) return;
     setEditing(null);
+    keepFocus();
     announce(`다시 했어요 — ${label}`);
   };
 
@@ -292,10 +315,10 @@ export function PresentationLayout() {
 
   /* ---- 키보드 ------------------------------------------------------------ */
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.nativeEvent.isComposing || event.keyCode === 229 || show) return;
+    if (event.nativeEvent.isComposing || event.keyCode === 229 || show || help) return;
     if (isTypingTarget(event.target)) return;
     const target = event.target as HTMLElement;
-    const inCanvas = Boolean(viewportRef.current?.contains(target));
+    const inCanvas = Boolean(viewportRef.current?.contains(target)) && !target.closest('[data-ui]');
     const mod = event.ctrlKey || event.metaKey;
     const key = event.key.toLowerCase();
 
@@ -319,7 +342,8 @@ export function PresentationLayout() {
         clipboard.current = selectedElements;
         if (key === 'x') remove(selected);
         else announce(`${selected.length}개를 복사했어요.`);
-      } else if (key === 'v' && inCanvas) {
+      } else if (key === 'v' && clipboard.current.length) {
+        // 목록에서 다른 장을 고른 뒤에도 붙는다
         event.preventDefault();
         paste(clipboard.current, '붙여넣기');
       }
@@ -370,7 +394,7 @@ export function PresentationLayout() {
     const arrow = arrows[event.key];
     if (arrow) {
       event.preventDefault();
-      if (targets.length) commitSlide(patchElements(slide, targets, (element) => ({ x: element.x + arrow[0], y: element.y + arrow[1] })), '옮기기');
+      if (targets.length) commitSlide(patchElements(slide, targets, (element) => ({ x: element.x + arrow[0], y: element.y + arrow[1] })), '옮기기', undefined, `nudge:${targets.join()}`);
       else step(event.key === 'ArrowDown' || event.key === 'ArrowRight' ? 1 : -1);
     } else if (event.key === 'Escape') {
       if (!selected.length) return;

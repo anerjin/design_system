@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from 'react';
 import { bounds, intersects, rectFromPoints, toWorld, useCanvasWheel, type Rect, type View, type ZoomRange } from '../shared/canvas';
-import { handleEdges, resizeRect, snapToRects, type Guide, type Handle } from '../shared/transform';
+import { handleEdges, resizeRect, roundRect, snapToRects, type Guide, type Handle } from '../shared/transform';
 import { GuideLines, TransformBox } from './transform-box';
 import { ElementBody, SlidePaper, elementBox, textStyle } from './presentation-slide';
 import { SLIDE, describe, hasText, patchElements, type Deck, type Slide, type SlideElement } from './presentation-model';
@@ -23,15 +23,15 @@ type Drag =
   | { kind: 'pan'; sx: number; sy: number; view: View }
   | { kind: 'move'; sx: number; sy: number; ids: string[]; box: Rect }
   | { kind: 'resize'; sx: number; sy: number; id: string; handle: Handle; start: Rect; image: boolean }
-  | { kind: 'marquee'; wx: number; wy: number; base: string[] };
+  | { kind: 'marquee'; wx: number; wy: number; base: string[] }
+  /** 누르기만 — Shift로 고른 것에서 뺐을 때. 이어서 오는 포커스가 다시 고르지 않게 */
+  | { kind: 'press' };
 
 type Preview =
   | { kind: 'move'; ids: string[]; dx: number; dy: number; guides: Guide[] }
   | { kind: 'resize'; id: string; rect: Rect; guides: Guide[] }
   | { kind: 'marquee'; rect: Rect }
   | null;
-
-const roundRect = (rect: Rect): Rect => ({ x: Math.round(rect.x), y: Math.round(rect.y), w: Math.round(rect.w), h: Math.round(rect.h) });
 
 export const elementDomId = (prefix: string, id: string) => `${prefix}-el-${id}`;
 
@@ -150,7 +150,7 @@ export function PresentationCanvas({
       else if (!selected.includes(id)) next = [id];
       onSelect(next);
       const box = bounds(slide.elements.filter((item) => next.includes(item.id)));
-      if (next.includes(id) && box) drag.current = { kind: 'move', sx, sy, ids: next, box };
+      drag.current = next.includes(id) && box ? { kind: 'move', sx, sy, ids: next, box } : { kind: 'press' };
       return;
     }
     // 빈 곳 — 범위 선택. 포커스는 캔버스로(단축키가 계속 닿게)

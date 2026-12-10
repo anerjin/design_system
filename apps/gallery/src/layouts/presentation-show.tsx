@@ -49,7 +49,7 @@ export function PresentationShow({ deck, start, presenter: startPresenter, onClo
   /* 지난 시간 — 쌓인 초 + 지금 구간 */
   const now = useNow(1000);
   const [timer, setTimer] = useState({ kept: 0, since: Date.now() as number | null });
-  const elapsed = Math.max(0, Math.floor((timer.kept + (timer.since === null ? 0 : now - timer.since)) / 1000));
+  const elapsed = Math.max(0, Math.floor((timer.kept + (timer.since === null ? 0 : Math.max(0, now - timer.since))) / 1000));
 
   const ended = at.index >= slides.length;
   const slide = ended ? null : slides[at.index];
@@ -132,7 +132,18 @@ export function PresentationShow({ deck, start, presenter: startPresenter, onClo
 
   const control = (label: string, icon: IconName, keys: string[], onClick: () => void, pressed?: boolean) => (
     <Tooltip placement="top" content={<TooltipShortcut label={label} keys={keys} />}>
-      <Button size="sm" variant="ghost" shape="square" aria-label={label} aria-pressed={pressed} onClick={onClick}>
+      <Button
+        size="sm"
+        variant="ghost"
+        shape="square"
+        aria-label={label}
+        aria-pressed={pressed}
+        onClick={(event) => {
+          onClick();
+          // 마우스로 눌렀으면 포커스를 슬라이드로 — 버튼에 남으면 막대가 사라지지 않고 Space가 다음 장 대신 그 버튼을 또 누른다
+          if (event.detail > 0) stageRef.current?.focus();
+        }}
+      >
         <Icon name={icon} size={17} />
       </Button>
     </Tooltip>
