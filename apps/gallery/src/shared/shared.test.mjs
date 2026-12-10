@@ -9,6 +9,8 @@ import { newId } from './ids.ts';
 import { applyTextFormat, insertTextBlock, toggleTask, continueList } from './textFormat.ts';
 import { moveWithin } from './reorder.ts';
 import { layoutLanes } from './lanes.ts';
+import { bounds, clampZoom, fitView, rectFromPoints, revealView, toWorld, zoomAt } from './canvas.ts';
+import { commitStep, moveToStep, sealStep, startHistory } from './history.ts';
 
 test('달력 날: startOfDay · addDays(달 · 해 넘김) · toISO/fromISO(현지 날짜, 없는 날은 null) · dayText', () => {
   const day = startOfDay(new Date(2026, 11, 31, 18, 45));
@@ -186,4 +188,48 @@ test('하루 안의 시각: 오전/오후 · 자정 · 범위 줄임', () => {
   assert.equal(minuteSpan(9 * 60, 11 * 60 + 30), '오전 9:00 – 11:30');
   assert.equal(minuteSpan(11 * 60, 13 * 60), '오전 11:00 – 오후 1:00');
   assert.equal(minuteSpan(22 * 60, 24 * 60), '오후 10:00 – 자정');
+});
+
+test('canvas: 확대해도 누른 자리가 그대로, 모두 보기, 보이게 옮기기', () => {
+  const view = { x: 10, y: -20, zoom: 1 };
+  const before = toWorld(view, 200, 100);
+  const next = zoomAt(view, 2, 200, 100);
+  assert.equal(next.zoom, 2);
+  assert.deepEqual(toWorld(next, 200, 100), before);
+  assert.equal(clampZoom(99), 3);
+  assert.equal(clampZoom(0.01, { min: 0.1, max: 8 }), 0.1);
+
+  assert.equal(bounds([]), null);
+  const box = bounds([{ x: 0, y: 0, w: 100, h: 50 }, { x: 300, y: 150, w: 100, h: 50 }]);
+  assert.deepEqual(box, { x: 0, y: 0, w: 400, h: 200 });
+  const fit = fitView(box, 496, 600);
+  assert.equal(fit.zoom, 1);
+  assert.deepEqual([fit.x, fit.y], [48, 200]);
+  assert.equal(fitView({ x: 0, y: 0, w: 10, h: 10 }, 1000, 1000).zoom, 1.25);
+
+  const shown = { x: 0, y: 0, zoom: 1 };
+  assert.equal(revealView(shown, { x: 100, y: 100, w: 50, h: 50 }, 800, 600), shown);
+  assert.deepEqual(revealView(shown, { x: 900, y: 100, w: 50, h: 50 }, 800, 600), { x: -214, y: 0, zoom: 1 });
+  assert.deepEqual(rectFromPoints(10, 10, 4, 30), { x: 4, y: 10, w: 6, h: 20 });
+});
+
+test('history: 되돌린 뒤 바꾸면 앞으로의 단계를 버리고, 같은 열쇠는 한 단계로, 한도', () => {
+  let state = startHistory('a');
+  state = commitStep(state, 'b', '둘');
+  state = commitStep(state, 'c', '셋');
+  assert.equal(commitStep(state, 'c', '같은 값'), state);
+  state = commitStep(moveToStep(state, 1), 'd', '넷');
+  assert.deepEqual(state.steps.map((step) => step.value), ['a', 'b', 'd']);
+  assert.equal(moveToStep(state, 9), state);
+
+  state = commitStep(state, 'e', '크기', { merge: 'size' });
+  state = commitStep(state, 'f', '크기', { merge: 'size' });
+  assert.deepEqual(state.steps.map((step) => step.value), ['a', 'b', 'd', 'f']);
+  state = commitStep(sealStep(state), 'g', '크기', { merge: 'size' });
+  assert.equal(state.steps.length, 5);
+
+  for (let i = 0; i < 10; i += 1) state = commitStep(state, i, '많이', { limit: 4 });
+  assert.equal(state.steps.length, 5);
+  assert.equal(state.index, 4);
+  assert.equal(state.steps[4].value, 9);
 });

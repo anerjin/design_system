@@ -1,8 +1,9 @@
 import type { IconName } from '@neowave/core';
+import { snapTo } from '../shared/canvas';
 
 /*
  * 화이트보드(NW-L-WHITEBOARD) — 보드 데이터와 순수 계산(React 없음).
- * 좌표는 보드(월드) 좌표 px. 화면 좌표 = 월드 × zoom + pan.
+ * 좌표는 보드(월드) 좌표 px. 화면 계산은 shared/canvas, 되돌리기는 shared/history.
  */
 
 export type ShapeKind = 'sticky' | 'text' | 'rect' | 'ellipse' | 'diamond';
@@ -32,23 +33,7 @@ export interface Board {
   links: BoardLink[];
 }
 
-export interface View {
-  /** 화면 좌표의 이동 */
-  x: number;
-  y: number;
-  zoom: number;
-}
-
-export interface Rect {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-}
-
 export const GRID = 8;
-export const MIN_ZOOM = 0.25;
-export const MAX_ZOOM = 3;
 export const MIN_SIZE = 40;
 
 export const KIND: Record<ShapeKind, { label: string; icon: IconName; size: [number, number]; tone: Tone }> = {
@@ -82,59 +67,12 @@ export const TOOLS: { tool: Tool; label: string; icon: IconName; key: string }[]
 
 export const isShapeTool = (tool: Tool): tool is ShapeKind => tool in KIND;
 
-export const snap = (value: number) => Math.round(value / GRID) * GRID;
-export const clampZoom = (zoom: number) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Math.round(zoom * 100) / 100));
+export const snap = (value: number) => snapTo(value, GRID);
 
 /** 이름표 — 화면 낭독기와 개체 목록 */
 export function describe(item: BoardItem) {
   const text = item.text.trim().replace(/\s+/g, ' ');
   return text ? `${KIND[item.kind].label} "${text.length > 40 ? `${text.slice(0, 40)}…` : text}"` : `빈 ${KIND[item.kind].label}`;
-}
-
-export const toWorld = (view: View, sx: number, sy: number) => ({ x: (sx - view.x) / view.zoom, y: (sy - view.y) / view.zoom });
-
-/** 화면의 한 점(sx, sy)을 고정한 채 zoom을 바꾼다 */
-export function zoomAt(view: View, zoom: number, sx: number, sy: number): View {
-  const next = clampZoom(zoom);
-  const world = toWorld(view, sx, sy);
-  return { zoom: next, x: sx - world.x * next, y: sy - world.y * next };
-}
-
-export function bounds(items: Rect[]): Rect | null {
-  if (!items.length) return null;
-  const x = Math.min(...items.map((item) => item.x));
-  const y = Math.min(...items.map((item) => item.y));
-  const right = Math.max(...items.map((item) => item.x + item.w));
-  const bottom = Math.max(...items.map((item) => item.y + item.h));
-  return { x, y, w: right - x, h: bottom - y };
-}
-
-/** 보이는 영역(width × height)에 rect가 다 들어가게 */
-export function fitView(rect: Rect | null, width: number, height: number, padding = 48): View {
-  if (!rect || width <= 0 || height <= 0) return { x: width / 2, y: height / 2, zoom: 1 };
-  const zoom = clampZoom(Math.min(1.25, (width - padding * 2) / rect.w, (height - padding * 2) / rect.h));
-  return { zoom, x: (width - rect.w * zoom) / 2 - rect.x * zoom, y: (height - rect.h * zoom) / 2 - rect.y * zoom };
-}
-
-/** rect가 화면 안에 들어오게만 옮긴다(zoom 그대로) */
-export function revealView(view: View, rect: Rect, width: number, height: number, margin = 64): View {
-  const left = rect.x * view.zoom + view.x;
-  const top = rect.y * view.zoom + view.y;
-  const right = left + rect.w * view.zoom;
-  const bottom = top + rect.h * view.zoom;
-  let dx = 0;
-  let dy = 0;
-  if (left < margin) dx = margin - left;
-  else if (right > width - margin) dx = width - margin - right;
-  if (top < margin) dy = margin - top;
-  else if (bottom > height - margin) dy = height - margin - bottom;
-  return dx || dy ? { ...view, x: view.x + dx, y: view.y + dy } : view;
-}
-
-export const intersects = (a: Rect, b: Rect) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
-
-export function normalize(x1: number, y1: number, x2: number, y2: number): Rect {
-  return { x: Math.min(x1, x2), y: Math.min(y1, y2), w: Math.abs(x2 - x1), h: Math.abs(y2 - y1) };
 }
 
 /** 가운데에서 (dx, dy) 쪽으로 나간 선이 상자 테두리와 만나는 점 */
@@ -213,29 +151,6 @@ export function duplicate(board: Board, ids: string[], newId: (prefix: string) =
     .map((link) => ({ id: newId('link'), from: map.get(link.from)!, to: map.get(link.to)! }));
   return { board: { items: [...board.items, ...copies], links: [...board.links, ...links] }, ids: copies.map((item) => item.id) };
 }
-
-/* ---- 되돌리기 ------------------------------------------------------------------ */
-
-export interface History {
-  past: Board[];
-  present: Board;
-  future: Board[];
-}
-
-export const HISTORY_LIMIT = 100;
-
-export const commit = (history: History, next: Board): History =>
-  next === history.present ? history : { past: [...history.past, history.present].slice(-HISTORY_LIMIT), present: next, future: [] };
-
-export const undo = (history: History): History =>
-  history.past.length
-    ? { past: history.past.slice(0, -1), present: history.past[history.past.length - 1], future: [history.present, ...history.future] }
-    : history;
-
-export const redo = (history: History): History =>
-  history.future.length
-    ? { past: [...history.past, history.present], present: history.future[0], future: history.future.slice(1) }
-    : history;
 
 /* ---- 샘플 보드: 가입 흐름 기획 회의 ---------------------------------------------- */
 

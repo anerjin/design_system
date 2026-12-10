@@ -1,0 +1,91 @@
+/* 편집기 머리줄(editor-bar.tsx) — 이름 · 상태 | 되돌리기 | 가운데 | 동작 버튼. 자기 폭(@container editor-bar)에 반응한다. */
+.editor-bar {
+  container: editor-bar / inline-size;
+  flex: none;
+  background: var(--nw-surface);
+  border-bottom: var(--nw-divider-width) solid var(--nw-divider-color);
+}
+
+.editor-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 8px 12px;
+}
+
+.editor-bar-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 1 280px;
+  min-width: 0;
+  color: var(--nw-ink-muted);
+}
+
+.editor-bar-icon {
+  flex: none;
+}
+
+.editor-bar-input {
+  min-width: 0;
+  font-weight: var(--nw-weight-medium);
+}
+
+.editor-bar-title {
+  overflow: hidden;
+  color: var(--nw-ink);
+  font-size: var(--nw-text-sm);
+  font-weight: var(--nw-weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.editor-bar-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  white-space: nowrap;
+}
+
+.editor-bar-group,
+.editor-bar-center,
+.editor-bar-end {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+
+.editor-bar-center {
+  margin-inline-start: auto;
+}
+
+.editor-bar-end {
+  margin-inline-start: auto;
+}
+
+@container editor-bar (width <= 560px) {
+  .editor-bar-row {
+    gap: 4px;
+    padding-inline: 8px;
+  }
+
+  .editor-bar-icon,
+  .editor-bar-status {
+    display: none;
+  }
+
+  /* 버튼은 아이콘만 — 이름은 화면 낭독기에 남긴다 */
+  .editor-bar-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

@@ -1,7 +1,7 @@
 /* 화이트보드 (NW-L-WHITEBOARD) — 모든 규칙은 .whiteboard-… 아래, 토큰만.
  *
  * 구성: .whiteboard(루트, 컨테이너 whiteboard)
- *   > .whiteboard-bar        보드 이름 · 되돌리기 · 함께 보는 사람 · 링크 복사 · 개체 목록 · 메뉴 · 단축키
+ *   > EditorBar              보드 이름 · 되돌리기 · 함께 보는 사람 · 링크 복사 · 개체 목록 · 메뉴 · 단축키
  *   > .whiteboard-body       .whiteboard-stage(캔버스 + 떠 있는 막대) | .whiteboard-side(개체 목록)
  * 캔버스: .whiteboard-viewport(점 격자, 포인터) > .whiteboard-world(translate + scale) > 연결선 SVG · 개체 · 동료 커서.
  * 격자는 배경이라 world가 아니라 viewport가 --whiteboard-x/y/zoom으로 그린다.
@@ -11,7 +11,6 @@
  */
 
 .whiteboard {
-  --_bar-h: 52px;
   --_side-w: 264px;
   --_grid: 24px;
 
@@ -28,42 +27,7 @@
   border-top: var(--nw-divider-width) solid var(--nw-divider-color);
 }
 
-/* ---- 위 막대 ---------------------------------------------------------- */
-.whiteboard-bar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: var(--_bar-h);
-  padding: 8px 12px;
-  background: var(--nw-surface);
-  border-bottom: var(--nw-divider-width) solid var(--nw-divider-color);
-}
-
-.whiteboard-name {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex: 0 1 280px;
-  min-width: 0;
-  color: var(--nw-ink-muted);
-}
-
-.whiteboard-name-input {
-  min-width: 0;
-  font-weight: var(--nw-weight-medium);
-}
-
-.whiteboard-bar-group,
-.whiteboard-bar-end {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.whiteboard-bar-end {
-  margin-inline-start: auto;
-}
-
+/* 위 막대는 공용 editor-bar.css */
 .whiteboard-people {
   margin-inline-end: 4px;
 }
@@ -425,7 +389,6 @@
 
 /* ---- 떠 있는 막대 ------------------------------------------------------- */
 .whiteboard-toolbar,
-.whiteboard-zoom,
 .whiteboard-selection-bar {
   display: flex;
   align-items: center;
@@ -463,11 +426,6 @@
   right: 16px;
   bottom: 16px;
   z-index: 2;
-}
-
-.whiteboard-zoom-value {
-  min-width: 3.5rem;
-  font-variant-numeric: tabular-nums;
 }
 
 .whiteboard-status {
@@ -666,24 +624,8 @@
 }
 
 @container whiteboard (width <= 560px) {
-  .whiteboard-bar {
-    gap: 4px;
-    padding-inline: 8px;
-  }
-
-  .whiteboard-name > :first-child,
   .whiteboard-people {
     display: none;
-  }
-
-  /* 링크 복사는 아이콘만 — 이름은 화면 낭독기에 남긴다 */
-  .whiteboard-share-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
   }
 
   .whiteboard-toolbar {

@@ -3,7 +3,7 @@ import { Badge, Button, EmptyState, Icon, Swatch, SwatchGroup, Tooltip, TooltipS
 import { KIND, TONES, TOOLS, describe, isShapeTool, type BoardItem, type ShapeKind, type Tone, type Tool } from './whiteboard-model';
 
 /*
- * 화이트보드의 떠 있는 막대들 — 도구(아래 가운데), 확대/축소(아래 오른쪽), 선택 막대(고른 것 위), 개체 목록(옆 칸).
+ * 화이트보드의 떠 있는 막대들 — 도구(아래 가운데), 선택 막대(고른 것 위), 개체 목록(옆 칸).
  * 모두 data-ui라서 캔버스의 포인터 처리(선택·끌기)가 닿지 않는다.
  */
 
@@ -38,43 +38,6 @@ export function WhiteboardToolbar({
           </Button>
         </Tooltip>
       ))}
-    </div>
-  );
-}
-
-export function WhiteboardZoom({
-  zoom,
-  onZoom,
-  onReset,
-  onFit,
-}: {
-  zoom: number;
-  onZoom: (factor: number) => void;
-  onReset: () => void;
-  onFit: () => void;
-}) {
-  return (
-    <div className="whiteboard-zoom" data-ui role="group" aria-label="확대/축소">
-      <Tooltip placement="top" content={<TooltipShortcut label="축소" keys={['−']} />}>
-        <Button size="sm" variant="ghost" shape="square" aria-label="축소" aria-keyshortcuts="-" onClick={() => onZoom(1 / 1.25)}>
-          <Icon name="zoom-out" size={16} />
-        </Button>
-      </Tooltip>
-      <Tooltip placement="top" content={<TooltipShortcut label="100%로" keys={['0']} />}>
-        <Button size="sm" variant="ghost" className="whiteboard-zoom-value" aria-label={`지금 ${Math.round(zoom * 100)}% — 100%로`} onClick={onReset}>
-          {Math.round(zoom * 100)}%
-        </Button>
-      </Tooltip>
-      <Tooltip placement="top" content={<TooltipShortcut label="확대" keys={['+']} />}>
-        <Button size="sm" variant="ghost" shape="square" aria-label="확대" aria-keyshortcuts="+" onClick={() => onZoom(1.25)}>
-          <Icon name="zoom-in" size={16} />
-        </Button>
-      </Tooltip>
-      <Tooltip placement="top" content={<TooltipShortcut label="모두 보기" keys={['Shift', '1']} />}>
-        <Button size="sm" variant="ghost" shape="square" aria-label="모두 보기" aria-keyshortcuts="Shift+1" onClick={onFit}>
-          <Icon name="maximize" size={16} />
-        </Button>
-      </Tooltip>
     </div>
   );
 }

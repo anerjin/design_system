@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from 'react';
+import { intersects, rectFromPoints, toWorld, useCanvasWheel, type Rect, type View } from '../shared/canvas';
 import { newId } from '../shared/ids';
 import {
   KIND,
@@ -6,21 +7,15 @@ import {
   addItems,
   addLink,
   describe,
-  intersects,
   isShapeTool,
   linkEnds,
   moveItems,
-  normalize,
   patchItems,
   snap,
-  toWorld,
-  zoomAt,
   type Board,
   type BoardItem,
-  type Rect,
   type ShapeKind,
   type Tool,
-  type View,
 } from './whiteboard-model';
 
 /*
@@ -57,8 +52,10 @@ export interface WhiteboardCanvasProps {
   onSelect: (ids: string[]) => void;
   editing: string | null;
   onEdit: (id: string | null) => void;
-  /** 되돌리기 기록에 남는 바꾸기 + 알릴 말 */
-  onCommit: (next: Board, message?: string) => void;
+  /** 되돌리기 기록에 남는 바꾸기 — 단계 이름 + 알릴 말 */
+  onCommit: (next: Board, label: string, message?: string) => void;
+  /** 바꾼 것 없이 알리기만 */
+  onAnnounce: (message: string) => void;
   /** 스페이스를 누르고 있는 동안 끌면 화면 이동 */
   spaceDown: boolean;
   viewportRef: RefObject<HTMLDivElement>;
@@ -84,6 +81,7 @@ export function WhiteboardCanvas({
   editing,
   onEdit,
   onCommit,
+  onAnnounce,
   spaceDown,
   viewportRef,
   idPrefix,
@@ -95,32 +93,13 @@ export function WhiteboardCanvas({
   const [panning, setPanning] = useState(false);
   const lastDown = useRef<{ id: string; at: number } | null>(null);
   const refocus = useRef<string | null>(null);
-  const viewRef = useRef(view);
-  viewRef.current = view;
   /** 지금 열린 글 고치기 — Escape 뒤 blur가 한 번 더 저장하지 않게 */
   const editSession = useRef<string | null>(editing);
   useEffect(() => {
     editSession.current = editing;
   }, [editing]);
 
-  /* 휠: 이동, Ctrl·⌘ + 휠: 확대/축소 — 페이지 스크롤을 막아야 해서 passive가 아닌 리스너 */
-  useEffect(() => {
-    const viewport = viewportRef.current;
-    if (!viewport) return;
-    const onWheel = (event: WheelEvent) => {
-      if ((event.target as Element).closest('textarea')) return;
-      event.preventDefault();
-      const current = viewRef.current;
-      if (event.ctrlKey || event.metaKey) {
-        const box = viewport.getBoundingClientRect();
-        onView(zoomAt(current, current.zoom * Math.exp(-event.deltaY * 0.0015), event.clientX - box.left, event.clientY - box.top));
-      } else {
-        onView({ ...current, x: current.x - event.deltaX, y: current.y - event.deltaY });
-      }
-    };
-    viewport.addEventListener('wheel', onWheel, { passive: false });
-    return () => viewport.removeEventListener('wheel', onWheel);
-  }, [viewportRef, onView]);
+  useCanvasWheel(viewportRef, view, onView);
 
   /* 새로 만든 개체로 포커스(그린 뒤) */
   useEffect(() => {
@@ -216,14 +195,14 @@ export function WhiteboardCanvas({
         break;
       }
       case 'marquee': {
-        const rect = normalize(current.wx, current.wy, world.x, world.y);
+        const rect = rectFromPoints(current.wx, current.wy, world.x, world.y);
         setPreview({ kind: 'marquee', rect });
         const inside = board.items.filter((item) => intersects(rect, item)).map((item) => item.id);
         onSelect([...new Set([...current.base, ...inside])]);
         break;
       }
       case 'create':
-        setPreview({ kind: 'create', shape: current.shape, rect: normalize(snap(current.wx), snap(current.wy), snap(world.x), snap(world.y)) });
+        setPreview({ kind: 'create', shape: current.shape, rect: rectFromPoints(snap(current.wx), snap(current.wy), snap(world.x), snap(world.y)) });
         break;
       case 'resize': {
         const w = Math.max(MIN_SIZE, snap(current.start.w + (sx - current.sx) / view.zoom));
@@ -245,14 +224,14 @@ export function WhiteboardCanvas({
     const shown = preview;
     finishDrag(event);
     if (current.kind === 'move' && shown?.kind === 'move') {
-      onCommit(moveItems(board, current.ids, shown.dx, shown.dy), `${current.ids.length}개를 옮겼어요.`);
+      onCommit(moveItems(board, current.ids, shown.dx, shown.dy), '옮기기', `${current.ids.length}개를 옮겼어요.`);
     } else if (current.kind === 'resize' && shown?.kind === 'resize') {
-      onCommit(patchItems(board, [current.id], () => ({ w: shown.rect.w, h: shown.rect.h })), '크기를 바꿨어요.');
+      onCommit(patchItems(board, [current.id], () => ({ w: shown.rect.w, h: shown.rect.h })), '크기 바꾸기', '크기를 바꿨어요.');
     } else if (current.kind === 'link' && shown?.kind === 'link' && shown.target) {
       const next = addLink(board, { id: newId('link'), from: current.from, to: shown.target });
       const from = board.items.find((item) => item.id === current.from);
       const to = board.items.find((item) => item.id === shown.target);
-      onCommit(next, next === board ? '이미 이어져 있어요.' : `${from ? describe(from) : ''}에서 ${to ? describe(to) : ''}(으)로 이었어요.`);
+      onCommit(next, '잇기', next === board ? '이미 이어져 있어요.' : `${from ? describe(from) : ''}에서 ${to ? describe(to) : ''}(으)로 이었어요.`);
     } else if (current.kind === 'create') {
       const [w, h] = KIND[current.shape].size;
       const drawn = shown?.kind === 'create' && shown.rect.w >= MIN_SIZE / 2 && shown.rect.h >= MIN_SIZE / 2;
@@ -260,13 +239,13 @@ export function WhiteboardCanvas({
         ? { ...shown.rect, w: Math.max(MIN_SIZE, shown.rect.w), h: Math.max(MIN_SIZE, shown.rect.h) }
         : { x: snap(current.wx - w / 2), y: snap(current.wy - h / 2), w, h };
       const item: BoardItem = { id: newId('item'), kind: current.shape, ...rect, text: '', tone: KIND[current.shape].tone };
-      onCommit(addItems(board, [item]), `${KIND[current.shape].label}을 놓았어요.`);
+      onCommit(addItems(board, [item]), `${KIND[current.shape].label} 놓기`, `${KIND[current.shape].label}을 놓았어요.`);
       onSelect([item.id]);
       onTool('select');
       onEdit(item.id);
     } else if (current.kind === 'marquee' && shown?.kind === 'marquee') {
       const count = board.items.filter((item) => intersects(shown.rect, item)).length + current.base.length;
-      if (count) onCommit(board, `${count}개를 골랐어요.`);
+      if (count) onAnnounce(`${count}개를 골랐어요.`);
     }
   };
 
@@ -286,7 +265,7 @@ export function WhiteboardCanvas({
   const finishEdit = (item: BoardItem, value: string, keepFocus: boolean) => {
     if (editSession.current !== item.id) return;
     editSession.current = null;
-    if (value !== item.text) onCommit(patchItems(board, [item.id], () => ({ text: value })), '글을 고쳤어요.');
+    if (value !== item.text) onCommit(patchItems(board, [item.id], () => ({ text: value })), '글 고치기', '글을 고쳤어요.');
     onEdit(null);
     if (keepFocus) refocus.current = item.id;
   };

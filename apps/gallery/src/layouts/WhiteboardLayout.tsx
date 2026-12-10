@@ -6,48 +6,41 @@ import {
   Dropdown,
   EmptyState,
   Icon,
-  Input,
   Modal,
   ShortcutList,
   Tooltip,
   TooltipShortcut,
+  ZoomControl,
 } from '@neowave/core';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
+import { bounds, fitView, revealView, toWorld, zoomAt, type View } from '../shared/canvas';
 import { copyWithToast } from '../shared/clipboard';
 import { downloadFile } from '../shared/download';
+import { useHistory } from '../shared/history';
 import { newId } from '../shared/ids';
 import { isTypingTarget } from '../shared/keyboard';
 import { useElementSize, useElementWidth } from '../shared/size';
+import { EditorBar } from './editor-bar';
 import { WhiteboardCanvas, itemDomId } from './whiteboard-canvas';
-import { WhiteboardLayers, WhiteboardSelectionBar, WhiteboardToolbar, WhiteboardZoom } from './whiteboard-panels';
+import { WhiteboardLayers, WhiteboardSelectionBar, WhiteboardToolbar } from './whiteboard-panels';
 import {
   GRID,
   KIND,
   TOOLS,
   addItems,
   addLink,
-  bounds,
   bringToFront,
-  commit,
   duplicate,
-  fitView,
   moveItems,
   patchItems,
-  redo,
   removeItems,
-  revealView,
   sampleBoard,
   snap,
-  toWorld,
-  zoomAt,
   type Board,
   type BoardItem,
-  type History,
   type ShapeKind,
   type Tone,
   type Tool,
-  type View,
-  undo,
 } from './whiteboard-model';
 import './whiteboard.css';
 
@@ -96,8 +89,8 @@ const SHORTCUTS = [
 
 export function WhiteboardLayout() {
   const uid = useId();
-  const [history, setHistory] = useState<History>(() => ({ past: [], present: sampleBoard(), future: [] }));
-  const board = history.present;
+  const history = useHistory<Board>(sampleBoard);
+  const board = history.value;
   const [selectedRaw, setSelected] = useState<string[]>([]);
   const [tool, setToolState] = useState<Tool>('select');
   const [view, setView] = useState<View>({ x: 0, y: 0, zoom: 1 });
@@ -134,11 +127,11 @@ export function WhiteboardLayout() {
   }, []);
 
   const onCommit = useCallback(
-    (next: Board, message?: string) => {
-      setHistory((current) => commit(current, next));
+    (next: Board, label: string, message?: string) => {
+      history.commit(next, label);
       if (message) announce(message);
     },
-    [announce],
+    [announce, history.commit],
   );
 
   const setTool = (next: Tool) => {
@@ -153,7 +146,7 @@ export function WhiteboardLayout() {
   /* ---- 바꾸기 ------------------------------------------------------------ */
   const remove = (ids: string[]) => {
     if (!ids.length) return;
-    onCommit(removeItems(board, ids), `${ids.length}개를 지웠어요. Ctrl+Z로 되돌릴 수 있어요.`);
+    onCommit(removeItems(board, ids), '지우기', `${ids.length}개를 지웠어요. Ctrl+Z로 되돌릴 수 있어요.`);
     setSelected([]);
     setEditing(null);
     focusCanvas();
@@ -162,21 +155,21 @@ export function WhiteboardLayout() {
   const copy = (ids: string[]) => {
     if (!ids.length) return;
     const result = duplicate(board, ids, newId);
-    onCommit(result.board, `${ids.length}개를 복제했어요.`);
+    onCommit(result.board, '복제', `${ids.length}개를 복제했어요.`);
     setSelected(result.ids);
     focusItem(result.ids[0]);
   };
 
-  const front = (ids: string[]) => onCommit(bringToFront(board, ids), '맨 앞으로 옮겼어요.');
-  const recolor = (ids: string[], tone: Tone) => onCommit(patchItems(board, ids, () => ({ tone })), '색을 바꿨어요.');
+  const front = (ids: string[]) => onCommit(bringToFront(board, ids), '맨 앞으로', '맨 앞으로 옮겼어요.');
+  const recolor = (ids: string[], tone: Tone) => onCommit(patchItems(board, ids, () => ({ tone })), '색 바꾸기', '색을 바꿨어요.');
   const linkPair = () => {
     if (selected.length !== 2) return;
     const next = addLink(board, { id: newId('link'), from: selected[0], to: selected[1] });
-    onCommit(next, next === board ? '이미 이어져 있어요.' : '화살표로 이었어요.');
+    onCommit(next, '잇기', next === board ? '이미 이어져 있어요.' : '화살표로 이었어요.');
   };
   const nudge = (ids: string[], dx: number, dy: number) => {
     if (!ids.length) return;
-    onCommit(moveItems(board, ids, dx, dy));
+    onCommit(moveItems(board, ids, dx, dy), '옮기기');
   };
 
   /** 화면 가운데에 놓기 — 키보드로 도형 도구를 누르거나 빈 보드에서 */
@@ -194,20 +187,17 @@ export function WhiteboardLayout() {
       text: '',
       tone: KIND[shape].tone,
     };
-    onCommit(addItems(board, [item]), `화면 가운데에 ${KIND[shape].label}을 놓았어요.`);
+    onCommit(addItems(board, [item]), `${KIND[shape].label} 놓기`, `화면 가운데에 ${KIND[shape].label}을 놓았어요.`);
     setSelected([item.id]);
     setToolState('select');
     setEditing(item.id);
   };
 
-  const zoomBy = (factor: number) => {
-    const next = zoomAt(view, view.zoom * factor, size.width / 2, size.height / 2);
+  /** 화면 가운데를 고정하고 배율을 바꾼다 */
+  const zoomTo = (zoom: number) => {
+    const next = zoomAt(view, zoom, size.width / 2, size.height / 2);
     setView(next);
     announce(`${Math.round(next.zoom * 100)}%`);
-  };
-  const zoomReset = () => {
-    setView(zoomAt(view, 1, size.width / 2, size.height / 2));
-    announce('100%');
   };
   const fit = () => {
     const next = fitView(bounds(board.items), size.width, size.height);
@@ -226,16 +216,16 @@ export function WhiteboardLayout() {
   };
 
   const doUndo = () => {
-    if (!history.past.length) return;
-    setHistory(undo);
+    const label = history.undo();
+    if (!label) return;
     setEditing(null);
-    announce('되돌렸어요.');
+    announce(`되돌렸어요 — ${label}`);
   };
   const doRedo = () => {
-    if (!history.future.length) return;
-    setHistory(redo);
+    const label = history.redo();
+    if (!label) return;
     setEditing(null);
-    announce('다시 했어요.');
+    announce(`다시 했어요 — ${label}`);
   };
 
   /* ---- 키보드 ------------------------------------------------------------ */
@@ -284,12 +274,12 @@ export function WhiteboardLayout() {
     }
     if (event.key === '+' || event.key === '=') {
       event.preventDefault();
-      zoomBy(1.25);
+      zoomTo(view.zoom * 1.25);
       return;
     }
     if (event.key === '-' || event.key === '_') {
       event.preventDefault();
-      zoomBy(1 / 1.25);
+      zoomTo(view.zoom / 1.25);
       return;
     }
     if (event.shiftKey && (event.code === 'Digit1' || event.key === '!')) {
@@ -299,7 +289,7 @@ export function WhiteboardLayout() {
     }
     if (event.key === '0') {
       event.preventDefault();
-      zoomReset();
+      zoomTo(1);
       return;
     }
     const toolKey = TOOLS.find((item) => item.key.toLowerCase() === key);
@@ -369,83 +359,68 @@ export function WhiteboardLayout() {
       onKeyDown={onKeyDown}
       onKeyUp={onKeyUp}
     >
-      <header className="whiteboard-bar">
-        <div className="whiteboard-name">
-          <Icon name="sticky-note" size={18} />
-          <Input
-            size="sm"
-            className="whiteboard-name-input"
-            aria-label="보드 이름"
-            value={title}
-            maxLength={40}
-            onChange={(event) => setTitle(event.target.value)}
-          />
-        </div>
-        <div className="whiteboard-bar-group">
-          <Tooltip placement="bottom" content={<TooltipShortcut label="되돌리기" keys={['Ctrl', 'Z']} />}>
-            <Button size="sm" variant="ghost" shape="square" aria-label="되돌리기" aria-keyshortcuts="Control+Z" disabled={!history.past.length} onClick={doUndo}>
-              <Icon name="undo-2" size={16} />
+      <EditorBar
+        icon="sticky-note"
+        title={title}
+        onTitleChange={setTitle}
+        titleLabel="보드 이름"
+        history={history}
+        onUndo={doUndo}
+        onRedo={doRedo}
+        actions={
+          <>
+            <AvatarGroup size="xs" max={3} className="whiteboard-people" aria-label={`함께 보는 사람 ${PEOPLE.length}명`}>
+              {PEOPLE.map((name) => (
+                <Avatar key={name} initials={name.slice(1, 2)} />
+              ))}
+            </AvatarGroup>
+            <Button
+              size="sm"
+              variant="outline"
+              leftIcon={<Icon name="link" size={15} />}
+              onClick={() => copyWithToast(window.location.href, { ok: '보드 링크를 복사했어요.' })}
+            >
+              <span className="editor-bar-label">링크 복사</span>
             </Button>
-          </Tooltip>
-          <Tooltip placement="bottom" content={<TooltipShortcut label="다시 하기" keys={['Ctrl', 'Shift', 'Z']} />}>
-            <Button size="sm" variant="ghost" shape="square" aria-label="다시 하기" aria-keyshortcuts="Control+Shift+Z" disabled={!history.future.length} onClick={doRedo}>
-              <Icon name="redo-2" size={16} />
+            <Button
+              size="sm"
+              variant="ghost"
+              shape="square"
+              pressed={showLayers}
+              aria-label="개체 목록"
+              aria-controls={showLayers ? layersId : undefined}
+              onClick={() => setLayersOpen(!showLayers)}
+            >
+              <Icon name="layers" size={16} />
             </Button>
-          </Tooltip>
-        </div>
-        <div className="whiteboard-bar-end">
-          <AvatarGroup size="xs" max={3} className="whiteboard-people" aria-label={`함께 보는 사람 ${PEOPLE.length}명`}>
-            {PEOPLE.map((name) => (
-              <Avatar key={name} initials={name.slice(1, 2)} />
-            ))}
-          </AvatarGroup>
-          <Button
-            size="sm"
-            variant="outline"
-            leftIcon={<Icon name="link" size={15} />}
-            className="whiteboard-share"
-            onClick={() => copyWithToast(window.location.href, { ok: '보드 링크를 복사했어요.' })}
-          >
-            <span className="whiteboard-share-label">링크 복사</span>
-          </Button>
-          <Button
-            size="sm"
-            variant="ghost"
-            shape="square"
-            pressed={showLayers}
-            aria-label="개체 목록"
-            aria-controls={showLayers ? layersId : undefined}
-            onClick={() => setLayersOpen(!showLayers)}
-          >
-            <Icon name="layers" size={16} />
-          </Button>
-          <Dropdown
-            align="end"
-            size="sm"
-            items={[
-              {
-                key: 'export',
-                label: 'JSON으로 내보내기',
-                icon: <Icon name="download" size={15} />,
-                onClick: () => downloadFile('whiteboard.json', JSON.stringify({ title, ...board }, null, 2), 'application/json'),
-              },
-              { key: 'sample', label: '예시 보드 다시 불러오기', icon: <Icon name="refresh-cw" size={15} />, onClick: () => onCommit(sampleBoard(), '예시 보드를 불러왔어요.') },
-              { key: 'div', type: 'divider' },
-              { key: 'clear', label: '보드 비우기', icon: <Icon name="trash-2" size={15} />, disabled: !board.items.length, onClick: () => setClearing(true) },
-            ]}
-            trigger={
-              <Button as="div" role="button" tabIndex={0} size="sm" variant="ghost" shape="square" aria-label="보드 메뉴">
-                <Icon name="ellipsis" size={16} />
+            <Dropdown
+              align="end"
+              size="sm"
+              items={[
+                {
+                  key: 'export',
+                  label: 'JSON으로 내보내기',
+                  icon: <Icon name="download" size={15} />,
+                  onClick: () => downloadFile('whiteboard.json', JSON.stringify({ title, ...board }, null, 2), 'application/json'),
+                },
+                { key: 'sample', label: '예시 보드 다시 불러오기', icon: <Icon name="refresh-cw" size={15} />, onClick: () => onCommit(sampleBoard(), '예시 보드', '예시 보드를 불러왔어요.') },
+                { key: 'div', type: 'divider' },
+                { key: 'clear', label: '보드 비우기', icon: <Icon name="trash-2" size={15} />, disabled: !board.items.length, onClick: () => setClearing(true) },
+              ]}
+              trigger={
+                <Button as="div" role="button" tabIndex={0} size="sm" variant="ghost" shape="square" aria-label="보드 메뉴">
+                  <Icon name="ellipsis" size={16} />
+                </Button>
+              }
+            />
+            <Tooltip placement="bottom" content={<TooltipShortcut label="단축키" keys={['?']} />}>
+              <Button size="sm" variant="ghost" shape="square" aria-label="단축키 보기" aria-keyshortcuts="?" onClick={() => setHelp(true)}>
+                <Icon name="circle-help" size={16} />
               </Button>
-            }
-          />
-          <Tooltip placement="bottom" content={<TooltipShortcut label="단축키" keys={['?']} />}>
-            <Button size="sm" variant="ghost" shape="square" aria-label="단축키 보기" aria-keyshortcuts="?" onClick={() => setHelp(true)}>
-              <Icon name="circle-help" size={16} />
-            </Button>
-          </Tooltip>
-        </div>
-      </header>
+            </Tooltip>
+          </>
+        }
+      />
 
       <div className="whiteboard-body">
         <div className="whiteboard-stage">
@@ -460,6 +435,7 @@ export function WhiteboardLayout() {
             editing={editing}
             onEdit={setEditing}
             onCommit={onCommit}
+            onAnnounce={announce}
             spaceDown={spaceDown}
             viewportRef={viewportRef}
             idPrefix={uid}
@@ -491,7 +467,7 @@ export function WhiteboardLayout() {
                       <Button size="sm" color="primary" leftIcon={<Icon name="sticky-note" size={15} />} onClick={() => place('sticky')}>
                         포스트잇 놓기
                       </Button>
-                      <Button size="sm" variant="surface" onClick={() => onCommit(sampleBoard(), '예시 보드를 불러왔어요.')}>
+                      <Button size="sm" variant="surface" onClick={() => onCommit(sampleBoard(), '예시 보드', '예시 보드를 불러왔어요.')}>
                         예시 보드
                       </Button>
                     </>
@@ -502,7 +478,7 @@ export function WhiteboardLayout() {
           </WhiteboardCanvas>
 
           <WhiteboardToolbar tool={tool} onTool={setTool} onPlace={place} />
-          <WhiteboardZoom zoom={view.zoom} onZoom={zoomBy} onReset={zoomReset} onFit={fit} />
+          <ZoomControl className="whiteboard-zoom" data-ui="" shortcuts zoom={view.zoom} onZoomChange={zoomTo} onFit={fit} />
           <p className="whiteboard-status" aria-hidden="true">
             개체 {board.items.length} · 연결 {board.links.length}
             {selected.length ? ` · 고른 것 ${selected.length}` : ''}
@@ -537,7 +513,7 @@ export function WhiteboardLayout() {
             <Button
               color="error"
               onClick={() => {
-                onCommit({ items: [], links: [] }, `개체 ${board.items.length}개를 모두 지웠어요. Ctrl+Z로 되돌릴 수 있어요.`);
+                onCommit({ items: [], links: [] }, '보드 비우기', `개체 ${board.items.length}개를 모두 지웠어요. Ctrl+Z로 되돌릴 수 있어요.`);
                 setSelected([]);
                 setClearing(false);
               }}
