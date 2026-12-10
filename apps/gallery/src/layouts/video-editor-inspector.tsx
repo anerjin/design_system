@@ -2,8 +2,9 @@
  * 비디오 에디터 — 속성 패널(오른쪽). owner: agent-v.
  * 선택한 클립의 종류에 따라 변형·필터·전환·텍스트·오디오 속성을 보여 준다. 값은 즉시 미리보기에 반영된다.
  */
-import { useEffect, useId, useState, type ReactNode } from 'react';
-import { Badge, Button, DescriptionList, Icon, Input, Join, Range, Select, type IconName } from '@neowave/core';
+import { useEffect, useId, useState } from 'react';
+import { Badge, Button, DescriptionList, Icon, Input, Join, Select, type IconName } from '@neowave/core';
+import { InspectorPair, InspectorRange, InspectorSection } from './inspector';
 import {
   ASPECTS,
   DEFAULT_FILTERS,
@@ -36,62 +37,6 @@ interface InspectorProps {
   onSpeed: (ids: string[], speed: number) => void;
   onAction: (action: 'split' | 'duplicate' | 'delete') => void;
   onSelect: (ids: string[]) => void;
-}
-
-function Field({
-  label,
-  value,
-  min,
-  max,
-  step = 1,
-  display,
-  onChange,
-  disabled,
-}: {
-  label: string;
-  value: number;
-  min: number;
-  max: number;
-  step?: number;
-  display: string;
-  onChange: (v: number) => void;
-  disabled?: boolean;
-}) {
-  const id = useId();
-  return (
-    <div className="video-editor-field">
-      <div className="video-editor-field__head">
-        <label htmlFor={id}>{label}</label>
-        <output htmlFor={id} className="video-editor-field__value">
-          {display}
-        </output>
-      </div>
-      <Range
-        id={id}
-        size="xs"
-        min={min}
-        max={max}
-        step={step}
-        value={value}
-        disabled={disabled}
-        aria-valuetext={display}
-        onChange={(e) => onChange(Number(e.target.value))}
-      />
-    </div>
-  );
-}
-
-function Section({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
-  const id = useId();
-  return (
-    <section className="video-editor-insp__section" aria-labelledby={id}>
-      <header className="video-editor-insp__section-head">
-        <h3 id={id}>{title}</h3>
-        {action}
-      </header>
-      <div className="video-editor-insp__section-body">{children}</div>
-    </section>
-  );
 }
 
 /** 초 단위 숫자 입력 — Enter·포커스 아웃에서 확정, Esc로 되돌린다 */
@@ -139,8 +84,8 @@ function TextContent({ clip, onPatch, disabled }: { clip: Clip; onPatch: Inspect
   const id = useId();
   const text = clip.text!;
   return (
-    <div className="video-editor-field">
-      <div className="video-editor-field__head">
+    <div className="inspector-field">
+      <div className="inspector-field-head">
         <label htmlFor={id}>내용</label>
       </div>
       <Input
@@ -213,13 +158,13 @@ function SingleClip({ clip, doc, aspect, onPatch, onTiming, onSpeed, onAction }:
         </p>
       )}
 
-      <Section title="타이밍">
+      <InspectorSection title="타이밍">
         <div className="video-editor-timing">
           <SecondsInput label="시작" value={clip.start} min={0} disabled={locked} onCommit={(v) => onTiming(clip.id, { start: v })} />
           <SecondsInput label="길이" value={clip.duration} min={0.5} disabled={locked} onCommit={(v) => onTiming(clip.id, { duration: v })} />
         </div>
         {clip.kind !== 'text' && clip.kind !== 'image' && (
-          <div className="video-editor-field video-editor-field--inline">
+          <div className="video-editor-field--inline">
             <label htmlFor={`${nameId}-speed`}>속도</label>
             <Select
               id={`${nameId}-speed`}
@@ -230,12 +175,12 @@ function SingleClip({ clip, doc, aspect, onPatch, onTiming, onSpeed, onAction }:
             />
           </div>
         )}
-      </Section>
+      </InspectorSection>
 
       {clip.kind === 'text' && clip.text && (
-        <Section title="텍스트">
+        <InspectorSection title="텍스트">
           <TextContent clip={clip} onPatch={onPatch} disabled={locked} />
-          <div className="video-editor-field video-editor-field--inline">
+          <div className="video-editor-field--inline">
             <label htmlFor={`${nameId}-style`}>스타일</label>
             <Select
               id={`${nameId}-style`}
@@ -245,7 +190,7 @@ function SingleClip({ clip, doc, aspect, onPatch, onTiming, onSpeed, onAction }:
               options={STYLES}
             />
           </div>
-          <Field
+          <InspectorRange
             label="크기"
             value={clip.text.size}
             min={24}
@@ -254,8 +199,8 @@ function SingleClip({ clip, doc, aspect, onPatch, onTiming, onSpeed, onAction }:
             disabled={locked}
             onChange={(v) => patch({ text: { ...clip.text!, size: v } }, '텍스트 크기', 'text-size')}
           />
-          <div className="video-editor-field">
-            <div className="video-editor-field__head">
+          <div className="inspector-field">
+            <div className="inspector-field-head">
               <span id={`${nameId}-align`}>정렬</span>
             </div>
             <Join segmented fill role="group" aria-labelledby={`${nameId}-align`}>
@@ -271,11 +216,11 @@ function SingleClip({ clip, doc, aspect, onPatch, onTiming, onSpeed, onAction }:
               ))}
             </Join>
           </div>
-        </Section>
+        </InspectorSection>
       )}
 
       {visual && (
-        <Section
+        <InspectorSection
           title="변형"
           action={
             <Button
@@ -288,8 +233,8 @@ function SingleClip({ clip, doc, aspect, onPatch, onTiming, onSpeed, onAction }:
             </Button>
           }
         >
-          <div className="video-editor-insp__pair">
-            <Field
+          <InspectorPair>
+            <InspectorRange
               label="위치 X"
               value={Math.round(clip.x * meta.w)}
               min={-meta.w / 2}
@@ -297,7 +242,7 @@ function SingleClip({ clip, doc, aspect, onPatch, onTiming, onSpeed, onAction }:
               display={`${Math.round(clip.x * meta.w)}px`}
               onChange={(v) => patch({ x: v / meta.w }, '위치 이동', 'x')}
             />
-            <Field
+            <InspectorRange
               label="위치 Y"
               value={Math.round(clip.y * meta.h)}
               min={-meta.h / 2}
@@ -305,17 +250,17 @@ function SingleClip({ clip, doc, aspect, onPatch, onTiming, onSpeed, onAction }:
               display={`${Math.round(clip.y * meta.h)}px`}
               onChange={(v) => patch({ y: v / meta.h }, '위치 이동', 'y')}
             />
-          </div>
-          <div className="video-editor-insp__pair">
-            <Field label="크기" value={clip.scale} min={10} max={300} display={`${clip.scale}%`} onChange={(v) => patch({ scale: v }, '크기 조정', 'scale')} />
-            <Field label="회전" value={clip.rotation} min={-180} max={180} display={`${clip.rotation}°`} onChange={(v) => patch({ rotation: v }, '회전', 'rotation')} />
-          </div>
-          <Field label="불투명도" value={clip.opacity} min={0} max={100} display={`${clip.opacity}%`} onChange={(v) => patch({ opacity: v }, '불투명도', 'opacity')} />
-        </Section>
+          </InspectorPair>
+          <InspectorPair>
+            <InspectorRange label="크기" value={clip.scale} min={10} max={300} display={`${clip.scale}%`} onChange={(v) => patch({ scale: v }, '크기 조정', 'scale')} />
+            <InspectorRange label="회전" value={clip.rotation} min={-180} max={180} display={`${clip.rotation}°`} onChange={(v) => patch({ rotation: v }, '회전', 'rotation')} />
+          </InspectorPair>
+          <InspectorRange label="불투명도" value={clip.opacity} min={0} max={100} display={`${clip.opacity}%`} onChange={(v) => patch({ opacity: v }, '불투명도', 'opacity')} />
+        </InspectorSection>
       )}
 
       {visual && (
-        <Section
+        <InspectorSection
           title="필터"
           action={
             <Button size="xs" variant="ghost" disabled={preset === 'none' || locked} onClick={() => patch({ filters: DEFAULT_FILTERS }, '필터 초기화', 'filter-reset')}>
@@ -337,30 +282,30 @@ function SingleClip({ clip, doc, aspect, onPatch, onTiming, onSpeed, onAction }:
               </Button>
             ))}
           </div>
-          <div className="video-editor-insp__pair">
-            <Field label="흑백" value={clip.filters.grayscale} min={0} max={100} display={`${clip.filters.grayscale}%`} onChange={(v) => setFilter('grayscale', v)} />
-            <Field label="대비" value={clip.filters.contrast} min={50} max={200} display={`${clip.filters.contrast}%`} onChange={(v) => setFilter('contrast', v)} />
-          </div>
-          <div className="video-editor-insp__pair">
-            <Field label="밝기" value={clip.filters.brightness} min={50} max={150} display={`${clip.filters.brightness}%`} onChange={(v) => setFilter('brightness', v)} />
-            <Field label="블러" value={clip.filters.blur} min={0} max={10} step={0.5} display={`${clip.filters.blur}px`} onChange={(v) => setFilter('blur', v)} />
-          </div>
-          <div className="video-editor-insp__pair">
-            <Field label="반전" value={clip.filters.invert} min={0} max={100} display={`${clip.filters.invert}%`} onChange={(v) => setFilter('invert', v)} />
-            <Field label="비네트" value={clip.filters.vignette} min={0} max={100} display={`${clip.filters.vignette}%`} onChange={(v) => setFilter('vignette', v)} />
-          </div>
-        </Section>
+          <InspectorPair>
+            <InspectorRange label="흑백" value={clip.filters.grayscale} min={0} max={100} display={`${clip.filters.grayscale}%`} onChange={(v) => setFilter('grayscale', v)} />
+            <InspectorRange label="대비" value={clip.filters.contrast} min={50} max={200} display={`${clip.filters.contrast}%`} onChange={(v) => setFilter('contrast', v)} />
+          </InspectorPair>
+          <InspectorPair>
+            <InspectorRange label="밝기" value={clip.filters.brightness} min={50} max={150} display={`${clip.filters.brightness}%`} onChange={(v) => setFilter('brightness', v)} />
+            <InspectorRange label="블러" value={clip.filters.blur} min={0} max={10} step={0.5} display={`${clip.filters.blur}px`} onChange={(v) => setFilter('blur', v)} />
+          </InspectorPair>
+          <InspectorPair>
+            <InspectorRange label="반전" value={clip.filters.invert} min={0} max={100} display={`${clip.filters.invert}%`} onChange={(v) => setFilter('invert', v)} />
+            <InspectorRange label="비네트" value={clip.filters.vignette} min={0} max={100} display={`${clip.filters.vignette}%`} onChange={(v) => setFilter('vignette', v)} />
+          </InspectorPair>
+        </InspectorSection>
       )}
 
       {visual && (
-        <Section title="전환">
+        <InspectorSection title="전환">
           {(['in', 'out'] as const).map((edge) => {
             const kind = edge === 'in' ? clip.inT : clip.outT;
             const dur = edge === 'in' ? clip.inDur : clip.outDur;
             const label = edge === 'in' ? '시작' : '끝';
             return (
               <div key={edge} className="video-editor-insp__transition">
-                <div className="video-editor-field video-editor-field--inline">
+                <div className="video-editor-field--inline">
                   <label htmlFor={`${nameId}-${edge}`}>{label}</label>
                   <Select
                     id={`${nameId}-${edge}`}
@@ -373,7 +318,7 @@ function SingleClip({ clip, doc, aspect, onPatch, onTiming, onSpeed, onAction }:
                   />
                 </div>
                 {kind !== 'none' && (
-                  <Field
+                  <InspectorRange
                     label={`${label} 전환 길이`}
                     value={dur}
                     min={0.2}
@@ -386,14 +331,14 @@ function SingleClip({ clip, doc, aspect, onPatch, onTiming, onSpeed, onAction }:
               </div>
             );
           })}
-        </Section>
+        </InspectorSection>
       )}
 
       {clip.kind === 'audio' && (
-        <Section title="오디오">
-          <Field label="볼륨" value={clip.volume} min={0} max={200} display={`${clip.volume}%`} onChange={(v) => patch({ volume: v }, '볼륨', 'volume')} />
-          <div className="video-editor-insp__pair">
-            <Field
+        <InspectorSection title="오디오">
+          <InspectorRange label="볼륨" value={clip.volume} min={0} max={200} display={`${clip.volume}%`} onChange={(v) => patch({ volume: v }, '볼륨', 'volume')} />
+          <InspectorPair>
+            <InspectorRange
               label="페이드 인"
               value={clip.fadeIn}
               min={0}
@@ -402,7 +347,7 @@ function SingleClip({ clip, doc, aspect, onPatch, onTiming, onSpeed, onAction }:
               display={`${clip.fadeIn.toFixed(1)}초`}
               onChange={(v) => patch({ fadeIn: v }, '페이드 인', 'fadeIn')}
             />
-            <Field
+            <InspectorRange
               label="페이드 아웃"
               value={clip.fadeOut}
               min={0}
@@ -411,8 +356,8 @@ function SingleClip({ clip, doc, aspect, onPatch, onTiming, onSpeed, onAction }:
               display={`${clip.fadeOut.toFixed(1)}초`}
               onChange={(v) => patch({ fadeOut: v }, '페이드 아웃', 'fadeOut')}
             />
-          </div>
-        </Section>
+          </InspectorPair>
+        </InspectorSection>
       )}
 
       <div className="video-editor-insp__actions">
@@ -464,7 +409,7 @@ export function Inspector(props: InspectorProps) {
           ))}
         </ul>
         {timed.length > 0 && (
-          <div className="video-editor-field video-editor-field--inline">
+          <div className="video-editor-field--inline">
             <label htmlFor="video-editor-multi-speed">속도 일괄 변경</label>
             <Select
               id="video-editor-multi-speed"

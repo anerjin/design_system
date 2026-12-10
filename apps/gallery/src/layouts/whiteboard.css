@@ -559,6 +559,13 @@
 }
 
 /* ---- 좁을 때 ------------------------------------------------------------ */
+/* 아래 도구 막대와 확대 막대가 겹치기 시작하는 폭 — 확대 막대를 한 줄 올린다 */
+@container whiteboard (width <= 960px) {
+  .whiteboard-zoom {
+    bottom: 72px;
+  }
+}
+
 @container whiteboard (width <= 720px) {
   /* 개체 목록은 캔버스 위에 겹쳐 연다 */
   .whiteboard-side {
@@ -575,7 +582,6 @@
 
   .whiteboard-zoom {
     right: 12px;
-    bottom: 72px;
   }
 }
 

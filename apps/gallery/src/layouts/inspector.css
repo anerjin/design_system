@@ -1,0 +1,55 @@
+/* 편집기 속성 칸의 조각(inspector.tsx) — 구역 · 이름과 값 · 두 칸 */
+.inspector-section {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
+}
+
+.inspector-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 24px;
+  margin-bottom: 10px;
+}
+
+.inspector-section-head h3 {
+  margin: 0;
+  font-size: var(--nw-text-xs);
+  font-weight: var(--nw-weight-strong);
+  letter-spacing: var(--nw-label-tracking);
+}
+
+.inspector-section-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.inspector-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 14px;
+}
+
+.inspector-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.inspector-field-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+
+.inspector-field-value {
+  color: var(--nw-ink);
+  font-family: var(--nw-font-mono);
+  font-variant-numeric: tabular-nums;
+}
