@@ -1,0 +1,299 @@
+/* 커뮤니티 메인 (CommunityMainLayout) — Scope: .community-main…. tokens only.
+ * 머리줄은 site-frame, 카드 · 줄 · 그림은 community-shared.css.
+ *
+ *   머리(제목 · 오늘의 숫자 | 많이 찾는 말)
+ *   본문 | 옆 칸 300px — 본문: 대표 글(큰 하나 | 셋) · 인기글 두 줄 · 게시판 여섯 칸
+ *   전체 폭: 사진 다섯 · 질문
+ *   960px 이하: 옆 칸이 본문 아래 두 칸으로. 640px 이하: 모두 한 줄
+ *
+ * Motion
+ * - 대표 글이 튀어 오르며 나타나고(nw-rise-in, --nw-spring-pop) 사진 카드가 차례로 뜬다(--nw-stagger).
+ * - 인기글 기간을 바꾸면 줄이 다시 떠오른다. 고운 포인터 hover에서 대표 그림이 살짝 커진다.
+ * Reduced motion: 거리 · scale × --nw-motion(0) — 페이드만.
+ */
+.community-main {
+  container: community-main / inline-size;
+}
+.community-main-head,
+.community-main-body,
+.community-main-more {
+  padding-inline: var(--site-frame-pad);
+}
+.community-main-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding-block: 28px 20px;
+}
+.community-main-head h1 {
+  margin: 0;
+  font-family: var(--nw-font-heading);
+  font-size: clamp(var(--nw-text-xl), 3cqi, var(--nw-text-3xl));
+  font-weight: var(--nw-heading-weight);
+  letter-spacing: var(--nw-tracking-display);
+  line-height: 1.25;
+}
+.community-main-head p {
+  margin: 6px 0 0;
+  color: var(--nw-ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+.community-main-keywords {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.community-main-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  align-items: start;
+  gap: 24px;
+}
+.community-main-more {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+  padding-block: 28px 48px;
+}
+.community-main-content,
+.community-main-aside {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+.community-main-content {
+  gap: 28px;
+}
+.community-main-aside {
+  gap: 16px;
+}
+.community-main-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+/* ---- 대표 글 ---------------------------------------------------------------- */
+.community-main-feature {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  gap: 16px;
+  animation: nw-rise-in var(--nw-spring-pop) both;
+}
+.community-main-lead {
+  position: relative;
+  display: grid;
+  align-items: end;
+  min-height: 360px;
+  overflow: hidden;
+  border-radius: var(--nw-radius-xl);
+}
+.community-main-lead-text {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding: 72px 24px 22px;
+  background: linear-gradient(transparent, color-mix(in srgb, var(--nw-canvas) 64%, transparent) 30%, color-mix(in srgb, var(--nw-canvas) 88%, transparent));
+  color: var(--nw-ink);
+}
+.community-main-lead-text > * {
+  margin: 0;
+}
+.community-main-lead-text h2 {
+  font-family: var(--nw-font-heading);
+  font-size: clamp(var(--nw-text-xl), 2.6cqi, var(--nw-text-3xl));
+  font-weight: var(--nw-heading-weight);
+  letter-spacing: var(--nw-tracking-tight);
+  line-height: 1.3;
+}
+.community-main-lead-text p {
+  display: -webkit-box;
+  overflow: hidden;
+  line-height: 1.6;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.community-main-lead-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  font-size: var(--nw-text-xs);
+}
+.community-main-lead-meta .community-counts {
+  color: inherit;
+}
+/* 제목 링크가 칸 전체를 덮는다 */
+.community-main-lead a,
+.community-main-pick a {
+  color: inherit;
+  text-decoration: none;
+}
+.community-main-lead a::after,
+.community-main-pick a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.community-main-lead a:focus-visible,
+.community-main-pick a:focus-visible {
+  outline: none;
+}
+.community-main-lead:has(a:focus-visible),
+.community-main-pick:has(a:focus-visible) {
+  outline: var(--nw-focus-width) solid var(--nw-focus-color);
+  outline-offset: var(--nw-focus-offset);
+}
+
+.community-main-picks {
+  display: grid;
+  grid-auto-rows: 1fr;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.community-main-pick {
+  position: relative;
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  height: 100%;
+  overflow: hidden;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-lg);
+  background: var(--nw-card);
+  transition: border-color var(--nw-transition-fast);
+}
+.community-main-pick:hover {
+  border-color: var(--nw-line-strong);
+}
+.community-main-pick-cover {
+  position: relative;
+}
+.community-main-pick-text {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 6px;
+  min-width: 0;
+  padding: 12px 14px;
+}
+.community-main-pick h3 {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--nw-text-sm);
+  font-weight: var(--nw-heading-weight);
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+@media (hover: hover) and (pointer: fine) {
+  .community-main-lead:hover .community-cover > *,
+  .community-main-pick:hover .community-cover > * {
+    scale: calc(1 + 0.04 * var(--nw-motion));
+  }
+}
+
+/* ---- 인기글 · 게시판 · 사진 ----------------------------------------------------- */
+.community-main-period {
+  margin-inline-start: auto;
+}
+.community-main-level {
+  margin-inline: auto 8px;
+}
+/* 큰 줄은 안쪽 여백이 4px 넓다 — 카드 제목과 왼쪽을 맞춘다 */
+.community-main-questions {
+  margin-inline: -4px;
+}
+.community-main-ranking {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 12px;
+  animation: nw-rise-in var(--nw-transition-base) both;
+}
+.community-main-boards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.community-main-photos {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.community-main-photos > li {
+  animation: nw-rise-in var(--nw-transition-base) both;
+  animation-delay: calc(var(--i) * var(--nw-stagger));
+}
+
+/* ---- 내 활동 ---------------------------------------------------------------- */
+.community-main-me {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.community-main-me-links {
+  display: flex;
+  justify-content: space-around;
+  font-size: var(--nw-text-xs);
+}
+
+/* 다섯 칸이 안 되면 가로로 민다 — 홀수 카드가 아래 줄에 혼자 남지 않게 */
+@container community-main (max-width: 1080px) {
+  .community-main-photos {
+    grid-template-columns: none;
+    grid-auto-columns: minmax(190px, 1fr);
+    grid-auto-flow: column;
+    margin-inline: calc(var(--site-frame-gutter) * -1);
+    padding: 2px var(--site-frame-gutter) 8px;
+    overflow-x: auto;
+    scroll-padding-inline: var(--site-frame-gutter);
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+  .community-main-photos > li {
+    scroll-snap-align: start;
+  }
+}
+@container community-main (max-width: 960px) {
+  .community-main-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .community-main-aside {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+@container community-main (max-width: 760px) {
+  .community-main-feature {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .community-main-picks {
+    grid-auto-rows: auto;
+  }
+}
+@container community-main (max-width: 640px) {
+  .community-main-head {
+    padding-block: 20px 16px;
+  }
+  .community-main-lead {
+    min-height: 300px;
+  }
+  .community-main-lead-text {
+    padding: 64px 18px 18px;
+  }
+  .community-main-ranking,
+  .community-main-boards,
+  .community-main-aside {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

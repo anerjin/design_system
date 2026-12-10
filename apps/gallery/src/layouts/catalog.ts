@@ -158,6 +158,22 @@ export const layoutCatalog = [
     source: 'JobsLayout.tsx',
   },
   {
+    id: 'community-main',
+    pageId: 'NW-L-COMMUNITY-MAIN',
+    title: '커뮤니티 메인',
+    tab: 'landing',
+    group: '커뮤니티',
+    source: 'CommunityMainLayout.tsx',
+  },
+  {
+    id: 'community-sub',
+    pageId: 'NW-L-COMMUNITY-SUB',
+    title: '커뮤니티 서브',
+    tab: 'landing',
+    group: '커뮤니티',
+    source: 'CommunitySubLayout.tsx',
+  },
+  {
     id: 'dashboard-01',
     pageId: 'NW-L-DASHBOARD-01',
     title: '대시보드 타입 01',

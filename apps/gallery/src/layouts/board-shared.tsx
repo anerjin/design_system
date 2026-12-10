@@ -125,14 +125,20 @@ export function BoardCategoryBadge({ categoryId, pinned, className }: BoardCateg
 /* ---- 제목 표시·메타 --------------------------------------------------------------------- */
 
 export interface BoardTitleMarksProps {
-  post: BoardPost;
+  /** 게시판 글, 또는 첨부 · 비밀글이 없는 글(커뮤니티) */
+  post: Pick<BoardPost, 'createdAt' | 'body'> & Partial<Pick<BoardPost, 'attachments' | 'secret'>>;
   /** 댓글 수 — 0이면 숨김 */
   comments?: number;
+  /**
+   * 새 글 표시 N — 오늘 글만 모은 순위처럼 모두 새 글이면 끈다
+   * @default true
+   */
+  showNew?: boolean;
   now?: number;
 }
 
 /** 제목 뒤 표시. 읽는 이름이 붙고 아이콘은 숨긴다 */
-export function BoardTitleMarks({ post, comments = 0, now }: BoardTitleMarksProps) {
+export function BoardTitleMarks({ post, comments = 0, showNew = true, now }: BoardTitleMarksProps) {
   return (
     <span className="board-marks">
       {comments > 0 && (
@@ -141,13 +147,13 @@ export function BoardTitleMarks({ post, comments = 0, now }: BoardTitleMarksProp
           <span className="nw-sr-only">댓글 {comments}개</span>
         </span>
       )}
-      {isNew(post, now) && (
+      {showNew && isNew(post, now) && (
         <span className="board-mark-new" title="새 글">
           <span aria-hidden="true">N</span>
           <span className="nw-sr-only">새 글</span>
         </span>
       )}
-      {post.attachments.some((file) => !file.type.startsWith('image/')) && <Mark icon="paperclip" label="첨부 파일" />}
+      {post.attachments?.some((file) => !file.type.startsWith('image/')) && <Mark icon="paperclip" label="첨부 파일" />}
       {hasImage(post) && <Mark icon="image" label="그림" />}
       {post.secret && <Mark icon="lock" label="비밀글" />}
     </span>

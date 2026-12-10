@@ -1,0 +1,214 @@
+/* 커뮤니티 서브 (CommunitySubLayout · community-sub-post) — Scope: .community-sub…. tokens only.
+ * 머리줄은 site-frame, 줄 · 카드 · 그림은 community-shared.css, 본문 글은 board-shared(BoardBody).
+ *
+ *   메뉴 200px(붙음) | 가운데 | 옆 칸 280px(붙음)
+ *   1080px 이하: 옆 칸이 가운데 아래로. 760px 이하: 메뉴가 가로로 미는 한 줄
+ *
+ * Motion
+ * - 줄 · 카드가 차례로 떠오른다(nw-rise-in, --nw-stagger × --i) — 말머리 · 정렬 · 쪽을 바꿀 때마다.
+ * - 글은 열릴 때 튀어 오른다(--nw-spring-pop). core에서 오는 것: 메뉴 강조, 공감 수, 댓글, 대화상자.
+ * Reduced motion: 거리 × --nw-motion(0) — 페이드만.
+ */
+.community-sub {
+  container: community-sub / inline-size;
+}
+.community-sub-grid {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr) 280px;
+  align-items: start;
+  gap: 24px;
+  padding: 24px var(--site-frame-pad) 48px;
+}
+.community-sub-nav,
+.community-sub-aside {
+  position: sticky;
+  top: 24px;
+}
+.community-sub-nav {
+  min-width: 0;
+}
+.community-sub-main,
+.community-sub-aside,
+.community-sub-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  min-width: 0;
+}
+
+/* ---- 게시판 머리 ------------------------------------------------------------- */
+.community-sub-head-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+}
+.community-sub-head-text {
+  display: grid;
+  flex: 1 1 14rem;
+  gap: 2px;
+  min-width: 0;
+}
+.community-sub-head-text > * {
+  margin: 0;
+}
+.community-sub-head-text h1 {
+  font-family: var(--nw-font-heading);
+  font-size: var(--nw-text-2xl);
+  font-weight: var(--nw-heading-weight);
+  letter-spacing: var(--nw-tracking-tight);
+  line-height: 1.3;
+}
+.community-sub-head-text h1:focus {
+  outline: none;
+}
+.community-sub-head-text p {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-sm);
+}
+.community-sub-head-text .community-sub-summary {
+  font-size: var(--nw-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- 목록 ------------------------------------------------------------------- */
+.community-sub-count {
+  margin: 0;
+  scroll-margin-top: 16px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+.community-sub-count:focus {
+  outline: none;
+}
+.community-sub-count strong {
+  color: var(--nw-ink);
+}
+.community-sub-rows {
+  overflow: clip;
+}
+.community-sub-rows ul,
+.community-sub-cards {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.community-sub-rows li,
+.community-sub-cards li {
+  animation: nw-rise-in var(--nw-transition-base) both;
+  animation-delay: calc(var(--i) * var(--nw-stagger));
+}
+.community-sub-rows li + li {
+  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
+}
+.community-sub-rows li[data-notice] {
+  background: var(--nw-elevated);
+}
+.community-sub-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+/* ---- 글 --------------------------------------------------------------------- */
+.community-sub-post {
+  animation: nw-rise-in var(--nw-spring-pop) both;
+}
+.community-sub-post > article {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  padding: clamp(18px, 4cqi, 32px);
+}
+.community-sub-post-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding-bottom: 18px;
+  border-bottom: var(--nw-divider-width) solid var(--nw-divider-color);
+}
+.community-sub-post-head h1 {
+  margin: 0;
+  font-family: var(--nw-font-heading);
+  font-size: clamp(var(--nw-text-xl), 3.2cqi, var(--nw-text-3xl));
+  font-weight: var(--nw-heading-weight);
+  letter-spacing: var(--nw-tracking-display);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.community-sub-post-head h1:focus {
+  outline: none;
+}
+.community-sub-byline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+.community-sub-own {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.community-sub-post-cover {
+  position: relative;
+  aspect-ratio: 2 / 1;
+  border-radius: var(--nw-radius-lg);
+}
+.community-sub-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  padding-top: 8px;
+}
+
+.community-sub-rules {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-inline-start: 1.25em;
+  list-style: decimal;
+  line-height: 1.55;
+}
+.community-sub-rules li::marker {
+  color: var(--nw-ink-muted);
+}
+
+@container community-sub (max-width: 1080px) {
+  .community-sub-grid {
+    grid-template-columns: 180px minmax(0, 1fr);
+  }
+  .community-sub-aside {
+    position: static;
+    grid-column: 2;
+  }
+}
+@container community-sub (max-width: 760px) {
+  .community-sub-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding-top: 12px;
+  }
+  /* 화면 끝까지 미는 한 줄 */
+  .community-sub-nav {
+    position: static;
+    margin-inline: calc(var(--site-frame-gutter) * -1);
+    padding-inline: var(--site-frame-gutter);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .community-sub-nav > * {
+    flex-wrap: nowrap;
+    width: max-content;
+    white-space: nowrap;
+  }
+  .community-sub-nav li {
+    flex: none;
+  }
+  .community-sub-aside {
+    grid-column: 1;
+  }
+}

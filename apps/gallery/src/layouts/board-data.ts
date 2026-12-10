@@ -443,8 +443,8 @@ export function commentCounts(from: BoardState = state): Map<number, number> {
 export const isNew = (post: Pick<BoardPost, 'createdAt'>, now: number = Date.now()) => now - post.createdAt < DAY;
 
 /** 그림이 있는 글 — 제목 옆 그림 아이콘 */
-export const hasImage = (post: Pick<BoardPost, 'attachments' | 'body'>) =>
-  post.attachments.some((file) => file.type.startsWith('image/')) || /!\[[^\]]*\]\([^)]+\)/.test(post.body);
+export const hasImage = (post: Pick<BoardPost, 'body'> & Partial<Pick<BoardPost, 'attachments'>>) =>
+  !!post.attachments?.some((file) => file.type.startsWith('image/')) || /!\[[^\]]*\]\([^)]+\)/.test(post.body);
 
 /** 비밀글은 글쓴이만 */
 export const canRead = (post: Pick<BoardPost, 'secret' | 'authorId'>) => !post.secret || post.authorId === ME.id;

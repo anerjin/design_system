@@ -32,6 +32,8 @@ gallery toolbar and preview container. Without a page ID the first layout (the l
 | 랜딩 · 여행·숙소 | `NW-L-STAY-DETAIL` | 숙소 상세 | `StayDetailLayout.tsx`, `stay-detail-book.tsx`, `stay-detail-sections.tsx`, `stay-detail.css` (+ stay-site, stay-fields, stay-search-map의 StayMapArt, `section-nav.*`, CheckoutModule) |
 | 랜딩 · 배달 | `NW-L-FOOD-ORDER` | 메뉴 주문 | `FoodOrderLayout.tsx`, `food-order-cart.tsx`, `food-order-data.ts`, `food-order.css` (+ site-frame, thumb-art, `section-nav.*`, MenuOptionsModule, CartModule, CheckoutModule) |
 | 랜딩 · 채용 | `NW-L-JOBS` | 채용 | `JobsLayout.tsx`, `jobs-data.ts`, `jobs-list.tsx`, `jobs-detail.tsx`, `jobs-applied.tsx`, `jobs.css` (+ site-frame, catalog-browse, listing-card, thumb-art, `detail-page.*`, `section-nav.*`, JobApplyModule) |
+| 랜딩 · 커뮤니티 | `NW-L-COMMUNITY-MAIN` | 커뮤니티 메인 | `CommunityMainLayout.tsx`, `community-main.css`, 커뮤니티 공용 `community-shared.*`·`community-data.ts`·`community-store.ts` (+ site-frame, listing-card, thumb-art, `board-shared`의 BoardTitleMarks, PollModule) |
+| 랜딩 · 커뮤니티 | `NW-L-COMMUNITY-SUB` | 커뮤니티 서브 | `CommunitySubLayout.tsx`, `community-sub-post.tsx`, `community-sub.css`, 커뮤니티 공용 (+ site-frame, listing-card, `board-shared`의 BoardBody, CommentsModule, PollModule) |
 | 랜딩 · 행사 | `NW-L-LANDING-EVENT` | 행사·컨퍼런스 | `LandingEventLayout.tsx`, `landing-event-*.ts(x)`, `landing-event.css`, 공용 틀 `landing-site.*` (+ 가짜 QR `fake-qr.*`) |
 | 랜딩 · 행사 | `NW-L-EVENT-SEATS` | 공연 예매 | `EventSeatsLayout.tsx`, `event-seats-data.ts`, `event-seats-ticket.tsx`, `event-seats.css` (+ site-frame, thumb-art, fake-qr, SeatPickerModule, CheckoutModule) |
 | 시스템 · 대시보드 | `NW-L-DASHBOARD-01` | 대시보드 타입 01 | `DashboardType01.tsx`, `Dashboard*.tsx`, `dashboardData.ts`, `dashboardShared.tsx`, `dashboard.css` |
@@ -301,6 +303,17 @@ Every one keeps its data in memory for the mounted example and contacts no servi
   similar postings. 지원하기 opens `JobApplyModule` (NW-M-JOB-APPLY) in a Modal; submitting adds an application.
   `&view=applied` lists applications in 진행 중 · 종료 tabs with Steps (vertical when narrow), the next date, and
   지원 취소 behind a confirm (the job can then be applied to again). Saves and applications are shared by all three.
+- **커뮤니티 메인 · 서브** (`CommunityMainLayout`, `CommunitySubLayout`): a hobby community's front page and its inner
+  page, on one in-memory store (`community-store.ts`), so a like, vote or new post on one shows on the other. The main
+  page has the week's lead post with three more, a popular list (오늘 · 이번 주 · 이번 달), the newest five of each of the six
+  boards, and an aside with my activity (attendance points), notices, a poll (`PollModule`, NW-M-POLL) and active
+  neighbours; picture posts and unanswered questions run full width below. The sub page has a board menu, the board head
+  (subscribe), topic chips, sort, list/card view and pages; `&board=` is a board id or hot · saved · mine, `&q=` searches,
+  and `&post=` reads a post in place (like, save, copy link, `CommentsModule`, more from the board). Coming back from a
+  post keeps the topic, sort and page. 글쓰기 is a dialog on both pages; your own posts can be edited, deleted (confirm)
+  and, for questions, marked solved. Each board keeps one category colour. Ranking, filters and search are pure
+  (`community-data.test.mjs`). The sub page drops the aside below the list at 1080px and turns the menu into a scrolling
+  row at 760px.
 - **오류 페이지** (`ErrorPagesLayout`): 404, 500, maintenance (countdown, progress),
   offline (auto-reconnect countdown) and forbidden (access request), switched with Tabs,
   each with a grayscale CSS illustration whose motion stops under reduced motion.
