@@ -18,6 +18,7 @@ import {
   TooltipShortcut,
   ZoomControl,
   type DropdownItem,
+  type IconName,
 } from '@neowave/core';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { bounds, fitView, revealView, snapTo, toWorld, zoomAt, type View } from '../shared/canvas';
@@ -35,10 +36,10 @@ import { WorkflowCanvas, nodeDomId, nodeName, type DropTarget } from './workflow
 import { WORKFLOW_SHORTCUTS, WorkflowTemplates } from './workflow-dialogs';
 import { WorkflowList } from './workflow-list';
 import {
+  ALONG,
   EMPTY,
   GRID,
-  NODE_H,
-  NODE_W,
+  SHAPE,
   addAfter,
   addNode,
   arrange,
@@ -65,6 +66,7 @@ import {
   triggersOf,
   type Direction,
   type Flow,
+  type FlowAxis,
   type Problem,
 } from './workflow-model';
 import { StepIcon, WorkflowPalette, WorkflowPicker, type PaletteDrag } from './workflow-parts';
@@ -76,7 +78,7 @@ import { TEMPLATES, buildTemplate, seedRuns, type Template } from './workflow-te
 
 /**
  * NW-L-WORKFLOW — 도구. 트리거 → 동작 · 조건 · 대기 · 계산 단계를 이어 만드는 자동화.
- * 단계 목록(끌어 놓기 · 눌러 추가) | 점 격자 캔버스(잇기 · 사이에 끼우기 · 자동 정렬) | 고른 단계 설정 / 아래 실행 기록.
+ * 단계 목록(끌어 놓기 · 눌러 추가) | 점 격자 캔버스(잇기 · 사이에 끼우기 · 세로 · 가로 정렬) | 고른 단계 설정 / 아래 실행 기록.
  * 시험 실행은 단계마다 진행 중 → 성공 · 건너뜀 · 실패로 바뀌고 선을 따라 흐른다. 실패하면 고친 뒤 그 단계부터 다시.
  * 모델 workflow-model.ts · 단계 종류 workflow-steps.ts · 실행 workflow-run.ts(모두 React 없음, 테스트 있음).
  * 1080px보다 좁으면 설정은 Drawer, 860px보다 좁으면 단계 목록 대신 고르기 창, 640px보다 좁으면 캔버스 대신 세로 목록.
@@ -100,7 +102,13 @@ const STEP: Record<Direction, [number, number]> = { up: [0, -1], down: [0, 1], l
 const RUNS_CLOSED = 45;
 const RUNS_KEPT = 20;
 
-const fromTemplate = (template: Template): Doc => ({ key: newId('flow'), title: template.title, flow: buildTemplate(template, newId) });
+/** 정렬 버튼 — 지금 방향은 L, 다른 방향은 Shift+L */
+const AXES: { axis: FlowAxis; icon: IconName; label: string; done: string }[] = [
+  { axis: 'down', icon: 'move-down', label: '세로로 정렬', done: '위에서 아래로 정렬했어요.' },
+  { axis: 'right', icon: 'move-right', label: '가로로 정렬', done: '왼쪽에서 오른쪽으로 정렬했어요.' },
+];
+
+const fromTemplate = (template: Template, axis?: FlowAxis): Doc => ({ key: newId('flow'), title: template.title, flow: buildTemplate(template, newId, axis) });
 
 export function WorkflowLayout() {
   const uid = useId().replace(/:/g, '');
@@ -174,9 +182,9 @@ export function WorkflowLayout() {
   }, []);
   const fitted = useCallback(
     (target: Flow) => {
-      const box = bounds(target.nodes.map(rectOf));
-      // 마지막 단계 아래의 + 자리와 떠 있는 막대까지
-      return fitView(box && { ...box, h: box.h + 72 }, size.width, size.height, { padding: 32, max: 1 });
+      const box = bounds(target.nodes.map((node) => rectOf(node, target.axis)));
+      // 마지막 단계 다음의 + 자리와 아래에 떠 있는 막대까지
+      return fitView(box && { ...box, w: box.w + (target.axis === 'right' ? 56 : 0), h: box.h + 72 }, size.width, size.height, { padding: 32, max: 1 });
     },
     [size.width, size.height],
   );
@@ -191,10 +199,18 @@ export function WorkflowLayout() {
     setGlide(false);
     setViewState(fitted(latestFlow.current));
   }, [size.width, fitted]);
+  /* 방향이 바뀌면(정렬 · 되돌리기) 앞의 보기는 뜻이 없다 → 모두 보이게 */
+  const shownAxis = useRef(flow.axis);
+  useEffect(() => {
+    if (shownAxis.current === flow.axis || size.width <= 0) return;
+    shownAxis.current = flow.axis;
+    autoFit.current = true;
+    glideTo(fitted(latestFlow.current));
+  }, [flow.axis, size.width, fitted, glideTo]);
   const reveal = useCallback(
     (id: string, within: Flow = latestFlow.current) => {
       const node = nodeOf(within, id);
-      if (node && size.width > 0) glideTo((current) => revealView(current, rectOf(node), size.width, size.height, 48));
+      if (node && size.width > 0) glideTo((current) => revealView(current, rectOf(node, within.axis), size.width, size.height, 48));
     },
     [glideTo, size.width, size.height],
   );
@@ -264,7 +280,7 @@ export function WorkflowLayout() {
       said = `${nodeName(nodeOf(flow, where.node)!)} 다음에 ${name} 넣었어요.`;
     } else {
       const center = toWorld(view, size.width / 2, size.height / 2);
-      const at = where.kind === 'at' ? where : { x: center.x - NODE_W / 2, y: flow.nodes.length ? center.y - NODE_H / 2 : 0 };
+      const at = where.kind === 'at' ? where : { x: center.x - SHAPE[flow.axis].w / 2, y: flow.nodes.length ? center.y - SHAPE[flow.axis].h / 2 : 0 };
       next = addNode(flow, { ...node, x: snapTo(at.x, GRID), y: snapTo(at.y, GRID) });
       if (where.kind === 'at' && where.from && where.port) next = connect(next, where.from, where.port, node.id, newId);
     }
@@ -296,7 +312,7 @@ export function WorkflowLayout() {
   };
   const remove = (ids: readonly string[]) => {
     if (!ids.length) return;
-    const near = ids.length === 1 ? (neighbor(flow, ids[0], 'up') ?? neighbor(flow, ids[0], 'down')) : null;
+    const near = ids.length === 1 ? (neighbor(flow, ids[0], ALONG[flow.axis].back) ?? neighbor(flow, ids[0], ALONG[flow.axis].next)) : null;
     commit((current) => removeNodes(current, ids, newId), ids.length === 1 ? '단계 지우기' : `단계 ${ids.length}개 지우기`);
     announce(`${ids.length === 1 ? josa(nodeName(nodeOf(flow, ids[0])!), '을/를') : `단계 ${ids.length}개를`} 지웠어요. Ctrl+Z로 되돌릴 수 있어요.`);
     setPanelOpen(false);
@@ -313,11 +329,12 @@ export function WorkflowLayout() {
     if (!panelOpen) focusNode(result.ids[0]);
     announce(`${ids.length === 1 ? '단계를' : `단계 ${ids.length}개를`} 복제했어요. 앞 단계와 이어 주세요.`);
   };
-  const tidy = () => {
-    const next = arrange(flow);
-    commit(() => next, '자동 정렬');
+  const tidy = (axis = flow.axis) => {
+    const next = arrange(flow, axis);
+    const { label, done } = AXES.find((item) => item.axis === axis)!;
+    commit(() => next, label);
     fit(next);
-    announce('단계를 가지런히 정렬했어요.');
+    announce(done);
   };
   const undo = () => {
     const label = history.undo();
@@ -415,7 +432,7 @@ export function WorkflowLayout() {
     }
     const box = viewport.getBoundingClientRect();
     const world = toWorld(view, next.clientX - box.left, next.clientY - box.top);
-    return { kind: 'canvas', x: snapTo(world.x - NODE_W / 2, GRID), y: snapTo(world.y - NODE_H / 2, GRID) };
+    return { kind: 'canvas', x: snapTo(world.x - SHAPE[flow.axis].w / 2, GRID), y: snapTo(world.y - SHAPE[flow.axis].h / 2, GRID) };
   };
   const onPaletteDrag = (next: PaletteDrag | null, done = false) => {
     const target = next && targetAt(next);
@@ -463,7 +480,7 @@ export function WorkflowLayout() {
     if (event.key === '?') return take(() => setDialog('help'));
     if (event.key === '/') return take(() => (slim ? setPlace({ kind: 'free' }) : document.getElementById(`${uid}-search`)?.focus()));
     if (narrow) return;
-    if (code === 'KeyL' && flow.nodes.length) return take(tidy);
+    if (code === 'KeyL' && flow.nodes.length) return take(() => tidy(event.shiftKey ? (flow.axis === 'down' ? 'right' : 'down') : flow.axis));
     if (event.key === '+' || event.key === '=') return take(() => zoomTo(view.zoom * 1.25));
     if (event.key === '-' || event.key === '_') return take(() => zoomTo(view.zoom / 1.25));
     if (event.key === '0') return take(() => zoomTo(1));
@@ -598,7 +615,7 @@ export function WorkflowLayout() {
       icon: <Icon name="trash-2" size={15} />,
       disabled: !flow.nodes.length,
       onClick: () => {
-        commit(() => EMPTY, '모두 지우기');
+        commit((current) => ({ ...EMPTY, axis: current.axis }), '모두 지우기');
         select([]);
         announce('단계를 모두 지웠어요. Ctrl+Z로 되돌릴 수 있어요.');
       },
@@ -648,11 +665,16 @@ export function WorkflowLayout() {
           단계
         </Button>
         <CanvasBarDivider />
-        <Tooltip placement="top" content={<TooltipShortcut label="자동 정렬" keys={['L']} />}>
-          <Button size="sm" variant="ghost" shape="square" aria-label="자동 정렬" aria-keyshortcuts="L" disabled={!flow.nodes.length} onClick={tidy}>
-            <Icon name="layout-grid" size={16} />
-          </Button>
-        </Tooltip>
+        {AXES.map(({ axis, icon, label }) => {
+          const now = axis === flow.axis;
+          return (
+            <Tooltip key={axis} placement="top" content={<TooltipShortcut label={label} keys={now ? ['L'] : ['Shift', 'L']} />}>
+              <Button size="sm" variant="ghost" shape="square" aria-label={label} aria-keyshortcuts={now ? 'L' : 'Shift+L'} pressed={now} disabled={!flow.nodes.length} onClick={() => tidy(axis)}>
+                <Icon name={icon} size={16} />
+              </Button>
+            </Tooltip>
+          );
+        })}
       </CanvasBar>
       <ZoomControl className="workflow-zoom" zoom={view.zoom} onZoomChange={zoomTo} onFit={() => fit()} shortcuts />
     </div>
@@ -895,7 +917,7 @@ export function WorkflowLayout() {
       <WorkflowTemplates
         open={dialog === 'templates'}
         onClose={() => setDialog(null)}
-        onPick={(template) => openDoc(template ? fromTemplate(template) : { key: newId('flow'), title: '새 워크플로', flow: EMPTY })}
+        onPick={(template) => openDoc(template ? fromTemplate(template, flow.axis) : { key: newId('flow'), title: '새 워크플로', flow: { ...EMPTY, axis: flow.axis } })}
       />
 
       <LiveRegion message={announcement} />

@@ -311,8 +311,11 @@
 .workflow-node {
   position: absolute;
   inset: 0 auto auto 0;
+  /* 크기는 세로 · 가로를 바꿀 때만 변한다 — 선 끝이 카드에 붙은 채 미끄러지게 */
   transition:
     translate var(--_slide),
+    width var(--_slide),
+    height var(--_slide),
     scale var(--nw-spring-pop),
     opacity var(--nw-transition-base);
 
@@ -352,6 +355,23 @@
   display: grid;
   gap: 2px;
   min-width: 0;
+}
+
+/* 가로 흐름 — 아이콘과 상태가 위, 글이 아래인 좁은 카드 */
+.workflow-viewport[data-axis='right'] .workflow-node-card {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: center;
+  gap: 8px;
+  padding: 0 12px;
+}
+
+.workflow-viewport[data-axis='right'] .workflow-node-card > .nw-icon-tile {
+  justify-self: start;
+}
+
+.workflow-viewport[data-axis='right'] .workflow-node-text {
+  grid-row: 2;
+  grid-column: 1 / -1;
 }
 
 .workflow-node-title,
@@ -465,6 +485,8 @@
   border: 2px solid var(--nw-ink-muted);
   border-radius: var(--nw-radius-round);
   transition:
+    top var(--_slide),
+    left var(--_slide),
     scale var(--nw-spring-pop),
     border-color var(--nw-transition-fast);
 }
@@ -474,20 +496,42 @@
   pointer-events: none;
 }
 
+.workflow-viewport[data-axis='right'] .workflow-port-in {
+  top: calc(50% - 6px);
+  left: -6px;
+}
+
 .workflow-out {
   position: absolute;
   top: 100%;
   left: 50%;
   width: 0;
   height: 0;
+  transition:
+    top var(--_slide),
+    left var(--_slide);
 }
 
+/* 자리는 workflow-model.ts의 SHAPE.ports와 같다 */
 .workflow-out[data-side='yes'] {
   left: 25%;
 }
 
 .workflow-out[data-side='no'] {
   left: 75%;
+}
+
+.workflow-viewport[data-axis='right'] .workflow-out {
+  top: 50%;
+  left: 100%;
+}
+
+.workflow-viewport[data-axis='right'] .workflow-out[data-side='yes'] {
+  top: 20%;
+}
+
+.workflow-viewport[data-axis='right'] .workflow-out[data-side='no'] {
+  top: 80%;
 }
 
 .workflow-port[data-port] {
@@ -525,6 +569,19 @@
   left: auto;
 }
 
+.workflow-viewport[data-axis='right'] .workflow-port-label {
+  top: 14px;
+  right: auto;
+  left: 8px;
+}
+
+.workflow-viewport[data-axis='right'] .workflow-out[data-side='no'] .workflow-port-label {
+  top: auto;
+  right: auto;
+  bottom: 14px;
+  left: 8px;
+}
+
 /* 이어지지 않은 자리 — 짧은 선 끝의 + */
 .workflow-stub {
   position: absolute;
@@ -542,6 +599,23 @@
   translate: -50% 0;
   pointer-events: none;
   content: '';
+}
+
+.workflow-viewport[data-axis='right'] .workflow-stub {
+  top: -12px;
+  left: 22px;
+}
+
+.workflow-viewport[data-axis='right'] .workflow-stub::before {
+  top: 50%;
+  right: 100%;
+  bottom: auto;
+  left: auto;
+  width: 16px;
+  height: 0;
+  border-block-start: 2px dashed var(--nw-line-strong);
+  border-inline-start: 0;
+  translate: 0 -50%;
 }
 
 /* ---- 설정 --------------------------------------------------------------------- */

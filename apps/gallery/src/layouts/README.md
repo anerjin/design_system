@@ -523,12 +523,14 @@ Every one keeps its data in memory for the mounted example and contacts no servi
   tools move to the bottom and zoom goes into the ⋯ menu.
 - **자동화 워크플로** (`WorkflowLayout`, `workflow-model.ts` · `-steps.ts` · `-canvas.tsx` · `-settings.tsx` · `-runs.tsx` ·
   `-list.tsx`): trigger → action, condition, wait and code steps joined on a dot-grid canvas. Drag a step from the list
-  (onto a line = between, onto a card = after it) or press it to add; drag from a port to connect. Steps with missing
+  (onto a line = between, onto a card = after it) or press it to add; drag from a port to connect. The flow runs top to
+  bottom or left to right (`flow.axis`, two buttons in the canvas bar): cards, ports, lines, inserting, copying and the
+  arrow keys all follow it, and the left-to-right cards are narrow so a long flow stays readable. Steps with missing
   settings are counted in 고칠 곳 n, which jumps to them, and the on/off switch refuses until they are fixed. 시험 실행 runs
   step by step (running → success · skipped · failed, the flow moves along the lines); after a failure the run continues
   from the fixed step, and the approval step waits for 승인 / 거절 in the run panel (time, input and output per step, past
   runs). Three templates, undo, JSON export; nothing is sent. Keys: arrows move between steps, Shift+arrows move the card,
-  Enter settings, A next step, C connect, Ctrl+D, Delete, L tidy up, Ctrl+Enter run, / search, ?. The model is pure
+  Enter settings, A next step, C connect, Ctrl+D, Delete, L tidy up, Shift+L switch direction, Ctrl+Enter run, / search, ?. The model is pure
   (`workflow-model.test.mjs`). Below 1080px settings open in a Drawer, below 860px the step list becomes a picker dialog,
   below 640px a vertical list replaces the canvas.
 - **파일 드라이브** (`DriveLayout`, `drive-model.ts` · `-drag.ts` · `-files.tsx` · `-viewer.tsx` · `-share.tsx` · `-dialogs.tsx`):

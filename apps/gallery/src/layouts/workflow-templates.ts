@@ -1,6 +1,6 @@
 /* 자동화 워크플로 — 시작 템플릿과 지난 실행 예시. React 없이. */
 import type { IconName } from '@neowave/core';
-import { arrange, newNode, type Flow, type FlowNode, type NewId } from './workflow-model.ts';
+import { arrange, newNode, type Flow, type FlowAxis, type FlowNode, type NewId } from './workflow-model.ts';
 import { completeRun, startRun, type Run } from './workflow-run.ts';
 import type { Port, StepType } from './workflow-steps.ts';
 
@@ -75,7 +75,7 @@ export const TEMPLATES: readonly Template[] = [
   },
 ];
 
-export function buildTemplate(template: Template, newId: NewId): Flow {
+export function buildTemplate(template: Template, newId: NewId, axis: FlowAxis = 'down'): Flow {
   const ids = new Map<string, string>();
   const nodes: FlowNode[] = template.steps.map((draft) => {
     const node = { ...newNode(draft.type, newId), title: draft.title, config: draft.config, ...(draft.keepGoing ? { keepGoing: true } : {}) };
@@ -88,7 +88,7 @@ export function buildTemplate(template: Template, newId: NewId): Flow {
       return { id: newId('edge'), from: ids.get(key)!, port: port as Port, to: ids.get(draft.key)! };
     }),
   );
-  return arrange({ nodes, edges });
+  return arrange({ axis, nodes, edges });
 }
 
 /** 처음 보이는 지난 실행 — 같은 흐름(시트만 골라 둔)으로 실제로 돌린 결과 */

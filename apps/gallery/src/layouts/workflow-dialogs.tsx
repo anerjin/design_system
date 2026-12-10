@@ -29,7 +29,8 @@ export const WORKFLOW_SHORTCUTS = [
     title: '보기',
     items: [
       { label: '단계 찾기', keys: [['/']] },
-      { label: '자동 정렬', keys: [['L']] },
+      { label: '가지런히 정렬', keys: [['L']] },
+      { label: '세로 · 가로 바꿔 정렬', keys: [['Shift', 'L']] },
       { label: '확대 · 축소', keys: [['+'], ['−']] },
       { label: '100%로', keys: [['0']] },
       { label: '모두 보기', keys: [['Shift', '1']] },

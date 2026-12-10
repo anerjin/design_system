@@ -3,10 +3,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { josa } from '../shared/josa.ts';
 import {
+  ALONG,
   EMPTY,
-  ROW,
-  NODE_H,
-  NODE_W,
+  SHAPE,
   addAfter,
   addNode,
   arrange,
@@ -17,9 +16,11 @@ import {
   edgesFrom,
   edgesTo,
   freePort,
+  inPoint,
   insertOnEdge,
   neighbor,
   newNode,
+  outPoint,
   patchNode,
   problems,
   removeNodes,
@@ -33,10 +34,10 @@ import { TEMPLATES, buildTemplate, seedRuns } from './workflow-templates.ts';
 
 let n = 0;
 const id = (prefix) => `${prefix}${++n}`;
-const template = (key) => buildTemplate(TEMPLATES.find((item) => item.id === key), id);
+const template = (key, axis) => buildTemplate(TEMPLATES.find((item) => item.id === key), id, axis);
 const named = (flow, title) => flow.nodes.find((node) => node.title === title);
 const overlaps = (flow) =>
-  flow.nodes.some((a, i) => flow.nodes.slice(i + 1).some((b) => Math.abs(a.x - b.x) < NODE_W && Math.abs(a.y - b.y) < NODE_H));
+  flow.nodes.some((a, i) => flow.nodes.slice(i + 1).some((b) => Math.abs(a.x - b.x) < SHAPE[flow.axis].w && Math.abs(a.y - b.y) < SHAPE[flow.axis].h));
 const run = (flow, options = {}) => completeRun(startRun(flow, { id: id('run'), at: 0, ...options }));
 
 test('조사: 받침 · ㄹ 받침 · 숫자 · 따옴표', () => {
@@ -108,7 +109,7 @@ test('사이에 끼우기: 앞 → 새 단계 → 뒤로 잇고 아래를 내린
   const next = insertOnEdge(flow, edgesFrom(flow, fetch.id)[0].id, node, id);
   assert.equal(edgesFrom(next, fetch.id)[0].to, node.id);
   assert.equal(edgesFrom(next, node.id)[0].to, calc.id);
-  assert.equal(named(next, '증감 계산').y, calc.y + ROW);
+  assert.equal(named(next, '증감 계산').y, calc.y + SHAPE.down.ahead);
   assert.equal(overlaps(next), false);
   const back = removeNodes(next, [node.id], id);
   assert.equal(edgesFrom(back, fetch.id)[0].to, calc.id);
@@ -161,6 +162,47 @@ test('키보드 이동: 위아래는 이어진 단계, 옆은 가까운 단계',
   assert.equal(neighbor(flow, branch.id, 'up').title, '문의 내용 분류');
   assert.equal(neighbor(flow, named(flow, '담당 채널에 알리기').id, 'right').title, '문의 기록 남기기');
   assert.equal(neighbor(flow, named(flow, '새 문의').id, 'up'), null);
+});
+
+test('가로 흐름: 바꿔 정렬하면 다음 단계가 오른쪽에, 갈래는 위아래로, 겹치지 않는다', () => {
+  for (const item of TEMPLATES) {
+    const flow = arrange(buildTemplate(item, id), 'right');
+    assert.equal(flow.axis, 'right');
+    assert.equal(overlaps(flow), false, item.id);
+    for (const edge of flow.edges) {
+      const [from, to] = [edge.from, edge.to].map((key) => flow.nodes.find((node) => node.id === key));
+      assert.ok(outPoint(from, edge.port, 'right').x < inPoint(to, 'right').x, `${from.title} → ${to.title}`);
+    }
+    // 순서와 자리는 바로 가로로 만든 것과 같고, 다시 세로로 돌리면 처음과 같다
+    const places = (value) => value.nodes.map((node) => [node.title, node.x, node.y]);
+    assert.deepEqual(places(flow), places(buildTemplate(item, id, 'right')));
+    assert.deepEqual(places(arrange(flow, 'down')), places(buildTemplate(item, id)));
+  }
+  const flow = template('inquiry', 'right');
+  const branch = named(flow, '급한 문의인가요?');
+  assert.equal(named(flow, '접수 확인 메일').y, branch.y, '합쳐진 단계는 갈라진 곳과 같은 높이');
+  assert.ok(named(flow, '담당 채널에 알리기').y < branch.y && named(flow, '문의 기록 남기기').y > branch.y);
+});
+
+test('가로 흐름: 끼우면 오른쪽으로 밀고, 다음에 넣기 · 복제 · 화살표도 방향을 따른다', () => {
+  const flow = template('inquiry', 'right');
+  const [sort, branch, yes, no] = ['문의 내용 분류', '급한 문의인가요?', '담당 채널에 알리기', '문의 기록 남기기'].map((title) => named(flow, title));
+  const between = insertOnEdge(flow, edgesFrom(flow, sort.id)[0].id, newNode('delay', id), id);
+  assert.equal(between.axis, 'right');
+  assert.equal(named(between, '급한 문의인가요?').x, branch.x + SHAPE.right.ahead);
+  assert.equal(named(between, '급한 문의인가요?').y, branch.y);
+  assert.equal(overlaps(between), false);
+  const last = named(flow, '접수 확인 메일');
+  const added = addAfter(flow, last.id, 'out', newNode('delay', id), id);
+  assert.deepEqual([added.nodes.at(-1).x, added.nodes.at(-1).y], [last.x + SHAPE.right.ahead, last.y]);
+  const copy = duplicateNodes(flow, [yes.id], id).flow;
+  assert.equal(copy.nodes.at(-1).x, yes.x);
+  assert.equal(overlaps(copy), false);
+  assert.equal(removeNodes(flow, [yes.id], id).axis, 'right');
+  assert.equal(neighbor(flow, branch.id, ALONG.right.next).id, yes.id);
+  assert.equal(neighbor(flow, branch.id, ALONG.right.back).id, sort.id);
+  assert.equal(neighbor(flow, yes.id, 'down').id, no.id);
+  assert.equal(neighbor(flow, no.id, 'up').id, yes.id);
 });
 
 test('실행: 한 단계씩, 안 간 갈래는 건너뛰고 선의 상태가 따라온다', () => {

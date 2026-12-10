@@ -1,13 +1,13 @@
-/* 자동화 워크플로 캔버스 — 점 격자 위의 단계 카드와 곡선 연결.
+/* 자동화 워크플로 캔버스 — 점 격자 위의 단계 카드와 곡선 연결. 흐름은 위 → 아래 또는 왼쪽 → 오른쪽(flow.axis, 모양은 data-axis).
  *
- * 포인터: 빈 곳 끌기 = 화면 이동, Shift + 빈 곳 끌기 = 범위 선택, 카드 끌기 = 옮기기(격자 8px), 아래 점 끌기 = 잇기
+ * 포인터: 빈 곳 끌기 = 화면 이동, Shift + 빈 곳 끌기 = 범위 선택, 카드 끌기 = 옮기기(격자 8px), 나가는 점 끌기 = 잇기
  * (단계 위에 놓으면 연결, 빈 곳에 놓으면 그 자리에 새 단계), 선 누르기 = 선 고르기, 선 위 + = 사이에 넣기.
  * 휠 · 두 손가락 = 이동, Ctrl · ⌘ + 휠 · 벌리기 = 확대/축소. 키보드는 레이아웃이 받는다 — 카드는 탭 하나로 묶이고 화살표로 옮겨 다닌다.
  */
 import { useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from 'react';
 import { Button, Icon } from '@neowave/core';
 import { intersects, rectFromPoints, snapTo, toWorld, useCanvasTouch, useCanvasWheel, type Rect, type View } from '../shared/canvas';
-import { GRID, NODE_H, NODE_W, connectProblem, curve, edgesFrom, inPoint, outPoint, rectOf, summaryOf, type Flow, type FlowNode, type Problem } from './workflow-model';
+import { GRID, SHAPE, connectProblem, cornerFrom, curve, edgesFrom, inPoint, outPoint, rectOf, summaryOf, type Flow, type FlowNode, type Problem } from './workflow-model';
 import { StatusMark, StepIcon } from './workflow-parts';
 import { STEP_STATUS, edgeState, stepOf, type Run } from './workflow-run';
 import { CATEGORIES, isTrigger, portsOf, stepDef, type Port } from './workflow-steps';
@@ -91,6 +91,8 @@ export function WorkflowCanvas({
   hintId,
   children,
 }: WorkflowCanvasProps) {
+  const { axis } = flow;
+  const { w, h } = SHAPE[axis];
   const drag = useRef<Drag | null>(null);
   const [preview, setPreview] = useState<Preview>(null);
   /** 누르기 전에 고른 단계 · 선 — 두 손가락으로 화면을 잡으면 돌려놓는다 */
@@ -170,7 +172,7 @@ export function WorkflowCanvas({
       case 'marquee': {
         const rect = rectFromPoints(current.wx, current.wy, world.x, world.y);
         setPreview({ kind: 'marquee', rect });
-        onSelect([...new Set([...current.base, ...flow.nodes.filter((node) => intersects(rect, rectOf(node))).map((node) => node.id)])]);
+        onSelect([...new Set([...current.base, ...flow.nodes.filter((node) => intersects(rect, rectOf(node, axis))).map((node) => node.id)])]);
         break;
       }
       case 'link': {
@@ -198,10 +200,13 @@ export function WorkflowCanvas({
       if (shown.target) onConnect(current.from, current.port, shown.target);
       else {
         const from = flow.nodes.find((node) => node.id === current.from)!;
-        const at = outPoint(from, current.port);
+        const at = outPoint(from, current.port, axis);
         // 점만 눌렀다 놓은 것은 '다음에 추가', 멀리 끌어 놓은 것은 그 자리에 추가
         if (Math.hypot(shown.x - at.x, shown.y - at.y) < STUB) onAddAfter(current.from, current.port);
-        else onAddAt(shown.x - NODE_W / 2, shown.y, current.from, current.port);
+        else {
+          const corner = cornerFrom(shown, axis);
+          onAddAt(corner.x, corner.y, current.from, current.port);
+        }
       }
     }
   };
@@ -219,6 +224,7 @@ export function WorkflowCanvas({
     <div
       ref={viewportRef}
       className="workflow-viewport"
+      data-axis={axis}
       data-glide={glide || undefined}
       data-drag={preview?.kind}
       data-dropping={drop ? '' : undefined}
@@ -239,7 +245,7 @@ export function WorkflowCanvas({
             const from = byId.get(edge.from);
             const to = byId.get(edge.to);
             if (!from || !to) return null;
-            const d = curve(outPoint(from, edge.port), inPoint(to));
+            const d = curve(outPoint(from, edge.port, axis), inPoint(to, axis), axis);
             // d를 CSS로도 줘서 카드가 미끄러질 때 선이 같이 움직인다(모르는 브라우저는 속성 값으로 바로)
             const path = { d: `path("${d}")` } as CSSProperties;
             return (
@@ -251,7 +257,7 @@ export function WorkflowCanvas({
             );
           })}
           {linkFrom && preview?.kind === 'link' && (
-            <path className="workflow-edge-draft" data-blocked={preview.blocked || undefined} d={curve(outPoint(linkFrom, preview.port), linkTo ? inPoint(linkTo) : { x: preview.x, y: preview.y })} />
+            <path className="workflow-edge-draft" data-blocked={preview.blocked || undefined} d={curve(outPoint(linkFrom, preview.port, axis), linkTo ? inPoint(linkTo, axis) : { x: preview.x, y: preview.y }, axis)} />
           )}
         </svg>
 
@@ -271,7 +277,7 @@ export function WorkflowCanvas({
               data-problem={messages ? '' : undefined}
               data-moving={(preview?.kind === 'move' && preview.ids.includes(node.id)) || undefined}
               data-target={preview?.kind === 'link' && preview.target === node.id ? (preview.blocked ? 'blocked' : 'ok') : drop?.kind === 'node' && drop.id === node.id ? 'ok' : undefined}
-              style={{ translate: `${node.x}px ${node.y}px`, width: NODE_W, height: NODE_H }}
+              style={{ translate: `${node.x}px ${node.y}px`, width: w, height: h }}
             >
               <div
                 id={nodeDomId(idPrefix, node.id)}
@@ -285,7 +291,7 @@ export function WorkflowCanvas({
                   if (!isSelected && !drag.current) onSelect([node.id]);
                 }}
               >
-                <StepIcon type={node.type} />
+                <StepIcon type={node.type} size={axis === 'right' ? 'sm' : 'md'} />
                 <span className="workflow-node-text">
                   <span className="workflow-node-title">{nodeName(node)}</span>
                   <span className="workflow-node-summary" data-empty={!summary || undefined}>
@@ -327,8 +333,8 @@ export function WorkflowCanvas({
             const from = byId.get(edge.from);
             const to = byId.get(edge.to);
             if (!from || !to) return null;
-            const a = outPoint(from, edge.port);
-            const b = inPoint(to);
+            const a = outPoint(from, edge.port, axis);
+            const b = inPoint(to, axis);
             const names = `${nodeName(from)}에서 ${nodeName(to)}`;
             return (
               <span
@@ -351,7 +357,7 @@ export function WorkflowCanvas({
             );
           })}
 
-        {drop?.kind === 'canvas' && <div className="workflow-ghost" style={{ left: drop.x, top: drop.y, width: NODE_W, height: NODE_H }} aria-hidden="true" />}
+        {drop?.kind === 'canvas' && <div className="workflow-ghost" style={{ left: drop.x, top: drop.y, width: w, height: h }} aria-hidden="true" />}
         {preview?.kind === 'marquee' && <div className="workflow-marquee" style={{ left: preview.rect.x, top: preview.rect.y, width: preview.rect.w, height: preview.rect.h }} aria-hidden="true" />}
       </div>
       {children}
