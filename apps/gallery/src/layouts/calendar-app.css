@@ -24,7 +24,7 @@
   --calendar-app-gutter: 4.25rem;
   container: calendar-app / inline-size;
   position: relative;
-  height: max(640px, calc(100dvh - var(--shell-header, 56px) - 72px));
+  height: max(640px, calc(100dvh - var(--shell-header, 56px) - var(--layout-toolbar, 72px)));
   min-width: 0;
   overflow: hidden;
   background: var(--nw-card);

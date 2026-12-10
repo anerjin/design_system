@@ -16,7 +16,7 @@
 .kanban-board-layout {
   position: relative;
   /* Fill the viewport below the site header and the 72px page toolbar; columns scroll inside. */
-  height: max(600px, calc(100dvh - var(--shell-header, 56px) - 72px));
+  height: max(600px, calc(100dvh - var(--shell-header, 56px) - var(--layout-toolbar, 72px)));
   min-width: 0;
   overflow: hidden;
   border-top: var(--nw-divider-width) solid var(--nw-divider-color);

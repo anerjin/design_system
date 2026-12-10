@@ -30,7 +30,7 @@
 }
 .layout-example > .three-column-demo {
   /* Fill the viewport below the site header and the 72px page toolbar. */
-  min-height: calc(100dvh - var(--shell-header, 56px) - 72px);
+  min-height: calc(100dvh - var(--shell-header, 56px) - var(--layout-toolbar, 72px));
   border-radius: 0;
   border-inline: 0;
   border-bottom: 0;
@@ -351,7 +351,7 @@
 /* ---- Desktop: fixed frame, three scroll regions ----------------------- */
 @container (min-width: 960px) {
   .layout-example > .three-column-demo {
-    height: calc(100dvh - var(--shell-header, 56px) - 72px);
+    height: calc(100dvh - var(--shell-header, 56px) - var(--layout-toolbar, 72px));
     min-height: 560px;
   }
   .three-column-menu,

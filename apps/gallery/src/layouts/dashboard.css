@@ -19,7 +19,7 @@
   display: grid;
   grid-template-columns: 240px minmax(0, 1fr);
   min-width: 0;
-  min-height: calc(100dvh - var(--shell-header, 56px) - 72px);
+  min-height: calc(100dvh - var(--shell-header, 56px) - var(--layout-toolbar, 72px));
   border-top: var(--nw-border-width) solid var(--nw-line);
   background: var(--nw-elevated);
   color: var(--nw-ink);
@@ -37,7 +37,7 @@
   top: var(--shell-header, 56px);
   display: flex;
   flex-direction: column;
-  height: calc(100dvh - var(--shell-header, 56px) - 72px);
+  height: calc(100dvh - var(--shell-header, 56px) - var(--layout-toolbar, 72px));
   overflow-y: auto;
   padding: 24px 16px 16px;
 }

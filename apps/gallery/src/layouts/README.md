@@ -84,7 +84,7 @@ gallery toolbar and preview container. Without a page ID the first layout (the l
    name against `src/styles.css` and the module CSS first: `.article-layout` once matched a
    gallery shell class and squeezed the article to the docs column.
 3. Size the root to the area under the gallery header and the 72px toolbar:
-   `calc(100dvh - var(--shell-header, 56px) - 72px)` as a height (inner scroll regions) or
+   `calc(100dvh - var(--shell-header, 56px) - var(--layout-toolbar, 72px))` as a height (inner scroll regions) or
    a min-height (the page scrolls). `.layout-example` is an inline-size container, so
    respond to the layout's own width with `@container`.
 4. Drawers, Modals and other fixed overlays need no offset: `main` is not a stacking

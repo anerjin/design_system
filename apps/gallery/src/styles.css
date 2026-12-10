@@ -19,6 +19,14 @@
   --shell-grid-line: color-mix(in srgb, var(--nw-ink) 4%, transparent);
   /* Header height; the sticky sidebar and anchor offsets follow it. */
   --shell-header: 56px;
+  /* 레이아웃 · 모바일 탭의 제목 줄(.layout-page-toolbar) 높이 — 화면을 꽉 채우는 예제가 이만큼 뺀다 */
+  --layout-toolbar: 72px;
+}
+@media (max-width: 540px) {
+  /* 탭과 제목이 두 줄이 된다 */
+  :root {
+    --layout-toolbar: 104px;
+  }
 }
 html {
   scroll-padding-top: calc(var(--shell-header) + 18px);

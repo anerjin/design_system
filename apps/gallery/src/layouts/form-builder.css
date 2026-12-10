@@ -15,7 +15,7 @@
   container: form-builder / inline-size;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
-  height: max(640px, calc(100dvh - var(--shell-header, 56px) - 72px));
+  height: max(640px, calc(100dvh - var(--shell-header, 56px) - var(--layout-toolbar, 72px)));
   min-width: 0;
   overflow: hidden;
   background: var(--nw-surface);

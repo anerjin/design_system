@@ -15,7 +15,7 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  height: max(560px, calc(100dvh - var(--shell-header, 56px) - 72px));
+  height: max(560px, calc(100dvh - var(--shell-header, 56px) - var(--layout-toolbar, 72px)));
   min-width: 0;
   overflow: hidden;
   container: presentation / inline-size;

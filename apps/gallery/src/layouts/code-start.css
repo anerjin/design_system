@@ -24,7 +24,7 @@
   --_hover: color-mix(in srgb, var(--nw-ink) 6%, transparent);
 
   position: relative;
-  height: max(600px, calc(100dvh - var(--shell-header, 56px) - 72px));
+  height: max(600px, calc(100dvh - var(--shell-header, 56px) - var(--layout-toolbar, 72px)));
   min-width: 0;
   overflow: hidden;
   border-top: var(--nw-divider-width) solid var(--nw-divider-color);

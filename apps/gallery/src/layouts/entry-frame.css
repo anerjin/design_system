@@ -16,7 +16,7 @@
   position: relative;
   min-width: 0;
   /* Fill the viewport below the site header and the 72px page toolbar. */
-  min-height: calc(100dvh - var(--shell-header, 56px) - 72px);
+  min-height: calc(100dvh - var(--shell-header, 56px) - var(--layout-toolbar, 72px));
   background: var(--nw-card);
   color: var(--nw-ink);
   border-top: var(--nw-divider-width) solid var(--nw-divider-color);

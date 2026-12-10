@@ -15,7 +15,7 @@
   position: relative;
   display: grid;
   grid-template-rows: auto auto minmax(0, 1fr);
-  height: max(620px, calc(100dvh - var(--shell-header, 56px) - 72px));
+  height: max(620px, calc(100dvh - var(--shell-header, 56px) - var(--layout-toolbar, 72px)));
   min-width: 0;
   overflow: hidden;
   border-top: var(--nw-divider-width) solid var(--nw-divider-color);

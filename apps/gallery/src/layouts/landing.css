@@ -31,7 +31,7 @@
   position: relative;
   isolation: isolate;
   min-width: 0;
-  min-height: calc(100dvh - var(--shell-header, 56px) - 72px);
+  min-height: calc(100dvh - var(--shell-header, 56px) - var(--layout-toolbar, 72px));
   overflow-x: clip;
   background: var(--nw-canvas);
   color: var(--nw-ink);

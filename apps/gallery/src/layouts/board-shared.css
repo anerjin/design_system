@@ -12,7 +12,7 @@
 .board {
   container: board / inline-size;
   min-width: 0;
-  min-height: max(600px, calc(100dvh - var(--shell-header, 56px) - 72px));
+  min-height: max(600px, calc(100dvh - var(--shell-header, 56px) - var(--layout-toolbar, 72px)));
   background: var(--nw-card);
   color: var(--nw-ink);
   font-size: var(--nw-text-sm);

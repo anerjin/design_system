@@ -16,7 +16,7 @@
 .drive {
   container: drive / inline-size;
   position: relative;
-  height: max(600px, calc(100dvh - var(--shell-header, 56px) - 72px));
+  height: max(600px, calc(100dvh - var(--shell-header, 56px) - var(--layout-toolbar, 72px)));
   min-width: 0;
   overflow: hidden;
   background: var(--nw-card);

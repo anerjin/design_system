@@ -21,7 +21,7 @@
 .mobile-stage {
   display: grid;
   place-items: center;
-  height: calc(100dvh - var(--shell-header, 56px) - 72px - 48px);
+  height: calc(100dvh - var(--shell-header, 56px) - var(--layout-toolbar, 72px) - 48px);
   min-height: 420px;
   overflow: hidden;
 }
@@ -57,7 +57,7 @@
 /* 휴대폰으로 볼 때: 틀 없이 화면을 그대로 */
 .mobile-stage.is-bare {
   display: block;
-  height: calc(100dvh - var(--shell-header, 56px) - 72px - 48px);
+  height: calc(100dvh - var(--shell-header, 56px) - var(--layout-toolbar, 72px) - 48px);
 }
 .mobile-stage.is-bare .mobile-frame {
   height: 100%;
@@ -74,9 +74,5 @@
   }
   .mobile-tools {
     justify-content: flex-end;
-  }
-  .mobile-stage,
-  .mobile-stage.is-bare {
-    height: calc(100dvh - var(--shell-header, 52px) - 112px - 48px);
   }
 }

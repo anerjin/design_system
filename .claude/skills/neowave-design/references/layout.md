@@ -51,7 +51,7 @@
   container: my-app / inline-size;
   position: relative;
   /* 갤러리 헤더 + 72px 툴바 아래 영역. 안쪽에서 스크롤하면 height, 페이지가 스크롤하면 min-height */
-  height: max(600px, calc(100dvh - var(--shell-header, 56px) - 72px));
+  height: max(600px, calc(100dvh - var(--shell-header, 56px) - var(--layout-toolbar, 72px)));
   min-width: 0;
   overflow: hidden;
   background: var(--nw-card);
