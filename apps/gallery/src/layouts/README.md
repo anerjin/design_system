@@ -58,6 +58,7 @@ gallery toolbar and preview container. Without a page ID the first layout (the l
 | 도구 · 작업 공간 | `NW-L-WHITEBOARD` | 화이트보드 | `WhiteboardLayout.tsx`, `whiteboard-model.ts`, `whiteboard-canvas.tsx`, `whiteboard-panels.tsx`, `whiteboard.css` |
 | 도구 · 작업 공간 | `NW-L-NOTES` | 메모 | `NotesLayout.tsx`, `notes-data.ts`, `notes-editor.tsx`, `notes.css` |
 | 도구 · 일정 | `NW-L-CALENDAR` | 캘린더 | `CalendarLayout.tsx`, `calendar-app-model.ts`, `calendar-app-views.tsx`, `calendar-app-dialogs.tsx`, `calendar-app.css` |
+| 도구 · 개발·자동화 | `NW-L-WORKFLOW` | 자동화 워크플로 | `WorkflowLayout.tsx`, `workflow-model.ts`, `workflow-steps.ts`, `workflow-canvas.tsx`, `workflow-parts.tsx`, `workflow-settings.tsx`, `workflow-runs.tsx`, `workflow-list.tsx`, `workflow-dialogs.tsx`, `workflow.css` (+ 편집기 공용) |
 | 도구 · 커뮤니케이션 | `NW-L-TEAM-CHAT` | 팀 메신저 | `TeamChatLayout.tsx`, `team-chat-*.ts(x)`, `team-chat.css` |
 | 도구 · 커뮤니케이션 | `NW-L-MAIL` | 메일 | `MailLayout.tsx`, `MailData.ts`, `mail.css` |
 | 도구 · 커뮤니케이션 | `NW-L-MEETING` | 화상 회의 | `MeetingLayout.tsx`, `meeting-model.ts`, `meeting-stage.tsx`, `meeting-panel.tsx`, `meeting.css` |
@@ -506,6 +507,16 @@ Every one keeps its data in memory for the mounted example and contacts no servi
   presenter view (next slide, notes, timer, clock) — → ← Home End, S, B, F, Esc; hidden slides are skipped and closing
   returns to the last slide shown. 100-step undo, JSON and notes export. `presentation-model.test.mjs`. Below 1080px the
   inspector is a Drawer; below 760px the slide list becomes a strip under the canvas and the notes start closed.
+- **자동화 워크플로** (`WorkflowLayout`, `workflow-model.ts` · `-steps.ts` · `-canvas.tsx` · `-settings.tsx` · `-runs.tsx` ·
+  `-list.tsx`): trigger → action, condition, wait and code steps joined on a dot-grid canvas. Drag a step from the list
+  (onto a line = between, onto a card = after it) or press it to add; drag from a port to connect. Steps with missing
+  settings are counted in 고칠 곳 n, which jumps to them, and the on/off switch refuses until they are fixed. 시험 실행 runs
+  step by step (running → success · skipped · failed, the flow moves along the lines); after a failure the run continues
+  from the fixed step, and the approval step waits for 승인 / 거절 in the run panel (time, input and output per step, past
+  runs). Three templates, undo, JSON export; nothing is sent. Keys: arrows move between steps, Shift+arrows move the card,
+  Enter settings, A next step, C connect, Ctrl+D, Delete, L tidy up, Ctrl+Enter run, / search, ?. The model is pure
+  (`workflow-model.test.mjs`). Below 1080px settings open in a Drawer, below 860px the step list becomes a picker dialog,
+  below 640px a vertical list replaces the canvas.
 - **메모** (`NotesLayout`, `notes-data.ts` · `notes-editor.tsx`): folders, pinned and tags (core Menu) → a note
   list (search across title, body and #tags, sort, pinned first, one-tab-stop listbox with ↑↓ Home/End) → an
   editor (folder, pin, title, tags, a formatting toolbar and Ctrl+B/I/K from `shared/textFormat`, Enter

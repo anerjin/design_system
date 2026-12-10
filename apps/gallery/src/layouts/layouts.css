@@ -59,8 +59,10 @@
     flex-wrap: wrap;
     row-gap: 8px;
   }
+  /* 320px에서도 문서를 넘기지 않고 탭 줄이 안에서 스크롤 */
   .layout-page-tabs {
-    flex-basis: 100%;
+    flex: 1 1 100%;
+    min-width: 0;
   }
   .layout-page-toolbar h1 {
     font-size: 18px;
