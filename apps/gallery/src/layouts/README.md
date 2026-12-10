@@ -61,6 +61,7 @@ gallery toolbar and preview container. Without a page ID the first layout (the l
 | 도구 · 작업 공간 | `NW-L-DRIVE` | 파일 드라이브 | `DriveLayout.tsx`, `drive-model.ts`, `drive-data.ts`, `drive-drag.ts`, `drive-sidebar.tsx`, `drive-files.tsx`, `drive-details.tsx`, `drive-preview.tsx`, `drive-viewer.tsx`, `drive-share.tsx`, `drive-dialogs.tsx`, `drive.css` (+ `shared/files`, `modules/file-parts`) |
 | 도구 · 일정 | `NW-L-CALENDAR` | 캘린더 | `CalendarLayout.tsx`, `calendar-app-model.ts`, `calendar-app-views.tsx`, `calendar-app-dialogs.tsx`, `calendar-app.css` |
 | 도구 · 개발·자동화 | `NW-L-WORKFLOW` | 자동화 워크플로 | `WorkflowLayout.tsx`, `workflow-model.ts`, `workflow-steps.ts`, `workflow-canvas.tsx`, `workflow-parts.tsx`, `workflow-settings.tsx`, `workflow-runs.tsx`, `workflow-list.tsx`, `workflow-dialogs.tsx`, `workflow.css` (+ 편집기 공용) |
+| 도구 · 개발·자동화 | `NW-L-API-CLIENT` | API 테스트 | `ApiClientLayout.tsx`, `api-client-*.ts(x)`, `api-client.css` (+ `code-theme.ts` · `code-theme.css`) |
 | 도구 · 커뮤니케이션 | `NW-L-TEAM-CHAT` | 팀 메신저 | `TeamChatLayout.tsx`, `team-chat-*.ts(x)`, `team-chat.css` |
 | 도구 · 커뮤니케이션 | `NW-L-MAIL` | 메일 | `MailLayout.tsx`, `MailData.ts`, `mail.css` |
 | 도구 · 커뮤니케이션 | `NW-L-MEETING` | 화상 회의 | `MeetingLayout.tsx`, `meeting-model.ts`, `meeting-stage.tsx`, `meeting-panel.tsx`, `meeting.css` |
@@ -539,6 +540,16 @@ Every one keeps its data in memory for the mounted example and contacts no servi
   `modules/file-parts` — NW-M-FILE-MANAGER uses the same ones. Keys: arrows, Enter open, Space view, Backspace up, F2, M
   move, S star, Delete, N folder, U upload, / search, V view, I details, ?. State rules are pure (`drive-model.test.mjs`).
   Below 1180px details and below 900px the left column are Drawers; below 560px details open as a bottom sheet.
+- **API 테스트** (`ApiClientLayout`, `api-client-*.ts(x)`): a request collection (folder tree, search, context menu) and
+  the sent history, closable request tabs with an unsaved dot, method · address · send, params, headers, auth (Bearer,
+  Basic, API key) and body (JSON, form, text), and the response (status, time, size; pretty, raw, headers; search). The
+  query string and the params table follow each other, and `{{variables}}` take the value of the chosen environment;
+  masked ones stay as names when copied as curl or fetch. No request leaves the browser: a fake server in the screen
+  answers (200 to 500, a 5-second timeout, cancel). Keys: Ctrl+Enter send, Esc cancel, Ctrl+S save, Alt+N new, Alt+W close
+  tab, U address, / search, Ctrl+F in the response, ?. `api-client-model.test.mjs`. Below 760px the left column is a
+  Drawer; when the middle is under 900px request and response stack, under 560px one shows at a time. CodeMirror takes
+  its look from `code-theme.ts` (`codeTheme` · `codeFoldGutter`, an ancestor with `.code-theme` and `--_code-fs`), shared with
+  the code editor.
 - **메모** (`NotesLayout`, `notes-data.ts` · `notes-editor.tsx`): folders, pinned and tags (core Menu) → a note
   list (search across title, body and #tags, sort, pinned first, one-tab-stop listbox with ↑↓ Home/End) → an
   editor (folder, pin, title, tags, a formatting toolbar and Ctrl+B/I/K from `shared/textFormat`, Enter
