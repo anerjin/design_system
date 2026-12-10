@@ -1,0 +1,55 @@
+/* 투표 (PollModule) — 모든 규칙은 .poll… 아래, 토큰만.
+ *
+ * Motion
+ * - 투표하면 고르기 → 결과로 바뀌며 떠오르고(nw-rise-in) 높이가 따라간다(core AutoHeight).
+ * - core에서 오는 것: Radio 점, Progress 막대, Badge.
+ * Reduced motion: 거리 × --nw-motion(0) — 페이드만.
+ */
+.poll {
+  container: poll / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+}
+.poll > p {
+  margin: 0;
+}
+.poll-question {
+  color: var(--nw-ink);
+  font-size: var(--nw-text-sm);
+  font-weight: var(--nw-weight-strong);
+  line-height: 1.5;
+}
+.poll-form,
+.poll-results {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  animation: nw-rise-in var(--nw-transition-base) both;
+}
+.poll-results ul {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.poll-label {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.poll-meta {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+/* 넓은 카드에서는 버튼을 늘이지 않는다 */
+@container poll (min-width: 420px) {
+  .poll-form > button,
+  .poll-results > button {
+    justify-self: start;
+  }
+}

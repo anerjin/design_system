@@ -71,6 +71,7 @@ import { TestimonialsModule } from '../modules/TestimonialsModule';
 import { NewsletterModule } from '../modules/NewsletterModule';
 import { StatsBandModule } from '../modules/StatsBandModule';
 import { CtaBannerModule } from '../modules/CtaBannerModule';
+import { PollModule } from '../modules/PollModule';
 import { SocialPostModule } from '../modules/SocialPostModule';
 import { ProfileCardModule } from '../modules/ProfileCardModule';
 import { MusicPlayerModule } from '../modules/MusicPlayerModule';
@@ -161,6 +162,7 @@ const components: Record<string, ComponentType> = {
   'newsletter': NewsletterModule,
   'stats-band': StatsBandModule,
   'cta-banner': CtaBannerModule,
+  'poll': PollModule,
   'social-post': SocialPostModule,
   'profile-card': ProfileCardModule,
   'music-player': MusicPlayerModule,

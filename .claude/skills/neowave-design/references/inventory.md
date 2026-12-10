@@ -51,6 +51,7 @@
 | 인증 코드(OTP) 칸 | `CodeInput` (자리 수 `length`, 붙여넣기·자동 완성, 틀리면 흔들림) — 칸을 직접 늘어놓지 않는다 |
 | 단계 폼 본문(다음·이전으로 미끄러짐, 높이 따라감) | `StepPanel` (`step` 키, 방향 추론, 바뀐 단계의 제목으로 포커스) — 모듈마다 방향 상태를 만들지 않는다 |
 | 고르는 카드(퀴즈 보기처럼 줄 전체가 누르는 자리) | 이름표 없는 `Radio`/`Checkbox`(맨 input)를 화면의 `<label>` 카드가 감싼다 — core 안쪽 클래스(`.nw-radio-label`)를 덮어쓰지 않는다(`QuizModule`) |
+| 하나 고르는 투표(고르기 → 결과 막대 → 다시 고르기 · 마감) | 모듈 `PollModule`(`poll` 질문 · 항목 · `closesAt`, 제어는 `vote` · `onVoteChange`) |
 | 설문 · 퀴즈 · 청구서 | 모듈 `SurveyModule`(문항 `questions` — single·multi·matrix·scale·text, `when` 조건) · `QuizModule`(`questions`, `passRate`, `onComplete`) · `InvoiceModule`(작성) + `InvoicePaper`(청구서 한 장, 미리보기·상세 공용) |
 | 대기 후 다시 보내기(코드·링크 재전송) | `ResendButton` (`seconds`, `onResend`, 대기 문장 `waitText`) — 숫자는 매초 읽지 않는다 |
 | 이름–값 목록(상세 정보, 요약·합계) | `DescriptionList items layout`(side 이름 열 맞춤 · row 값 끝 · stack 위아래), `divided`, 좁은 곳 `size="sm"`, 합계 줄 `items[].emphasis` — `<dl>`를 손으로 쓰지 않는다 |

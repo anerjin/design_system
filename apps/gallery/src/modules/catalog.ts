@@ -778,6 +778,16 @@ export const moduleCatalog: ModuleDefinition[] = [
     wide: true,
   },
   {
+    id: 'poll',
+    pageId: 'NW-M-POLL',
+    title: '투표',
+    description: '하나를 고르고 바로 결과를 확인하세요.',
+    category: '소셜 & 미디어',
+    icon: 'chart-bar',
+    components: ['Radio', 'Progress', 'AutoHeight', 'Badge', 'Button'],
+    source: 'PollModule.tsx',
+  },
+  {
     id: 'social-post',
     pageId: 'NW-M-SOCIAL-POST',
     title: '소셜 피드',
