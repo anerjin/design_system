@@ -1,7 +1,7 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from 'react';
 import { Diff } from '@neowave/core';
 import { toWorld, useCanvasWheel, type Rect, type View, type ZoomRange } from '../shared/canvas';
-import { resizeRect, snapToRects, type Guide, type Handle } from '../shared/transform';
+import { resizeRect, roundRect, snapToRects, type Guide, type Handle } from '../shared/transform';
 import { GuideLines, TransformBox } from './transform-box';
 import {
   LINE_HEIGHT,
@@ -68,7 +68,6 @@ type Drag =
 type Preview = { kind: 'layer'; id: string; rect: Rect; guides: Guide[] } | { kind: 'shape'; layer: ShapeLayer } | { kind: 'stroke'; live: LiveStroke; fresh: PaintLayer | null } | null;
 
 const pickRect = ({ x, y, w, h }: Rect): Rect => ({ x, y, w, h });
-const roundRect = (rect: Rect): Rect => ({ x: Math.round(rect.x), y: Math.round(rect.y), w: Math.round(rect.w), h: Math.round(rect.h) });
 
 /** 레이어마다 쓸 수 있는 손잡이 */
 const handlesFor = (layer: Layer): readonly Handle[] | undefined => {
@@ -164,6 +163,8 @@ export function ImageEditorCanvas({
   const closedText = useRef(false);
   const { zoom } = view;
   const drawing = tool === 'brush' || tool === 'eraser';
+  /** 비교하며 화면을 움직일 때마다 다시 그리지 않게 */
+  const before = useMemo(() => beforePicture(picture), [picture]);
 
   useCanvasWheel(viewportRef, view, onView, { range: IMAGE_ZOOM });
 
@@ -191,15 +192,20 @@ export function ImageEditorCanvas({
     setPreview(null);
     setPanning(false);
   };
+  /** 하던 끌기를 버린다 — 자르기 상자는 끄는 동안 바로 바뀌므로 돌려놓는다 */
+  const cancel = () => {
+    if (drag.current?.kind === 'crop') onCrop(drag.current.start);
+    finish();
+  };
 
   const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    // 오른쪽 버튼처럼 아래에서 돌아가는 누르기여도 여기서 푼다 — 남으면 다음 누르기가 먹히지 않는다
+    const closing = closedText.current;
+    closedText.current = false;
     if (event.button === 2 || drag.current || compare) return;
     const target = event.target as Element;
     if (target.closest('[data-ui], textarea')) return;
-    if (closedText.current) {
-      closedText.current = false;
-      return;
-    }
+    if (closing) return;
     const point = pointAt(event);
     if (spaceDown || tool === 'hand' || event.button === 1) {
       event.preventDefault();
@@ -254,8 +260,8 @@ export function ImageEditorCanvas({
     else if (now.kind === 'move') {
       const moved = { ...now.box, x: now.box.x + dx, y: now.box.y + dy };
       const snap = event.altKey ? { dx: 0, dy: 0, guides: [] } : snapToRects(moved, anchors(now.layer.id), SNAP_PX / zoom);
-      const rect = { ...pickRect(now.layer), x: now.layer.x + dx + snap.dx, y: now.layer.y + dy + snap.dy };
-      setPreview({ kind: 'layer', id: now.layer.id, rect: roundRect(rect), guides: snap.guides });
+      const rect = { ...pickRect(now.layer), x: Math.round(now.layer.x + dx + snap.dx), y: Math.round(now.layer.y + dy + snap.dy) };
+      setPreview({ kind: 'layer', id: now.layer.id, rect, guides: snap.guides });
     } else if (now.kind === 'resize') {
       const { layer, handle } = now;
       // 그림은 비율을 지키는 것이 보통, 도형은 Shift를 눌렀을 때
@@ -311,7 +317,7 @@ export function ImageEditorCanvas({
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
-      onPointerCancel={finish}
+      onPointerCancel={cancel}
       onDoubleClick={(event) => {
         if (tool !== 'select' || (event.target as Element).closest('[data-ui], textarea')) return;
         const point = pointAt(event);
@@ -349,7 +355,7 @@ export function ImageEditorCanvas({
           handle="arrows"
           beforeLabel="전"
           afterLabel="후"
-          before={<PictureCanvas picture={beforePicture(picture)} version={version} />}
+          before={<PictureCanvas picture={before} version={version} />}
           after={<PictureCanvas picture={picture} version={version} />}
         />
       )}

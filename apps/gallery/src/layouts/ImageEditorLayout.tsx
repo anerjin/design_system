@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useRef, useState, type ClipboardEvent, type DragEvent, type KeyboardEvent } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ClipboardEvent, type DragEvent, type KeyboardEvent } from 'react';
 import { Button, Drawer, Dropdown, EmptyState, FileInput, Icon, Modal, ShortcutList, Tabs, ZoomControl, type DropdownItem } from '@neowave/core';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { fitView, toWorld, zoomAt, type Rect, type View } from '../shared/canvas';
@@ -54,7 +54,7 @@ import {
   type Tool,
 } from './image-editor-model';
 import { AdjustPanel, HistoryPanel, LayersPanel, layerDomId } from './image-editor-panels';
-import { loadImage, sampleAsset, textHeight } from './image-editor-render';
+import { loadImage, releasePixels, sampleAsset, textHeight } from './image-editor-render';
 import { BRUSH_RANGE, ImageEditorTools, PAINT_COLORS, TOOLS, ToolOptions } from './image-editor-tools';
 import './image-editor.css';
 
@@ -123,7 +123,8 @@ export function ImageEditorLayout() {
   const [panel, setPanel] = useState('layers');
   const [panelOpen, setPanelOpen] = useState(false);
   const [dialog, setDialog] = useState<'open' | 'export' | 'help' | null>(null);
-  const [loading, setLoading] = useState(false);
+  /** 읽고 있는 파일 수 — 여러 개가 겹칠 수 있다 */
+  const [loading, setLoading] = useState(0);
   const [dropping, setDropping] = useState(false);
   const [version, setVersion] = useState(0);
   const [announcement, announce] = useAnnouncer();
@@ -136,6 +137,9 @@ export function ImageEditorLayout() {
   const autoFit = useRef(true);
   /** 키보드로 이어 긋는 중인 자국 */
   const keyStroke = useRef<{ base: Picture; layer: ImageLayer | PaintLayer; stroke: Stroke; merge: string } | null>(null);
+
+  /** 파일을 읽는 동안 화면을 떠났으면 결과를 버린다 */
+  const alive = useRef(false);
 
   const width = useElementWidth(rootRef);
   const compact = width <= 1000;
@@ -150,6 +154,17 @@ export function ImageEditorLayout() {
   const cropRatio = ratioValue(picture, ratio);
   const crop = tool === 'crop' ? keepInside(cropRaw ?? { x: 0, y: 0, w: picture.w, h: picture.h }, picture) : null;
   const grading = gradeTarget(picture, selected);
+
+  /* 기록에서 사라진 그림의 픽셀을 놓는다. 넣기와 그리기 사이에 끼어들지 않게 layout effect */
+  const { steps } = history;
+  useLayoutEffect(() => releasePixels(steps.map((step) => step.value.picture), picture), [steps, picture]);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+      releasePixels([], null);
+    };
+  }, []);
 
   /* ---- 보기 ----------------------------------------------------------------- */
   const fitted = useCallback(
@@ -230,7 +245,9 @@ export function ImageEditorLayout() {
     commit(
       (value) => {
         const layer = layerOf(value, id);
-        return layer ? replaceLayer(value, settleText({ ...layer, ...change } as Layer)) : value;
+        // 바뀐 것이 없으면 되돌리기 단계를 만들지 않는다(제자리에 놓기, 같은 필터 다시 누르기)
+        if (!layer || (Object.keys(change) as (keyof Layer)[]).every((key) => layer[key] === change[key])) return value;
+        return replaceLayer(value, settleText({ ...layer, ...change } as Layer));
       },
       label,
       merge,
@@ -429,9 +446,12 @@ export function ImageEditorLayout() {
   };
   const bring = async (file: File | undefined, mode: 'open' | 'layer', at?: Point) => {
     if (!file) return;
-    setLoading(true);
+    setLoading((count) => count + 1);
     try {
       const image = await loadImage(file, newId('asset'));
+      if (!alive.current) return;
+      // 키보드로 긋던 자국은 얹기 전 그림에서 이어진다 — 여기서 끝내지 않으면 다음 칸에서 얹은 그림이 사라진다
+      keyStroke.current = null;
       const note = image.shrunk ? ` 긴 변을 ${Math.max(image.w, image.h)}px로 줄여 열었어요.` : '';
       if (note) notify.info(note.trim());
       if (mode === 'open') {
@@ -445,11 +465,12 @@ export function ImageEditorLayout() {
         announce(`${josa(image.name, '을/를')} 맨 위에 얹었어요.`);
       }
     } catch (error) {
+      if (!alive.current) return;
       const message = (error as Error).message;
       announce(message);
       notify.error(message, { title: `${josa(file.name, '을/를')} 열지 못했어요` });
     } finally {
-      setLoading(false);
+      setLoading((count) => count - 1);
     }
   };
   const onDrop = (event: DragEvent) => {
@@ -474,7 +495,7 @@ export function ImageEditorLayout() {
     if (event.nativeEvent.isComposing || event.keyCode === 229 || dialog) return;
     if (isTypingTarget(event.target)) return;
     const mod = event.ctrlKey || event.metaKey;
-    const key = event.key.toLowerCase();
+    const { code } = event; // 글자 키는 자리로 — 한글 자판에서도 같은 키
     const inCanvas = Boolean(viewportRef.current?.contains(event.target as Node)) && !(event.target as Element).closest('[data-ui]');
     const arrow = ARROWS[event.key];
     const take = (action: () => void) => {
@@ -485,13 +506,13 @@ export function ImageEditorLayout() {
     if (event.key !== 'Shift' && !(arrow && event.shiftKey)) keyStroke.current = null;
 
     if (mod) {
-      if (key === 'z') take(event.shiftKey ? redo : undo);
-      else if (key === 'y') take(redo);
-      else if (key === 'd' && selected) take(() => copy(selected));
+      if (code === 'KeyZ') take(event.shiftKey ? redo : undo);
+      else if (code === 'KeyY') take(redo);
+      else if (code === 'KeyD' && selected) take(() => copy(selected));
       return;
     }
-    if (event.shiftKey && event.code === 'Digit1') return take(fit);
-    if (event.code === 'Backslash' && !event.altKey) return take(toggleCompare);
+    if (event.shiftKey && code === 'Digit1') return take(fit);
+    if (code === 'Backslash' && !event.altKey) return take(toggleCompare);
 
     if (inCanvas && arrow) {
       const far = event.shiftKey ? 10 : 1;
@@ -565,7 +586,7 @@ export function ImageEditorLayout() {
       '-': () => zoomTo(view.zoom / 1.25),
       '0': () => zoomTo(1),
     };
-    const next = TOOLS.find((item) => item.key.toLowerCase() === key);
+    const next = TOOLS.find((item) => code === `Key${item.key}`);
     if (global[event.key]) take(global[event.key]);
     else if (next && !event.shiftKey) {
       take(() => setTool(next.tool));

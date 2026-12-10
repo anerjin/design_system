@@ -92,18 +92,25 @@ export function gradeMatrix(adjust: Adjust, filter: FilterId, amount: number): M
 
 export const isPlain = (matrix: Matrix) => matrix.every((value, i) => Math.abs(value - IDENTITY[i]) < 1e-6);
 
-/** RGBA 픽셀에 행렬을 곱한다(제자리에서). 투명도는 그대로 */
+/** 0…255로 자르고 반올림(더한 0.5를 버림으로) */
+const toByte = (value: number) => (value < 0 ? 0 : value > 255 ? 255 : value | 0);
+
+/**
+ * RGBA 픽셀에 행렬을 곱한다(제자리에서). 투명도는 그대로.
+ * 슬라이더를 끄는 동안 값마다 온 그림에 돈다 — Uint8ClampedArray에 실수를 맡기지 않고 직접 자르면 결과는 같고 더 빠르다.
+ */
 export function applyMatrix(pixels: Uint8ClampedArray, matrix: Matrix): void {
   const [rr, rg, rb, ro, gr, gg, gb, go, br, bg, bb, bo] = matrix;
-  const r0 = ro * 255;
-  const g0 = go * 255;
-  const b0 = bo * 255;
-  for (let i = 0; i < pixels.length; i += 4) {
-    const r = pixels[i];
-    const g = pixels[i + 1];
-    const b = pixels[i + 2];
-    pixels[i] = rr * r + rg * g + rb * b + r0;
-    pixels[i + 1] = gr * r + gg * g + gb * b + g0;
-    pixels[i + 2] = br * r + bg * g + bb * b + b0;
+  const r0 = ro * 255 + 0.5;
+  const g0 = go * 255 + 0.5;
+  const b0 = bo * 255 + 0.5;
+  const bytes = new Uint8Array(pixels.buffer, pixels.byteOffset, pixels.length);
+  for (let i = 0; i < bytes.length; i += 4) {
+    const r = bytes[i];
+    const g = bytes[i + 1];
+    const b = bytes[i + 2];
+    bytes[i] = toByte(rr * r + rg * g + rb * b + r0);
+    bytes[i + 1] = toByte(gr * r + gg * g + gb * b + g0);
+    bytes[i + 2] = toByte(br * r + bg * g + bb * b + b0);
   }
 }

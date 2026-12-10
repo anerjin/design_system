@@ -1,6 +1,7 @@
 /*
  * 이미지 편집기 그리기 — 화면 · 축소판 · 비교 · 내보내기가 모두 renderPicture 하나를 쓴다(보이는 대로 저장된다).
- * 그림 자료(픽셀)는 되돌리기 기록에 넣지 않고 여기 Map에 열쇠로 둔다. 불러온 파일은 이 탭의 메모리에만 있다.
+ * 그림 자료(픽셀)는 되돌리기 기록에 넣지 않고 여기 Map에 열쇠로 둔다. 불러온 파일은 이 탭의 메모리에만 있고,
+ * 기록에서 사라지거나 화면을 떠나면 releasePixels가 놓는다.
  */
 import { SAMPLES, type SampleId } from './image-editor-art';
 import { applyMatrix, gradeMatrix, isPlain, type Adjust, type FilterId, type Matrix } from './image-editor-color';
@@ -26,10 +27,11 @@ const context = (canvas: HTMLCanvasElement) => canvas.getContext('2d', { willRea
 
 /* ---- 그림 자료 ------------------------------------------------------------------- */
 const assets = new Map<string, HTMLCanvasElement>();
+const SAMPLE = 'sample:';
 
 /** 예제 그림의 열쇠. 처음 부를 때 그린다 */
 export function sampleAsset(id: SampleId): string {
-  const key = `sample:${id}`;
+  const key = `${SAMPLE}${id}`;
   if (!assets.has(key)) {
     const sample = SAMPLES.find((item) => item.id === id)!;
     const canvas = makeCanvas(sample.w, sample.h);
@@ -148,16 +150,16 @@ function paintedPixels(layer: ImageLayer | PaintLayer, base: ReturnType<typeof g
   const source = base?.key ?? '';
   const kept = painted.get(layer.id);
   painted.delete(layer.id);
-  if (kept && kept.strokes === layer.strokes && kept.source === source) {
-    painted.set(layer.id, kept);
-    return kept.canvas;
-  }
+  // 자국이 더해지기만 했으면 더해진 것만 — 손을 뗄 때마다 처음부터 다시 칠하지 않는다
+  const done = kept && kept.source === source && kept.strokes.every((stroke, i) => stroke === layer.strokes[i]) ? kept.strokes.length : null;
   const canvas = kept?.canvas ?? makeCanvas(1, 1);
-  canvas.width = Math.max(1, Math.round(layer.nw));
-  canvas.height = Math.max(1, Math.round(layer.nh));
   const ctx = context(canvas);
-  if (base) ctx.drawImage(base.canvas, 0, 0);
-  layer.strokes.forEach((stroke) => drawStroke(ctx, stroke));
+  if (done === null) {
+    canvas.width = Math.max(1, Math.round(layer.nw));
+    canvas.height = Math.max(1, Math.round(layer.nh));
+    if (base) ctx.drawImage(base.canvas, 0, 0);
+  }
+  layer.strokes.slice(done ?? 0).forEach((stroke) => drawStroke(ctx, stroke));
   painted.set(layer.id, { strokes: layer.strokes, source, canvas });
   if (painted.size > PAINTED_LIMIT) painted.delete(painted.keys().next().value!);
   return canvas;
@@ -175,6 +177,19 @@ function pixelsOf(layer: ImageLayer | PaintLayer, live: LiveStroke | null): HTML
   ctx.drawImage(result, 0, 0);
   drawStroke(ctx, live.stroke);
   return scratch;
+}
+
+/**
+ * 되돌리기 기록 어디에도 없는 그림 자료와, 지금 그림에 없는 레이어의 칠한 결과를 놓는다(큰 그림은 한 장에 수십 MB).
+ * 예제 그림은 남긴다. 칠한 결과는 되돌리면 자국에서 다시 만든다. 화면을 떠날 때는 빈 기록으로 부른다.
+ */
+export function releasePixels(steps: readonly Picture[], current: Picture | null) {
+  const used = new Set(steps.flatMap((picture) => picture.layers.map((layer) => (layer.kind === 'image' ? layer.asset : ''))));
+  const shown = new Set(current?.layers.map((layer) => layer.id));
+  [...assets.keys()].forEach((key) => !key.startsWith(SAMPLE) && !used.has(key) && assets.delete(key));
+  [...graded.keys()].forEach((key) => !used.has(key.split('|')[0]) && graded.delete(key));
+  [...painted.keys()].forEach((id) => !shown.has(id) && painted.delete(id));
+  if (!current) scratch = null;
 }
 
 /* ---- 글 · 도형 -------------------------------------------------------------------- */
@@ -290,19 +305,30 @@ export function renderThumb(canvas: HTMLCanvasElement, picture: Picture, layer: 
   renderPicture(canvas, { ...picture, layers: [{ ...layer, hidden: false, opacity: 100, blend: 'normal' }] }, { scale: side / Math.max(picture.w, picture.h) });
 }
 
+/** 그림마다 작게 줄인 한 장 — 보정 슬라이더를 끄는 동안 필터 축소판 여덟 개가 값마다 큰 그림을 다시 줄이지 않게 */
+const small = new WeakMap<HTMLCanvasElement, HTMLCanvasElement>();
+
+function shrink(source: HTMLCanvasElement, w: number, h: number): HTMLCanvasElement {
+  const kept = small.get(source);
+  if (kept?.width === w && kept.height === h) return kept;
+  const canvas = makeCanvas(w, h);
+  const ctx = context(canvas);
+  const k = Math.max(w / source.width, h / source.height);
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(source, (w - source.width * k) / 2, (h - source.height * k) / 2, source.width * k, source.height * k);
+  small.set(source, canvas);
+  return canvas;
+}
+
 /** 필터 하나를 입힌 작은 그림 */
 export function renderLook(canvas: HTMLCanvasElement, asset: string, adjust: Adjust, filter: FilterId, w: number, h: number) {
   const source = assets.get(asset);
   if (!source) return;
   canvas.width = w;
   canvas.height = h;
-  const ctx = context(canvas);
-  const k = Math.max(w / source.width, h / source.height);
-  ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(source, (w - source.width * k) / 2, (h - source.height * k) / 2, source.width * k, source.height * k);
-  const pixels = ctx.getImageData(0, 0, w, h);
+  const pixels = context(shrink(source, w, h)).getImageData(0, 0, w, h);
   applyMatrix(pixels.data, gradeMatrix(adjust, filter, 100));
-  ctx.putImageData(pixels, 0, 0);
+  context(canvas).putImageData(pixels, 0, 0);
 }
 
 export type ExportType = 'image/png' | 'image/jpeg' | 'image/webp';
