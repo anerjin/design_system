@@ -68,7 +68,7 @@ core 컴포넌트, 모듈, 레이아웃 CSS 모두에 적용된다. 원문은 `p
 | 표면 질감 | `--nw-sheen-box/button/popup`, `--nw-glass`, `--nw-canvas-image` |
 | 컨트롤 높이·글자 | `--nw-control-xs…xl`(24/32/36/40/48px), `--nw-control-fs-xs…xl` |
 | 글자 | `--nw-text-xs…7xl`(+`-leading`), `--nw-font-sans` `-heading` `-display` `-mono` `-hand`, `--nw-weight-body` `-ui` `-medium` `-strong` `-numeral`, `--nw-heading-weight/-tracking/-transform`, `--nw-label-transform/-tracking` |
-| z 순서 | `--nw-z-sticky` `-dropdown` `-overlay` `-modal` `-toast` `-tooltip` |
+| z 순서(낮은 것부터) | `--nw-z-sticky` `-tooltip` `-dropdown` `-overlay` `-modal` `-toast`. 툴팁이 메뉴보다 아래다 — 옆 버튼의 툴팁이 열린 메뉴를 가리지 않게. 끌기 사본처럼 늘 위에 떠야 하는 것은 `-overlay` |
 | 간격 | `--nw-space-gutter`, `--nw-space-section`, `--nw-density`, `--nw-container` |
 | 아이콘·선 | `--nw-icon-stroke`, `--nw-stroke`, `--nw-indicator-width`, `--nw-ring-selected`, `--nw-ring-cutout`, `--nw-halo` |
 | 포커스 | `--nw-focus-color` `--nw-focus-width` `--nw-focus-offset` `--nw-focus-ring` `--nw-focus-ring-inset`, 필드 포커스 테두리 `--nw-field-focus` |
