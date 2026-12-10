@@ -47,11 +47,25 @@ const CLICK_PX = 4;
 const CORNERS: readonly Handle[] = ['nw', 'ne', 'se', 'sw'];
 
 /** 그림을 그대로 그리는 캔버스. version이 바뀌면 다시 그린다(글꼴이 늦게 왔을 때) */
-export function PictureCanvas({ picture, live = null, skip = null, version = 0, className }: { picture: Picture; live?: LiveStroke | null; skip?: string | null; version?: number; className?: string }) {
+export function PictureCanvas({
+  picture,
+  live = null,
+  draft = null,
+  skip = null,
+  version = 0,
+  className,
+}: {
+  picture: Picture;
+  live?: LiveStroke | null;
+  draft?: string | null;
+  skip?: string | null;
+  version?: number;
+  className?: string;
+}) {
   const ref = useRef<HTMLCanvasElement>(null);
   useLayoutEffect(() => {
-    if (ref.current) renderPicture(ref.current, picture, { live, skip });
-  }, [picture, live, skip, version]);
+    if (ref.current) renderPicture(ref.current, picture, { live, draft, skip });
+  }, [picture, live, draft, skip, version]);
   return <canvas ref={ref} className={className} aria-hidden="true" />;
 }
 
@@ -121,6 +135,8 @@ export interface ImageEditorCanvasProps {
   cropRatio: number | null;
   onCrop: (rect: Rect) => void;
   compare: boolean;
+  /** 보정 슬라이더를 끄는 중인 레이어 — 큰 그림은 그동안 줄여서 그린다 */
+  draft: string | null;
   /** 키보드로 움직이는 붓 자리 */
   cursor: Point | null;
   version: number;
@@ -153,6 +169,7 @@ export function ImageEditorCanvas({
   cropRatio,
   onCrop,
   compare,
+  draft,
   cursor,
   version,
   viewportRef,
@@ -353,7 +370,7 @@ export function ImageEditorCanvas({
     >
       <div className="image-editor-world" style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${zoom})`, '--image-editor-px': `${1 / zoom}px` } as CSSProperties}>
         <div className="image-editor-paper" style={{ width: picture.w, height: picture.h }}>
-          {!compare && <PictureCanvas picture={shown} live={preview?.kind === 'stroke' ? preview.live : null} skip={editing?.id} version={version} />}
+          {!compare && <PictureCanvas picture={shown} live={preview?.kind === 'stroke' ? preview.live : null} draft={draft} skip={editing?.id} version={version} />}
           {crop && <div className="image-editor-crop" style={{ left: crop.x, top: crop.y, width: crop.w, height: crop.h }} aria-hidden="true" />}
         </div>
         {picked && !compare && <TransformBox rect={outlineOf(picked)} zoom={zoom} handles={preview?.kind === 'layer' ? [] : handlesFor(picked)} />}
@@ -382,7 +399,7 @@ export function ImageEditorCanvas({
           beforeLabel="전"
           afterLabel="후"
           before={<PictureCanvas picture={before} version={version} />}
-          after={<PictureCanvas picture={picture} version={version} />}
+          after={<PictureCanvas picture={picture} draft={draft} version={version} />}
         />
       )}
       {drawing && !compare && <span ref={ring} className="image-editor-ring" style={{ width: ringSize, height: ringSize, margin: -ringSize / 2 }} aria-hidden="true" />}

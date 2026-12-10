@@ -95,6 +95,9 @@ const TEXT_W = 480;
 /** 키보드 붓이 한 번에 가는 거리(그림 px) */
 const BRUSH_STEP = 12;
 
+/** 보정 슬라이더를 멈추고 원래 크기로 다시 그리기까지(ms) — 손을 뗐을 때, 떼는 이벤트가 없을 때(보조 기술) */
+const SHARPEN_MS = { settled: 120, idle: 600 };
+
 const imageFile = (files: FileList | null | undefined) => {
   const all = [...(files ?? [])];
   return all.find((file) => file.type.startsWith('image/')) ?? all[0];
@@ -119,6 +122,8 @@ export function ImageEditorLayout() {
   const [draft, setDraft] = useState<TextLayer | null>(null);
   const [editingRaw, setEditing] = useState<string | null>(null);
   const [compare, setCompare] = useState(false);
+  /** 보정 슬라이더를 끄는 중인 레이어 */
+  const [sliding, setSliding] = useState<string | null>(null);
   const [cursor, setCursor] = useState<Point | null>(null);
   const [panel, setPanel] = useState('layers');
   const [panelOpen, setPanelOpen] = useState(false);
@@ -138,6 +143,7 @@ export function ImageEditorLayout() {
   /** 키보드로 이어 긋는 중인 자국 */
   const keyStroke = useRef<{ base: Picture; layer: ImageLayer | PaintLayer; stroke: Stroke; merge: string } | null>(null);
 
+  const sharpenTimer = useRef(0);
   /** 파일을 읽는 동안 화면을 떠났으면 결과를 버린다 */
   const alive = useRef(false);
 
@@ -162,6 +168,7 @@ export function ImageEditorLayout() {
     alive.current = true;
     return () => {
       alive.current = false;
+      window.clearTimeout(sharpenTimer.current);
       releasePixels([], null);
     };
   }, []);
@@ -252,6 +259,10 @@ export function ImageEditorLayout() {
       label,
       merge,
     );
+  const sharpenAfter = (ms: number) => {
+    window.clearTimeout(sharpenTimer.current);
+    sharpenTimer.current = window.setTimeout(() => setSliding(null), ms);
+  };
   const place = (id: string, rect: Rect, label: string, merge?: string) => {
     patch(id, rect, label, merge);
     announce(label === '옮기기' ? `가로 ${Math.round(rect.x)}, 세로 ${Math.round(rect.y)}로 옮겼어요.` : `크기 ${Math.round(rect.w)} × ${Math.round(rect.h)}`);
@@ -662,7 +673,24 @@ export function ImageEditorLayout() {
           key: 'adjust',
           label: '보정',
           content: panel === 'adjust' && (
-            <AdjustPanel target={grading} onPatch={patch} onSettle={history.seal} compare={compare} onCompare={toggleCompare} onImport={() => browse('layer')} />
+            <AdjustPanel
+              target={grading}
+              onPatch={(id, change, label, merge) => {
+                // merge가 있는 것이 슬라이더
+                if (merge) {
+                  setSliding(id);
+                  sharpenAfter(SHARPEN_MS.idle);
+                }
+                patch(id, change, label, merge);
+              }}
+              onSettle={() => {
+                history.seal();
+                sharpenAfter(SHARPEN_MS.settled);
+              }}
+              compare={compare}
+              onCompare={toggleCompare}
+              onImport={() => browse('layer')}
+            />
           ),
         },
         {
@@ -763,6 +791,7 @@ export function ImageEditorLayout() {
               cropRatio={cropRatio}
               onCrop={setCrop}
               compare={compare}
+              draft={sliding}
               cursor={cursor}
               version={version}
               viewportRef={viewportRef}

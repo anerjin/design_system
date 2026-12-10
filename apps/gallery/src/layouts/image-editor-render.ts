@@ -74,10 +74,32 @@ export async function loadImage(file: File, key: string): Promise<LoadedImage> {
   }
 }
 
+/** 그림마다 작게 줄인 것, 크기별로 한 장 — 보정 슬라이더를 끄는 동안 값마다 큰 그림을 다시 줄이지 않게 */
+const small = new WeakMap<HTMLCanvasElement, Map<string, HTMLCanvasElement>>();
+
+/** w × h를 채우게 줄인다(비율이 다르면 가운데만) */
+function shrink(source: HTMLCanvasElement, w: number, h: number): HTMLCanvasElement {
+  const sizes = small.get(source) ?? new Map<string, HTMLCanvasElement>();
+  small.set(source, sizes);
+  const kept = sizes.get(`${w}x${h}`);
+  if (kept) return kept;
+  const canvas = makeCanvas(w, h);
+  const ctx = context(canvas);
+  const k = Math.max(w / source.width, h / source.height);
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(source, (w - source.width * k) / 2, (h - source.height * k) / 2, source.width * k, source.height * k);
+  sizes.set(`${w}x${h}`, canvas);
+  return canvas;
+}
+
 /* ---- 보정 · 붓 자국 ----------------------------------------------------------------- */
 /** 보정한 그림 — 최근 것 몇 개만(슬라이더를 끄는 동안 값마다 생긴다) */
 const graded = new Map<string, HTMLCanvasElement>();
 const GRADED_LIMIT = 4;
+
+/** 보정 한 번이 100ms에 가까워지는 크기(픽셀 수). 이보다 큰 그림은 슬라이더를 끄는 동안 긴 변 DRAFT_SIDE로 줄여 계산한다 */
+const DRAFT_PIXELS = 2_500_000;
+const DRAFT_SIDE = 1280;
 
 function grade(source: HTMLCanvasElement, matrix: Matrix, target: HTMLCanvasElement) {
   target.width = source.width;
@@ -90,13 +112,15 @@ function grade(source: HTMLCanvasElement, matrix: Matrix, target: HTMLCanvasElem
   return target;
 }
 
-/** 보정까지 한 그림과 그 열쇠(캔버스는 다른 값에 다시 쓰이므로 같은지는 열쇠로 본다) */
-function gradedImage(layer: ImageLayer): { key: string; canvas: HTMLCanvasElement } | null {
-  const source = assets.get(layer.asset);
-  if (!source) return null;
+/** 보정까지 한 그림과 그 열쇠(캔버스는 다른 값에 다시 쓰이므로 같은지는 열쇠로 본다). k는 원래 크기의 몇 배인지 */
+function gradedImage(layer: ImageLayer, draft: boolean): { key: string; canvas: HTMLCanvasElement; k: number } | null {
+  const full = assets.get(layer.asset);
+  if (!full) return null;
   const matrix = gradeMatrix(layer.adjust, layer.filter, layer.amount);
-  if (isPlain(matrix)) return { key: layer.asset, canvas: source };
-  const key = `${layer.asset}|${matrix.map((value) => value.toFixed(4)).join()}`;
+  if (isPlain(matrix)) return { key: layer.asset, canvas: full, k: 1 };
+  const k = draft && full.width * full.height > DRAFT_PIXELS ? Math.min(1, DRAFT_SIDE / Math.max(full.width, full.height)) : 1;
+  const source = k < 1 ? shrink(full, Math.max(1, Math.round(full.width * k)), Math.max(1, Math.round(full.height * k))) : full;
+  const key = `${layer.asset}|${k}|${matrix.map((value) => value.toFixed(4)).join()}`;
   let canvas = graded.get(key);
   graded.delete(key);
   if (!canvas) {
@@ -107,7 +131,7 @@ function gradedImage(layer: ImageLayer): { key: string; canvas: HTMLCanvasElemen
     canvas = grade(source, matrix, spare ?? makeCanvas(1, 1));
   }
   graded.set(key, canvas);
-  return { key, canvas };
+  return { key, canvas, k };
 }
 
 function drawStroke(ctx: Ctx, stroke: Stroke) {
@@ -155,9 +179,12 @@ function paintedPixels(layer: ImageLayer | PaintLayer, base: ReturnType<typeof g
   const canvas = kept?.canvas ?? makeCanvas(1, 1);
   const ctx = context(canvas);
   if (done === null) {
-    canvas.width = Math.max(1, Math.round(layer.nw));
-    canvas.height = Math.max(1, Math.round(layer.nh));
+    const k = base?.k ?? 1;
+    canvas.width = Math.max(1, Math.round(layer.nw * k));
+    canvas.height = Math.max(1, Math.round(layer.nh * k));
     if (base) ctx.drawImage(base.canvas, 0, 0);
+    // 자국은 원래 크기의 좌표다. 크기를 정하면 변환이 풀리므로 여기서 한 번만
+    ctx.scale(k, k);
   }
   layer.strokes.slice(done ?? 0).forEach((stroke) => drawStroke(ctx, stroke));
   painted.set(layer.id, { strokes: layer.strokes, source, canvas });
@@ -165,8 +192,9 @@ function paintedPixels(layer: ImageLayer | PaintLayer, base: ReturnType<typeof g
   return canvas;
 }
 
-function pixelsOf(layer: ImageLayer | PaintLayer, live: LiveStroke | null): HTMLCanvasElement | null {
-  const base = layer.kind === 'image' ? gradedImage(layer) : null;
+function pixelsOf(layer: ImageLayer | PaintLayer, live: LiveStroke | null, draft: string | null): HTMLCanvasElement | null {
+  // 긋는 중이면 원래 크기로 — 자국을 원래 크기의 좌표로 얹는다
+  const base = layer.kind === 'image' ? gradedImage(layer, draft === layer.id && live?.layer !== layer.id) : null;
   if (layer.kind === 'image' && !base) return null;
   const result = layer.kind === 'paint' || layer.strokes.length ? paintedPixels(layer, base) : base!.canvas;
   if (live?.layer !== layer.id) return result;
@@ -246,14 +274,14 @@ function drawShape(ctx: Ctx, layer: Extract<Layer, { kind: 'shape' }>) {
 }
 
 /* ---- 그림 ------------------------------------------------------------------------ */
-function drawLayer(ctx: Ctx, layer: Layer, live: LiveStroke | null) {
+function drawLayer(ctx: Ctx, layer: Layer, live: LiveStroke | null, draft: string | null) {
   ctx.save();
   ctx.globalAlpha = layer.opacity / 100;
   ctx.globalCompositeOperation = BLENDS.find((item) => item.value === layer.blend)?.op ?? 'source-over';
   if (layer.kind === 'text') drawText(ctx, layer);
   else if (layer.kind === 'shape') drawShape(ctx, layer);
   else {
-    const pixels = pixelsOf(layer, live);
+    const pixels = pixelsOf(layer, live, draft);
     if (pixels) {
       const turned = layer.kind === 'image' && layer.turn % 2 === 1;
       const [w, h] = turned ? [layer.h, layer.w] : [layer.w, layer.h];
@@ -272,13 +300,15 @@ export interface RenderOptions {
   /** 그림 1px을 캔버스 몇 px로 */
   scale?: number;
   live?: LiveStroke | null;
+  /** 보정 슬라이더를 끄는 중인 레이어 — 큰 그림이면 줄여서 빠르게 계산한다. 내보내기에는 주지 않는다 */
+  draft?: string | null;
   /** 그리지 않을 레이어 — 글을 고치는 중이면 입력 칸이 대신 보인다 */
   skip?: string | null;
   /** 투명한 곳을 채울 색(JPEG) */
   backdrop?: string;
 }
 
-export function renderPicture(canvas: HTMLCanvasElement, picture: Picture, { scale = 1, live = null, skip = null, backdrop }: RenderOptions = {}) {
+export function renderPicture(canvas: HTMLCanvasElement, picture: Picture, { scale = 1, live = null, draft = null, skip = null, backdrop }: RenderOptions = {}) {
   const [w, h] = [Math.max(1, Math.round(picture.w * scale)), Math.max(1, Math.round(picture.h * scale))];
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
@@ -296,28 +326,13 @@ export function renderPicture(canvas: HTMLCanvasElement, picture: Picture, { sca
   ctx.setTransform(w / picture.w, 0, 0, h / picture.h, 0, 0);
   ctx.imageSmoothingQuality = 'high';
   picture.layers.forEach((layer) => {
-    if (!layer.hidden && layer.id !== skip) drawLayer(ctx, layer, live);
+    if (!layer.hidden && layer.id !== skip) drawLayer(ctx, layer, live, draft);
   });
 }
 
 /** 레이어 하나의 축소판 — 그림 안에서의 자리 그대로 */
 export function renderThumb(canvas: HTMLCanvasElement, picture: Picture, layer: Layer, side: number) {
   renderPicture(canvas, { ...picture, layers: [{ ...layer, hidden: false, opacity: 100, blend: 'normal' }] }, { scale: side / Math.max(picture.w, picture.h) });
-}
-
-/** 그림마다 작게 줄인 한 장 — 보정 슬라이더를 끄는 동안 필터 축소판 여덟 개가 값마다 큰 그림을 다시 줄이지 않게 */
-const small = new WeakMap<HTMLCanvasElement, HTMLCanvasElement>();
-
-function shrink(source: HTMLCanvasElement, w: number, h: number): HTMLCanvasElement {
-  const kept = small.get(source);
-  if (kept?.width === w && kept.height === h) return kept;
-  const canvas = makeCanvas(w, h);
-  const ctx = context(canvas);
-  const k = Math.max(w / source.width, h / source.height);
-  ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(source, (w - source.width * k) / 2, (h - source.height * k) / 2, source.width * k, source.height * k);
-  small.set(source, canvas);
-  return canvas;
 }
 
 /** 필터 하나를 입힌 작은 그림 */
