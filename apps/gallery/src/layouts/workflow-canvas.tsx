@@ -93,13 +93,14 @@ export function WorkflowCanvas({
 }: WorkflowCanvasProps) {
   const drag = useRef<Drag | null>(null);
   const [preview, setPreview] = useState<Preview>(null);
-  /** 누르기 전에 고른 것 — 두 손가락으로 화면을 잡으면 돌려놓는다 */
-  const before = useRef<readonly string[]>(selected);
+  /** 누르기 전에 고른 단계 · 선 — 두 손가락으로 화면을 잡으면 돌려놓는다 */
+  const before = useRef({ selected, selectedEdge });
   useCanvasWheel(viewportRef, view, onView);
   useCanvasTouch(viewportRef, view, onView, () => {
     drag.current = null;
     setPreview(null);
-    if (before.current.length) onSelect([...before.current]);
+    if (before.current.selectedEdge) onSelectEdge(before.current.selectedEdge);
+    else onSelect([...before.current.selected]);
   });
 
   const local = (event: { clientX: number; clientY: number }) => {
@@ -113,7 +114,7 @@ export function WorkflowCanvas({
   };
 
   const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
-    before.current = selected;
+    before.current = { selected, selectedEdge };
     if (event.button === 2 || drag.current) return;
     const target = event.target as Element;
     if (target.closest('[data-ui]')) return;
