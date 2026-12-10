@@ -113,6 +113,7 @@ export function WorkflowCanvas({
   };
 
   const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    before.current = selected;
     if (event.button === 2 || drag.current) return;
     const target = event.target as Element;
     if (target.closest('[data-ui]')) return;
@@ -122,7 +123,6 @@ export function WorkflowCanvas({
     const port = target.closest<HTMLElement>('[data-port]')?.dataset.port as Port | undefined;
     const edge = target.closest<SVGElement>('[data-edge]')?.dataset.edge;
     event.currentTarget.setPointerCapture(event.pointerId);
-    before.current = selected;
 
     if (event.button === 1) {
       event.preventDefault();

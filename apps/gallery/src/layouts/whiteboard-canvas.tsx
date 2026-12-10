@@ -133,6 +133,7 @@ export function WhiteboardCanvas({
   };
 
   const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    before.current = selected;
     if (event.button === 2 || drag.current) return;
     const target = event.target as Element;
     if (target.closest('[data-ui], textarea')) return;
@@ -141,7 +142,6 @@ export function WhiteboardCanvas({
     const itemEl = target.closest<HTMLElement>('[data-item]');
     const id = itemEl?.dataset.item ?? null;
     event.currentTarget.setPointerCapture(event.pointerId);
-    before.current = selected;
 
     if (tool === 'hand' || spaceDown || event.button === 1) {
       event.preventDefault();

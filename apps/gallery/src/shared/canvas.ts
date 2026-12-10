@@ -150,7 +150,8 @@ export function useCanvasWheel(
  *
  * 보이는 상자에 `touch-action: none`이 있어야 브라우저가 손가락을 가져가지 않는다.
  *
- * @param onInterrupt 끌기 상태 · 미리보기를 지우고, 누를 때 바꾼 것(고른 것)을 되돌린다. 기록에는 아무것도 남기지 않는다
+ * @param onInterrupt 끌기 상태 · 미리보기를 지우고, 누를 때 바꾼 것(고른 것)을 되돌린다. 기록에는 아무것도 남기지 않는다.
+ *   되돌릴 값은 onPointerDown의 맨 앞에서 적는다 — 캔버스가 일찍 return한 누르기에도 불리므로, 뒤에서 적으면 예전 값으로 돌아간다
  * @param options.ignore 이 위에서 시작한 포인터는 건드리지 않는다(떠 있는 막대, 글 고치는 칸)
  *
  * @example
