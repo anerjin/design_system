@@ -139,12 +139,12 @@ export function PresentationCanvas({
   const anchors = (moving: readonly string[]): Rect[] => [SLIDE, ...slide.elements.filter((element) => !moving.includes(element.id))];
 
   const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    before.current = selected;
     if (event.button === 2 || drag.current) return;
     const target = event.target as Element;
     if (target.closest('[data-ui], textarea')) return;
     const { sx, sy } = local(event);
     event.currentTarget.setPointerCapture(event.pointerId);
-    before.current = selected;
 
     if (spaceDown || event.button === 1) {
       event.preventDefault();

@@ -90,16 +90,17 @@
   background: var(--nw-surface);
 }
 
+/* 옅은 색은 반투명이라 종이 색 위에 얹는다 — 바탕만 두면 뒤의 어두운 화면이 비쳐 글이 안 보인다 */
 .presentation-paper[data-background='tint-1'] {
-  background: var(--nw-cat-1-soft);
+  background-image: linear-gradient(var(--nw-cat-1-soft), var(--nw-cat-1-soft));
 }
 
 .presentation-paper[data-background='tint-3'] {
-  background: var(--nw-cat-3-soft);
+  background-image: linear-gradient(var(--nw-cat-3-soft), var(--nw-cat-3-soft));
 }
 
 .presentation-paper[data-background='tint-5'] {
-  background: var(--nw-cat-5-soft);
+  background-image: linear-gradient(var(--nw-cat-5-soft), var(--nw-cat-5-soft));
 }
 
 .presentation-element {
