@@ -335,7 +335,7 @@ export function BoardPostTable({
         columns={columns}
         data={rows}
         rowKey={(row) => (row.isPinned ? `pin-${row.id}` : row.id)}
-        rowClassName={(row) => (row.isPinned ? 'board-row-pinned' : row.id === currentId ? 'board-row-current' : '')}
+        rowClassName={(row) => [row.isPinned && 'board-row-pinned', row.id === currentId && 'board-row-current'].filter(Boolean).join(' ')}
       />
     </div>
   );

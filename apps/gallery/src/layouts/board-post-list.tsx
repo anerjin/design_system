@@ -76,12 +76,12 @@ export function BoardPostList({ posts, pinned = [], name, view, onViewChange, ta
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [words, field, name]);
 
-  // 글 아래에 놓인 목록은 보고 있는 글이 든 쪽을 편다
+  // 글 아래에 놓인 목록은 보고 있는 글이 든 쪽을 편다 — 글을 다른 분류로 옮기거나 정렬 · 쪽당 글 수를 바꿔도
   useEffect(() => {
     const index = currentId === undefined ? -1 : rows.findIndex((post) => post.id === currentId);
     if (index >= 0) onViewChange({ page: Math.floor(index / perPage) + 1 });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentId]);
+  }, [currentId, name, sort, perPage]);
 
   const turn = (next: number) => {
     onViewChange({ page: next });

@@ -391,7 +391,7 @@ function CommunityWriteForm({ id, writing }: { id: string; writing: CommunityWri
     if (source) {
       updatePost(source.id, input);
       // 게시판 목록에서 읽던 글을 다른 게시판으로 옮기면 메뉴 · 위치 줄도 따라간다
-      if (boardId !== source.boardId && isBoardId(hashParam('board'))) window.location.hash = links.post(source.id, boardId);
+      if (boardId !== source.boardId && isBoardId(hashParam('board'))) window.location.hash = links.post(source.id, boardId, hashParam('q') ?? undefined);
       notify.success('글을 고쳤어요.');
       return;
     }

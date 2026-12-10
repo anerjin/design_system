@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { Avatar, AvatarLabel, Badge, Button, Card, CopyButton, EmptyState, Icon, Modal, SlidingNumber } from '@neowave/core';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { formatNumber } from '../shared/format';
+import { hashParam, useHashParam } from '../shared/hash';
 import { relativeTime, useNow } from '../shared/time';
 import { notify } from '../shared/toast';
 import { CommentsModule } from '../modules/CommentsModule';
@@ -26,6 +27,7 @@ export interface CommunityPostViewProps {
 
 export function CommunityPostView({ id, scope, showRelated = true }: CommunityPostViewProps) {
   const links = useCommunityLinks();
+  const query = useHashParam('q') ?? undefined;
   const { posts } = useCommunity();
   const post = posts.find((item) => item.id === id);
   if (!post) {
@@ -38,7 +40,7 @@ export function CommunityPostView({ id, scope, showRelated = true }: CommunityPo
         titleAs="h2"
         description="지워졌거나 주소가 바뀐 글이에요."
         actions={
-          <Button as="a" href={links.list(scope)} size="sm" variant="surface">
+          <Button as="a" href={links.list(scope, query)} size="sm" variant="surface">
             목록으로
           </Button>
         }
@@ -71,7 +73,7 @@ function CommunityPostBody({ post, scope, showRelated }: { post: CommunityPost; 
 
   const remove = () => {
     setConfirm(false);
-    window.location.hash = links.list(scope);
+    window.location.hash = links.list(scope, hashParam('q') ?? undefined); // 검색해서 온 글이면 그 결과로
     deletePost(post.id);
     notify.info('글을 지웠어요.');
   };
