@@ -1027,7 +1027,7 @@ export function CodeEditorLayout() {
   const activeDirty = !!active && dirty.has(active);
 
   return (
-    <div ref={root} className="code-editor" data-narrow={narrow || undefined} data-compact={compact || undefined}>
+    <div ref={root} className="code-editor code-theme" data-narrow={narrow || undefined} data-compact={compact || undefined}>
       <Drawer
         fill
         className="code-editor-drawer"

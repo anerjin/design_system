@@ -1,9 +1,8 @@
 /* 코드 편집기 (CodeEditorLayout, NW-L-CODE-EDITOR) — tokens only, every class prefixed code-editor-.
  *
  * Structure: activity bar | Resizable(side view | Resizable(editor group / bottom panel)) over a status bar.
- * CodeMirror is themed in code-editor-cm.ts (EditorView.theme + HighlightStyle) with the same tokens; the
- * syntax colours below (--_syn-*) are categorical tokens mixed with ink so they stay readable in every
- * style theme and both modes. The editor follows the page mode — no fixed-dark region.
+ * CodeMirror is themed in code-theme.ts / code-theme.css (shared with the API client) with the same tokens;
+ * file icons use its syntax colours (--_syn-*). The editor follows the page mode — no fixed-dark region.
  *
  * Widths (the root is a named container; CodeEditorLayout measures the same edge):
  *   <  900px  the side view moves into a Drawer, the activity bar opens it
@@ -18,14 +17,6 @@
 .code-editor {
   container: code-editor / inline-size;
 
-  /* syntax colours: categorical tokens pulled toward ink for contrast (light grays in the default theme) */
-  --_syn-keyword: var(--nw-cat-1);
-  --_syn-string: color-mix(in oklab, var(--nw-cat-6) 85%, var(--nw-ink));
-  --_syn-number: color-mix(in oklab, var(--nw-cat-2) 80%, var(--nw-ink));
-  --_syn-type: color-mix(in oklab, var(--nw-cat-3) 45%, var(--nw-ink));
-  --_syn-function: var(--nw-cat-5);
-  --_syn-property: color-mix(in oklab, var(--nw-cat-4) 55%, var(--nw-ink));
-  --_syn-tag: color-mix(in oklab, var(--nw-cat-2) 60%, var(--nw-ink));
   --_hover: color-mix(in srgb, var(--nw-ink) 6%, transparent);
   --_row-h: 24px;
 
@@ -724,34 +715,6 @@
   scrollbar-width: thin;
 }
 /* fold markers: a stroked chevron, visible on gutter hover or on the focused active line (closed folds always) */
-.code-editor-fold {
-  display: block;
-  width: 6px;
-  height: 6px;
-  border-right: var(--nw-stroke) solid currentColor;
-  border-bottom: var(--nw-stroke) solid currentColor;
-  rotate: -45deg;
-  transition:
-    rotate var(--nw-spring-pop),
-    opacity var(--nw-transition-fast);
-}
-.code-editor-fold[data-open='true'] {
-  rotate: 45deg;
-  translate: 0 -2px;
-  opacity: 0;
-}
-.code-editor-cm .cm-editor.cm-focused .cm-activeLineGutter .code-editor-fold {
-  opacity: 1;
-}
-@media (hover: hover) and (pointer: fine) {
-  .code-editor-cm .cm-gutters:hover .code-editor-fold {
-    opacity: 1;
-  }
-  .code-editor-cm .cm-foldGutter .cm-gutterElement:hover {
-    color: var(--nw-ink);
-  }
-}
-
 /* Find widget (CodeMirror top panel, React portal) */
 .code-editor-find-host {
   display: block;

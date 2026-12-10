@@ -1,0 +1,39 @@
+/* 코드 색과 접기 표시 (code-theme.ts) — 코드 편집기 · API 테스트가 같이 쓴다. 코드가 든 칸의 조상에 .code-theme */
+.code-theme {
+  /* syntax colours: categorical tokens pulled toward ink for contrast (light grays in the default theme) */
+  --_syn-keyword: var(--nw-cat-1);
+  --_syn-string: color-mix(in oklab, var(--nw-cat-6) 85%, var(--nw-ink));
+  --_syn-number: color-mix(in oklab, var(--nw-cat-2) 80%, var(--nw-ink));
+  --_syn-type: color-mix(in oklab, var(--nw-cat-3) 45%, var(--nw-ink));
+  --_syn-function: var(--nw-cat-5);
+  --_syn-property: color-mix(in oklab, var(--nw-cat-4) 55%, var(--nw-ink));
+  --_syn-tag: color-mix(in oklab, var(--nw-cat-2) 60%, var(--nw-ink));
+}
+
+.code-theme-fold {
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-right: var(--nw-stroke) solid currentColor;
+  border-bottom: var(--nw-stroke) solid currentColor;
+  rotate: -45deg;
+  transition:
+    rotate var(--nw-spring-pop),
+    opacity var(--nw-transition-fast);
+}
+.code-theme-fold[data-open='true'] {
+  rotate: 45deg;
+  translate: 0 -2px;
+  opacity: 0;
+}
+.code-theme .cm-editor.cm-focused .cm-activeLineGutter .code-theme-fold {
+  opacity: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .code-theme .cm-gutters:hover .code-theme-fold {
+    opacity: 1;
+  }
+  .code-theme .cm-foldGutter .cm-gutterElement:hover {
+    color: var(--nw-ink);
+  }
+}
