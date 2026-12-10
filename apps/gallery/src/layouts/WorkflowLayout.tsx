@@ -438,23 +438,23 @@ export function WorkflowLayout() {
     if (event.nativeEvent.isComposing || event.keyCode === 229) return;
     if (dialog || place || linking) return;
     const mod = event.ctrlKey || event.metaKey;
-    const key = event.key.toLowerCase();
+    const { code } = event; // 글자 키는 자리로 — 한글 자판에서도 같은 키
     const take = (action: () => void) => {
       event.preventDefault();
       action();
     };
     if (mod && event.key === 'Enter') return take(live ? stop : test);
     if (isTypingTarget(event.target)) return;
-    if (mod && key === 'z') return take(event.shiftKey ? redo : undo);
-    if (mod && key === 'y') return take(redo);
+    if (mod && code === 'KeyZ') return take(event.shiftKey ? redo : undo);
+    if (mod && code === 'KeyY') return take(redo);
 
     const target = event.target as HTMLElement;
     const inCanvas = !!viewportRef.current?.contains(target);
     const focused = target.closest('.workflow-node-card')?.parentElement?.dataset.node;
     /** 포커스가 고르지 않은 단계에 있으면 그 단계가 대상 */
     const ids = focused && !selected.includes(focused) ? [focused] : selected;
-    if (mod && key === 'd' && ids.length) return take(() => copy(ids));
-    if (mod && key === 'a' && inCanvas)
+    if (mod && code === 'KeyD' && ids.length) return take(() => copy(ids));
+    if (mod && code === 'KeyA' && inCanvas)
       return take(() => {
         select(flow.nodes.map((node) => node.id));
         announce(`단계 ${flow.nodes.length}개를 모두 골랐어요.`);
@@ -463,11 +463,11 @@ export function WorkflowLayout() {
     if (event.key === '?') return take(() => setDialog('help'));
     if (event.key === '/') return take(() => (slim ? setPlace({ kind: 'free' }) : document.getElementById(`${uid}-search`)?.focus()));
     if (narrow) return;
-    if (key === 'l' && flow.nodes.length) return take(tidy);
+    if (code === 'KeyL' && flow.nodes.length) return take(tidy);
     if (event.key === '+' || event.key === '=') return take(() => zoomTo(view.zoom * 1.25));
     if (event.key === '-' || event.key === '_') return take(() => zoomTo(view.zoom / 1.25));
     if (event.key === '0') return take(() => zoomTo(1));
-    if (event.shiftKey && event.code === 'Digit1') return take(() => fit());
+    if (event.shiftKey && code === 'Digit1') return take(() => fit());
     if (!inCanvas || target.closest('[data-ui]')) return;
 
     if (event.key === 'Escape' && (selected.length || selectedEdge))
@@ -490,8 +490,8 @@ export function WorkflowLayout() {
     }
     if (!at) return;
     if (event.key === 'Enter' || event.key === ' ') take(() => openSettings(at.id));
-    else if (key === 'a') take(() => setPlace({ kind: 'after', node: at.id, port: freePort(flow, at) }));
-    else if (key === 'c') take(() => setLinking({ from: at.id, port: freePort(flow, at) }));
+    else if (code === 'KeyA') take(() => setPlace({ kind: 'after', node: at.id, port: freePort(flow, at) }));
+    else if (code === 'KeyC') take(() => setLinking({ from: at.id, port: freePort(flow, at) }));
   };
 
   /* ---- 화면 조각 --------------------------------------------------------------------- */

@@ -235,26 +235,26 @@ export function WhiteboardLayout() {
     const target = event.target as HTMLElement;
     const inCanvas = Boolean(viewportRef.current?.contains(target));
     const mod = event.ctrlKey || event.metaKey;
-    const key = event.key.toLowerCase();
+    const { code } = event; // 글자 키는 자리로 — 한글 자판에서도 같은 키
 
-    if (mod && key === 'z') {
+    if (mod && code === 'KeyZ') {
       event.preventDefault();
       if (event.shiftKey) doRedo();
       else doUndo();
       return;
     }
-    if (mod && key === 'y') {
+    if (mod && code === 'KeyY') {
       event.preventDefault();
       doRedo();
       return;
     }
-    if (mod && key === 'd') {
+    if (mod && code === 'KeyD') {
       if (!selected.length) return;
       event.preventDefault();
       copy(selected);
       return;
     }
-    if (mod && key === 'a' && inCanvas) {
+    if (mod && code === 'KeyA' && inCanvas) {
       event.preventDefault();
       setSelected(board.items.map((item) => item.id));
       announce(`${board.items.length}개를 모두 골랐어요.`);
@@ -283,7 +283,7 @@ export function WhiteboardLayout() {
       zoomTo(view.zoom / 1.25);
       return;
     }
-    if (event.shiftKey && (event.code === 'Digit1' || event.key === '!')) {
+    if (event.shiftKey && (code === 'Digit1' || event.key === '!')) {
       event.preventDefault();
       fit();
       return;
@@ -293,7 +293,7 @@ export function WhiteboardLayout() {
       zoomTo(1);
       return;
     }
-    const toolKey = TOOLS.find((item) => item.key.toLowerCase() === key);
+    const toolKey = TOOLS.find((item) => code === `Key${item.key}`);
     if (toolKey && !event.shiftKey) {
       event.preventDefault();
       setTool(toolKey.tool);
