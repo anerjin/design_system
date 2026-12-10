@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from 'react';
 import { Diff } from '@neowave/core';
-import { toWorld, useCanvasWheel, type Rect, type View, type ZoomRange } from '../shared/canvas';
+import { toWorld, useCanvasTouch, useCanvasWheel, type Rect, type View, type ZoomRange } from '../shared/canvas';
 import { resizeRect, roundRect, snapToRects, type Guide, type Handle } from '../shared/transform';
 import { GuideLines, TransformBox } from './transform-box';
 import {
@@ -33,7 +33,7 @@ import { TEXT_FONT, renderPicture, textHeight, type LiveStroke } from './image-e
  * 이미지 편집기 캔버스 — 그림 한 장(<canvas>)과 그 위의 손잡이 · 자르기 상자 · 글 입력 칸.
  * 포인터: 선택 = 누른 레이어를 옮기고 손잡이로 크기(그림은 비율을 지키고 Shift로 푼다), Alt = 안내선에 붙지 않기.
  *   붓 · 지우개 = 긋기, 도형 = 끌어 그리기(Shift = 정사각형 · 45°), 글 = 누른 곳에 쓰기, 자르기 = 상자와 손잡이.
- *   손 도구 · 스페이스 · 가운데 버튼 = 화면 이동. 휠 = 이동, Ctrl · ⌘ + 휠 = 확대.
+ *   손 도구 · 스페이스 · 가운데 버튼 = 화면 이동. 휠 · 두 손가락 = 이동, Ctrl · ⌘ + 휠 · 벌리기 = 확대.
  * 긋는 중인 자국과 옮기는 중인 자리는 여기 상태에만 있고, 손을 떼면 한 번 기록된다.
  * 키보드는 레이아웃이 받는다. 화면 낭독기에는 레이어 목록이 그림의 내용이다.
  */
@@ -161,12 +161,35 @@ export function ImageEditorCanvas({
   const ring = useRef<HTMLSpanElement>(null);
   /** 이번 누르기가 글 고치기를 마쳤다 — 같은 누르기로 새 글을 만들지 않는다 */
   const closedText = useRef(false);
+  /** 누르기 전에 고른 것 — 두 손가락으로 화면을 잡으면 돌려놓는다 */
+  const selectedBefore = useRef(selected);
   const { zoom } = view;
   const drawing = tool === 'brush' || tool === 'eraser';
   /** 비교하며 화면을 움직일 때마다 다시 그리지 않게 */
   const before = useMemo(() => beforePicture(picture), [picture]);
 
+  const finish = () => {
+    drag.current = null;
+    setPreview(null);
+    setPanning(false);
+  };
+  /** 하던 끌기를 버린다 — 자르기 상자는 끄는 동안 바로 바뀌므로 돌려놓는다 */
+  const cancel = () => {
+    if (drag.current?.kind === 'crop') onCrop(drag.current.start);
+    finish();
+  };
+
   useCanvasWheel(viewportRef, view, onView, { range: IMAGE_ZOOM });
+  useCanvasTouch(
+    viewportRef,
+    view,
+    onView,
+    () => {
+      cancel();
+      if (selectedBefore.current !== selected) onSelect(selectedBefore.current);
+    },
+    { range: IMAGE_ZOOM },
+  );
 
   const local = (event: { clientX: number; clientY: number }) => {
     const box = viewportRef.current!.getBoundingClientRect();
@@ -187,21 +210,12 @@ export function ImageEditorCanvas({
       /* 그대로 둔다 */
     }
   };
-  const finish = () => {
-    drag.current = null;
-    setPreview(null);
-    setPanning(false);
-  };
-  /** 하던 끌기를 버린다 — 자르기 상자는 끄는 동안 바로 바뀌므로 돌려놓는다 */
-  const cancel = () => {
-    if (drag.current?.kind === 'crop') onCrop(drag.current.start);
-    finish();
-  };
 
   const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     // 오른쪽 버튼처럼 아래에서 돌아가는 누르기여도 여기서 푼다 — 남으면 다음 누르기가 먹히지 않는다
     const closing = closedText.current;
     closedText.current = false;
+    selectedBefore.current = selected;
     if (event.button === 2 || drag.current || compare) return;
     const target = event.target as Element;
     if (target.closest('[data-ui], textarea')) return;
