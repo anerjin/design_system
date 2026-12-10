@@ -15,17 +15,18 @@ export const GRID = 8;
 /** 슬라이드 안의 색 — 문서의 밝게/어둡게를 따르는 무채 4개 + 분류색 6개 */
 export type DeckColor = 'ink' | 'muted' | 'soft' | 'paper' | 'cat-1' | 'cat-2' | 'cat-3' | 'cat-4' | 'cat-5' | 'cat-6';
 
+/** 색 이름은 번호로 — 스타일 테마마다 실제 색이 달라 '파랑'이라고 부를 수 없다 */
 export const COLORS: { value: DeckColor; label: string; color: string; on: string }[] = [
   { value: 'ink', label: '진한 글자색', color: 'var(--nw-ink)', on: 'var(--nw-card)' },
   { value: 'muted', label: '흐린 글자색', color: 'var(--nw-ink-muted)', on: 'var(--nw-card)' },
   { value: 'soft', label: '옅은 회색', color: 'var(--nw-surface)', on: 'var(--nw-ink)' },
   { value: 'paper', label: '종이색', color: 'var(--nw-card)', on: 'var(--nw-ink)' },
-  { value: 'cat-1', label: '파랑', color: 'var(--nw-cat-1)', on: 'var(--nw-cat-content)' },
-  { value: 'cat-2', label: '주황', color: 'var(--nw-cat-2)', on: 'var(--nw-cat-content)' },
-  { value: 'cat-3', label: '청록', color: 'var(--nw-cat-3)', on: 'var(--nw-cat-content)' },
-  { value: 'cat-4', label: '분홍', color: 'var(--nw-cat-4)', on: 'var(--nw-cat-content)' },
-  { value: 'cat-5', label: '보라', color: 'var(--nw-cat-5)', on: 'var(--nw-cat-content)' },
-  { value: 'cat-6', label: '연두', color: 'var(--nw-cat-6)', on: 'var(--nw-cat-content)' },
+  { value: 'cat-1', label: '색 1', color: 'var(--nw-cat-1)', on: 'var(--nw-cat-content)' },
+  { value: 'cat-2', label: '색 2', color: 'var(--nw-cat-2)', on: 'var(--nw-cat-content)' },
+  { value: 'cat-3', label: '색 3', color: 'var(--nw-cat-3)', on: 'var(--nw-cat-content)' },
+  { value: 'cat-4', label: '색 4', color: 'var(--nw-cat-4)', on: 'var(--nw-cat-content)' },
+  { value: 'cat-5', label: '색 5', color: 'var(--nw-cat-5)', on: 'var(--nw-cat-content)' },
+  { value: 'cat-6', label: '색 6', color: 'var(--nw-cat-6)', on: 'var(--nw-cat-content)' },
 ];
 export const colorOf = (value: DeckColor) => COLORS.find((item) => item.value === value) ?? COLORS[0];
 
@@ -35,9 +36,9 @@ export const BACKGROUNDS: { value: Background; label: string; color: string }[] 
   { value: 'paper', label: '종이', color: 'var(--nw-card)' },
   { value: 'soft', label: '옅은 회색', color: 'var(--nw-surface)' },
   { value: 'invert', label: '반대 색', color: 'var(--nw-ink)' },
-  { value: 'tint-1', label: '옅은 파랑', color: 'var(--nw-cat-1-soft)' },
-  { value: 'tint-3', label: '옅은 청록', color: 'var(--nw-cat-3-soft)' },
-  { value: 'tint-5', label: '옅은 보라', color: 'var(--nw-cat-5-soft)' },
+  { value: 'tint-1', label: '옅은 색 1', color: 'var(--nw-cat-1-soft)' },
+  { value: 'tint-3', label: '옅은 색 3', color: 'var(--nw-cat-3-soft)' },
+  { value: 'tint-5', label: '옅은 색 5', color: 'var(--nw-cat-5-soft)' },
 ];
 
 export type TextAlign = 'start' | 'center' | 'end';
@@ -338,6 +339,12 @@ export function showStart(deck: Deck, id: string): number {
 /* ---- 개체 바꾸기(한 장 안) ---------------------------------------------------------- */
 
 /** 바뀐 값이 없으면 같은 slide를 돌려준다 — 되돌리기에 빈 단계가 남지 않게 */
+/** 되돌리기 · 다시 하기로 달라진 장 — 보던 장이 달라졌으면 그 장, 아니면 되살아났거나 내용이 바뀐 첫 장. 순서 · 종이 색만 바뀌었으면 null */
+export function changedSlide(before: Deck, after: Deck, current: string): string | null {
+  const changed = after.slides.filter((slide) => !before.slides.includes(slide)).map((slide) => slide.id);
+  return changed.includes(current) ? current : (changed[0] ?? null);
+}
+
 export function patchElements(slide: Slide, ids: readonly string[], change: (element: SlideElement) => ElementPatch): Slide {
   const elements = slide.elements.map((element) => {
     if (!ids.includes(element.id)) return element;

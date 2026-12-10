@@ -11,9 +11,9 @@ import { useElementSize, useElementWidth } from '../shared/size';
 import { durationText } from '../shared/time';
 import { notify } from '../shared/toast';
 import { EditorBar } from './editor-bar';
-import { PRESENTATION_ZOOM, PresentationCanvas, elementDomId } from './presentation-canvas';
+import { PRESENTATION_ZOOM, PresentationCanvas, elementDomId, textHeight } from './presentation-canvas';
 import { sampleDeck } from './presentation-data';
-import { PresentationInspector } from './presentation-inspector';
+import { PresentationInspector, type InspectorProps } from './presentation-inspector';
 import { PresentationInsertBar, PresentationSlides, slideDomId } from './presentation-panels';
 import { PresentationShow } from './presentation-show';
 import {
@@ -23,6 +23,7 @@ import {
   addElements,
   alignElements,
   buildTemplate,
+  changedSlide,
   chartElement,
   describe,
   distributeElements,
@@ -49,6 +50,7 @@ import {
   type Slide,
   type SlideElement,
   type TemplateId,
+  type TextElement,
 } from './presentation-model';
 import './presentation.css';
 
@@ -255,6 +257,17 @@ export function PresentationLayout() {
     place(shapeElement(newId('el'), freeSpot(slide, w, h), shape, shape === 'line' ? { color: 'ink' } : {}));
   };
 
+  /** 속성 칸의 바꾸기. 글자가 커져 상자를 넘치면 상자도 늘린다 */
+  const changeElements: InspectorProps['onElements'] = (change, label, merge) => {
+    const next = patchElements(slide, selected, (element) => {
+      const patch = change(element);
+      return element.kind === 'text' && ('size' in patch || 'bold' in patch)
+        ? { ...patch, h: Math.max(element.h, textHeight(uid, { ...element, ...patch } as TextElement)) }
+        : patch;
+    });
+    commitSlide(next, label, undefined, merge);
+  };
+
   const remove = (ids: string[]) => {
     if (!ids.length) return;
     commitSlide(removeElements(slide, ids), '지우기', `${ids.length}개를 지웠어요. Ctrl+Z로 되돌릴 수 있어요.`);
@@ -285,9 +298,24 @@ export function PresentationLayout() {
     announce(`화면에 맞춤 — ${Math.round(next.zoom * 100)}%`);
   };
 
+  /** 되돌리기 전의 문서 — 다른 장에서 한 일이면 그 장을 연다(무엇이 바뀌었는지 보이게) */
+  const beforeUndo = useRef<Deck | null>(null);
+  useEffect(() => {
+    const before = beforeUndo.current;
+    beforeUndo.current = null;
+    const target = before && changedSlide(before, deck, current);
+    if (!target || target === current) return;
+    setCurrent(target);
+    setSelected([]);
+    keepFocus();
+    // 문서가 바뀔 때만 — 장을 넘기는 것은 되돌리기가 아니다
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [deck]);
+
   const doUndo = () => {
     const label = history.undo();
     if (!label) return;
+    beforeUndo.current = deck;
     setEditing(null);
     keepFocus();
     announce(`되돌렸어요 — ${label}`);
@@ -295,6 +323,7 @@ export function PresentationLayout() {
   const doRedo = () => {
     const label = history.redo();
     if (!label) return;
+    beforeUndo.current = deck;
     setEditing(null);
     keepFocus();
     announce(`다시 했어요 — ${label}`);
@@ -426,7 +455,7 @@ export function PresentationLayout() {
       selected={selectedElements}
       onDeckMode={(mode) => history.commit((value) => (value.mode === mode ? value : { ...value, mode }), '종이 색')}
       onSlide={(change, label) => commitSlide({ ...slide, ...change }, label)}
-      onElements={(change, label, merge) => commitSlide(patchElements(slide, selected, change), label, undefined, merge)}
+      onElements={changeElements}
       onSettle={history.seal}
       onAlign={(align) => commitSlide(alignElements(slide, selected, align), '맞추기')}
       onDistribute={(axis) => commitSlide(distributeElements(slide, selected, axis), '간격 같게')}

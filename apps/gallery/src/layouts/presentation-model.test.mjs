@@ -22,6 +22,7 @@ import {
   talkSeconds,
 } from './presentation-model.ts';
 import { sampleDeck } from './presentation-data.ts';
+import { changedSlide } from './presentation-model.ts';
 import { resizeRect, roundRect, snapToRects } from '../shared/transform.ts';
 
 let n = 0;
@@ -38,10 +39,25 @@ test('예시 문서와 템플릿: id가 겹치지 않고 모든 개체가 슬라
   for (const element of all.flatMap((slide) => slide.elements)) {
     assert.ok(element.x >= 0 && element.y >= 0 && element.x + element.w <= SLIDE_W && element.y + element.h <= SLIDE_H, element.id);
   }
+  // 글상자는 적어도 적힌 줄만큼 높다(줄 간격 1.3)
+  for (const element of all.flatMap((slide) => slide.elements).filter((item) => item.kind === 'text' && !item.list)) {
+    assert.ok(element.text.split('\n').length * element.size * 1.3 <= element.h + 1, `${element.text} ${element.h}`);
+  }
   assert.equal(slideTitle(deck.slides[0]), '2027 상반기 제품 계획');
   // 큰 숫자가 있어도 맨 위 제목이 이름이다
   assert.equal(slideTitle(deck.slides[2]), '분기별 새 팀 가입');
   assert.equal(slideTitle(buildTemplate('blank', newId)), '');
+});
+
+test('되돌린 장 찾기: 보던 장이 먼저, 아니면 바뀐 장, 순서만 바뀌면 없음', () => {
+  const deck = sampleDeck();
+  const [first, second, third] = ids(deck);
+  const edited = { ...deck, slides: deck.slides.map((slide) => (slide.id === second || slide.id === third ? { ...slide, notes: '고침' } : slide)) };
+  assert.equal(changedSlide(edited, deck, third), third);
+  assert.equal(changedSlide(edited, deck, first), second);
+  assert.equal(changedSlide(removeSlide(deck, second).deck, deck, first), second);
+  assert.equal(changedSlide(moveSlide(deck, first, 2), deck, second), null);
+  assert.equal(changedSlide({ ...deck, mode: 'dark' }, deck, first), null);
 });
 
 test('슬라이드: 끼우기 · 복제 · 옮기기 · 지우기(마지막 한 장은 남는다)', () => {

@@ -34,7 +34,7 @@ export function sampleDeck(): Deck {
       slide(
         [
           { id: id(), kind: 'image', x: 720, y: 0, w: 560, h: 720, art: 'mountain', rounded: false },
-          textElement(id(), { x: 80, y: 224, w: 600, h: 192 }, '2027 상반기\n제품 계획', { size: 80, bold: true }),
+          textElement(id(), { x: 80, y: 216, w: 600, h: 208 }, '2027 상반기\n제품 계획', { size: 80, bold: true }),
           textElement(id(), { x: 80, y: 440, w: 600, h: 48 }, '제품팀 전체 회의 · 2026년 12월', { size: 26, color: 'muted' }),
         ],
         { notes: '안녕하세요. 오늘은 내년 상반기에 무엇을 만들지, 왜 그것부터 하는지 15분 동안 말씀드리겠습니다. 질문은 마지막에 한꺼번에 받을게요.' },
@@ -66,7 +66,7 @@ export function sampleDeck(): Deck {
             ],
             newId,
           ),
-          textElement(id(), { x: 864, y: 248, w: 336, h: 88 }, '840팀', { size: 72, bold: true, color: 'cat-1' }),
+          textElement(id(), { x: 864, y: 240, w: 336, h: 96 }, '840팀', { size: 72, bold: true, color: 'cat-1' }),
           textElement(id(), { x: 864, y: 352, w: 336, h: 208 }, '4분기에 가장 많이 늘었습니다. 템플릿을 공개한 10월부터 매주 60팀 넘게 새로 들어왔습니다.', {
             size: 26,
             color: 'muted',
@@ -74,7 +74,7 @@ export function sampleDeck(): Deck {
         ],
         { notes: '10월에 템플릿을 공개한 뒤로 기울기가 달라졌습니다. 광고비는 그대로였다는 점을 강조해 주세요.', transition: 'push' },
       ),
-      slide([textElement(id(), { x: 80, y: 280, w: 1120, h: 160 }, '그래서 내년에는\n모바일부터 고칩니다', { size: 64, bold: true, align: 'center' })], {
+      slide([textElement(id(), { x: 80, y: 276, w: 1120, h: 168 }, '그래서 내년에는\n모바일부터 고칩니다', { size: 64, bold: true, align: 'center' })], {
         background: 'invert',
         transition: 'zoom',
         notes: '여기서 잠깐 멈추고 청중을 봅니다.',

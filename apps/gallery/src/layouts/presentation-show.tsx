@@ -70,10 +70,19 @@ export function PresentationShow({ deck, start, presenter: startPresenter, onClo
     };
   }, []);
 
+  const pausedByEnd = useRef(false);
+  const toggleTimer = () =>
+    setTimer((current) => (current.since === null ? { ...current, since: Date.now() } : { kept: current.kept + Date.now() - current.since, since: null }));
+
   const go = (index: number) => {
     const to = Math.min(slides.length, Math.max(0, index));
     setBlack(false);
     if (to === at.index) return;
+    // 끝 화면에서는 시간을 세지 않고, 앞 장으로 돌아가면 이어 센다
+    if (to >= slides.length) {
+      pausedByEnd.current = timer.since !== null;
+      if (timer.since !== null) toggleTimer();
+    } else if (ended && pausedByEnd.current && timer.since === null) toggleTimer();
     setAt({ index: to, from: slide, back: to < at.index });
     announce(to >= slides.length ? '발표가 끝났어요.' : `${to + 1} / ${slides.length}${slideTitle(slides[to]) ? ` — ${slideTitle(slides[to])}` : ''}`);
   };
@@ -88,8 +97,6 @@ export function PresentationShow({ deck, start, presenter: startPresenter, onClo
     announce(presenter ? '청중 보기' : '발표자 보기');
     requestAnimationFrame(() => stageRef.current?.focus());
   };
-  const toggleTimer = () =>
-    setTimer((current) => (current.since === null ? { ...current, since: Date.now() } : { kept: current.kept + Date.now() - current.since, since: null }));
 
   const wake = () => {
     setIdle(false);
@@ -117,6 +124,11 @@ export function PresentationShow({ deck, start, presenter: startPresenter, onClo
     const from = swipe.current;
     swipe.current = null;
     if (!from || event.button !== 0) return;
+    // 가린 화면을 누르면 돌아오기만 한다 — 모르는 사이에 장이 넘어가지 않게
+    if (black) {
+      setBlack(false);
+      return;
+    }
     const dx = event.clientX - from.x;
     if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(event.clientY - from.y)) {
       go(at.index + (dx < 0 ? 1 : -1));
@@ -130,8 +142,8 @@ export function PresentationShow({ deck, start, presenter: startPresenter, onClo
   const sideWidth = Math.floor(side.width);
   const left = slides.slice(at.index).reduce((sum, item) => sum + talkSeconds(item.notes), 0);
 
-  const control = (label: string, icon: IconName, keys: string[], onClick: () => void, pressed?: boolean) => (
-    <Tooltip placement="top" content={<TooltipShortcut label={label} keys={keys} />}>
+  const control = (label: string, icon: IconName, keys: string[], onClick: () => void, pressed?: boolean, placement: 'top' | 'bottom' = 'top') => (
+    <Tooltip placement={placement} content={<TooltipShortcut label={label} keys={keys} />}>
       <Button
         size="sm"
         variant="ghost"
@@ -186,7 +198,7 @@ export function PresentationShow({ deck, start, presenter: startPresenter, onClo
           <span>←를 누르면 마지막 장으로 돌아가고, Esc를 누르면 편집으로 나갑니다.</span>
         </div>
       )}
-      {black && <div className="presentation-show-black">화면을 가렸어요 — B를 누르면 돌아옵니다</div>}
+      {black && <div className="presentation-show-black">화면을 가렸어요 — 누르거나 B로 돌아옵니다</div>}
     </div>
   );
 
@@ -211,8 +223,8 @@ export function PresentationShow({ deck, start, presenter: startPresenter, onClo
               <span className="presentation-show-elapsed" role="timer" aria-label="지난 시간" data-paused={timer.since === null ? '' : undefined}>
                 {duration(elapsed)}
               </span>
-              {control(timer.since === null ? '시간 이어 세기' : '시간 멈추기', timer.since === null ? 'play' : 'pause', [], toggleTimer)}
-              {control('0부터 다시 세기', 'rotate-ccw', [], () => setTimer({ kept: 0, since: Date.now() }))}
+              {control(timer.since === null ? '시간 이어 세기' : '시간 멈추기', timer.since === null ? 'play' : 'pause', [], toggleTimer, undefined, 'bottom')}
+              {control('0부터 다시 세기', 'rotate-ccw', [], () => setTimer({ kept: 0, since: Date.now() }), undefined, 'bottom')}
             </div>
             <span className="presentation-show-left">{ended ? '마지막 장까지 왔어요' : left > 0 ? `메모로 어림한 남은 시간 ${durationText(left)}` : ''}</span>
             <span className="presentation-show-clock">지금 {clock(now)}</span>

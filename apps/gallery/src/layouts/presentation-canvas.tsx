@@ -3,7 +3,7 @@ import { bounds, intersects, rectFromPoints, toWorld, useCanvasWheel, type Rect,
 import { handleEdges, resizeRect, roundRect, snapToRects, type Guide, type Handle } from '../shared/transform';
 import { GuideLines, TransformBox } from './transform-box';
 import { ElementBody, SlidePaper, elementBox, textStyle } from './presentation-slide';
-import { SLIDE, describe, hasText, patchElements, type Deck, type Slide, type SlideElement } from './presentation-model';
+import { SLIDE, describe, hasText, patchElements, type Deck, type Slide, type SlideElement, type TextElement } from './presentation-model';
 
 /*
  * 프레젠테이션 캔버스 — 슬라이드 한 장과 그 위의 개체.
@@ -21,7 +21,8 @@ const DOUBLE_MS = 350;
 
 type Drag =
   | { kind: 'pan'; sx: number; sy: number; view: View }
-  | { kind: 'move'; sx: number; sy: number; ids: string[]; box: Rect }
+  /** only: 여러 개 가운데 하나를 그냥 눌렀다 — 끌지 않고 떼면 그것만 남긴다 */
+  | { kind: 'move'; sx: number; sy: number; ids: string[]; box: Rect; only: string | null }
   | { kind: 'resize'; sx: number; sy: number; id: string; handle: Handle; start: Rect; image: boolean }
   | { kind: 'marquee'; wx: number; wy: number; base: string[] }
   /** 누르기만 — Shift로 고른 것에서 뺐을 때. 이어서 오는 포커스가 다시 고르지 않게 */
@@ -34,6 +35,19 @@ type Preview =
   | null;
 
 export const elementDomId = (prefix: string, id: string) => `${prefix}-el-${id}`;
+
+/** 글자 크기 · 굵기를 바꾼 글상자에 필요한 높이 — 그려진 글을 새 모양으로 한 번 재고 지운다 */
+export function textHeight(prefix: string, element: TextElement): number {
+  const body = document.getElementById(elementDomId(prefix, element.id))?.querySelector<HTMLElement>('.presentation-text');
+  if (!body) return element.h;
+  const copy = body.cloneNode(true) as HTMLElement;
+  const { fontSize, fontWeight } = textStyle(element);
+  Object.assign(copy.style, { position: 'absolute', visibility: 'hidden', width: `${element.w}px`, fontSize: `${fontSize}px`, fontWeight });
+  body.after(copy);
+  const height = copy.offsetHeight;
+  copy.remove();
+  return height;
+}
 
 export interface PresentationCanvasProps {
   slide: Slide;
@@ -150,7 +164,7 @@ export function PresentationCanvas({
       else if (!selected.includes(id)) next = [id];
       onSelect(next);
       const box = bounds(slide.elements.filter((item) => next.includes(item.id)));
-      drag.current = next.includes(id) && box ? { kind: 'move', sx, sy, ids: next, box } : { kind: 'press' };
+      drag.current = next.includes(id) && box ? { kind: 'move', sx, sy, ids: next, box, only: !event.shiftKey && next.length > 1 ? id : null } : { kind: 'press' };
       return;
     }
     // 빈 곳 — 범위 선택. 포커스는 캔버스로(단축키가 계속 닿게)
@@ -204,9 +218,11 @@ export function PresentationCanvas({
   };
 
   const onPointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (!drag.current) return;
+    const ended = drag.current;
+    if (!ended) return;
     const shown = preview;
     finishDrag(event);
+    if (ended.kind === 'move' && !shown && ended.only) onSelect([ended.only]);
     if (shown?.kind === 'move' && (shown.dx || shown.dy)) {
       const next = patchElements(slide, shown.ids, (element) => ({ x: element.x + shown.dx, y: element.y + shown.dy }));
       onCommit(next, '옮기기', `${shown.ids.length}개를 옮겼어요.`);

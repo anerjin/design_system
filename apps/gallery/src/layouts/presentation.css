@@ -726,7 +726,9 @@
   inset: 0;
   justify-content: flex-end;
   padding-bottom: 96px;
-  background: var(--nw-canvas);
+  /* 빔 프로젝터에서 꺼진 것처럼 보이게 — 테마의 바탕색이 아니라 검정 */
+  background: black;
+  color: color-mix(in srgb, white 60%, black);
 }
 
 /* 아래 막대 — 청중 보기에서는 떠 있고 손을 멈추면 사라진다 */
