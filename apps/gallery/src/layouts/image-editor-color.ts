@@ -69,7 +69,7 @@ export type FilterId = 'none' | 'vivid' | 'sun' | 'dawn' | 'faded' | 'brown' | '
 export const FILTERS: readonly { id: FilterId; label: string; matrix: Matrix }[] = [
   { id: 'none', label: '원본', matrix: IDENTITY },
   { id: 'vivid', label: '또렷하게', matrix: chain(contrast(0.18), saturation(0.38)) },
-  { id: 'sun', label: '햇살', matrix: chain(brightness(0.12), temperature(0.65), saturation(0.12)) },
+  { id: 'sun', label: '햇살', matrix: chain(brightness(0.05), temperature(0.42), saturation(0.12)) },
   { id: 'dawn', label: '새벽', matrix: chain(temperature(-0.75), saturation(-0.12), contrast(0.08)) },
   { id: 'faded', label: '빛바랜', matrix: chain(saturation(-0.32), fade(1), temperature(0.2)) },
   { id: 'brown', label: '갈색 사진', matrix: chain(saturation(-1), tint(1.08, 0.94, 0.74), fade(0.4)) },

@@ -99,6 +99,8 @@ export interface Picture {
   layers: readonly Layer[];
 }
 
+export type Tool = 'select' | 'hand' | 'crop' | 'brush' | 'eraser' | 'text' | 'shape';
+
 export const SHAPES: readonly { value: ShapeKind; label: string }[] = [
   { value: 'rect', label: '사각형' },
   { value: 'ellipse', label: '원' },
@@ -156,7 +158,7 @@ export function shapeLayer(id: string, name: string, shape: ShapeKind, from: Poi
   };
 }
 
-export const isLine = (layer: Layer): layer is ShapeLayer => layer.kind === 'shape' && (layer.shape === 'line' || layer.shape === 'arrow');
+export const isLine = (layer: Layer): layer is ShapeLayer & { shape: 'line' | 'arrow' } => layer.kind === 'shape' && (layer.shape === 'line' || layer.shape === 'arrow');
 
 /** 선의 두 끝 */
 export const lineEnds = (layer: ShapeLayer): [Point, Point] => {
@@ -186,6 +188,9 @@ export const layerOf = (picture: Picture, id: string | null | undefined) => pict
 export function patchLayer<T extends Layer>(picture: Picture, id: string, patch: Partial<T>): Picture {
   return { ...picture, layers: picture.layers.map((layer) => (layer.id === id ? ({ ...layer, ...patch } as Layer) : layer)) };
 }
+
+/** 같은 id의 레이어를 통째로 바꾼다 */
+export const replaceLayer = (picture: Picture, layer: Layer): Picture => ({ ...picture, layers: picture.layers.map((item) => (item.id === layer.id ? layer : item)) });
 
 /** above 바로 위에(없으면 맨 위에) 넣는다 */
 export function addLayer(picture: Picture, layer: Layer, above?: string | null): Picture {

@@ -1,0 +1,554 @@
+/* 이미지 편집기 (NW-L-IMAGE-EDITOR) — 모든 규칙은 .image-editor… 아래, 토큰만.
+ *
+ * 구성: .image-editor(루트, 컨테이너 image-editor) > EditorBar / Drawer(좁으면 옆 칸) >
+ *   .image-editor-body  .image-editor-stage(캔버스 · 떠 있는 막대) | .image-editor-side(탭: 레이어 · 보정 · 내역)
+ * 캔버스: .image-editor-viewport(포인터) > .image-editor-world(translate + scale, --image-editor-px = 화면 1px)
+ *   > .image-editor-paper(투명 바둑판 + <canvas>) · 자르기 상자 · 글 칸. 그림 속 색 · 글꼴은 저장되는 픽셀이라 토큰이 아니다.
+ *
+ * 모션: 옵션 막대는 도구를 바꿀 때 위에서 내려오고, 레이어 줄은 끌 때 translate로 비킨다. reduced: 거리 0.
+ */
+.image-editor {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: max(600px, calc(100dvh - var(--shell-header, 56px) - 72px));
+  min-width: 0;
+  overflow: hidden;
+  container: image-editor / inline-size;
+  background: var(--nw-canvas);
+  color: var(--nw-ink);
+  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
+  font-size: var(--nw-text-sm);
+}
+
+.image-editor-drawer {
+  flex: 1;
+  min-height: 0;
+}
+
+.image-editor-body {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+}
+
+.image-editor-muted {
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  line-height: var(--nw-text-xs-leading);
+}
+
+.image-editor-clip {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- 캔버스 ------------------------------------------------------------------ */
+/* 격리는 여기만 — 루트를 격리하면 서랍이 갤러리 머리 아래로 들어간다 */
+.image-editor-stage {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  isolation: isolate;
+  container: image-editor-stage / inline-size;
+}
+
+.image-editor-viewport {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--nw-surface);
+  touch-action: none;
+  user-select: none;
+}
+
+.image-editor-viewport:focus {
+  outline: none;
+}
+
+.image-editor-viewport:focus-visible {
+  box-shadow: var(--nw-focus-ring-inset);
+}
+
+.image-editor-viewport:is([data-tool='shape'], [data-tool='text']) {
+  cursor: crosshair;
+}
+
+/* 붓 · 지우개는 굵기만 한 동그라미가 포인터다 */
+.image-editor-viewport:is([data-tool='brush'], [data-tool='eraser']) {
+  cursor: none;
+}
+
+.image-editor-viewport[data-panning] {
+  cursor: grab;
+}
+
+.image-editor-viewport[data-panning]:active {
+  cursor: grabbing;
+}
+
+.image-editor-world {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+}
+
+/* 투명한 곳이 보이는 바둑판 — 칸은 배율과 무관하게 화면 8px */
+.image-editor-paper {
+  position: relative;
+  overflow: hidden;
+  background: repeating-conic-gradient(var(--nw-elevated) 0 25%, var(--nw-card) 0 50%) 0 0 / calc(var(--image-editor-px) * 16) calc(var(--image-editor-px) * 16);
+  box-shadow: 0 0 0 var(--image-editor-px) var(--nw-line-strong);
+}
+
+.image-editor-paper > canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* 잘려 나갈 곳은 어둡게, 안에는 3 × 3 안내선 */
+.image-editor-crop {
+  --_line: color-mix(in srgb, var(--nw-card) 55%, transparent);
+
+  position: absolute;
+  background:
+    linear-gradient(to right, transparent calc(50% - 0.5 * var(--image-editor-px)), var(--_line) 0 calc(50% + 0.5 * var(--image-editor-px)), transparent 0) -50% 0 / 66.666% 100%,
+    linear-gradient(to bottom, transparent calc(50% - 0.5 * var(--image-editor-px)), var(--_line) 0 calc(50% + 0.5 * var(--image-editor-px)), transparent 0) 0 -50% / 100% 66.666%;
+  box-shadow: 0 0 0 9999px color-mix(in srgb, black 55%, transparent);
+}
+
+.image-editor-viewport[data-tool='crop'] .image-editor-crop {
+  cursor: move;
+}
+
+.image-editor-text {
+  position: absolute;
+  z-index: 4;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: none;
+  border: 0;
+  outline: dashed var(--nw-selected);
+  resize: none;
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+
+.image-editor-text::placeholder {
+  color: inherit;
+  opacity: 0.6;
+}
+
+.image-editor-compare {
+  position: absolute;
+  max-width: none;
+}
+
+.image-editor-ring {
+  position: absolute;
+  inset: 0 auto auto 0;
+  border: 1.5px solid white;
+  border-radius: var(--nw-radius-round);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, black 60%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, black 40%, transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .image-editor-viewport:hover > .image-editor-ring {
+    opacity: 1;
+  }
+}
+
+.image-editor-viewport:focus-within > .image-editor-ring-key {
+  opacity: 1;
+}
+
+.image-editor-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  pointer-events: none;
+}
+
+.image-editor-empty > * {
+  pointer-events: auto;
+}
+
+.image-editor-drop {
+  position: absolute;
+  inset: 12px;
+  z-index: 5;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  color: var(--nw-selected-strong);
+  background: color-mix(in srgb, var(--nw-card) 88%, transparent);
+  border: 2px dashed var(--nw-selected-strong);
+  border-radius: var(--nw-radius-box);
+  pointer-events: none;
+  animation: nw-fade-in var(--nw-transition-fast);
+}
+
+/* ---- 떠 있는 막대 -------------------------------------------------------------- */
+.image-editor-tools {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  z-index: 2;
+  flex-direction: column;
+  translate: 0 -50%;
+}
+
+.image-editor-zoom {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 2;
+}
+
+.image-editor-options {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  z-index: 2;
+  max-width: calc(100% - 16px);
+  overflow-x: auto;
+  scrollbar-width: none;
+  translate: -50% 0;
+  transition:
+    translate var(--nw-duration-base) var(--nw-ease-out),
+    opacity var(--nw-transition-fast);
+
+  @starting-style {
+    opacity: 0;
+    translate: -50% calc(-8px * var(--nw-motion));
+  }
+}
+
+.image-editor-bar-range {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 8px;
+  font-size: var(--nw-text-xs);
+  white-space: nowrap;
+}
+
+.image-editor-bar-range > input {
+  width: 110px;
+}
+
+.image-editor-bar-range > output {
+  min-width: 3ch;
+  color: var(--nw-ink-muted);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.image-editor-bar-note {
+  padding-inline: 8px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.image-editor-chip {
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--nw-line-strong);
+  border-radius: var(--nw-radius-round);
+}
+
+/* ---- 옆 칸 -------------------------------------------------------------------- */
+.image-editor-side {
+  flex: none;
+  width: 304px;
+  min-height: 0;
+  background: var(--nw-card);
+  border-inline-start: var(--nw-divider-width) solid var(--nw-divider-color);
+}
+
+.image-editor-tabs {
+  height: 100%;
+}
+
+.image-editor-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 12px;
+  height: 100%;
+  padding: 12px 16px 24px;
+  overflow: auto;
+}
+
+.image-editor-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.image-editor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+}
+
+.image-editor-layers {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  margin: 0 -8px;
+  padding: 0;
+  list-style: none;
+}
+
+.image-editor-layer {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  padding-inline-end: 4px;
+  background: var(--nw-card);
+  border-radius: var(--nw-radius-item);
+  transition:
+    translate var(--nw-transition-base),
+    background-color var(--nw-transition-fast);
+}
+
+.image-editor-layer[data-dragging] {
+  z-index: 1;
+  box-shadow: var(--nw-shadow-md);
+  transition: none;
+}
+
+.image-editor-layer[data-settling] {
+  transition: none;
+}
+
+.image-editor-layer:hover {
+  background: var(--nw-elevated);
+}
+
+.image-editor-layer[data-selected] {
+  background: var(--nw-selected-soft);
+}
+
+.image-editor-layer[data-hidden] .image-editor-layer-pick {
+  opacity: 0.5;
+}
+
+.image-editor-grip,
+.image-editor-layer-pick,
+.image-editor-look,
+.image-editor-sample,
+.image-editor-step {
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  background: none;
+  border: 0;
+  border-radius: var(--nw-radius-item);
+  cursor: pointer;
+}
+
+.image-editor-grip {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 40px;
+  padding: 0;
+  color: var(--nw-ink-subtle);
+  cursor: grab;
+  touch-action: none;
+}
+
+:is(.image-editor-grip, .image-editor-layer-pick, .image-editor-look, .image-editor-sample, .image-editor-step):focus-visible {
+  outline: var(--nw-focus-width) solid var(--nw-focus-color);
+  outline-offset: -2px;
+}
+
+.image-editor-layer-pick {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 4px 0;
+}
+
+.image-editor-thumb {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 36px;
+  overflow: hidden;
+  /* 흰 글도 검은 글도 보이게 중간 회색 바둑판 */
+  --_board: color-mix(in srgb, var(--nw-ink) 42%, var(--nw-card));
+  background: repeating-conic-gradient(var(--_board) 0 25%, color-mix(in srgb, var(--_board) 82%, var(--nw-card)) 0 50%) 0 0 / 8px 8px;
+  border-radius: var(--nw-radius-xs);
+}
+
+.image-editor-thumb > canvas {
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.image-editor-layer-text {
+  display: grid;
+  min-width: 0;
+}
+
+.image-editor-layer-name {
+  overflow: hidden;
+  font-weight: var(--nw-weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.image-editor-looks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+  gap: 4px;
+}
+
+.image-editor-look {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  padding: 4px;
+  font-size: var(--nw-text-xs);
+  text-align: center;
+  transition: background-color var(--nw-transition-fast);
+}
+
+.image-editor-look > canvas {
+  width: 100%;
+  height: auto;
+  border-radius: var(--nw-radius-xs);
+}
+
+:is(.image-editor-look, .image-editor-sample, .image-editor-step):hover {
+  background: var(--nw-elevated);
+}
+
+.image-editor-look[aria-pressed='true'] {
+  color: var(--nw-selected-strong);
+  font-weight: var(--nw-weight-medium);
+  background: var(--nw-selected-soft);
+  box-shadow: inset 0 0 0 1.5px var(--nw-selected-strong);
+}
+
+.image-editor-steps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1px;
+  margin: 0 -8px;
+  padding: 0;
+  list-style: none;
+}
+
+.image-editor-step {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 32px;
+  padding: 4px 8px;
+}
+
+.image-editor-step-number {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.image-editor-step[data-undone] {
+  color: var(--nw-ink-muted);
+}
+
+.image-editor-step[aria-current] {
+  color: var(--nw-selected-strong);
+  font-weight: var(--nw-weight-medium);
+  background: var(--nw-selected-soft);
+}
+
+/* ---- 창 ----------------------------------------------------------------------- */
+.image-editor-open {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.image-editor-samples {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 8px;
+}
+
+.image-editor-sample {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  padding: 8px;
+  transition: background-color var(--nw-transition-fast);
+}
+
+.image-editor-sample > canvas {
+  width: 100%;
+  height: auto;
+  margin-bottom: 6px;
+  border-radius: var(--nw-radius-sm);
+}
+
+.image-editor-export {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 20px;
+}
+
+.image-editor-export-view {
+  display: grid;
+  place-items: center;
+  min-height: 160px;
+  padding: 12px;
+  background: var(--nw-surface);
+  border-radius: var(--nw-radius-box);
+}
+
+.image-editor-export-view > canvas {
+  max-width: 100%;
+  max-height: 260px;
+  background: repeating-conic-gradient(var(--nw-elevated) 0 25%, var(--nw-card) 0 50%) 0 0 / 16px 16px;
+}
+
+.image-editor-export-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 12px;
+}
+
+.image-editor-export-size {
+  margin: 0;
+  font-weight: var(--nw-weight-medium);
+  font-variant-numeric: tabular-nums;
+}
