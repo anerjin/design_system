@@ -298,6 +298,14 @@ import {
   ChartPie,
   MoveRight,
   Fullscreen,
+  Crop,
+  Brush,
+  Eraser,
+  LockOpen,
+  FlipHorizontal2,
+  RotateCw,
+  History,
+  SquareSplitHorizontal,
 } from 'lucide-react';
 
 export const ICONS = {
@@ -608,6 +616,14 @@ export const ICONS = {
   'chart-pie': ChartPie,
   'move-right': MoveRight,
   fullscreen: Fullscreen,
+  crop: Crop,
+  brush: Brush,
+  eraser: Eraser,
+  'lock-open': LockOpen,
+  'flip-horizontal-2': FlipHorizontal2,
+  'rotate-cw': RotateCw,
+  history: History,
+  'square-split-horizontal': SquareSplitHorizontal,
 } as const;
 export type IconName = keyof typeof ICONS;
 export const ICON_NAMES = Object.keys(ICONS).sort() as IconName[];
