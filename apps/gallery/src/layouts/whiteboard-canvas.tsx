@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from 'react';
-import { intersects, rectFromPoints, toWorld, useCanvasWheel, type Rect, type View } from '../shared/canvas';
+import { intersects, rectFromPoints, toWorld, useCanvasTouch, useCanvasWheel, type Rect, type View } from '../shared/canvas';
 import { newId } from '../shared/ids';
 import {
   KIND,
@@ -22,7 +22,7 @@ import {
  * 화이트보드 캔버스 — 점 격자 위의 개체(포스트잇·글상자·도형)와 연결선.
  * 포인터: 빈 곳 끌기 = 범위 선택(선택 도구) / 화면 이동(손 도구·스페이스·가운데 버튼), 개체 끌기 = 옮기기(격자 8px),
  * 오른쪽 아래 손잡이 = 크기, 도형 도구 = 눌러 놓기(끌면 그 크기), 연결선 도구 = 개체에서 개체로 끌기,
- * 같은 개체를 두 번 누르면 글 고치기. 휠 = 이동, Ctrl·⌘ + 휠 = 그 자리 확대/축소.
+ * 같은 개체를 두 번 누르면 글 고치기. 휠 · 두 손가락 = 이동, Ctrl·⌘ + 휠 · 벌리기 = 그 자리 확대/축소.
  * 키보드는 레이아웃이 받는다(개체는 Tab으로 가는 버튼).
  */
 
@@ -95,6 +95,8 @@ export function WhiteboardCanvas({
   const [panning, setPanning] = useState(false);
   const lastDown = useRef<{ id: string; at: number } | null>(null);
   const refocus = useRef<string | null>(null);
+  /** 누르기 전에 고른 것 — 두 손가락으로 화면을 잡으면 돌려놓는다 */
+  const before = useRef(selected);
   /** 지금 열린 글 고치기 — Escape 뒤 blur가 한 번 더 저장하지 않게 */
   const editSession = useRef<string | null>(editing);
   useEffect(() => {
@@ -102,6 +104,13 @@ export function WhiteboardCanvas({
   }, [editing]);
 
   useCanvasWheel(viewportRef, view, onView);
+  useCanvasTouch(viewportRef, view, onView, () => {
+    drag.current = null;
+    lastDown.current = null;
+    setPreview(null);
+    setPanning(false);
+    onSelect(before.current);
+  });
 
   /* 새로 만든 개체로 포커스(그린 뒤) */
   useEffect(() => {
@@ -132,6 +141,7 @@ export function WhiteboardCanvas({
     const itemEl = target.closest<HTMLElement>('[data-item]');
     const id = itemEl?.dataset.item ?? null;
     event.currentTarget.setPointerCapture(event.pointerId);
+    before.current = selected;
 
     if (tool === 'hand' || spaceDown || event.button === 1) {
       event.preventDefault();

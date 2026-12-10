@@ -2,11 +2,11 @@
  *
  * 포인터: 빈 곳 끌기 = 화면 이동, Shift + 빈 곳 끌기 = 범위 선택, 카드 끌기 = 옮기기(격자 8px), 아래 점 끌기 = 잇기
  * (단계 위에 놓으면 연결, 빈 곳에 놓으면 그 자리에 새 단계), 선 누르기 = 선 고르기, 선 위 + = 사이에 넣기.
- * 휠 = 이동, Ctrl · ⌘ + 휠 = 확대/축소. 키보드는 레이아웃이 받는다 — 카드는 탭 하나로 묶이고 화살표로 옮겨 다닌다.
+ * 휠 · 두 손가락 = 이동, Ctrl · ⌘ + 휠 · 벌리기 = 확대/축소. 키보드는 레이아웃이 받는다 — 카드는 탭 하나로 묶이고 화살표로 옮겨 다닌다.
  */
 import { useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from 'react';
 import { Button, Icon } from '@neowave/core';
-import { intersects, rectFromPoints, snapTo, toWorld, useCanvasWheel, type Rect, type View } from '../shared/canvas';
+import { intersects, rectFromPoints, snapTo, toWorld, useCanvasTouch, useCanvasWheel, type Rect, type View } from '../shared/canvas';
 import { GRID, NODE_H, NODE_W, connectProblem, curve, edgesFrom, inPoint, outPoint, rectOf, summaryOf, type Flow, type FlowNode, type Problem } from './workflow-model';
 import { StatusMark, StepIcon } from './workflow-parts';
 import { STEP_STATUS, edgeState, stepOf, type Run } from './workflow-run';
@@ -93,7 +93,14 @@ export function WorkflowCanvas({
 }: WorkflowCanvasProps) {
   const drag = useRef<Drag | null>(null);
   const [preview, setPreview] = useState<Preview>(null);
+  /** 누르기 전에 고른 것 — 두 손가락으로 화면을 잡으면 돌려놓는다 */
+  const before = useRef<readonly string[]>(selected);
   useCanvasWheel(viewportRef, view, onView);
+  useCanvasTouch(viewportRef, view, onView, () => {
+    drag.current = null;
+    setPreview(null);
+    if (before.current.length) onSelect([...before.current]);
+  });
 
   const local = (event: { clientX: number; clientY: number }) => {
     const box = viewportRef.current!.getBoundingClientRect();
@@ -115,6 +122,7 @@ export function WorkflowCanvas({
     const port = target.closest<HTMLElement>('[data-port]')?.dataset.port as Port | undefined;
     const edge = target.closest<SVGElement>('[data-edge]')?.dataset.edge;
     event.currentTarget.setPointerCapture(event.pointerId);
+    before.current = selected;
 
     if (event.button === 1) {
       event.preventDefault();

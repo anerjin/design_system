@@ -9,7 +9,7 @@ import { newId } from './ids.ts';
 import { applyTextFormat, insertTextBlock, toggleTask, continueList } from './textFormat.ts';
 import { moveWithin } from './reorder.ts';
 import { layoutLanes } from './lanes.ts';
-import { bounds, clampZoom, fitView, rectFromPoints, revealView, toWorld, zoomAt } from './canvas.ts';
+import { bounds, clampZoom, fitView, pinchView, rectFromPoints, revealView, toWorld, zoomAt } from './canvas.ts';
 import { commitStep, moveToStep, sealStep, startHistory } from './history.ts';
 
 test('달력 날: startOfDay · addDays(달 · 해 넘김) · toISO/fromISO(현지 날짜, 없는 날은 null) · dayText', () => {
@@ -211,6 +211,25 @@ test('canvas: 확대해도 누른 자리가 그대로, 모두 보기, 보이게 
   assert.equal(revealView(shown, { x: 100, y: 100, w: 50, h: 50 }, 800, 600), shown);
   assert.deepEqual(revealView(shown, { x: 900, y: 100, w: 50, h: 50 }, 800, 600), { x: -214, y: 0, zoom: 1 });
   assert.deepEqual(rectFromPoints(10, 10, 4, 30), { x: 4, y: 10, w: 6, h: 20 });
+});
+
+test('canvas: 두 손가락 — 잡은 곳이 손가락 가운데를 따라오고, 벌린 만큼 확대, 범위 안', () => {
+  const view = { x: 40, y: -30, zoom: 0.5 };
+  const from = [{ x: 100, y: 200 }, { x: 300, y: 200 }];
+  // 같이 옮기면 이동만
+  assert.deepEqual(pinchView(view, from, [{ x: 130, y: 190 }, { x: 330, y: 190 }]), { x: 70, y: -40, zoom: 0.5 });
+  // 두 배로 벌리며 가운데가 (200, 200) → (260, 240)
+  const to = [{ x: 60, y: 240 }, { x: 460, y: 240 }];
+  const next = pinchView(view, from, to);
+  assert.equal(next.zoom, 1);
+  assert.deepEqual(toWorld(next, 260, 240), toWorld(view, 200, 200));
+  // 한계에서도 잡은 곳은 따라온다
+  const far = pinchView(view, from, [{ x: 0, y: 200 }, { x: 4000, y: 200 }], { min: 0.1, max: 2 });
+  assert.equal(far.zoom, 2);
+  assert.deepEqual(toWorld(far, 2000, 200), toWorld(view, 200, 200));
+  // 두 손가락이 같은 점이어도 숫자가 깨지지 않는다
+  const same = pinchView(view, [from[0], from[0]], [from[0], from[0]]);
+  assert.ok([same.x, same.y, same.zoom].every(Number.isFinite));
 });
 
 test('history: 되돌린 뒤 바꾸면 앞으로의 단계를 버리고, 같은 열쇠는 한 단계로, 한도', () => {
