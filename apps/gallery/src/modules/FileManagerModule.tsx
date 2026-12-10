@@ -1,17 +1,14 @@
 import './file-manager.css';
 import {
-  useId,
   useMemo,
   useRef,
   useState,
   type ChangeEvent,
   type CSSProperties,
-  type FormEvent,
   type MouseEvent as ReactMouseEvent,
 } from 'react';
 import {
   ActionBar,
-  Alert,
   Breadcrumb,
   Button,
   Checkbox,
@@ -29,31 +26,37 @@ import {
   EmptyState,
   Icon,
   IconTile,
-  Input,
-  Join,
-  Label,
-  Modal,
-  Progress,
   Select,
   Table,
-  type IconName,
-  type SortDirection,
   type TableColumn,
 } from '@neowave/core';
 import { LiveRegion } from '../shared/announce';
+import {
+  FILE_ICON,
+  FILE_KIND_LABEL,
+  childCount as countIn,
+  compareFiles,
+  fileDate,
+  fileKindOf,
+  openMenuAt,
+  pathTo,
+  sortFiles,
+  uniqueFileName,
+  withDescendants,
+  type FileKind,
+  type FileNode,
+  type FileSort,
+  type FileSortKey,
+} from '../shared/files';
 import { fileSize } from '../shared/format';
 import { newId } from '../shared/ids';
 import { useElementWidth } from '../shared/size';
 import { useUploads, type Upload } from '../shared/upload';
-import { clock, dayLabel, longDate, shortDate } from '../shared/time';
+import { FileNameDialog, FileSortControl, FileUploads, FileViewToggle, type FileNameRequest, type FileView } from './file-parts';
 
 /* ---- Data ------------------------------------------------------------ */
 
-type Kind = 'folder' | 'image' | 'pdf' | 'doc' | 'sheet' | 'archive' | 'design' | 'video' | 'text';
-type Entry = { id: string; name: string; kind: Kind; parent: string; size: number; modified: number };
-type SortKey = 'name' | 'size' | 'modified';
-type UploadStatus = 'uploading' | 'done' | 'error';
-const statusOf = (upload: Upload): UploadStatus => (upload.error ? 'error' : upload.progress >= 100 ? 'done' : 'uploading');
+type Entry = FileNode;
 
 const ROOT = 'root';
 const ROOT_NAME = '내 드라이브';
@@ -63,43 +66,9 @@ const DAY = 24 * 60 * MINUTE;
 const KB = 1024;
 const MB = 1024 * KB;
 
-const ICONS: Record<Kind, IconName> = {
-  folder: 'folder',
-  image: 'image',
-  pdf: 'file',
-  doc: 'file',
-  sheet: 'table',
-  archive: 'package',
-  design: 'pen-tool',
-  video: 'play',
-  text: 'sticky-note',
-};
-const KIND_LABEL: Record<Kind, string> = {
-  folder: '폴더',
-  image: '이미지',
-  pdf: 'PDF',
-  doc: '문서',
-  sheet: '스프레드시트',
-  archive: '압축 파일',
-  design: '디자인 파일',
-  video: '동영상',
-  text: '텍스트',
-};
-const kindOf = (name: string): Kind => {
-  const ext = name.split('.').pop()?.toLowerCase() ?? '';
-  if (['png', 'jpg', 'jpeg', 'gif', 'svg', 'webp', 'heic'].includes(ext)) return 'image';
-  if (ext === 'pdf') return 'pdf';
-  if (['doc', 'docx', 'hwp', 'pages', 'key', 'ppt', 'pptx'].includes(ext)) return 'doc';
-  if (['xls', 'xlsx', 'csv', 'numbers'].includes(ext)) return 'sheet';
-  if (['zip', 'tar', 'gz', '7z', 'rar'].includes(ext)) return 'archive';
-  if (['fig', 'sketch', 'psd', 'ai', 'xd'].includes(ext)) return 'design';
-  if (['mp4', 'mov', 'avi', 'webm'].includes(ext)) return 'video';
-  return 'text';
-};
-
 function seed(): Entry[] {
   const now = Date.now();
-  const rows: [string, string, Kind, string, number, number][] = [
+  const rows: [string, string, FileKind, string, number, number][] = [
     ['design', '디자인', 'folder', ROOT, 0, 2 * 60 * MINUTE],
     ['docs', '문서', 'folder', ROOT, 0, 1 * DAY],
     ['photos', '사진', 'folder', ROOT, 0, 6 * DAY],
@@ -132,110 +101,39 @@ function seed(): Entry[] {
   }));
 }
 
-const formatDate = (timestamp: number) => {
-  const date = new Date(timestamp);
-  const day = dayLabel(timestamp);
-  if (day === '오늘' || day === '어제') return `${day} ${clock(timestamp)}`;
-  if (date.getFullYear() === new Date().getFullYear()) return shortDate(timestamp);
-  return longDate(timestamp);
-};
-const INVALID = /[\\/:*?"<>|]/;
-
-/** Opens the surrounding context menu at an element — for the "more" button and Shift+F10 */
-const openMenuAt = (element: HTMLElement) => {
-  const box = element.getBoundingClientRect();
-  element.dispatchEvent(
-    new MouseEvent('contextmenu', {
-      bubbles: true,
-      cancelable: true,
-      clientX: box.left + Math.min(box.width / 2, 24),
-      clientY: box.bottom - 4,
-    }),
-  );
-};
-
 /* ---- Module ---------------------------------------------------------- */
 
 export function FileManagerModule() {
-  const formId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   // 좁으면 크기·날짜 열을 빼고 이름 아래 한 줄로
   const compact = useElementWidth(rootRef) < 520;
   const surfaceRef = useRef<HTMLDivElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
-  const nameInput = useRef<HTMLInputElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
 
   const [entries, setEntries] = useState(seed);
   const [folder, setFolder] = useState(ROOT);
   const [direction, setDirection] = useState(0);
-  const [view, setView] = useState<'list' | 'grid'>('list');
-  const [sort, setSort] = useState<{ key: SortKey; direction: SortDirection }>({
-    key: 'name',
-    direction: 'asc',
-  });
+  const [view, setView] = useState<FileView>('list');
+  const [sort, setSort] = useState<FileSort>({ key: 'name', direction: 'asc' });
   const [selected, setSelected] = useState<string[]>([]);
   const [target, setTarget] = useState<Entry | null>(null);
   const [fresh, setFresh] = useState<string[]>([]);
   const [notice, setNotice] = useState<{ text: string; undo?: Entry[] } | null>(null);
-  const [dialog, setDialog] = useState<{ mode: 'rename' | 'create'; entry?: Entry } | null>(null);
-  const [name, setName] = useState('');
-  const [nameError, setNameError] = useState('');
+  const [dialog, setDialog] = useState<(FileNameRequest & { id?: string }) | null>(null);
   const [dragging, setDragging] = useState(false);
 
   const byId = useMemo(() => new Map(entries.map((entry) => [entry.id, entry])), [entries]);
-  const path = useMemo(() => {
-    const trail: Entry[] = [];
-    let cursor = byId.get(folder);
-    while (cursor) {
-      trail.unshift(cursor);
-      cursor = byId.get(cursor.parent);
-    }
-    return trail;
-  }, [byId, folder]);
-  const childCount = (id: string) => entries.filter((entry) => entry.parent === id).length;
-  const descendants = (id: string): string[] =>
-    entries.filter((entry) => entry.parent === id).flatMap((entry) => [entry.id, ...descendants(entry.id)]);
+  const path = useMemo(() => pathTo(byId, folder), [byId, folder]);
+  const childCount = (id: string) => countIn(entries, id);
   const folders = entries.filter((entry) => entry.kind === 'folder');
-  const folderPath = (id: string) => {
-    const names: string[] = [];
-    let cursor = byId.get(id);
-    while (cursor) {
-      names.unshift(cursor.name);
-      cursor = byId.get(cursor.parent);
-    }
-    return [ROOT_NAME, ...names].join(' / ');
-  };
+  const folderPath = (id: string) => [ROOT_NAME, ...pathTo(byId, id).map((entry) => entry.name)].join(' / ');
 
-  // Folders stay on top in both directions; Table reverses the whole order for "desc"
-  const compare = (key: SortKey, dir: SortDirection) => (a: Entry, b: Entry) => {
-    const rank = (a.kind === 'folder' ? 0 : 1) - (b.kind === 'folder' ? 0 : 1);
-    if (rank) return dir === 'desc' ? -rank : rank;
-    if (key === 'size') {
-      const sa = a.kind === 'folder' ? childCount(a.id) : a.size;
-      const sb = b.kind === 'folder' ? childCount(b.id) : b.size;
-      return sa - sb || a.name.localeCompare(b.name, 'ko');
-    }
-    if (key === 'modified') return a.modified - b.modified;
-    return a.name.localeCompare(b.name, 'ko', { numeric: true });
-  };
   const items = entries.filter((entry) => entry.parent === folder);
-  const sortedItems = (() => {
-    const list = [...items].sort(compare(sort.key, sort.direction));
-    return sort.direction === 'desc' ? list.reverse() : list;
-  })();
+  const sortedItems = sortFiles(items, entries, sort);
 
   const navigate = (id: string) => {
-    const depth = (key: string) => {
-      let count = 0;
-      let cursor = byId.get(key);
-      while (cursor) {
-        count += 1;
-        cursor = byId.get(cursor.parent);
-      }
-      return count;
-    };
-    setDirection(Math.sign(depth(id) - depth(folder)));
+    setDirection(Math.sign(pathTo(byId, id).length - path.length));
     setFolder(id);
     setSelected([]);
     setNotice(null);
@@ -249,7 +147,7 @@ export function FileManagerModule() {
     window.setTimeout(() => setFresh((current) => current.filter((id) => !ids.includes(id))), 1600);
   };
   const remove = (ids: string[]) => {
-    const all = new Set(ids.flatMap((id) => [id, ...descendants(id)]));
+    const all = withDescendants(entries, ids);
     const removed = entries.filter((entry) => all.has(entry.id));
     setEntries((current) => current.filter((entry) => !all.has(entry.id)));
     setSelected((current) => current.filter((id) => !all.has(id)));
@@ -263,7 +161,7 @@ export function FileManagerModule() {
     requestAnimationFrame(() => surfaceRef.current?.focus({ preventScroll: true }));
   };
   const moveTo = (ids: string[], destination: string) => {
-    const blocked = new Set(ids.flatMap((id) => [id, ...descendants(id)]));
+    const blocked = withDescendants(entries, ids);
     if (blocked.has(destination)) return;
     setEntries((current) =>
       current.map((entry) => (ids.includes(entry.id) ? { ...entry, parent: destination } : entry)),
@@ -276,7 +174,7 @@ export function FileManagerModule() {
     });
   };
   const moveTargets = (ids: string[]) => {
-    const blocked = new Set(ids.flatMap((id) => [id, ...descendants(id)]));
+    const blocked = withDescendants(entries, ids);
     return [
       { id: ROOT, label: ROOT_NAME },
       ...folders.map((entry) => ({ id: entry.id, label: folderPath(entry.id) })),
@@ -286,30 +184,19 @@ export function FileManagerModule() {
   };
 
   const startDialog = (mode: 'rename' | 'create', entry?: Entry) => {
-    let initial = entry?.name ?? '새 폴더';
-    if (mode === 'create') {
-      const taken = new Set(items.map((item) => item.name));
-      for (let n = 2; taken.has(initial); n += 1) initial = `새 폴더 (${n})`;
-    }
-    setName(initial);
-    setNameError('');
-    setDialog({ mode, entry });
+    const siblings = entries.filter((item) => item.parent === (entry?.parent ?? folder) && item.id !== entry?.id).map((item) => item.name);
+    setDialog({
+      mode,
+      id: entry?.id,
+      kind: entry?.kind ?? 'folder',
+      name: entry?.name ?? uniqueFileName('새 폴더', siblings, 'folder'),
+      siblings,
+    });
   };
-  const submitName = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const submitName = (value: string) => {
     if (!dialog) return;
-    const value = name.trim();
-    const parent = dialog.entry?.parent ?? folder;
-    if (!value) return setNameError('이름을 입력해 주세요.');
-    if (INVALID.test(value)) return setNameError('\\ / : * ? " < > | 문자는 쓸 수 없습니다.');
-    if (
-      entries.some(
-        (entry) => entry.parent === parent && entry.name === value && entry.id !== dialog.entry?.id,
-      )
-    )
-      return setNameError('같은 이름의 항목이 이미 있습니다.');
-    if (dialog.mode === 'rename' && dialog.entry) {
-      const id = dialog.entry.id;
+    if (dialog.id) {
+      const id = dialog.id;
       setEntries((current) =>
         current.map((entry) => (entry.id === id ? { ...entry, name: value, modified: Date.now() } : entry)),
       );
@@ -341,12 +228,8 @@ export function FileManagerModule() {
     uploadFolders.current.delete(upload.id);
     const id = newId('file');
     setEntries((current) => {
-      const taken = new Set(current.filter((e) => e.parent === parent).map((e) => e.name));
-      const dot = upload.name.lastIndexOf('.');
-      let fileName = upload.name;
-      for (let n = 2; taken.has(fileName); n += 1)
-        fileName = dot > 0 ? `${upload.name.slice(0, dot)} (${n})${upload.name.slice(dot)}` : `${upload.name} (${n})`;
-      return [...current, { id, name: fileName, kind: kindOf(fileName), parent, size: upload.size, modified: Date.now() }];
+      const fileName = uniqueFileName(upload.name, current.filter((e) => e.parent === parent).map((e) => e.name));
+      return [...current, { id, name: fileName, kind: fileKindOf(fileName), parent, size: upload.size, modified: Date.now() }];
     });
     flash([id]);
   };
@@ -360,15 +243,15 @@ export function FileManagerModule() {
       key: 'name',
       label: '이름',
       sortable: true,
-      sortFn: compare('name', sort.direction),
+      sortFn: compareFiles(entries, { key: 'name', direction: sort.direction }),
       render: (_, row) => (
         <span className="file-manager-name" data-file-id={row.id}>
-          <IconTile name={ICONS[row.kind]} size="sm" category={row.kind === 'folder' ? 2 : undefined} />
+          <IconTile name={FILE_ICON[row.kind]} size="sm" category={row.kind === 'folder' ? 2 : undefined} />
           <span className="file-manager-name-text">
             <button
               type="button"
               className="file-manager-open"
-              aria-label={`${row.name}, ${KIND_LABEL[row.kind]}${row.kind === 'folder' ? ' 열기' : ''}`}
+              aria-label={`${row.name}, ${FILE_KIND_LABEL[row.kind]}${row.kind === 'folder' ? ' 열기' : ''}`}
               onClick={() => open(row)}
             >
               {row.name}
@@ -376,7 +259,7 @@ export function FileManagerModule() {
             {compact && (
               <span className="module-small">
                 {row.kind === 'folder' ? `항목 ${childCount(row.id)}개` : fileSize(row.size)} ·{' '}
-                {formatDate(row.modified)}
+                {fileDate(row.modified)}
               </span>
             )}
           </span>
@@ -392,7 +275,7 @@ export function FileManagerModule() {
             sortable: true,
             align: 'right' as const,
             width: 96,
-            sortFn: compare('size', sort.direction),
+            sortFn: compareFiles(entries, { key: 'size', direction: sort.direction }),
             render: (_: unknown, row: Entry) =>
               row.kind === 'folder' ? `${childCount(row.id)}개` : fileSize(row.size),
           },
@@ -401,8 +284,8 @@ export function FileManagerModule() {
             label: '수정한 날짜',
             sortable: true,
             width: 132,
-            sortFn: compare('modified', sort.direction),
-            render: (_: unknown, row: Entry) => formatDate(row.modified),
+            sortFn: compareFiles(entries, { key: 'modified', direction: sort.direction }),
+            render: (_: unknown, row: Entry) => fileDate(row.modified),
           },
         ]),
     {
@@ -425,8 +308,6 @@ export function FileManagerModule() {
     },
   ];
 
-  const finished = uploads.files.filter((item) => statusOf(item) !== 'uploading').length;
-  const failed = uploads.files.filter((item) => item.error).length;
   const menuMoves = target ? moveTargets([target.id]) : [];
   const bulkMoves = moveTargets(selected);
 
@@ -460,61 +341,8 @@ export function FileManagerModule() {
           ]}
         />
         <div className="file-manager-actions">
-          {view === 'grid' && (
-            <Join aria-label="정렬">
-              <Select
-                size="sm"
-                aria-label="정렬 기준"
-                value={sort.key}
-                onChange={(event) =>
-                  setSort((current) => ({ ...current, key: event.target.value as SortKey }))
-                }
-                options={[
-                  { value: 'name', label: '이름' },
-                  { value: 'size', label: '크기' },
-                  { value: 'modified', label: '수정한 날짜' },
-                ]}
-              />
-              <Button
-                size="sm"
-                variant="outline"
-                shape="square"
-                aria-label={
-                  sort.direction === 'asc'
-                    ? '오름차순 — 내림차순으로 바꾸기'
-                    : '내림차순 — 오름차순으로 바꾸기'
-                }
-                onClick={() =>
-                  setSort((current) => ({
-                    ...current,
-                    direction: current.direction === 'asc' ? 'desc' : 'asc',
-                  }))
-                }
-              >
-                <Icon name={sort.direction === 'asc' ? 'chevron-up' : 'chevron-down'} size={14} />
-              </Button>
-            </Join>
-          )}
-          <Join segmented role="group" aria-label="보기 방식">
-            <Button
-              size="sm"
-              shape="square"
-              aria-label="목록 보기"
-              aria-pressed={view === 'list'}
-              onClick={() => setView('list')}
-            >
-              <Icon name="list" size={16} />
-            </Button>
-            <Button
-              size="sm"
-              shape="square"
-              aria-label="격자 보기"
-              aria-pressed={view === 'grid'}
-              onClick={() => setView('grid')}
-            >
-              <Icon name="layout-grid" size={16} />
-            </Button>
-          </Join>
+          {view === 'grid' && <FileSortControl sort={sort} onChange={setSort} />}
+          <FileViewToggle view={view} onChange={setView} />
           <Button
             size="sm"
             variant="surface"
@@ -683,7 +511,7 @@ export function FileManagerModule() {
                 selectedRowKeys={selected}
                 onSelectionChange={setSelected}
                 sortConfig={sort}
-                onSortChange={(key, dir) => setSort({ key: key as SortKey, direction: dir })}
+                onSortChange={(key, dir) => setSort({ key: key as FileSortKey, direction: dir })}
                 rowClassName={(row) => (fresh.includes(row.id) ? 'file-manager-fresh' : '')}
               />
             ) : (
@@ -702,11 +530,11 @@ export function FileManagerModule() {
                       <button
                         type="button"
                         className="file-manager-tile-open"
-                        aria-label={`${item.name}, ${KIND_LABEL[item.kind]}${item.kind === 'folder' ? ' 열기' : ''}`}
+                        aria-label={`${item.name}, ${FILE_KIND_LABEL[item.kind]}${item.kind === 'folder' ? ' 열기' : ''}`}
                         onClick={() => open(item)}
                       >
                         <span className="file-manager-thumb" data-kind={item.kind} aria-hidden="true">
-                          <Icon name={ICONS[item.kind]} size={28} />
+                          <Icon name={FILE_ICON[item.kind]} size={28} />
                         </span>
                         <span className="file-manager-tile-name">{item.name}</span>
                         <span className="module-small">
@@ -793,119 +621,9 @@ export function FileManagerModule() {
         </ContextMenuContent>
       </ContextMenu>
 
-      {uploads.files.length > 0 && (
-        <section className="file-manager-uploads" aria-label="업로드">
-          <div className="file-manager-uploads-head">
-            <strong>
-              업로드 {uploads.files.length}개 중 {finished}개 완료{failed ? ` · 실패 ${failed}개` : ''}
-            </strong>
-            <Button
-              size="xs"
-              variant="ghost"
-              disabled={finished === 0}
-              onClick={uploads.clearFinished}
-            >
-              완료 항목 지우기
-            </Button>
-          </div>
-          <ul className="file-manager-upload-list">
-            {uploads.files.map((upload) => {
-              const status = statusOf(upload);
-              return (
-                <li key={upload.id} className="file-manager-upload" data-status={status}>
-                  <IconTile name={ICONS[kindOf(upload.name)]} size="sm" category={kindOf(upload.name) === 'folder' ? 2 : undefined} />
-                  <div className="file-manager-upload-body">
-                    <div className="file-manager-upload-line">
-                      <span className="file-manager-upload-name">{upload.name}</span>
-                      <span className="module-small">
-                        {status === 'error'
-                          ? upload.error
-                          : status === 'done'
-                            ? `${fileSize(upload.size)} · 완료`
-                            : `${Math.round(upload.progress)}%`}
-                      </span>
-                    </div>
-                    <Progress
-                      size="xs"
-                      value={Math.round(upload.progress)}
-                      color={
-                        status === 'error' ? 'error' : status === 'done' ? 'success' : 'primary'
-                      }
-                      aria-label={`${upload.name} 업로드 진행률`}
-                    />
-                  </div>
-                  {status === 'uploading' ? (
-                    <Button
-                      size="xs"
-                      shape="circle"
-                      variant="ghost"
-                      aria-label={`${upload.name} 업로드 취소`}
-                      onClick={() => cancelUpload(upload.id)}
-                    >
-                      <Icon name="x" size={12} />
-                    </Button>
-                  ) : (
-                    <Icon
-                      name={status === 'done' ? 'circle-check' : 'circle-x'}
-                      size={16}
-                      className="file-manager-upload-state"
-                      aria-label={status === 'done' ? '완료' : '실패'}
-                    />
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      )}
+      <FileUploads files={uploads.files} onCancel={cancelUpload} onClearFinished={uploads.clearFinished} />
 
-      <Modal
-        open={dialog !== null}
-        onClose={() => setDialog(null)}
-        onOpen={() =>
-          requestAnimationFrame(() => {
-            const input = nameInput.current;
-            if (!input) return;
-            input.focus();
-            const dot = dialog?.entry && dialog.entry.kind !== 'folder' ? input.value.lastIndexOf('.') : -1;
-            input.setSelectionRange(0, dot > 0 ? dot : input.value.length);
-          })
-        }
-        title={dialog?.mode === 'create' ? '새 폴더' : '이름 바꾸기'}
-        size="sm"
-        footer={
-          <>
-            <Button variant="surface" onClick={() => setDialog(null)}>
-              취소
-            </Button>
-            <Button color="primary" type="submit" form={formId}>
-              {dialog?.mode === 'create' ? '만들기' : '바꾸기'}
-            </Button>
-          </>
-        }
-      >
-        <form id={formId} className="module-form" noValidate onSubmit={submitName}>
-          <div className="module-field">
-            <Label htmlFor={`${formId}-name`} required>
-              이름
-            </Label>
-            <Input
-              ref={nameInput}
-              id={`${formId}-name`}
-              value={name}
-              maxLength={60}
-              color={nameError ? 'error' : undefined}
-              aria-invalid={Boolean(nameError)}
-              aria-describedby={nameError ? `${formId}-error` : undefined}
-              onChange={(event) => {
-                setName(event.target.value);
-                setNameError('');
-              }}
-            />
-          </div>
-          {nameError && <Alert id={`${formId}-error`} color="error" description={nameError} />}
-        </form>
-      </Modal>
+      <FileNameDialog request={dialog} onClose={() => setDialog(null)} onSubmit={submitName} />
     </div>
   );
 }
