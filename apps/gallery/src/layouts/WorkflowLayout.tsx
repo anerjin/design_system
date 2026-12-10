@@ -796,7 +796,11 @@ export function WorkflowLayout() {
         size="md"
         className="workflow-drawer"
         open={compact && panelOpen && selected.length > 0}
-        onOpenChange={setPanelOpen}
+        onOpenChange={(next) => {
+          setPanelOpen(next);
+          // 방금 넣은 단계는 서랍을 연 버튼이 이미 없다 → 그 단계의 카드로
+          if (!next && single) focusNode(single.id);
+        }}
         title={compact ? '단계 설정' : undefined}
         sidebar={compact ? panel : null}
       >

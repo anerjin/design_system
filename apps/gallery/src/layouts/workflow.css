@@ -19,7 +19,6 @@
   height: max(600px, calc(100dvh - var(--shell-header, 56px) - 72px));
   min-width: 0;
   overflow: hidden;
-  isolation: isolate;
   background: var(--nw-canvas);
   color: var(--nw-ink);
   border-top: var(--nw-divider-width) solid var(--nw-divider-color);
@@ -110,11 +109,13 @@
 }
 
 /* ---- 캔버스 ------------------------------------------------------------------- */
+/* 쌓임은 여기서만 가둔다 — 루트에 두면 서랍이 갤러리 머리 아래로 들어간다 */
 .workflow-stage {
   position: relative;
   flex: 1;
   min-height: 0;
   overflow: hidden;
+  isolation: isolate;
 }
 
 .workflow-viewport {
@@ -548,9 +549,14 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
-  gap: 16px;
+  gap: 14px;
   padding: 16px;
   animation: nw-fade-in var(--nw-transition-fast);
+}
+
+/* 구역(InspectorSection)은 위 여백을 스스로 갖는다 */
+.workflow-settings .inspector-section {
+  margin-top: 0;
 }
 
 .workflow-settings-head {
@@ -568,8 +574,7 @@
   min-width: 0;
 }
 
-.workflow-settings-name h2,
-.workflow-section h3 {
+.workflow-settings-name h2 {
   margin: 0;
   font-size: var(--nw-text-sm);
   line-height: var(--nw-text-sm-leading);
@@ -629,14 +634,6 @@
   color: var(--nw-ink-muted);
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.workflow-section {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-  padding-top: 16px;
-  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
 }
 
 .workflow-next {

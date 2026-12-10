@@ -1,7 +1,7 @@
 /* 자동화 워크플로 — 오른쪽 칸: 고른 단계의 설정 폼 · 여러 개 골랐을 때 · 아무것도 안 골랐을 때(개요). 상태는 WorkflowLayout이 쥔다. */
 import type { ReactNode } from 'react';
 import { Badge, Button, DescriptionList, Dropdown, EmptyState, FieldsetHint, Icon, Input, Label, List, NumberInput, Select, SettingRow, Textarea, Toggle } from '@neowave/core';
-import { josa } from '../shared/josa';
+import { InspectorSection } from './inspector';
 import { edgesFrom, nodeOf, startsWhen, variablesAt, type Flow, type FlowEdge, type FlowNode, type Problem, type Variable } from './workflow-model';
 import { nodeName } from './workflow-canvas';
 import { StatusMark, StepIcon } from './workflow-parts';
@@ -223,61 +223,61 @@ export function WorkflowSettings({ uid, flow, node, problems, preview, step, onC
         />
       ))}
 
-      <section className="workflow-section" data-field="link" aria-labelledby={id('next')}>
-        <h3 id={id('next')}>다음 단계</h3>
-        {linkProblem && (
-          <FieldsetHint color="error" icon>
-            {linkProblem.message}
-          </FieldsetHint>
-        )}
-        {portsOf(node.type).map((port) => {
-          const edges = edgesFrom(flow, node.id).filter((edge) => edge.port === port.id);
-          const where = port.label ? `‘${port.label}’ 갈래` : '이 단계';
-          return (
-            <div key={port.id} className="workflow-next">
-              {port.label && (
-                <Badge size="sm" variant="soft">
-                  {port.label}
-                </Badge>
-              )}
-              <ul>
-                {edges.map((edge) => {
-                  const target = nodeOf(flow, edge.to)!;
-                  return (
-                    <li key={edge.id}>
-                      <Button size="sm" variant="ghost" align="start" leftIcon={<StepIcon type={target.type} size="xs" />} onClick={() => onGo(target.id)}>
-                        {nodeName(target)}
-                      </Button>
-                      <Button size="xs" variant="ghost" shape="square" aria-label={`${nodeName(target)} 연결 끊기`} onClick={() => onDisconnect(edge)}>
-                        <Icon name="x" size={14} />
-                      </Button>
-                    </li>
-                  );
-                })}
-              </ul>
-              <div className="workflow-next-actions">
-                <Button size="xs" variant="surface" leftIcon={<Icon name="plus" size={13} />} aria-label={`${where} 다음에 새 단계`} onClick={() => onAddAfter(port.id)}>
-                  새 단계
-                </Button>
-                <Button size="xs" variant="surface" leftIcon={<Icon name="link" size={13} />} aria-label={`${where}에서 있는 단계로 잇기`} onClick={() => onLink(port.id)}>
-                  있는 단계로 잇기
-                </Button>
+      <div data-field="link">
+        <InspectorSection title="다음 단계">
+          {linkProblem && (
+            <FieldsetHint color="error" icon>
+              {linkProblem.message}
+            </FieldsetHint>
+          )}
+          {portsOf(node.type).map((port) => {
+            const edges = edgesFrom(flow, node.id).filter((edge) => edge.port === port.id);
+            const where = port.label ? `‘${port.label}’ 갈래` : '이 단계';
+            return (
+              <div key={port.id} className="workflow-next">
+                {port.label && (
+                  <Badge size="sm" variant="soft">
+                    {port.label}
+                  </Badge>
+                )}
+                <ul>
+                  {edges.map((edge) => {
+                    const target = nodeOf(flow, edge.to)!;
+                    return (
+                      <li key={edge.id}>
+                        <Button size="sm" variant="ghost" align="start" leftIcon={<StepIcon type={target.type} size="xs" />} onClick={() => onGo(target.id)}>
+                          {nodeName(target)}
+                        </Button>
+                        <Button size="xs" variant="ghost" shape="square" aria-label={`${nodeName(target)} 연결 끊기`} onClick={() => onDisconnect(edge)}>
+                          <Icon name="x" size={14} />
+                        </Button>
+                      </li>
+                    );
+                  })}
+                </ul>
+                <div className="workflow-next-actions">
+                  <Button size="xs" variant="surface" leftIcon={<Icon name="plus" size={13} />} aria-label={`${where} 다음에 새 단계`} onClick={() => onAddAfter(port.id)}>
+                    새 단계
+                  </Button>
+                  <Button size="xs" variant="surface" leftIcon={<Icon name="link" size={13} />} aria-label={`${where}에서 있는 단계로 잇기`} onClick={() => onLink(port.id)}>
+                    있는 단계로 잇기
+                  </Button>
+                </div>
               </div>
-            </div>
-          );
-        })}
-      </section>
+            );
+          })}
+        </InspectorSection>
+      </div>
 
       {!isTrigger(node.type) && portsOf(node.type).length === 1 && (
-        <section className="workflow-section" aria-labelledby={id('run')}>
-          <h3 id={id('run')}>실행</h3>
+        <InspectorSection title="실행">
           <SettingRow label="실패해도 계속" description="오류가 나도 다음 단계로 넘어가요.">
             <Toggle size="sm" checked={!!node.keepGoing} onChange={(event) => onChange({ keepGoing: event.target.checked }, '실패해도 계속')} />
           </SettingRow>
           <SettingRow label="잠시 끄기" description="이 단계를 건너뛰고 값만 넘겨요.">
             <Toggle size="sm" checked={!!node.off} onChange={(event) => onChange({ off: event.target.checked }, event.target.checked ? '단계 끄기' : '단계 켜기')} />
           </SettingRow>
-        </section>
+        </InspectorSection>
       )}
     </div>
   );
@@ -346,8 +346,7 @@ export function WorkflowOverview({ flow, on, problems, lastRun, onProblem }: Wor
           },
         ]}
       />
-      <section className="workflow-section">
-        <h3>고칠 곳 {problems.length || ''}</h3>
+      <InspectorSection title={problems.length ? `고칠 곳 ${problems.length}` : '고칠 곳'}>
         {problems.length ? (
           <List
             variant="plain"
@@ -365,9 +364,9 @@ export function WorkflowOverview({ flow, on, problems, lastRun, onProblem }: Wor
             })}
           />
         ) : (
-          <p className="workflow-muted">{flow.nodes.length ? `모두 채웠어요. ${josa('시험 실행', '으로/로')} 확인해 보세요.` : '아직 단계가 없어요.'}</p>
+          <p className="workflow-muted">{flow.nodes.length ? '모두 채웠어요. 시험 실행으로 확인해 보세요.' : '아직 단계가 없어요.'}</p>
         )}
-      </section>
+      </InspectorSection>
     </div>
   );
 }
