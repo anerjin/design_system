@@ -1,0 +1,29 @@
+/* NEOWAVE ZoomControl — 캔버스의 확대/축소 막대
+ *
+ *   .nw-zoom-control              루트(role="group")
+ *     --floating | --plain        캔버스 위에 뜬 카드 · 바탕 없음(도구 줄 안)
+ *     .nw-zoom-control__value     지금 배율 버튼 — 숫자가 바뀌어도 폭이 그대로
+ *
+ * Motion: 버튼의 누름(core Button)뿐. 자리는 쓰는 화면이 정한다.
+ */
+@layer components {
+  .nw-zoom-control {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    width: max-content;
+  }
+
+  .nw-zoom-control--floating {
+    padding: 4px;
+    border: var(--nw-border-width) solid var(--nw-line);
+    border-radius: var(--nw-radius-lg);
+    background: var(--nw-card);
+    box-shadow: var(--nw-shadow-md);
+  }
+
+  .nw-zoom-control .nw-zoom-control__value {
+    min-width: 3.5rem;
+    font-variant-numeric: tabular-nums;
+  }
+}

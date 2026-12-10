@@ -105,6 +105,7 @@ const REQUIRED = [
   '.nw-code-input__digit',
   '.nw-step-panel__body',
   '.nw-resend-button__wait',
+  '.nw-zoom-control__value',
   '.nw-card',
   '.nw-modal',
   '.nw-input',

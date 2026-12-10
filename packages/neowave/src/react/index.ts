@@ -62,6 +62,9 @@ export * from './theme';
 export { Fab } from './Fab';
 export type { FabProps, FabAction } from './Fab';
 
+export { ZoomControl } from './ZoomControl';
+export type { ZoomControlProps, ZoomControlVariant, ZoomControlSize } from './ZoomControl';
+
 /* ------------------------------------------------------------------ */
 /* Data display                                                        */
 /* ------------------------------------------------------------------ */
