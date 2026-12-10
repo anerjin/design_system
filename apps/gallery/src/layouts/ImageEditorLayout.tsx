@@ -316,16 +316,19 @@ export function ImageEditorLayout() {
   /* ---- 붓 · 지우개 ------------------------------------------------------------- */
   const startStroke = () => {
     if (tool === 'eraser') {
-      const { layer, problem } = eraseTarget(picture, selected);
-      if (layer) return { target: layer, fresh: null, color: brush.color };
-      announce(problem!);
-      notify.warning(problem!, { title: '여기는 지울 수 없어요' });
-      return null;
+      const { layer } = eraseTarget(picture, selected);
+      return layer && { target: layer, fresh: null, color: brush.color };
     }
     const target = brushTarget(picture, selected);
     if (target) return { target, fresh: null, color: brush.color };
     const fresh = paintLayer(newId('layer'), layerName(picture, '붓'), picture);
     return { target: fresh, fresh, color: brush.color };
+  };
+  const warnStroke = () => {
+    const { problem } = eraseTarget(picture, selected);
+    if (!problem) return;
+    announce(problem);
+    notify.warning(problem, { title: '여기는 지울 수 없어요' });
   };
   const strokeLabel = tool === 'eraser' ? '지우개' : '붓';
   const finishStroke = (id: string, stroke: Stroke, fresh: PaintLayer | null) => {
@@ -343,7 +346,7 @@ export function ImageEditorLayout() {
     }
     if (!keyStroke.current) {
       const start = startStroke();
-      if (!start) return;
+      if (!start) return warnStroke();
       const stroke = { erase: tool === 'eraser', color: start.color, size: (tool === 'eraser' ? eraser : brush.size) / layerScale(start.target), points: [toLayer(start.target, ...from)] };
       keyStroke.current = { base: start.fresh ? addLayer(picture, start.fresh, selected) : picture, layer: start.target, stroke, merge: newId('stroke') };
       setSelected(start.target.id);
@@ -477,10 +480,15 @@ export function ImageEditorLayout() {
     if (!event.dataTransfer.types.includes('Files')) return;
     event.preventDefault();
     setDropping(false);
+    const file = imageFile(event.dataTransfer.files);
+    if (dialog === 'open') {
+      void bring(file, 'open');
+      return;
+    }
     const box = viewportRef.current?.getBoundingClientRect();
     const inside = box && event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom;
     const point = inside ? toWorld(view, event.clientX - box.left, event.clientY - box.top) : null;
-    void bring(imageFile(event.dataTransfer.files), 'layer', point ? [point.x, point.y] : undefined);
+    void bring(file, 'layer', point ? [point.x, point.y] : undefined);
   };
   const onPaste = (event: ClipboardEvent) => {
     if (isTypingTarget(event.target) || dialog) return;
@@ -743,6 +751,7 @@ export function ImageEditorLayout() {
               onPlace={place}
               brushSize={tool === 'eraser' ? eraser : brush.size}
               onStrokeStart={startStroke}
+              onStrokeBlocked={warnStroke}
               onStroke={finishStroke}
               makeShape={makeShape}
               onShape={finishShape}
@@ -801,7 +810,7 @@ export function ImageEditorLayout() {
             />
             <ImageEditorTools tool={tool} onTool={setTool} docked={docked} />
             {!docked && <ZoomControl className="image-editor-zoom" zoom={view.zoom} onZoomChange={zoomTo} onFit={fit} min={IMAGE_ZOOM.min} max={IMAGE_ZOOM.max} shortcuts />}
-            {dropping && (
+            {dropping && dialog !== 'open' && (
               <div className="image-editor-drop" aria-hidden="true">
                 <Icon name="image-plus" size={28} />
                 <strong>여기에 놓으면 새 레이어로 얹어요</strong>

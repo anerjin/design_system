@@ -85,7 +85,7 @@ export function OpenDialog({ open, onClose, onSample, onFile }: { open: boolean;
           <Button variant="surface" leftIcon={<Icon name="upload" size={16} />} onClick={onFile}>
             내 그림 고르기
           </Button>
-          <p className="image-editor-muted">그림은 이 브라우저 안에서만 열리고 어디에도 올라가지 않아요. 지금 그림은 되돌리기로 돌아올 수 있어요.</p>
+          <p className="image-editor-muted">그림 파일을 여기에 끌어다 놓아도 열려요. 그림은 이 브라우저 안에서만 열리고 어디에도 올라가지 않아요. 지금 그림은 되돌리기로 돌아올 수 있어요.</p>
         </div>
       )}
     </Modal>

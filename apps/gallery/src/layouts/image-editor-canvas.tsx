@@ -61,6 +61,8 @@ type Drag =
   | { kind: 'resize'; layer: Layer; handle: Handle }
   | { kind: 'crop'; start: Rect; handle: Handle | null }
   | { kind: 'stroke'; target: ImageLayer | PaintLayer; fresh: PaintLayer | null; stroke: Stroke }
+  /** 그을 수 없는 레이어를 눌렀다 — 조금 끌거나 떼면 까닭을 알린다(두 손가락으로 화면을 잡으려던 것일 수 있다) */
+  | { kind: 'blocked' }
   | { kind: 'shape'; from: Point }
   | { kind: 'text' };
 
@@ -101,8 +103,10 @@ export interface ImageEditorCanvasProps {
   onPlace: (id: string, rect: Rect, label: string) => void;
   /** 붓 · 지우개 굵기(그림 px) */
   brushSize: number;
-  /** 그을 레이어를 정한다. fresh면 아직 그림에 없는 새 붓 레이어. 그을 수 없으면 null(까닭은 레이아웃이 알린다) */
+  /** 그을 레이어를 정한다. fresh면 아직 그림에 없는 새 붓 레이어. 그을 수 없으면 null */
   onStrokeStart: () => { target: ImageLayer | PaintLayer; fresh: PaintLayer | null; color: string } | null;
+  /** 그을 수 없는 까닭을 알린다 */
+  onStrokeBlocked: () => void;
   onStroke: (id: string, stroke: Stroke, fresh: PaintLayer | null) => void;
   makeShape: (from: Point, to: Point) => ShapeLayer;
   /** 끌지 않고 누르기만 했으면 to = null */
@@ -137,6 +141,7 @@ export function ImageEditorCanvas({
   onPlace,
   brushSize,
   onStrokeStart,
+  onStrokeBlocked,
   onStroke,
   makeShape,
   onShape,
@@ -242,7 +247,10 @@ export function ImageEditorCanvas({
       if (hit) start(event, { kind: 'move', layer: hit, box: outlineOf(hit) });
     } else if (drawing) {
       const brush = onStrokeStart();
-      if (!brush) return;
+      if (!brush) {
+        start(event, { kind: 'blocked' });
+        return;
+      }
       const stroke: Stroke = { erase: tool === 'eraser', color: brush.color, size: brushSize / layerScale(brush.target), points: [toLayer(brush.target, ...point)] };
       start(event, { kind: 'stroke', target: brush.target, fresh: brush.fresh, stroke });
       setPreview({ kind: 'stroke', live: { layer: brush.target.id, stroke }, fresh: brush.fresh });
@@ -271,7 +279,10 @@ export function ImageEditorCanvas({
       now.stroke = { ...now.stroke, points };
       setPreview({ kind: 'stroke', live: { layer: now.target.id, stroke: now.stroke }, fresh: now.fresh });
     } else if (!now.moved) return;
-    else if (now.kind === 'move') {
+    else if (now.kind === 'blocked') {
+      finish();
+      onStrokeBlocked();
+    } else if (now.kind === 'move') {
       const moved = { ...now.box, x: now.box.x + dx, y: now.box.y + dy };
       const snap = event.altKey ? { dx: 0, dy: 0, guides: [] } : snapToRects(moved, anchors(now.layer.id), SNAP_PX / zoom);
       const rect = { ...pickRect(now.layer), x: Math.round(now.layer.x + dx + snap.dx), y: Math.round(now.layer.y + dy + snap.dy) };
@@ -299,6 +310,7 @@ export function ImageEditorCanvas({
     const shown = preview;
     finish();
     if (now.kind === 'stroke') onStroke(now.target.id, now.stroke, now.fresh);
+    else if (now.kind === 'blocked') onStrokeBlocked();
     else if (now.kind === 'shape') onShape(now.from, now.moved ? shapeEnd(now.from, event) : null);
     else if (now.kind === 'text') {
       const point = pointAt(event);
