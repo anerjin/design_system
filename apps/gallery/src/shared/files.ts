@@ -103,22 +103,31 @@ export interface FileSort {
 
 /**
  * 비교 함수. 폴더는 오름 · 내림 어느 쪽에서도 위에 있다 — core Table은 내림차순이면 결과 전체를 뒤집으므로 폴더 순서만 미리 거꾸로 낸다.
- * 폴더의 크기는 들어 있는 개수로 본다.
+ * 폴더의 크기는 들어 있는 개수로 본다. dateOf는 '날짜'로 쓸 시각 — 최근 목록은 연 날, 휴지통은 버린 날.
  */
-export function compareFiles(nodes: readonly FileNode[], { key, direction }: FileSort): (a: FileNode, b: FileNode) => number {
+export function compareFiles(
+  nodes: readonly FileNode[],
+  { key, direction }: FileSort,
+  dateOf: (node: FileNode) => number = (node) => node.modified,
+): (a: FileNode, b: FileNode) => number {
   const weight = (node: FileNode) => (node.kind === 'folder' ? childCount(nodes, node.id) : node.size);
   return (a, b) => {
     const rank = (a.kind === 'folder' ? 0 : 1) - (b.kind === 'folder' ? 0 : 1);
     if (rank) return direction === 'desc' ? -rank : rank;
     if (key === 'size') return weight(a) - weight(b) || a.name.localeCompare(b.name, 'ko');
-    if (key === 'modified') return a.modified - b.modified;
+    if (key === 'modified') return dateOf(a) - dateOf(b);
     return a.name.localeCompare(b.name, 'ko', { numeric: true });
   };
 }
 
 /** 격자처럼 Table이 아닌 곳의 순서 — Table과 같은 순서가 나온다 */
-export function sortFiles<T extends FileNode>(items: readonly T[], nodes: readonly FileNode[], sort: FileSort): T[] {
-  const list = [...items].sort(compareFiles(nodes, sort));
+export function sortFiles<T extends FileNode>(
+  items: readonly T[],
+  nodes: readonly FileNode[],
+  sort: FileSort,
+  dateOf?: (node: FileNode) => number,
+): T[] {
+  const list = [...items].sort(compareFiles(nodes, sort, dateOf));
   return sort.direction === 'desc' ? list.reverse() : list;
 }
 

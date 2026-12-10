@@ -1,0 +1,1029 @@
+/* 파일 드라이브 (DriveLayout) — 모든 클래스는 drive- 접두사, 토큰만.
+ *
+ *   .drive                     틀(container: drive). 넓으면 왼쪽 칸 · 목록 · 상세 세 칸, 좁으면 양옆이 Drawer(폭은 JS가 정한다)
+ *     .drive-sidebar           새로 만들기 · 나무 · 최근/별표/휴지통 · 저장 공간
+ *     .drive-main              찾기 · 경로 · 거르기/선택 막대 · .drive-surface(스크롤하는 목록)
+ *     .drive-details           상세(옆 칸 · Drawer · BottomSheet가 같은 것을 쓴다)
+ *   .drive-thumb               축소판 — 칸 폭(cqi)에 맞춰 글자까지 줄어든다
+ *   .drive-viewer              크게 보기(Modal fullscreen)
+ *
+ * Motion
+ *  - 폴더를 옮기면 목록이 깊은 쪽은 오른쪽, 위쪽은 왼쪽에서 밀려든다(× --nw-motion). 크게 보기의 이전/다음도 같다.
+ *  - 칸은 차례로 떠오르고(nw-rise-in × --nw-stagger) 새로 생긴 칸은 한 번 반짝인다(nw-flash).
+ *  - 끄는 안내는 떠오르며 나타나고, 놓을 수 있는 폴더는 선택색 테두리가 된다(색만).
+ * Reduced motion: 밀림 · 떠오름 없음, 흐려짐과 반짝임은 남는다.
+ */
+.drive {
+  container: drive / inline-size;
+  position: relative;
+  height: max(600px, calc(100dvh - var(--shell-header, 56px) - 72px));
+  min-width: 0;
+  overflow: hidden;
+  background: var(--nw-card);
+  color: var(--nw-ink);
+  font-size: var(--nw-text-sm);
+}
+.drive-drawer {
+  height: 100%;
+}
+.drive-shell {
+  display: flex;
+  height: 100%;
+  min-width: 0;
+}
+.drive-muted {
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+
+/* ---- 왼쪽 칸 --------------------------------------------------------------- */
+.drive-side {
+  flex: none;
+  width: 248px;
+  border-inline-end: var(--nw-border-width) solid var(--nw-line);
+  background: var(--nw-elevated);
+}
+.drive-drawer-side {
+  background: var(--nw-elevated);
+}
+.drive-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+  padding: 12px;
+}
+.drive-new {
+  display: block;
+}
+.drive-nav {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 12px;
+  min-height: 0;
+  overflow-y: auto;
+}
+.drive-count {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.drive-storage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding: 12px;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-md);
+  background: var(--nw-card);
+}
+.drive-storage-text {
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.drive-help {
+  align-self: start;
+}
+
+/* ---- 가운데 ---------------------------------------------------------------- */
+.drive-main {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.drive-top,
+.drive-head,
+.drive-tools {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding-inline: 20px;
+}
+.drive-top {
+  padding-block: 12px 8px;
+}
+.drive-search {
+  flex: 1;
+  min-width: 0;
+  max-width: 640px;
+}
+.drive-head {
+  min-height: 40px;
+}
+.drive-path {
+  min-width: 0;
+}
+.drive-head-tools {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+.drive-tools {
+  height: 48px;
+  border-block-end: var(--nw-border-width) solid var(--nw-line);
+}
+.drive-filters {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  /* 좁으면 옆으로 민다 — 포커스 링이 잘리지 않게 안쪽을 조금 둔다 */
+  margin: -4px;
+  padding: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.drive-filters > * {
+  flex: none;
+}
+.drive-found {
+  margin-inline-start: 6px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  white-space: nowrap;
+}
+
+.drive-surface {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  padding: 16px 20px 24px;
+  overflow: hidden auto;
+  user-select: none;
+}
+.drive-surface:focus-visible {
+  outline-offset: calc(var(--nw-focus-width) * -1);
+}
+.drive-page {
+  --drive-direction: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  min-width: 0;
+  animation: drive-slide-in var(--nw-duration-slow) var(--nw-ease-out) backwards;
+}
+.drive-page[data-direction='1'],
+.drive-viewer-page[data-direction='1'] {
+  --drive-direction: 1;
+}
+.drive-page[data-direction='-1'],
+.drive-viewer-page[data-direction='-1'] {
+  --drive-direction: -1;
+}
+@keyframes drive-slide-in {
+  from {
+    opacity: 0;
+    translate: calc(var(--drive-direction) * var(--nw-motion) * var(--nw-shift-lg)) 0;
+  }
+}
+.drive-empty {
+  padding-block: 24px;
+}
+.drive-group {
+  margin: 0 0 8px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-weight: var(--nw-weight-strong);
+}
+.drive-recent-list,
+.drive-folders,
+.drive-tiles {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.drive-recent-list {
+  grid-auto-columns: minmax(132px, 200px);
+  grid-auto-flow: column;
+  justify-content: start;
+  margin: -4px;
+  padding: 4px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+/* ---- 격자 ------------------------------------------------------------------ */
+.drive-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+.drive-folders {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+}
+.drive-tiles {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 168px), 1fr));
+}
+.drive-folder,
+.drive-tile {
+  position: relative;
+  min-width: 0;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-md);
+  background: var(--nw-card);
+  transition:
+    border-color var(--nw-transition-fast),
+    background-color var(--nw-transition-fast),
+    opacity var(--nw-transition-fast);
+  animation: nw-rise-in var(--nw-duration-slow) var(--nw-ease-out) calc(var(--i) * var(--nw-stagger)) backwards;
+}
+.drive-tile {
+  overflow: hidden;
+}
+.drive-folder:hover,
+.drive-tile:hover {
+  border-color: var(--nw-line-strong);
+}
+.drive-folder[data-selected],
+.drive-tile[data-selected] {
+  border-color: var(--nw-selected);
+  background: var(--nw-selected-soft);
+}
+.drive-folder[data-fresh],
+.drive-tile[data-fresh] {
+  --nw-flash: var(--nw-accent-glow);
+  animation:
+    nw-rise-in var(--nw-duration-slow) var(--nw-ease-out) backwards,
+    nw-flash 1.6s var(--nw-ease-out);
+}
+.drive-folder[data-moving],
+.drive-tile[data-moving],
+.drive-row-moving {
+  opacity: 0.45;
+}
+/* 이름 버튼이 칸을 대표한다 — 포커스 링은 칸에 두른다 */
+.drive-folder:has([data-drive-open]:focus-visible),
+.drive-tile:has([data-drive-open]:focus-visible) {
+  outline: var(--nw-focus-width) solid var(--nw-focus-color);
+  outline-offset: var(--nw-focus-offset);
+}
+.drive-tile > .drive-tile-art {
+  height: auto;
+  aspect-ratio: 4 / 3;
+  border-block-end: var(--nw-border-width) solid var(--nw-line);
+}
+.drive-tile-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 4px 8px 10px;
+}
+.drive-tile-icon {
+  flex: none;
+  color: var(--nw-ink-muted);
+}
+.drive-tile-text {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+.drive-tile-name,
+.drive-row-name {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  outline: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: var(--nw-weight-medium);
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: default;
+}
+.drive-tile-sub,
+.drive-row-sub {
+  overflow: hidden;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.drive-marks {
+  display: inline-flex;
+  flex: none;
+  gap: 4px;
+  color: var(--nw-ink-muted);
+}
+.drive-marks:empty {
+  display: none;
+}
+.drive-mark-star {
+  color: var(--nw-warning-strong);
+  fill: currentcolor;
+}
+/* 체크는 올리거나 고르는 중일 때만 — 파일은 그림 위, 폴더는 폴더 그림 자리. 손가락에서는 길게 눌러 고르기 시작한다 */
+.drive-tile-check {
+  position: absolute;
+  top: 8px;
+  inset-inline-start: 8px;
+  opacity: 0;
+  transition: opacity var(--nw-transition-fast);
+}
+.drive-tile-check:not(:checked) {
+  background-color: var(--nw-card);
+}
+.drive-folder > .drive-tile-check {
+  top: 50%;
+  inset-inline-start: 26px;
+  translate: -50% -50%;
+}
+.drive-grid:not([data-picking]) .drive-tile-check {
+  pointer-events: none;
+}
+.drive-grid[data-picking] .drive-tile-check {
+  opacity: 1;
+}
+.drive-folder-icon {
+  transition: opacity var(--nw-transition-fast);
+}
+.drive-grid[data-picking] .drive-folder-icon {
+  opacity: 0;
+}
+@media (hover: hover) and (pointer: fine) {
+  .drive-grid:not([data-picking]) :is(.drive-folder, .drive-tile):hover > .drive-tile-check {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .drive-folder:hover .drive-folder-icon {
+    opacity: 0;
+  }
+}
+
+/* ---- 표 -------------------------------------------------------------------- */
+.drive-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.drive-row-text {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+.drive-row-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.drive-table td:has([data-drive-id]) {
+  max-width: 0;
+}
+.drive-table tr:has([data-drive-open]:focus-visible) {
+  outline: var(--nw-focus-width) solid var(--nw-focus-color);
+  outline-offset: calc(var(--nw-focus-width) * -1);
+}
+.drive-row-fresh > td {
+  --nw-flash: var(--nw-accent-glow);
+  animation: nw-flash 1.6s var(--nw-ease-out);
+}
+
+/* ---- 끌기 ------------------------------------------------------------------ */
+.drive [data-drive-over='yes'] {
+  border-radius: var(--nw-radius-sm);
+  outline: 2px solid var(--nw-selected);
+  outline-offset: -1px;
+  background: var(--nw-selected-soft);
+}
+.drive .drive-folder[data-drive-over='yes'] {
+  border-radius: var(--nw-radius-md);
+}
+.drive [data-drive-over='no'] {
+  cursor: not-allowed;
+}
+.drive-range {
+  position: absolute;
+  z-index: 1;
+  border: 1px solid var(--nw-selected);
+  border-radius: var(--nw-radius-xs);
+  background: color-mix(in srgb, var(--nw-selected) 10%, transparent);
+  pointer-events: none;
+}
+.drive-ghost {
+  position: fixed;
+  z-index: var(--nw-z-tooltip);
+  inset: 0 auto auto 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 280px;
+  padding: 8px 12px;
+  border: var(--nw-border-width) solid var(--nw-line-strong);
+  border-radius: var(--nw-radius-md);
+  background: var(--nw-card);
+  box-shadow: var(--nw-shadow-lg);
+  color: var(--nw-ink);
+  font-size: var(--nw-text-sm);
+  pointer-events: none;
+  animation: nw-fade-in var(--nw-transition-fast);
+}
+.drive-ghost > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.drive-ghost[data-blocked] {
+  color: var(--nw-error-strong);
+}
+.drive-drop {
+  position: absolute;
+  z-index: 3;
+  inset: 8px;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: 24px;
+  border: 2px dashed var(--nw-selected);
+  border-radius: var(--nw-radius-lg);
+  background: color-mix(in srgb, var(--nw-card) 92%, transparent);
+  font-size: var(--nw-text-base);
+  text-align: center;
+  pointer-events: none;
+  animation: nw-fade-in var(--nw-transition-fast);
+}
+.drive-drop[data-blocked] {
+  border-color: var(--nw-line-strong);
+  color: var(--nw-ink-muted);
+}
+.drive-uploads {
+  position: absolute;
+  z-index: 2;
+  right: 16px;
+  bottom: 16px;
+  width: min(360px, calc(100% - 32px));
+  box-shadow: var(--nw-shadow-lg);
+}
+
+/* ---- 상세 ------------------------------------------------------------------ */
+.drive-aside {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: 312px;
+  border-inline-start: var(--nw-border-width) solid var(--nw-line);
+  animation: nw-fade-in var(--nw-transition-base);
+}
+.drive-aside-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 12px 8px 16px;
+}
+.drive-aside-head > h2 {
+  margin: 0;
+  font-size: var(--nw-text-sm);
+  font-weight: var(--nw-weight-strong);
+}
+.drive-aside-body {
+  flex: 1;
+  min-height: 0;
+  padding: 4px 16px 24px;
+  overflow-y: auto;
+}
+.drive-details,
+.drive-details-info {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.drive-details-art {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-md);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+}
+button.drive-details-art {
+  cursor: zoom-in;
+}
+button.drive-details-art:hover {
+  border-color: var(--nw-line-strong);
+}
+button.drive-details-art:focus-visible {
+  outline: var(--nw-focus-width) solid var(--nw-focus-color);
+  outline-offset: var(--nw-focus-offset);
+}
+.drive-details-folder {
+  display: grid;
+  place-items: center;
+  padding-block: 24px;
+  border-radius: var(--nw-radius-md);
+  background: var(--nw-surface);
+}
+.drive-details-title {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+.drive-details-title > svg {
+  color: var(--nw-ink-muted);
+}
+.drive-details-name {
+  margin: 0;
+  font-size: var(--nw-text-base);
+  font-weight: var(--nw-weight-strong);
+  overflow-wrap: anywhere;
+}
+.drive-details-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.drive-details-people {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding-block-start: 16px;
+  border-block-start: var(--nw-border-width) solid var(--nw-line);
+}
+.drive-details-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.drive-details-head > h4 {
+  margin: 0;
+  font-size: var(--nw-text-sm);
+  font-weight: var(--nw-weight-strong);
+}
+.drive-log {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  color: var(--nw-ink);
+  font-size: var(--nw-text-sm);
+  overflow-wrap: anywhere;
+}
+.drive-log > time {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+
+/* ---- 내용 — 축소판과 크게 보기가 같이 쓴다. 크기는 모두 em이라 --_page(글자 크기)만 다르다 ------ */
+.drive-thumb {
+  position: relative;
+  display: grid;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  container-type: inline-size;
+  background: var(--nw-surface);
+  color: var(--nw-ink);
+  pointer-events: none;
+}
+.drive-thumb > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.drive-thumb-icon {
+  place-self: center;
+  color: var(--nw-ink-muted);
+}
+.drive-thumb-time {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  padding: 1px 6px;
+  border-radius: var(--nw-radius-xs);
+  background: color-mix(in srgb, var(--nw-card) 88%, transparent);
+  font-size: var(--nw-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+/* 종이 한 장의 윗부분 — 칸 폭에 맞춰 글자까지 줄인다 */
+.drive-thumb > :is(.drive-paper, .drive-text) {
+  width: 82cqi;
+  min-height: 100cqi;
+  margin: 8cqi auto 0;
+  padding: 6cqi;
+  box-shadow: var(--nw-shadow-sm);
+  background: var(--nw-card);
+  font-size: 3.1cqi;
+}
+.drive-thumb > .drive-sheet {
+  align-self: start;
+  background: var(--nw-card);
+  font-size: 4.2cqi;
+}
+.drive-paper {
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.drive-paper-title {
+  margin: 0;
+  font-size: 1.75em;
+  font-weight: var(--nw-weight-strong);
+  line-height: 1.35;
+}
+.drive-paper-meta {
+  margin: 0.4em 0 1.6em;
+  color: var(--nw-ink-muted);
+}
+.drive-paper h4 {
+  margin: 1.5em 0 0.4em;
+  font-size: 1.15em;
+  font-weight: var(--nw-weight-strong);
+}
+.drive-paper p:not(.drive-paper-meta),
+.drive-paper ul {
+  margin: 0 0 0.8em;
+}
+.drive-paper ul {
+  padding-inline-start: 1.4em;
+  list-style: disc;
+}
+.drive-text {
+  margin: 0;
+  overflow: hidden;
+  font-family: inherit;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.drive-sheet {
+  width: 100%;
+  border-collapse: collapse;
+}
+.drive-sheet :is(th, td) {
+  padding: 0.5em 0.8em;
+  border: 1px solid var(--nw-line);
+  font-weight: inherit;
+  text-align: start;
+  white-space: nowrap;
+}
+.drive-sheet thead th {
+  background: var(--nw-surface);
+  font-weight: var(--nw-weight-strong);
+}
+.drive-sheet [data-number] {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+.drive-sheet[data-total] tr:last-child > * {
+  background: var(--nw-surface);
+  font-weight: var(--nw-weight-strong);
+}
+.drive-design {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4%;
+  padding: 8%;
+}
+.drive-frame {
+  display: grid;
+  grid-template-rows: 18% 1fr 14%;
+  gap: 6%;
+  padding: 2.5%;
+  border: 1px solid var(--nw-line-strong);
+  border-radius: var(--nw-radius-sm);
+  background: var(--nw-card);
+}
+.drive-frame[data-frame='phone'] {
+  width: 20%;
+  aspect-ratio: 9 / 19;
+}
+.drive-frame[data-frame='wide'] {
+  width: 46%;
+  aspect-ratio: 16 / 11;
+}
+.drive-frame[data-frame='card'] {
+  width: 20%;
+  aspect-ratio: 1;
+}
+.drive-frame > span {
+  border-radius: var(--nw-radius-xs);
+  background: var(--nw-elevated);
+}
+.drive-frame > span:nth-child(2) {
+  background: var(--nw-tone-4);
+}
+.drive-frame > span:last-child {
+  width: 60%;
+  background: var(--nw-tone-2);
+}
+
+/* ---- 크게 보기 --------------------------------------------------------------- */
+.drive-viewer {
+  background: var(--nw-surface);
+}
+.drive-viewer-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.drive-viewer-head > svg {
+  flex: none;
+  color: var(--nw-ink-muted);
+}
+.drive-viewer-name {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--nw-text-base);
+  font-weight: var(--nw-weight-strong);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.drive-viewer-head > .drive-muted {
+  flex: none;
+}
+.drive-viewer-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: auto;
+}
+.drive-viewer-stage {
+  position: relative;
+  container: drive-viewer / size;
+  height: 100%;
+}
+.drive-viewer-scroll {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  outline: none;
+}
+.drive-viewer-page {
+  --drive-direction: 0;
+  display: grid;
+  place-items: safe center;
+  min-width: 100%;
+  min-height: 100%;
+  width: fit-content;
+  padding: 24px 72px 80px;
+  animation: drive-slide-in var(--nw-duration-slow) var(--nw-ease-out) backwards;
+}
+.drive-viewer-prev,
+.drive-viewer-next {
+  position: absolute;
+  top: calc(50% - 20px);
+  box-shadow: var(--nw-shadow-md);
+}
+.drive-viewer-prev {
+  left: 16px;
+}
+.drive-viewer-next {
+  right: 16px;
+}
+.drive-viewer-zoom {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  translate: -50% 0;
+}
+.drive-sheet-of-paper {
+  align-self: start;
+  width: calc(min(720px, 100cqw - 144px) * var(--drive-zoom));
+  min-height: calc(min(720px, 100cqw - 144px) * var(--drive-zoom));
+  padding: 4em;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-sm);
+  box-shadow: var(--nw-shadow-md);
+  background: var(--nw-card);
+  font-size: calc(var(--nw-text-sm) * var(--drive-zoom));
+}
+.drive-sheet-of-paper[data-wide] {
+  width: auto;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+}
+.drive-picture {
+  position: relative;
+  width: calc(min(100cqw - 144px, (100cqh - 104px) * 4 / 3) * var(--drive-zoom));
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--nw-radius-sm);
+  box-shadow: var(--nw-shadow-md);
+}
+.drive-picture[data-board] {
+  border: var(--nw-border-width) solid var(--nw-line);
+  background: var(--nw-elevated);
+}
+.drive-picture[data-real] {
+  width: auto;
+  aspect-ratio: auto;
+}
+.drive-picture > img {
+  display: block;
+  max-width: calc((100cqw - 144px) * var(--drive-zoom));
+  max-height: calc((100cqh - 104px) * var(--drive-zoom));
+}
+.drive-real-video {
+  max-width: calc(100cqw - 144px);
+  max-height: calc(100cqh - 104px);
+}
+.drive-video {
+  width: min(100cqw - 144px, (100cqh - 160px) * 16 / 9);
+  overflow: hidden;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-md);
+  box-shadow: var(--nw-shadow-md);
+  background: var(--nw-card);
+}
+.drive-video-screen {
+  position: relative;
+  aspect-ratio: 16 / 9;
+}
+.drive-video-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+}
+.drive-video-seek {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+}
+.drive-video-time {
+  flex: none;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+.drive-archive {
+  width: min(480px, 100cqw - 144px);
+}
+/* 손가락 폭: 이전/다음은 아래로 — 그림이 폭을 다 쓴다 */
+@container drive-viewer (max-width: 640px) {
+  .drive-viewer-page {
+    padding: 16px 16px 80px;
+  }
+  .drive-viewer-prev,
+  .drive-viewer-next {
+    top: auto;
+    bottom: 12px;
+  }
+  .drive-sheet-of-paper {
+    width: calc((100cqw - 32px) * var(--drive-zoom));
+    min-height: 0;
+    padding: 2em 1.5em;
+  }
+  .drive-picture {
+    width: calc((100cqw - 32px) * var(--drive-zoom));
+  }
+  .drive-picture > img {
+    max-width: calc((100cqw - 32px) * var(--drive-zoom));
+  }
+  .drive-real-video,
+  .drive-video,
+  .drive-archive {
+    width: calc(100cqw - 32px);
+    max-width: none;
+  }
+}
+
+/* ---- 대화상자 ---------------------------------------------------------------- */
+.drive-confirm {
+  margin: 0;
+}
+.drive-move {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.drive-share,
+.drive-space {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+.drive-share-invite {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+.drive-share-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.drive-share-who {
+  position: relative;
+  flex: 1 1 200px;
+  min-width: 0;
+}
+.drive-share-list {
+  position: absolute;
+  z-index: 1;
+  inset: calc(100% + 4px) 0 auto;
+}
+.drive-share-link {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding-block-start: 16px;
+  border-block-start: var(--nw-border-width) solid var(--nw-line);
+}
+.drive-share-scope {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: 10px;
+}
+.drive-share-scope-text {
+  display: grid;
+  flex: 1 1 180px;
+  justify-items: start;
+  gap: 6px;
+  min-width: 0;
+}
+.drive-space-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.drive-space-head > strong {
+  font-size: var(--nw-text-lg);
+}
+.drive-space-bar {
+  display: flex;
+  gap: 2px;
+  height: 12px;
+  margin-block-start: -12px;
+  overflow: hidden;
+  border-radius: var(--nw-radius-pill);
+  background: var(--nw-elevated);
+}
+.drive-space-trash {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--nw-radius-md);
+  background: var(--nw-surface);
+}
+.drive-space-trash > span {
+  flex: 1 1 180px;
+}
+.drive-space-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- 좁은 폭 ----------------------------------------------------------------- */
+@container drive (max-width: 560px) {
+  .drive-top,
+  .drive-head,
+  .drive-tools {
+    padding-inline: 12px;
+  }
+  .drive-surface {
+    padding: 12px 12px 24px;
+  }
+  .drive-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .drive-folders {
+    gap: 8px;
+  }
+  .drive-uploads {
+    right: 12px;
+    bottom: 12px;
+    width: calc(100% - 24px);
+  }
+}
