@@ -4,6 +4,9 @@ import {
   BLANK,
   NO_AUTH,
   NO_BODY,
+  environmentProblem,
+  findAll,
+  insertVariable,
   jsonProblem,
   minifyJson,
   nodeFamily,
@@ -12,6 +15,7 @@ import {
   queryPairs,
   requestTitle,
   resolve,
+  restoreNodes,
   sameRequest,
   searchNodes,
   setParams,
@@ -19,6 +23,7 @@ import {
   shellQuote,
   toCurl,
   toFetch,
+  variableAt,
   variablesOf,
   wireHeaders,
 } from './api-client-model.ts';
@@ -241,7 +246,7 @@ test('요청 모음: 찾은 요청은 위 폴더와 함께, 지울 때는 안에
   assert.equal(ids(searchNodes(nodes, '회원')), 'fgrs');
   assert.equal(ids(searchNodes(nodes, ' ')), 'fgrst');
   assert.equal(ids(nodeFamily(nodes, 'f')), 'fgrs');
-  assert.equal(requestTitle(nodes[3].request), 'DELETE /users/1');
+  assert.equal(requestTitle(nodes[3].request), '/users/1');
   assert.equal(requestTitle(BLANK), '새 요청');
 });
 
@@ -280,4 +285,38 @@ test('가짜 서버: 성공 · 401 · 404 · 405 · 409 · 415 · 422 · 400, �
   assert.equal(status('POST', '/v1/sessions', { headers: form, body: new URLSearchParams(LOGIN).toString() }), 201);
   assert.equal(serve(DATABASE, { method: 'GET', url: 'https://other.example.com/', headers: [], body: null }, 0), null);
   assert.equal(serve(DATABASE, { method: 'GET', url: 'https://constructor/', headers: [], body: null }, 0), null);
+});
+
+test('지운 폴더를 되살리면 제자리로 오고, 그사이 바꾼 것은 남는다', () => {
+  const node = (id, parent = '', name = id) => ({ id, name, parent });
+  const before = [node('a'), node('f'), node('g', 'f'), node('b')];
+  const removed = nodeFamily(before, 'f');
+  const back = restoreNodes([node('a', '', '바꾼 이름'), node('c')], before, removed);
+  assert.deepEqual(back.map((item) => [item.id, item.name]), [['a', '바꾼 이름'], ['f', 'f'], ['g', 'g'], ['c', 'c']]);
+  // 위 폴더가 그사이 사라졌으면 맨 위로
+  assert.equal(restoreNodes([node('a')], before, [node('g', 'f')]).find((item) => item.id === 'g').parent, '');
+});
+
+test('적는 동안: 커서 앞의 {{이름을 찾고, 고르면 남은 글까지 바꾼다', () => {
+  assert.deepEqual(variableAt('{{base', 6), { from: 0, word: 'base' });
+  assert.equal(variableAt('{{base}}/', 9), null);
+  assert.deepEqual(insertVariable('{{ba/users', 4, 'baseUrl'), { text: '{{baseUrl}}/users', caret: 11 });
+  assert.deepEqual(insertVariable('a{{ba}}b', 5, 'baseUrl'), { text: 'a{{baseUrl}}b', caret: 12 });
+  assert.deepEqual(insertVariable('{{a{{b}}', 3, 'x'), { text: '{{x}}{{b}}', caret: 5 });
+});
+
+test('본문에서 찾기: 대소문자를 가리지 않고 기호도 글자 그대로', () => {
+  assert.deepEqual(findAll('Aa[a].a', 'a'), [0, 1, 3, 6]);
+  assert.deepEqual(findAll('a[a].a', '[a].'), [1]);
+  assert.deepEqual(findAll('aaaa', 'aa'), [0, 2]);
+  assert.deepEqual(findAll('abc', ''), []);
+});
+
+test('환경: 빈 이름 · 쓸 수 없는 글자 · 겹친 이름을 막는다', () => {
+  const env = (names, name = '개발') => [{ id: 'e', name, variables: names.map((item, index) => ({ id: `v${index}`, name: item, value: '1', secret: false })) }];
+  assert.equal(environmentProblem(env(['a', 'b'])), null);
+  assert.equal(environmentProblem(env([], ' ')).variable, null);
+  assert.equal(environmentProblem(env(['a', ' a '])).variable, 'v1');
+  assert.equal(environmentProblem(env(['a b'])).variable, 'v0');
+  assert.equal(environmentProblem(env([''])).variable, 'v0');
 });

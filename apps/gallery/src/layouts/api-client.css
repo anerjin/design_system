@@ -1,0 +1,446 @@
+/* API 테스트 (ApiClientLayout) — 모든 클래스는 api-client- 접두사, 토큰만. 코드 색은 code-theme.css.
+ *
+ *   .api-client                틀(container: api-client)
+ *     .api-client-side         모음 · 기록(760px 미만이면 Drawer)
+ *     .api-client-main         가운데(container: api-client-main)
+ *       .api-client-bar        열린 요청 탭 · 새 요청 · 환경
+ *       .api-client-address    메서드 · 주소 · 보내기, 변수를 바꾼 주소
+ *       .api-client-split      요청 | 응답(Resizable). 좁으면 .api-client-panes로 하나만
+ *   .api-client-rows           이름 · 값 표(파라미터 · 헤더 · 폼 · 환경 변수)
+ *
+ * Motion: 새 줄은 떠오르고(× --nw-motion), 보내는 중 안내는 120ms 뒤에 나타나 빠른 답에서는 깜빡이지 않는다.
+ * 앞의 답은 기다리는 동안 흐려진다. Reduced motion: 움직임 없이 흐려짐만 남는다.
+ */
+.api-client {
+  container: api-client / inline-size;
+  --_code-fs: var(--nw-control-fs-sm);
+
+  position: relative;
+  height: max(600px, calc(100dvh - var(--shell-header, 56px) - var(--layout-toolbar, 72px)));
+  min-width: 0;
+  overflow: hidden;
+  background: var(--nw-card);
+  color: var(--nw-ink);
+  font-size: var(--nw-text-sm);
+}
+.api-client-drawer {
+  height: 100%;
+}
+.api-client-shell {
+  display: flex;
+  height: 100%;
+  min-width: 0;
+}
+.api-client-muted {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+.api-client-text {
+  margin: 0;
+}
+
+/* ---- 왼쪽 칸 ------------------------------------------------------------------- */
+.api-client-side {
+  flex: none;
+  width: 264px;
+  border-inline-end: var(--nw-border-width) solid var(--nw-line);
+  background: var(--nw-elevated);
+}
+.api-client-drawer-side {
+  background: var(--nw-elevated);
+}
+.api-client-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100%;
+  padding: 12px;
+}
+.api-client-sidebar-tabs {
+  flex: 1;
+  min-height: 0;
+}
+.api-client-help {
+  align-self: flex-start;
+}
+.api-client-collection {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100%;
+  min-height: 0;
+}
+.api-client-collection-bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.api-client-collection-add {
+  flex: none;
+}
+.api-client-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+.api-client-method {
+  flex: none;
+  justify-content: center;
+  min-width: 3.25rem;
+  font-family: var(--nw-font-mono);
+}
+.api-client-method abbr {
+  text-decoration: none;
+}
+.api-client-history-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.api-client-history-name > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- 가운데 -------------------------------------------------------------------- */
+.api-client-main {
+  container: api-client-main / inline-size;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.api-client-bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px 0;
+  border-bottom: var(--nw-divider-width) solid var(--nw-divider-color);
+  background: var(--nw-elevated);
+}
+.api-client-tabs {
+  align-self: flex-end;
+  min-width: 0;
+}
+.api-client-environment {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: auto;
+  padding-bottom: 6px;
+}
+.api-client-work {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* 주소 막대 */
+.api-client-address {
+  display: grid;
+  flex: none;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  padding: 12px;
+  border-bottom: var(--nw-divider-width) solid var(--nw-divider-color);
+}
+.api-client-address-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.api-client-address-method {
+  flex: none;
+  width: 7rem;
+}
+.api-client-address-row > .api-client-suggest {
+  flex: 1;
+}
+.api-client-address-send {
+  flex: none;
+  min-width: 6.25rem;
+}
+.api-client-address-hint {
+  margin: 0;
+  overflow: hidden;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.api-client-address-hint[data-problem] {
+  color: var(--nw-warning-strong);
+  white-space: normal;
+}
+
+/* 변수 후보 */
+.api-client-suggest {
+  position: relative;
+  min-width: 0;
+}
+.api-client-suggest-list {
+  width: max(100%, 15rem);
+  max-width: 24rem;
+}
+
+/* 요청 | 응답 */
+.api-client-split {
+  flex: 1;
+  min-height: 0;
+}
+.api-client-panes {
+  flex: none;
+  width: auto;
+  margin: 8px 12px;
+}
+.api-client-pane {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.api-client-sections {
+  flex: 1;
+  min-height: 0;
+}
+.api-client-section {
+  box-sizing: border-box;
+  height: 100%;
+  padding: 12px;
+  overflow-y: auto;
+}
+
+/* ---- 이름 · 값 표 ---------------------------------------------------------------- */
+.api-client-rows {
+  container: api-client-rows / inline-size;
+}
+.api-client-rows-head,
+.api-client-row {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 2fr) minmax(0, 3fr) 2rem;
+  align-items: center;
+  gap: 6px;
+}
+.api-client-rows-head {
+  margin: 0 0 6px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.api-client-rows-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.api-client-row {
+  transition:
+    opacity var(--nw-transition-fast),
+    translate var(--nw-transition-fast);
+}
+@starting-style {
+  .api-client-row {
+    opacity: 0;
+    translate: 0 calc(-4px * var(--nw-motion));
+  }
+}
+.api-client-row-lead {
+  display: grid;
+  grid-column: 1;
+  place-items: center;
+}
+.api-client-row input[data-off] {
+  color: var(--nw-ink-subtle);
+  text-decoration: line-through;
+}
+@container api-client-rows (width < 340px) {
+  .api-client-rows-list {
+    gap: 14px;
+  }
+  .api-client-rows-head {
+    display: none;
+  }
+  .api-client-row {
+    grid-template-columns: 2rem minmax(0, 1fr) 2rem;
+  }
+  .api-client-row > :nth-child(3) {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .api-client-row-remove {
+    grid-column: 3;
+    grid-row: 1;
+  }
+}
+
+/* ---- 인증 · 본문 · 대화상자 ---------------------------------------------------------- */
+.api-client-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.api-client-section > .api-client-form {
+  max-width: 30rem;
+}
+.api-client-form-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+.api-client-dialog-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.api-client-dialog-end {
+  margin-inline-start: auto;
+}
+.api-client-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
+}
+.api-client-body-bar {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.api-client-body-code {
+  flex: 1;
+  min-height: 120px;
+  overflow: hidden;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-md);
+}
+.api-client-body-code:focus-within {
+  border-color: var(--nw-selected);
+}
+.api-client-code {
+  height: 100%;
+  min-height: 0;
+}
+.api-client-code-wait {
+  margin: 0;
+  padding: 8px 12px;
+  overflow: auto;
+  font-family: var(--nw-font-mono);
+  font-size: var(--_code-fs);
+  white-space: pre-wrap;
+}
+
+/* ---- 응답 --------------------------------------------------------------------- */
+.api-client-response {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.api-client-response-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  transition: opacity var(--nw-transition-fast);
+}
+.api-client-response-body[data-busy] {
+  opacity: 0.35;
+  pointer-events: none;
+  transition-delay: 120ms;
+}
+.api-client-sending {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  animation: nw-fade-in var(--nw-transition-fast) 120ms backwards;
+}
+.api-client-answer {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.api-client-answer-head {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+  min-height: 44px;
+  padding: 6px 12px;
+}
+.api-client-answer-actions {
+  display: flex;
+  gap: 2px;
+  margin-inline-start: auto;
+}
+.api-client-answer-hint {
+  flex: none;
+  width: auto;
+  margin: 0 12px 8px;
+}
+.api-client-answer-view {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.api-client-find {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 12px;
+}
+.api-client-find-count {
+  flex: none;
+  min-width: 3.5rem;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.api-client-answer-code {
+  flex: 1;
+  min-height: 0;
+}
+.api-client-answer-headers {
+  overflow-wrap: anywhere;
+}
+
+/* ---- 좁은 폭 -------------------------------------------------------------------- */
+@container api-client-main (width < 560px) {
+  .api-client-bar {
+    flex-wrap: wrap;
+  }
+  .api-client-tabs {
+    flex: 1 0 100%;
+    order: 1;
+  }
+  .api-client-address-row {
+    flex-wrap: wrap;
+  }
+  .api-client-address-row > .api-client-suggest {
+    flex: 1 0 calc(100% - 7rem - 6px);
+  }
+  .api-client-address-send {
+    flex: 1;
+  }
+}

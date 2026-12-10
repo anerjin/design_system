@@ -509,9 +509,59 @@ export function searchNodes(nodes: readonly ApiNode[], query: string): ApiNode[]
   return nodes.filter((node) => keep.has(node.id));
 }
 
-/** 이름이 없는 요청의 이름 — "GET /v1/users" */
+/** 이름이 없는 요청의 이름 — 주소의 경로. 메서드는 늘 배지로 옆에 있다 */
 export function requestTitle(request: ApiRequest): string {
   const { base } = splitUrl(request.url);
   const path = base.replace(/^[a-z][a-z\d+.-]*:\/\/[^/]*/i, '').replace(/^\{\{[^{}]*\}\}/, '');
-  return path && path !== '/' ? `${request.method} ${path}` : '새 요청';
+  return path && path !== '/' ? path : '새 요청';
+}
+
+/** 지운 칸과 그 안의 것을 제자리에 되살린다. 그사이 바꾼 다른 칸은 그대로, 위 폴더가 사라졌으면 맨 위로 */
+export function restoreNodes(current: readonly ApiNode[], before: readonly ApiNode[], removed: readonly ApiNode[]): ApiNode[] {
+  const now = new Map(current.map((node) => [node.id, node]));
+  const gone = new Map(removed.map((node) => [node.id, node]));
+  const old = before.flatMap((node) => now.get(node.id) ?? gone.get(node.id) ?? []);
+  const known = new Set(before.map((node) => node.id));
+  const all = [...old, ...current.filter((node) => !known.has(node.id))];
+  const ids = new Set(all.map((node) => node.id));
+  return all.map((node) => (node.parent && !ids.has(node.parent) ? { ...node, parent: '' } : node));
+}
+
+/* ---- 적는 동안 ------------------------------------------------------------------- */
+
+/** 커서 앞에 적고 있는 {{이름. 없으면 null */
+export function variableAt(text: string, caret: number): { from: number; word: string } | null {
+  const match = /\{\{\s*([^\s{}"]*)$/.exec(text.slice(0, caret));
+  return match && { from: match.index, word: match[1] };
+}
+
+/** 적고 있던 {{이름을 고른 변수로. 뒤에 남은 이름과 }}까지 바꾼다 */
+export function insertVariable(text: string, caret: number, name: string): { text: string; caret: number } {
+  const from = variableAt(text, caret)?.from ?? caret;
+  const before = `${text.slice(0, from)}{{${name}}}`;
+  return { text: before + text.slice(caret).replace(/^[^\s{}"]*\s*\}\}/, ''), caret: before.length };
+}
+
+/** 찾는 글이 나오는 자리 — 대소문자를 가리지 않고, 겹치지 않게 */
+export function findAll(text: string, query: string): number[] {
+  if (!query) return [];
+  const pattern = new RegExp(query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'giu');
+  return Array.from(text.matchAll(pattern), (match) => match.index ?? 0);
+}
+
+/** 저장할 수 없는 환경의 첫 문제 */
+export function environmentProblem(environments: readonly Environment[]): { environment: string; variable: string | null; message: string } | null {
+  for (const environment of environments) {
+    const at = (variable: string | null, message: string) => ({ environment: environment.id, variable, message });
+    if (!environment.name.trim()) return at(null, '환경 이름을 적어 주세요.');
+    const names = new Set<string>();
+    for (const { id, name, value } of environment.variables) {
+      const trimmed = name.trim();
+      if (!trimmed && value) return at(id, '값만 있고 이름이 없는 변수가 있어요.');
+      if (/[\s{}"]/.test(trimmed)) return at(id, `‘${trimmed}’에는 빈칸 · 중괄호 · 큰따옴표를 쓸 수 없어요.`);
+      if (trimmed && names.has(trimmed)) return at(id, `‘${trimmed}’ 변수가 두 번 있어요.`);
+      names.add(trimmed);
+    }
+  }
+  return null;
 }
