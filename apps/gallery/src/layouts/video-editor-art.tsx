@@ -5,6 +5,7 @@
  */
 import type { CSSProperties } from 'react';
 import { waveAmp, type ArtKind } from './video-editor-model';
+import './video-editor-art.css';
 
 const ART_CLASS: Record<ArtKind, string> = {
   ocean: 'video-editor-art--ocean',

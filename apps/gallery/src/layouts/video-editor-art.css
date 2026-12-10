@@ -1,0 +1,372 @@
+/* 장면 그림(video-editor-art.tsx) — 비디오 에디터 · 프레젠테이션의 그림 개체가 같이 쓴다. 부모 크기에 맞춰 늘어난다. */
+/* ------------------------------------------------------------------ */
+/* 장면 그림 (어두운 토큰, % 와 cq 단위만 — 썸네일·필름 띠·무대 어디서든 같은 그림)  */
+/* ------------------------------------------------------------------ */
+.video-editor-art {
+  --t: 0;
+
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  container-type: size;
+  background: var(--nw-card);
+  color: var(--nw-ink);
+  pointer-events: none;
+}
+.video-editor-art > span,
+.video-editor-art::before,
+.video-editor-art::after {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+.video-editor-art::before,
+.video-editor-art::after {
+  content: none;
+}
+.video-editor-art__wave,
+.video-editor-art__text {
+  display: none;
+}
+
+/* 해변 */
+.video-editor-art--ocean {
+  background: linear-gradient(180deg, var(--nw-tone-3) 0%, var(--nw-tone-2) 34%, color-mix(in srgb, var(--nw-accent-hover) 85%, var(--nw-warning)) 49%, var(--nw-tone-2) 50%);
+}
+.video-editor-art--ocean::before {
+  content: '';
+  background: radial-gradient(circle at 68% 42%, var(--nw-ink) 0 4.5cqmin, color-mix(in srgb, var(--nw-warning) 45%, transparent) 5cqmin, transparent 22cqmin);
+}
+.video-editor-art--ocean .video-editor-art__a {
+  top: 50%;
+  background:
+    repeating-linear-gradient(176deg, transparent 0 5cqh, color-mix(in srgb, var(--nw-ink) 18%, transparent) 5cqh 5.6cqh),
+    linear-gradient(180deg, var(--nw-tone-4), var(--nw-secondary) 65%, var(--nw-surface));
+  background-position: calc(var(--t) * -6cqw) calc(var(--t) * 2.5cqh), 0 0;
+}
+.video-editor-art--ocean .video-editor-art__b {
+  top: 50%;
+  bottom: 18%;
+  left: 62%;
+  width: 12%;
+  background: repeating-linear-gradient(180deg, color-mix(in srgb, var(--nw-ink) 55%, transparent) 0 1.2cqh, transparent 1.2cqh 3.4cqh);
+  background-position: 0 calc(var(--t) * 1.6cqh);
+  mask-image: linear-gradient(180deg, black, transparent);
+}
+.video-editor-art--ocean .video-editor-art__c {
+  background: linear-gradient(170deg, var(--nw-accent), var(--nw-tone-2));
+  clip-path: polygon(0 74%, 22% 80%, 48% 90%, 70% 100%, 0 100%);
+}
+.video-editor-art--ocean::after {
+  content: '';
+  background: linear-gradient(170deg, transparent 0 calc(74% + 0.5cqh), color-mix(in srgb, var(--nw-ink) 70%, transparent) calc(74% + 0.5cqh) calc(74% + 1.3cqh), transparent calc(74% + 1.3cqh));
+  clip-path: polygon(0 70%, 24% 77%, 52% 88%, 74% 100%, 66% 100%, 46% 91%, 20% 82%, 0 77%);
+  opacity: calc(0.5 + 0.5 * sin(var(--t) * 1.4rad));
+}
+
+/* 해안 도로 */
+.video-editor-art--road {
+  background: linear-gradient(180deg, var(--nw-elevated) 0%, var(--nw-tone-4) 36%, color-mix(in srgb, var(--nw-warning) 38%, var(--nw-tone-3)) 47%, var(--nw-surface) 47.5%, var(--nw-card) 100%);
+}
+.video-editor-art--road::before {
+  content: '';
+  background: radial-gradient(ellipse 30% 10% at 50% 47%, color-mix(in srgb, var(--nw-warning) 55%, var(--nw-ink)), transparent 70%);
+}
+.video-editor-art--road .video-editor-art__a {
+  background: linear-gradient(180deg, var(--nw-secondary), var(--nw-surface));
+  clip-path: polygon(0 48%, 10% 41%, 22% 46%, 35% 37%, 48% 47.5%, 60% 44%, 74% 36%, 88% 44%, 100% 40%, 100% 48%);
+}
+.video-editor-art--road .video-editor-art__b {
+  background: linear-gradient(180deg, var(--nw-surface), var(--nw-elevated) 40%, var(--nw-card));
+  clip-path: polygon(48.5% 47.5%, 51.5% 47.5%, 96% 100%, 4% 100%);
+}
+.video-editor-art--road .video-editor-art__c {
+  background: repeating-linear-gradient(180deg, var(--nw-tone-1) 0 5cqh, transparent 5cqh 11cqh);
+  background-position: 0 calc(var(--t) * 34cqh);
+  clip-path: polygon(49.85% 48%, 50.15% 48%, 51.4% 100%, 48.6% 100%);
+}
+.video-editor-art--road::after {
+  content: '';
+  background:
+    linear-gradient(var(--nw-tone-3), var(--nw-tone-3)) no-repeat,
+    linear-gradient(var(--nw-tone-3), var(--nw-tone-3)) no-repeat;
+  background-size: 100% 100%;
+  clip-path: polygon(48.2% 47.5%, 48.6% 47.5%, 6% 100%, 3% 100%, 48.2% 47.5%, 51.4% 47.5%, 51.8% 47.5%, 97% 100%, 94% 100%, 51.4% 47.5%);
+  opacity: 0.7;
+}
+
+/* 한라산 일출 */
+.video-editor-art--mountain {
+  background: linear-gradient(180deg, var(--nw-canvas) 0%, var(--nw-surface) 30%, var(--nw-tone-3) 58%, color-mix(in srgb, var(--nw-warning) 50%, var(--nw-accent)) 72%);
+}
+.video-editor-art--mountain::before {
+  content: '';
+  inset: auto;
+  top: 50%;
+  left: 54%;
+  width: 18cqh;
+  height: 18cqh;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--nw-ink) 0 38%, color-mix(in srgb, var(--nw-warning) 60%, var(--nw-ink)) 50%, transparent 72%);
+  translate: 0 calc(min(var(--t), 16) * -1.5cqh);
+}
+.video-editor-art--mountain .video-editor-art__a {
+  background: linear-gradient(180deg, var(--nw-tone-4), var(--nw-secondary));
+  clip-path: polygon(0 66%, 14% 52%, 26% 58%, 44% 34%, 58% 52%, 72% 44%, 86% 54%, 100% 48%, 100% 100%, 0 100%);
+}
+.video-editor-art--mountain .video-editor-art__b {
+  background: linear-gradient(180deg, var(--nw-secondary), var(--nw-surface));
+  clip-path: polygon(0 78%, 18% 64%, 36% 74%, 56% 58%, 76% 72%, 100% 62%, 100% 100%, 0 100%);
+}
+.video-editor-art--mountain .video-editor-art__c {
+  background: var(--nw-card);
+  clip-path: polygon(0 90%, 26% 80%, 50% 90%, 78% 82%, 100% 88%, 100% 100%, 0 100%);
+}
+.video-editor-art--mountain::after {
+  content: '';
+  top: 62%;
+  bottom: 18%;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--nw-ink) 16%, transparent) 30% 60%, transparent);
+  background-size: 160% 100%;
+  background-position: calc(var(--t) * 3cqw) 0;
+  filter: blur(1.2cqh);
+}
+
+/* 인터뷰 */
+.video-editor-art--portrait {
+  background: radial-gradient(ellipse at 30% 25%, var(--nw-tone-4), var(--nw-surface) 55%, var(--nw-card));
+}
+.video-editor-art--portrait::before {
+  content: '';
+  background: radial-gradient(circle at 50% 46%, color-mix(in srgb, var(--nw-ink) 14%, transparent), transparent 36%);
+}
+.video-editor-art--portrait .video-editor-art__a {
+  background:
+    radial-gradient(circle at 82% 24%, color-mix(in srgb, var(--nw-ink) 22%, transparent) 0 3cqh, transparent 3.3cqh),
+    radial-gradient(circle at 90% 46%, color-mix(in srgb, var(--nw-ink) 14%, transparent) 0 2.2cqh, transparent 2.5cqh),
+    radial-gradient(circle at 74% 58%, color-mix(in srgb, var(--nw-warning) 40%, transparent) 0 2.6cqh, transparent 2.9cqh),
+    radial-gradient(circle at 14% 64%, color-mix(in srgb, var(--nw-ink) 12%, transparent) 0 4cqh, transparent 4.3cqh),
+    radial-gradient(circle at 20% 30%, color-mix(in srgb, var(--nw-info) 30%, transparent) 0 2cqh, transparent 2.3cqh);
+  filter: blur(0.5cqh);
+}
+.video-editor-art--portrait .video-editor-art__b {
+  top: 64%;
+  bottom: -30%;
+  left: 24%;
+  right: 24%;
+  border-radius: 50% 50% 0 0 / 46% 46% 0 0; /* art */
+  background: linear-gradient(180deg, var(--nw-secondary), var(--nw-elevated));
+}
+.video-editor-art--portrait .video-editor-art__c {
+  inset: auto;
+  top: 24%;
+  left: 50%;
+  width: 26cqh;
+  height: 41cqh;
+  border-radius: 48% 48% 44% 44%; /* art */
+  background: radial-gradient(ellipse at 42% 36%, var(--nw-tone-2), var(--nw-tone-3) 62%, var(--nw-tone-4));
+  translate: calc(-50% + sin(var(--t) * 0.9rad) * 0.8cqh) 0;
+}
+.video-editor-art--portrait::after {
+  content: '';
+  inset: auto;
+  top: 21%;
+  left: 50%;
+  width: 28cqh;
+  height: 15cqh;
+  border-radius: 50% 50% 28% 28%; /* art */
+  background: var(--nw-card);
+  translate: calc(-50% + sin(var(--t) * 0.9rad) * 0.8cqh) 0;
+}
+
+/* 야경 타임랩스 */
+.video-editor-art--city {
+  background: linear-gradient(180deg, var(--nw-canvas), var(--nw-card) 55%, var(--nw-elevated) 72%);
+}
+.video-editor-art--city::before {
+  content: '';
+  bottom: 45%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--nw-ink) 75%, transparent) 0 0.3cqh, transparent 0.42cqh) 0 0 / 9cqw 11cqh;
+  background-position: calc(var(--t) * -2cqw) 0;
+  opacity: 0.55;
+}
+.video-editor-art--city .video-editor-art__a {
+  inset: auto;
+  top: 11%;
+  left: 76%;
+  width: 11cqh;
+  height: 11cqh;
+  border-radius: 50%;
+  background: var(--nw-tone-1);
+  box-shadow: 0 0 6cqh color-mix(in srgb, var(--nw-ink) 28%, transparent);
+  translate: calc(var(--t) * -1.2cqw) calc(var(--t) * -0.4cqh);
+}
+.video-editor-art--city .video-editor-art__b {
+  top: 30%;
+  background:
+    radial-gradient(circle, color-mix(in srgb, var(--nw-warning) 60%, var(--nw-ink)) 0 0.45cqh, transparent 0.55cqh) 0 0 / 3cqw 4.6cqh,
+    var(--nw-elevated);
+  clip-path: polygon(0 100%, 0 40%, 8% 40%, 8% 22%, 16% 22%, 16% 50%, 22% 50%, 22% 8%, 27% 0%, 32% 8%, 32% 45%, 40% 45%, 40% 30%, 50% 30%, 50% 55%, 57% 55%, 57% 18%, 66% 18%, 66% 42%, 74% 42%, 74% 26%, 84% 26%, 84% 50%, 92% 50%, 92% 35%, 100% 35%, 100% 100%);
+}
+.video-editor-art--city .video-editor-art__c {
+  top: 66%;
+  background:
+    radial-gradient(circle, color-mix(in srgb, var(--nw-ink) 55%, transparent) 0 0.4cqh, transparent 0.5cqh) 1cqw 1cqh / 4cqw 5cqh,
+    var(--nw-card);
+  clip-path: polygon(0 100%, 0 30%, 12% 30%, 12% 10%, 24% 10%, 24% 45%, 38% 45%, 38% 0, 46% 0, 46% 38%, 60% 38%, 60% 20%, 72% 20%, 72% 50%, 86% 50%, 86% 15%, 100% 15%, 100% 100%);
+}
+.video-editor-art--city::after {
+  content: '';
+  inset: auto;
+  top: 72%;
+  left: 58%;
+  width: 9cqw;
+  height: 3.4cqh;
+  border: 0.5cqh solid var(--nw-info);
+  border-radius: 1cqh; /* art */
+  box-shadow: 0 0 3cqh var(--nw-info), inset 0 0 1.5cqh var(--nw-info);
+  opacity: calc(0.65 + 0.35 * sin(var(--t) * 5rad));
+}
+
+/* 비자림 */
+.video-editor-art--forest {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--nw-success) 16%, var(--nw-tone-3)), var(--nw-secondary) 58%, var(--nw-card));
+}
+.video-editor-art--forest::before {
+  content: '';
+  background: repeating-linear-gradient(105deg, transparent 0 9cqw, color-mix(in srgb, var(--nw-ink) 12%, transparent) 9cqw 12cqw);
+  mask-image: linear-gradient(180deg, black, transparent 80%);
+}
+.video-editor-art--forest .video-editor-art__a {
+  bottom: 20%;
+  background: repeating-linear-gradient(90deg, transparent 0 8cqw, var(--nw-tone-4) 8cqw 10cqw, transparent 10cqw 15cqw);
+  background-position: calc(var(--t) * -1.5cqw) 0;
+}
+.video-editor-art--forest .video-editor-art__b {
+  background: repeating-linear-gradient(90deg, transparent 0 20cqw, var(--nw-surface) 20cqw 25cqw, transparent 25cqw 36cqw);
+  background-position: calc(var(--t) * -3.5cqw) 0;
+}
+.video-editor-art--forest .video-editor-art__c {
+  top: 78%;
+  background:
+    radial-gradient(ellipse 22% 120% at 50% 100%, var(--nw-tone-4) 0 60%, transparent 62%),
+    linear-gradient(180deg, var(--nw-elevated), var(--nw-card));
+}
+
+/* 로고 워터마크 (투명 PNG) */
+.video-editor-art--logo {
+  background:
+    repeating-conic-gradient(var(--nw-surface) 0 25%, var(--nw-elevated) 0 50%) 0 0 / 12px 12px;
+}
+.video-editor-art--logo .video-editor-art__a {
+  inset: auto;
+  top: 50%;
+  left: 50%;
+  width: 56cqmin;
+  height: 56cqmin;
+  border: 6cqmin solid var(--nw-ink);
+  border-radius: 50%;
+  translate: -50% -50%;
+}
+.video-editor-art--logo .video-editor-art__b {
+  inset: auto;
+  top: 50%;
+  left: 50%;
+  width: 20cqmin;
+  height: 24cqmin;
+  background: var(--nw-ink);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  translate: -38% -50%;
+}
+
+/* 배경 그라데이션 (이미지) */
+.video-editor-art--gradient {
+  background: conic-gradient(from 210deg at 30% 70%, var(--nw-tone-3), var(--nw-surface), color-mix(in srgb, var(--nw-info) 40%, var(--nw-tone-4)), var(--nw-tone-2), var(--nw-tone-3));
+}
+.video-editor-art--gradient .video-editor-art__a {
+  background:
+    radial-gradient(circle at 75% 25%, color-mix(in srgb, var(--nw-ink) 30%, transparent), transparent 40%),
+    radial-gradient(circle at 20% 90%, color-mix(in srgb, var(--nw-canvas) 60%, transparent), transparent 50%);
+}
+
+/* 오디오 */
+.video-editor-art--voice,
+.video-editor-art--music,
+.video-editor-art--sfx {
+  background: linear-gradient(180deg, var(--nw-elevated), var(--nw-card));
+}
+.video-editor-art--voice .video-editor-art__wave,
+.video-editor-art--music .video-editor-art__wave,
+.video-editor-art--sfx .video-editor-art__wave {
+  position: absolute;
+  top: 20%;
+  left: 8%;
+  display: block;
+  width: 84%;
+  height: 60%;
+  color: var(--nw-tone-2);
+  fill: currentColor;
+}
+.video-editor-art--music .video-editor-art__wave {
+  color: var(--nw-tone-1);
+}
+
+/* 텍스트 템플릿 */
+.video-editor-art--title,
+.video-editor-art--lower,
+.video-editor-art--credits {
+  background: linear-gradient(160deg, var(--nw-surface), var(--nw-card));
+}
+.video-editor-art--title .video-editor-art__text,
+.video-editor-art--lower .video-editor-art__text,
+.video-editor-art--credits .video-editor-art__text {
+  position: absolute;
+  display: flex;
+  color: var(--nw-ink);
+  line-height: 1;
+  white-space: nowrap;
+}
+.video-editor-art--title .video-editor-art__text {
+  inset: 0;
+  align-items: center;
+  justify-content: center;
+  font-size: 30cqh;
+  font-weight: 800;
+  letter-spacing: var(--nw-tracking-tight);
+}
+.video-editor-art--lower .video-editor-art__text {
+  bottom: 14%;
+  left: 8%;
+  padding: 4cqh 5cqw 4cqh 4cqw;
+  border-left: 1.6cqh solid var(--nw-ink);
+  background: color-mix(in srgb, var(--nw-canvas) 70%, transparent);
+  font-size: 13cqh;
+  font-weight: 650;
+}
+.video-editor-art--credits .video-editor-art__text {
+  inset: 0;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--nw-font-display);
+  font-size: 13cqh;
+  letter-spacing: 0.2em; /* art */
+}
+.video-editor-art--credits::before,
+.video-editor-art--credits::after {
+  content: '';
+  inset: auto;
+  left: 30%;
+  right: 30%;
+  height: 1.5cqh;
+  border-radius: 1cqh; /* art */
+  background: var(--nw-tone-4);
+}
+.video-editor-art--credits::before {
+  top: 66%;
+}
+.video-editor-art--credits::after {
+  top: 74%;
+  left: 36%;
+  right: 36%;
+}

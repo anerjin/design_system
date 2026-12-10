@@ -1,0 +1,84 @@
+/* 고른 개체의 테두리 · 크기 손잡이 · 정렬 안내선(transform-box.tsx).
+ * --transform-box-px는 화면의 1px(1 ÷ zoom) — 배율이 바뀌어도 선과 손잡이가 같은 크기로 보인다. */
+.transform-box {
+  --_px: var(--transform-box-px, 1px);
+
+  position: absolute;
+  z-index: 3;
+  outline: calc(var(--_px) * 1.5) solid var(--nw-selected);
+  pointer-events: none;
+}
+
+.transform-box-handle {
+  position: absolute;
+  width: calc(var(--_px) * 10);
+  height: calc(var(--_px) * 10);
+  border: calc(var(--_px) * 1.5) solid var(--nw-selected);
+  border-radius: calc(var(--_px) * 3);
+  background: var(--nw-card);
+  translate: -50% -50%;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+/* 손가락 · 마우스가 잡기 쉽게 보이는 것보다 넓게 */
+.transform-box-handle::after {
+  position: absolute;
+  inset: calc(var(--_px) * -7);
+  content: '';
+}
+
+.transform-box-nw {
+  top: 0;
+  left: 0;
+  cursor: nwse-resize;
+}
+
+.transform-box-n {
+  top: 0;
+  left: 50%;
+  cursor: ns-resize;
+}
+
+.transform-box-ne {
+  top: 0;
+  left: 100%;
+  cursor: nesw-resize;
+}
+
+.transform-box-e {
+  top: 50%;
+  left: 100%;
+  cursor: ew-resize;
+}
+
+.transform-box-se {
+  top: 100%;
+  left: 100%;
+  cursor: nwse-resize;
+}
+
+.transform-box-s {
+  top: 100%;
+  left: 50%;
+  cursor: ns-resize;
+}
+
+.transform-box-sw {
+  top: 100%;
+  left: 0;
+  cursor: nesw-resize;
+}
+
+.transform-box-w {
+  top: 50%;
+  left: 0;
+  cursor: ew-resize;
+}
+
+.transform-guide {
+  position: absolute;
+  z-index: 4;
+  background: var(--nw-selected);
+  pointer-events: none;
+}
