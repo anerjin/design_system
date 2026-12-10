@@ -16,7 +16,9 @@ type Drag =
   | { kind: 'pan'; sx: number; sy: number; view: View }
   | { kind: 'move'; sx: number; sy: number; ids: string[]; id: string }
   | { kind: 'marquee'; wx: number; wy: number; base: string[] }
-  | { kind: 'link'; from: string; port: Port };
+  | { kind: 'link'; from: string; port: Port }
+  /** 누르기만 — Shift로 고른 것에서 뺐을 때. 이어서 오는 포커스가 다시 고르지 않게 */
+  | { kind: 'press' };
 
 type Preview =
   | { kind: 'pan' }
@@ -124,7 +126,7 @@ export function WorkflowCanvas({
     } else if (id) {
       const next = event.shiftKey ? (selected.includes(id) ? selected.filter((key) => key !== id) : [...selected, id]) : selected.includes(id) ? [...selected] : [id];
       onSelect(next);
-      if (next.includes(id)) drag.current = { kind: 'move', sx, sy, ids: next, id };
+      drag.current = next.includes(id) ? { kind: 'move', sx, sy, ids: next, id } : { kind: 'press' };
     } else {
       // 빈 곳 · 선 — 포커스는 캔버스에 둬서 Delete · 단축키가 닿게
       event.preventDefault();
@@ -271,7 +273,7 @@ export function WorkflowCanvas({
                 aria-describedby={hintId}
                 aria-label={[category, nodeName(node), summary, node.off && '꺼 둠', step && STEP_STATUS[step.status], messages && `고칠 곳: ${messages.join(' ')}`].filter(Boolean).join(', ')}
                 onFocus={() => {
-                  if (!isSelected) onSelect([node.id]);
+                  if (!isSelected && !drag.current) onSelect([node.id]);
                 }}
               >
                 <StepIcon type={node.type} />
