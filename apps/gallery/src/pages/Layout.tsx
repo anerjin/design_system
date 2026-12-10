@@ -56,6 +56,7 @@ import { FoodOrderLayout } from '../layouts/FoodOrderLayout';
 import { JobsLayout } from '../layouts/JobsLayout';
 import { CommunityMainLayout } from '../layouts/CommunityMainLayout';
 import { CommunitySubLayout } from '../layouts/CommunitySubLayout';
+import { CommunityBoardLayout } from '../layouts/CommunityBoardLayout';
 import { CodeStartLayout } from '../layouts/CodeStartLayout';
 import { SpreadsheetLayout } from '../layouts/SpreadsheetLayout';
 import { FormBuilderLayout } from '../layouts/FormBuilderLayout';
@@ -137,6 +138,7 @@ const examples = {
   'jobs': JobsLayout,
   'community-main': CommunityMainLayout,
   'community-sub': CommunitySubLayout,
+  'community-board': CommunityBoardLayout,
 };
 
 export function Layout({ layoutId }: { layoutId?: string }) {

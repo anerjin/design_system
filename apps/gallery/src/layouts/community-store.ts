@@ -1,20 +1,29 @@
 /*
- * 커뮤니티 메인 · 서브가 같이 보는 메모리 저장소 — 메인에서 누른 공감 · 투표 · 새 글이 서브에도 그대로 있다.
+ * 커뮤니티 메인 · 서브 · 게시판이 같이 보는 메모리 저장소 — 메인에서 누른 공감 · 투표 · 새 글이 다른 화면에도 그대로 있다.
  * 새로 고치면 데모로 돌아간다. 서버로 아무것도 보내지 않는다.
  */
-import { useSyncExternalStore } from 'react';
+import { createContext, useContext, useSyncExternalStore } from 'react';
 import { layoutPage } from '../shared/hash';
 import type { Poll } from '../modules/PollModule';
 import type { ThreadComment } from '../modules/commentsData';
 import { DAY, ME, demoPosts, type BoardId, type CommunityPost, type CommunityScope } from './community-data';
 
-export const communityHref = {
+const linksTo = (pageId: string) => ({
   main: () => layoutPage('NW-L-COMMUNITY-MAIN'),
   /** 게시판 · 모아 보기. 'all'은 주소에 쓰지 않는다 */
-  list: (scope: CommunityScope = 'all', q?: string) => layoutPage('NW-L-COMMUNITY-SUB', { board: scope === 'all' ? null : scope, q }),
+  list: (scope: CommunityScope = 'all', q?: string) => layoutPage(pageId, { board: scope === 'all' ? null : scope, q }),
   /** 글 — 어느 목록 · 검색에서 왔는지 함께(목록으로 돌아갈 때 그대로) */
-  post: (id: number, scope: CommunityScope = 'all', q?: string) => layoutPage('NW-L-COMMUNITY-SUB', { board: scope === 'all' ? null : scope, q, post: id }),
-};
+  post: (id: number, scope: CommunityScope = 'all', q?: string) => layoutPage(pageId, { board: scope === 'all' ? null : scope, q, post: id }),
+});
+export type CommunityLinks = ReturnType<typeof linksTo>;
+/** 메인에서 이어지는 목록 화면 — 커뮤니티 서브 */
+export const communityHref = linksTo('NW-L-COMMUNITY-SUB');
+/** 표로 보는 목록 화면 — 커뮤니티 게시판 */
+export const communityBoardHref = linksTo('NW-L-COMMUNITY-BOARD');
+
+/** 공용 부품의 링크가 지금 화면에 머물게 — CommunitySite의 links가 정한다 */
+export const CommunityLinksContext = createContext<CommunityLinks>(communityHref);
+export const useCommunityLinks = () => useContext(CommunityLinksContext);
 
 /** 글쓰기 대화상자 — editId가 있으면 고치기 */
 export interface CommunityWriting {

@@ -1,0 +1,46 @@
+/* 커뮤니티 게시판 (CommunityBoardLayout) — Scope: .community-board…. tokens only.
+ * 머리줄은 site-frame, 게시판 머리 · 옆 칸은 community-place.css, 글은 community-post.css, 목록은 board-post-list.css · board-shared.css.
+ *
+ *   가운데 | 옆 칸 280px(붙음)
+ *   1080px 이하: 옆 칸이 아래로 내려가 나란히. 표는 자기 폭이 640px보다 좁으면 두 줄 카드(BoardPostTable)
+ *
+ * Motion: 표 줄 · 탭 막대 · 쪽 번호 · 대화상자는 core, 글은 community-post.css.
+ */
+.community-board {
+  container: community-board / inline-size;
+}
+.community-board-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  align-items: start;
+  gap: 24px;
+  padding: 24px var(--site-frame-pad) 48px;
+}
+.community-board-main,
+.community-board-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* 탭 · 표가 카드를 밀지 않고 안에서 스크롤한다 */
+  gap: 16px;
+  min-width: 0;
+}
+.community-board-aside {
+  position: sticky;
+  top: 24px;
+}
+
+@container community-board (max-width: 1080px) {
+  .community-board-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .community-board-grid > .community-board-aside {
+    position: static;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    align-items: start;
+  }
+}
+@container community-board (max-width: 640px) {
+  .community-board-grid {
+    gap: 16px;
+    padding-top: 12px;
+  }
+}

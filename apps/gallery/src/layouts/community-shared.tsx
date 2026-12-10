@@ -13,6 +13,7 @@ import { SiteFrame } from './site-frame';
 import { ThumbArt } from './thumb-art';
 import { BOARDS, COMMUNITY_NAME, boardOf, commentsIn, excerptOf, isBoardId, personOf, type BoardId, type CommunityPost, type CommunityScope } from './community-data';
 import {
+  CommunityLinksContext,
   POLL,
   closeWrite,
   communityHref,
@@ -22,11 +23,14 @@ import {
   toggleSave,
   updatePost,
   useCommunity,
+  useCommunityLinks,
+  type CommunityLinks,
   type CommunityWriting,
 } from './community-store';
 
 /*
- * 커뮤니티 공용 — 메인(NW-L-COMMUNITY-MAIN)과 서브(NW-L-COMMUNITY-SUB)가 같이 쓴다.
+ * 커뮤니티 공용 — 메인(NW-L-COMMUNITY-MAIN) · 서브(NW-L-COMMUNITY-SUB) · 게시판(NW-L-COMMUNITY-BOARD)이 같이 쓴다.
+ * 목록 화면 둘(서브 · 게시판)만의 공용은 community-place, 글 읽기는 community-post.
  *   CommunitySite        머리줄(홈 · 게시판 · 인기글 · 검색 · 글쓰기) + 스크롤 본문(site-frame) + 글쓰기 대화상자
  *   CommunityPanel       제목 줄이 있는 카드(옆 칸 · 게시판별 새 글). flush면 목록을 카드 끝까지
  *   CommunityLines       제목만 있는 짧은 목록(순위 · 게시판별 새 글 · 공지)
@@ -44,22 +48,33 @@ export interface CommunitySiteProps {
   /** 서브는 검색어를 직접 다룬다. 없으면 Enter로 서브에 넘긴다 */
   search?: { value: string; onChange: (value: string) => void };
   bodyRef?: Ref<HTMLDivElement>;
+  /** 게시판 · 글 링크가 가는 화면 @default communityHref(서브) */
+  links?: CommunityLinks;
   children: ReactNode;
 }
 
-export function CommunitySite({ current, boardId, search, bodyRef, children }: CommunitySiteProps) {
+export function CommunitySite({ links = communityHref, ...props }: CommunitySiteProps) {
+  return (
+    <CommunityLinksContext.Provider value={links}>
+      <CommunitySiteFrame {...props} />
+    </CommunityLinksContext.Provider>
+  );
+}
+
+function CommunitySiteFrame({ current, boardId, search, bodyRef, children }: Omit<CommunitySiteProps, 'links'>) {
+  const links = useCommunityLinks();
   const { saved } = useCommunity();
   const [draft, setDraft] = useState('');
   return (
     <SiteFrame
       className="community-site"
-      brand={{ icon: 'messages-square', label: COMMUNITY_NAME, href: communityHref.main() }}
+      brand={{ icon: 'messages-square', label: COMMUNITY_NAME, href: links.main() }}
       navLabel="커뮤니티"
       nav={[
-        { label: '홈', href: communityHref.main(), current: current === 'home' },
-        { label: '게시판', href: communityHref.list(), current: current === 'boards' },
-        { label: '인기글', href: communityHref.list('hot'), current: current === 'hot' },
-        { label: '저장', href: communityHref.list('saved'), current: current === 'saved', count: saved.length },
+        { label: '홈', href: links.main(), current: current === 'home' },
+        { label: '게시판', href: links.list(), current: current === 'boards' },
+        { label: '인기글', href: links.list('hot'), current: current === 'hot' },
+        { label: '저장', href: links.list('saved'), current: current === 'saved', count: saved.length },
       ]}
       search={{
         label: '글 검색',
@@ -69,7 +84,7 @@ export function CommunitySite({ current, boardId, search, bodyRef, children }: C
         onSubmit: search
           ? undefined
           : (value) => {
-              if (value.trim()) window.location.hash = communityHref.list('all', value.trim());
+              if (value.trim()) window.location.hash = links.list('all', value.trim());
             },
       }}
       actions={
@@ -162,6 +177,7 @@ export interface CommunityLinesProps {
 }
 
 export function CommunityLines({ posts, scope, rankFrom, trailing = 'time', label }: CommunityLinesProps) {
+  const links = useCommunityLinks();
   const now = useNow();
   return (
     <List
@@ -171,7 +187,7 @@ export function CommunityLines({ posts, scope, rankFrom, trailing = 'time', labe
       aria-label={label}
       items={posts.map((post, index) => ({
         id: String(post.id),
-        href: communityHref.post(post.id, scope),
+        href: links.post(post.id, scope),
         leading:
           rankFrom === undefined ? undefined : (
             <span className="community-rank" data-top={rankFrom + index <= 3 || undefined}>
@@ -235,6 +251,7 @@ export interface CommunityRowProps {
 }
 
 export function CommunityRow({ post, scope, query, showBoard = false }: CommunityRowProps) {
+  const links = useCommunityLinks();
   const now = useNow();
   const author = personOf(post.authorId);
   return (
@@ -248,7 +265,7 @@ export function CommunityRow({ post, scope, query, showBoard = false }: Communit
           <CommunitySolved post={post} />
         </span>
         <h3 className="community-row-title">
-          <a href={communityHref.post(post.id, scope, query)}>
+          <a href={links.post(post.id, scope, query)}>
             <HighlightText text={post.title} query={query} />
           </a>
           <BoardTitleMarks post={post} now={now} />
@@ -273,6 +290,7 @@ export function CommunityRow({ post, scope, query, showBoard = false }: Communit
 }
 
 export function CommunityCard({ post, scope, query }: { post: CommunityPost; scope?: CommunityScope; query?: string }) {
+  const links = useCommunityLinks();
   const { saved } = useCommunity();
   const now = useNow();
   return (
@@ -291,7 +309,7 @@ export function CommunityCard({ post, scope, query }: { post: CommunityPost; sco
         </span>
       }
       title={<HighlightText text={post.title} query={query} />}
-      href={communityHref.post(post.id, scope, query)}
+      href={links.post(post.id, scope, query)}
       foot={<CommunityCounts post={post} />}
     >
       <span className="community-muted">
@@ -345,6 +363,7 @@ function CommunityWriteDialog() {
 }
 
 function CommunityWriteForm({ id, writing }: { id: string; writing: CommunityWriting }) {
+  const links = useCommunityLinks();
   const { posts } = useCommunity();
   const [source] = useState(() => posts.find((post) => post.id === writing.editId));
   const [boardId, setBoardId] = useState<BoardId>(source?.boardId ?? writing.boardId);
@@ -372,11 +391,11 @@ function CommunityWriteForm({ id, writing }: { id: string; writing: CommunityWri
     if (source) {
       updatePost(source.id, input);
       // 게시판 목록에서 읽던 글을 다른 게시판으로 옮기면 메뉴 · 위치 줄도 따라간다
-      if (boardId !== source.boardId && isBoardId(hashParam('board'))) window.location.hash = communityHref.post(source.id, boardId);
+      if (boardId !== source.boardId && isBoardId(hashParam('board'))) window.location.hash = links.post(source.id, boardId);
       notify.success('글을 고쳤어요.');
       return;
     }
-    window.location.hash = communityHref.post(createPost(input), boardId);
+    window.location.hash = links.post(createPost(input), boardId);
     notify.success(`${boardOf(boardId).name} 게시판에 글을 올렸어요.`);
   };
 

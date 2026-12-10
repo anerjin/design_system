@@ -1,7 +1,7 @@
 // 커뮤니티 목록 · 순위 계산 — node --test apps/gallery/src/layouts/community-data.test.mjs
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { BOARDS, DAY, HOT_LIKES, activePeople, commentsIn, demoPosts, excerptOf, queryPosts, rankPosts, scopeFrom } from './community-data.ts';
+import { BOARDS, DAY, HOT_LIKES, activePeople, asBoardPost, commentsIn, demoPosts, excerptOf, queryPosts, rankPosts, scopeFrom } from './community-data.ts';
 
 const NOW = Date.UTC(2026, 11, 11, 3);
 const posts = demoPosts(NOW);
@@ -55,6 +55,16 @@ test('이번 주 이웃 — 운영진은 빼고 점수 순서로', () => {
   const people = activePeople(posts, 7 * DAY, NOW);
   assert.ok(people.length >= 5);
   assert.ok(people.every((entry, i) => !entry.person.staff && (i === 0 || people[i - 1].score >= entry.score)));
+});
+
+test('게시판 표의 글 — 공감은 추천, 공지는 고정, 그림이 있으면 그림 첨부', () => {
+  const post = posts.find((item) => item.cover);
+  const row = asBoardPost(post);
+  assert.deepEqual([row.id, row.categoryId, row.recommends, row.pinned, row.secret], [post.id, post.boardId, post.likes, false, false]);
+  assert.ok(row.attachments.some((file) => file.type.startsWith('image/')));
+  assert.equal(asBoardPost(posts.find((item) => item.authorId === 'wood')).authorName, '주말목수');
+  const notice = asBoardPost(posts.find((item) => item.notice));
+  assert.deepEqual([notice.pinned, notice.attachments], [true, []]);
 });
 
 test('주소의 게시판 — 모르는 값이면 전체글', () => {

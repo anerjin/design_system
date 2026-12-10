@@ -1,0 +1,58 @@
+/* 커뮤니티 글 읽기(community-post.tsx) — Scope: .community-post…. tokens only. 본문 글은 board-shared(BoardBody).
+ * cqi는 글을 놓은 화면의 컨테이너(community-sub · community-board).
+ *
+ * Motion: 글은 열릴 때 튀어 오른다(--nw-spring-pop). 공감 수 · 댓글 · 대화상자는 core.
+ * Reduced motion: 거리 × --nw-motion(0) — 페이드만.
+ */
+.community-post {
+  animation: nw-rise-in var(--nw-spring-pop) both;
+}
+.community-post > article {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  padding: clamp(18px, 4cqi, 32px);
+}
+.community-post-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding-bottom: 18px;
+  border-bottom: var(--nw-divider-width) solid var(--nw-divider-color);
+}
+.community-post-head h1 {
+  margin: 0;
+  font-family: var(--nw-font-heading);
+  font-size: clamp(var(--nw-text-xl), 3.2cqi, var(--nw-text-3xl));
+  font-weight: var(--nw-heading-weight);
+  letter-spacing: var(--nw-tracking-display);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.community-post-head h1:focus {
+  outline: none;
+}
+.community-post-byline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+.community-post-own {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.community-post-cover {
+  position: relative;
+  aspect-ratio: 2 / 1;
+  border-radius: var(--nw-radius-lg);
+}
+.community-post-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  padding-top: 8px;
+}

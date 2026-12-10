@@ -1,14 +1,16 @@
 /*
- * 커뮤니티(NW-L-COMMUNITY-MAIN · NW-L-COMMUNITY-SUB)의 데이터와 계산 — React 없이 테스트한다(community-data.test.mjs).
+ * 커뮤니티(NW-L-COMMUNITY-MAIN · SUB · BOARD)의 데이터와 계산 — React 없이 테스트한다(community-data.test.mjs).
  * 바뀌는 상태(공감 · 저장 · 글쓰기 …)는 community-store.ts.
  *
  *   BOARDS        게시판 여섯 — 분류색 번호(cat)는 게시판에 고정
  *   queryPosts    모아 보기 · 게시판 · 말머리 · 검색어 · 정렬
  *   rankPosts     기간 안의 인기글 순서 — 공감 · 댓글 · 조회
+ *   asBoardPost   게시판 표(board-post-list)가 받는 글 모양으로
  */
 import type { IconName } from '@neowave/core';
 import type { ThreadComment, ThreadPerson } from '../modules/commentsData';
 import type { SocialArtName } from '../modules/social-art';
+import type { BoardPost } from './board-data';
 import type { ThumbTone } from './thumb-art';
 
 export const COMMUNITY_NAME = 'MADANG';
@@ -292,6 +294,32 @@ export type CommunitySort = 'latest' | 'likes' | 'comments';
 
 const SCOPES: readonly string[] = ['all', 'hot', 'saved', 'mine', ...BOARDS.map((board) => board.id)];
 export const scopeFrom = (value: string | null | undefined): CommunityScope => (value && SCOPES.includes(value) ? (value as CommunityScope) : 'all');
+
+const COLLECTIONS: Record<Exclude<CommunityScope, BoardId>, { name: string; icon: IconName; description: string }> = {
+  all: { name: '전체글', icon: 'list', description: '모든 게시판의 글을 한 줄로 모아 봐요.' },
+  hot: { name: '인기글', icon: 'flame', description: `공감을 ${HOT_LIKES}개 넘게 받은 글이 모여요.` },
+  saved: { name: '저장한 글', icon: 'bookmark', description: '나중에 읽으려고 책갈피로 저장한 글이에요.' },
+  mine: { name: '내가 쓴 글', icon: 'user-round', description: '내가 마당에 남긴 글이에요.' },
+};
+export const scopeInfo = (scope: CommunityScope) => (isBoardId(scope) ? boardOf(scope) : COLLECTIONS[scope]);
+
+/** 게시판 표(board-post-list)가 받는 모양 — 분류는 게시판, 추천은 공감, 공지는 고정. 그림이 있으면 그림 표시가 붙는다 */
+export const asBoardPost = (post: CommunityPost): BoardPost => ({
+  id: post.id,
+  categoryId: post.boardId,
+  title: post.title,
+  body: post.body,
+  authorId: post.authorId,
+  authorName: personOf(post.authorId).name,
+  createdAt: post.createdAt,
+  updatedAt: post.updatedAt,
+  views: post.views,
+  recommends: post.likes,
+  pinned: !!post.notice,
+  secret: false,
+  allowComments: true,
+  attachments: post.cover ? [{ id: 'cover', name: '사진', size: 0, type: 'image/webp' }] : [],
+});
 
 export interface CommunityQuery {
   scope: CommunityScope;

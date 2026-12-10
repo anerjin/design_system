@@ -174,6 +174,14 @@ export const layoutCatalog = [
     source: 'CommunitySubLayout.tsx',
   },
   {
+    id: 'community-board',
+    pageId: 'NW-L-COMMUNITY-BOARD',
+    title: '커뮤니티 게시판',
+    tab: 'landing',
+    group: '커뮤니티',
+    source: 'CommunityBoardLayout.tsx',
+  },
+  {
     id: 'dashboard-01',
     pageId: 'NW-L-DASHBOARD-01',
     title: '대시보드 타입 01',

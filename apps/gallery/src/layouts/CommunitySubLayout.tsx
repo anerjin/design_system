@@ -1,30 +1,24 @@
 import './community-sub.css';
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
-import { Badge, Breadcrumb, Button, Card, EmptyState, FilterBar, FilterChips, Icon, IconTile, Join, Menu, Pagination, Radio, RadioGroup, Select, type IconName, type MenuItem } from '@neowave/core';
+import { Badge, Button, Card, FilterBar, FilterChips, Icon, Join, Menu, Pagination, Radio, RadioGroup, Select, type MenuItem } from '@neowave/core';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { formatNumber } from '../shared/format';
-import { useHashParam } from '../shared/hash';
 import { useElementWidth } from '../shared/size';
-import { BOARDS, DAY, HOT_LIKES, boardOf, isBoardId, queryPosts, rankPosts, scopeFrom, type CommunityPost, type CommunityScope, type CommunitySort } from './community-data';
-import { communityHref, openWrite, toggleJoin, useCommunity } from './community-store';
-import { CommunityCard, CommunityLines, CommunityPanel, CommunityPollPanel, CommunityRow, CommunitySite, boardSummary } from './community-shared';
-import { CommunityPostView } from './community-sub-post';
+import { BOARDS, DAY, boardOf, isBoardId, queryPosts, scopeInfo, type CommunityPost, type CommunityScope, type CommunitySort } from './community-data';
+import { communityHref, useCommunity } from './community-store';
+import { CommunityCard, CommunityRow, CommunitySite } from './community-shared';
+import { CommunityAside, CommunityEmpty, CommunityHead, CommunityPath, useCommunityPlace } from './community-place';
+import { CommunityPostView } from './community-post';
 
 /*
- * 커뮤니티 서브 (NW-L-COMMUNITY-SUB) — 게시판 하나(또는 모아 보기)의 글 목록과 글 읽기. 첫 화면은 NW-L-COMMUNITY-MAIN.
+ * 커뮤니티 서브 (NW-L-COMMUNITY-SUB) — 게시판 하나(또는 모아 보기)의 글 목록과 글 읽기. 첫 화면은 NW-L-COMMUNITY-MAIN, 표로 보는 목록은 NW-L-COMMUNITY-BOARD.
  *   왼쪽 메뉴: 모아 보기(전체 · 인기 · 저장 · 내 글) + 게시판 여섯
  *   가운데: 위치 줄 → 게시판 머리(소개 · 구독) → 말머리 · 정렬 · 목록/카드 보기 → 글 → 쪽 번호
- *           &post=가 있으면 그 자리에 글(community-sub-post) + 같은 목록의 다른 글
+ *           &post=가 있으면 그 자리에 글(community-post) + 같은 목록의 다른 글
  *   오른쪽: 이 게시판 인기글 · 규칙 · 투표
  *   주소: &board=cook | hot | saved | mine · &post=1030 · &q=검색어
  */
 
-const COLLECTIONS: Record<Exclude<CommunityScope, (typeof BOARDS)[number]['id']>, { name: string; icon: IconName; description: string }> = {
-  all: { name: '전체글', icon: 'list', description: '모든 게시판의 글을 한 줄로 모아 봐요.' },
-  hot: { name: '인기글', icon: 'flame', description: `공감을 ${HOT_LIKES}개 넘게 받은 글이 모여요.` },
-  saved: { name: '저장한 글', icon: 'bookmark', description: '나중에 읽으려고 책갈피로 저장한 글이에요.' },
-  mine: { name: '내가 쓴 글', icon: 'user-round', description: '내가 마당에 남긴 글이에요.' },
-};
 const COLLECTION_IDS = ['all', 'hot', 'saved', 'mine'] as const;
 
 const SORTS: { value: CommunitySort; label: string }[] = [
@@ -46,49 +40,21 @@ interface ListChoice {
 
 const freshChoice = (scope: CommunityScope): ListChoice => ({ scope, head: '', sort: 'latest', page: 1 });
 
-const scopeInfo = (scope: CommunityScope) => (isBoardId(scope) ? boardOf(scope) : COLLECTIONS[scope]);
-
 export function CommunitySubLayout() {
-  const community = useCommunity();
-  const { posts, saved } = community;
-  const scope = scopeFrom(useHashParam('board'));
-  const postId = Number(useHashParam('post')) || null;
-  const queryParam = useHashParam('q') ?? '';
-  const [query, setQuery] = useState(queryParam);
+  const { posts, saved } = useCommunity();
+  const { scope, postId, query, search: searchFor, bodyRef } = useCommunityPlace(communityHref);
   const [view, setView] = useState<View>('list');
   const [choice, setChoice] = useState<ListChoice>(() => freshChoice(scope));
   if (choice.scope !== scope) setChoice(freshChoice(scope));
-  const bodyRef = useRef<HTMLDivElement>(null);
-  const opened = useRef(postId);
-  const info = scopeInfo(scope);
-  const boardId = isBoardId(scope) ? scope : undefined;
-
-  useEffect(() => setQuery(queryParam), [queryParam]);
-  // 검색어는 주소에도 — 글을 읽고 돌아오거나 새로 고쳐도 남는다. 입력할 때마다 뒤로 가기가 쌓이지 않게 주소만 바꾼다
   const search = (value: string) => {
-    setQuery(value);
+    searchFor(value);
     setChoice((now) => ({ ...now, page: 1 }));
-    const href = communityHref.list(scope, value);
-    if (postId) window.location.hash = href; // 글을 읽다 검색하면 목록으로
-    else window.history.replaceState(window.history.state, '', href);
   };
-  // 다른 글 · 게시판으로 옮기면 맨 위부터. 누른 것이 사라졌으면(글 지우기 · 위치 줄) 새 화면의 제목으로 포커스
-  useEffect(() => {
-    const body = bodyRef.current;
-    if (!body) return;
-    body.scrollTop = 0;
-    if (opened.current !== postId && !postId && document.activeElement === document.body) {
-      body.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true });
-    }
-    opened.current = postId;
-  }, [scope, postId]);
-
-  const popular = rankPosts(boardId ? posts.filter((post) => post.boardId === boardId) : posts, 30 * DAY).slice(0, 5);
 
   return (
     <CommunitySite
       current={scope === 'hot' ? 'hot' : scope === 'saved' ? 'saved' : 'boards'}
-      boardId={boardId}
+      boardId={isBoardId(scope) ? scope : undefined}
       bodyRef={bodyRef}
       search={{ value: query, onChange: search }}
     >
@@ -96,15 +62,7 @@ export function CommunitySubLayout() {
         <div className="community-sub-grid">
           <CommunitySubNav scope={scope} posts={posts} saved={saved} />
           <div className="community-sub-main">
-            <Breadcrumb
-              size="sm"
-              items={[
-                { id: 'home', label: '홈', href: communityHref.main() },
-                ...(scope === 'all' ? [] : [{ id: 'boards', label: '게시판', href: communityHref.list() }]),
-                postId ? { id: 'scope', label: info.name, href: communityHref.list(scope, query) } : { id: 'scope', label: info.name },
-                ...(postId ? [{ id: 'post', label: '글 보기' }] : []),
-              ]}
-            />
+            <CommunityPath scope={scope} postId={postId} query={query} />
             {postId ? (
               <CommunityPostView key={postId} id={postId} scope={scope} />
             ) : (
@@ -118,23 +76,7 @@ export function CommunitySubLayout() {
               />
             )}
           </div>
-          <aside className="community-sub-aside" aria-label={`${info.name} 안내`}>
-            {popular.length > 0 && (
-              <CommunityPanel flush title={boardId ? `${info.name} 인기글` : '이번 달 인기글'}>
-                <CommunityLines posts={popular} scope={scope === 'saved' || scope === 'mine' ? 'all' : scope} rankFrom={1} trailing="none" label="인기글" />
-              </CommunityPanel>
-            )}
-            {boardId && (
-              <CommunityPanel title="함께 지켜요">
-                <ol className="community-sub-rules">
-                  {boardOf(boardId).rules.map((rule) => (
-                    <li key={rule}>{rule}</li>
-                  ))}
-                </ol>
-              </CommunityPanel>
-            )}
-            <CommunityPollPanel />
-          </aside>
+          <CommunityAside scope={scope} className="community-sub-aside" />
         </div>
       </div>
     </CommunitySite>
@@ -204,7 +146,7 @@ interface CommunityListProps {
 
 function CommunityList({ choice, onChoiceChange, query, onQueryChange, view, onViewChange }: CommunityListProps) {
   const uid = useId();
-  const { posts, saved, joined } = useCommunity();
+  const { posts, saved } = useCommunity();
   const { scope, head, sort, page } = choice;
   const [message, announce] = useAnnouncer();
   const countRef = useRef<HTMLParagraphElement>(null);
@@ -234,7 +176,6 @@ function CommunityList({ choice, onChoiceChange, query, onQueryChange, view, onV
     onChoiceChange({ head: '' });
     countRef.current?.focus();
   };
-  const isJoined = board !== null && joined.includes(board.id);
   const count = (
     <p ref={countRef} tabIndex={-1} className="community-sub-count">
       글 <strong>{formatNumber(results.length)}</strong>개{pages > 1 && ` · ${current} / ${pages}쪽`}
@@ -243,32 +184,7 @@ function CommunityList({ choice, onChoiceChange, query, onQueryChange, view, onV
 
   return (
     <>
-      <Card variant="border" size="sm" className="community-sub-head">
-        <Card.Body>
-          <div className="community-sub-head-row">
-            <IconTile name={info.icon} size="xl" category={board?.cat} />
-            <div className="community-sub-head-text">
-              <h1 tabIndex={-1}>{info.name}</h1>
-              <p>{info.description}</p>
-              {board && <p className="community-sub-summary">{boardSummary(board.id, posts)}</p>}
-            </div>
-            {board && (
-              <Button
-                size="sm"
-                variant="outline"
-                pressed={isJoined}
-                leftIcon={<Icon name={isJoined ? 'bell-ring' : 'bell'} size={16} />}
-                onClick={() => {
-                  toggleJoin(board.id);
-                  announce(isJoined ? `${board.name} 구독을 껐어요.` : `${board.name} 게시판을 구독해요. 새 글을 알려 드릴게요.`);
-                }}
-              >
-                {isJoined ? '구독 중' : '구독하기'}
-              </Button>
-            )}
-          </div>
-        </Card.Body>
-      </Card>
+      <CommunityHead scope={scope} />
 
       <FilterBar
         aria-label="글 거르기"
@@ -329,51 +245,5 @@ function CommunityList({ choice, onChoiceChange, query, onQueryChange, view, onV
       </section>
       <LiveRegion message={message} />
     </>
-  );
-}
-
-function CommunityEmpty({ scope, filtered, onReset }: { scope: CommunityScope; filtered: boolean; onReset: () => void }) {
-  if (filtered) {
-    return (
-      <EmptyState
-        variant="dashed"
-        icon={<Icon name="search-x" />}
-        title="맞는 글이 없어요"
-        description="다른 낱말로 찾거나 말머리를 바꿔 보세요."
-        actions={
-          <Button size="sm" variant="surface" onClick={onReset}>
-            검색과 말머리 지우기
-          </Button>
-        }
-      />
-    );
-  }
-  if (scope === 'saved') {
-    return (
-      <EmptyState
-        variant="dashed"
-        icon={<Icon name="bookmark" />}
-        title="저장한 글이 없어요"
-        description="글에서 책갈피를 누르면 여기에 모여요."
-        actions={
-          <Button as="a" href={communityHref.list('hot')} size="sm" variant="surface">
-            인기글 보러 가기
-          </Button>
-        }
-      />
-    );
-  }
-  return (
-    <EmptyState
-      variant="dashed"
-      icon={<Icon name="pencil" />}
-      title="아직 글이 없어요"
-      description="첫 이야기를 들려주세요."
-      actions={
-        <Button size="sm" color="primary" onClick={() => openWrite(isBoardId(scope) ? scope : undefined)}>
-          글쓰기
-        </Button>
-      }
-    />
   );
 }

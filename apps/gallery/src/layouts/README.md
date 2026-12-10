@@ -33,7 +33,8 @@ gallery toolbar and preview container. Without a page ID the first layout (the l
 | 랜딩 · 배달 | `NW-L-FOOD-ORDER` | 메뉴 주문 | `FoodOrderLayout.tsx`, `food-order-cart.tsx`, `food-order-data.ts`, `food-order.css` (+ site-frame, thumb-art, `section-nav.*`, MenuOptionsModule, CartModule, CheckoutModule) |
 | 랜딩 · 채용 | `NW-L-JOBS` | 채용 | `JobsLayout.tsx`, `jobs-data.ts`, `jobs-list.tsx`, `jobs-detail.tsx`, `jobs-applied.tsx`, `jobs.css` (+ site-frame, catalog-browse, listing-card, thumb-art, `detail-page.*`, `section-nav.*`, JobApplyModule) |
 | 랜딩 · 커뮤니티 | `NW-L-COMMUNITY-MAIN` | 커뮤니티 메인 | `CommunityMainLayout.tsx`, `community-main.css`, 커뮤니티 공용 `community-shared.*`·`community-data.ts`·`community-store.ts` (+ site-frame, listing-card, thumb-art, `board-shared`의 BoardTitleMarks, PollModule) |
-| 랜딩 · 커뮤니티 | `NW-L-COMMUNITY-SUB` | 커뮤니티 서브 | `CommunitySubLayout.tsx`, `community-sub-post.tsx`, `community-sub.css`, 커뮤니티 공용 (+ site-frame, listing-card, `board-shared`의 BoardBody, CommentsModule, PollModule) |
+| 랜딩 · 커뮤니티 | `NW-L-COMMUNITY-SUB` | 커뮤니티 서브 | `CommunitySubLayout.tsx`, `community-sub.css`, 목록 화면 공용 `community-place.*`·`community-post.*`, 커뮤니티 공용 (+ site-frame, listing-card, `board-shared`의 BoardBody, CommentsModule, PollModule) |
+| 랜딩 · 커뮤니티 | `NW-L-COMMUNITY-BOARD` | 커뮤니티 게시판 | `CommunityBoardLayout.tsx`, `community-board.css`, 목록 화면 공용 `community-place.*`·`community-post.*`, 커뮤니티 공용 (+ 글 목록과 같은 `board-post-list.*`) |
 | 랜딩 · 행사 | `NW-L-LANDING-EVENT` | 행사·컨퍼런스 | `LandingEventLayout.tsx`, `landing-event-*.ts(x)`, `landing-event.css`, 공용 틀 `landing-site.*` (+ 가짜 QR `fake-qr.*`) |
 | 랜딩 · 행사 | `NW-L-EVENT-SEATS` | 공연 예매 | `EventSeatsLayout.tsx`, `event-seats-data.ts`, `event-seats-ticket.tsx`, `event-seats.css` (+ site-frame, thumb-art, fake-qr, SeatPickerModule, CheckoutModule) |
 | 시스템 · 대시보드 | `NW-L-DASHBOARD-01` | 대시보드 타입 01 | `DashboardType01.tsx`, `Dashboard*.tsx`, `dashboardData.ts`, `dashboardShared.tsx`, `dashboard.css` |
@@ -75,7 +76,7 @@ gallery toolbar and preview container. Without a page ID the first layout (the l
 | 기타 · 오류·상태 | `NW-L-ERROR-PAGES` | 오류 페이지 | `ErrorPagesLayout.tsx`, `error-pages.css` |
 | 기타 · 오류·상태 | `NW-L-MAINTENANCE` | 점검 안내 | `MaintenanceLayout.tsx` (+ EntryFrame, `MaintenanceModule`) |
 | 기타 · 콘텐츠 페이지 | `NW-L-ARTICLE` | 아티클 | `ArticleLayout.tsx`, `article-*.ts(x)`, `article.css` |
-| 기타 · 게시판 | `NW-L-BOARD-LIST` | 글 목록 | `BoardListLayout.tsx`, `board-list-categories.tsx`, `board-list.css` (+ 공용 `board-data.ts`·`board-shared.tsx`·`board-shared.css`) |
+| 기타 · 게시판 | `NW-L-BOARD-LIST` | 글 목록 | `BoardListLayout.tsx`, `board-list-categories.tsx`, `board-list.css`, 목록 본체 `board-post-list.*` (+ 공용 `board-data.ts`·`board-shared.tsx`·`board-shared.css`) |
 | 기타 · 게시판 | `NW-L-BOARD-VIEW` | 글 보기 | `BoardViewLayout.tsx`, `board-view-comments.tsx`, `board-view.css` (+ 공용 `board-data.ts`·`board-shared.tsx`·`board-shared.css`) |
 | 기타 · 게시판 | `NW-L-BOARD-WRITE` | 글쓰기 | `BoardWriteLayout.tsx`, `board-write-editor.tsx`, `board-write.css` (+ 공용 `board-data.ts`·`board-shared.tsx`) |
 
@@ -314,6 +315,13 @@ Every one keeps its data in memory for the mounted example and contacts no servi
   and, for questions, marked solved. Each board keeps one category colour. Ranking, filters and search are pure
   (`community-data.test.mjs`). The sub page drops the aside below the list at 1080px and turns the menu into a scrolling
   row at 760px.
+- **커뮤니티 게시판** (`CommunityBoardLayout`): the same community with the board table of 글 목록 (NW-L-BOARD-LIST) in the
+  middle. `board-post-list` is the list body both pages use: count and page, sort, posts per page, a search dialog with a
+  range, pinned notices over the numbered table (two-line rows when narrow) and pages; the page passes the posts, the tabs
+  and the links. Here the tabs are 전체 · 인기 · the six boards · 저장 · 내 글, a board adds a topic select, and
+  `asBoardPost` turns a community post into a table row. `&post=` reads a post with the list underneath, the open post
+  marked and its page turned to; searching there keeps the post open. Shared parts link within the page they are on
+  (`CommunitySite links`), and the store is the one of 메인 · 서브.
 - **오류 페이지** (`ErrorPagesLayout`): 404, 500, maintenance (countdown, progress),
   offline (auto-reconnect countdown) and forbidden (access request), switched with Tabs,
   each with a grayscale CSS illustration whose motion stops under reduced motion.
