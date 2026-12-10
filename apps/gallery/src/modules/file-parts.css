@@ -1,0 +1,73 @@
+/* 파일 화면 공용 부품 (file-parts.tsx) — 파일 관리자 모듈 · 파일 드라이브. 모든 클래스는 file-parts- 접두사, 토큰만.
+ *
+ *   .file-parts-uploads        올리기 목록 카드: 머리(n개 중 m개 완료) · 줄(아이콘 · 이름 · 진행 막대 · 취소/결과)
+ *
+ * Motion: 카드와 줄이 떠오르고(nw-rise-in), 끝난 줄의 체크가 튄다(nw-pop). 막대는 core Progress.
+ */
+.file-parts-uploads {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding: 12px;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-lg);
+  background: var(--nw-card);
+  animation: nw-rise-in var(--nw-duration-slow) var(--nw-ease-out);
+}
+.file-parts-uploads-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--nw-text-sm);
+}
+.file-parts-upload-list {
+  display: grid;
+  gap: 6px;
+  max-height: 220px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.file-parts-upload {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 6px;
+  border-radius: var(--nw-radius-sm);
+  animation: nw-rise-in var(--nw-duration-base) var(--nw-ease-out) backwards;
+}
+.file-parts-upload-body {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.file-parts-upload-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  font-size: var(--nw-control-fs-sm);
+}
+.file-parts-upload-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.file-parts-upload-line > .module-small {
+  flex: none;
+}
+.file-parts-upload[data-status='error'] .file-parts-upload-line > .module-small,
+.file-parts-upload[data-status='error'] .file-parts-upload-state {
+  color: var(--nw-error-strong);
+}
+.file-parts-upload[data-status='done'] .file-parts-upload-state {
+  color: var(--nw-success-strong);
+  animation: nw-pop var(--nw-spring-bounce);
+}
+.file-parts-upload-state {
+  margin-inline: 4px;
+}
