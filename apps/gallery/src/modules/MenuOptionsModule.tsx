@@ -3,6 +3,7 @@ import { useId, useState, type CSSProperties, type FormEvent, type ReactNode } f
 import { Alert, Badge, Button, Checkbox, CheckboxGroup, Icon, Label, NumberInput, Radio, RadioGroup, SlidingNumber, Textarea } from '@neowave/core';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { won } from '../shared/format';
+import { josa } from '../shared/josa';
 import { notify } from '../shared/toast';
 import {
   DEMO_MENU_ITEM,
@@ -44,12 +45,6 @@ export interface MenuOptionsModuleProps {
   maxQuantity?: number;
 }
 
-/** 받침이 있으면 '을', 없으면 '를' */
-const object = (word: string) => {
-  const code = word.charCodeAt(word.length - 1) - 0xac00;
-  return code >= 0 && code <= 11171 && code % 28 !== 0 ? '을' : '를';
-};
-
 export function MenuOptionsModule({
   item = DEMO_MENU_ITEM,
   initial,
@@ -88,12 +83,12 @@ export function MenuOptionsModule({
         Object.fromEntries(
           missing.map((group) => [
             group.id,
-            group.type === 'one' ? `${group.name}${object(group.name)} 골라 주세요.` : `${group.name}${object(group.name)} ${groupMin(group)}개 이상 골라 주세요.`,
+            group.type === 'one' ? `${josa(group.name, '을/를')} 골라 주세요.` : `${josa(group.name, '을/를')} ${groupMin(group)}개 이상 골라 주세요.`,
           ]),
         ),
       );
       document.getElementById(groupId(missing[0]))?.querySelector<HTMLInputElement>('input:not(:disabled)')?.focus();
-      announce(`필수 옵션 ${missing.map((group) => group.name).join(', ')}${object(missing.at(-1)!.name)} 골라 주세요.`);
+      announce(`필수 옵션 ${josa(missing.map((group) => group.name).join(', '), '을/를')} 골라 주세요.`);
       return;
     }
     const line = cartLine(item, selection);
