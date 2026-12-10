@@ -163,7 +163,7 @@ export function ExportDialog({ open, onClose, picture, title, version, onSaved }
           </div>
           <div className="image-editor-export-form">
             <InspectorField label="파일 이름">
-              <Input size="sm" aria-label="파일 이름" maxLength={60} value={name} onChange={(event) => setName(event.target.value)} />
+              <Input size="sm" block aria-label="파일 이름" maxLength={60} value={name} onChange={(event) => setName(event.target.value)} />
             </InspectorField>
             <InspectorField label="형식">
               <Join segmented fill aria-label="형식">

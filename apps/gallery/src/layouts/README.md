@@ -54,6 +54,7 @@ gallery toolbar and preview container. Without a page ID the first layout (the l
 | 도구 · 편집기 | `NW-L-SPREADSHEET` | 스프레드시트 | `SpreadsheetLayout.tsx`, `spreadsheet-model.ts`, `spreadsheet-grid.tsx`, `spreadsheet.css` |
 | 도구 · 편집기 | `NW-L-FORM-BUILDER` | 폼 빌더 | `FormBuilderLayout.tsx`, `form-builder-model.ts`, `form-builder-panel.tsx`, `form-builder.css` |
 | 도구 · 편집기 | `NW-L-PRESENTATION` | 프레젠테이션 | `PresentationLayout.tsx`, `presentation-model.ts`, `presentation-data.ts`, `presentation-slide.tsx`, `presentation-canvas.tsx`, `presentation-panels.tsx`, `presentation-inspector.tsx`, `presentation-show.tsx`, `presentation.css` (+ 편집기 공용, `video-editor-art` 장면 그림) |
+| 도구 · 편집기 | `NW-L-IMAGE-EDITOR` | 이미지 편집기 | `ImageEditorLayout.tsx`, `image-editor-model.ts`, `image-editor-color.ts`, `image-editor-render.ts`, `image-editor-art.ts`, `image-editor-canvas.tsx`, `image-editor-tools.tsx`, `image-editor-panels.tsx`, `image-editor-dialogs.tsx`, `image-editor.css` (+ 편집기 공용) |
 | 도구 · 작업 공간 | `NW-L-THREE-COLUMN` | 3단 레이아웃 | `ThreeColumnLayout.tsx`, `LayoutOptions.tsx`, `LayoutChat.tsx`, `ChatModelPicker.tsx`, `use*.ts`, `three-column.css`, `layout-chat.css`, `chat-model-picker.css` |
 | 도구 · 작업 공간 | `NW-L-WHITEBOARD` | 화이트보드 | `WhiteboardLayout.tsx`, `whiteboard-model.ts`, `whiteboard-canvas.tsx`, `whiteboard-panels.tsx`, `whiteboard.css` |
 | 도구 · 작업 공간 | `NW-L-NOTES` | 메모 | `NotesLayout.tsx`, `notes-data.ts`, `notes-editor.tsx`, `notes.css` |
@@ -508,6 +509,16 @@ Every one keeps its data in memory for the mounted example and contacts no servi
   presenter view (next slide, notes, timer, clock) — → ← Home End, S, B, F, Esc; hidden slides are skipped and closing
   returns to the last slide shown. 100-step undo, JSON and notes export. `presentation-model.test.mjs`. Below 1080px the
   inspector is a Drawer; below 760px the slide list becomes a strip under the canvas and the notes start closed.
+- **이미지 편집기** (`ImageEditorLayout`, `image-editor-model.ts` · `-color.ts` · `-render.ts` · `-canvas.tsx` · `-tools.tsx` ·
+  `-panels.tsx` · `-dialogs.tsx`): crop (ratios, 90° turn, flip), adjust, paint and write on a picture, then save it. The
+  side tabs are layers (order, show, lock, opacity, seven blend modes), adjustments (brightness, contrast, saturation,
+  temperature, seven filters with strength, before/after) and history (press a step to go back to it). PNG, JPEG or WebP at
+  50, 100 or 200%: the screen and the file use the same drawing code (`image-editor-render.ts`). Three sample pictures are
+  drawn in code (`image-editor-art.ts`); your own opens by picking, dropping or pasting and stays in the browser (up to
+  30MB, the long side shrunk to 2560px). Keys: V H C B E T U tools, [ ] brush size, arrows move (Shift ×10), Alt+arrows
+  resize the crop box, the brush moves with arrows and paints with Shift+arrows, Enter places or crops, PageUp/PageDown
+  pick a layer,  compares, ?. `image-editor-model.test.mjs`. Below 1000px the side column is a Drawer; below 760px the
+  tools move to the bottom and zoom goes into the ⋯ menu.
 - **자동화 워크플로** (`WorkflowLayout`, `workflow-model.ts` · `-steps.ts` · `-canvas.tsx` · `-settings.tsx` · `-runs.tsx` ·
   `-list.tsx`): trigger → action, condition, wait and code steps joined on a dot-grid canvas. Drag a step from the list
   (onto a line = between, onto a card = after it) or press it to add; drag from a port to connect. Steps with missing
