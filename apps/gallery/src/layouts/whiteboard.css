@@ -388,39 +388,6 @@
 }
 
 /* ---- 떠 있는 막대 ------------------------------------------------------- */
-.whiteboard-toolbar,
-.whiteboard-selection-bar {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  padding: 4px;
-  background: var(--nw-card);
-  border: var(--nw-border-width) solid var(--nw-line);
-  border-radius: var(--nw-radius-lg);
-  box-shadow: var(--nw-shadow-md);
-}
-
-.whiteboard-toolbar {
-  position: absolute;
-  left: 50%;
-  bottom: 16px;
-  z-index: 2;
-  translate: -50% 0;
-}
-
-.whiteboard-toolbar-split {
-  position: relative;
-  margin-inline-start: 9px;
-}
-
-.whiteboard-toolbar-split::before {
-  position: absolute;
-  inset: 6px auto 6px -6px;
-  width: 1px;
-  content: '';
-  background: var(--nw-line);
-}
-
 .whiteboard-zoom {
   position: absolute;
   right: 16px;
@@ -474,13 +441,6 @@
 
 .whiteboard-selection-count {
   margin-inline-end: 2px;
-}
-
-.whiteboard-selection-divider {
-  width: 1px;
-  height: 20px;
-  margin-inline: 2px;
-  background: var(--nw-line);
 }
 
 /* 빈 보드 */
@@ -617,22 +577,10 @@
     right: 12px;
     bottom: 72px;
   }
-
-  .whiteboard-toolbar {
-    bottom: 12px;
-  }
 }
 
 @container whiteboard (width <= 560px) {
   .whiteboard-people {
     display: none;
-  }
-
-  .whiteboard-toolbar {
-    left: 8px;
-    right: 8px;
-    justify-content: space-between;
-    translate: none;
-    overflow-x: auto;
   }
 }

@@ -1,0 +1,43 @@
+/* 캔버스 위에 떠 있는 막대(canvas-bar.tsx). 아래 도구 막대는 가장 가까운 컨테이너가 560px 이하면 폭을 채운다. */
+.canvas-bar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  width: max-content;
+  padding: 4px;
+  background: var(--nw-card);
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-lg);
+  box-shadow: var(--nw-shadow-md);
+}
+
+.canvas-bar > * {
+  flex: none;
+}
+
+.canvas-bar-bottom {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  z-index: 2;
+  translate: -50% 0;
+}
+
+.canvas-bar-divider {
+  width: 1px;
+  height: 20px;
+  margin-inline: 4px;
+  background: var(--nw-line);
+}
+
+@container (width <= 560px) {
+  .canvas-bar-bottom {
+    right: 8px;
+    bottom: 12px;
+    left: 8px;
+    justify-content: space-between;
+    width: auto;
+    overflow-x: auto;
+    translate: none;
+  }
+}

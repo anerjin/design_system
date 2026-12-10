@@ -1,10 +1,11 @@
-import type { CSSProperties } from 'react';
+import { Fragment, type CSSProperties } from 'react';
 import { Badge, Button, EmptyState, Icon, Swatch, SwatchGroup, Tooltip, TooltipShortcut } from '@neowave/core';
+import { CanvasBar, CanvasBarDivider } from './canvas-bar';
 import { KIND, TONES, TOOLS, describe, isShapeTool, type BoardItem, type ShapeKind, type Tone, type Tool } from './whiteboard-model';
 
 /*
  * 화이트보드의 떠 있는 막대들 — 도구(아래 가운데), 선택 막대(고른 것 위), 개체 목록(옆 칸).
- * 모두 data-ui라서 캔버스의 포인터 처리(선택·끌기)가 닿지 않는다.
+ * 막대 틀은 공용 CanvasBar.
  */
 
 export function WhiteboardToolbar({
@@ -18,27 +19,29 @@ export function WhiteboardToolbar({
   onPlace: (shape: ShapeKind) => void;
 }) {
   return (
-    <div className="whiteboard-toolbar" data-ui role="group" aria-label="도구">
+    <CanvasBar label="도구" dock="bottom">
       {TOOLS.map((item, index) => (
-        <Tooltip key={item.tool} placement="top" content={<TooltipShortcut label={item.label} keys={[item.key]} />}>
-          <Button
-            size="sm"
-            variant="ghost"
-            shape="square"
-            className={index === 2 ? 'whiteboard-toolbar-split' : undefined}
-            pressed={tool === item.tool}
-            aria-label={item.label}
-            aria-keyshortcuts={item.key}
-            onClick={(event) => {
-              if (event.detail === 0 && isShapeTool(item.tool)) onPlace(item.tool);
-              else onTool(item.tool);
-            }}
-          >
-            <Icon name={item.icon} size={17} />
-          </Button>
-        </Tooltip>
+        <Fragment key={item.tool}>
+          {index === 2 && <CanvasBarDivider />}
+          <Tooltip placement="top" content={<TooltipShortcut label={item.label} keys={[item.key]} />}>
+            <Button
+              size="sm"
+              variant="ghost"
+              shape="square"
+              pressed={tool === item.tool}
+              aria-label={item.label}
+              aria-keyshortcuts={item.key}
+              onClick={(event) => {
+                if (event.detail === 0 && isShapeTool(item.tool)) onPlace(item.tool);
+                else onTool(item.tool);
+              }}
+            >
+              <Icon name={item.icon} size={17} />
+            </Button>
+          </Tooltip>
+        </Fragment>
       ))}
-    </div>
+    </CanvasBar>
   );
 }
 
@@ -65,11 +68,9 @@ export function WhiteboardSelectionBar({
   const tone = tones.size === 1 ? String(items[0].tone) : '';
   const label = items.length === 1 ? describe(items[0]) : `${items.length}개`;
   return (
-    <div
+    <CanvasBar
       className="whiteboard-selection-bar"
-      data-ui
-      role="group"
-      aria-label={`고른 것: ${label}`}
+      label={`고른 것: ${label}`}
       style={{ '--whiteboard-bar-x': `${position.x}px`, '--whiteboard-bar-y': `${position.y}px` } as CSSProperties}
     >
       {items.length > 1 && (
@@ -82,7 +83,7 @@ export function WhiteboardSelectionBar({
           <Swatch key={item.value} value={String(item.value)} color={item.color} label={item.label} />
         ))}
       </SwatchGroup>
-      <span className="whiteboard-selection-divider" aria-hidden="true" />
+      <CanvasBarDivider />
       {items.length === 2 && (
         <Tooltip placement="top" content="화살표로 잇기(먼저 고른 것 → 나중 것)">
           <Button size="xs" variant="ghost" shape="square" aria-label="둘을 화살표로 잇기" onClick={onLink}>
@@ -105,7 +106,7 @@ export function WhiteboardSelectionBar({
           <Icon name="trash-2" size={15} />
         </Button>
       </Tooltip>
-    </div>
+    </CanvasBar>
   );
 }
 
