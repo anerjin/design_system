@@ -23,6 +23,7 @@ import {
   boardHref,
   canRead,
   categoryName,
+  commentCounts,
   hasImage,
   isNew,
   postCounts,
@@ -177,12 +178,14 @@ export interface BoardPostMetaProps {
   comments?: number;
   /** 글쓴이를 뺀다(표에서 따로 보일 때) */
   hideAuthor?: boolean;
+  /** @default '추천' */
+  recommendLabel?: string;
   now?: number;
   className?: string;
 }
 
 /** 글쓴이 · 날짜 · 조회 · 추천 — 작은 회색 한 줄 */
-export function BoardPostMeta({ post, date = 'short', comments, hideAuthor, now, className }: BoardPostMetaProps) {
+export function BoardPostMeta({ post, date = 'short', comments, hideAuthor, recommendLabel = '추천', now, className }: BoardPostMetaProps) {
   return (
     <span className={['board-meta', className].filter(Boolean).join(' ')}>
       {!hideAuthor && <span className="board-meta-author">{post.authorName}</span>}
@@ -190,7 +193,9 @@ export function BoardPostMeta({ post, date = 'short', comments, hideAuthor, now,
         {date === 'full' ? boardDateTime(post.createdAt) : boardDate(post.createdAt, now)}
       </time>
       <span>조회 {formatNumber(post.views)}</span>
-      <span>추천 {formatNumber(post.recommends)}</span>
+      <span>
+        {recommendLabel} {formatNumber(post.recommends)}
+      </span>
       {comments !== undefined && <span>댓글 {formatNumber(comments)}</span>}
     </span>
   );
@@ -213,6 +218,16 @@ export interface BoardPostTableProps {
   currentId?: number;
   /** 표 제목(스크린리더) */
   caption?: string;
+  /** 글 주소 — 기본은 게시판 보기(NW-L-BOARD-VIEW) */
+  hrefOf?: (post: BoardPost) => string;
+  /** 댓글 수 — 기본은 게시판 저장소의 댓글 */
+  commentsOf?: (post: BoardPost) => number;
+  /** 제목 앞(말머리 · 게시판 이름) */
+  leading?: (post: BoardPost) => ReactNode;
+  /** 추천 칸의 이름 @default '추천' */
+  recommendLabel?: string;
+  /** 카드 안에 놓을 때 — 좁은 화면의 두 줄 목록에서 테두리를 뺀다 */
+  plain?: boolean;
   className?: string;
 }
 
@@ -221,13 +236,26 @@ type Row = BoardPost & { isPinned: boolean };
 /** 좁을 때(이 폭 미만) 두 줄 카드 */
 const NARROW = 640;
 
-export function BoardPostTable({ posts, pinned = [], query = '', field = 'titleBody', category, currentId, caption = '글 목록', className }: BoardPostTableProps) {
+export function BoardPostTable({
+  posts,
+  pinned = [],
+  query = '',
+  field = 'titleBody',
+  category,
+  currentId,
+  caption = '글 목록',
+  hrefOf = (post) => boardHref.view(post.id, category),
+  commentsOf,
+  leading,
+  recommendLabel = '추천',
+  plain = false,
+  className,
+}: BoardPostTableProps) {
   const board = useBoard();
   const now = useNow(60_000);
   const root = useRef<HTMLDivElement>(null);
   const narrow = useElementWidth(root, 1200) < NARROW;
-  const counts = new Map<number, number>();
-  for (const comment of board.comments) if (!comment.deleted) counts.set(comment.postId, (counts.get(comment.postId) ?? 0) + 1);
+  const countOf = commentsOf ?? ((post: BoardPost) => commentCounts(board).get(post.id) ?? 0);
   const rows: Row[] = [...pinned.map((post) => ({ ...post, isPinned: true })), ...posts.map((post) => ({ ...post, isPinned: false }))];
   const titleQuery = field === 'author' ? '' : query;
   const authorQuery = field === 'author' ? query : '';
@@ -238,16 +266,17 @@ export function BoardPostTable({ posts, pinned = [], query = '', field = 'titleB
     const text = <HighlightText text={row.title} query={titleQuery.trim().split(/\s+/).filter(Boolean)} />;
     return (
       <span className="board-title">
+        {leading?.(row)}
         <a
           className="board-title-link"
-          href={boardHref.view(row.id, category)}
+          href={hrefOf(row)}
           aria-current={current ? 'page' : undefined}
           data-pinned={row.isPinned || undefined}
           data-locked={locked || undefined}
         >
           {row.isPinned ? <strong>{text}</strong> : text}
         </a>
-        <BoardTitleMarks post={row} comments={counts.get(row.id) ?? 0} now={now} />
+        <BoardTitleMarks post={row} comments={countOf(row)} now={now} />
       </span>
     );
   };
@@ -269,6 +298,7 @@ export function BoardPostTable({ posts, pinned = [], query = '', field = 'titleB
       <div ref={root} className={['board-table', className].filter(Boolean).join(' ')}>
         <List
           aria-label={caption}
+          variant={plain ? 'plain' : 'card'}
           className="board-cards"
           items={rows.map((row) => ({
             id: String(row.id) + (row.isPinned ? '-pin' : ''),
@@ -281,7 +311,7 @@ export function BoardPostTable({ posts, pinned = [], query = '', field = 'titleB
             wrapped: (
               <span className="board-card-meta">
                 <span className="board-meta-author">{author(row)}</span>
-                <BoardPostMeta post={row} hideAuthor now={now} />
+                <BoardPostMeta post={row} hideAuthor recommendLabel={recommendLabel} now={now} />
               </span>
             ),
           }))}
@@ -295,7 +325,7 @@ export function BoardPostTable({ posts, pinned = [], query = '', field = 'titleB
     { key: 'author', label: '글쓴이', width: 112, render: (_, row) => author(row) },
     { key: 'createdAt', label: '작성일', width: 92, align: 'center', render: (_, row) => <time dateTime={new Date(row.createdAt).toISOString()}>{boardDate(row.createdAt, now)}</time> },
     { key: 'views', label: '조회', width: 72, align: 'right', render: (_, row) => formatNumber(row.views) },
-    { key: 'recommends', label: '추천', width: 72, align: 'right', render: (_, row) => formatNumber(row.recommends) },
+    { key: 'recommends', label: recommendLabel, width: 72, align: 'right', render: (_, row) => formatNumber(row.recommends) },
   ];
   return (
     <div ref={root} className={['board-table', className].filter(Boolean).join(' ')}>

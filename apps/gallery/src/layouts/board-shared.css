@@ -68,12 +68,15 @@
 }
 
 /* ---- Title marks ---------------------------------------------------------------------- */
+/* 글처럼 흐른다 — 제목이 두 줄이 되어도 표시가 마지막 글자 바로 뒤에 붙는다 */
 .board-title {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 2px 6px;
   min-width: 0;
+}
+.board-title > :not(:last-child) {
+  margin-inline-end: 6px;
+}
+.board-title > .board-marks {
+  vertical-align: middle;
 }
 .board-title-link {
   min-width: 0;
@@ -82,10 +85,11 @@
   overflow-wrap: anywhere;
   text-decoration: none;
 }
-.board-title-link:visited:not([data-pinned]) {
+.board-title-link:visited:not([data-pinned], [aria-current]) {
   color: var(--nw-ink-muted);
 }
 .board-title-link[aria-current='page'] {
+  color: var(--nw-ink);
   font-weight: var(--nw-weight-strong);
 }
 .board-title-link[data-locked] {
@@ -157,6 +161,9 @@
 }
 .board-row-pinned {
   background: color-mix(in srgb, var(--nw-ink) 4%, transparent);
+}
+.board-row-current {
+  background: var(--nw-selected-soft);
 }
 .board-current {
   display: inline-flex;
