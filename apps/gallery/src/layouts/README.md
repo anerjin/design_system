@@ -485,7 +485,8 @@ Every one keeps its data in memory for the mounted example and contacts no servi
   gray tones (`--nw-tone-n-soft`) and joined with arrows (connector tool: drag item to item; or select two →
   잇기). Marquee and Shift selection, duplicate, bring to front, delete, 100-step undo/redo (snapshots in
   `whiteboard-model.ts`, pure). Pan with the hand tool, Space + drag, middle button or the wheel;
-  Ctrl/⌘ + wheel zooms at the cursor; + − 0 and Shift+1 (fit). Keyboard only: items are buttons in the
+  Ctrl/⌘ + wheel zooms at the cursor; + − 0 and Shift+1 (fit). Two fingers pan and zoom, here and on the
+  presentation, workflow and image editor canvases (`useCanvasTouch` in `shared/canvas.ts`). Keyboard only: items are buttons in the
   Tab order, arrows nudge, Enter/F2 edits, Delete removes, and a shape tool pressed with the keyboard
   places the shape in the middle. A side list mirrors the board as text (picking one reveals and focuses
   it). Collaborator cursors are decoration. Below 720px the list opens over the canvas.
@@ -518,7 +519,7 @@ Every one keeps its data in memory for the mounted example and contacts no servi
   drawn in code (`image-editor-art.ts`); your own opens by picking, dropping or pasting and stays in the browser (up to
   30MB, the long side shrunk to 2560px). Keys: V H C B E T U tools, [ ] brush size, arrows move (Shift ×10), Alt+arrows
   resize the crop box, the brush moves with arrows and paints with Shift+arrows, Enter places or crops, PageUp/PageDown
-  pick a layer,  compares, ?. `image-editor-model.test.mjs`. Below 1000px the side column is a Drawer; below 760px the
+  pick a layer, `` compares, ?. `image-editor-model.test.mjs`. Below 1000px the side column is a Drawer; below 760px the
   tools move to the bottom and zoom goes into the ⋯ menu.
 - **자동화 워크플로** (`WorkflowLayout`, `workflow-model.ts` · `-steps.ts` · `-canvas.tsx` · `-settings.tsx` · `-runs.tsx` ·
   `-list.tsx`): trigger → action, condition, wait and code steps joined on a dot-grid canvas. Drag a step from the list
