@@ -189,13 +189,13 @@ function StayDetail({ stay }: { stay: Stay }) {
                 <h1 ref={headingRef} tabIndex={-1}>
                   {stay.title}
                 </h1>
-                <p className="stay-detail-meta">
+                <div className="stay-detail-meta">
                   <ListingRating value={stay.rating} count={stay.reviews} />
                   <span>
                     {type.label} · {regionLabel(stay.region)} {stay.area}
                   </span>
                   {stay.host.trusted && <Badge size="sm">믿고 묵는 호스트</Badge>}
-                </p>
+                </div>
               </div>
               <div className="stay-detail-actions">
                 <Button size="sm" variant="surface" leftIcon={<Icon name="share-2" size={14} />} onClick={share}>

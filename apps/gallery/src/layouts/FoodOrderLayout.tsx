@@ -204,11 +204,11 @@ export function FoodOrderLayout() {
                 <div className="food-order-store-title">
                   <div>
                     <h1>{STORE.name}</h1>
-                    <p className="food-order-meta">
+                    <div className="food-order-meta">
                       <Rating variant="score" size="sm" value={STORE.rating} count={STORE.reviews} />
                       <span>{STORE.category}</span>
                       <span>{STORE.distance}</span>
-                    </p>
+                    </div>
                   </div>
                   <div className="food-order-store-actions">
                     <Button size="sm" variant="surface" shape="circle" pressed={liked} aria-label="가게 찜" onClick={() => setLiked((on) => !on)}>
