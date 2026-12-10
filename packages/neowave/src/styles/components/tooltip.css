@@ -9,6 +9,10 @@
  * a short shift and a light blur) on --nw-spring-pop. Hover waits --_delay before
  * opening so passing the pointer over a toolbar does not flash tips; keyboard focus
  * and .is-open open at once. Closing is quicker (instant) and never delayed.
+ *
+ * Layer: --nw-z-tooltip sits above sticky bars and below every popup, so the tip of a neighbouring
+ * button never covers an open menu. Inside a popup, drawer or dialog the tip is in that surface's
+ * own stacking context and shows as usual. A trigger whose own popup is open hides its tip.
  */
 @layer components {
   .nw-tooltip {
@@ -97,6 +101,16 @@
   /* Keyboard focus and controlled opening skip the hover delay */
   :is(.nw-tooltip:has(:focus-visible), .nw-tooltip.is-open) {
     --_delay: 0s;
+  }
+
+  /* The trigger's own popup is open (aria-haspopup + aria-expanded): the tip steps aside.
+     Plain aria-expanded toggles (a side panel button) keep theirs, and so does .is-open. */
+  .nw-tooltip:not(.is-open):is([aria-haspopup][aria-expanded='true'], :has([aria-haspopup][aria-expanded='true'])) > .nw-tooltip__content,
+  .nw-tooltip:not(.is-open):is([aria-haspopup][aria-expanded='true'], :has([aria-haspopup][aria-expanded='true']))[data-tip]::before,
+  .nw-tooltip:not(.is-open):is([aria-haspopup][aria-expanded='true'], :has([aria-haspopup][aria-expanded='true']))::after {
+    visibility: hidden;
+    opacity: 0;
+    transition-delay: 0s;
   }
 
   /* ---- Placement ------------------------------------------------------ */

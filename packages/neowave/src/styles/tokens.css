@@ -425,11 +425,11 @@
 
     /* Layering */
     --nw-z-sticky: 40;
+    --nw-z-tooltip: 45; /* under every popup: a neighbour's tip must not cover an open menu */
     --nw-z-dropdown: 50;
     --nw-z-overlay: 90;
     --nw-z-modal: 100;
     --nw-z-toast: 110;
-    --nw-z-tooltip: 120;
   }
 }
 

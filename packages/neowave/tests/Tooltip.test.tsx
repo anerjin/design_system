@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { useState } from 'react';
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
@@ -122,3 +124,11 @@ describe('Tooltip — manual', () => {
   });
 });
 
+describe('Tooltip — 열린 메뉴를 가리지 않는다', () => {
+  it('툴팁 층은 고정 머리줄보다 위, 메뉴 · 서랍 · 대화상자 · 알림보다 아래다', () => {
+    const tokens = readFileSync(resolve(__dirname, '../src/styles/tokens.css'), 'utf8');
+    const z = (name: string) => parseInt(tokens.split(`--nw-z-${name}:`)[1], 10);
+    expect(z('tooltip')).toBeGreaterThan(z('sticky'));
+    for (const layer of ['dropdown', 'overlay', 'modal', 'toast']) expect(z('tooltip')).toBeLessThan(z(layer));
+  });
+});
