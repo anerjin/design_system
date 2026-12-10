@@ -99,7 +99,7 @@ export function PresentationSlides({ deck, current, strip, idPrefix, listRef, on
       event.preventDefault();
       event.stopPropagation();
       onDelete(id);
-    } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'd') {
+    } else if ((event.ctrlKey || event.metaKey) && event.code === 'KeyD') {
       event.preventDefault();
       event.stopPropagation();
       onDuplicate(id);

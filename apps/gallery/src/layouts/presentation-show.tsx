@@ -108,14 +108,14 @@ export function PresentationShow({ deck, start, presenter: startPresenter, onClo
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     const onButton = Boolean((event.target as HTMLElement).closest('button'));
     if (onButton && (event.key === 'Enter' || event.key === ' ')) return;
-    const key = event.key.toLowerCase();
-    if (['arrowright', 'arrowdown', 'pagedown', ' ', 'enter'].includes(key)) go(at.index + 1);
-    else if (['arrowleft', 'arrowup', 'pageup', 'backspace'].includes(key)) go(at.index - 1);
-    else if (key === 'home') go(0);
-    else if (key === 'end') go(slides.length - 1);
-    else if (key === 's') togglePresenter();
-    else if (key === 'f') toggleFull();
-    else if (key === 'b' || key === '.') setBlack(!black);
+    const { key, code } = event; // 글자 키는 자리(code)로 — 한글 자판에서도 같은 키
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(key)) go(at.index + 1);
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(key)) go(at.index - 1);
+    else if (key === 'Home') go(0);
+    else if (key === 'End') go(slides.length - 1);
+    else if (code === 'KeyS') togglePresenter();
+    else if (code === 'KeyF') toggleFull();
+    else if (code === 'KeyB' || key === '.') setBlack(!black);
     else return;
     event.preventDefault();
   };

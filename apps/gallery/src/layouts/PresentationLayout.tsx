@@ -349,29 +349,29 @@ export function PresentationLayout() {
     const target = event.target as HTMLElement;
     const inCanvas = Boolean(viewportRef.current?.contains(target)) && !target.closest('[data-ui]');
     const mod = event.ctrlKey || event.metaKey;
-    const key = event.key.toLowerCase();
+    const { code } = event; // 글자 키는 자리로 — 한글 자판에서도 같은 키
 
     if (mod) {
-      if (key === 'z') {
+      if (code === 'KeyZ') {
         event.preventDefault();
         if (event.shiftKey) doRedo();
         else doUndo();
-      } else if (key === 'y') {
+      } else if (code === 'KeyY') {
         event.preventDefault();
         doRedo();
-      } else if (key === 'd' && selected.length) {
+      } else if (code === 'KeyD' && selected.length) {
         event.preventDefault();
         paste(selectedElements, '복제');
-      } else if (key === 'a' && inCanvas) {
+      } else if (code === 'KeyA' && inCanvas) {
         event.preventDefault();
         setSelected(slide.elements.map((element) => element.id));
         announce(`${slide.elements.length}개를 모두 골랐어요.`);
-      } else if ((key === 'c' || key === 'x') && inCanvas && selected.length) {
+      } else if ((code === 'KeyC' || code === 'KeyX') && inCanvas && selected.length) {
         event.preventDefault();
         clipboard.current = selectedElements;
-        if (key === 'x') remove(selected);
+        if (code === 'KeyX') remove(selected);
         else announce(`${selected.length}개를 복사했어요.`);
-      } else if (key === 'v' && clipboard.current.length) {
+      } else if (code === 'KeyV' && clipboard.current.length) {
         // 목록에서 다른 장을 고른 뒤에도 붙는다
         event.preventDefault();
         paste(clipboard.current, '붙여넣기');
@@ -390,7 +390,7 @@ export function PresentationLayout() {
       step(event.key === 'PageDown' ? 1 : -1);
       return;
     }
-    if (event.shiftKey && (event.code === 'Digit1' || event.key === '!')) {
+    if (event.shiftKey && (code === 'Digit1' || event.key === '!')) {
       event.preventDefault();
       fit();
       return;
@@ -401,15 +401,16 @@ export function PresentationLayout() {
       '=': () => zoomTo(view.zoom * 1.25),
       '-': () => zoomTo(view.zoom / 1.25),
       '0': () => zoomTo(1),
-      t: addText,
-      r: () => addShape('rect'),
-      o: () => addShape('ellipse'),
-      n: () => addSlide('body'),
-      p: () => startShow('current'),
+      KeyT: addText,
+      KeyR: () => addShape('rect'),
+      KeyO: () => addShape('ellipse'),
+      KeyN: () => addSlide('body'),
+      KeyP: () => startShow('current'),
     };
-    if (global[key] && (key === '?' || key === '+' || !event.shiftKey)) {
+    const action = global[event.key] ?? (event.shiftKey ? undefined : global[code]);
+    if (action) {
       event.preventDefault();
-      global[key]();
+      action();
       return;
     }
     if (!inCanvas) return;
