@@ -53,6 +53,7 @@ gallery toolbar and preview container. Without a page ID the first layout (the l
 | 도구 · 편집기 | `NW-L-CODE-START` | 코드 편집 시작 | `CodeStartLayout.tsx`, `code-start-*.ts(x)`, `code-start.css` |
 | 도구 · 편집기 | `NW-L-SPREADSHEET` | 스프레드시트 | `SpreadsheetLayout.tsx`, `spreadsheet-model.ts`, `spreadsheet-grid.tsx`, `spreadsheet.css` |
 | 도구 · 편집기 | `NW-L-FORM-BUILDER` | 폼 빌더 | `FormBuilderLayout.tsx`, `form-builder-model.ts`, `form-builder-panel.tsx`, `form-builder.css` |
+| 도구 · 편집기 | `NW-L-PRESENTATION` | 프레젠테이션 | `PresentationLayout.tsx`, `presentation-model.ts`, `presentation-data.ts`, `presentation-slide.tsx`, `presentation-canvas.tsx`, `presentation-panels.tsx`, `presentation-inspector.tsx`, `presentation-show.tsx`, `presentation.css` (+ 편집기 공용, `video-editor-art` 장면 그림) |
 | 도구 · 작업 공간 | `NW-L-THREE-COLUMN` | 3단 레이아웃 | `ThreeColumnLayout.tsx`, `LayoutOptions.tsx`, `LayoutChat.tsx`, `ChatModelPicker.tsx`, `use*.ts`, `three-column.css`, `layout-chat.css`, `chat-model-picker.css` |
 | 도구 · 작업 공간 | `NW-L-WHITEBOARD` | 화이트보드 | `WhiteboardLayout.tsx`, `whiteboard-model.ts`, `whiteboard-canvas.tsx`, `whiteboard-panels.tsx`, `whiteboard.css` |
 | 도구 · 작업 공간 | `NW-L-NOTES` | 메모 | `NotesLayout.tsx`, `notes-data.ts`, `notes-editor.tsx`, `notes.css` |
@@ -484,6 +485,27 @@ Every one keeps its data in memory for the mounted example and contacts no servi
   Tab order, arrows nudge, Enter/F2 edits, Delete removes, and a shape tool pressed with the keyboard
   places the shape in the middle. A side list mirrors the board as text (picking one reveals and focuses
   it). Collaborator cursors are decoration. Below 720px the list opens over the canvas.
+- **편집기 공용** — pieces the canvas editors share (whiteboard, presentation, workflow, video editor). Use them
+  before writing a local one: `editor-bar.tsx` (`EditorBar`: icon, editable title, status, undo/redo, actions; wrap
+  button text in `.editor-bar-label` to hide it below 560px), `canvas-bar.tsx` (`CanvasBar` floating tool bar,
+  `dock="bottom"`; menus inside it are `Popover`, because `Dropdown` is not portaled and gets clipped),
+  `inspector.tsx` (`InspectorSection` · `InspectorRange` · `InspectorField` · `InspectorPair`), `transform-box.tsx`
+  (`TransformBox` selection frame with eight `data-handle` handles, `GuideLines`), core `ZoomControl`, and the math in
+  `shared/canvas` · `shared/transform` · `shared/history`. Anything floating on the canvas carries `data-ui` so the
+  canvas ignores its pointer events. Do not set `isolation: isolate` on a layout root that holds a `Drawer`: the
+  drawer header slides under the gallery header. Isolate the canvas pane instead.
+- **프레젠테이션** (`PresentationLayout`, `presentation-model.ts` · `-slide.tsx` · `-canvas.tsx` · `-panels.tsx` ·
+  `-inspector.tsx` · `-show.tsx`): slides are always 1280 × 720 and `SlideView` scales them for thumbnails, the canvas
+  and the show. The slide list adds from seven templates, reorders by dragging or Ctrl+↑↓, duplicates (Ctrl+D), hides
+  and deletes (the last slide stays). Text, shapes, pictures (`SceneArt`) and bar/line/donut charts move with snap
+  guides (Alt turns them off), resize from eight handles (Shift keeps the ratio; pictures the other way round), select
+  by Shift or marquee, align, distribute, reorder, copy/cut/paste across slides. Double click or Enter edits text in
+  place and the box grows to fit. With nothing selected the inspector edits the slide (background, transition, hidden)
+  and the deck's light/dark paper, which is independent of the gallery theme. Speaker notes estimate the talk time.
+  발표 (P) opens a full-window `<dialog>`: audience view (the bar hides when the pointer rests, click or swipe) and
+  presenter view (next slide, notes, timer, clock) — → ← Home End, S, B, F, Esc; hidden slides are skipped and closing
+  returns to the last slide shown. 100-step undo, JSON and notes export. `presentation-model.test.mjs`. Below 1080px the
+  inspector is a Drawer; below 760px the slide list becomes a strip under the canvas and the notes start closed.
 - **메모** (`NotesLayout`, `notes-data.ts` · `notes-editor.tsx`): folders, pinned and tags (core Menu) → a note
   list (search across title, body and #tags, sort, pinned first, one-tab-stop listbox with ↑↓ Home/End) → an
   editor (folder, pin, title, tags, a formatting toolbar and Ctrl+B/I/K from `shared/textFormat`, Enter
@@ -501,6 +523,7 @@ Every one keeps its data in memory for the mounted example and contacts no servi
   `calendar-app-model.ts`, pure, `calendar-app-model.test.mjs`). Keyboard: month cells move with arrows, PageUp/Down,
   Home/End, Enter opens the day; events move 15 min (↑↓, Shift 1 h), a day (←→), resize (Alt+↑↓), delete; T, M/W/D, N,
   ?. A short first load, a holiday calendar that fails once (retry), and empty states for a quiet day or no calendars.
+  Below 900px the left column is a Drawer; below 640px the week scrolls sideways and month chips become color bars.
 - **스프레드시트** (`SpreadsheetLayout`, `spreadsheet-model.ts` · `spreadsheet-grid.tsx`): a 50 × 12 grid with a sticky header
   row, row numbers and an optional frozen first row; a formula bar (name box jumps to B3 / A1:C5, fx shows the raw input) and a
   status bar (sum · average · count of the range, the active cell's error explained). One input floats over the active cell
@@ -525,7 +548,6 @@ Every one keeps its data in memory for the mounted example and contacts no servi
   changed question — shown on cards and fields; 게시하기 jumps to the first one. Publishing (settings → in progress → share link +
   embed code with copy) marks 게시됨; later edits show 게시 안 한 변경 → 변경 게시. Below 1080px the panel opens in a Drawer,
   below 720px the palette becomes the 문항 추가 menu.
-  Below 900px the left column is a Drawer; below 640px the week scrolls sideways and month chips become color bars.
 - **팀 메신저** (`TeamChatLayout`): workspace rail, channel and DM sidebar (unread, mentions,
   presence), grouped messages with markdown-style formatting, reactions, pins, search,
   a thread panel, a composer with formatting, @mention completion, attachments and
