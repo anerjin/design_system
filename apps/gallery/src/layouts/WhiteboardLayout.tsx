@@ -230,7 +230,7 @@ export function WhiteboardLayout() {
 
   /* ---- 키보드 ------------------------------------------------------------ */
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+    if (event.nativeEvent.isComposing || event.keyCode === 229 || help || clearing) return;
     if (isTypingTarget(event.target)) return;
     const target = event.target as HTMLElement;
     const inCanvas = Boolean(viewportRef.current?.contains(target));
@@ -262,7 +262,8 @@ export function WhiteboardLayout() {
     }
     if (mod || event.altKey) return;
 
-    if (event.key === ' ' && inCanvas) {
+    // 캔버스 위에 뜬 버튼(선택 막대 · 빈 보드 안내)은 Space로 눌리게 둔다
+    if (event.key === ' ' && inCanvas && !target.closest('[data-ui]')) {
       event.preventDefault();
       setSpaceDown(true);
       return;

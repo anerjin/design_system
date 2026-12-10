@@ -32,7 +32,9 @@ type Drag =
   | { kind: 'marquee'; wx: number; wy: number; base: string[] }
   | { kind: 'create'; wx: number; wy: number; shape: ShapeKind }
   | { kind: 'resize'; sx: number; sy: number; id: string; start: Rect }
-  | { kind: 'link'; from: string };
+  | { kind: 'link'; from: string }
+  /** 누르기만 — Shift로 고른 것에서 뺐을 때. 이어서 오는 포커스가 다시 고르지 않게 */
+  | { kind: 'press' };
 
 type Preview =
   | { kind: 'move'; dx: number; dy: number; ids: string[] }
@@ -168,7 +170,7 @@ export function WhiteboardCanvas({
       if (event.shiftKey) next = selected.includes(id) ? selected.filter((key) => key !== id) : [...selected, id];
       else if (!selected.includes(id)) next = [id];
       onSelect(next);
-      if (next.includes(id)) drag.current = { kind: 'move', sx, sy, ids: next };
+      drag.current = next.includes(id) ? { kind: 'move', sx, sy, ids: next } : { kind: 'press' };
       return;
     }
     // 빈 곳 — 범위 선택. 누른 자리로 포커스가 가지 않게(키보드 단축키가 계속 캔버스에 닿게)
@@ -349,7 +351,7 @@ export function WhiteboardCanvas({
               aria-pressed={isSelected}
               aria-describedby={hintId}
               onFocus={() => {
-                if (!selected.includes(item.id)) onSelect([item.id]);
+                if (!selected.includes(item.id) && !drag.current) onSelect([item.id]);
               }}
             >
               {(item.kind === 'ellipse' || item.kind === 'diamond') && (
