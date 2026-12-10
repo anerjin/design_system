@@ -12,8 +12,8 @@ export const communityHref = {
   main: () => layoutPage('NW-L-COMMUNITY-MAIN'),
   /** 게시판 · 모아 보기. 'all'은 주소에 쓰지 않는다 */
   list: (scope: CommunityScope = 'all', q?: string) => layoutPage('NW-L-COMMUNITY-SUB', { board: scope === 'all' ? null : scope, q }),
-  /** 글 — 어느 목록에서 왔는지 함께 */
-  post: (id: number, scope: CommunityScope = 'all') => layoutPage('NW-L-COMMUNITY-SUB', { board: scope === 'all' ? null : scope, post: id }),
+  /** 글 — 어느 목록 · 검색에서 왔는지 함께(목록으로 돌아갈 때 그대로) */
+  post: (id: number, scope: CommunityScope = 'all', q?: string) => layoutPage('NW-L-COMMUNITY-SUB', { board: scope === 'all' ? null : scope, q, post: id }),
 };
 
 /** 글쓰기 대화상자 — editId가 있으면 고치기 */
@@ -68,8 +68,12 @@ const patch = (id: number, change: (post: CommunityPost) => Partial<CommunityPos
 
 export type CommunityPostInput = Pick<CommunityPost, 'boardId' | 'head' | 'title' | 'body'>;
 
+// 지운 글의 번호는 다시 쓰지 않는다 — 그 주소가 다른 글을 열지 않게
+let lastId = Math.max(...posts.map((post) => post.id));
+
 export function createPost(input: CommunityPostInput): number {
-  const id = Math.max(...state.posts.map((post) => post.id)) + 1;
+  lastId += 1;
+  const id = lastId;
   const post: CommunityPost = {
     ...input,
     id,

@@ -2,6 +2,7 @@ import './community-shared.css';
 import { useId, useRef, useState, type FormEvent, type ReactNode, type Ref } from 'react';
 import { Avatar, Badge, Button, Card, FieldsetHint, HighlightText, Icon, IconTile, Input, Label, Link, List, Modal, Radio, RadioGroup, Select, Textarea } from '@neowave/core';
 import { compactNumber, formatNumber } from '../shared/format';
+import { hashParam } from '../shared/hash';
 import { notify } from '../shared/toast';
 import { relativeTime, useNow } from '../shared/time';
 import { PollModule } from '../modules/PollModule';
@@ -10,7 +11,7 @@ import { BoardTitleMarks } from './board-shared';
 import { ListingCard } from './listing-card';
 import { SiteFrame } from './site-frame';
 import { ThumbArt } from './thumb-art';
-import { BOARDS, COMMUNITY_NAME, boardOf, commentsIn, excerptOf, personOf, type BoardId, type CommunityPost, type CommunityScope } from './community-data';
+import { BOARDS, COMMUNITY_NAME, boardOf, commentsIn, excerptOf, isBoardId, personOf, type BoardId, type CommunityPost, type CommunityScope } from './community-data';
 import {
   POLL,
   closeWrite,
@@ -247,7 +248,7 @@ export function CommunityRow({ post, scope, query, showBoard = false }: Communit
           <CommunitySolved post={post} />
         </span>
         <h3 className="community-row-title">
-          <a href={communityHref.post(post.id, scope)}>
+          <a href={communityHref.post(post.id, scope, query)}>
             <HighlightText text={post.title} query={query} />
           </a>
           <BoardTitleMarks post={post} now={now} />
@@ -271,7 +272,7 @@ export function CommunityRow({ post, scope, query, showBoard = false }: Communit
   );
 }
 
-export function CommunityCard({ post, scope }: { post: CommunityPost; scope?: CommunityScope }) {
+export function CommunityCard({ post, scope, query }: { post: CommunityPost; scope?: CommunityScope; query?: string }) {
   const { saved } = useCommunity();
   const now = useNow();
   return (
@@ -289,8 +290,8 @@ export function CommunityCard({ post, scope }: { post: CommunityPost; scope?: Co
           <CommunitySolved post={post} />
         </span>
       }
-      title={post.title}
-      href={communityHref.post(post.id, scope)}
+      title={<HighlightText text={post.title} query={query} />}
+      href={communityHref.post(post.id, scope, query)}
       foot={<CommunityCounts post={post} />}
     >
       <span className="community-muted">
@@ -370,6 +371,8 @@ function CommunityWriteForm({ id, writing }: { id: string; writing: CommunityWri
     closeWrite();
     if (source) {
       updatePost(source.id, input);
+      // 게시판 목록에서 읽던 글을 다른 게시판으로 옮기면 메뉴 · 위치 줄도 따라간다
+      if (boardId !== source.boardId && isBoardId(hashParam('board'))) window.location.hash = communityHref.post(source.id, boardId);
       notify.success('글을 고쳤어요.');
       return;
     }

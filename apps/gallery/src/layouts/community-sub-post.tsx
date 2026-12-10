@@ -25,6 +25,7 @@ export function CommunityPostView({ id, scope }: { id: number; scope: CommunityS
         size="lg"
         icon={<Icon name="search-x" />}
         title="글을 찾을 수 없어요"
+        titleAs="h2"
         description="지워졌거나 주소가 바뀐 글이에요."
         actions={
           <Button as="a" href={communityHref.list(scope)} size="sm" variant="surface">

@@ -44,6 +44,8 @@ interface ListChoice {
   page: number;
 }
 
+const freshChoice = (scope: CommunityScope): ListChoice => ({ scope, head: '', sort: 'latest', page: 1 });
+
 const scopeInfo = (scope: CommunityScope) => (isBoardId(scope) ? boardOf(scope) : COLLECTIONS[scope]);
 
 export function CommunitySubLayout() {
@@ -54,14 +56,22 @@ export function CommunitySubLayout() {
   const queryParam = useHashParam('q') ?? '';
   const [query, setQuery] = useState(queryParam);
   const [view, setView] = useState<View>('list');
-  const [kept, setKept] = useState<ListChoice>({ scope, head: '', sort: 'latest', page: 1 });
-  const choice: ListChoice = kept.scope === scope ? kept : { scope, head: '', sort: 'latest', page: 1 };
+  const [choice, setChoice] = useState<ListChoice>(() => freshChoice(scope));
+  if (choice.scope !== scope) setChoice(freshChoice(scope));
   const bodyRef = useRef<HTMLDivElement>(null);
   const opened = useRef(postId);
   const info = scopeInfo(scope);
   const boardId = isBoardId(scope) ? scope : undefined;
 
-  useEffect(() => setQuery(queryParam), [queryParam, scope]);
+  useEffect(() => setQuery(queryParam), [queryParam]);
+  // 검색어는 주소에도 — 글을 읽고 돌아오거나 새로 고쳐도 남는다. 입력할 때마다 뒤로 가기가 쌓이지 않게 주소만 바꾼다
+  const search = (value: string) => {
+    setQuery(value);
+    setChoice((now) => ({ ...now, page: 1 }));
+    const href = communityHref.list(scope, value);
+    if (postId) window.location.hash = href; // 글을 읽다 검색하면 목록으로
+    else window.history.replaceState(window.history.state, '', href);
+  };
   // 다른 글 · 게시판으로 옮기면 맨 위부터. 누른 것이 사라졌으면(글 지우기 · 위치 줄) 새 화면의 제목으로 포커스
   useEffect(() => {
     const body = bodyRef.current;
@@ -80,15 +90,7 @@ export function CommunitySubLayout() {
       current={scope === 'hot' ? 'hot' : scope === 'saved' ? 'saved' : 'boards'}
       boardId={boardId}
       bodyRef={bodyRef}
-      search={{
-        value: query,
-        onChange: (value) => {
-          setQuery(value);
-          setKept({ ...choice, page: 1 });
-          // 글을 읽다 검색하면 목록으로
-          if (postId) window.location.hash = communityHref.list(scope, value);
-        },
-      }}
+      search={{ value: query, onChange: search }}
     >
       <div className="community-sub">
         <div className="community-sub-grid">
@@ -99,7 +101,7 @@ export function CommunitySubLayout() {
               items={[
                 { id: 'home', label: '홈', href: communityHref.main() },
                 ...(scope === 'all' ? [] : [{ id: 'boards', label: '게시판', href: communityHref.list() }]),
-                postId ? { id: 'scope', label: info.name, href: communityHref.list(scope) } : { id: 'scope', label: info.name },
+                postId ? { id: 'scope', label: info.name, href: communityHref.list(scope, query) } : { id: 'scope', label: info.name },
                 ...(postId ? [{ id: 'post', label: '글 보기' }] : []),
               ]}
             />
@@ -108,9 +110,9 @@ export function CommunitySubLayout() {
             ) : (
               <CommunityList
                 choice={choice}
-                onChoiceChange={(next) => setKept({ ...choice, page: 1, ...next })}
+                onChoiceChange={(next) => setChoice((now) => ({ ...now, page: 1, ...next }))}
                 query={query}
-                onQueryChange={setQuery}
+                onQueryChange={search}
                 view={view}
                 onViewChange={setView}
               />
@@ -296,7 +298,10 @@ function CommunityList({ choice, onChoiceChange, query, onQueryChange, view, onV
         <Select size="sm" aria-label="정렬" value={sort} options={SORTS} onChange={(event) => onChoiceChange({ sort: event.target.value as CommunitySort })} />
       </FilterBar>
 
-      <section className="community-sub-list" aria-label={`${info.name} 글 목록`}>
+      <section className="community-sub-list" aria-labelledby={`${uid}-list`}>
+        <h2 id={`${uid}-list`} className="nw-sr-only">
+          {info.name} 글 목록
+        </h2>
         {board && count}
         {shown.length === 0 ? (
           <CommunityEmpty scope={scope} filtered={!!words || !!head} onReset={reset} />
@@ -314,7 +319,7 @@ function CommunityList({ choice, onChoiceChange, query, onQueryChange, view, onV
           <ul key={`${head}-${sort}-${current}`} className="community-sub-cards">
             {shown.map((post, index) => (
               <li key={post.id} style={{ '--i': index } as CSSProperties}>
-                <CommunityCard post={post} scope={scope} />
+                <CommunityCard post={post} scope={scope} query={words} />
               </li>
             ))}
           </ul>
