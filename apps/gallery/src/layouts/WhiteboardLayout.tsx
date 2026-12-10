@@ -127,8 +127,8 @@ export function WhiteboardLayout() {
   }, []);
 
   const onCommit = useCallback(
-    (next: Board, label: string, message?: string) => {
-      history.commit(next, label);
+    (next: Board, label: string, message?: string, merge?: string) => {
+      history.commit(next, label, { merge });
       if (message) announce(message);
     },
     [announce, history.commit],
@@ -169,7 +169,8 @@ export function WhiteboardLayout() {
   };
   const nudge = (ids: string[], dx: number, dy: number) => {
     if (!ids.length) return;
-    onCommit(moveItems(board, ids, dx, dy), '옮기기');
+    // 화살표를 이어서 누르면 되돌리기 한 단계
+    onCommit(moveItems(board, ids, dx, dy), '옮기기', undefined, `nudge:${ids.join()}`);
   };
 
   /** 화면 가운데에 놓기 — 키보드로 도형 도구를 누르거나 빈 보드에서 */
@@ -215,16 +216,23 @@ export function WhiteboardLayout() {
     focusItem(id);
   };
 
+  /** 포커스가 있던 개체가 되돌리기로 사라지면 캔버스로 — 이어서 누르는 단축키가 먹게 */
+  const keepFocus = () =>
+    requestAnimationFrame(() => {
+      if (document.activeElement === document.body) viewportRef.current?.focus({ preventScroll: true });
+    });
   const doUndo = () => {
     const label = history.undo();
     if (!label) return;
     setEditing(null);
+    keepFocus();
     announce(`되돌렸어요 — ${label}`);
   };
   const doRedo = () => {
     const label = history.redo();
     if (!label) return;
     setEditing(null);
+    keepFocus();
     announce(`다시 했어요 — ${label}`);
   };
 
