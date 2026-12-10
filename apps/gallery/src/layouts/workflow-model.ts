@@ -35,9 +35,9 @@ export interface Flow {
 export type NewId = (prefix: string) => string;
 
 export const NODE_W = 240;
-export const NODE_H = 76;
+export const NODE_H = 64;
 export const GAP_X = 40;
-export const GAP_Y = 68;
+export const GAP_Y = 56;
 export const COL = NODE_W + GAP_X;
 export const ROW = NODE_H + GAP_Y;
 export const GRID = 8;

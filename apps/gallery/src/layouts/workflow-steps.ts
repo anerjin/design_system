@@ -131,14 +131,17 @@ const FORMS: Record<string, readonly Sample[]> = {
 
 const num = (text: string) => Number(text.replace(/,/g, ''));
 
-/** 조건 연산 — 값이 필요 없는 것은 unary */
-export const OPERATORS: readonly (Option & { unary?: boolean; test: (a: string, b: string) => boolean | null })[] = [
-  { value: 'is', label: '같으면', test: (a, b) => a === b },
-  { value: 'not', label: '다르면', test: (a, b) => a !== b },
-  { value: 'has', label: '포함하면', test: (a, b) => a.includes(b) },
-  { value: 'gt', label: '보다 크면', test: (a, b) => (a.trim() && !Number.isNaN(num(a)) && !Number.isNaN(num(b)) ? num(a) > num(b) : null) },
-  { value: 'lt', label: '보다 작으면', test: (a, b) => (a.trim() && !Number.isNaN(num(a)) && !Number.isNaN(num(b)) ? num(a) < num(b) : null) },
-  { value: 'empty', label: '비어 있으면', unary: true, test: (a) => a.trim() === '' },
+const compare = (a: string, b: string, test: (a: number, b: number) => boolean) =>
+  a.trim() && b.trim() && !Number.isNaN(num(a)) && !Number.isNaN(num(b)) ? test(num(a), num(b)) : null;
+
+/** 조건 연산 — phrase는 카드에 보이는 말, 값이 필요 없는 것은 unary. test가 null이면 비교할 수 없는 값 */
+export const OPERATORS: readonly (Option & { unary?: boolean; phrase: (right: string) => string; test: (a: string, b: string) => boolean | null })[] = [
+  { value: 'is', label: '같으면', phrase: (right) => `${josa(right, '과/와')} 같으면`, test: (a, b) => a === b },
+  { value: 'not', label: '다르면', phrase: (right) => `${josa(right, '과/와')} 다르면`, test: (a, b) => a !== b },
+  { value: 'has', label: '포함하면', phrase: (right) => `${josa(right, '을/를')} 포함하면`, test: (a, b) => a.includes(b) },
+  { value: 'gt', label: '더 크면', phrase: (right) => `${right}보다 크면`, test: (a, b) => compare(a, b, (x, y) => x > y) },
+  { value: 'lt', label: '더 작으면', phrase: (right) => `${right}보다 작으면`, test: (a, b) => compare(a, b, (x, y) => x < y) },
+  { value: 'empty', label: '비어 있으면', unary: true, phrase: () => '비어 있으면', test: (a) => a.trim() === '' },
 ];
 const operatorOf = (config: Config) => OPERATORS.find((item) => item.value === config.op) ?? OPERATORS[0];
 
@@ -358,7 +361,7 @@ export const STEPS: readonly StepDef[] = [
       { key: 'right', label: '비교할 값', kind: 'text', required: true, vars: true, when: (config) => !operatorOf(config).unary },
     ],
     initial: { left: '', op: 'is', right: '' },
-    summary: (config) => config.left && `${config.left} ${operatorOf(config).unary ? '' : `‘${config.right}’ `}${operatorOf(config).label}`,
+    summary: (config) => config.left && `${josa(config.left, '이/가')} ${operatorOf(config).phrase(`‘${config.right}’`)}`,
     outputs: () => [],
     exec: (text, payload, config) => {
       const operator = operatorOf(config);
