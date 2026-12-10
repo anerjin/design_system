@@ -83,7 +83,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 /** 이 서버가 모르는 주소면 null */
 export function serve(database: Database, request: ServerRequest, now: number): ServerReply | null {
   const url = new URL(request.url);
-  const token = Object.hasOwn(SERVERS, url.host) ? SERVERS[url.host] : undefined;
+  const token = Object.entries(SERVERS).find(([host]) => host === url.host)?.[1];
   if (token === undefined) return null;
 
   const header = (name: string) => request.headers.find(([key]) => key.toLowerCase() === name)?.[1] ?? '';
