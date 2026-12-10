@@ -169,17 +169,18 @@ function Video({ content, name }: { content: Of<'video'>; name: string }) {
         >
           <Icon name={playing ? 'pause' : 'play'} size={16} />
         </Button>
-        <Range
-          size="xs"
-          className="drive-video-seek"
-          min={0}
-          max={content.seconds}
-          step={1}
-          value={Math.floor(time)}
-          aria-label="재생 위치"
-          aria-valuetext={`${duration(Math.floor(time))} / ${duration(content.seconds)}`}
-          onChange={(event) => seek(Number(event.target.value))}
-        />
+        <div className="drive-video-seek">
+          <Range
+            size="xs"
+            min={0}
+            max={content.seconds}
+            step={1}
+            value={Math.floor(time)}
+            aria-label="재생 위치"
+            aria-valuetext={`${duration(Math.floor(time))} / ${duration(content.seconds)}`}
+            onChange={(event) => seek(Number(event.target.value))}
+          />
+        </div>
         <span className="drive-video-time">
           {duration(Math.floor(time))} / {duration(content.seconds)}
         </span>

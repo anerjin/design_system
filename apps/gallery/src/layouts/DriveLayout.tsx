@@ -150,7 +150,7 @@ export function DriveLayout() {
   const [sharing, setSharing] = useState<string | null>(null);
   const [viewing, setViewing] = useState<{ id: string; ids: readonly string[] } | null>(null);
   const [purging, setPurging] = useState<readonly DriveEntry[] | null>(null);
-  const [storage, setStorage] = useState<{ open: boolean; over: readonly File[] }>({ open: false, over: [] });
+  const [storage, setStorage] = useState<{ open: boolean; over: readonly File[]; into?: string }>({ open: false, over: [] });
   const [help, setHelp] = useState(false);
   const [dropping, setDropping] = useState(false);
 
@@ -349,7 +349,7 @@ export function DriveLayout() {
       const file = list[index];
       if (/\.(txt|md|csv|json|log)$/i.test(file.name) && file.size <= TEXT_LIMIT) void file.text().then((text) => (job.text = text));
     });
-    if (over.length) setStorage({ open: true, over });
+    setStorage({ open: over.length > 0, over, into });
   };
   const hasFiles = (event: DragEvent) => event.dataTransfer.types.includes('Files');
   const onDropFiles = (event: DragEvent) => {
@@ -1139,6 +1139,7 @@ export function DriveLayout() {
           change('휴지통에 넣기', (current, context) => trashEntries(current, context, ids), `${josa(nameOf(ids), '을/를')} 휴지통에 넣었어요.`);
         }}
         onEmptyTrash={() => setPurging(trashed)}
+        onRetry={() => startUpload(storage.over, storage.into ?? MY_DRIVE)}
       />
       <DrivePurgeDialog entries={purging} onClose={() => setPurging(null)} onPurge={purge} />
       <DriveHelpDialog open={help} onClose={() => setHelp(false)} />

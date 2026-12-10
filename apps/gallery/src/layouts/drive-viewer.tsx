@@ -104,9 +104,11 @@ export function DriveViewer({ entry, files, onEntry, onClose, canShare, trash, a
                     <Icon name="download" size={16} />
                   </Button>
                 </Tooltip>
-                <Button size="sm" variant="surface" disabled={!canShare} leftIcon={<Icon name="user-plus" size={14} />} onClick={() => actions.share(shown)}>
-                  공유
-                </Button>
+                <Tooltip content="공유" placement="bottom">
+                  <Button size="sm" variant="ghost" shape="circle" disabled={!canShare} aria-label="공유" onClick={() => actions.share(shown)}>
+                    <Icon name="user-plus" size={16} />
+                  </Button>
+                </Tooltip>
               </div>
             )}
           </div>

@@ -79,9 +79,11 @@ export interface DriveStorageDialogProps {
   onClose: () => void;
   onTrash: (ids: readonly string[]) => void;
   onEmptyTrash: () => void;
+  /** 공간이 생긴 뒤 못 올린 파일을 다시 올린다 */
+  onRetry: () => void;
 }
 
-export function DriveStorageDialog({ open, over, state, byId, onClose, onTrash, onEmptyTrash }: DriveStorageDialogProps) {
+export function DriveStorageDialog({ open, over, state, byId, onClose, onTrash, onEmptyTrash, onRetry }: DriveStorageDialogProps) {
   const usage = usageOf(state);
   const free = Math.max(0, QUOTA - usage.used);
   const parts = [
@@ -109,6 +111,11 @@ export function DriveStorageDialog({ open, over, state, byId, onClose, onTrash, 
           <Alert
             color="error"
             title="저장 공간이 모자라요"
+            actions={
+              <Button size="sm" variant="surface" disabled={over.every((file) => file.size > free)} onClick={onRetry}>
+                다시 올리기
+              </Button>
+            }
             description={`${over.length === 1 ? `‘${over[0].name}’` : `파일 ${over.length}개`}(${fileSize(over.reduce((sum, file) => sum + file.size, 0))})를 올리지 못했어요. 남은 공간은 ${fileSize(free)}예요.`}
           />
         )}

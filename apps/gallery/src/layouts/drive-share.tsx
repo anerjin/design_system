@@ -8,7 +8,6 @@ import {
   Button,
   CopyField,
   FieldsetHint,
-  Icon,
   IconTile,
   Input,
   Label,
@@ -170,7 +169,7 @@ export function DriveShareDialog({ entry, byId, onClose, onShare, onUnshare, onL
               const fixed = member.access === 'owner' || !!member.from;
               return {
                 id: member.person,
-                leading: <Avatar size="sm" name={person.name} />,
+                leading: <Avatar size="xs" name={person.name} />,
                 content: personLabel(member.person),
                 description: member.from ? `‘${member.from.name}’ 폴더에서 받은 권한` : person.email,
                 trailing: fixed ? (
@@ -231,11 +230,7 @@ export function DriveShareDialog({ entry, byId, onClose, onShare, onUnshare, onL
               size="sm"
               aria-label="공유 링크"
               value={`https://drive.example.com/${shown.kind === 'folder' ? 'folders' : 'files'}/${shown.id}`}
-              copyLabel={
-                <>
-                  <Icon name="link" size={14} /> 링크 복사
-                </>
-              }
+              copyLabel="링크 복사"
               onCopy={() => announce('링크를 복사했어요.')}
             />
           </section>
