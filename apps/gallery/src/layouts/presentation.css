@@ -1,0 +1,899 @@
+/* 프레젠테이션 (NW-L-PRESENTATION) — 모든 규칙은 .presentation-… 아래, 토큰만.
+ *
+ * 구성: .presentation(루트, 컨테이너 presentation)
+ *   > EditorBar
+ *   > .presentation-body   .presentation-slides(목록) | .presentation-main(캔버스 · 메모) | .presentation-side(속성)
+ * 슬라이드: .presentation-paper는 늘 1280 × 720이고 안의 글자 · 도형은 그 좌표의 px다(화면 글자 크기 규칙과 무관).
+ *   썸네일 · 발표는 .presentation-view가 폭에 맞춰 배율만 준다. 밝게 · 어둡게는 종이의 data-nw-mode가 연다.
+ * 발표: .presentation-show(<dialog>) — 청중 보기 / [data-presenter] 발표자 보기.
+ *
+ * 모션: 목록 줄은 끌 때 translate로 자리를 비키고, 장면 전환은 fade · push · zoom(거리 · scale × --nw-motion).
+ * reduced: push · zoom도 불투명도만 바뀐다.
+ */
+
+.presentation {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: max(560px, calc(100dvh - var(--shell-header, 56px) - 72px));
+  min-width: 0;
+  overflow: hidden;
+  container: presentation / inline-size;
+  background: var(--nw-canvas);
+  color: var(--nw-ink);
+  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
+}
+
+.presentation-drawer {
+  flex: 1;
+  min-height: 0;
+}
+
+.presentation-body {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+}
+
+.presentation-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.presentation-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  /* 격리는 여기만 — 루트를 격리하면 속성 서랍이 갤러리 머리 아래로 들어간다 */
+  isolation: isolate;
+  container: presentation-stage / inline-size;
+}
+
+.presentation-muted {
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  line-height: var(--nw-text-xs-leading);
+}
+
+/* ---- 슬라이드 종이 ------------------------------------------------------- */
+.presentation-view {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+}
+
+.presentation-view-scale {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 1280px;
+  height: 720px;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+.presentation-paper {
+  position: relative;
+  width: 1280px;
+  height: 720px;
+  overflow: hidden;
+  background: var(--nw-card);
+  color: var(--nw-ink);
+  text-align: start;
+}
+
+.presentation-paper[data-background='soft'] {
+  background: var(--nw-surface);
+}
+
+.presentation-paper[data-background='tint-1'] {
+  background: var(--nw-cat-1-soft);
+}
+
+.presentation-paper[data-background='tint-3'] {
+  background: var(--nw-cat-3-soft);
+}
+
+.presentation-paper[data-background='tint-5'] {
+  background: var(--nw-cat-5-soft);
+}
+
+.presentation-element {
+  position: absolute;
+}
+
+.presentation-text,
+.presentation-shape-text,
+.presentation-edit {
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  white-space: pre-wrap;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.presentation-text {
+  margin: 0;
+  padding: 0;
+}
+
+.presentation-text-empty {
+  opacity: 0.45;
+}
+
+.presentation-list {
+  list-style: none;
+}
+
+.presentation-list li {
+  position: relative;
+  min-height: 1.3em;
+  padding-inline-start: 1.1em;
+}
+
+.presentation-list li + li {
+  margin-top: 0.35em;
+}
+
+.presentation-list li:not([data-empty])::before {
+  position: absolute;
+  top: 0.52em;
+  left: 0.2em;
+  width: 0.26em;
+  height: 0.26em;
+  border-radius: var(--nw-radius-round);
+  background: currentColor;
+  content: '';
+}
+
+.presentation-shape {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: currentColor;
+}
+
+.presentation-shape-text {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  padding: 12px 20px;
+  overflow: hidden;
+}
+
+.presentation-shape-text[data-shape='triangle'] {
+  inset: 40% 18% 0;
+  padding: 0;
+}
+
+.presentation-shape-text[data-shape='arrow'] {
+  inset-inline-end: 12%;
+}
+
+.presentation-image {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+}
+
+.presentation-image[data-rounded] {
+  border-radius: 24px;
+}
+
+.presentation-chart {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.presentation-chart text {
+  fill: var(--nw-ink);
+  font-size: 22px;
+}
+
+.presentation-chart .presentation-chart-label {
+  fill: var(--nw-ink-muted);
+}
+
+.presentation-chart-value,
+.presentation-chart-percent {
+  font-weight: var(--nw-weight-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.presentation-chart-base {
+  stroke: var(--nw-line-strong);
+  stroke-width: 2;
+}
+
+.presentation-chart-line {
+  fill: none;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.presentation-chart-slice {
+  fill: none;
+}
+
+.presentation-chart-empty {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  border: 2px dashed var(--nw-line-strong);
+  border-radius: 16px;
+  color: var(--nw-ink-muted);
+  font-size: 22px;
+}
+
+/* ---- 캔버스 ------------------------------------------------------------- */
+.presentation-viewport {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--nw-canvas-grouped);
+  touch-action: none;
+  user-select: none;
+}
+
+.presentation-viewport:focus {
+  outline: none;
+}
+
+.presentation-viewport:focus-visible {
+  box-shadow: var(--nw-focus-ring-inset);
+}
+
+.presentation-viewport[data-panning],
+.presentation-viewport[data-panning] .presentation-element-edit {
+  cursor: grab;
+}
+
+.presentation-viewport[data-panning]:active,
+.presentation-viewport[data-panning]:active .presentation-element-edit {
+  cursor: grabbing;
+}
+
+.presentation-world {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 1280px;
+  height: 720px;
+  transform-origin: 0 0;
+}
+
+/* 편집할 때는 종이 밖으로 나간 개체와 손잡이도 보인다 */
+.presentation-paper-edit {
+  overflow: visible;
+  box-shadow: var(--nw-shadow-md);
+}
+
+.presentation-element-edit {
+  cursor: move;
+}
+
+.presentation-element-edit:focus {
+  outline: none;
+}
+
+.presentation-element-edit:focus-visible {
+  outline: 4px solid var(--nw-focus-color);
+  outline-offset: 4px;
+}
+
+.presentation-element-edit[data-editing] {
+  cursor: text;
+}
+
+.presentation-edit {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-family: inherit;
+  field-sizing: content;
+  min-height: 100%;
+  resize: none;
+  user-select: text;
+}
+
+.presentation-edit[data-shape] {
+  align-content: center;
+  height: 100%;
+  padding: 12px 20px;
+  field-sizing: fixed;
+}
+
+.presentation-marquee {
+  position: absolute;
+  z-index: 4;
+  border: 1px solid var(--nw-selected);
+  background: color-mix(in oklab, var(--nw-selected) 10%, transparent);
+  pointer-events: none;
+}
+
+.presentation-empty {
+  position: absolute;
+  top: calc(50% - 32px);
+  left: 50%;
+  width: min(320px, calc(100% - 32px));
+  translate: -50% -50%;
+}
+
+.presentation-zoom {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  z-index: 2;
+}
+
+/* ---- 슬라이드 목록 --------------------------------------------------------- */
+.presentation-slides {
+  display: flex;
+  flex: 0 0 208px;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--nw-canvas);
+  border-inline-end: var(--nw-divider-width) solid var(--nw-divider-color);
+}
+
+.presentation-add {
+  flex: none;
+  margin: 12px 12px 8px;
+}
+
+.presentation-slide-list {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  margin: 0;
+  padding: 4px 12px 16px;
+  overflow: auto;
+  list-style: none;
+}
+
+.presentation-slide-row {
+  position: relative;
+  flex: none;
+  transition: translate calc(var(--nw-duration-base) * var(--nw-motion)) var(--nw-ease-out);
+}
+
+.presentation-slide-row[data-dragging] {
+  z-index: 1;
+  transition: none;
+}
+
+.presentation-slide-row[data-settling] {
+  transition: none;
+}
+
+.presentation-slide-menu {
+  display: flex;
+  gap: 8px;
+}
+
+.presentation-slide-number {
+  display: flex;
+  flex: 0 0 18px;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding-top: 2px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.presentation-thumb {
+  display: block;
+  flex: none;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--nw-radius-sm);
+  background: none;
+  box-shadow: 0 0 0 1px var(--nw-line-strong);
+  cursor: pointer;
+  transition: box-shadow var(--nw-duration-fast) var(--nw-ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .presentation-thumb:hover {
+    box-shadow: 0 0 0 2px var(--nw-line-strong);
+  }
+}
+
+.presentation-thumb[aria-current] {
+  box-shadow: 0 0 0 2px var(--nw-selected);
+}
+
+.presentation-thumb:focus-visible {
+  outline: var(--nw-focus-width) solid var(--nw-focus-color);
+  outline-offset: 4px;
+}
+
+.presentation-thumb[data-hidden] .presentation-view {
+  opacity: 0.4;
+}
+
+.presentation-slide-row[data-dragging] .presentation-thumb {
+  box-shadow:
+    0 0 0 2px var(--nw-selected),
+    var(--nw-shadow-lg);
+}
+
+/* 좁은 화면 — 캔버스 아래 가로 줄 */
+.presentation-slides[data-strip] {
+  flex: none;
+  flex-direction: row;
+  align-items: center;
+  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
+  border-inline-end: 0;
+}
+
+.presentation-slides[data-strip] .presentation-add {
+  margin: 0 4px 0 12px;
+}
+
+.presentation-slides[data-strip] .presentation-slide-list {
+  flex-direction: row;
+  min-width: 0;
+  padding: 10px 12px 10px 4px;
+}
+
+.presentation-slides[data-strip] .presentation-slide-menu {
+  gap: 4px;
+}
+
+/* ---- 고르는 상자(템플릿 · 도형 · 그림 · 차트) — Popover 안이라 컨테이너 밖 ------------- */
+.presentation-templates,
+.presentation-picks {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: start;
+  gap: 6px;
+}
+
+.presentation-templates {
+  grid-template-columns: repeat(auto-fill, minmax(116px, 1fr));
+}
+
+.presentation-pick {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 4px 6px;
+  border: 0;
+  border-radius: var(--nw-radius-item);
+  background: none;
+  color: var(--nw-ink);
+  font: inherit;
+  font-size: var(--nw-text-xs);
+  cursor: pointer;
+}
+
+.presentation-pick:hover {
+  background: var(--nw-surface);
+}
+
+.presentation-pick:focus-visible {
+  outline: none;
+  box-shadow: var(--nw-focus-ring);
+}
+
+.presentation-pick-art {
+  border-radius: var(--nw-radius-xs);
+  box-shadow: 0 0 0 1px var(--nw-line);
+}
+
+.presentation-pick-icon {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 48px;
+}
+
+.presentation-pick-scene {
+  position: relative;
+  width: 84px;
+  height: 56px;
+  overflow: hidden;
+  border-radius: var(--nw-radius-xs);
+  container-type: size;
+}
+
+/* ---- 발표자 메모 ---------------------------------------------------------- */
+.presentation-notes {
+  flex: none;
+  padding: 10px 16px 14px;
+  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
+  background: var(--nw-canvas);
+}
+
+.presentation-notes-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+
+.presentation-notes-head label {
+  color: var(--nw-ink);
+  font-weight: var(--nw-weight-strong);
+}
+
+/* ---- 속성 -------------------------------------------------------------- */
+.presentation-side {
+  flex: 0 0 280px;
+  min-width: 0;
+  padding: 14px 16px 24px;
+  overflow: auto;
+  border-inline-start: var(--nw-divider-width) solid var(--nw-divider-color);
+}
+
+.presentation-inspector-head {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.presentation-inspector-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--nw-text-sm);
+  font-weight: var(--nw-weight-strong);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 문서 모드의 색 견본 — 바탕도 그 모드의 종이색 */
+.presentation-swatches {
+  padding: 10px;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-md);
+  background: var(--nw-card);
+}
+
+.presentation-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.presentation-rows {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.presentation-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 84px auto;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ---- 발표 ---------------------------------------------------------------- */
+.presentation-show {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: var(--nw-canvas);
+  color: var(--nw-ink);
+  opacity: 1;
+  transition: opacity var(--nw-duration-base) var(--nw-ease-out);
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+.presentation-show-root {
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  height: 100%;
+  container: presentation-show / inline-size;
+  background: var(--nw-canvas);
+}
+
+.presentation-show-root[data-idle] {
+  cursor: none;
+}
+
+.presentation-show-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  outline: none;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.presentation-show-frame {
+  position: relative;
+  overflow: hidden;
+}
+
+.presentation-show-under,
+.presentation-show-slide {
+  position: absolute;
+  inset: 0;
+}
+
+.presentation-show-frame {
+  --_from: 1;
+}
+
+.presentation-show-frame[data-back] {
+  --_from: -1;
+}
+
+.presentation-show-frame:is([data-transition='fade'], [data-transition='zoom']) .presentation-show-slide {
+  animation: presentation-show-in var(--nw-duration-slow) var(--nw-ease-out) both;
+}
+
+.presentation-show-frame[data-transition='zoom'] .presentation-show-slide {
+  --_scale: calc(1 - 0.12 * var(--nw-motion));
+}
+
+.presentation-show-frame[data-transition='push'] .presentation-show-slide {
+  --_fade: calc(1 * var(--nw-motion));
+  --_x: calc(100% * var(--_from) * var(--nw-motion));
+
+  animation: presentation-show-in var(--nw-duration-slow) var(--nw-ease-out-quart) both;
+}
+
+.presentation-show-frame[data-transition='push'] .presentation-show-under {
+  animation: presentation-show-out var(--nw-duration-slow) var(--nw-ease-out-quart) both;
+}
+
+@keyframes presentation-show-in {
+  from {
+    opacity: var(--_fade, 0);
+    scale: var(--_scale, 1);
+    translate: var(--_x, 0);
+  }
+}
+
+@keyframes presentation-show-out {
+  to {
+    translate: calc(-100% * var(--_from) * var(--nw-motion));
+  }
+}
+
+.presentation-show-end,
+.presentation-show-black {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-sm);
+  text-align: center;
+}
+
+.presentation-show-end strong {
+  color: var(--nw-ink);
+  font-size: var(--nw-text-2xl);
+}
+
+.presentation-show-black {
+  position: absolute;
+  inset: 0;
+  justify-content: flex-end;
+  padding-bottom: 96px;
+  background: var(--nw-canvas);
+}
+
+/* 아래 막대 — 청중 보기에서는 떠 있고 손을 멈추면 사라진다 */
+.presentation-show-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+}
+
+.presentation-show-root:not([data-presenter]) .presentation-show-bar {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  max-width: calc(100% - 16px);
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-lg);
+  background: var(--nw-card);
+  box-shadow: var(--nw-shadow-lg);
+  translate: -50% 0;
+  transition:
+    opacity var(--nw-duration-base) var(--nw-ease-out),
+    translate calc(var(--nw-duration-base) * var(--nw-motion)) var(--nw-ease-out);
+}
+
+.presentation-show-root[data-idle] .presentation-show-bar:not(:focus-within) {
+  opacity: 0;
+  translate: -50% calc(8px * var(--nw-motion));
+}
+
+.presentation-show-count {
+  min-width: 52px;
+  font-size: var(--nw-text-sm);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.presentation-show-progress {
+  flex: 1 1 96px;
+  width: 96px;
+  min-width: 0;
+  margin-inline: 8px;
+}
+
+/* 발표자 보기 */
+.presentation-show-root[data-presenter] {
+  grid-template-areas:
+    'head head'
+    'stage side'
+    'bar bar';
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) clamp(260px, 30%, 440px);
+  gap: 12px 24px;
+  padding: 16px 24px;
+}
+
+.presentation-show-root[data-presenter] .presentation-show-stage {
+  grid-area: stage;
+  place-items: start center;
+}
+
+.presentation-show-head {
+  display: flex;
+  grid-area: head;
+  align-items: center;
+  gap: 8px 20px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-sm);
+}
+
+.presentation-show-time {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.presentation-show-elapsed {
+  margin-inline-end: 8px;
+  color: var(--nw-ink);
+  font-size: var(--nw-text-3xl);
+  font-weight: var(--nw-weight-numeral);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--nw-text-3xl-leading);
+}
+
+.presentation-show-elapsed[data-paused] {
+  color: var(--nw-ink-muted);
+}
+
+.presentation-show-left {
+  flex: 1;
+  min-width: 0;
+}
+
+.presentation-show-clock {
+  white-space: nowrap;
+}
+
+.presentation-show-side {
+  display: flex;
+  flex-direction: column;
+  grid-area: side;
+  gap: 20px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.presentation-show-side h2 {
+  margin: 0 0 8px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-weight: var(--nw-weight-strong);
+}
+
+.presentation-show-next {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+}
+
+.presentation-show-notes {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.presentation-show-notes p {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  overflow: auto;
+  font-size: var(--nw-text-lg);
+  line-height: 1.65;
+}
+
+.presentation-show-notes p:focus-visible {
+  outline: none;
+  box-shadow: var(--nw-focus-ring);
+}
+
+.presentation-show-root[data-presenter] .presentation-show-bar {
+  grid-area: bar;
+  padding: 0;
+}
+
+/* ---- 좁은 컨테이너 ---------------------------------------------------------- */
+/* 아래 가운데의 넣기 막대와 겹치는 폭부터 확대 막대를 위로 */
+@container presentation-stage (width <= 680px) {
+  .presentation-zoom {
+    top: 12px;
+    right: 12px;
+    bottom: auto;
+  }
+}
+
+@container presentation-show (width <= 760px) {
+  .presentation-show-progress,
+  .presentation-show-left {
+    display: none;
+  }
+
+  .presentation-show-head {
+    justify-content: space-between;
+  }
+
+  .presentation-show-root[data-presenter] .presentation-show-bar {
+    justify-content: space-between;
+  }
+}
