@@ -57,6 +57,7 @@ gallery toolbar and preview container. Without a page ID the first layout (the l
 | 도구 · 작업 공간 | `NW-L-THREE-COLUMN` | 3단 레이아웃 | `ThreeColumnLayout.tsx`, `LayoutOptions.tsx`, `LayoutChat.tsx`, `ChatModelPicker.tsx`, `use*.ts`, `three-column.css`, `layout-chat.css`, `chat-model-picker.css` |
 | 도구 · 작업 공간 | `NW-L-WHITEBOARD` | 화이트보드 | `WhiteboardLayout.tsx`, `whiteboard-model.ts`, `whiteboard-canvas.tsx`, `whiteboard-panels.tsx`, `whiteboard.css` |
 | 도구 · 작업 공간 | `NW-L-NOTES` | 메모 | `NotesLayout.tsx`, `notes-data.ts`, `notes-editor.tsx`, `notes.css` |
+| 도구 · 작업 공간 | `NW-L-DRIVE` | 파일 드라이브 | `DriveLayout.tsx`, `drive-model.ts`, `drive-data.ts`, `drive-drag.ts`, `drive-sidebar.tsx`, `drive-files.tsx`, `drive-details.tsx`, `drive-preview.tsx`, `drive-viewer.tsx`, `drive-share.tsx`, `drive-dialogs.tsx`, `drive.css` (+ `shared/files`, `modules/file-parts`) |
 | 도구 · 일정 | `NW-L-CALENDAR` | 캘린더 | `CalendarLayout.tsx`, `calendar-app-model.ts`, `calendar-app-views.tsx`, `calendar-app-dialogs.tsx`, `calendar-app.css` |
 | 도구 · 개발·자동화 | `NW-L-WORKFLOW` | 자동화 워크플로 | `WorkflowLayout.tsx`, `workflow-model.ts`, `workflow-steps.ts`, `workflow-canvas.tsx`, `workflow-parts.tsx`, `workflow-settings.tsx`, `workflow-runs.tsx`, `workflow-list.tsx`, `workflow-dialogs.tsx`, `workflow.css` (+ 편집기 공용) |
 | 도구 · 커뮤니케이션 | `NW-L-TEAM-CHAT` | 팀 메신저 | `TeamChatLayout.tsx`, `team-chat-*.ts(x)`, `team-chat.css` |
@@ -517,6 +518,16 @@ Every one keeps its data in memory for the mounted example and contacts no servi
   Enter settings, A next step, C connect, Ctrl+D, Delete, L tidy up, Ctrl+Enter run, / search, ?. The model is pure
   (`workflow-model.test.mjs`). Below 1080px settings open in a Drawer, below 860px the step list becomes a picker dialog,
   below 640px a vertical list replaces the canvas.
+- **파일 드라이브** (`DriveLayout`, `drive-model.ts` · `-drag.ts` · `-files.tsx` · `-viewer.tsx` · `-share.tsx` · `-dialogs.tsx`):
+  folder tree, grid/table list and details. Select with click, Shift, Ctrl or a marquee from empty space; drag onto
+  folders in the list, the tree, the path or the trash. Files dropped on the screen upload (nothing leaves the browser);
+  when space runs out the storage dialog frees some and 다시 올리기 retries. Shared folders block rename, move and upload by
+  permission. Everything but permanent delete can be undone, and permanent delete clears the undo history. A viewer
+  (documents, sheets, pictures, video) and a share dialog (people, link scope). Sheets download as CSV and documents as
+  text. File kinds, names and sorting come from `shared/files`, and the upload list and name dialog from
+  `modules/file-parts` — NW-M-FILE-MANAGER uses the same ones. Keys: arrows, Enter open, Space view, Backspace up, F2, M
+  move, S star, Delete, N folder, U upload, / search, V view, I details, ?. State rules are pure (`drive-model.test.mjs`).
+  Below 1180px details and below 900px the left column are Drawers; below 560px details open as a bottom sheet.
 - **메모** (`NotesLayout`, `notes-data.ts` · `notes-editor.tsx`): folders, pinned and tags (core Menu) → a note
   list (search across title, body and #tags, sort, pinned first, one-tab-stop listbox with ↑↓ Home/End) → an
   editor (folder, pin, title, tags, a formatting toolbar and Ctrl+B/I/K from `shared/textFormat`, Enter
