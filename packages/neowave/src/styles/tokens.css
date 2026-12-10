@@ -228,7 +228,8 @@
       'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
     --nw-font-display: 'Varino', var(--nw-font-sans); /* English headlines, logo */
     --nw-font-hand: 'Caveat', cursive; /* handwritten annotations, sparingly */
-    --nw-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+    /* Malgun Gothic: Hangul in code on Windows, where plain monospace falls back to a bitmap font */
+    --nw-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'Malgun Gothic', monospace;
     --nw-weight-body: 500;
     --nw-weight-strong: 700;
     --nw-tracking-tight: -0.02em;
