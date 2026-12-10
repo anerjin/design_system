@@ -166,6 +166,7 @@ function Answer({ response }: { response: ApiResponse }) {
                   <div className="api-client-find">
                     <Input
                       ref={search}
+                      className="api-client-find-input"
                       size="sm"
                       block
                       clearable

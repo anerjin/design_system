@@ -178,6 +178,7 @@ function Collection({ nodes, activeId, expanded, onExpanded, query, onQuery, sea
       <div className="api-client-collection-bar">
         <Input
           id={searchId}
+          className="api-client-find-input"
           size="sm"
           block
           clearable

@@ -409,6 +409,10 @@
   gap: 4px;
   padding: 8px 12px;
 }
+.api-client-find-input {
+  flex: 1;
+  min-width: 0;
+}
 .api-client-find-count {
   flex: none;
   min-width: 3.5rem;
@@ -416,6 +420,9 @@
   font-size: var(--nw-text-xs);
   font-variant-numeric: tabular-nums;
   text-align: center;
+}
+.api-client-find-count:empty {
+  min-width: 0;
 }
 .api-client-answer-code {
   flex: 1;
