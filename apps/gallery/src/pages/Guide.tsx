@@ -96,7 +96,7 @@ export function Guide() {
           <p>
             모드·스타일 테마·브랜드 색을 루트 요소의 속성 세 개로 고릅니다. data-nw-mode(light·dark·system)는
             color-scheme만 바꾸고, 같은 이름의 --nw-* 토큰이 light-dark()로 그 자리에서 풀립니다.
-            data-nw-theme(neowave·swiss·brutalism·aero·luxury)은 스타일 테마이고 @neowave/core/styles/themes를 함께
+            data-nw-theme(neowave·swiss·brutalism·aero·luxury·glass)은 스타일 테마이고 @neowave/core/styles/themes를 함께
             불러와야 합니다. data-nw-brand(프리셋 이름, 또는 custom과 --nw-brand 색)는 primary·selected를 브랜드
             색으로 바꿉니다. 속성이 없으면 neowave 라이트이고, 예전 data-theme="neowave-dark"도 모드 별칭으로
             동작합니다. 첫 페인트 전에 저장된 값을 적으려면 themeScript()가 돌려주는 스크립트를 head에 넣고,

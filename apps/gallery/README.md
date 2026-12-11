@@ -113,7 +113,7 @@ Indicator 예제는 프라임 숫자 배지, 9방향 배치 비교, 무채색 �
 
 ## 디자인
 
-- 테마: 스타일 5종(neowave·swiss·brutalism·aero·luxury) × 모드(light·dark·system) × 브랜드 색.
+- 테마: 스타일 6종(neowave·swiss·brutalism·aero·luxury·glass) × 모드(light·dark·system) × 브랜드 색.
   헤더의 팔레트 버튼이 여는 테마 패널(`src/components/ThemePanel.tsx`)에서 고르고, 예제 iframe도 따라간다
 - 기본 글자 크기: 18px; 모듈 본문·버튼 14~16px, 작은 보조 문구 최소 12px
 - 버튼/입력: 0.5rem, 카드: 0.75rem 모서리
