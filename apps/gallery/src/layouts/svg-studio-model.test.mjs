@@ -15,6 +15,7 @@ import {
   makeMotion,
   motionFrames,
   recolor,
+  retime,
   setMotion,
   setTotal,
   shiftTone,
@@ -59,11 +60,26 @@ test('fitMotion · setTotal — 움직임이 한 바퀴를 넘지 않는다', ()
   assert.equal(fitMotion({ preset: 'float', delay: 0, duration: 50, easing: 'inout' }, 3000).duration, 200);
 
   const design = firstDesign();
+  // 슬라이더는 처음 디자인에서 매번 계산한다 — 2400 → 1600은 몇 번에 나눠 가도 같다
+  const direct = setTotal(design, 1600);
+  assert.deepEqual(layerOf(direct, 'eyes').motion, { preset: 'blink', delay: 1100, duration: 300, easing: 'inout' });
+  assert.deepEqual(setTotal(design, 1000).layers.length, design.layers.length);
   const slower = setTotal(design, 4800);
   assert.equal(slower.total, 4800);
   assert.equal(layerOf(slower, 'eyes').motion.delay, 3200);
   assert.equal(setTotal(design, 99999).total, 8000);
   assert.equal(makeMotion('float', 1000).duration, 1000);
+});
+
+test('retime — 끌지 않는 쪽 끝은 그대로, 한 바퀴 밖으로 나가지 않는다', () => {
+  const blink = { preset: 'blink', delay: 1600, duration: 400, easing: 'inout' };
+  assert.deepEqual(retime(blink, 'end', 600, 2400), { ...blink, duration: 800 });
+  assert.deepEqual(retime(blink, 'end', -5000, 2400), { ...blink, duration: 200 });
+  assert.deepEqual(retime(blink, 'start', 50, 2400), { ...blink, delay: 1700, duration: 300 });
+  assert.deepEqual(retime(blink, 'start', 900, 2400), { ...blink, delay: 1800, duration: 200 });
+  assert.deepEqual(retime(blink, 'start', -9000, 2400), { ...blink, delay: 0, duration: 2000 });
+  assert.deepEqual(retime(blink, 'move', 900, 2400), { ...blink, delay: 2000 });
+  assert.deepEqual(retime(blink, 'move', -40, 2400), blink);
 });
 
 test('묶음 — 줄 순서 · 깊이 · 숨긴 묶음', () => {
@@ -83,6 +99,12 @@ test('색 — hex ↔ hsl, 톤 바꾸기는 회색을 두고, 견본 고치기�
   assert.notEqual(warm[0].color, design.palette[0].color);
   const white = [{ slot: 'w', label: '흰색', color: '#ffffff' }];
   assert.deepEqual(shiftTone(white, 'cool'), white);
+  // 선 · 눈 색과 밝은 색은 톤 · 두 색 스타일에서 그대로 — 눈이 몸 색에 묻히지 않는다
+  for (const art of ARTS) {
+    const ink = art.palette.at(-1).color;
+    assert.equal(applyStyle(fromArt(art), 'duo').palette.at(-1).color, ink, art.id);
+    assert.equal(shiftTone(art.palette, 'warm').at(-1).color, ink, art.id);
+  }
   assert.equal(recolor(design, 'main', '#ABCDEF').palette[0].color, '#abcdef');
 });
 
@@ -100,6 +122,7 @@ test('applyRequest — 깜빡임은 눈에, 통통은 전체 묶음에, 멈춰�
   assert.ok(still.design.layers.every((layer) => layer.motion === null));
 
   assert.deepEqual(applyRequest(design, '새로운 느낌으로 다시').changes, []);
+  assert.equal(applyRequest(design, '온라인 쇼핑몰에 쓸 거예요').design.style, 'flat');
 });
 
 test('applyStyle — 선 스타일은 면을 비우고 선으로', () => {
@@ -109,17 +132,22 @@ test('applyStyle — 선 스타일은 면을 비우고 선으로', () => {
   assert.equal(body.stroke, 'ink');
 });
 
-test('toSvg — 움직임은 @keyframes로, 묶음은 g 안에, 멈춘 그림에는 style이 없다', () => {
+test('toSvg — 움직임은 @keyframes로, 묶음은 g 안에, 규칙은 뿌리 id 아래에만, 멈춘 그림에는 style이 없다', () => {
   const design = firstDesign();
   const svg = toSvg(design);
-  assert.match(svg, /^<svg xmlns="http:\/\/www.w3.org\/2000\/svg" viewBox="0 0 240 240"/);
-  assert.match(svg, /@keyframes l-eyes/);
-  assert.match(svg, /prefers-reduced-motion/);
-  assert.match(svg, /<g id="cat" class="l-cat">\n {4}<g id="tail"/);
+  const root = svg.match(/^<svg xmlns="http:\/\/www.w3.org\/2000\/svg" id="(cat-[0-9a-f]{6})" viewBox="0 0 240 240"/)?.[1];
+  assert.ok(root, svg.slice(0, 120));
+  assert.ok(svg.includes(`@keyframes ${root}-l-eyes {`));
+  assert.ok(svg.includes(`#${root} .l-eyes { transform-box: fill-box;`));
+  assert.ok(svg.includes(`animation: ${root}-l-eyes 2400ms linear infinite both;`));
+  assert.ok(svg.includes(`@media (prefers-reduced-motion: reduce) { #${root} * { animation: none !important; } }`));
+  assert.ok(svg.includes(`<g id="${root}-cat" class="l-cat">\n    <g id="${root}-tail"`));
   assert.equal((svg.match(/<g /g) ?? []).length, design.layers.length);
+  // 다른 디자인은 다른 뿌리 id — 한 페이지에 둘을 붙여 넣어도 겹치지 않는다
+  assert.notEqual(toSvg(recolor(design, 'main', '#123456')).match(/id="([^"]+)"/)[1], root);
   const still = toSvg(design, { animated: false });
   assert.doesNotMatch(still, /<style>/);
-  assert.doesNotMatch(toSvg(updateLayer(design, 'cat', (layer) => ({ ...layer, hidden: true }))), /id="eyes"/);
+  assert.doesNotMatch(toSvg(updateLayer(design, 'cat', (layer) => ({ ...layer, hidden: true }))), /-eyes"/);
   const escaped = toSvg({ ...design, title: '<b>"고양이"</b>' });
   assert.match(escaped, /aria-label="&lt;b&gt;&quot;고양이&quot;&lt;\/b&gt;"/);
 });

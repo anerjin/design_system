@@ -541,11 +541,12 @@
   pointer-events: none;
 }
 
+/* 짧은 막대에서도 가운데를 잡아 옮길 수 있게 */
 .svg-studio-clip-edge {
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 8px;
+  width: min(8px, 30%);
   cursor: ew-resize;
 }
 
@@ -560,7 +561,7 @@
 .svg-studio-clip-edge::after {
   position: absolute;
   top: 50%;
-  left: 3px;
+  left: calc(50% - 1px);
   width: 2px;
   height: 10px;
   content: '';

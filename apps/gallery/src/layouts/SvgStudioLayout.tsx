@@ -53,9 +53,15 @@ function firstChat(): { messages: StudioMessage[]; design: Design } {
   };
 }
 
-/** 새 시안을 그릴 요청인가 — 참고 그림 · "새로" · 지금과 다른 밑그림의 낱말 */
-const wantsNew = (design: Design, text: string, images: StudioImage[]) =>
-  images.length > 0 || /새로|다시 만들|다른 시안|새 시안/.test(text) || ARTS.some((art) => art.id !== design.base && art.words.some((word) => text.includes(word)));
+/**
+ * 새 시안을 그릴 요청인가 — 참고 그림, "새로", 또는 지금과 다른 밑그림의 낱말이 "만들어"와 함께 있거나 고칠 말이 없을 때.
+ * "하트처럼 두근거리게"처럼 낱말이 지나가듯 들어간 고치기 요청은 고치기로 둔다.
+ */
+function wantsNew(design: Design, text: string, images: StudioImage[]): boolean {
+  if (images.length > 0 || /새로|다시 만들|다른 시안|새 시안/.test(text)) return true;
+  const other = ARTS.some((art) => art.id !== design.base && art.words.some((word) => text.includes(word)));
+  return other && (/만들|그려 ?줘|디자인해/.test(text) || applyRequest(design, text).changes.length === 0);
+}
 
 const WORK_MS = { variants: 1400, edit: 700 };
 
@@ -87,10 +93,26 @@ export function SvgStudioLayout() {
   const compact = width <= 1180;
   const narrow = width <= 820;
 
-  useEffect(() => () => window.clearTimeout(job.current.timer), []);
+  const playingRef = useRef(playing);
+  playingRef.current = playing;
+  /** 멈춰 있을 때 보일 자리 — 한 바퀴의 끝(다 나타난 모습). 0초에는 나타나는 움직임(튀어나오기 · 선 그리기)이 아직 숨어 있다 */
+  const restAt = (total: number) => (playingRef.current ? 0 : total - 1);
+
+  useEffect(
+    () => () => {
+      // 참고 그림을 읽는 중에 화면을 떠나면 그 뒤의 타이머도 걸지 않는다
+      job.current.id += 1;
+      window.clearTimeout(job.current.timer);
+    },
+    [],
+  );
+  // 움직임 줄이기로 멈춘 채 시작하면 다 나타난 모습부터
+  useEffect(() => {
+    clock.set(restAt(latest.current.total));
+  }, [clock]);
   // 한 바퀴가 짧아지면 재생 위치를 그 안으로
   useEffect(() => {
-    if (clock.get() >= design.total) clock.set(0);
+    if (clock.get() >= design.total) clock.set(restAt(design.total));
   }, [clock, design.total]);
 
   const commit: Commit = (change, label, merge) => history.commit(change, label, merge ? { merge } : undefined);
@@ -103,12 +125,12 @@ export function SvgStudioLayout() {
     if (label) announce(`${josa(label, '을/를')} 다시 했어요.`);
   };
 
-  /** 새 디자인을 캔버스에 — 처음부터 재생 */
+  /** 새 디자인을 캔버스에 — 재생 중이면 처음부터, 멈춰 있으면 다 나타난 모습 */
   const open = (next: Design, label: string) => {
     history.commit(next, label);
     history.seal();
     setSelected(null);
-    clock.set(0);
+    clock.set(restAt(next.total));
     if (narrow) setView('canvas');
   };
 
@@ -211,7 +233,7 @@ export function SvgStudioLayout() {
       event.preventDefault();
       if (key === 'y' || event.shiftKey) redo();
       else undo();
-    } else if (event.key === ' ' && !mod && !(event.target as HTMLElement).closest('button, a, [role="button"], [role="tab"], [role="radio"]')) {
+    } else if (event.key === ' ' && !mod && !(event.target as HTMLElement).closest('button, a, input, select, label, [role="button"], [role="tab"], [role="radio"], [role="slider"]')) {
       event.preventDefault();
       setPlaying((value) => !value);
     } else if (event.key === 'Escape' && selected) {
@@ -240,7 +262,20 @@ export function SvgStudioLayout() {
   );
 
   return (
-    <div ref={rootRef} className="svg-studio" onKeyDown={onKeyDown}>
+    <div
+      ref={rootRef}
+      className="svg-studio"
+      onKeyDown={onKeyDown}
+      // 채팅 밖(캔버스 등)에 파일을 놓아도 브라우저가 그 파일을 열어 작업을 잃지 않게 — 놓을 수 없다고만 보인다
+      onDragOver={(event) => {
+        if (event.defaultPrevented || !event.dataTransfer.types.includes('Files')) return;
+        event.preventDefault();
+        event.dataTransfer.dropEffect = 'none';
+      }}
+      onDrop={(event) => {
+        if (!event.defaultPrevented && event.dataTransfer.types.includes('Files')) event.preventDefault();
+      }}
+    >
       <EditorBar
         icon="pen-tool"
         title={design.title}

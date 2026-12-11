@@ -93,7 +93,8 @@ export function SvgArt({ design, animated = false, selected = null, svgRef, clas
               );
             })}
             {draw(layer.id, drawn)}
-            {selected === layer.id && <rect className="svg-studio-outline" data-outline="" />}
+            {/* 잴 때까지 숨긴다 — 보이는 상자는 도형 상자와 꼭 같아서 움직임 기준(fill-box)을 바꾸지 않는다 */}
+            {selected === layer.id && <rect className="svg-studio-outline" data-outline="" style={{ display: 'none' }} />}
           </g>
         );
       });
@@ -112,21 +113,24 @@ export function SvgArt({ design, animated = false, selected = null, svgRef, clas
   );
 }
 
-/** 고른 레이어의 윤곽선을 그 레이어의 도형 크기에 맞춘다(윤곽선은 그 레이어 안에 있어 같이 움직인다) */
-export function useOutline(svgRef: RefObject<SVGSVGElement | null>, design: Design, selected: string | null) {
+/**
+ * 고른 레이어의 윤곽선을 그 레이어의 도형 크기에 맞춘다(윤곽선은 그 레이어 안에 있어 같이 움직인다).
+ * shown이 바뀌면 다시 잰다 — 숨어 있던 캔버스(좁은 화면의 채팅 보기)에서는 잴 수 없어서.
+ */
+export function useOutline(svgRef: RefObject<SVGSVGElement | null>, design: Design, selected: string | null, shown: unknown) {
   useLayoutEffect(() => {
     const outline = svgRef.current?.querySelector<SVGRectElement>('[data-outline]');
     const group = outline?.parentElement as unknown as SVGGElement | null;
     if (!outline || !group) return;
     outline.style.display = 'none';
     const box = group.getBBox();
+    if (!box.width && !box.height) return;
+    outline.setAttribute('x', String(box.x));
+    outline.setAttribute('y', String(box.y));
+    outline.setAttribute('width', String(box.width));
+    outline.setAttribute('height', String(box.height));
     outline.style.display = '';
-    const pad = 4;
-    outline.setAttribute('x', String(box.x - pad));
-    outline.setAttribute('y', String(box.y - pad));
-    outline.setAttribute('width', String(Math.max(0, box.width + pad * 2)));
-    outline.setAttribute('height', String(Math.max(0, box.height + pad * 2)));
-  }, [svgRef, design, selected]);
+  }, [svgRef, design, selected, shown]);
 }
 
 /**

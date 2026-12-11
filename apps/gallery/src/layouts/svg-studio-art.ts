@@ -8,7 +8,7 @@ import {
   applyStyle,
   hexToHsl,
   hslToHex,
-  isNeutral,
+  isFixed,
   shiftTone,
   tintPalette,
   type Design,
@@ -48,7 +48,7 @@ export const ARTS: Art[] = [
     id: 'cat',
     kind: 'character',
     title: '고양이 캐릭터',
-    words: ['고양이', '냥', '야옹', '카페'],
+    words: ['고양이', '야옹', '냥이'],
     total: 2400,
     palette: swatches('#f2a65a', '#de7f3a', '#f28b8b', '#fff4e6', '#3b2f2f'),
     layers: [
@@ -101,7 +101,7 @@ export const ARTS: Art[] = [
     id: 'blob',
     kind: 'character',
     title: '몽글이 캐릭터',
-    words: ['유령', '몽글', '젤리', '슬라임', '귀여운'],
+    words: ['유령', '몽글', '젤리', '슬라임'],
     total: 2400,
     palette: swatches('#a78bfa', '#7c5cf0', '#f9a8d4', '#ffffff', '#2e2a4a'),
     layers: [
@@ -219,7 +219,7 @@ export const ARTS: Art[] = [
     id: 'spark',
     kind: 'logo',
     title: '별빛 모노그램',
-    words: ['별빛', '별 모양', '반짝', '스파크', '모노그램', '이니셜'],
+    words: ['별빛', '별 모양', '스파크', '모노그램', '이니셜'],
     total: 2400,
     palette: swatches('#232a3d', '#5865f2', '#ffd166', '#ffffff', '#11151f'),
     layers: [
@@ -288,7 +288,7 @@ export const ARTS: Art[] = [
     id: 'heart',
     kind: 'icon',
     title: '하트 아이콘',
-    words: ['하트', '사랑', '좋아요', '마음', '찜'],
+    words: ['하트', '사랑해', '찜하기'],
     total: 1600,
     palette: swatches('#e5484d', '#ff8fa3', '#ffb224', '#ffffff', '#3b1d24'),
     layers: [
@@ -364,7 +364,7 @@ export function fromArt(art: Art, palette: Swatch[] = art.palette): Design {
 function rotateHue(palette: Swatch[], degrees: number): Swatch[] {
   return palette.map((swatch) => {
     const [h, s, l] = hexToHsl(swatch.color);
-    return isNeutral(swatch.color) ? swatch : { ...swatch, color: hslToHex(h + degrees, s, l) };
+    return isFixed(swatch) ? swatch : { ...swatch, color: hslToHex(h + degrees, s, l) };
   });
 }
 

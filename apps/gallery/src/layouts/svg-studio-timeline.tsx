@@ -5,7 +5,7 @@
  */
 import { useRef, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { Button, Icon, Tooltip, TooltipShortcut } from '@neowave/core';
-import { fitMotion, layerRows, motionInfo, motionSpan, seconds, type Design, type Layer, type Motion } from './svg-studio-model';
+import { layerRows, motionInfo, motionSpan, retime, sameTiming, seconds, type Design, type Layer, type Motion, type RetimeEdge } from './svg-studio-model';
 import { useClockTime, type Clock } from './svg-studio-render';
 
 export interface SvgStudioTimelineProps {
@@ -22,7 +22,6 @@ export interface SvgStudioTimelineProps {
   hintId: string;
 }
 
-type Edge = 'move' | 'start' | 'end';
 const STEP = 100;
 
 export function SvgStudioTimeline({ design, selected, onSelect, clock, playing, onPlaying, onMotion, onSettle, hintId }: SvgStudioTimelineProps) {
@@ -35,21 +34,18 @@ export function SvgStudioTimeline({ design, selected, onSelect, clock, playing, 
     event.preventDefault();
     onSelect(layer.id);
     event.currentTarget.focus();
-    const edge = ((event.target as HTMLElement).closest('[data-edge]')?.getAttribute('data-edge') ?? 'move') as Edge;
+    const edge = ((event.target as HTMLElement).closest('[data-edge]')?.getAttribute('data-edge') ?? 'move') as RetimeEdge;
     const width = lanesRef.current.getBoundingClientRect().width;
     const from = { x: event.clientX, motion: layer.motion };
     const target = event.currentTarget;
     target.setPointerCapture(event.pointerId);
+    let last = from.motion;
     const move = (next: PointerEvent) => {
-      const shift = ((next.clientX - from.x) / width) * total;
-      const { delay, duration } = from.motion;
-      const changed: Motion =
-        edge === 'move'
-          ? { ...from.motion, delay: delay + shift }
-          : edge === 'end'
-            ? { ...from.motion, duration: duration + shift }
-            : { ...from.motion, delay: Math.max(0, Math.min(delay + shift, delay + duration - 200)), duration: duration + delay - Math.max(0, Math.min(delay + shift, delay + duration - 200)) };
-      onMotion(layer.id, fitMotion(changed, total), edge === 'move' ? '시작 옮기기' : '길이 바꾸기', `timing:${layer.id}`);
+      const changed = retime(from.motion, edge, ((next.clientX - from.x) / width) * total, total);
+      // 손이 조금 떨려도 같은 자리면 되돌리기 단계를 만들지 않는다
+      if (sameTiming(changed, last)) return;
+      last = changed;
+      onMotion(layer.id, changed, edge === 'move' ? '시작 옮기기' : '길이 바꾸기', `timing:${layer.id}`);
     };
     const up = () => {
       target.removeEventListener('pointermove', move);
@@ -67,14 +63,19 @@ export function SvgStudioTimeline({ design, selected, onSelect, clock, playing, 
     if (!motion) return;
     if (event.key === 'Delete' || event.key === 'Backspace') {
       event.preventDefault();
+      // 막대가 사라지므로 포커스는 그 줄의 이름으로(body로 떨어지면 단축키가 끊긴다)
+      event.currentTarget
+        .closest('.svg-studio-timeline')
+        ?.querySelector<HTMLButtonElement>(`[data-layer-name="${CSS.escape(layer.id)}"]`)
+        ?.focus();
       onMotion(layer.id, null, '움직임 빼기');
       return;
     }
     const way = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
     if (!way) return;
     event.preventDefault();
-    const next = event.shiftKey ? { ...motion, duration: motion.duration + way * STEP } : { ...motion, delay: motion.delay + way * STEP };
-    onMotion(layer.id, fitMotion(next, total), event.shiftKey ? '길이 바꾸기' : '시작 옮기기', `timing:${layer.id}`);
+    const next = retime(motion, event.shiftKey ? 'end' : 'move', way * STEP, total);
+    if (!sameTiming(next, motion)) onMotion(layer.id, next, event.shiftKey ? '길이 바꾸기' : '시작 옮기기', `timing:${layer.id}`);
   };
 
   return (
@@ -111,6 +112,7 @@ export function SvgStudioTimeline({ design, selected, onSelect, clock, playing, 
               key={layer.id}
               type="button"
               className="svg-studio-track-name"
+              data-layer-name={layer.id}
               data-selected={selected === layer.id || undefined}
               data-hidden={layer.hidden || undefined}
               style={{ '--svg-studio-depth': depth } as React.CSSProperties}

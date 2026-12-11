@@ -34,10 +34,10 @@ export function SvgStudioStage({ design, selected, onSelect, clock, zoom, onZoom
   const svgRef = useRef<SVGSVGElement>(null);
   const box = useElementSize(viewportRef);
   useSvgMotion(svgRef, design, clock);
-  useOutline(svgRef, design, selected);
   // 배율 100% = 칸에 꼭 맞는 크기(여백 48px)
   const fit = Math.max(160, Math.min(box.width, box.height) - 96);
   const side = Math.round(fit * zoom);
+  useOutline(svgRef, design, selected, box.width > 0 && box.height > 0);
   const picked = layerOf(design, selected);
 
   const pick = (event: PointerEvent<HTMLDivElement>) => {

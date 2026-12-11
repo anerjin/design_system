@@ -227,7 +227,25 @@ export function fitMotion(motion: Motion, total: number): Motion {
   return { ...motion, duration, delay: Math.max(0, Math.min(step(motion.delay), total - duration)) };
 }
 
-/** 한 바퀴의 길이를 바꾸면 움직임을 비율대로 */
+export type RetimeEdge = 'move' | 'start' | 'end';
+
+/**
+ * 타임라인에서 움직임 막대를 끌거나 키로 옮기기(100ms 단위). move = 길이는 그대로 시작만,
+ * start = 끝은 그대로 시작만(길이가 따라 바뀜), end = 시작은 그대로 길이만. 한 바퀴 밖으로 나가지 않는다.
+ */
+export function retime(motion: Motion, edge: RetimeEdge, shift: number, total: number): Motion {
+  const step = (value: number) => Math.round(value / 100) * 100;
+  const { delay, duration } = motion;
+  if (edge === 'move') return { ...motion, delay: Math.max(0, Math.min(step(delay + shift), total - duration)) };
+  if (edge === 'end') return { ...motion, duration: Math.max(DURATION_RANGE.min, Math.min(step(duration + shift), total - delay)) };
+  const end = delay + duration;
+  const start = Math.max(0, Math.min(step(delay + shift), end - DURATION_RANGE.min));
+  return { ...motion, delay: start, duration: end - start };
+}
+
+export const sameTiming = (a: Motion, b: Motion) => a.delay === b.delay && a.duration === b.duration;
+
+/** 한 바퀴의 길이를 바꾸면 움직임을 비율대로. 슬라이더처럼 이어서 바꿀 때는 처음 디자인에서 매번 계산한다(반올림이 쌓이지 않게) */
 export function setTotal(design: Design, total: number): Design {
   const next = Math.max(TOTAL_RANGE.min, Math.min(TOTAL_RANGE.max, Math.round(total / 100) * 100));
   const ratio = next / design.total;
@@ -319,11 +337,14 @@ export function hslToHex(h: number, s: number, l: number): string {
   return `#${[r, g, b].map((value) => Math.round((value + m) * 255).toString(16).padStart(2, '0')).join('')}`;
 }
 
-/** 흰색 · 크림색 · 검은색처럼 색이라기보다 밝기인 견본 — 톤 · 스타일을 바꿀 때 둔다 */
+/** 흰색 · 크림색 · 검은색처럼 색이라기보다 밝기인 색 */
 export function isNeutral(hex: string): boolean {
   const [, s, l] = hexToHsl(hex);
   return s < 0.12 || l > 0.92 || l < 0.12;
 }
+
+/** 톤 · 스타일을 바꿀 때 두는 견본 — 선 · 눈(ink)과 밝은 색(light)은 이름으로, 나머지는 밝기로. 눈이 몸 색에 묻히지 않게 */
+export const isFixed = (swatch: Swatch) => swatch.slot === 'ink' || swatch.slot === 'light' || isNeutral(swatch.color);
 
 export type Tone = 'warm' | 'cool' | 'pastel' | 'dark' | 'vivid';
 export const TONES: Record<Tone, string> = { warm: '따뜻하게', cool: '시원하게', pastel: '파스텔로', dark: '어둡게', vivid: '선명하게' };
@@ -332,7 +353,7 @@ export const TONES: Record<Tone, string> = { warm: '따뜻하게', cool: '시원
 export function shiftTone(palette: Swatch[], tone: Tone): Swatch[] {
   return palette.map((swatch) => {
     const [h, s, l] = hexToHsl(swatch.color);
-    if (isNeutral(swatch.color)) return tone === 'dark' && l > 0.9 ? { ...swatch, color: hslToHex(h, s, l - 0.08) } : swatch;
+    if (isFixed(swatch)) return tone === 'dark' && l > 0.9 ? { ...swatch, color: hslToHex(h, s, l - 0.08) } : swatch;
     const toward = (target: number) => h + ((((target - h) % 360) + 540) % 360 - 180) * 0.75;
     const next: Record<Tone, [number, number, number]> = {
       warm: [toward(28), s, l],
@@ -350,7 +371,7 @@ export function tintPalette(palette: Swatch[], accent: string): Swatch[] {
   const [h, s] = hexToHsl(accent);
   if (isNeutral(accent)) return palette;
   return palette.map((swatch, index) => {
-    if (index > 1 || isNeutral(swatch.color)) return swatch;
+    if (index > 1 || isFixed(swatch)) return swatch;
     const [, ss, sl] = hexToHsl(swatch.color);
     return { ...swatch, color: hslToHex(h + index * 12, Math.max(ss, Math.min(0.85, s)), sl) };
   });
@@ -374,13 +395,13 @@ export function applyStyle(design: Design, style: DesignStyle): Design {
       })),
     };
   }
-  const colored = design.palette.filter((swatch) => !isNeutral(swatch.color));
+  const colored = design.palette.filter((swatch) => !isFixed(swatch));
   const [first, second = first] = colored;
   if (!first) return { ...design, style };
   return {
     ...design,
     style,
-    palette: design.palette.map((swatch) => (isNeutral(swatch.color) ? swatch : { ...swatch, color: colored.indexOf(swatch) % 2 === 0 ? first.color : second.color })),
+    palette: design.palette.map((swatch) => (isFixed(swatch) ? swatch : { ...swatch, color: colored.indexOf(swatch) % 2 === 0 ? first.color : second.color })),
   };
 }
 
@@ -451,7 +472,7 @@ export function applyRequest(design: Design, request: string): RequestResult {
     }
   }
 
-  if (has(text, ['선으로', '라인', '외곽선'])) {
+  if (has(text, ['선으로', '라인으로', '라인 스타일', '외곽선'])) {
     next = applyStyle(next, 'line');
     changes.push('면을 비우고 선으로 그렸어요.');
   }
@@ -497,28 +518,39 @@ export const originOf = (layer: Layer) => {
 /** 레이어 id → CSS 이름에 쓸 수 있는 글자 */
 export const layerClass = (layer: Layer) => `l-${layer.id.replace(/[^a-zA-Z0-9_-]/g, '')}`;
 
+/** 내보낸 SVG의 뿌리 id — 밑그림 이름 + 내용의 짧은 해시. 같은 페이지에 두 개를 붙여 넣어도 이름이 겹치지 않는다 */
+export function svgRootId(design: Design): string {
+  let hash = 0x811c9dc5;
+  for (const char of JSON.stringify(design)) hash = Math.imul(hash ^ char.charCodeAt(0), 0x01000193) >>> 0;
+  return `${design.base.replace(/[^a-zA-Z0-9_-]/g, '') || 'svg'}-${hash.toString(16).padStart(8, '0').slice(0, 6)}`;
+}
+
 /**
  * 파일로 내보낼 SVG. animated면 CSS @keyframes가 함께 들어간다(움직임 줄이기 설정이면 멈춘다).
+ * 규칙 · 키프레임 · id는 모두 뿌리 id 아래에 있어서 HTML에 그대로 붙여 넣어도 페이지의 다른 것에 닿지 않는다.
  * 글자는 사용자의 글꼴로 보인다(Pretendard → 시스템 글꼴).
  */
 export function toSvg(design: Design, { animated = true, size = design.size }: { animated?: boolean; size?: number } = {}): string {
+  const root = svgRootId(design);
   const visible = design.layers.filter((layer) => !isHiddenIn(design, layer));
   const moving = animated ? visible.filter((layer) => layer.motion) : [];
-  const lines: string[] = [`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${design.size} ${design.size}" width="${size}" height="${size}" role="img" aria-label="${esc(design.title)}">`];
+  const lines: string[] = [
+    `<svg xmlns="http://www.w3.org/2000/svg" id="${root}" viewBox="0 0 ${design.size} ${design.size}" width="${size}" height="${size}" role="img" aria-label="${esc(design.title)}">`,
+  ];
   if (moving.length) {
     lines.push('  <style>');
     for (const layer of moving) {
       const name = layerClass(layer);
-      lines.push(`    @keyframes ${name} {`);
+      lines.push(`    @keyframes ${root}-${name} {`);
       for (const frame of motionFrames(layer.motion!, design.total)) {
         const body = Object.entries(frame.props).map(([key, value]) => `${cssProp(key)}: ${value};`);
         lines.push(`      ${round(frame.offset * 100, 2)}% { ${body.join(' ')} animation-timing-function: ${frame.easing}; }`);
       }
       lines.push('    }');
       const dash = layer.motion!.preset === 'draw' ? ' stroke-dasharray: 1;' : '';
-      lines.push(`    .${name} { transform-box: fill-box; transform-origin: ${originOf(layer)};${dash} animation: ${name} ${design.total}ms linear infinite both; }`);
+      lines.push(`    #${root} .${name} { transform-box: fill-box; transform-origin: ${originOf(layer)};${dash} animation: ${root}-${name} ${design.total}ms linear infinite both; }`);
     }
-    lines.push('    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }');
+    lines.push(`    @media (prefers-reduced-motion: reduce) { #${root} * { animation: none !important; } }`);
     lines.push('  </style>');
   }
   const write = (parent: string | undefined, indent: string, drawing: boolean) => {
@@ -526,7 +558,7 @@ export function toSvg(design: Design, { animated = true, size = design.size }: {
       if (!visible.includes(layer)) continue;
       const draw = drawing || (animated && layer.motion?.preset === 'draw');
       const cls = moving.includes(layer) ? ` class="${layerClass(layer)}"` : '';
-      lines.push(`${indent}<g id="${esc(layer.id)}"${cls}>`);
+      lines.push(`${indent}<g id="${root}-${esc(layer.id)}"${cls}>`);
       for (const shape of layer.shapes) {
         const attrs = Object.entries(shapeAttrs(design, shape, draw))
           .map(([key, value]) => `${key}="${esc(String(value))}"`)
