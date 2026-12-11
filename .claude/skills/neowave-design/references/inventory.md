@@ -34,6 +34,7 @@
 | 높이가 부드럽게 바뀌는 상자, 접기 | `AutoHeight` · 하나 접기 `Collapse` · 여럿 `Accordion`(사이드바 목차는 `variant="flush"` + `headingLevel`, 열림 제어 `activeIds`/`onChange`) |
 | 불러오는 중 | `Loading` · 자리 표시 `Skeleton` · "생각하는 중…" `ShimmeringText` · 입력 중 점 3개 `Loading variant="dots"` |
 | 비었음·결과 없음·완료/실패 결과 화면 | `EmptyState` (`icon`·`title`·`description`·`actions`, `variant` plain·dashed·soft, 캔버스 · 지도 위 떠 있는 안내 `card`, `size`, `align`, 빈 편집 칸 높이를 채우면 `fill`, 결과 화면 `color`) |
+| 파일을 끌어 올 때 자리 위에 겹치는 안내(점선 · 아이콘 · 한 줄) | `DropOverlay` (`icon`, 놓을 수 없는 자리 `blocked`) — 끌기 · 놓기 처리는 감싸는 쪽, 감싸는 요소는 `position: relative`. 드라이브 · 이미지 편집기 · SVG 스튜디오가 쓴다 |
 | 글자 효과 | `TypingText`, `RotatingText`, `Shine`, `Tilt`, 스크롤 진행 막대 `ScrollProgress` · 검색어 표시 `HighlightText`(`<mark>` 쪼개기 대신) |
 | 폼 필드(라벨·설명·오류) | `Fieldset`(+ `nw-fieldset__field`, 제목 아래 설명 `description`, 나란히 `columns`), `Label`/`FloatingLabel`("(선택)" `optional`, 줄 끝 링크 `extra`, 작게 `size="sm"` — 라벨 줄을 화면 CSS로 짜지 않는다), `Validator`(늘 보이는 도움말 `help`, 확인 글 `success`) · 상태색 도움말 `FieldsetHint color icon`(key로 다시 떠오름) |
 | 수량·숫자 올리기/내리기 | `NumberInput` (`min`·`max`·`step`, −/+ 버튼, ↑↓·PageUp/Down·Home/End, 제어/비제어, 돈·큰 수는 천 단위 쉼표 `grouping`) |

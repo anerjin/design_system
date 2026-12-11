@@ -36,6 +36,7 @@
 @import './dock.css';
 @import './drawer.css';
 @import './dropdown.css';
+@import './drop-overlay.css';
 @import './empty-state.css';
 @import './fab.css';
 @import './fieldset.css';

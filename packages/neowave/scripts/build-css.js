@@ -106,6 +106,7 @@ const REQUIRED = [
   '.nw-step-panel__body',
   '.nw-resend-button__wait',
   '.nw-zoom-control__value',
+  '.nw-drop-overlay__label',
   '.nw-card',
   '.nw-modal',
   '.nw-input',
