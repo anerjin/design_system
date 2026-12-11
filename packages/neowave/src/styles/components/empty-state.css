@@ -59,7 +59,7 @@
   }
   .nw-empty-state--card {
     border: var(--nw-border-width) solid var(--nw-line);
-    background: var(--nw-sheen-box) var(--nw-card);
+    background: var(--nw-sheen-box) var(--nw-box-fill);
     box-shadow: var(--nw-shadow-md);
   }
   .nw-empty-state--fill {

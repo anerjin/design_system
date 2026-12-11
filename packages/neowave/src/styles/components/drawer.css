@@ -103,7 +103,7 @@
        is that frame's width, and the panel must leave the same 3rem of it showing */
     max-width: calc(100% - 3rem);
     min-height: 100%;
-    background: var(--nw-sheen-box) var(--nw-card);
+    background: var(--nw-sheen-box) var(--nw-box-fill);
     color: var(--nw-ink);
     box-shadow: var(--nw-depth-overlay);
     border-start-end-radius: var(--nw-radius-box);

@@ -75,6 +75,15 @@ export const NEOWAVE_STYLE_THEMES = [
     fonts: ['https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Noto+Serif+KR:wght@400;600&display=swap'],
     swatch: ['#f5f3ee', '#1b1b1b', '#1b1b1b'],
   },
+  {
+    id: 'glass',
+    label: '글래스모피즘',
+    labelEn: 'Glassmorphism',
+    description: '파스텔 빛 위의 반투명 유리 상자. 흐린 팝업, 밝은 윗변, 부드러운 보라 그림자.',
+    keywords: ['반투명 유리', '흐림', '파스텔 그라데이션', '빛나는 테두리'],
+    fonts: [],
+    swatch: ['#f1f0fa', '#17152e', '#5b4de0'],
+  },
 ] as const satisfies readonly NeowaveThemeInfo[];
 
 export type NeowaveStyleTheme = (typeof NEOWAVE_STYLE_THEMES)[number]['id'];

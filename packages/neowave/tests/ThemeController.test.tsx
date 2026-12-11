@@ -77,7 +77,7 @@ describe('ThemeController — axis', () => {
   it('theme 축은 등록된 스타일을 고르고 data-nw-theme에 적는다', () => {
     render(<ThemeController axis="theme" storageKey={null} />);
     const select = screen.getByRole<HTMLSelectElement>('combobox', { name: '스타일 테마 선택' });
-    expect([...select.options].map((o) => o.value)).toEqual(['neowave', 'swiss', 'brutalism', 'aero', 'luxury']);
+    expect([...select.options].map((o) => o.value)).toEqual(['neowave', 'swiss', 'brutalism', 'aero', 'luxury', 'glass']);
     fireEvent.change(select, { target: { value: 'brutalism' } });
     expect(document.documentElement.getAttribute('data-nw-theme')).toBe('brutalism');
   });

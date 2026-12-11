@@ -9,7 +9,7 @@
  *   PAGE-ID     NW-L-TEAM-CHAT · NW-M-FAQ · NW-C-BUTTON 을 갤러리 주소로 바꾼다
  *   --out f.png      저장 위치 (기본: 시스템 임시 폴더)
  *   --width 1440 --height 900
- *   --mode light|dark      --theme neowave|swiss|brutalism|aero|luxury
+ *   --mode light|dark      --theme neowave|swiss|brutalism|aero|luxury|glass
  *   --reduced              prefers-reduced-motion: reduce
  *   --selector "#NW-L-…"   그 요소만 잘라 찍는다 (기본: 화면)
  *   --full                 페이지 전체 길이

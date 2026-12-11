@@ -1,0 +1,103 @@
+/**
+ * Glassmorphism.
+ *
+ * Frosted panes over soft colour: pastel blobs behind everything in light (pink, periwinkle, mint),
+ * a deep navy with violet / blue / magenta light in dark. Boxes (--nw-box-fill: card, modal, drawer,
+ * alert, list, menu, stat, timeline) are translucent with a lit top edge (inset highlight in the
+ * depth tokens) and a soft violet shadow; popups and bars blur what is behind them.
+ *
+ * Boxes do not blur (no backdrop-filter): the page behind them is a smooth gradient, so a blur would
+ * not show, and a backdrop-filter would make every card a stacking context and a containing block,
+ * so a dropdown opened in one card would slide under the next and a tooltip would be placed inside
+ * the card. Fields, cut-out rings and table cells keep the opaque --nw-card, set close to the
+ * frosted look. Text is checked on every background colour and on the box over each of them.
+ *
+ * Primary is a violet: deriveBrand('#5b4de0') in light (white text 5.9:1), a lavender with navy text in dark.
+ *
+ * Contract (checked by scripts/check-themes.js): one `[data-nw-theme='glass']` block in
+ * `@layer themes`, custom properties only, colors as light-dark(light, dark), no outputs
+ * (--nw-primary*, --nw-selected* come from brand.css), no --nw-motion.
+ */
+@layer themes {
+  [data-nw-theme='glass'] {
+    /* Surfaces: lilac white / deep navy. --nw-card is the opaque stand-in for the frosted box */
+    --nw-canvas: light-dark(#f1f0fa, #0b1024);
+    --nw-elevated: light-dark(#f6f5fd, #11162f);
+    --nw-surface: light-dark(#e4e3f2, #1d2342);
+    --nw-card: light-dark(#fbfaff, #191e38);
+    --nw-card-hover: light-dark(#f1f0fb, #232945);
+    --nw-box-fill: light-dark(rgb(255 255 255 / 0.56), rgb(255 255 255 / 0.065));
+    --nw-popup-fill: light-dark(rgb(255 255 255 / 0.74), rgb(25 30 58 / 0.74));
+    --nw-overlay: light-dark(rgb(36 30 84 / 0.24), rgb(3 5 18 / 0.58));
+    --nw-line: light-dark(rgb(40 34 110 / 0.12), rgb(255 255 255 / 0.12));
+    --nw-line-strong: light-dark(rgb(40 34 110 / 0.26), rgb(255 255 255 / 0.26));
+    --nw-ink: light-dark(#17152e, #f1f0ff);
+    --nw-ink-muted: light-dark(#4a4768, #b6b3d8);
+    --nw-ink-subtle: light-dark(#8683a8, #7f7ca6);
+    --nw-focus-color: light-dark(#5b4de0, #b1a9ff);
+    --nw-accent-glow: light-dark(rgb(91 77 224 / 0.28), rgb(154 149 232 / 0.32));
+
+    /* Status text: a step deeper in light (the periwinkle blob and the dimmed modal are darker than the canvas) */
+    --nw-info-strong: light-dark(#1a44bd, #93c5fd);
+    --nw-success-strong: light-dark(#135a2e, #86efac);
+    --nw-warning-strong: light-dark(#953208, #fcd34d);
+    --nw-error-strong: light-dark(#a11717, #fca5a5);
+    --nw-neutral-strong: light-dark(#525252, #b3b1cc);
+
+    /* Primary = violet (deriveBrand('#5b4de0')); dark is the derived lavender with navy text */
+    --nw-style-primary: light-dark(#5b4de0, #9a95e8);
+    --nw-style-primary-content: light-dark(#ffffff, #0b1024);
+    --nw-style-primary-strong: light-dark(#4a3eba, #b1abff);
+    --nw-style-primary-hover: light-dark(#5346cd, #aba7eb);
+
+    /* Selected = the same violet */
+    --nw-style-selected: light-dark(#5b4de0, #9a95e8);
+    --nw-style-selected-content: light-dark(#ffffff, #0b1024);
+    --nw-style-selected-strong: light-dark(#4a3eba, #b1abff);
+    --nw-style-selected-hover: light-dark(#5346cd, #aba7eb);
+    --nw-style-selected-soft: light-dark(rgb(91 77 224 / 0.12), rgb(154 149 232 / 0.2));
+
+    /* Categories: violet, rose, teal, blue, amber, green — deep with white type in light, light with dark type in dark */
+    --nw-cat-1: light-dark(#5b4de0, #aaa4f6);
+    --nw-cat-2: light-dark(#be2f6c, #f49ac0);
+    --nw-cat-3: light-dark(#0e7480, #5ed3dc);
+    --nw-cat-4: light-dark(#2459c4, #8fb6ff);
+    --nw-cat-5: light-dark(#a24a06, #f6b46e);
+    --nw-cat-6: light-dark(#1d7347, #7fd6a2);
+
+    /* Soft violet depth; boxes and popups carry a lit top edge */
+    --nw-shadow-sm:
+      0 1px 2px light-dark(rgb(40 34 110 / 0.06), rgb(0 0 0 / 0.3)),
+      0 4px 16px light-dark(rgb(70 56 170 / 0.08), rgb(0 0 0 / 0.24));
+    --nw-shadow-md:
+      0 2px 6px light-dark(rgb(40 34 110 / 0.06), rgb(0 0 0 / 0.3)),
+      0 10px 28px light-dark(rgb(70 56 170 / 0.13), rgb(0 0 0 / 0.36));
+    --nw-shadow-lg:
+      0 4px 12px light-dark(rgb(40 34 110 / 0.07), rgb(0 0 0 / 0.32)),
+      0 24px 56px light-dark(rgb(70 56 170 / 0.18), rgb(0 0 0 / 0.5));
+    --nw-shadow-hover:
+      0 4px 12px light-dark(rgb(40 34 110 / 0.07), rgb(0 0 0 / 0.32)),
+      0 18px 40px light-dark(rgb(70 56 170 / 0.17), rgb(0 0 0 / 0.44));
+    --nw-depth-box: inset 0 1px 0 light-dark(rgb(255 255 255 / 0.75), rgb(255 255 255 / 0.1)), var(--nw-shadow-sm);
+    --nw-depth-hover: inset 0 1px 0 light-dark(rgb(255 255 255 / 0.75), rgb(255 255 255 / 0.12)), var(--nw-shadow-hover);
+    --nw-depth-overlay: inset 0 1px 0 light-dark(rgb(255 255 255 / 0.75), rgb(255 255 255 / 0.1)), var(--nw-shadow-lg);
+    --nw-depth-popup: inset 0 1px 0 light-dark(rgb(255 255 255 / 0.8), rgb(255 255 255 / 0.1)), var(--nw-shadow-lg);
+
+    /* Frost: a little light at the top of boxes and popups, blur behind popups, bars and the modal backdrop */
+    --nw-sheen-box: linear-gradient(180deg, light-dark(rgb(255 255 255 / 0.4), rgb(255 255 255 / 0.04)), transparent 3rem);
+    --nw-sheen-popup: linear-gradient(180deg, light-dark(rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.05)), transparent 2rem);
+    --nw-backdrop-popup: blur(20px) saturate(1.6);
+    --nw-backdrop-overlay: blur(8px) saturate(1.2);
+    --nw-glass: blur(24px) saturate(1.8);
+    --nw-canvas-image:
+      radial-gradient(ellipse 55% 45% at 6% 0%, light-dark(rgb(255 176 214 / 0.62), rgb(124 92 255 / 0.32)), transparent 70%),
+      radial-gradient(ellipse 50% 45% at 96% 6%, light-dark(rgb(160 178 255 / 0.62), rgb(40 140 255 / 0.22)), transparent 70%),
+      radial-gradient(ellipse 60% 50% at 72% 100%, light-dark(rgb(146 230 212 / 0.52), rgb(220 70 170 / 0.18)), transparent 70%),
+      linear-gradient(160deg, light-dark(#f6f0fb, #0f1331) 0, light-dark(#f1f0fa, #0b1024) 60%, light-dark(#edf6f5, #091520) 100%);
+
+    /* Shape: rounder boxes and popups */
+    --nw-radius-lg: 22px;
+    --nw-radius-xl: 30px;
+    --nw-radius-popup: 16px;
+  }
+}

@@ -4,7 +4,7 @@ NEOWAVE는 세 축을 따로 바꾼다. 모두 HTML 속성이라 어느 요소�
 
 | 속성 | 값 | 바꾸는 것 |
 | --- | --- | --- |
-| `data-nw-theme` | `neowave`(기본) `swiss` `brutalism` `aero` `luxury` | 팔레트 성격, 모양, 선, 그림자, 글꼴, 표면, 모션 곡선 |
+| `data-nw-theme` | `neowave`(기본) `swiss` `brutalism` `aero` `luxury` `glass` | 팔레트 성격, 모양, 선, 그림자, 글꼴, 표면, 모션 곡선 |
 | `data-nw-mode` | `light`(기본) `dark` `system` | `color-scheme` 하나 |
 | `data-nw-brand` | 프리셋 id 또는 `custom` + `style="--nw-brand: #…"` | 주요 버튼(primary)과 선택 상태(selected) |
 | `data-nw-palette` | `neutral` | 색만 NEOWAVE 회색으로 고정. 사진·상품·로고 같은 콘텐츠에 |
@@ -81,7 +81,7 @@ WCAG 휘도로 계산해서 **글자 대비 AA가 항상 보장된다**: 채움 
 - **선**: `--nw-border-width` `-strong` `--nw-divider-width` `--nw-indicator-width` `--nw-stroke` `--nw-icon-stroke` `--nw-focus-width`
 - **깊이**: 그림자 단계 `--nw-shadow-sm…hover`, 역할 `--nw-depth-*`, `--nw-press-shift`, `--nw-depth-pressed`(누를 때 그림자), `--nw-lift-hover`
 - **글꼴**: `--nw-font-sans` `--nw-font-heading` `--nw-heading-weight/-tracking/-transform` `--nw-display-weight`(큰 제목 · 큰 숫자, 자간은 `--nw-tracking-display`) `--nw-weight-ui` `--nw-label-transform/-tracking`
-- **표면**: `--nw-sheen-*` `--nw-popup-fill` `--nw-backdrop-*` `--nw-glass` `--nw-canvas-image`
+- **표면**: `--nw-sheen-*` `--nw-popup-fill` `--nw-box-fill`(카드 · 모달 · 서랍 같은 상자의 바탕. 반투명이면 유리 상자) `--nw-backdrop-*` `--nw-glass` `--nw-canvas-image`
 - **모션 곡선**: `--nw-spring-*` `--nw-ease-*` `--nw-duration-*`
 
 ### 하면 안 되는 것 (검사가 막는다)
@@ -100,4 +100,10 @@ WCAG 휘도로 계산해서 **글자 대비 AA가 항상 보장된다**: 채움 
   범주색은 경고만 하지만 0개로 유지한다: `cat-N`은 바탕 위 3:1, `cat-N-strong`은 `cat-N-soft` 위 4.5:1,
   채움 위 글자 `cat-content`는 `cat-N` 위 4.5:1. 그래서 한 모드의 범주 6개는 밝기가 한쪽에 모여야 한다
   (라이트는 진하게 + 흰 글자, 다크는 밝게 + 검은 글자). 밝은 원색을 살리는 테마는 `cat-content`를 검정으로 바꾼다(brutalism).
+- **배경 그림 · 유리 상자**: `--nw-canvas-image`에 색이 있으면 검사는 그 색 하나하나(canvas 위에 합성) 위의 글자도 본다.
+  `--nw-box-fill`이 반투명이면 그 상자를 canvas와 그림의 색마다, 그리고 어두운 막(`--nw-overlay`, 모달 · 서랍) 위에 얹어서 본다.
+  그래서 그림이 진한 테마는 상태색 글자(`--nw-<role>-strong`)를 한 단계 진하게 정해야 한다(aero · glass).
+- **유리 상자는 흐리지 않는다**: 상자에 `backdrop-filter`를 걸면 상자가 쌓임 맥락 · 고정 위치의 기준이 되어, 그 안에서 연
+  드롭다운 · 날짜 고르개가 다음 카드 밑으로 가고 툴팁 위치가 상자 안으로 묶인다. 흐림은 팝업(`--nw-backdrop-popup`) ·
+  막대(`--nw-glass`) · 모달 뒤(`--nw-backdrop-overlay`)에만 있다. 표 칸 · 입력칸 · 잘라내는 고리는 불투명한 `--nw-card`를 쓴다.
 - **모션**: 곡선은 바꿔도 되지만 이동 거리와 시작 크기는 컴포넌트가 `--nw-motion`을 곱해서 정한다.

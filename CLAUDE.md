@@ -77,7 +77,7 @@ Button.displayName = 'Button';
 - **토큰은 `--nw-*`** (`tokens.css`): 색(`light-dark()`), 글자 크기(`--nw-text-*`), 라운드, 그림자, 모션, z-index, 역할 토큰.
 - **테마는 세 축**이고 모두 HTML 속성이라 어느 요소에서든 범위를 연다 — 규칙은 `src/styles/themes/README.md`.
   - 모드 `data-nw-mode="light|dark|system"`(예전 `data-theme="neowave-light|dark"`는 별칭)
-  - 스타일 `data-nw-theme="neowave|swiss|brutalism|aero|luxury"`(`src/styles/themes/<id>.css`, `@layer themes`, 토큰만 덮어씀)
+  - 스타일 `data-nw-theme="neowave|swiss|brutalism|aero|luxury|glass"`(`src/styles/themes/<id>.css`, `@layer themes`, 토큰만 덮어씀)
   - 브랜드 `data-nw-brand="<프리셋>|custom"` + `--nw-brand` → 주요 버튼·선택 상태만(`brand.css`)
   - 콘텐츠 범위 `data-nw-palette="neutral"`(색만 neowave 기본으로, 분류색도 회색)
   - JS: `applyAppearance`·`useAppearance`·`themeScript`(첫 페인트 전)·`ThemeController axis`. 색을 JS로 읽으면 `resolveColor`·`observeTheme`.

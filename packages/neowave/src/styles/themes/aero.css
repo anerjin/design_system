@@ -28,6 +28,7 @@
     --nw-ink-subtle: light-dark(#7d93aa, #6f8ca8);
     --nw-focus-color: light-dark(#1479e0, #6cb8ff);
     --nw-accent-glow: light-dark(rgb(30 144 255 / 0.3), rgb(74 163 245 / 0.32));
+    --nw-warning-strong: light-dark(#a3360a, #fcd34d); /* light: the default orange is 4.1:1 on the sky gradient */
 
     /* Primary = deep aqua. Light from brandColor.ts deriveBrand('#0b6bcb'); dark is a bright aqua with navy text */
     --nw-style-primary: light-dark(#0b6bcb, #4aa3f5);
@@ -38,7 +39,7 @@
     /* Selected = brighter aqua (deriveBrand('#1172d6') in light) */
     --nw-style-selected: light-dark(#1172d6, #4aa3f5);
     --nw-style-selected-content: light-dark(#ffffff, #06182b);
-    --nw-style-selected-strong: light-dark(#0d64bd, #7cc0ff);
+    --nw-style-selected-strong: light-dark(#0b5cae, #7cc0ff); /* light: AA on the darkest sky stop too */
     --nw-style-selected-hover: light-dark(#0f68c4, #6cb5f7);
     --nw-style-selected-soft: light-dark(rgb(30 144 255 / 0.14), rgb(74 163 245 / 0.2));
 

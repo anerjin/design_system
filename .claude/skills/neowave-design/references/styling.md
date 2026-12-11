@@ -151,7 +151,7 @@ core 컴포넌트, 모듈, 레이아웃 CSS 모두에 적용된다. 원문은 `p
 ## 4. 테마·모드·브랜드
 
 세 축이 모두 HTML 속성이고 어느 요소에서든 범위를 연다.
-- 스타일 `data-nw-theme="neowave|swiss|brutalism|aero|luxury"` — 팔레트 성격·모양·선·그림자·글꼴·모션 곡선
+- 스타일 `data-nw-theme="neowave|swiss|brutalism|aero|luxury|glass"` — 팔레트 성격·모양·선·그림자·글꼴·모션 곡선
 - 모드 `data-nw-mode="light|dark|system"` (예전 `data-theme="neowave-light|dark"`는 별칭)
 - 브랜드 `data-nw-brand="<프리셋>|custom"` + `--nw-brand` — primary와 selected만 바꾼다
 - `data-nw-palette="neutral"` — 사진·로고 같은 콘텐츠 범위에서 색만 neowave 회색으로

@@ -335,7 +335,43 @@ function checkContrast(env, mode) {
     fg = over(fg, bg);
     results.push({ ...p, value: ratio(fg, bg) });
   }
-  return results;
+  return results.concat(checkGlass(env, mode, color, canvas));
+}
+
+/**
+ * 배경 그림(--nw-canvas-image)과 반투명 상자(--nw-box-fill). 위의 쌍은 canvas 한 색만 본다.
+ * 그림의 색 하나하나를 canvas 위에 합성하고(흐린 배경 · 그라데이션은 그 색들 사이에 있으므로 가장 진한 · 밝은 색이 최악),
+ * 그 위에 바로 놓인 글자, 그 위의 반투명 상자, 어두운 막(overlay) 위의 반투명 상자(모달 · 서랍)에서 글자와 포커스를 본다.
+ */
+function checkGlass(env, mode, color, canvas) {
+  if (!canvas) return [];
+  const raw = env.get('--nw-canvas-image');
+  const image = raw ? resolve(env, raw) : null;
+  const stops = image ? [...pickMode(image, mode).matchAll(/#[0-9a-f]{3,8}\b|rgba?\([^()]*\)/gi)].map((m) => parseColor(m[0])).filter(Boolean) : [];
+  const box = color(['--nw-box-fill']);
+  const translucent = box && box[3] < 1;
+  if (!stops.length && !translucent) return [];
+  const pages = [{ label: '--nw-canvas', color: canvas }, ...stops.map((c, i) => ({ label: `--nw-canvas-image #${i + 1}`, color: over(c, canvas) }))];
+  const overlay = color(['--nw-overlay']);
+  const grounds = [];
+  for (const page of pages) {
+    if (page.label !== '--nw-canvas') grounds.push({ label: page.label, color: page.color });
+    if (translucent) {
+      grounds.push({ label: `--nw-box-fill over ${page.label}`, color: over(box, page.color) });
+      if (overlay) grounds.push({ label: `--nw-box-fill over --nw-overlay over ${page.label}`, color: over(box, over(overlay, page.color)) });
+    }
+  }
+  const texts = [['--nw-ink'], ['--nw-ink-muted'], STYLE('primary', '-strong'), STYLE('selected', '-strong'), ...ROLES.map((role) => [`--nw-${role}-strong`])];
+  const out = [];
+  for (const ground of grounds) {
+    const check = (names, min, kind) => {
+      const fg = color(names);
+      out.push(fg ? { fg: names, bg: [ground.label], min, kind, value: ratio(over(fg, ground.color), ground.color) } : { fg: names, bg: [ground.label], min, kind, skipped: true });
+    };
+    texts.forEach((names) => check(names, 4.5, 'text'));
+    check(['--nw-focus-color'], 3, 'focus');
+  }
+  return out;
 }
 
 // ---- 실행 ------------------------------------------------------------------

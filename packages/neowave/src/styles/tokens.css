@@ -166,6 +166,9 @@
     --nw-track: var(--nw-line-strong); /* rail under a selected/tone fill: steps, timeline, tab hover bar */
     --nw-tab-rail: var(--nw-divider-color); /* baseline of tabs--border, under its active bar */
     --nw-popup-fill: var(--nw-card);
+    /* Fill of standalone boxes: card, modal, drawer, alert, list, menu, stat, timeline, empty-state card, bordered fieldset.
+     * A glass theme makes it translucent. Fields, cut-out rings and table cells keep the opaque --nw-card. */
+    --nw-box-fill: var(--nw-card);
     --nw-ring-cutout: 0 0 0 2px var(--nw-card); /* ring that cuts an avatar / dot out of the card */
     --nw-shadow-glow: 0 8px 24px var(--nw-accent-glow);
     --nw-inverse: var(--nw-ink); /* tooltip surface, default solid button */

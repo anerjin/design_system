@@ -110,7 +110,7 @@
     padding: 0.5rem 0.875rem;
     border: var(--nw-border-width) solid var(--nw-line);
     border-radius: var(--nw-radius-tile);
-    background: var(--nw-sheen-box) var(--nw-card);
+    background: var(--nw-sheen-box) var(--nw-box-fill);
     box-shadow: var(--nw-depth-box);
   }
 

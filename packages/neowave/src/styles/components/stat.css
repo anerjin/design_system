@@ -32,7 +32,7 @@
     overflow-x: auto;
     border: var(--nw-border-width) solid var(--nw-line);
     border-radius: var(--nw-radius-box);
-    background: var(--nw-sheen-box) var(--nw-card);
+    background: var(--nw-sheen-box) var(--nw-box-fill);
     color: var(--nw-ink);
   }
   .nw-stat--horizontal {
