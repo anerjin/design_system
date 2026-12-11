@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ClipboardEvent, type DragEvent, type KeyboardEvent } from 'react';
-import { Button, Drawer, Dropdown, EmptyState, FileInput, Icon, Modal, ShortcutList, Tabs, ZoomControl, type DropdownItem } from '@neowave/core';
+import { Button, Drawer, DropOverlay, Dropdown, EmptyState, FileInput, Icon, Modal, ShortcutList, Tabs, ZoomControl, type DropdownItem } from '@neowave/core';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { fitView, toWorld, zoomAt, type Rect, type View } from '../shared/canvas';
 import { useHistory } from '../shared/history';
@@ -840,10 +840,7 @@ export function ImageEditorLayout() {
             <ImageEditorTools tool={tool} onTool={setTool} docked={docked} />
             {!docked && <ZoomControl className="image-editor-zoom" zoom={view.zoom} onZoomChange={zoomTo} onFit={fit} min={IMAGE_ZOOM.min} max={IMAGE_ZOOM.max} shortcuts />}
             {dropping && dialog !== 'open' && (
-              <div className="image-editor-drop" aria-hidden="true">
-                <Icon name="image-plus" size={28} />
-                <strong>여기에 놓으면 새 레이어로 얹어요</strong>
-              </div>
+              <DropOverlay icon={<Icon name="image-plus" size={28} />}>여기에 놓으면 새 레이어로 얹어요</DropOverlay>
             )}
           </div>
           {!compact && (

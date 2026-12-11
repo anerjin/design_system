@@ -444,27 +444,6 @@
 .drive-ghost[data-blocked] {
   color: var(--nw-error-strong);
 }
-.drive-drop {
-  position: absolute;
-  z-index: 3;
-  inset: 8px;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 12px;
-  padding: 24px;
-  border: 2px dashed var(--nw-selected);
-  border-radius: var(--nw-radius-lg);
-  background: color-mix(in srgb, var(--nw-card) 92%, transparent);
-  font-size: var(--nw-text-base);
-  text-align: center;
-  pointer-events: none;
-  animation: nw-fade-in var(--nw-transition-fast);
-}
-.drive-drop[data-blocked] {
-  border-color: var(--nw-line-strong);
-  color: var(--nw-ink-muted);
-}
 .drive-uploads {
   position: absolute;
   z-index: 2;

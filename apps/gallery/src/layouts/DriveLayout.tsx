@@ -15,6 +15,7 @@ import {
   ContextMenuLabel,
   ContextMenuTrigger,
   Drawer,
+  DropOverlay,
   EmptyState,
   FileInput,
   Icon,
@@ -1024,10 +1025,9 @@ export function DriveLayout() {
           onClearFinished={uploads.clearFinished}
         />
         {dropping && (
-          <div className="drive-drop" data-blocked={addTo ? undefined : ''} aria-hidden="true">
-            <Icon name={addTo ? 'cloud-upload' : 'lock'} size={32} />
-            <strong>{addTo ? `여기에 놓으면 ${josa(`‘${placeName(state.entries, addTo)}’`, '으로/로')} 올려요` : '이 폴더에는 올릴 권한이 없어요'}</strong>
-          </div>
+          <DropOverlay blocked={!addTo} icon={<Icon name={addTo ? 'cloud-upload' : 'lock'} size={32} />}>
+            {addTo ? `여기에 놓으면 ${josa(`‘${placeName(state.entries, addTo)}’`, '으로/로')} 올려요` : '이 폴더에는 올릴 권한이 없어요'}
+          </DropOverlay>
         )}
       </section>
       {!tight && aside && (

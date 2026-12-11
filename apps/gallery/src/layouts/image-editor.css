@@ -188,22 +188,6 @@
   pointer-events: auto;
 }
 
-.image-editor-drop {
-  position: absolute;
-  inset: 12px;
-  z-index: 5;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 8px;
-  color: var(--nw-selected-strong);
-  background: color-mix(in srgb, var(--nw-card) 88%, transparent);
-  border: 2px dashed var(--nw-selected-strong);
-  border-radius: var(--nw-radius-box);
-  pointer-events: none;
-  animation: nw-fade-in var(--nw-transition-fast);
-}
-
 /* ---- 떠 있는 막대 -------------------------------------------------------------- */
 .image-editor-tools {
   position: absolute;
