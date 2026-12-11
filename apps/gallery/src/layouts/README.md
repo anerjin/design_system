@@ -58,6 +58,7 @@ gallery toolbar and preview container. Without a page ID the first layout (the l
 | 도구 · 편집기 | `NW-L-FORM-BUILDER` | 폼 빌더 | `FormBuilderLayout.tsx`, `form-builder-model.ts`, `form-builder-panel.tsx`, `form-builder.css` |
 | 도구 · 편집기 | `NW-L-PRESENTATION` | 프레젠테이션 | `PresentationLayout.tsx`, `presentation-model.ts`, `presentation-data.ts`, `presentation-slide.tsx`, `presentation-canvas.tsx`, `presentation-panels.tsx`, `presentation-inspector.tsx`, `presentation-show.tsx`, `presentation.css` (+ 편집기 공용, `video-editor-art` 장면 그림) |
 | 도구 · 편집기 | `NW-L-IMAGE-EDITOR` | 이미지 편집기 | `ImageEditorLayout.tsx`, `image-editor-model.ts`, `image-editor-color.ts`, `image-editor-render.ts`, `image-editor-art.ts`, `image-editor-canvas.tsx`, `image-editor-tools.tsx`, `image-editor-panels.tsx`, `image-editor-dialogs.tsx`, `image-editor.css` (+ 편집기 공용) |
+| 도구 · 편집기 | `NW-L-SVG-STUDIO` | SVG 스튜디오 | `SvgStudioLayout.tsx`, `svg-studio-model.ts`, `svg-studio-art.ts`, `svg-studio-render.tsx`, `svg-studio-chat.tsx`, `svg-studio-stage.tsx`, `svg-studio-timeline.tsx`, `svg-studio-panels.tsx`, `svg-studio.css` (+ 편집기 공용) |
 | 도구 · 작업 공간 | `NW-L-THREE-COLUMN` | 3단 레이아웃 | `ThreeColumnLayout.tsx`, `LayoutOptions.tsx`, `LayoutChat.tsx`, `ChatModelPicker.tsx`, `use*.ts`, `three-column.css`, `layout-chat.css`, `chat-model-picker.css` |
 | 도구 · 작업 공간 | `NW-L-WHITEBOARD` | 화이트보드 | `WhiteboardLayout.tsx`, `whiteboard-model.ts`, `whiteboard-canvas.tsx`, `whiteboard-panels.tsx`, `whiteboard.css` |
 | 도구 · 작업 공간 | `NW-L-NOTES` | 메모 | `NotesLayout.tsx`, `notes-data.ts`, `notes-editor.tsx`, `notes.css` |
@@ -542,6 +543,21 @@ Every one keeps its data in memory for the mounted example and contacts no servi
   resize the crop box, the brush moves with arrows and paints with Shift+arrows, Enter places or crops, PageUp/PageDown
   pick a layer, `` compares, ?. `image-editor-model.test.mjs`. Below 1000px the side column is a Drawer; below 760px the
   tools move to the bottom and zoom goes into the ⋯ menu.
+- **SVG 스튜디오** (`SvgStudioLayout`, `svg-studio-model.ts` · `-art.ts` · `-render.tsx` · `-chat.tsx` · `-stage.tsx` ·
+  `-timeline.tsx` · `-panels.tsx`): make a logo, character or icon as SVG by chatting, then animate it. The chat on the left
+  takes reference pictures (pick, paste or drop; read only in the browser for their main colour), a kind (logo, character,
+  icon) and a style (fill, line, two colours); a request returns three drafts as cards, and a follow-up such as "눈을
+  깜빡이게" or "색을 따뜻하게" makes a numbered version you can go back to. Generation is a demo: `generate()` in
+  `svg-studio-art.ts` dresses nine coded drawings with colour, style and motion words, so a real generator only has to return
+  the same `Design`. The centre is the drawing (transparent, light or dark backdrop, zoom; press a shape to pick its layer)
+  and an animation bar: play, back to start, a ruler to scrub (arrows, Home, End), one row per layer whose motion bar drags
+  to move and drags at either end to resize (arrows, Shift+arrows, Delete). Layers nest, so the eyes blink while the head
+  floats. Side tabs: layers (show or hide, colour swatches that recolour every use, tone buttons), motion (nine presets,
+  start, length, curve, loop length) and code (the SVG, animated or still, copy). Export: animated SVG with CSS
+  `@keyframes` that stop under reduced motion, still SVG, PNG 1024px or copy. The screen and the file use the same
+  keyframes (`motionFrames`); the preview drives Web Animations from one clock, so scrubbing and playing are the same thing.
+  Keys: Space play or pause, Ctrl+Z / Ctrl+Shift+Z, Esc drops the pick. `svg-studio-model.test.mjs`. Below 1180px the side
+  column is a Drawer; below 820px chat and canvas switch in the top bar. Paused at first under reduced motion.
 - **자동화 워크플로** (`WorkflowLayout`, `workflow-model.ts` · `-steps.ts` · `-canvas.tsx` · `-settings.tsx` · `-runs.tsx` ·
   `-list.tsx`): trigger → action, condition, wait and code steps joined on a dot-grid canvas. Drag a step from the list
   (onto a line = between, onto a card = after it) or press it to add; drag from a port to connect. The flow runs top to

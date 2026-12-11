@@ -350,6 +350,14 @@ export const layoutCatalog = [
     source: 'ImageEditorLayout.tsx',
   },
   {
+    id: 'svg-studio',
+    pageId: 'NW-L-SVG-STUDIO',
+    title: 'SVG 스튜디오',
+    tab: 'tool',
+    group: '편집기',
+    source: 'SvgStudioLayout.tsx',
+  },
+  {
     id: 'three-column',
     pageId: 'NW-L-THREE-COLUMN',
     title: '3단 레이아웃',

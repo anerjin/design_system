@@ -62,6 +62,7 @@ import { SpreadsheetLayout } from '../layouts/SpreadsheetLayout';
 import { FormBuilderLayout } from '../layouts/FormBuilderLayout';
 import { PresentationLayout } from '../layouts/PresentationLayout';
 import { ImageEditorLayout } from '../layouts/ImageEditorLayout';
+import { SvgStudioLayout } from '../layouts/SvgStudioLayout';
 import { DriveLayout } from '../layouts/DriveLayout';
 import { WorkflowLayout } from '../layouts/WorkflowLayout';
 import { ApiClientLayout } from '../layouts/ApiClientLayout';
@@ -121,6 +122,7 @@ const examples = {
   'form-builder': FormBuilderLayout,
   presentation: PresentationLayout,
   'image-editor': ImageEditorLayout,
+  'svg-studio': SvgStudioLayout,
   drive: DriveLayout,
   workflow: WorkflowLayout,
   'api-client': ApiClientLayout,
