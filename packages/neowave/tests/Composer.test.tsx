@@ -196,5 +196,16 @@ describe('Composer — showHint', () => {
     const { container } = render(<Composer aria-label="메시지" />);
     expect(container.querySelector('.nw-composer__keys')).toBeNull();
   });
-});
 
+  it('submitMenu: 보낼 글이 있을 때만 ▾ 메뉴를 쓸 수 있고 항목이 불린다', () => {
+    const onClick = vi.fn();
+    render(<Composer aria-label="답장" showSubmitLabel submitMenu={[{ key: 'solve', label: '보내고 해결', onClick }]} />);
+    const more = screen.getByRole<HTMLButtonElement>('button', { name: '다르게 보내기' });
+    expect(more.disabled).toBe(true);
+    fireEvent.change(field(), { target: { value: '확인했어요' } });
+    expect(more.disabled).toBe(false);
+    expect(more.getAttribute('aria-haspopup')).toBe('menu');
+    fireEvent.click(screen.getByRole('button', { name: '보내고 해결', hidden: true }));
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+});

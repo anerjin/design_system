@@ -8,6 +8,7 @@
  *     --start | --end label sits at the start / end of the line
  *     --neutral … --error   line color
  *     --dashed | --dotted   the line becomes a repeating gradient (dash 6/4px, dot = thickness/3×)
+ *     --sm          12px label, lighter line (day rows in a conversation or a log)
  *     --spacing-none … -lg  --_space: the margin around the line (block, or inline when --horizontal);
  *                     none + no label shrinks the box to the line itself
  */
@@ -101,6 +102,15 @@
   }
   .nw-divider--spacing-lg {
     --_space: 1.5rem;
+  }
+
+  /* ---- Size ----------------------------------------------------------- */
+  .nw-divider--sm {
+    --_line: var(--nw-line);
+    font-size: var(--nw-text-xs);
+  }
+  .nw-divider--sm:not(:empty) {
+    gap: 0.625rem;
   }
 
   /* ---- Placement ------------------------------------------------------ */

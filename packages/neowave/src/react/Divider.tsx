@@ -12,6 +12,8 @@ export type DividerPlacement = 'start' | 'center' | 'end';
 export type DividerVariant = 'solid' | 'dashed' | 'dotted';
 /** 선 앞뒤 여백 — none 0 · xs 4 · sm 8 · md 16 · lg 24px (horizontal이면 좌우) */
 export type DividerSpacing = 'none' | 'xs' | 'sm' | 'md' | 'lg';
+/** 가운데 글자 크기 — sm: 대화의 날짜 줄처럼 작은 글자(12px)와 옅은 선 */
+export type DividerSize = 'sm' | 'md';
 
 const DIRECTION: Record<DividerDirection, string> = {
   vertical: 'nw-divider--vertical',
@@ -63,6 +65,12 @@ export interface DividerProps extends React.HTMLAttributes<HTMLDivElement> {
    */
   spacing?: DividerSpacing;
 
+  /**
+   * 글자 크기. sm은 12px 글자에 옅은 선 — 대화 · 기록의 날짜 줄
+   * @default 'md'
+   */
+  size?: DividerSize;
+
   /** 가운데에 넣을 글자. 없으면 선만 그린다 */
   children?: React.ReactNode;
 }
@@ -82,6 +90,11 @@ const VARIANT: Record<DividerVariant, string | undefined> = {
   dotted: 'nw-divider--dotted',
 };
 
+const SIZE: Record<DividerSize, string | undefined> = {
+  sm: 'nw-divider--sm',
+  md: undefined,
+};
+
 const SPACING: Record<DividerSpacing, string | undefined> = {
   none: 'nw-divider--spacing-none',
   xs: 'nw-divider--spacing-xs',
@@ -96,6 +109,7 @@ export const Divider = forwardRef<HTMLDivElement, DividerProps>(({
   color,
   variant = 'solid',
   spacing = 'md',
+  size = 'md',
   className,
   children,
   ...props
@@ -109,6 +123,7 @@ export const Divider = forwardRef<HTMLDivElement, DividerProps>(({
       color && COLOR[color],
       VARIANT[variant],
       SPACING[spacing],
+      SIZE[size],
       className,
     )}
     {...props}

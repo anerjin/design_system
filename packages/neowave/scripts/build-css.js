@@ -117,6 +117,7 @@ const REQUIRED = [
   '.nw-mention--self',
   '.nw-table',
   '.nw-swatch__chip',
+  '.nw-tag-input__field',
   '.nw-color-picker__area',
   '.nw-rating-summary__row',
   '.nw-countdown-timer__unit',

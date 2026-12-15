@@ -144,7 +144,9 @@ export interface MenuProps extends Omit<React.HTMLAttributes<HTMLUListElement>, 
   children?: React.ReactNode;
 }
 
-function renderItem(item: MenuItem): React.ReactNode {
+function renderItem(item: MenuItem, rail = false): React.ReactNode {
+  // 아이콘만 남는 레일에서는 이름이 툴팁으로
+  const title = rail && typeof item.label === 'string' ? item.label : undefined;
   if (item.type === 'title') {
     return (
       <li key={item.id} className="nw-menu__title">
@@ -179,7 +181,7 @@ function renderItem(item: MenuItem): React.ReactNode {
           >
             {body}
           </summary>
-          <ul className="nw-menu__submenu">{item.children.map(renderItem)}</ul>
+          <ul className="nw-menu__submenu">{item.children.map((child) => renderItem(child, rail))}</ul>
         </details>
       </li>
     );
@@ -190,6 +192,7 @@ function renderItem(item: MenuItem): React.ReactNode {
       {item.href ? (
         <a
           href={item.href}
+          title={title}
           className={cx('nw-menu__item', item.active && 'is-active')}
           aria-current={item.active ? (item.current ?? 'page') : undefined}
           aria-disabled={item.disabled || undefined}
@@ -207,6 +210,7 @@ function renderItem(item: MenuItem): React.ReactNode {
       ) : (
         <button
           type="button"
+          title={title}
           className={cx('nw-menu__item', item.active && 'is-active')}
           aria-current={item.active ? (item.current ?? 'page') : undefined}
           disabled={item.disabled}
@@ -275,7 +279,7 @@ export const Menu = forwardRef<HTMLUListElement, MenuProps>(
         {...props}
       >
         {title && <li className="nw-menu__title">{title}</li>}
-        {items ? items.map(renderItem) : children}
+        {items ? items.map((item) => renderItem(item, rail)) : children}
       </ul>
     );
   },

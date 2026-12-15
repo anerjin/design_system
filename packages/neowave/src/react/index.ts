@@ -273,6 +273,9 @@ export type { RadioProps, RadioGroupProps } from './Radio';
 export { Swatch, SwatchGroup } from './Swatch';
 export type { SwatchProps, SwatchGroupProps, SwatchShape, SwatchIndicator } from './Swatch';
 
+export { TagInput } from './TagInput';
+export type { TagInputProps, TagInputVariant, TagInputSize } from './TagInput';
+
 export { ColorPicker } from './ColorPicker';
 export type { ColorPickerProps, ColorPickerPreset, ColorPickerSize, ColorPickerVariant } from './ColorPicker';
 
@@ -298,7 +301,7 @@ export type { ValidatorProps } from './Validator';
 /* Layout                                                              */
 /* ------------------------------------------------------------------ */
 export { Divider } from './Divider';
-export type { DividerProps, DividerDirection, DividerPlacement, DividerVariant, DividerSpacing } from './Divider';
+export type { DividerProps, DividerDirection, DividerPlacement, DividerVariant, DividerSpacing, DividerSize } from './Divider';
 
 export { Drawer } from './Drawer';
 export type { DrawerProps, DrawerSide, DrawerSize, DrawerVariant } from './Drawer';

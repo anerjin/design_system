@@ -26,6 +26,8 @@ const meta: Meta<typeof Composer> = {
         { name: 'submitLabel', type: 'string', defaultValue: "'보내기'" },
         { name: 'stopLabel', type: 'string', defaultValue: "'중지'" },
         { name: 'showSubmitLabel', type: 'boolean', defaultValue: 'false', description: '버튼에 아이콘 대신 이름' },
+        { name: 'submitMenu', type: 'DropdownItem[]', description: '보내기 옆 ▾ 메뉴 — 다른 보내기(보내고 해결로 바꾸기 …)' },
+        { name: 'submitMenuLabel', type: 'string', defaultValue: "'다르게 보내기'" },
         { name: 'submitKey', type: "'enter' | 'mod-enter'", defaultValue: "'enter'", description: 'mod-enter: Ctrl/⌘+Enter 보내기, 버튼 툴팁에 키 표시' },
         { name: 'layout', type: "'stacked' | 'inline'", defaultValue: "'stacked'", description: 'inline: 한 줄 댓글' },
         { name: 'hint', type: 'string | false', description: '화면 낭독기용 키 안내' },
@@ -181,6 +183,37 @@ export const Disabled: Story = {
       <Composer aria-label="메시지" placeholder="이 대화는 종료되었습니다" disabled />
     </div>
   ),
+};
+
+/** `submitMenu` — 보내기 옆 ▾에 다른 보내기를 모은다 */
+export const SubmitMenu: Story = {
+  render: () => {
+    const [draft, setDraft] = useState('확인했어요. 바로 처리해 드릴게요.');
+    const [sent, setSent] = useState('');
+    const send = (how: string) => {
+      setSent(`${how}: ${draft}`);
+      setDraft('');
+    };
+    return (
+      <div className="ex-stack" style={{ width: 'min(30rem, 90vw)', paddingTop: '7rem' }}>
+        <Composer
+          rows={2}
+          showSubmitLabel
+          submitKey="mod-enter"
+          aria-label="답장"
+          placeholder="답장을 써 주세요"
+          value={draft}
+          onChange={(event) => setDraft(event.target.value)}
+          onSubmit={() => send('보냄')}
+          submitMenu={[
+            { key: 'solve', label: '보내고 해결로 바꾸기', onClick: () => send('보내고 해결') },
+            { key: 'snooze', label: '보내고 보류로 바꾸기', onClick: () => send('보내고 보류') },
+          ]}
+        />
+        <span className="ex-caption">{sent || '아직 보내지 않았어요'}</span>
+      </div>
+    );
+  },
 };
 
 /** `showHint` — 막대의 보내기 옆에 키 안내. 좁아지면 …로 줄어든다 */

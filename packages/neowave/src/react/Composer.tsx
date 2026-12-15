@@ -1,5 +1,6 @@
 import React, { forwardRef, useCallback, useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
 import { Button } from './Button';
+import { Dropdown, type DropdownItem } from './Dropdown';
 import { Icon } from './Icon';
 import { Kbd, KbdGroup } from './Kbd';
 import { cx } from './utils';
@@ -52,6 +53,13 @@ export interface ComposerProps
    * @default false
    */
   showSubmitLabel?: boolean;
+  /**
+   * 보내기 버튼 옆 ▾ 메뉴 — '보내고 해결로 바꾸기', '나중에 보내기'처럼 다른 보내기. 항목의 `onClick`에서 보낸다.
+   * 보낼 수 없거나 busy면 메뉴도 비활성. `showSubmitLabel`과 함께 쓴다
+   */
+  submitMenu?: DropdownItem[];
+  /** 메뉴 버튼 이름 @default '다르게 보내기' */
+  submitMenuLabel?: string;
   /**
    * 보내는 키. 'mod-enter'면 Ctrl(⌘)+Enter로 보내고 Enter는 줄을 바꾼다. 보내기 버튼 툴팁에도 '(Ctrl+Enter)'가 붙는다
    * @default 'enter'
@@ -122,6 +130,8 @@ export const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(
       submitLabel = '보내기',
       stopLabel = '중지',
       showSubmitLabel = false,
+      submitMenu,
+      submitMenuLabel = '다르게 보내기',
       submitKey = 'enter',
       layout = 'stacked',
       hint,
@@ -182,6 +192,35 @@ export const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(
     const stop = () => {
       if (stoppable) onStop?.();
     };
+
+    const submitButton = (
+      <Button
+        type="button"
+        size="sm"
+        shape={showSubmitLabel ? undefined : 'circle'}
+        color="primary"
+        className="nw-composer__submit"
+        data-stop={stoppable || undefined}
+        aria-label={showSubmitLabel ? undefined : buttonLabel}
+        title={showSubmitLabel && buttonTitle === buttonLabel ? undefined : buttonTitle}
+        disabled={stoppable ? false : busy || !ready}
+        onMouseDown={(event) => event.preventDefault()}
+        onClick={() => {
+          if (stoppable) stop();
+          else submit();
+          field.current?.focus();
+        }}
+      >
+        {showSubmitLabel ? (
+          buttonLabel
+        ) : (
+          <span className="nw-composer__glyphs" aria-hidden="true">
+            <Icon name="send" size={16} className="nw-composer__send" />
+            <span className="nw-composer__stop" />
+          </span>
+        )}
+      </Button>
+    );
 
     return (
       <div
@@ -244,32 +283,31 @@ export const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(
               )}
             </span>
           )}
-          <Button
-            type="button"
-            size="sm"
-            shape={showSubmitLabel ? undefined : 'circle'}
-            color="primary"
-            className="nw-composer__submit"
-            data-stop={stoppable || undefined}
-            aria-label={showSubmitLabel ? undefined : buttonLabel}
-            title={showSubmitLabel && buttonTitle === buttonLabel ? undefined : buttonTitle}
-            disabled={stoppable ? false : busy || !ready}
-            onMouseDown={(event) => event.preventDefault()}
-            onClick={() => {
-              if (stoppable) stop();
-              else submit();
-              field.current?.focus();
-            }}
-          >
-            {showSubmitLabel ? (
-              buttonLabel
-            ) : (
-              <span className="nw-composer__glyphs" aria-hidden="true">
-                <Icon name="send" size={16} className="nw-composer__send" />
-                <span className="nw-composer__stop" />
-              </span>
-            )}
-          </Button>
+          {submitMenu?.length ? (
+            <div className="nw-composer__submit-group">
+              {submitButton}
+              <Dropdown
+                placement="top"
+                align="end"
+                size="sm"
+                trigger={
+                  <Button
+                    size="sm"
+                    color="primary"
+                    className="nw-composer__more"
+                    aria-label={submitMenuLabel}
+                    title={submitMenuLabel}
+                    disabled={busy || !ready}
+                  >
+                    <Icon name="chevron-down" size={14} />
+                  </Button>
+                }
+                items={submitMenu}
+              />
+            </div>
+          ) : (
+            submitButton
+          )}
         </div>
       </div>
     );
