@@ -79,16 +79,15 @@ export function EarbudsWidget({ left = 82, right = 76, initialCase = 58, initial
                 data-open={part.id === 'case' && lidOpen ? '' : undefined}
                 aria-hidden="true"
               />
-              <span className="wg-earbuds-cells">
-                <DotMatrix
-                  cols={1}
-                  shape="square"
-                  size="fluid"
-                  values={cells(part.level)}
-                  color={color}
-                  label={`${part.label} 배터리 ${part.level}%${part.charging ? ', 충전 중' : ''}`}
-                />
-              </span>
+              <DotMatrix
+                className="wg-earbuds-cells"
+                cols={1}
+                shape="square"
+                size="fluid"
+                values={cells(part.level)}
+                color={color}
+                label={`${part.label} 배터리 ${part.level}%${part.charging ? ', 충전 중' : ''}`}
+              />
               <span className="wg-earbuds-text" aria-hidden="true">
                 <span className="wg-earbuds-level">
                   <span className="widget-figure wg-earbuds-figure">{part.level}</span>

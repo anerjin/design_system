@@ -126,34 +126,30 @@ export function WeatherWidget({ place = '서울', readings = READINGS, initialIn
             </span>
           </span>
         </span>
-        <span className="wg-weather-forecast" style={{ '--wg-weather-last': last } as CSSProperties}>
-          <Sparkline
-            values={reading.temps}
-            highlight={0}
-            color="primary"
-            min={lowest - 3}
-            max={highest + 3}
-            height="clamp(2.25rem, 24cqb, 4rem)"
-            label={`앞으로 ${reading.temps.length}시간 기온, 지금 ${spokenDegrees(temp)}에서 ${spokenDegrees(reading.temps[last])}까지`}
-          />
-          <span key={reading.condition} className="wg-weather-hours" aria-hidden="true">
-            {reading.temps.map((value, step) => (
-              <span key={step} className="wg-weather-hour" style={{ '--i': step } as CSSProperties} data-now={step === 0 ? '' : undefined}>
-                <span className="wg-weather-hour-temp">{degrees(value)}</span>
-                <span className="wg-weather-hour-time">
-                  {step === 0 ? (
-                    '지금'
-                  ) : (
-                    <>
-                      {(hour + step) % 24}
-                      <span className="wg-weather-hour-unit">시</span>
-                    </>
-                  )}
-                </span>
+        <Sparkline
+          values={reading.temps}
+          highlight={0}
+          color="primary"
+          min={lowest - 3}
+          max={highest + 3}
+          height="clamp(2.25rem, 24cqb, 4rem)"
+          labels={reading.temps.map((value, step) => (
+            <span key={reading.condition} className="wg-weather-hour" style={{ '--i': step } as CSSProperties} data-now={step === 0 ? '' : undefined}>
+              <span className="wg-weather-hour-temp">{degrees(value)}</span>
+              <span className="wg-weather-hour-time">
+                {step === 0 ? (
+                  '지금'
+                ) : (
+                  <>
+                    {(hour + step) % 24}
+                    <span className="wg-weather-hour-unit">시</span>
+                  </>
+                )}
               </span>
-            ))}
-          </span>
-        </span>
+            </span>
+          ))}
+          label={`앞으로 ${reading.temps.length}시간 기온, 지금 ${spokenDegrees(temp)}에서 ${spokenDegrees(reading.temps[last])}까지`}
+        />
       </button>
       <LiveRegion message={announcement} />
     </div>

@@ -97,7 +97,7 @@ export function HeartRateWidget({ initialActivity = 'rest', rates = RATES }: Hea
       </div>
       <Join segmented fill aria-label="활동">
         {ACTIVITIES.map(({ id, label }) => (
-          <Button key={id} size="sm" className="wg-heart-rate-activity" aria-pressed={activity === id} onClick={() => choose(id, label)}>
+          <Button key={id} size="sm" aria-pressed={activity === id} onClick={() => choose(id, label)}>
             {label}
           </Button>
         ))}

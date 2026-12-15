@@ -2,9 +2,9 @@
  *
  *   .wg-weekly-focus          grid. 정사각형: 머리줄 + 합계 / 판 / 최고 요일 + 지우기.
  *                             넓은 타일(2 : 1): 판이 왼쪽 전체, 오른쪽에 머리줄 · 큰 합계 · 최고 요일 · 지우기
- *     --wg-weekly-focus-m       판(점 7열) 폭 — 타일 폭과 남는 높이(판 높이 ≈ 폭 × 0.7) 중 작은 쪽
- *   .wg-weekly-focus-board    grid: 시간대 이름 | DotMatrix(편집) / 요일 이름(오늘은 진하게 + primary 점)
- *     이름 줄은 같은 수로 나눈 칸이라 점 중심과 2px 안쪽으로 맞는다
+ *     --wg-weekly-focus-m       점 7열의 폭 — 타일 폭과 남는 높이(점 5줄 높이 ≈ 폭 × 0.7) 중 작은 쪽
+ *   .wg-weekly-focus-board    DotMatrix(편집) — 시간대 · 요일 이름은 core rowLabels · colLabels, 폭 = m + 이름 칸 2.25rem
+ *     .wg-weekly-focus-today    오늘 요일(진하게 + primary 점)
  *
  * Motion
  * - core에서 오는 것: 점이 왼쪽 위부터 대각선으로 켜지고, 칠하면 밝기가 이어서 바뀌며 누른 칸이 줄었다 돌아온다.
@@ -57,42 +57,15 @@
 
 /* ---- Board ---------------------------------------------------------------- */
 .wg-weekly-focus-board {
-  display: grid;
   grid-area: board;
-  grid-template-columns: 1.75rem var(--wg-weekly-focus-m);
-  grid-template-areas:
-    'bands matrix'
-    '. days';
   place-self: center;
-  gap: 6px 8px;
+  width: calc(var(--wg-weekly-focus-m) + 2.25rem);
 }
-.wg-weekly-focus-bands,
-.wg-weekly-focus-days {
-  color: var(--nw-ink-muted);
-  font-size: var(--nw-text-xs);
-  line-height: 1;
-  white-space: nowrap;
-}
-.wg-weekly-focus-bands {
-  display: grid;
-  grid-area: bands;
-  grid-template-rows: repeat(5, minmax(0, 1fr));
-  align-items: center;
-}
-.wg-weekly-focus-matrix {
-  grid-area: matrix;
-}
-.wg-weekly-focus-days {
-  display: grid;
-  grid-area: days;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  text-align: center;
-}
-.wg-weekly-focus-days > [data-today] {
+.wg-weekly-focus-today {
   color: var(--nw-ink);
   font-weight: var(--nw-weight-strong);
 }
-.wg-weekly-focus-days > [data-today]::after {
+.wg-weekly-focus-today::after {
   content: '';
   display: block;
   width: 4px;

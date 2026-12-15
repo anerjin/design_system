@@ -1066,7 +1066,6 @@
   }
   .kanban-board-tabs > .nw-button {
     gap: 4px;
-    padding-inline: 4px;
     font-size: 12px;
   }
   /* drop cue: a ring on the segment, where the focus ring goes */

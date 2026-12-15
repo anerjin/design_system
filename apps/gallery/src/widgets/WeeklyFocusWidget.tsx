@@ -57,31 +57,19 @@ export function WeeklyFocusWidget({ initialHours = DEMO }: WeeklyFocusWidgetProp
   return (
     <div className="wg-weekly-focus">
       <WidgetHead className="wg-weekly-focus-head" label="주간 집중" icon="brain" />
-      <div className="wg-weekly-focus-board">
-        <div className="wg-weekly-focus-bands" aria-hidden="true">
-          {BANDS.map((band) => (
-            <span key={band}>{band}</span>
-          ))}
-        </div>
-        <DotMatrix
-          ref={boardRef}
-          className="wg-weekly-focus-matrix"
-          cols={DAYS.length}
-          size="fluid"
-          values={values}
-          editable
-          onValuesChange={paint}
-          label="요일 × 시간대 몰입 시간. 칸을 누를 때마다 1시간씩 칠합니다"
-          cellLabel={(index) => `${cellName(index)} ${hours[index]}시간`}
-        />
-        <div className="wg-weekly-focus-days" aria-hidden="true">
-          {DAYS.map((day, index) => (
-            <span key={day} data-today={index === today ? '' : undefined}>
-              {day}
-            </span>
-          ))}
-        </div>
-      </div>
+      <DotMatrix
+        ref={boardRef}
+        className="wg-weekly-focus-board"
+        cols={DAYS.length}
+        size="fluid"
+        values={values}
+        editable
+        onValuesChange={paint}
+        rowLabels={BANDS}
+        colLabels={DAYS.map((day, index) => (index === today ? <strong className="wg-weekly-focus-today">{day}</strong> : day))}
+        label="요일 × 시간대 몰입 시간. 칸을 누를 때마다 1시간씩 칠합니다"
+        cellLabel={(index) => `${cellName(index)} ${hours[index]}시간`}
+      />
       <p className="wg-weekly-focus-total">
         <span className="nw-sr-only">이번 주 </span>
         <span key={total} className="widget-figure wg-weekly-focus-figure">

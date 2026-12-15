@@ -4,8 +4,8 @@
  *   .wg-weather-glyph[data-condition=clear|partly-cloudy|rain|snow|storm]
  *                            lucide 아이콘을 겹친 날씨 그림 — 해(primary) · 구름(카드 색으로 채워 해를 가린다) ·
  *                            빗방울 · 눈송이(i) · 번개(primary)
- *   .wg-weather-forecast     좌우 여백 안에 Sparkline(지금 = primary 점, 높이는 타일 높이를 따라 2.25~4rem)과 시간별 기온 · 시각.
- *                            글은 선의 점과 같은 x(--i ÷ --wg-weather-last)에 놓인다
+ *   .wg-weather-hour         예보 선(Sparkline, 지금 = primary 점, 높이는 타일 높이를 따라 2.25~4rem) 아래 이름 하나 — 기온 · 시각.
+ *                            점 아래에 놓는 것은 core Sparkline labels
  *
  * Motion
  * - 해가 24초에 한 바퀴 돌고(햇살), 구름이 좌우로 천천히 떠간다(6초 왕복, × --nw-motion).
@@ -225,29 +225,13 @@
 }
 
 /* ---- 8시간 예보 ------------------------------------------------------------ */
-.wg-weather-forecast {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 6px;
-  padding-inline: 0.75rem;
-}
-.wg-weather-hours {
-  position: relative;
-  height: calc(var(--nw-text-xs) * 2.4 + 2px);
-}
 .wg-weather-hour {
-  position: absolute;
-  top: 0;
-  left: calc(var(--i, 0) / var(--wg-weather-last, 7) * 100%);
   display: grid;
   justify-items: center;
   gap: 2px;
   color: var(--nw-ink-muted);
-  font-size: var(--nw-text-xs);
   font-variant-numeric: tabular-nums;
   line-height: 1.2;
-  white-space: nowrap;
-  translate: -50% 0;
   animation: nw-fade-in var(--nw-transition-base) backwards;
   animation-delay: calc(var(--i, 0) * var(--nw-stagger));
 }

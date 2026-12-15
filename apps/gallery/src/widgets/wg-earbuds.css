@@ -73,7 +73,6 @@
   translate: 0 calc(var(--nw-motion) * -2px);
 }
 .wg-earbuds-cells {
-  display: block;
   grid-area: cells;
   width: var(--wg-earbuds-cell);
 }

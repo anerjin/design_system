@@ -6,7 +6,6 @@
  *   .wg-heart-rate-heart   머리줄 오른쪽 하트(primary)
  *   .wg-heart-rate-ecg     심전도 창(넘치는 것을 자른다)
  *   .wg-heart-rate-track   창 두 배 폭의 Sparkline — 반만큼 밀면 처음과 같은 모양이라 이음매 없이 돈다
- *   .wg-heart-rate-activity  Join segmented의 칸 — 좁은 타일에서 "달리기"가 들어가게 안쪽 여백만 줄인다
  *
  * Motion
  * - 하트가 박동마다 두 번 뛴다(쿵-쿵, scale). 한 번의 길이 = 60 / bpm 초.
@@ -62,10 +61,6 @@
   width: 200%;
   min-height: 0;
   animation: wg-heart-rate-scroll var(--wg-heart-rate-scroll, 3s) linear infinite;
-}
-
-.wg-heart-rate-activity {
-  padding-inline: 4px;
 }
 
 @media (prefers-reduced-motion: reduce) {
