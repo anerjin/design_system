@@ -1233,12 +1233,7 @@
   animation: nw-rise-in var(--nw-duration-base) var(--nw-ease-out);
 }
 .course-vote {
-  flex-direction: column;
   align-self: start;
-  gap: 2px;
-  min-width: 44px;
-  height: auto;
-  padding: 6px 4px;
 }
 .course-question-body {
   display: grid;
@@ -1645,12 +1640,15 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 10px;
   }
+  /* 한 줄로: 질문 위에 놓이는 작은 알약 */
   .course-vote {
     flex-direction: row;
     justify-self: start;
     gap: 6px;
     min-width: 0;
+    min-height: 32px;
     padding: 4px 10px;
+    border-radius: var(--nw-radius-button);
   }
   .course-note {
     grid-template-columns: auto minmax(0, 1fr);

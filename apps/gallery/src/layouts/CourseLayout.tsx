@@ -630,6 +630,7 @@ export function CourseLayout() {
                 <Button
                   variant="surface"
                   size="sm"
+                  stacked
                   className="course-vote"
                   pressed={question.voted}
                   aria-label={`추천 ${question.votes}개${question.voted ? ', 내가 추천함' : ''}`}

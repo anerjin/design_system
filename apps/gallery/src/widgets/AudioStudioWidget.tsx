@@ -90,13 +90,12 @@ export function AudioStudioWidget({ initialMode = 'anc', initialPlaying = true }
         {MODES.map((item) => (
           <Button
             key={item.id}
-            size="lg"
-            className="wg-audio-studio-mode"
+            stacked
+            leftIcon={<Icon name={item.icon} size={16} />}
             aria-pressed={mode === item.id}
             onClick={() => choose(item.id)}
           >
-            <Icon name={item.icon} size={16} />
-            <span className="wg-audio-studio-mode-label">{item.label}</span>
+            {item.label}
           </Button>
         ))}
       </Join>

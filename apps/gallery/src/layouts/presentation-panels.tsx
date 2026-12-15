@@ -129,10 +129,10 @@ export function PresentationSlides({ deck, current, strip, idPrefix, listRef, on
         {(close) => (
           <div className="presentation-templates">
             {templates.map((item) => (
-              <button
+              <Button
                 key={item.id}
-                type="button"
-                className="presentation-pick"
+                variant="ghost"
+                stacked
                 onClick={() => {
                   onAdd(item.id);
                   close();
@@ -140,7 +140,7 @@ export function PresentationSlides({ deck, current, strip, idPrefix, listRef, on
               >
                 <SlideView slide={item.slide} mode={deck.mode} width={108} className="presentation-pick-art" />
                 <span>{item.label}</span>
-              </button>
+              </Button>
             ))}
           </div>
         )}
@@ -247,12 +247,12 @@ export function PresentationInsertBar({ onText, onShape, onImage, onChart }: Ins
         {(close) => (
           <div className="presentation-picks">
             {SHAPES.map((item) => (
-              <button key={item.shape} type="button" className="presentation-pick" onClick={pick(() => onShape(item.shape), close)}>
+              <Button key={item.shape} variant="ghost" stacked onClick={pick(() => onShape(item.shape), close)}>
                 <span className="presentation-pick-icon">
                   <Icon name={item.icon} size={22} />
                 </span>
                 <span>{item.label}</span>
-              </button>
+              </Button>
             ))}
           </div>
         )}
@@ -261,12 +261,12 @@ export function PresentationInsertBar({ onText, onShape, onImage, onChart }: Ins
         {(close) => (
           <div className="presentation-picks">
             {ARTS.map((item) => (
-              <button key={item.art} type="button" className="presentation-pick" onClick={pick(() => onImage(item.art), close)}>
+              <Button key={item.art} variant="ghost" stacked onClick={pick(() => onImage(item.art), close)}>
                 <span className="presentation-pick-scene">
                   <SceneArt art={item.art} />
                 </span>
                 <span>{item.label}</span>
-              </button>
+              </Button>
             ))}
           </div>
         )}
@@ -275,12 +275,12 @@ export function PresentationInsertBar({ onText, onShape, onImage, onChart }: Ins
         {(close) => (
           <div className="presentation-picks">
             {CHARTS.map((item) => (
-              <button key={item.chart} type="button" className="presentation-pick" onClick={pick(() => onChart(item.chart), close)}>
+              <Button key={item.chart} variant="ghost" stacked onClick={pick(() => onChart(item.chart), close)}>
                 <span className="presentation-pick-icon">
                   <Icon name={item.icon} size={22} />
                 </span>
                 <span>{item.label}</span>
-              </button>
+              </Button>
             ))}
           </div>
         )}

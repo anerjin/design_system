@@ -195,12 +195,9 @@
   background: var(--nw-line);
 }
 
-.article-action {
-  flex-direction: column;
-  gap: 3px;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 6px;
+/* the rail is a pill — its buttons round with it */
+.article-rail .article-action {
+  border-radius: var(--nw-radius-button);
 }
 .article-action-count {
   line-height: 1;
@@ -1173,8 +1170,9 @@
     visibility 0s;
 }
 .article-dock .article-action {
-  flex-direction: row;
   gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
   padding: 0 12px;
 }
 

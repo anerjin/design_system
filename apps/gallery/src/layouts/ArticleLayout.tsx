@@ -302,25 +302,26 @@ export function ArticleLayout() {
     },
   ];
 
-  const likeButton = (
-    <Button variant="ghost" size="sm" className="article-action" pressed={liked} aria-label={`좋아요 ${likeCount}개`} onClick={toggleLike}>
+  // 왼쪽 막대에서는 개수가 아이콘 아래(stacked), 좁은 화면의 아래 막대에서는 옆
+  const likeButton = (stacked: boolean) => (
+    <Button variant="ghost" size="sm" stacked={stacked} className="article-action" pressed={liked} aria-label={`좋아요 ${likeCount}개`} onClick={toggleLike}>
       <Icon name="heart" size={20} />
       <SlidingNumber value={likeCount} className="article-action-count" />
     </Button>
   );
-  const commentButton = (
-    <Button variant="ghost" size="sm" className="article-action" aria-label={`댓글 ${comments.length}개 보기`} onClick={goComments}>
+  const commentButton = (stacked: boolean) => (
+    <Button variant="ghost" size="sm" stacked={stacked} className="article-action" aria-label={`댓글 ${comments.length}개 보기`} onClick={goComments}>
       <Icon name="message-circle" size={20} />
       <SlidingNumber value={comments.length} className="article-action-count" />
     </Button>
   );
-  const bookmarkButton = (
-    <Button variant="ghost" size="sm" className="article-action" pressed={bookmarked} aria-label="북마크" onClick={toggleBookmark}>
+  const bookmarkButton = (stacked: boolean) => (
+    <Button variant="ghost" size="sm" stacked={stacked} className="article-action" pressed={bookmarked} aria-label="북마크" onClick={toggleBookmark}>
       <Icon name="bookmark" size={20} />
     </Button>
   );
-  const shareTrigger = (
-    <Button variant="ghost" size="sm" className="article-action" aria-label="공유하기">
+  const shareTrigger = (stacked: boolean) => (
+    <Button variant="ghost" size="sm" stacked={stacked} className="article-action" aria-label="공유하기">
       <Icon name="share-2" size={20} />
     </Button>
   );
@@ -376,11 +377,11 @@ export function ArticleLayout() {
           {/* ---- 왼쪽 떠 있는 반응 막대 (넓은 화면) ---- */}
           <aside className="article-rail" aria-label="글 반응">
             <div className="article-rail-inner">
-              {likeButton}
-              {commentButton}
+              {likeButton(true)}
+              {commentButton(true)}
               <span className="article-rail-sep" aria-hidden="true" />
-              {bookmarkButton}
-              <ShareMenu items={shareItems} placement="right" trigger={shareTrigger} />
+              {bookmarkButton(true)}
+              <ShareMenu items={shareItems} placement="right" trigger={shareTrigger(true)} />
             </div>
           </aside>
 
@@ -549,14 +550,14 @@ export function ArticleLayout() {
 
       {/* ---- 좁은 화면: 아래에 떠 있는 도구 막대 ---- */}
       <div className="article-dock" data-show={(pastTitle && !commentsInView) || undefined} role="group" aria-label="글 도구">
-        <button type="button" className="article-action" onClick={openMobileToc}>
+        <Button variant="ghost" size="sm" className="article-action" onClick={openMobileToc}>
           <Icon name="list" size={20} />
           <span className="article-action-count">목차</span>
-        </button>
-        {likeButton}
-        {commentButton}
-        {bookmarkButton}
-        <ShareMenu items={shareItems} placement="top" align="end" trigger={shareTrigger} />
+        </Button>
+        {likeButton(false)}
+        {commentButton(false)}
+        {bookmarkButton(false)}
+        <ShareMenu items={shareItems} placement="top" align="end" trigger={shareTrigger(false)} />
       </div>
 
       <LiveRegion message={status} />

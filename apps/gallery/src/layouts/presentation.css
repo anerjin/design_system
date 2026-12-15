@@ -478,30 +478,6 @@
   grid-template-columns: repeat(auto-fill, minmax(116px, 1fr));
 }
 
-.presentation-pick {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 4px 6px;
-  border: 0;
-  border-radius: var(--nw-radius-item);
-  background: none;
-  color: var(--nw-ink);
-  font: inherit;
-  font-size: var(--nw-text-xs);
-  cursor: pointer;
-}
-
-.presentation-pick:hover {
-  background: var(--nw-surface);
-}
-
-.presentation-pick:focus-visible {
-  outline: none;
-  box-shadow: var(--nw-focus-ring);
-}
-
 .presentation-pick-art {
   border-radius: var(--nw-radius-xs);
   box-shadow: 0 0 0 1px var(--nw-line);
