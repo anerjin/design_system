@@ -16,6 +16,8 @@ const meta: Meta<typeof Join> = {
       cssClass: 'nw-join',
       props: [
         { name: 'direction', type: 'horizontal | vertical', defaultValue: 'horizontal' },
+        { name: 'segmented', type: 'boolean', defaultValue: 'false', description: '하나를 고르는 토글 그룹 모양' },
+        { name: 'fill', type: 'boolean', defaultValue: 'false', description: '부모 폭을 채우고 같은 폭으로 나눔. 버튼 좌우 여백은 4px로 줄어 좁은 칸에도 글이 들어간다' },
         { name: 'children', type: 'ReactNode', description: '이어 붙일 요소. 임의 내용은 Join.Item으로 감싼다' },
       ],
     },

@@ -4,7 +4,8 @@
  *   .nw-join--horizontal/vertical
  *   .nw-join__item              optional wrapper for arbitrary content (Join.Item)
  *   .nw-join--segmented         segmented control: one input frame, inset rounded segments (prop `segmented`)
- *   .nw-join--fill              full width, equal children (prop `fill`)
+ *   .nw-join--fill              full width, equal children (prop `fill`). Child buttons keep 0.25rem of side padding:
+ *                               the label is centred in its share, so padding only matters when the share is narrow
  *
  * A pick-one toggle group (period, view, sort …) is always `segmented` — never styled per screen.
  *
@@ -118,6 +119,10 @@
   .nw-join.nw-join--fill > * {
     flex: 1 1 0;
     min-width: 0;
+  }
+  /* An equal share already spaces the labels; the button's own padding would only cut long ones short */
+  .nw-join.nw-join--fill > .nw-button:not(.nw-button--start) {
+    --_px: 0.25rem;
   }
 
   /* ---- Segmented control ------------------------------------------------

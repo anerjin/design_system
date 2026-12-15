@@ -31,7 +31,8 @@ export interface JoinProps extends React.HTMLAttributes<HTMLDivElement> {
   segmented?: boolean;
 
   /**
-   * 부모 폭을 꽉 채우고 자식을 같은 폭으로 나눈다(가로 방향).
+   * 부모 폭을 꽉 채우고 자식을 같은 폭으로 나눈다(가로 방향). 글이 칸 가운데 놓이므로 자식 `Button`의
+   * 좌우 여백은 4px로 줄어든다 — 좁은 칸에서도 글이 잘리지 않게 화면 CSS로 여백을 덮을 필요가 없다.
    * @default false
    */
   fill?: boolean;
