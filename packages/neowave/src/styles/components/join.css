@@ -162,6 +162,11 @@
     height: calc(var(--_h) - 2px);
     min-height: calc(var(--_h) - 2px);
   }
+  /* Two-line segments (Button stacked) are as tall as their content */
+  .nw-join.nw-join--segmented.nw-join--segmented > .nw-button--stacked {
+    height: auto;
+    min-height: calc(max(var(--_h), 2.75rem) - 2px);
+  }
   .nw-join.nw-join--segmented.nw-join--segmented > [aria-pressed='true'] {
     --_bg-hover: transparent; /* the highlight already marks it */
   }

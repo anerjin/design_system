@@ -141,9 +141,8 @@ export const HandleOnly: Story = {
                 { icon: 'download', label: '저장' },
               ] satisfies { icon: IconName; label: string }[]
             ).map((item) => (
-              <Button key={item.label} variant="ghost" className="ex-stack ex-gap-1" onClick={() => setOpen(false)}>
-                <Icon name={item.icon} size={22} />
-                <span className="ex-caption">{item.label}</span>
+              <Button key={item.label} variant="ghost" stacked leftIcon={<Icon name={item.icon} size={22} />} onClick={() => setOpen(false)}>
+                {item.label}
               </Button>
             ))}
           </div>

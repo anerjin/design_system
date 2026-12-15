@@ -91,3 +91,17 @@ describe('Button — align · quiet', () => {
   });
 });
 
+describe('Button — stacked', () => {
+  it('리터럴 클래스, 기본은 없음. leftIcon이 글보다 먼저 온다', () => {
+    const { rerender } = render(<Button>저장</Button>);
+    const button = screen.getByRole('button', { name: '저장' });
+    expect(button.classList.contains('nw-button--stacked')).toBe(false);
+    rerender(
+      <Button stacked leftIcon={<svg data-testid="icon" />}>
+        저장
+      </Button>,
+    );
+    expect(button.classList.contains('nw-button--stacked')).toBe(true);
+    expect(button.firstElementChild).toBe(screen.getByTestId('icon'));
+  });
+});

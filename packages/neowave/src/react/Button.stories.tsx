@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Icon } from './Icon';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from './Button';
+import { Join } from './Join';
 import type { ButtonColor, ButtonSize, ButtonVariant } from './Button';
 
 const COLORS: ButtonColor[] = [
@@ -49,6 +50,7 @@ const meta: Meta<typeof Button> = {
         { name: 'loading', type: 'boolean', defaultValue: 'false', description: '스피너 표시 + 비활성' },
         { name: 'block', type: 'boolean', defaultValue: 'false', description: '부모 너비를 채운다' },
         { name: 'align', type: "'center' | 'start'", defaultValue: "'center'", description: '내용을 시작 쪽에 — 사이드바 · 목록 끝의 줄 전체 버튼' },
+        { name: 'stacked', type: 'boolean', defaultValue: 'false', description: '아이콘 위, 짧은 글 아래 — 세로 도구 막대 · 공유 시트 · 추천 수' },
         { name: 'quiet', type: 'boolean', defaultValue: 'false', description: '보조 동작 — 흐린 글자, hover에서 진하게(투명 모양에서)' },
         {
           name: 'pressed',
@@ -345,3 +347,47 @@ export const QuietAndStart: Story = {
   ),
 };
 
+/** `stacked` — 아이콘 위, 짧은 글 아래. 공유 시트 · 세로 도구 막대 · 추천 수, 그리고 `Join segmented`의 칸 */
+export const Stacked: Story = {
+  render: function StackedStory() {
+    const modes = [
+      { id: 'off', label: '끔', icon: 'power' as const },
+      { id: 'ambient', label: '주변음', icon: 'ear' as const },
+      { id: 'anc', label: '소음 차단', icon: 'headphones' as const },
+    ];
+    const [mode, setMode] = useState('anc');
+    const [voted, setVoted] = useState(false);
+    return (
+      <div className="ex-stack ex-gap-4" style={{ width: 'min(18rem, 90vw)' }}>
+        <div className="ex-row ex-gap-1">
+          <Button variant="ghost" stacked leftIcon={<Icon name="link" size={20} />}>
+            링크 복사
+          </Button>
+          <Button variant="ghost" stacked leftIcon={<Icon name="mail" size={20} />}>
+            메일
+          </Button>
+          <Button variant="ghost" stacked leftIcon={<Icon name="download" size={20} />}>
+            저장
+          </Button>
+          <Button
+            variant="surface"
+            stacked
+            pressed={voted}
+            aria-label={`추천 ${voted ? 25 : 24}개`}
+            leftIcon={<Icon name="thumbs-up" size={16} />}
+            onClick={() => setVoted((on) => !on)}
+          >
+            {voted ? 25 : 24}
+          </Button>
+        </div>
+        <Join segmented fill aria-label="소음 제어">
+          {modes.map((item) => (
+            <Button key={item.id} stacked leftIcon={<Icon name={item.icon} size={16} />} aria-pressed={mode === item.id} onClick={() => setMode(item.id)}>
+              {item.label}
+            </Button>
+          ))}
+        </Join>
+      </div>
+    );
+  },
+};

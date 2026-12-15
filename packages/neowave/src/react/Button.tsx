@@ -134,6 +134,14 @@ export interface ButtonProps extends ButtonBaseProps {
   align?: ButtonAlign;
 
   /**
+   * 아이콘 위, 짧은 글(이름 · 개수) 아래로 쌓은 버튼 — 세로 도구 막대, 공유 시트, 삽입 메뉴, 추천 수.
+   * 글은 12px, 높이는 내용을 따르고 44 × 44px보다 작아지지 않는다. 아이콘은 `leftIcon`이나 `children`의 첫 자리에 둔다.
+   * `Join segmented`의 칸으로도 쓴다. `shape`와는 함께 쓰지 않는다
+   * @default false
+   */
+  stacked?: boolean;
+
+  /**
    * 보조 동작 — 글자를 흐리게(ink-muted) 두고 hover에서 진하게(꺼진 토글과 같은 모양). 카드 추가 · 뒤로 · 메시지 도구처럼
    * 주 동작보다 물러나야 할 때. 투명 모양(ghost · link · outline · dash)에서만 쓴다
    * @default false
@@ -200,6 +208,7 @@ export interface ButtonProps extends ButtonBaseProps {
  * <Button variant="ghost" shape="circle" color="error" pressed={liked} aria-label="좋아요" onClick={toggleLike}>
  *   <Icon name="heart" />
  * </Button>
+ * <Button variant="ghost" stacked leftIcon={<Icon name="link" size={20} />}>링크 복사</Button>
  * 계정이 없으신가요? <Button variant="link" inline onClick={openSignup}>회원가입</Button>
  * ```
  */
@@ -213,6 +222,7 @@ export const Button = forwardRef<HTMLElement, ButtonProps>(({
   wide = false,
   block = false,
   align = 'center',
+  stacked = false,
   quiet = false,
   active = false,
   pressed,
@@ -243,6 +253,7 @@ export const Button = forwardRef<HTMLElement, ButtonProps>(({
     wide ? 'nw-button--wide' : '',
     block ? 'nw-button--block' : '',
     ALIGN[align],
+    stacked ? 'nw-button--stacked' : '',
     quiet ? 'nw-button--quiet' : '',
     toggle ? 'nw-button--toggle' : '',
     inline ? 'nw-button--inline' : '',
