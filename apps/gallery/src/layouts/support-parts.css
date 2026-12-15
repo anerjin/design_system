@@ -108,6 +108,7 @@
 /* ---- 작성 ---------------------------------------------------------------- */
 .support-compose {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
   padding: 10px 16px 14px;
   border-top: var(--nw-divider-width) solid var(--nw-divider-color);

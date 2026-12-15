@@ -47,7 +47,7 @@ gallery toolbar and preview container. Without a page ID the first layout (the l
 | 시스템 · 관리 | `NW-L-INVOICES` | 청구 | `InvoicesLayout.tsx`, `invoices-*.ts(x)`, `invoices.css`, 모듈 `InvoiceModule`(작성·`InvoicePaper`) (+ AdminConsole, MetricCards) |
 | 시스템 · 관리 | `NW-L-ADMIN-LOGS` | 로그 탐색 | `AdminLogsLayout.tsx`, `admin-logs-*.ts(x)`, `admin-logs.css` (+ AdminConsole) |
 | 시스템 · 고객 지원 | `NW-L-HELPDESK` | 고객 지원 | `HelpdeskLayout.tsx`, `helpdesk-data.ts`, `helpdesk-queue.tsx`, `helpdesk-thread.tsx`, `helpdesk-customer.tsx`, `helpdesk.css` (+ `support-parts`) |
-| 시스템 · 고객 지원 | `NW-L-SUPPORT-INBOX` | 상담 받은편지함 | `SupportInboxLayout.tsx`, `support-inbox-data.ts`, `support-inbox-nav.tsx`, `support-inbox-list.tsx`, `support-inbox-thread.tsx`, `support-inbox-details.tsx`, `support-inbox-dialogs.tsx`, `support-inbox.css` (+ `support-parts` · `contact-lines`, 모듈 `AiChatModule` · `NotificationCenterModule`) |
+| 시스템 · 고객 지원 | `NW-L-SUPPORT-INBOX` | 상담 받은편지함 | `SupportInboxLayout.tsx`, `support-inbox-data.ts`, `support-inbox-nav.tsx`, `support-inbox-list.tsx`, `support-inbox-thread.tsx`, `support-inbox-details.tsx`, `support-inbox-dialogs.tsx`, `support-inbox-columns.tsx`, `support-inbox.css` (+ `support-parts` · `contact-lines`, 모듈 `AiChatModule` · `NotificationCenterModule`) |
 | 시스템 · 고객 지원 | `NW-L-HELP-CENTER` | 도움말 센터 | `HelpCenterLayout.tsx`, `help-center-data.ts`, `help-center-search.tsx`, `help-center-article.tsx`, `help-center-views.tsx`, `help-center.css` (+ `site-frame` · `section-nav` · `detail-page`, 모듈 `FaqModule` · `FeedbackModule` · `ContactFormModule` · `helpful-vote`) |
 | 시스템 · 영업 | `NW-L-CRM` | 고객 관리 | `CrmLayout.tsx`, `crm-data.ts`, `crm-board.tsx`, `crm-detail.tsx`, `crm-dialogs.tsx`, `crm.css` (+ `shared/board-drag` · `shared/flip`, 모듈 `CommentsModule`) |
 | 시스템 · 금융 | `NW-L-FINANCE` | 가계부 | `FinanceLayout.tsx`, `finance-chart.tsx`, `finance-add.tsx`, `finance.css` (+ 모듈 `TransactionsModule` · `BudgetModule`, `modules/financeData.ts`, `MetricCards`) |
@@ -376,8 +376,8 @@ Every one keeps its data in memory for the mounted example and contacts no servi
   inserts canned replies, and sets the status after sending; the first reply fails once (다시 보내기). 새 티켓
   확인 brings one ticket in. J/K next/previous, R reply, N note, A take, / search, ? shortcuts. Below 1180px the
   customer panel opens in a Drawer; below 760px queue and conversation swap (Escape goes back).
-- **상담 받은편지함** (`SupportInboxLayout`, `support-inbox-data.ts` · `-nav` · `-list` · `-thread` · `-details` · `-dialogs`):
-  a shared inbox for chat and email — five columns: an app rail (other work screens, notifications, my status), views
+- **상담 받은편지함** (`SupportInboxLayout`, `support-inbox-data.ts` · `-nav` · `-list` · `-thread` · `-details` · `-dialogs` · `-columns`):
+  a shared inbox for chat and email — five columns, each its own `Card`: an app rail (other work screens, notifications, my status), views
   (내 담당 · 멘션 · 미배정 · 전체, team inboxes, saved and shared views, each counting its open conversations), the list
   (status and sort menus, priority bars, channel, unread count, a reply mark when we wrote last), the conversation split by
   day, and contact details with an AI tab. The message row and composer are `support-parts`, shared with 고객 지원 (that
@@ -385,8 +385,12 @@ Every one keeps its data in memory for the mounted example and contacts no servi
   fold/enlarge and ▾ 보내고 해결/보류; the first email fails once (다시 보내기) and a chat customer reads, types and answers
   once. Assignee, team, priority and status leave a record line, and the conversation stays listed until you pick another.
   AI 도우미 is `AiChatModule` with this conversation's summary, draft and next steps, and 답장에 넣기 fills the composer.
-  J/K conversations, R reply, N note, A take, E resolve, / search, Ctrl+K commands, ? shortcuts. Views and details fold;
-  below 1120px details, below 860px views open in Drawers, below 640px list and conversation swap (Escape goes back).
+  J/K conversations, R reply, N note, A take, E resolve, / search, Ctrl+K commands, ? shortcuts. The gaps
+  between cards are the resize handles (`ResizableHandle variant="gap"`): drag, arrow keys, or double-click for the default
+  width; views and details fold when dragged to the end, and the app rail shows its labels when widened. `InboxSplit`
+  nests "one column | the rest", so a handle changes only its own column and the conversation takes the difference; it
+  remembers each width in px and restores it after a fold or a breakpoint. Breakpoints are the sums of the column minimums:
+  below 1192px details, below 926px views open in Drawers, below 744px list and conversation swap (Escape goes back).
 - **도움말 센터** (`HelpCenterLayout`, `help-center-data.ts` · `-search` · `-article` · `-views`): the customer-facing
   knowledge base (the agent side is 고객 지원 above). Every screen is an address (`&article=`, `&category=`, `&q=`,
   `&contact=1&from=`), so back, new tabs and copied links work; moving scrolls to the top and focuses the title.
