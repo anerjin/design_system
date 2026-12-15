@@ -1,7 +1,9 @@
 /* NEOWAVE SlidingNumber — owner: effects
  *
  * Odometer: every digit is a 1em window over a 0–9 reel moved with
- *   translate: 0 calc(var(--d) * -1em)
+ *   translate: 0 calc(var(--d) * -1.25em)
+ * The reel leaves a 0.25em gap between digits, so a font whose glyphs reach past their 1em line box
+ * (zero-descent display fonts like Varino) never shows a sliver of the neighbouring digit in the window.
  * Rolling uses --nw-ease-in-out (moving between two places). The duration is multiplied by
  * --nw-motion, so reduced motion swaps digits instantly. Places that appear later (99 → 100)
  * unfold from width 0 and roll up from 0; [data-ready] keeps that off on first mount.
@@ -55,7 +57,8 @@
   .nw-sliding-number__reel {
     display: flex;
     flex-direction: column;
-    translate: 0 calc(var(--d, 0) * -1em);
+    gap: 0.25em;
+    translate: 0 calc(var(--d, 0) * -1.25em);
     transition: translate calc(var(--nw-motion) * var(--nw-duration-slow)) var(--nw-ease-in-out);
   }
 
