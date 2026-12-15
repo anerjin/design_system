@@ -412,14 +412,21 @@ export function CodeStartLayout() {
         {panel}
       </div>
     ) : (
-      <ResizablePanelGroup orientation="horizontal" className="code-start-split">
+      <ResizablePanelGroup
+        orientation="horizontal"
+        className="code-start-split"
+        // 손잡이로 맞춘 폭만 기억한다. 접히는 동안의 폭까지 기억하면 다시 열 때 0으로 열린다
+        onLayoutChanged={(layout, { isUserInteraction }) => {
+          const size = layout[`${panelId}-tools`];
+          if (isUserInteraction && size > 0) toolsSize.current = `${size}%`;
+        }}
+      >
         <ResizablePanel id={`${panelId}-chat`} minSize={340} className="code-start-split-chat">
           {conversation}
         </ResizablePanel>
         <ResizableHandle
-          className="code-start-split-handle"
           aria-label="미리 보기 패널 폭 조절"
-          data-collapsed={!showPanel || undefined}
+          collapsed={!showPanel}
         />
         <ResizablePanel
           id={`${panelId}-tools`}
@@ -429,9 +436,6 @@ export function CodeStartLayout() {
           maxSize="70%"
           collapsible
           collapsedSize={0}
-          onResize={(size) => {
-            if (size.asPercentage > 0) toolsSize.current = `${size.asPercentage}%`;
-          }}
           onCollapsedChange={(collapsed) => setPanelOpen(!collapsed)}
           className="code-start-split-tools"
         >

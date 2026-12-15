@@ -739,10 +739,6 @@
   min-width: 0;
   min-height: 0;
 }
-.code-start-split-handle[data-collapsed] {
-  visibility: hidden;
-  pointer-events: none;
-}
 .code-start-chat {
   height: 100%;
   min-height: 0;

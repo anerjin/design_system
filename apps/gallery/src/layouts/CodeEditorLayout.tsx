@@ -995,7 +995,7 @@ export function CodeEditorLayout() {
       <ResizablePanel id="code-editor-editors" minSize={120} className="code-editor-editors">
         {editorGroup}
       </ResizablePanel>
-      <ResizableHandle className="code-editor-split-handle" aria-label="하단 패널 높이 조절" />
+      <ResizableHandle aria-label="하단 패널 높이 조절" />
       <ResizablePanel
         id="code-editor-panel"
         defaultSize={compact ? 180 : 232}
@@ -1093,9 +1093,8 @@ export function CodeEditorLayout() {
                   </div>
                 </ResizablePanel>
                 <ResizableHandle
-                  className="code-editor-split-handle"
                   aria-label="사이드바 폭 조절"
-                  data-collapsed={!sideVisible || undefined}
+                  collapsed={!sideVisible}
                 />
                 <ResizablePanel id="code-editor-center" minSize={240} className="code-editor-center">
                   {workbench}
