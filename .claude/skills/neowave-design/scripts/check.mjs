@@ -103,8 +103,11 @@ function lintCss(file, { requireLayer }) {
 
   const tokens = declaredTokens();
   const ownDecl = new Set([...css.matchAll(/(--nw-[a-z0-9-]+)\s*:/g)].map((m) => m[1]));
+  // core 컴포넌트가 여는 공개 변수: 자기 블록 이름으로 시작하고 읽는 곳마다 기본값이 있다 — var(--nw-calendar-cell, 2rem)
+  const blocks = requireLayer ? [...new Set([...css.matchAll(/\.nw-([a-z0-9]+(?:-[a-z0-9]+)*)/g)].map((m) => m[1]))] : [];
+  const isKnob = (t) => blocks.some((b) => t.startsWith(`--nw-${b}-`)) && !new RegExp(`var\\(\\s*${t}\\s*\\)`).test(css);
   const unknown = [...new Set([...css.matchAll(/var\(\s*(--nw-[a-z0-9-]+)/g)].map((m) => m[1]))].filter(
-    (t) => !tokens.has(t) && !ownDecl.has(t),
+    (t) => !tokens.has(t) && !ownDecl.has(t) && !isKnob(t),
   );
   if (unknown.length) bad(`${label}: 없는 토큰 ${unknown.join(' ')} — tokens.css에서 이름을 확인`);
   else ok(`${label}: 쓴 --nw-* 토큰이 모두 존재`);
