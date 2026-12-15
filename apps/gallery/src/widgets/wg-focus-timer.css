@@ -36,6 +36,8 @@
   gap: 4px;
 }
 .wg-focus-timer-time {
+  /* 링 안쪽에 들어가게 링 지름을 따른다("25:00"은 글자 크기의 3.6배 남짓) */
+  font-size: calc(var(--wg-focus-timer-ring) * 0.18);
   white-space: nowrap;
 }
 .wg-focus-timer[data-state='paused'] .wg-focus-timer-time {
