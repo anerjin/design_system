@@ -50,7 +50,7 @@
 | 둥근 진행(배터리 · 걸음 · 타이머 · 활동 링) | `RadialProgress`(`value` · `size` · `thickness` · `color` · `fill` · `showValue={false}` + children). 겹친 링은 크기를 줄여 겹쳐 놓는다 |
 | 한 달 달력 | `Calendar size="sm"` — 타일 높이에 맞추려면 칸 크기를 CSS `--nw-calendar-cell`로(달력 위젯) |
 | 막대 진행 · 칸 막대 | `Progress`(`segments`) |
-| 모드 고르기(휴식 · 걷기 · 달리기) | `Join segmented`(+ `aria-label`, 버튼마다 `aria-pressed`). 좁은 타일은 `fill` — 같은 폭으로 나누고 버튼 여백을 줄인다 |
+| 모드 고르기(휴식 · 걷기 · 달리기) | `Join segmented`(+ `aria-label`, 버튼마다 `aria-pressed`). 좁은 타일은 `fill` — 같은 폭으로 나누고 버튼 여백을 줄인다. 아이콘까지 넣으려면 칸 버튼에 `stacked` |
 | 켜고 끄는 둥근 버튼 | `Button shape="circle" pressed` / 아이콘만이면 `aria-label` |
 | 상태 점 · 글자 배지 · 범례 | `Status` · `Badge` · `Legend` |
 | 세어 올라가는 숫자 · 굴러가는 자리 · 카운트다운 | `CountingNumber` · `SlidingNumber` · `CountdownTimer` |
