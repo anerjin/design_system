@@ -10,7 +10,7 @@ import { Input } from './Input';
 import { Label } from './Fieldset';
 import type { Size } from './utils';
 
-const VARIANTS: CardVariant[] = ['normal', 'border', 'dash', 'ghost'];
+const VARIANTS: CardVariant[] = ['normal', 'border', 'dash', 'ghost', 'tile'];
 const SIZES: Size[] = ['xs', 'sm', 'md', 'lg', 'xl'];
 
 /**
@@ -33,7 +33,9 @@ const meta: Meta<typeof Card> = {
         'Header · Body · Footer로 구성하는 카드. Header에는 제목과 보조 동작, Body에는 본문, Footer에는 취소·확인 등의 액션을 배치합니다. Header와 Footer는 각각 생략할 수 있습니다.',
       cssClass: 'nw-card',
       props: [
-        { name: 'variant', type: 'normal | border | dash | ghost', defaultValue: 'normal' },
+        { name: 'variant', type: 'normal | border | dash | ghost | tile', defaultValue: 'normal', description: 'tile: 격자 · 목록의 한 칸 — 얇은 선, 작은 모서리, 그림자 없음' },
+        { name: 'selected', type: 'boolean', description: '고른 카드 — 선택 색 테두리와 옅은 바탕. as="button"이면 aria-pressed도' },
+        { name: 'as', type: 'ElementType', defaultValue: "'div'", description: "카드 전체가 누르는 자리면 'button', 목록의 한 칸이면 'li'" },
         { name: 'size', type: 'xs | sm | md | lg | xl', defaultValue: 'md', description: '안쪽 여백' },
         { name: 'side', type: 'boolean', defaultValue: 'false', description: '이미지를 옆에 붙인다' },
         { name: 'zoom', type: 'boolean', defaultValue: 'false', description: '마우스를 올리면 커버 이미지가 살짝 커진다' },
@@ -351,6 +353,52 @@ export const Clickable: Story = {
         <p role="status" className="ex-text-sm">
           {opened ? `${opened} 카드를 열었습니다.` : '카드를 눌러 보세요.'}
         </p>
+      </div>
+    );
+  },
+};
+
+/**
+ * `selected` — 고른 카드. 카드 전체가 누르는 자리면 `as="button"`(`aria-pressed`가 함께 붙는다), 격자의 작은 칸은 `variant="tile"`.
+ * 안의 버튼 하나가 카드를 대표하면 그 버튼에 `data-card-focus`를 준다.
+ */
+export const Selected: Story = {
+  name: '고른 카드 · selected · tile',
+  render: function SelectedCards() {
+    const [kind, setKind] = useState('design');
+    const [open, setOpen] = useState(true);
+    const kinds = [
+      { id: 'design', label: '디자인', icon: 'palette' as const },
+      { id: 'code', label: '개발', icon: 'code-xml' as const },
+      { id: 'video', label: '영상', icon: 'video' as const },
+    ];
+    return (
+      <div className="ex-stack ex-gap-4" style={{ width: 'min(26rem, 90vw)' }}>
+        <div className="ex-grid ex-gap-2" style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }} role="group" aria-label="분류">
+          {kinds.map((item) => (
+            <Card
+              key={item.id}
+              as="button"
+              variant="tile"
+              selected={kind === item.id}
+              style={{ alignItems: 'center', gap: 6, padding: '14px 8px 12px' }}
+              onClick={() => setKind(item.id)}
+            >
+              <Icon name={item.icon} size={20} />
+              <span>{item.label}</span>
+            </Card>
+          ))}
+        </div>
+        <Card size="sm" selected={open}>
+          <Card.Body>
+            <Card.Title>분기 보고서</Card.Title>
+            <div className="ex-row">
+              <Button size="sm" variant="surface" data-card-focus="" aria-pressed={open} onClick={() => setOpen((on) => !on)}>
+                {open ? '고름' : '고르기'}
+              </Button>
+            </div>
+          </Card.Body>
+        </Card>
       </div>
     );
   },

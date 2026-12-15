@@ -1,0 +1,100 @@
+/* NEOWAVE ChoiceCard — a choice whose whole row is the click target
+ *
+ *   label.nw-choice-card           thin line, small radius, at least 44px tall
+ *     input.nw-radio | .nw-checkbox  the native control (bare: no label of its own)
+ *     .nw-choice-card__text          __name, then __description (muted)
+ *     .nw-choice-card__trailing      value at the end of the row (price, seats left, result mark)
+ *
+ * Every state is read from the control: :checked, :disabled, :focus-visible, [aria-invalid]. Disabled text goes
+ * subtle, the trailing part stays readable (it usually says why). In a group with an error the cards take the
+ * error line.
+ *
+ * Motion: line and fill ease (--nw-transition-fast); pressing springs the row by 1.5% (× --nw-motion) — less than
+ * a button, because the row is wide.
+ */
+@layer components {
+  .nw-choice-card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    border: var(--nw-border-width) solid var(--nw-line);
+    border-radius: var(--nw-radius-md);
+    background: var(--nw-card);
+    color: var(--nw-ink);
+    font-size: var(--nw-text-sm);
+    line-height: var(--nw-text-sm-leading);
+    cursor: pointer;
+    transition:
+      border-color var(--nw-transition-fast),
+      background-color var(--nw-transition-fast),
+      scale var(--nw-spring-press);
+  }
+
+  .nw-choice-card__text {
+    display: grid;
+    gap: 0.125rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .nw-choice-card__description {
+    color: var(--nw-ink-muted);
+    font-size: var(--nw-text-xs);
+    line-height: var(--nw-text-xs-leading);
+  }
+  .nw-choice-card__trailing {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    color: var(--nw-ink-muted);
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .nw-choice-card:hover:not(:has(> :checked, > :disabled)) {
+      border-color: var(--nw-line-strong);
+      background: var(--nw-card-hover);
+    }
+  }
+
+  .nw-choice-card:has(> :checked) {
+    border-color: var(--nw-selected);
+    background: var(--nw-selected-soft);
+  }
+
+  .nw-choice-card:active:not(:has(> :disabled)) {
+    scale: calc(1 - 0.015 * var(--nw-motion));
+  }
+
+  /* The ring goes round the row, not round the small control */
+  .nw-choice-card:has(> :focus-visible) {
+    outline: var(--nw-focus-width) solid var(--nw-focus-color);
+    outline-offset: var(--nw-focus-offset);
+  }
+  .nw-choice-card > .nw-checkbox:focus-visible,
+  .nw-choice-card > .nw-radio:focus-visible {
+    outline: none;
+  }
+
+  .nw-choice-card:has(> :disabled) {
+    color: var(--nw-ink-subtle);
+    cursor: not-allowed;
+  }
+  .nw-choice-card:has(> :disabled) .nw-choice-card__description {
+    color: inherit;
+  }
+
+  .nw-choice-card:has(> [aria-invalid='true']),
+  :is(.nw-radio-group:has(> .nw-radio-group__error), .nw-checkbox-group:has(> .nw-checkbox-group__error)) .nw-choice-card {
+    border-color: var(--nw-error);
+  }
+
+  /* In a group the cards fill the width */
+  .nw-checkbox-group__items:has(> .nw-choice-card),
+  .nw-radio-group__items:has(> .nw-choice-card) {
+    align-items: stretch;
+  }
+}

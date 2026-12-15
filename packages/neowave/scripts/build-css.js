@@ -99,6 +99,7 @@ const REQUIRED = [
   '.nw-legend__swatch',
   '.nw-action-bar__bar',
   '.nw-chip__label',
+  '.nw-choice-card__text',
   '.nw-setting-row__label',
   '.nw-description-list__label',
   '.nw-filter-bar__search',

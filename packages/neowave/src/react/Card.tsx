@@ -1,19 +1,21 @@
 import React, { forwardRef } from 'react';
 import { cx, type Size } from './utils';
 
-export type CardVariant = 'normal' | 'border' | 'dash' | 'ghost';
+export type CardVariant = 'normal' | 'border' | 'dash' | 'ghost' | 'tile';
 
 /**
  * normal  흰 카드 + 옅은 테두리 + 중립 그림자 (neowave.one 카드)
  * border  그림자 없이 진한 테두리
  * dash    점선 테두리 (빈 슬롯, 업로드 영역 등)
  * ghost   표면·테두리 없음
+ * tile    얇은 선 + 작은 모서리, 그림자 없음 — 격자·목록의 한 칸(파일, 분류, 시안)
  */
 const VARIANT: Record<CardVariant, string> = {
   normal: '',
   border: 'nw-card--bordered',
   dash: 'nw-card--dash',
   ghost: 'nw-card--ghost',
+  tile: 'nw-card--tile',
 };
 
 /** 크기 수정자는 영역 여백과 제목·본문 글자 크기를 함께 정한다 */
@@ -26,6 +28,20 @@ const SIZE: Record<Size, string> = {
 };
 
 export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
+  /**
+   * 렌더할 태그. 카드 전체가 누르는 자리면 `button`, 목록의 한 칸이면 `li`.
+   * `button`이면 안에는 글과 그림(span)만 두고, `type="button"`이 붙는다
+   * @default 'div'
+   */
+  as?: React.ElementType;
+
+  /**
+   * 고른 카드 — 선택 색 테두리와 옅은 바탕(`is-selected`). `as="button"`이면 `aria-pressed`도 붙는다
+   * (지금 보고 있는 것을 가리키면 `aria-current`를 직접 준다). ghost에서는 쓰지 않는다.
+   * 라디오 · 체크박스로 고르는 줄은 `ChoiceCard`
+   */
+  selected?: boolean;
+
   /**
    * 카드 변형
    * @default 'normal'
@@ -132,6 +148,8 @@ export interface CardActionsProps extends React.HTMLAttributes<HTMLDivElement> {
  * Header / Body / Footer는 형제 영역으로 구성한다.
  * Header와 Footer는 필요할 때만 추가한다. Card.Actions는 기존 인라인 액션 그룹으로도 쓸 수 있다.
  *
+ * 카드 안의 버튼 하나가 카드를 대표하면 그 버튼에 `data-card-focus`를 준다 — 포커스 링이 카드 전체에 둘린다.
+ *
  * @example
  * ```tsx
  * <Card style={{ width: '24rem' }}>
@@ -144,25 +162,35 @@ export interface CardActionsProps extends React.HTMLAttributes<HTMLDivElement> {
  *       <Button color="primary">확인</Button>
  *   </Card.Footer>
  * </Card>
+ * <Card as="button" variant="tile" selected={id === picked} onClick={() => pick(id)}>디자인</Card>
  * ```
  */
 const Card = forwardRef<HTMLDivElement, CardProps>(
-  ({ variant = 'normal', size = 'md', side = false, zoom = false, className, children, ...props }, ref) => (
-    <div
-      ref={ref}
-      className={cx(
-        'nw-card',
-        VARIANT[variant],
-        SIZE[size],
-        side && 'nw-card--side',
-        zoom && 'nw-card--zoom',
-        className,
-      )}
-      {...props}
-    >
-      {children}
-    </div>
-  ),
+  (
+    { as: Component = 'div', variant = 'normal', size = 'md', side = false, zoom = false, selected, className, children, ...props },
+    ref,
+  ) => {
+    const isButton = Component === 'button';
+    return (
+      <Component
+        ref={ref}
+        type={isButton ? 'button' : undefined}
+        aria-pressed={isButton && props['aria-current'] === undefined ? selected : undefined}
+        className={cx(
+          'nw-card',
+          VARIANT[variant],
+          SIZE[size],
+          side && 'nw-card--side',
+          zoom && 'nw-card--zoom',
+          selected && 'is-selected',
+          className,
+        )}
+        {...props}
+      >
+        {children}
+      </Component>
+    );
+  },
 );
 
 Card.displayName = 'Card';

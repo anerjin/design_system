@@ -241,6 +241,9 @@ export type { CalendarProps, CalendarMode, CalendarRange, CalendarSize, Calendar
 export { Checkbox, CheckboxGroup } from './Checkbox';
 export type { CheckboxProps, CheckboxGroupProps, ChoiceVariant } from './Checkbox';
 
+export { ChoiceCard } from './ChoiceCard';
+export type { ChoiceCardProps } from './ChoiceCard';
+
 export { Composer } from './Composer';
 export type { ComposerProps, ComposerLayout, ComposerSubmitKey } from './Composer';
 
