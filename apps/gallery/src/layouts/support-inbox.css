@@ -1,0 +1,491 @@
+/* 상담 받은편지함 (SupportInboxLayout) — 모든 규칙은 .support-inbox… 아래, 토큰만.
+ *
+ * 다섯 칸: 앱 줄(Menu rail) | 보기 목록 | 대화 목록 | 대화 + 답장 | 고객 상세 · AI 도우미. 칸마다 스스로 스크롤한다.
+ * 폭 1120 아래면 고객 상세가, 860 아래면 보기 목록이 Drawer(core, fill)로 들어가고,
+ * 640 아래면 목록 ↔ 대화가 한 칸에서 바뀐다(data-pane, JS로 잰 폭 — SupportInboxLayout의 상수와 같다).
+ * 대화 한 줄과 작성기는 support-parts, 연락처 줄은 contact-lines, 메뉴 · 탭 · 아코디언 · 필드 · 배지는 core.
+ *
+ * Motion
+ * - 보기 목록 · 고객 상세는 폭이 접히고 펴진다(--nw-transition-height). 안쪽 폭은 그대로라 글이 다시 꺾이지 않는다.
+ * - 고른 대화 뒤의 배경이 줄 사이를 미끄러진다(core Highlight). 새 글 · 입력 중 말풍선 · 추천 태그는 떠오른다.
+ * Reduced motion: 접기는 바로, 이동 거리 × --nw-motion(0) — 페이드만 남는다.
+ */
+.support-inbox {
+  --support-inbox-nav: 200px;
+  --support-inbox-list: 280px;
+  --support-inbox-details: 284px;
+
+  container: support-inbox / inline-size;
+  position: relative;
+  height: max(640px, calc(100dvh - var(--shell-header, 56px) - var(--layout-toolbar, 72px)));
+  min-width: 0;
+  overflow: hidden;
+  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
+  background: var(--nw-card);
+  color: var(--nw-ink);
+  font-size: var(--nw-text-sm);
+}
+.support-inbox-body {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+}
+
+/* ---- 앱 줄 ---------------------------------------------------------------- */
+.support-inbox-rail {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 52px;
+  padding-block: 10px;
+  border-inline-end: var(--nw-divider-width) solid var(--nw-divider-color);
+}
+/* Menu rail은 자기 폭을 재는 container라 폭을 줘야 한다 */
+.support-inbox-rail > nav {
+  align-self: stretch;
+  padding-inline: 8px;
+}
+.support-inbox-rail-foot {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+
+/* ---- 접히는 칸 -------------------------------------------------------------- */
+.support-inbox-fold {
+  flex: none;
+  width: 0;
+  overflow: hidden;
+  visibility: hidden;
+  transition:
+    width var(--nw-transition-height),
+    visibility var(--nw-transition-height) allow-discrete;
+}
+[data-nav] > .support-inbox-fold--nav {
+  width: var(--support-inbox-nav);
+  visibility: visible;
+}
+[data-details] > .support-inbox-fold--details {
+  width: var(--support-inbox-details);
+  visibility: visible;
+}
+.support-inbox-fold > * {
+  height: 100%;
+}
+.support-inbox-fold > .support-inbox-nav {
+  width: var(--support-inbox-nav);
+}
+.support-inbox-fold > .support-inbox-details {
+  width: var(--support-inbox-details);
+}
+
+/* ---- 칸 머리(받은편지함 · 보기 이름 · 고객 이름) ------------------------------------- */
+.support-inbox-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 52px;
+  min-width: 0;
+  padding: 8px 12px;
+}
+.support-inbox-head :is(h1, h2) {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--nw-text-base);
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.support-inbox-head :is(h1, h2):focus-visible {
+  border-radius: var(--nw-radius-xs);
+  outline: var(--nw-focus-width) solid var(--nw-focus-color);
+  outline-offset: var(--nw-focus-offset);
+}
+
+/* ---- 보기 목록 -------------------------------------------------------------- */
+.support-inbox-nav {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-inline-end: var(--nw-divider-width) solid var(--nw-divider-color);
+}
+.support-inbox-nav > .support-inbox-head {
+  justify-content: space-between;
+  padding-inline: 16px 8px;
+}
+.support-inbox-nav-scroll {
+  flex: 1;
+  min-height: 0;
+  padding: 0 8px 16px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.support-inbox-nav-drawer {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+}
+.support-inbox-nav-drawer > .support-inbox-nav {
+  flex: 1;
+  min-width: 0;
+  border-inline-end: 0;
+}
+
+/* ---- 대화 목록 -------------------------------------------------------------- */
+.support-inbox-list {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: var(--support-inbox-list);
+  min-height: 0;
+  border-inline-end: var(--nw-divider-width) solid var(--nw-divider-color);
+}
+.support-inbox-search {
+  padding: 0 12px 8px;
+  animation: nw-rise-in var(--nw-transition-base) backwards;
+}
+.support-inbox-filters {
+  display: flex;
+  flex: none;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 4px 6px;
+  border-bottom: var(--nw-divider-width) solid var(--nw-divider-color);
+}
+.support-inbox-scroll {
+  flex: 1;
+  min-height: 0;
+  padding: 6px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.support-inbox-rows ul {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.support-inbox-row button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 10px;
+  row-gap: 2px;
+  width: 100%;
+  padding: 10px;
+  border: 0;
+  border-radius: var(--nw-radius-item);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color var(--nw-transition-fast);
+}
+.support-inbox-row:not([data-active]) button:hover {
+  background: var(--nw-card-hover);
+}
+.support-inbox-row button:focus-visible {
+  outline: var(--nw-focus-width) solid var(--nw-focus-color);
+  outline-offset: calc(var(--nw-focus-width) * -1);
+}
+.support-inbox-row .nw-avatar {
+  grid-row: 1 / 4;
+  align-self: start;
+}
+.support-inbox-row-top,
+.support-inbox-row-last {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.support-inbox-row-top .nw-icon,
+.support-inbox-row-last .nw-icon {
+  flex: none;
+}
+.support-inbox-row-top time {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.support-inbox-row-name {
+  flex: 1;
+  min-width: 0;
+  color: var(--nw-ink);
+  font-size: var(--nw-text-sm);
+  font-weight: 600;
+}
+.support-inbox-row-name,
+.support-inbox-row-subject,
+.support-inbox-row-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.support-inbox-row-text {
+  flex: 1;
+  min-width: 0;
+}
+.support-inbox-row-last {
+  min-height: 20px;
+}
+.support-inbox-row[data-unread] :is(.support-inbox-row-name, .support-inbox-row-subject) {
+  font-weight: 700;
+}
+
+/* 우선순위 — 높이가 다른 막대 셋, 채운 수가 단계. 높음만 색을 쓴다 */
+.support-inbox-priority {
+  display: inline-flex;
+  flex: none;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+.support-inbox-priority i {
+  width: 3px;
+  height: 5px;
+  border-radius: 1px;
+  background: currentColor;
+  opacity: 0.28;
+}
+.support-inbox-priority i:nth-of-type(2) {
+  height: 8px;
+}
+.support-inbox-priority i:nth-of-type(3) {
+  height: 12px;
+}
+.support-inbox-priority i:first-of-type,
+.support-inbox-priority:not([data-level='1']) i:nth-of-type(2),
+.support-inbox-priority[data-level='3'] i {
+  opacity: 1;
+}
+.support-inbox-priority[data-level='3'] {
+  color: var(--nw-error-strong);
+}
+
+/* ---- 대화 ------------------------------------------------------------------ */
+.support-inbox-thread {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.support-inbox-thread > .support-inbox-head {
+  padding-inline: 16px 12px;
+  border-bottom: var(--nw-divider-width) solid var(--nw-divider-color);
+}
+.support-inbox-thread-title {
+  flex: 1;
+  min-width: 0;
+  margin-inline-end: 8px;
+}
+.support-inbox-thread-title p {
+  margin: 0;
+  overflow: hidden;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.support-inbox-thread-scroll {
+  flex: 1;
+  min-height: 0;
+  padding: 8px 16px 20px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.support-inbox-day {
+  max-width: 760px;
+  margin-inline: auto;
+}
+.support-inbox-typing {
+  max-width: 760px;
+  margin: 14px auto 0;
+  animation: nw-rise-in var(--nw-transition-base) backwards;
+}
+.support-inbox-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.support-inbox-files > li {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* ---- 고객 상세 ---------------------------------------------------------------- */
+.support-inbox-details {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  border-inline-start: var(--nw-divider-width) solid var(--nw-divider-color);
+}
+/* 탭 줄 오른쪽 끝에 닫기 버튼 자리를 비운다 */
+.support-inbox-details [role='tablist'] {
+  width: calc(100% - 56px);
+  margin: 8px 44px 8px 12px;
+}
+.support-inbox-details-close {
+  position: absolute;
+  inset-block-start: 10px;
+  inset-inline-end: 8px;
+}
+.support-inbox-profile {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  height: 100%;
+  align-content: start;
+  padding-block: 12px 20px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+/* 아코디언 제목(안쪽 여백 1.25rem)과 세로줄을 맞춘다 */
+.support-inbox-profile > :not(.nw-accordion) {
+  padding-inline: 1.25rem;
+}
+.support-inbox-profile :is(.support-inbox-actions, .support-inbox-info, .support-inbox-none) {
+  padding: 4px 1.25rem 20px;
+}
+.support-inbox-person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.support-inbox-person > div:last-child {
+  min-width: 0;
+}
+.support-inbox-person h3 {
+  margin: 0;
+  font-size: var(--nw-text-base);
+  font-weight: 700;
+}
+.support-inbox-person p {
+  margin: 2px 0 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.support-inbox-verified {
+  display: inline-flex;
+  flex: none;
+  color: var(--nw-success-strong);
+}
+.support-inbox-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.support-inbox-actions > div,
+.support-inbox-form > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+.support-inbox-ask {
+  justify-self: start;
+  margin-inline-start: -8px;
+}
+.support-inbox-offers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  animation: nw-rise-in var(--nw-transition-base) backwards;
+}
+.support-inbox-others {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  margin: 0;
+  padding: 0 12px 16px;
+  list-style: none;
+}
+.support-inbox-others button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 10px;
+  width: 100%;
+  padding: 8px;
+  border: 0;
+  border-radius: var(--nw-radius-item);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color var(--nw-transition-fast);
+}
+.support-inbox-others button:hover {
+  background: var(--nw-card-hover);
+}
+.support-inbox-others button:focus-visible {
+  outline: var(--nw-focus-width) solid var(--nw-focus-color);
+  outline-offset: calc(var(--nw-focus-width) * -1);
+}
+.support-inbox-others :is(strong, small) {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.support-inbox-others strong {
+  font-weight: 600;
+}
+.support-inbox-others small,
+.support-inbox-none {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.support-inbox-none {
+  margin: 0;
+}
+
+/* ---- 새 대화 ------------------------------------------------------------------ */
+.support-inbox-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+/* ---- 폭 ---------------------------------------------------------------------- */
+@container support-inbox (min-width: 1500px) {
+  .support-inbox-body {
+    --support-inbox-nav: 232px;
+    --support-inbox-list: 340px;
+    --support-inbox-details: 340px;
+  }
+}
+/* 한 칸 — 목록 ↔ 대화 */
+.support-inbox[data-pane] .support-inbox-list {
+  flex: 1;
+  width: auto;
+  border-inline-end: 0;
+}
+.support-inbox[data-pane='thread'] .support-inbox-list,
+.support-inbox[data-pane='list'] .support-inbox-thread {
+  display: none;
+}
+.support-inbox[data-pane='thread'] .support-inbox-thread {
+  animation: nw-rise-in var(--nw-transition-base) backwards;
+}
+@container support-inbox (max-width: 639px) {
+  .support-inbox-thread > .support-inbox-head,
+  .support-inbox-thread-scroll {
+    padding-inline: 12px;
+  }
+}

@@ -262,6 +262,14 @@ export const layoutCatalog = [
     source: 'HelpdeskLayout.tsx',
   },
   {
+    id: 'support-inbox',
+    pageId: 'NW-L-SUPPORT-INBOX',
+    title: '상담 받은편지함',
+    tab: 'system',
+    group: '고객 지원',
+    source: 'SupportInboxLayout.tsx',
+  },
+  {
     id: 'help-center',
     pageId: 'NW-L-HELP-CENTER',
     title: '도움말 센터',

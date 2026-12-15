@@ -1,0 +1,583 @@
+import './support-inbox.css';
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { CommandDialog, Drawer, EmptyState, Icon, Kbd, Modal, ShortcutList, type CommandGroup } from '@neowave/core';
+import { LiveRegion, useAnnouncer } from '../shared/announce';
+import { copyWithToast } from '../shared/clipboard';
+import { newId } from '../shared/ids';
+import { josa } from '../shared/josa';
+import { isTypingTarget } from '../shared/keyboard';
+import { useElementWidth } from '../shared/size';
+import { dateTime, useNow } from '../shared/time';
+import { notify } from '../shared/toast';
+import { AGENTS, CANNED, ME, fillCanned, type TicketMessage } from './helpdesk-data';
+import {
+  CONTACT_MAP,
+  PRIORITY_LABEL,
+  STATUSES,
+  STATUS_LABEL,
+  STATUS_TO,
+  TEAM_NAME,
+  VIEWS,
+  demoConversations,
+  demoNotices,
+  matchesQuery,
+  sortConversations,
+  type Conversation,
+  type InboxStatus,
+  type SortId,
+  type StatusFilter,
+} from './support-inbox-data';
+import { InboxDetails, type DetailsTab } from './support-inbox-details';
+import { NewConversationDialog, type NewConversationValues } from './support-inbox-dialogs';
+import { InboxList } from './support-inbox-list';
+import { InboxNav, InboxRail } from './support-inbox-nav';
+import { InboxThread } from './support-inbox-thread';
+import type { ComposeMode } from './support-parts';
+
+/** 이 폭 이상이면 고객 상세가 옆에 붙는다. 아래면 Drawer */
+const DETAILS = 1120;
+/** 이 폭 이상이면 보기 목록이 옆에 붙는다. 아래면 Drawer */
+const NAV = 860;
+/** 이 폭 아래면 목록 ↔ 대화가 한 칸에서 바뀐다(앱 줄은 보기 목록 서랍 안으로) */
+const SINGLE = 640;
+
+const AGENT_MAP = new Map(AGENTS.map((agent) => [agent.id, agent]));
+const ANSWERS = ['네, 확인했어요. 그대로 해 볼게요!', '빠르게 알려 주셔서 감사해요.', '아, 그렇군요. 해 보고 다시 말씀드릴게요.'];
+/** 처음 여는 보기 */
+const HOME_VIEW = 'all';
+
+/**
+ * 상담 받은편지함 — 앱 줄 | 보기 목록(내 담당 · 멘션 · 미배정 · 팀 · 저장한 보기) | 대화 목록 | 대화 + 답장 | 고객 상세 · AI 도우미.
+ * 채팅과 이메일이 한 목록에 모이고, 팀이 보기를 나눠 함께 답한다.
+ * 티켓의 기한 · 처리 순서를 관리하는 화면은 고객 지원(HelpdeskLayout) — 대화 한 줄과 작성기는 support-parts를 함께 쓴다.
+ */
+export function SupportInboxLayout() {
+  const id = useId();
+  const root = useRef<HTMLDivElement>(null);
+  const width = useElementWidth(root);
+  const detailsInline = width >= DETAILS;
+  const navInline = width >= NAV;
+  const single = width < SINGLE;
+  const now = useNow(30_000);
+  const [start] = useState(() => Date.now());
+  const [notices] = useState(() => demoNotices(start));
+  const [conversations, setConversations] = useState<Conversation[]>(() => demoConversations(start));
+  const [viewId, setViewId] = useState(HOME_VIEW);
+  const [status, setStatus] = useState<StatusFilter>('open');
+  const [sort, setSort] = useState<SortId>('recent');
+  const [query, setQuery] = useState('');
+  const [searching, setSearching] = useState(false);
+  const [selectedId, setSelectedId] = useState<string | null>('c-142');
+  /** 값이 바뀌어 거르기에서 빠져도 다른 대화를 고를 때까지 목록에 남긴다 */
+  const [keptId, setKeptId] = useState<string | null>(null);
+  const [pane, setPane] = useState<'list' | 'thread'>('list');
+  const [navOpen, setNavOpen] = useState(true);
+  const [detailsOpen, setDetailsOpen] = useState(true);
+  /** 좁은 화면의 서랍 */
+  const [drawer, setDrawer] = useState<'nav' | 'details' | null>(null);
+  const [tab, setTab] = useState<DetailsTab>('details');
+  const [mode, setMode] = useState<ComposeMode>('reply');
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const [typingId, setTypingId] = useState<string | null>(null);
+  const [dialog, setDialog] = useState<'new' | 'command' | 'help' | null>(null);
+  const [message, announce] = useAnnouncer();
+  const composeRef = useRef<HTMLTextAreaElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const timers = useRef<number[]>([]);
+  const selectedRef = useRef(selectedId);
+  selectedRef.current = selectedId;
+  /** 데모: 첫 이메일 답장은 한 번 실패한다 · 채팅 고객은 대화마다 한 번 답한다 */
+  const failNext = useRef(true);
+  const answered = useRef(new Set<string>());
+  /** 다시 보낼 때 쓸 "보낸 뒤 상태" */
+  const afterFor = useRef(new Map<string, InboxStatus | undefined>());
+
+  useEffect(() => () => timers.current.forEach((timer) => window.clearTimeout(timer)), []);
+  const later = (fn: () => void, ms: number) => {
+    timers.current.push(window.setTimeout(fn, ms));
+  };
+  // 넓어져 칸이 옆에 붙으면 서랍은 닫는다
+  useEffect(() => {
+    setDrawer((current) => ((current === 'nav' && navInline) || (current === 'details' && detailsInline) ? null : current));
+  }, [navInline, detailsInline]);
+
+  const view = VIEWS.find((item) => item.id === viewId) ?? VIEWS[0];
+  const inView = useMemo(() => conversations.filter((item) => view.match(item) && matchesQuery(item, query)), [conversations, view, query]);
+  const counts = useMemo(() => {
+    const result: Record<StatusFilter, number> = { open: 0, snoozed: 0, resolved: 0, any: inView.length };
+    inView.forEach((item) => {
+      result[item.status] += 1;
+    });
+    return result;
+  }, [inView]);
+  const list = useMemo(() => {
+    const shown = new Set(inView.filter((item) => status === 'any' || item.status === status).map((item) => item.id));
+    return sortConversations(
+      conversations.filter((item) => shown.has(item.id) || item.id === keptId),
+      sort,
+    );
+  }, [conversations, inView, status, sort, keptId]);
+  const conversation = conversations.find((item) => item.id === selectedId) ?? null;
+  const contact = conversation ? (CONTACT_MAP.get(conversation.contactId) ?? null) : null;
+
+  const patch = (target: string, update: (item: Conversation) => Conversation) =>
+    setConversations((current) => current.map((item) => (item.id === target ? update(item) : item)));
+  const record = (text: string): TicketMessage => ({ id: newId(), kind: 'event', authorId: ME, at: Date.now(), text, fresh: true });
+
+  /* ---- 고르기 · 옮기기 ------------------------------------------------------ */
+
+  const select = (target: string, focusThread = single) => {
+    if (target !== selectedId) {
+      setKeptId(null);
+      setMode('reply');
+    }
+    setSelectedId(target);
+    patch(target, (item) => (item.unread ? { ...item, unread: 0 } : item));
+    setPane('thread');
+    setDrawer(null);
+    if (focusThread) requestAnimationFrame(() => document.getElementById(`${id}-thread`)?.focus());
+  };
+  /** 알림 · 다른 대화에서 열 때 — 지금 목록에 없으면 전체 보기로 */
+  const reveal = (target: string) => {
+    if (!list.some((item) => item.id === target)) {
+      setViewId(HOME_VIEW);
+      setStatus('any');
+      setQuery('');
+      setSearching(false);
+    }
+    select(target, true);
+  };
+  const back = () => {
+    setPane('list');
+    requestAnimationFrame(() =>
+      (root.current?.querySelector<HTMLElement>(`[data-conversation="${selectedId}"]`) ?? document.getElementById(`${id}-list`))?.focus(),
+    );
+  };
+  const changeView = (next: string) => {
+    setViewId(next);
+    setKeptId(null);
+    setStatus('open');
+    setPane('list');
+    setDrawer(null);
+  };
+
+  /* ---- 처리 ---------------------------------------------------------------- */
+
+  /** 값을 바꾸고 대화에 기록 줄을 남긴다 */
+  const save = (update: Partial<Conversation>, text: string) => {
+    if (!conversation) return;
+    setKeptId(conversation.id);
+    patch(conversation.id, (item) => ({ ...item, ...update, messages: [...item.messages, record(text)] }));
+    announce(`${text}.`);
+  };
+  const changeStatus = (next: InboxStatus) => {
+    if (conversation && conversation.status !== next) save({ status: next }, `상태를 ${STATUS_TO[next]} 바꿨어요`);
+  };
+  const assign = (agentId: string | null) => {
+    if (!conversation || conversation.assigneeId === agentId) return;
+    save({ assigneeId: agentId }, agentId === ME ? '나에게 배정했어요' : agentId ? `${AGENT_MAP.get(agentId)?.name}님에게 배정했어요` : '배정을 풀었어요');
+  };
+
+  /** 고객이 쓰고 한 번 답한다(데모) */
+  const answer = (target: string) => {
+    if (answered.current.has(target)) return;
+    const text = ANSWERS[answered.current.size % ANSWERS.length];
+    answered.current.add(target);
+    later(() => setTypingId(target), 1800);
+    later(() => {
+      setTypingId(null);
+      const seen = selectedRef.current === target;
+      patch(target, (item) => ({
+        ...item,
+        unread: seen ? 0 : item.unread + 1,
+        messages: [...item.messages, { id: newId(), kind: 'customer', authorId: item.contactId, at: Date.now(), text, fresh: true }],
+      }));
+      announce(`고객이 답했어요: ${text}`);
+    }, 4200);
+  };
+
+  const deliver = (item: Conversation, messageId: string, after?: InboxStatus) => {
+    const mark = (change: Partial<TicketMessage>) =>
+      patch(item.id, (current) => ({ ...current, messages: current.messages.map((entry) => (entry.id === messageId ? { ...entry, ...change } : entry)) }));
+    later(() => {
+      if (item.channel === 'email' && failNext.current) {
+        failNext.current = false;
+        mark({ status: 'failed' });
+        announce('답장을 보내지 못했어요. 다시 보내기를 눌러 주세요.');
+        return;
+      }
+      mark({ status: undefined });
+      if (after) {
+        if (selectedRef.current === item.id) setKeptId(item.id);
+        patch(item.id, (current) =>
+          current.status === after ? current : { ...current, status: after, messages: [...current.messages, record(`상태를 ${STATUS_TO[after]} 바꿨어요`)] },
+        );
+      }
+      announce(after ? `답장을 보내고 상태를 ${STATUS_TO[after]} 바꿨어요.` : '답장을 보냈어요.');
+      if (item.channel !== 'chat') return;
+      later(() => mark({ read: true }), 900);
+      if (!after) answer(item.id);
+    }, 700);
+  };
+
+  const send = (kind: ComposeMode, text: string, files: string[], after?: InboxStatus) => {
+    if (!conversation) return;
+    const entry: TicketMessage = { id: newId(), kind, authorId: ME, at: Date.now(), text, files, fresh: true, status: kind === 'reply' ? 'sending' : undefined };
+    patch(conversation.id, (item) => ({ ...item, messages: [...item.messages, entry] }));
+    setDrafts((current) => ({ ...current, [conversation.id]: '' }));
+    if (kind === 'note') {
+      announce('내부 메모를 남겼어요.');
+      return;
+    }
+    afterFor.current.set(entry.id, after);
+    deliver(conversation, entry.id, after);
+  };
+  const retry = (messageId: string) => {
+    if (!conversation) return;
+    patch(conversation.id, (item) => ({ ...item, messages: item.messages.map((entry) => (entry.id === messageId ? { ...entry, status: 'sending' } : entry)) }));
+    announce('다시 보내는 중이에요.');
+    composeRef.current?.focus();
+    deliver(conversation, messageId, afterFor.current.get(messageId));
+  };
+
+  const create = (values: NewConversationValues) => {
+    const next: Conversation = {
+      id: newId('c'),
+      number: Math.max(...conversations.map((item) => item.number)) + 1,
+      contactId: values.contactId,
+      subject: values.subject,
+      channel: 'email',
+      status: 'open',
+      priority: 'medium',
+      assigneeId: ME,
+      teamId: 'support',
+      tags: [],
+      unread: 0,
+      messages: [{ id: newId(), kind: 'reply', authorId: ME, at: Date.now(), text: values.text, fresh: true }],
+      draft: '보내 드린 내용을 확인하셨나요? 궁금한 점이 있으면 편하게 답장해 주세요.',
+      suggestedTags: ['먼저 연락'],
+    };
+    setConversations((current) => [next, ...current]);
+    setDialog(null);
+    setViewId(HOME_VIEW);
+    setStatus('open');
+    setQuery('');
+    setSearching(false);
+    setKeptId(null);
+    setSelectedId(next.id);
+    setPane('thread');
+    setMode('reply');
+    notify.success(`${CONTACT_MAP.get(values.contactId)?.name}님에게 보냈어요.`);
+    requestAnimationFrame(() => document.getElementById(`${id}-thread`)?.focus());
+  };
+
+  /* ---- 답장 칸 · 검색 -------------------------------------------------------- */
+
+  const setDraft = (text: string) => {
+    if (conversation) setDrafts((current) => ({ ...current, [conversation.id]: text }));
+  };
+  const focusCompose = (next: ComposeMode) => {
+    if (!conversation) return;
+    setMode(next);
+    setPane('thread');
+    setDrawer(null);
+    requestAnimationFrame(() => composeRef.current?.focus());
+  };
+  const insert = (text: string) => {
+    if (!conversation) return;
+    const current = drafts[conversation.id]?.trim();
+    setDraft(current ? `${current}\n\n${text}` : text);
+    focusCompose('reply');
+    announce('답장 칸에 넣었어요. 보내기 전에 확인해 주세요.');
+  };
+  const openSearch = () => {
+    setSearching(true);
+    setPane('list');
+    setDrawer(null);
+    requestAnimationFrame(() => searchRef.current?.focus());
+  };
+  const closeSearch = () => {
+    setSearching(false);
+    setQuery('');
+    requestAnimationFrame(() =>
+      (root.current?.querySelector<HTMLElement>('.support-inbox-row[data-active] button') ?? document.getElementById(`${id}-list`))?.focus(),
+    );
+  };
+  const copyThread = () => {
+    if (!conversation || !contact) return;
+    const lines = conversation.messages
+      .filter((entry) => entry.kind === 'customer' || entry.kind === 'reply')
+      .map((entry) => `[${dateTime(entry.at)}] ${entry.kind === 'customer' ? contact.name : AGENT_MAP.get(entry.authorId ?? '')?.name}: ${entry.text}`);
+    void copyWithToast(lines.join('\n'), { ok: '대화 내용을 복사했어요.' });
+  };
+  const markUnread = () => {
+    if (!conversation) return;
+    patch(conversation.id, (item) => ({ ...item, unread: Math.max(1, item.unread) }));
+    announce('안 읽음으로 바꿨어요.');
+    if (single) back();
+  };
+
+  /* ---- 명령(Ctrl+K) · 단축키 ------------------------------------------------- */
+
+  const commands: CommandGroup[] = [
+    ...(conversation
+      ? [
+          {
+            id: 'act',
+            heading: '이 대화',
+            items: [
+              ...STATUSES.filter((value) => value !== conversation.status).map((value) => ({
+                id: `status:${value}`,
+                label: `상태를 ${STATUS_TO[value]} 바꾸기`,
+                icon: <Icon name="circle-dot" size={16} />,
+                keywords: STATUS_LABEL[value],
+              })),
+              ...AGENTS.filter((agent) => agent.id !== conversation.assigneeId).map((agent) => ({
+                id: `assign:${agent.id}`,
+                label: agent.id === ME ? '나에게 배정' : `${agent.name}님에게 배정`,
+                icon: <Icon name="user-round" size={16} />,
+                shortcut: agent.id === ME ? ['A'] : undefined,
+              })),
+            ],
+          },
+          {
+            id: 'canned',
+            heading: '템플릿 넣기',
+            items: CANNED.map((item) => ({ id: `canned:${item.id}`, label: item.title, icon: <Icon name="file-text" size={16} /> })),
+          },
+        ]
+      : []),
+    { id: 'view', heading: '보기로 가기', items: VIEWS.map((item) => ({ id: `view:${item.id}`, label: item.label, icon: <Icon name={item.icon ?? 'funnel'} size={16} /> })) },
+  ];
+  const runCommand = (command: string) => {
+    const at = command.indexOf(':');
+    const kind = command.slice(0, at);
+    const value = command.slice(at + 1);
+    if (kind === 'status') changeStatus(value as InboxStatus);
+    else if (kind === 'assign') assign(value);
+    else if (kind === 'view') changeView(value);
+    else if (contact) insert(fillCanned(CANNED.find((item) => item.id === value)?.text ?? '', contact));
+  };
+
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.defaultPrevented || event.nativeEvent.isComposing || dialog) return;
+    // 갤러리 검색(Ctrl+K) 대신 이 화면의 명령을 연다
+    if ((event.ctrlKey || event.metaKey) && event.code === 'KeyK') {
+      event.preventDefault();
+      event.stopPropagation();
+      setDialog('command');
+      return;
+    }
+    if (event.ctrlKey || event.metaKey || event.altKey || isTypingTarget(event.target)) return;
+    const { code } = event;
+    if (event.key === 'Escape' && single && pane === 'thread') {
+      event.preventDefault();
+      back();
+    } else if (event.key === '?') {
+      event.preventDefault();
+      setDialog('help');
+    } else if (event.key === '/') {
+      event.preventDefault();
+      openSearch();
+    } else if (code === 'KeyJ' || code === 'KeyK') {
+      if (!list.length) return;
+      event.preventDefault();
+      const at = list.findIndex((item) => item.id === selectedId);
+      const next = list[Math.min(list.length - 1, Math.max(0, at < 0 ? 0 : at + (code === 'KeyJ' ? 1 : -1)))];
+      select(next.id);
+      if (!single) requestAnimationFrame(() => root.current?.querySelector<HTMLElement>(`[data-conversation="${next.id}"]`)?.focus());
+    } else if (code === 'KeyR' || code === 'KeyN') {
+      event.preventDefault();
+      focusCompose(code === 'KeyR' ? 'reply' : 'note');
+    } else if (code === 'KeyA') {
+      event.preventDefault();
+      assign(ME);
+    } else if (code === 'KeyE') {
+      event.preventDefault();
+      changeStatus('resolved');
+    }
+  };
+
+  const rail = <InboxRail notices={notices} onNotice={(notice) => reveal(notice.id)} />;
+  const nav = (
+    <InboxNav
+      conversations={conversations}
+      viewId={viewId}
+      onView={changeView}
+      onNew={() => {
+        setDrawer(null);
+        setDialog('new');
+      }}
+      onSearch={openSearch}
+      titleId={`${id}-nav`}
+    />
+  );
+  const details =
+    conversation && contact ? (
+      <InboxDetails
+        conversation={conversation}
+        contact={contact}
+        others={conversations.filter((item) => item.contactId === contact.id && item.id !== conversation.id)}
+        agents={AGENT_MAP}
+        agentList={AGENTS}
+        me={ME}
+        now={now}
+        tab={tab}
+        onTab={setTab}
+        onAssign={assign}
+        onTeam={(teamId) => save({ teamId }, teamId ? `${TEAM_NAME.get(teamId)} 팀으로 보냈어요` : '팀 배정을 풀었어요')}
+        onPriority={(priority) => save({ priority }, `우선순위를 ${josa(PRIORITY_LABEL[priority], '으로/로')} 바꿨어요`)}
+        onTags={(tags) => {
+          setKeptId(conversation.id);
+          patch(conversation.id, (item) => ({ ...item, tags }));
+        }}
+        onOpen={reveal}
+        onInsert={insert}
+        onClose={() => {
+          if (detailsInline) setDetailsOpen(false);
+          else setDrawer(null);
+          requestAnimationFrame(() => document.getElementById(`${id}-thread`)?.focus());
+        }}
+        announce={announce}
+      />
+    ) : null;
+  const showNav = navInline && navOpen;
+  const showDetails = detailsInline && detailsOpen && details !== null;
+
+  return (
+    <div ref={root} className="support-inbox" data-pane={single ? pane : undefined} onKeyDown={onKeyDown}>
+      <Drawer
+        fill
+        size="sm"
+        open={!navInline && drawer === 'nav'}
+        onOpenChange={(open) => setDrawer(open ? 'nav' : null)}
+        sidebar={
+          navInline ? null : (
+            <div className="support-inbox-nav-drawer">
+              {single && rail}
+              {nav}
+            </div>
+          )
+        }
+        sidebarProps={{ 'aria-label': '보기 목록' }}
+      >
+        <Drawer
+          fill
+          side="end"
+          size="md"
+          open={!detailsInline && drawer === 'details'}
+          onOpenChange={(open) => setDrawer(open ? 'details' : null)}
+          sidebar={detailsInline ? null : details}
+          sidebarProps={{ 'aria-label': '고객 상세' }}
+        >
+          <div className="support-inbox-body" data-nav={showNav || undefined} data-details={showDetails || undefined}>
+            {!single && rail}
+            {navInline && <div className="support-inbox-fold support-inbox-fold--nav">{nav}</div>}
+            <InboxList
+              title={view.label}
+              titleId={`${id}-list`}
+              items={list}
+              counts={counts}
+              status={status}
+              onStatus={(next) => {
+                setStatus(next);
+                setKeptId(null);
+              }}
+              sort={sort}
+              onSort={setSort}
+              query={query}
+              onQuery={setQuery}
+              searching={searching}
+              onSearchClose={closeSearch}
+              searchRef={searchRef}
+              selectedId={selectedId}
+              onSelect={(target) => select(target)}
+              onReset={() => {
+                setStatus('open');
+                setQuery('');
+                setSearching(false);
+              }}
+              now={now}
+              navOpen={navInline ? navOpen : drawer === 'nav'}
+              onNav={() => (navInline ? setNavOpen((open) => !open) : setDrawer('nav'))}
+            />
+            {conversation && contact ? (
+              <InboxThread
+                key={conversation.id}
+                conversation={conversation}
+                contact={contact}
+                agents={AGENT_MAP}
+                agentList={AGENTS}
+                me={ME}
+                now={now}
+                titleId={`${id}-thread`}
+                typing={typingId === conversation.id}
+                mode={mode}
+                onMode={setMode}
+                draft={drafts[conversation.id] ?? ''}
+                onDraft={setDraft}
+                onSend={send}
+                onRetry={retry}
+                onStatus={changeStatus}
+                onUnread={markUnread}
+                onCopy={copyThread}
+                onHelp={() => setDialog('help')}
+                onCommand={() => setDialog('command')}
+                announce={announce}
+                composeRef={composeRef}
+                onBack={single ? back : undefined}
+                detailsOpen={showDetails}
+                onDetails={() => (detailsInline ? setDetailsOpen(true) : setDrawer('details'))}
+              />
+            ) : (
+              <section className="support-inbox-thread" aria-label="대화">
+                <EmptyState
+                  fill
+                  icon={<Icon name="inbox" size={22} />}
+                  title="대화를 골라 주세요"
+                  description={
+                    <>
+                      목록에서 고르거나 <Kbd>J</Kbd> <Kbd>K</Kbd>로 옮겨 다닐 수 있어요.
+                    </>
+                  }
+                />
+              </section>
+            )}
+            {detailsInline && details && (
+              <aside className="support-inbox-fold support-inbox-fold--details" aria-label="고객 상세">
+                {details}
+              </aside>
+            )}
+          </div>
+        </Drawer>
+      </Drawer>
+
+      <NewConversationDialog open={dialog === 'new'} onClose={() => setDialog(null)} onCreate={create} />
+      <CommandDialog
+        open={dialog === 'command'}
+        onClose={() => setDialog(null)}
+        label="대화 명령"
+        placeholder="상태 · 배정 · 템플릿 · 보기 찾기"
+        groups={commands}
+        onSelect={runCommand}
+        empty="맞는 명령이 없어요"
+      />
+      <Modal open={dialog === 'help'} onClose={() => setDialog(null)} title="단축키" size="sm">
+        <ShortcutList
+          items={[
+            { label: '다음 · 이전 대화', keys: ['J', 'K'] },
+            { label: '공개 답변 쓰기', keys: ['R'] },
+            { label: '내부 메모 쓰기', keys: ['N'] },
+            { label: '나에게 배정', keys: ['A'] },
+            { label: '해결로 바꾸기', keys: ['E'] },
+            { label: '보내기', keys: [['Ctrl', 'Enter']] },
+            { label: '명령 열기', keys: [['Ctrl', 'K']] },
+            { label: '대화 검색', keys: ['/'] },
+            { label: '이 목록', keys: ['?'] },
+          ]}
+        />
+      </Modal>
+      <LiveRegion message={message} />
+    </div>
+  );
+}

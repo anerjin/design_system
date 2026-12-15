@@ -1,0 +1,151 @@
+import { useState } from 'react';
+import { Avatar, Badge, Button, Dropdown, Icon, Indicator, Menu, Popover, PopoverContent, PopoverTrigger, Status, type AvatarStatus, type MenuItem } from '@neowave/core';
+import { NotificationCenterModule, type Notice } from '../modules/NotificationCenterModule';
+import { layoutPage } from '../shared/hash';
+import { AGENTS } from './helpdesk-data';
+import { VIEWS, countOpen, type Conversation, type InboxView } from './support-inbox-data';
+
+/* 상담 받은편지함의 왼쪽 — 앱 줄(다른 업무 화면 · 알림 · 내 상태)과 보기 목록(내 담당 · 팀 · 내 보기 · 공유 보기). */
+
+const MY_STATUS: { id: AvatarStatus; label: string; color?: 'success' | 'warning' }[] = [
+  { id: 'online', label: '상담 가능', color: 'success' },
+  { id: 'away', label: '자리 비움', color: 'warning' },
+  { id: 'offline', label: '상담 종료' },
+];
+
+/** 다른 업무 화면 — 모두 이미 있는 레이아웃으로 간다 */
+const APPS: MenuItem[] = [
+  { id: 'inbox', label: '받은편지함', icon: <Icon name="inbox" size={18} />, href: layoutPage('NW-L-SUPPORT-INBOX'), active: true },
+  { id: 'crm', label: '고객 관리', icon: <Icon name="contact" size={18} />, href: layoutPage('NW-L-CRM') },
+  { id: 'report', label: '보고서', icon: <Icon name="chart-column" size={18} />, href: layoutPage('NW-L-DASHBOARD-02') },
+  { id: 'help', label: '도움말 글', icon: <Icon name="book-open" size={18} />, href: layoutPage('NW-L-HELP-CENTER') },
+  { id: 'admin', label: '사용자 관리', icon: <Icon name="shield-check" size={18} />, href: layoutPage('NW-L-ADMIN-USERS') },
+];
+
+export interface InboxRailProps {
+  notices: Notice[];
+  onNotice: (notice: Notice) => void;
+}
+
+export function InboxRail({ notices, onNotice }: InboxRailProps) {
+  const [open, setOpen] = useState(false);
+  const [seen, setSeen] = useState(false);
+  const [status, setStatus] = useState<AvatarStatus>('online');
+  const fresh = !seen && notices.some((item) => !item.read);
+  const me = AGENTS[0];
+  const label = MY_STATUS.find((item) => item.id === status)?.label;
+
+  return (
+    <div className="support-inbox-rail">
+      <nav aria-label="업무 화면">
+        <Menu variant="plain" rail items={APPS} />
+      </nav>
+      <div className="support-inbox-rail-foot">
+        <Popover
+          open={open}
+          onOpenChange={(next) => {
+            setOpen(next);
+            if (next) setSeen(true);
+          }}
+        >
+          <PopoverTrigger
+            render={
+              <Button size="sm" variant="ghost" shape="square" aria-label={fresh ? '알림, 새 소식 있음' : '알림'} title="알림">
+                <Indicator as="span" offset="inset" item={fresh ? <Badge dot size="xs" color="error" /> : undefined}>
+                  <Icon name="bell" size={18} />
+                </Indicator>
+              </Button>
+            }
+          />
+          <PopoverContent side="right" align="end" size="lg" title="알림" className="support-inbox-notices">
+            <NotificationCenterModule
+              initialItems={notices}
+              onOpen={(notice) => {
+                setOpen(false);
+                onNotice(notice);
+              }}
+            />
+          </PopoverContent>
+        </Popover>
+        <Dropdown
+          placement="right"
+          align="end"
+          size="sm"
+          trigger={
+            <Button size="sm" variant="ghost" shape="circle" aria-label={`내 상태: ${label}`} title={`${me.name} · ${label}`}>
+              <Avatar size="xs" initials={me.initials} alt="" status={status} />
+            </Button>
+          }
+          items={[
+            { key: 'me', type: 'title', label: me.name },
+            ...MY_STATUS.map((item) => ({
+              key: item.id,
+              label: item.label,
+              icon: <Status color={item.color} />,
+              active: item.id === status,
+              onClick: () => setStatus(item.id),
+            })),
+          ]}
+        />
+      </div>
+    </div>
+  );
+}
+
+const GROUPS: { id: InboxView['group']; label: string }[] = [
+  { id: 'team', label: '팀 받은편지함' },
+  { id: 'mine', label: '내 보기' },
+  { id: 'shared', label: '공유 보기' },
+];
+
+export interface InboxNavProps {
+  conversations: Conversation[];
+  viewId: string;
+  onView: (id: string) => void;
+  onNew: () => void;
+  onSearch: () => void;
+  titleId: string;
+}
+
+export function InboxNav({ conversations, viewId, onView, onNew, onSearch, titleId }: InboxNavProps) {
+  const toItem = (view: InboxView): MenuItem => {
+    const count = countOpen(conversations, view);
+    return {
+      id: view.id,
+      label: view.label,
+      icon: view.icon && <Icon name={view.icon} size={16} />,
+      trailing: count ? <Badge size="sm" count={count} aria-label={`열린 대화 ${count}건`} /> : undefined,
+      active: view.id === viewId,
+      current: 'true',
+      onClick: () => onView(view.id),
+    };
+  };
+
+  return (
+    <nav className="support-inbox-nav" aria-labelledby={titleId}>
+      <header className="support-inbox-head">
+        <h1 id={titleId}>받은편지함</h1>
+        <Button size="sm" variant="ghost" shape="square" aria-label="대화 검색" title="대화 검색 (/)" aria-keyshortcuts="/" onClick={onSearch}>
+          <Icon name="search" size={16} />
+        </Button>
+      </header>
+      <div className="support-inbox-nav-scroll">
+        <Menu
+          variant="plain"
+          size="sm"
+          truncate
+          items={[
+            { id: 'new', label: '새 대화', icon: <Icon name="plus" size={16} />, onClick: onNew },
+            ...VIEWS.filter((view) => view.group === 'main').map(toItem),
+            ...GROUPS.map<MenuItem>((group) => ({
+              id: group.id,
+              label: group.label,
+              defaultOpen: true,
+              children: VIEWS.filter((view) => view.group === group.id).map(toItem),
+            })),
+          ]}
+        />
+      </div>
+    </nav>
+  );
+}
