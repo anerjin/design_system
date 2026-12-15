@@ -270,6 +270,14 @@ export const layoutCatalog = [
     source: 'SupportInboxLayout.tsx',
   },
   {
+    id: 'support-workspace',
+    pageId: 'NW-L-SUPPORT-WORKSPACE',
+    title: '상담 워크스페이스',
+    tab: 'system',
+    group: '고객 지원',
+    source: 'SupportWorkspaceLayout.tsx',
+  },
+  {
     id: 'help-center',
     pageId: 'NW-L-HELP-CENTER',
     title: '도움말 센터',

@@ -92,6 +92,8 @@ export function InboxSplit({
         const measured = new ResizeObserver(() => {
           measured.disconnect();
           restore();
+          // 겹친 칸은 안쪽이 먼저 불려 바깥 폭이 정해지기 전이다 — 다음 프레임에 한 번 더 맞춘다
+          requestAnimationFrame(restore);
         });
         measured.observe(group.current);
       });

@@ -1,10 +1,12 @@
-/* 상담 받은편지함 (SupportInboxLayout) — 모든 규칙은 .support-inbox… 아래, 토큰만.
+/* 상담 받은편지함 (SupportInboxLayout) · 상담 워크스페이스 (SupportWorkspaceLayout) — 모든 규칙은 .support-inbox… 아래, 토큰만.
  *
  * 다섯 칸이 저마다 카드(core Card)다: 앱 줄(Menu rail) | 보기 목록 | 대화 목록 | 대화 + 답장 | 고객 상세 · AI 도우미.
  * 카드 사이의 간격이 폭을 바꾸는 손잡이(core ResizableHandle gap) — 나누는 방법과 최소 폭은 support-inbox-columns · SupportInboxLayout.
  * 칸마다 스스로 스크롤하고, 안쪽 배치는 자기 폭(@container support-inbox-thread · -rail)을 따른다.
  * 폭 1192 아래면 고객 상세가, 926 아래면 보기 목록이 Drawer(core, fill)로 들어가고,
  * 744 아래면 목록 ↔ 대화가 한 칸에서 바뀐다(data-pane, JS로 잰 폭 — SupportInboxLayout의 상수와 같다).
+ * 워크스페이스는 위에 헤더(core Navbar)가 있고, 목록 ↔ 대화가 채팅 카드 하나에서 바뀌며 그 옆 카드는 비어 있다
+ * (바뀌는 폭은 1156 · 890 · 708).
  * 대화 한 줄과 작성기는 support-parts, 연락처 줄은 contact-lines, 메뉴 · 탭 · 아코디언 · 필드 · 배지는 core.
  *
  * Motion
@@ -15,6 +17,8 @@
 .support-inbox {
   container: support-inbox / inline-size;
   position: relative;
+  display: flex;
+  flex-direction: column;
   height: max(640px, calc(100dvh - var(--shell-header, 56px) - var(--layout-toolbar, 72px)));
   min-width: 0;
   overflow: hidden;
@@ -22,6 +26,15 @@
   background: var(--nw-canvas-grouped);
   color: var(--nw-ink);
   font-size: var(--nw-text-sm);
+}
+/* 헤더 — 계정 메뉴가 아래 카드 위로 열린다 */
+.support-inbox-top {
+  z-index: 3;
+  flex: none;
+}
+.support-inbox-main {
+  flex: 1;
+  min-height: 0;
 }
 /* 바깥 여백 = 카드 사이 간격(ResizableHandle gap) */
 .support-inbox-body {
@@ -463,10 +476,25 @@
   gap: 16px;
 }
 
+/* ---- 채팅 한 칸(워크스페이스) ------------------------------------------------------ */
+.support-inbox-chat {
+  display: flex;
+  flex-direction: column;
+}
+.support-inbox-chat > * {
+  flex: 1;
+  min-height: 0;
+}
+.support-inbox[data-pane='thread'] .support-inbox-chat > .support-inbox-list,
+.support-inbox[data-pane='list'] .support-inbox-chat > .support-inbox-thread {
+  display: none;
+}
+
 /* ---- 폭 ---------------------------------------------------------------------- */
 /* 한 칸 — 목록 ↔ 대화. 라이브러리가 패널의 display를 인라인으로 쓴다 */
 .support-inbox[data-pane='thread'] [data-column='list'],
-.support-inbox[data-pane='list'] [data-rest='list'] {
+.support-inbox[data-pane='list'] [data-rest='list'],
+.support-inbox[data-single] [data-rest='chat'] {
   display: none !important;
 }
 .support-inbox[data-pane='thread'] .support-inbox-thread {
