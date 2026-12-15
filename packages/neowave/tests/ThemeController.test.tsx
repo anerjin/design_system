@@ -59,6 +59,21 @@ describe('ThemeController — 첫 렌더부터 실제 테마 (audit #16)', () =>
   });
 });
 
+describe('ThemeController — 다른 곳에서 바꾼 테마', () => {
+  it('토글이 따라오고, 다음 클릭은 반대 테마로 간다', async () => {
+    render(<ThemeController variant="toggle" />);
+    const toggle = screen.getByRole<HTMLInputElement>('checkbox', { name: '테마 전환' });
+    expect(toggle.checked).toBe(false);
+
+    document.documentElement.setAttribute('data-theme', 'neowave-dark');
+    await waitFor(() => expect(toggle.checked).toBe(true));
+
+    fireEvent.click(toggle);
+    expect(document.documentElement.getAttribute('data-theme')).toBe('neowave-light');
+    expect(toggle.checked).toBe(false);
+  });
+});
+
 describe('ThemeController — axis', () => {
   afterEach(() => {
     for (const name of ['data-nw-theme', 'data-nw-mode', 'data-nw-brand', 'style']) document.documentElement.removeAttribute(name);

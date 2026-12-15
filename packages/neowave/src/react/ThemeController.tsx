@@ -224,6 +224,18 @@ export const ThemeController = forwardRef<HTMLDivElement, ThemeControllerProps>(
       if (mode && root.getAttribute('data-nw-mode') !== mode) root.setAttribute('data-nw-mode', mode);
     }, [usesAppearance, modeTheme]);
 
+    // 다른 고르개 · 툴바가 문서의 테마를 바꾸면 따라간다 — 안 그러면 아이콘이 반대로 남고 다음 클릭이 헛돈다
+    useEffect(() => {
+      if (usesAppearance || isControlled || typeof MutationObserver === 'undefined') return;
+      const root = document.documentElement;
+      const observer = new MutationObserver(() => {
+        const next = root.getAttribute('data-theme');
+        if (next) setInnerTheme(next);
+      });
+      observer.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+      return () => observer.disconnect();
+    }, [usesAppearance, isControlled]);
+
     // ---- theme · brand: data-nw-* ------------------------------------------
     const { appearance, setAppearance } = useAppearance({ storageKey });
     const appearanceValue =
