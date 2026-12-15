@@ -1,5 +1,98 @@
-/* 저장 공간 (StorageWidget) */
+/* 저장 공간 (StorageWidget) — 모든 규칙은 .wg-storage… 아래, 토큰만.
+ *
+ *   .wg-storage-main       도넛 | 범례(core Legend) + 남은 공간
+ *   .wg-storage-donut      SVG 원 — 둘레 100(r = 50/π)이라 조각 길이가 곧 퍼센트.
+ *     .wg-storage-track    빈 곳(--nw-track)
+ *     .wg-storage-segment  조각 하나: --_color(분류색) · --_start · --_length(둘레 100 중) — 인라인 변수
+ *   .wg-storage-center     가운데 사용률
+ *
+ * Motion
+ * - 처음 그려질 때 조각이 제자리에서 시계 방향으로 자란다(@starting-style dasharray 0, --nw-transition-slow,
+ *   조각마다 --i × stagger × 4 늦게). '정리' 뒤 줄어든 조각과 뒤따르는 자리가 같은 transition으로 이어진다.
+ * - core에서 오는 것: 버튼 로딩 스피너 · 누름 스프링, Legend 값 교체.
+ * Reduced motion: 조각은 바로 제 길이로 그려진다(transition 없음).
+ */
 .wg-storage {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0.5rem;
+  height: 100%;
+}
+.wg-storage-main {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.875rem;
+  min-height: 0;
+}
+.wg-storage-chart {
+  display: grid;
   place-items: center;
+  width: min(46cqi, calc(100cqb - 2.5rem));
+  aspect-ratio: 1;
+}
+.wg-storage-donut,
+.wg-storage-center {
+  grid-area: 1 / 1;
+}
+.wg-storage-donut {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  rotate: -90deg;
+}
+.wg-storage-track,
+.wg-storage-segment {
+  fill: none;
+  stroke-width: 3.6;
+}
+.wg-storage-track {
+  stroke: var(--nw-track);
+}
+.wg-storage-segment {
+  stroke: var(--_color);
+  stroke-dasharray: var(--_length) 100;
+  stroke-dashoffset: calc(var(--_start) * -1);
+  transition:
+    stroke-dasharray var(--nw-transition-slow),
+    stroke-dashoffset var(--nw-transition-slow);
+  transition-delay: calc(var(--i, 0) * var(--nw-stagger) * 4);
+}
+@starting-style {
+  .wg-storage-segment {
+    stroke-dasharray: 0 100;
+  }
+}
+.wg-storage-center {
+  display: grid;
+  justify-items: center;
+  gap: 0.125rem;
+  margin: 0;
+  line-height: 1;
+}
+.wg-storage-percent {
+  display: flex;
+  align-items: baseline;
+}
+.wg-storage-side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.wg-storage-legend {
+  font-variant-numeric: tabular-nums;
+}
+.wg-storage-free {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wg-storage-segment {
+    transition: none;
+  }
 }

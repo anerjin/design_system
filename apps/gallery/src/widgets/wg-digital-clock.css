@@ -1,5 +1,73 @@
-/* 디지털 시계 (DigitalClockWidget) */
+/* 디지털 시계 (DigitalClockWidget) — 모든 규칙은 .wg-digital-clock… 아래, 토큰만.
+ *
+ *   .wg-digital-clock-press      타일 전체 버튼(widget-press) — 시각 · 초 띠 · 날짜를 가운데 세로로
+ *     .wg-digital-clock-time     큰 시 : 분(SlidingNumber 둘) + 12시간제면 앞에 오전 · 오후
+ *     .wg-digital-clock-seconds  초 띠(DotMatrix fluid, 타일 폭을 나눠 가진다)
+ *
+ * Motion
+ * - 시 · 분 숫자가 바뀔 때 자리마다 굴러간다(core SlidingNumber). 12 ↔ 24시간제를 바꿀 때도 굴러간다.
+ * - 콜론이 1초마다 숨 쉬듯 흐려졌다 돌아온다(wg-digital-clock-blink).
+ * - 초 띠: 점이 왼쪽부터 켜지고 지금 칸이 primary로 커진다(core DotMatrix). 오전 · 오후는 페이드로 들어온다.
+ * - 타일을 누르면 살짝 줄어든다(widget-press).
+ * Reduced motion: 콜론은 깜박이지 않고 그대로, 숫자는 바로 바뀐다(core) — 점 색만 이어진다.
+ */
+@keyframes wg-digital-clock-blink {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  60%,
+  90% {
+    opacity: 0.2;
+  }
+}
+
 .wg-digital-clock {
   display: grid;
-  place-items: center;
+  height: 100%;
+  min-height: 0;
+}
+.wg-digital-clock-press {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  justify-items: center;
+  gap: clamp(0.75rem, 7cqb, 1.375rem);
+}
+.wg-digital-clock-time {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  white-space: nowrap;
+}
+.wg-digital-clock-colon {
+  margin-inline: 0.04em;
+  translate: 0 -0.06em;
+  animation: wg-digital-clock-blink 1s var(--nw-ease-in-out) infinite;
+}
+.wg-digital-clock-meridiem {
+  margin-inline-end: 0.5rem;
+  color: var(--nw-ink-muted);
+  font-family: var(--nw-font-sans);
+  font-size: clamp(var(--nw-text-xs), 5.5cqi, var(--nw-text-base));
+  font-weight: var(--nw-weight-medium);
+  letter-spacing: 0;
+  transition: opacity var(--nw-transition-base);
+}
+@starting-style {
+  .wg-digital-clock-meridiem {
+    opacity: 0;
+  }
+}
+/* fluid DotMatrix가 폭을 채운다 — 시각보다 넓게 퍼지지 않게만 막는다 */
+.wg-digital-clock-seconds {
+  max-width: 17rem;
+}
+.wg-digital-clock-date {
+  max-width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wg-digital-clock-colon {
+    animation: none;
+  }
 }

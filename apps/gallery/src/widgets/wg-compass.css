@@ -1,5 +1,69 @@
-/* 나침반 (CompassWidget) */
+/* 나침반 (CompassWidget) — 모든 규칙은 .wg-compass… 아래, 토큰만.
+ *
+ *   .wg-compass-press     타일 전체 버튼(widget-press): 눈금판 | 방위 읽기
+ *   .wg-compass-dial      WidgetDial 72눈금(18마다 큰 눈금) — 정사각형, 아래 읽기 줄을 뺀 자리
+ *     WidgetDial cardinals            판 안쪽의 N · E · S · W(N은 primary, 공용)
+ *     .wg-compass-needle  widget-dial-hand — ::before 북쪽 반(primary 삼각형), ::after 남쪽 반(회색 삼각형)
+ *     .wg-compass-cap     가운데 축
+ *
+ * Motion
+ * - 바늘: 매 프레임 감쇠 스프링으로 목표 방향을 쫓고 목표가 ±3° 남짓 흔들려 늘 살짝 떤다(useWidgetFrame이 --angle을 쓴다 —
+ *   CSS transition 없음). 누르면 새 방향으로 휙 돌아 한 번 넘쳤다가 자리를 잡는다.
+ * - 바늘이 가리키는 눈금이 primary로 커진다(widget-dial mark). 눈금이 한 바퀴 돌며 켜진다(widget-dial 공용).
+ * - 타일을 누르면 살짝 줄어든다(widget-press).
+ * Reduced motion: 프레임을 돌리지 않는다 — 바늘이 새 방향에 바로 놓이고 떨지 않는다.
+ */
 .wg-compass {
   display: grid;
-  place-items: center;
+  height: 100%;
+  min-height: 0;
+}
+.wg-compass-press {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  justify-items: center;
+  gap: 6px;
+}
+.wg-compass-dial {
+  align-self: center;
+  width: min(100cqi, calc(100cqb - 2.75rem));
+}
+.wg-compass-needle::before,
+.wg-compass-needle::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  width: 9%;
+  height: 29%;
+  translate: -50% 0;
+}
+.wg-compass-needle::before {
+  bottom: 50%;
+  background: var(--nw-primary);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.wg-compass-needle::after {
+  top: 50%;
+  background: var(--nw-ink-muted);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+.wg-compass-cap {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 6%;
+  aspect-ratio: 1;
+  border-radius: var(--nw-radius-round);
+  background: var(--nw-ink);
+  box-shadow: var(--nw-ring-cutout);
+  translate: -50% -50%;
+}
+.wg-compass-readout {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  white-space: nowrap;
+}
+.wg-compass-name {
+  color: var(--nw-ink);
 }

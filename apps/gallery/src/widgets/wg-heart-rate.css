@@ -1,5 +1,76 @@
-/* 심박수 (HeartRateWidget) */
+/* 심박수 (HeartRateWidget) — 모든 규칙은 .wg-heart-rate… 아래, 토큰만.
+ *
+ *   .wg-heart-rate         grid: 머리줄 · 숫자 · 심전도(남는 높이) · 활동 고르기
+ *     --wg-heart-rate-beat     박동 한 번(60 / bpm 초) — TSX가 인라인으로
+ *     --wg-heart-rate-scroll   심전도가 창 하나만큼 흐르는 시간 — TSX가 인라인으로
+ *   .wg-heart-rate-heart   머리줄 오른쪽 하트(primary)
+ *   .wg-heart-rate-ecg     심전도 창(넘치는 것을 자른다)
+ *   .wg-heart-rate-track   창 두 배 폭의 Sparkline — 반만큼 밀면 처음과 같은 모양이라 이음매 없이 돈다
+ *   .wg-heart-rate-activity  Join segmented의 칸 — 좁은 타일에서 "달리기"가 들어가게 안쪽 여백만 줄인다
+ *
+ * Motion
+ * - 하트가 박동마다 두 번 뛴다(쿵-쿵, scale). 한 번의 길이 = 60 / bpm 초.
+ * - 심전도가 왼쪽으로 쉬지 않고 흐른다(translate, linear). 활동을 바꾸면 새 파형을 core Sparkline이 왼쪽부터 다시 긋는다.
+ * - 숫자는 core CountingNumber가 새 값까지 센다. Join 하이라이트가 미끄러진다.
+ * Reduced motion: 하트는 뛰지 않고 심전도는 멈춘 파형으로 남는다(무한 반복 없음). 숫자는 바로 바뀐다.
+ */
+@keyframes wg-heart-rate-beat {
+  0%,
+  16%,
+  34%,
+  100% {
+    scale: 1;
+  }
+  8% {
+    scale: calc(1 + var(--nw-motion) * 0.28);
+  }
+  24% {
+    scale: calc(1 + var(--nw-motion) * 0.14);
+  }
+}
+@keyframes wg-heart-rate-scroll {
+  to {
+    translate: -50% 0;
+  }
+}
+
 .wg-heart-rate {
   display: grid;
-  place-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  gap: 8px;
+  height: 100%;
+}
+.wg-heart-rate-heart {
+  flex-shrink: 0;
+  color: var(--nw-primary);
+  animation: wg-heart-rate-beat var(--wg-heart-rate-beat, 1s) var(--nw-ease-out) infinite;
+}
+.wg-heart-rate-value {
+  display: flex;
+  align-items: baseline;
+  margin: 0;
+}
+.wg-heart-rate-ecg {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+  overflow: clip;
+}
+.wg-heart-rate-track {
+  display: grid;
+  width: 200%;
+  min-height: 0;
+  animation: wg-heart-rate-scroll var(--wg-heart-rate-scroll, 3s) linear infinite;
+}
+
+.wg-heart-rate-activity {
+  padding-inline: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wg-heart-rate-heart,
+  .wg-heart-rate-track {
+    animation: none;
+  }
 }

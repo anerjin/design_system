@@ -96,7 +96,9 @@ export interface WidgetDialProps {
   shape?: 'dot' | 'line';
   /** 눈금 하나를 강조(지금 초 · 해의 방위) — primary */
   mark?: number;
-  /** 판 위에 올릴 것(바늘 · 글자 · 해) — 판과 같은 정사각형 칸 */
+  /** 안쪽에 방위 글자 N · E · S · W(N은 primary) — 나침반 · 태양 위치. 판 가장자리에서 떨어진 거리는 CSS `--widget-dial-cardinal-inset`(기본 15%) */
+  cardinals?: boolean;
+  /** 판 위에 올릴 것(바늘 · 해) — 판과 같은 정사각형 칸 */
   children?: ReactNode;
   className?: string;
   style?: CSSProperties;
@@ -106,7 +108,14 @@ export interface WidgetDialProps {
  * 정사각형 칸에 눈금을 둥글게 늘어놓은 판(시계 · 나침반 · 태양 위치). 크기는 부모가 정한다(width).
  * 바늘은 children에서 `widget-dial-hand`로 — `--angle`(deg)을 주면 가운데를 축으로 돈다.
  */
-export function WidgetDial({ ticks, major, shape = 'dot', mark, children, className, style }: WidgetDialProps) {
+const CARDINALS = [
+  ['n', 'N'],
+  ['e', 'E'],
+  ['s', 'S'],
+  ['w', 'W'],
+] as const;
+
+export function WidgetDial({ ticks, major, shape = 'dot', mark, cardinals, children, className, style }: WidgetDialProps) {
   return (
     <div className={className ? `widget-dial ${className}` : 'widget-dial'} style={{ '--ticks': ticks, ...style } as CSSProperties}>
       <div className="widget-dial-ticks" data-shape={shape} aria-hidden="true">
@@ -119,6 +128,12 @@ export function WidgetDial({ ticks, major, shape = 'dot', mark, children, classN
           />
         ))}
       </div>
+      {cardinals &&
+        CARDINALS.map(([dir, text]) => (
+          <span key={dir} className="widget-dial-cardinal" data-dir={dir} aria-hidden="true">
+            {text}
+          </span>
+        ))}
       {children}
     </div>
   );

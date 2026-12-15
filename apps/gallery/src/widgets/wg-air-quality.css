@@ -1,5 +1,90 @@
-/* 대기 질 (AirQualityWidget) */
+/* 대기 질 (AirQualityWidget) — 모든 규칙은 .wg-air-quality… 아래, 토큰만.
+ *
+ *   .wg-air-quality          루트(isolation) — 먼지 점이 글 뒤에 깔린다
+ *     .wg-air-quality-haze   DotMatrix fluid 12 × 12, 옅게(불투명도) — 지수가 높을수록 켜진 점이 많다
+ *     .wg-air-quality-press  타일 전체 버튼(widget-press): 머리줄(지역 · 상태 Badge) | 지수 | 미세먼지 · 초미세먼지
+ *     .wg-air-quality-list   항목 두 줄 — 상태 점(Status) · 이름 · 값. 점 위에서도 읽히게 반투명 카드 바탕
+ *
+ * Motion
+ * - 먼지 점이 1.5초마다 한 칸씩 왼쪽으로 흘러가며 일부가 새로 켜지고 꺼진다(값은 TSX, 색 전환은 core DotMatrix),
+ *   점 판 전체도 9초 왕복으로 살짝 떠다닌다(× --nw-motion).
+ * - 측정값이 바뀌면 지수가 자리마다 굴러가고(core SlidingNumber) 상태 배지가 작은 scale에서 튀어나온다.
+ * - 타일을 누르면 살짝 줄어든다(widget-press).
+ * Reduced motion: 점이 흐르지 않고 판도 떠다니지 않는다 — 측정값을 바꿀 때 점 밀도만 바뀐다. 숫자는 바로 바뀐다.
+ */
+@keyframes wg-air-quality-drift {
+  from {
+    translate: calc(var(--nw-motion) * -2%) 0;
+  }
+  to {
+    translate: calc(var(--nw-motion) * 2%) calc(var(--nw-motion) * -1.5%);
+  }
+}
+
 .wg-air-quality {
+  position: relative;
   display: grid;
-  place-items: center;
+  height: 100%;
+  min-height: 0;
+  isolation: isolate;
+}
+.wg-air-quality-haze {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  opacity: 0.45;
+  pointer-events: none;
+  animation: wg-air-quality-drift 9s var(--nw-ease-in-out) infinite alternate;
+}
+.wg-air-quality-press {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 8px;
+}
+.wg-air-quality-badge {
+  flex-shrink: 0;
+  transition: scale var(--nw-spring-pop);
+}
+@starting-style {
+  .wg-air-quality-badge {
+    scale: calc(1 - var(--nw-motion) * 0.3);
+  }
+}
+.wg-air-quality-index {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 6px;
+  min-width: 0;
+}
+.wg-air-quality-list {
+  display: grid;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: var(--nw-radius-box);
+  background: color-mix(in srgb, var(--nw-card) 86%, transparent);
+}
+.wg-air-quality-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 8px;
+}
+.wg-air-quality-name {
+  overflow: hidden;
+  color: var(--nw-ink-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wg-air-quality-value {
+  color: var(--nw-ink);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--nw-weight-medium);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wg-air-quality-haze {
+    animation: none;
+  }
 }

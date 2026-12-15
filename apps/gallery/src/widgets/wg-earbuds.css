@@ -1,5 +1,102 @@
-/* 이어폰 배터리 (EarbudsWidget) */
+/* 이어폰 배터리 (EarbudsWidget) — 모든 규칙은 .wg-earbuds… 아래, 토큰만.
+ *
+ *   .wg-earbuds           grid: 머리줄(노이즈 캔슬링 상태) / 배터리 셋(남는 높이) / 케이스 열기 · 닫기
+ *     --wg-earbuds-cell     배터리 칸 한 변 — 남는 높이 ÷ 14(칸 10개 + 사이 9개 × 0.45), 칸 폭으로도 막는다
+ *   .wg-earbuds-part      배터리 하나: 뚜껑(케이스만) / 세로 칸(DotMatrix 1열) | 퍼센트 · 이름
+ *   .wg-earbuds-lid       케이스 뚜껑 — 열리면 왼쪽 경첩을 축으로 들린다. 이어폰 칸은 자리만 둔다
+ *
+ * Motion
+ * - core에서 오는 것: 칸이 위에서부터 차례로 켜진다. 충전되며 맨 위 칸이 점점 밝아지고 색이 success로 이어진다.
+ * - 케이스를 열고 닫으면 뚜껑이 스프링으로 들리고 내려앉는다(rotate · translate).
+ * - 충전 중 번개가 숨 쉬듯 깜박인다(nw-pulse, opacity).
+ * Reduced motion: 뚜껑은 회전 · 이동 없이 색만 바뀐다(× --nw-motion). 번개의 느린 깜박임(opacity)은 남는다.
+ */
 .wg-earbuds {
+  --wg-earbuds-cell: clamp(0.375rem, min(calc(100cqi / 3 - 3.5rem), calc((100cqb - 5rem) / 14.2)), 1.125rem);
+
   display: grid;
-  place-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 8px;
+  height: 100%;
+}
+.wg-earbuds-anc {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  white-space: nowrap;
+}
+.wg-earbuds-parts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wg-earbuds-part {
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-areas:
+    'lid .'
+    'cells text';
+  justify-content: center;
+  align-items: end;
+  gap: 4px 6px;
+  min-width: 0;
+}
+
+/* ---- Battery ------------------------------------------------------------------ */
+.wg-earbuds-lid {
+  grid-area: lid;
+  justify-self: center;
+  width: calc(var(--wg-earbuds-cell) + 4px);
+  height: 3px;
+  border-radius: var(--nw-radius-pill);
+  background: var(--nw-ink-muted);
+  transform-origin: left center;
+  transition:
+    rotate var(--nw-spring-pop),
+    translate var(--nw-spring-pop),
+    background-color var(--nw-transition-fast);
+}
+.wg-earbuds-lid:not([data-case]) {
+  visibility: hidden;
+}
+.wg-earbuds-lid[data-open] {
+  background: var(--nw-ink);
+  rotate: calc(var(--nw-motion) * -24deg);
+  translate: 0 calc(var(--nw-motion) * -2px);
+}
+.wg-earbuds-cells {
+  display: block;
+  grid-area: cells;
+  width: var(--wg-earbuds-cell);
+}
+.wg-earbuds-text {
+  display: grid;
+  grid-area: text;
+  justify-items: start;
+  gap: 2px;
+  min-width: 0;
+}
+.wg-earbuds-level {
+  display: flex;
+  align-items: baseline;
+  white-space: nowrap;
+}
+/* Smaller than widget-figure--sm: "100%" and the bolt fit beside a battery in a third of the tile */
+.wg-earbuds-figure {
+  font-size: clamp(1rem, 8cqi, 1.5rem);
+}
+.wg-earbuds-bolt {
+  flex-shrink: 0;
+  align-self: center;
+  margin-inline-start: 2px;
+  color: var(--nw-success-strong);
+  animation: nw-pulse 1.2s var(--nw-ease-in-out) infinite;
 }

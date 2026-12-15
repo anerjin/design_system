@@ -1,5 +1,62 @@
-/* 냉각 팬 (CoolingWidget) */
+/* 냉각 팬 (CoolingWidget) — 모든 규칙은 .wg-cooling… 아래, 토큰만.
+ *
+ *   .wg-cooling            --_spin(인라인) = 팬 한 바퀴 시간 — 모드가 정한다(조용히 1.6s · 보통 0.8s · 최대 0.35s)
+ *   .wg-cooling-main       팬(core IconTile 원 + 도는 fan 아이콘) | 칩 온도 · RPM
+ *   .wg-cooling-modes      core Join segmented — 조용히 · 보통 · 최대
+ *
+ * Motion
+ * - 팬이 쉬지 않고 돈다(wg-cooling-spin, linear, 무한). 모드를 바꾸면 한 바퀴 시간이 바뀐다.
+ * - core에서 오는 것: RPM이 새 값까지 세어진다(CountingNumber), 모드 하이라이트가 미끄러진다(Join),
+ *   상태 배지(냉각 중 · 온도 오름 · 안정) 글자가 바뀌면 튄다. 온도는 1초마다 목표로 다가간다(숫자만 바뀜).
+ * Reduced motion: 팬이 돌지 않는다(멈춘 그림). 숫자는 바로 바뀌고(core) 하이라이트는 즉시 옮겨 간다.
+ */
+@keyframes wg-cooling-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
 .wg-cooling {
   display: grid;
-  place-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 0.5rem;
+  height: 100%;
+}
+.wg-cooling-trend {
+  flex-shrink: 0;
+}
+.wg-cooling-main {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  min-height: 0;
+}
+.wg-cooling-fan {
+  margin-inline-start: 0.25rem;
+}
+.wg-cooling-blades {
+  animation: wg-cooling-spin var(--_spin, 0.8s) linear infinite;
+}
+.wg-cooling-readout {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+.wg-cooling-temperature {
+  display: flex;
+  align-items: baseline;
+  margin: 0;
+  white-space: nowrap;
+}
+.wg-cooling-rpm {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wg-cooling-blades {
+    animation: none;
+  }
 }

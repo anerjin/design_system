@@ -1,5 +1,68 @@
-/* 시스템 모니터 (SystemMonitorWidget) */
+/* 시스템 모니터 (SystemMonitorWidget) — 모든 규칙은 .wg-system-monitor… 아래, 토큰만.
+ *
+ *   .wg-system-monitor-actions   머리줄 오른쪽: 진단 결과 Badge + '진단' Button
+ *   .wg-system-monitor-grid      2 × 2 칸
+ *     .wg-system-monitor-cell    이름 + 상태 점(core Status) | 값 | 작은 추이 선(core Sparkline, 남는 높이)
+ *
+ * Motion
+ * - 네 칸이 차례로 떠오른다(nw-rise-in, --i × stagger). 진단 결과 배지가 nw-pop으로 튄다.
+ * - core에서 오는 것: 추이 선이 그어지고 1.5초마다 새 모양으로 이어진다, 상태 점 색이 바뀐다,
+ *   진단 버튼 로딩 스피너 · 누름 스프링.
+ * Reduced motion: 떠오름 · 튐의 이동과 scale은 0(× --nw-motion), 선은 바로 바뀐다(core).
+ */
 .wg-system-monitor {
   display: grid;
-  place-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0.5rem;
+  height: 100%;
+}
+.wg-system-monitor-actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.375rem;
+}
+.wg-system-monitor-result {
+  animation: nw-pop var(--nw-spring-bounce);
+}
+.wg-system-monitor-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wg-system-monitor-cell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
+  gap: 0.25rem;
+  min-width: 0;
+  min-height: 0;
+  padding: 0.5rem 0.625rem;
+  border: var(--nw-border-width) solid var(--nw-line);
+  border-radius: var(--nw-radius-tile);
+  animation: nw-rise-in var(--nw-transition-base) backwards;
+  animation-delay: calc(var(--i, 0) * var(--nw-stagger));
+}
+.wg-system-monitor-name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.375rem;
+  min-width: 0;
+}
+.wg-system-monitor-value {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.wg-system-monitor-trend {
+  min-height: 0;
 }

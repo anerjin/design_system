@@ -1,5 +1,45 @@
-/* 스크린 타임 (ScreenTimeWidget) */
+/* 스크린 타임 (ScreenTimeWidget) — 모든 규칙은 .wg-screen-time… 아래, 토큰만.
+ *
+ *   .wg-screen-time-press    타일 전체 버튼(widget-press): 머리줄 | 큰 숫자 | 보조 글 | 막대
+ *   .wg-screen-time-chart    core Sparkline bar — 남는 높이를 모두 쓴다(요일 줄 1.125rem은 뺀다)
+ *
+ * Motion
+ * - core에서 오는 것: 막대가 바닥에서 자라고, 주가 바뀌면 새 높이로 이어서 자란다(--nw-transition-height).
+ *   오늘 막대만 꽉 찬 색, 지난 주는 모두 꽉 찬 색으로 바뀐다.
+ * - 주가 바뀌면 주 이름이 페이드로, 큰 숫자가 떠오르며(nw-rise-in) 새로 들어온다. 누르면 타일이 줄어든다(widget-press).
+ * Reduced motion: 이동 · scale은 0(× --nw-motion) — 페이드만 남고 막대 높이는 바로 바뀐다(core).
+ */
 .wg-screen-time {
   display: grid;
-  place-items: center;
+  height: 100%;
+  min-height: 0;
+}
+.wg-screen-time-press {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto auto minmax(0, 1fr);
+  gap: 0.25rem;
+}
+.wg-screen-time-week {
+  flex-shrink: 0;
+  animation: nw-fade-in var(--nw-transition-base);
+}
+.wg-screen-time-figure {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+  margin: 0.25rem 0 0;
+  white-space: nowrap;
+  animation: nw-rise-in var(--nw-transition-base);
+}
+.wg-screen-time-hours {
+  margin-inline-end: 0.4em;
+}
+.wg-screen-time-note {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wg-screen-time-chart {
+  min-height: 0;
+  margin-top: 0.5rem;
 }

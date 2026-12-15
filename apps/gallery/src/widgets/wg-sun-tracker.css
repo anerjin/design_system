@@ -1,5 +1,98 @@
-/* 태양 위치 (SunTrackerWidget) */
+/* 태양 위치 (SunTrackerWidget) — 모든 규칙은 .wg-sun-tracker… 아래, 토큰만.
+ *
+ *   .wg-sun-tracker            머리줄(태양 위치 · 실시간/±시간 Badge) | 눈금판 | −1시간 · 지금 · +1시간
+ *   .wg-sun-tracker-dial       WidgetDial 36눈금(9마다 큰 눈금) + N · E · S · W
+ *     .wg-sun-tracker-orbit    widget-dial-hand — ::before가 둘레의 해(primary 점 + 빛무리). --angle = 방위각
+ *       [data-below]           지평선 아래 — 흐린 점, 빛무리 없음
+ *     .wg-sun-tracker-readout  가운데 방위각 · 고도(또는 해가 진 뒤) · 시각
+ *
+ * Motion
+ * - 시간을 옮기면 해가 둘레를 따라 새 방위로 돈다(rotate, --nw-duration-slow × --nw-motion, ease-in-out).
+ *   각도는 TSX가 이어 쌓아 거꾸로 돌지 않는다.
+ * - 해의 빛무리가 3초마다 숨 쉬듯 커졌다 작아진다(box-shadow). 지평선 아래로 가면 색이 흐려진다.
+ * - ±시간 배지는 작은 scale에서 튀어나온다. 눈금이 한 바퀴 돌며 켜진다(widget-dial 공용). 버튼 누름 스프링(core).
+ * Reduced motion: 해가 새 방위에 바로 놓이고 빛무리는 멈춘다 — 색 변화만 남는다.
+ */
+@keyframes wg-sun-tracker-glow {
+  50% {
+    box-shadow:
+      0 0 0 0.5rem color-mix(in srgb, var(--nw-primary) 8%, transparent),
+      0 0 1.5rem color-mix(in srgb, var(--nw-primary) 26%, transparent);
+  }
+}
+
 .wg-sun-tracker {
   display: grid;
-  place-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 8px;
+  height: 100%;
+}
+.wg-sun-tracker-shift {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+  transition: scale var(--nw-spring-pop);
+}
+@starting-style {
+  .wg-sun-tracker-shift {
+    scale: calc(1 - var(--nw-motion) * 0.3);
+  }
+}
+.wg-sun-tracker-dial {
+  --widget-dial-cardinal-inset: 13%;
+  --widget-dial-north: var(--nw-ink); /* 해가 primary라 북쪽은 잉크로 */
+  align-self: center;
+  justify-self: center;
+  width: min(100cqi, calc(100cqb - 4.75rem));
+}
+.wg-sun-tracker-orbit {
+  transition: rotate calc(var(--nw-duration-slow) * var(--nw-motion)) var(--nw-ease-in-out);
+}
+.wg-sun-tracker-orbit::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 8%;
+  aspect-ratio: 1;
+  border-radius: var(--nw-radius-round);
+  background: var(--nw-primary);
+  box-shadow:
+    0 0 0 0.3rem color-mix(in srgb, var(--nw-primary) 16%, transparent),
+    0 0 1rem color-mix(in srgb, var(--nw-primary) 34%, transparent);
+  translate: -50% -35%;
+  transition:
+    background-color var(--nw-transition-base),
+    box-shadow var(--nw-transition-base);
+  animation: wg-sun-tracker-glow 3s var(--nw-ease-in-out) infinite;
+}
+.wg-sun-tracker-orbit[data-below]::before {
+  background: var(--nw-ink-subtle);
+  box-shadow: var(--nw-ring-cutout);
+  animation: none;
+}
+.wg-sun-tracker-readout {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 2px;
+  text-align: center;
+  white-space: nowrap;
+}
+.wg-sun-tracker-status {
+  color: var(--nw-ink);
+  font-weight: var(--nw-weight-medium);
+}
+.wg-sun-tracker-actions {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wg-sun-tracker-orbit::before {
+    animation: none;
+  }
 }

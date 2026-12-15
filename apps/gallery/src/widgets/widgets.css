@@ -14,7 +14,7 @@
  *   .widget-unit               숫자 옆 단위
  *   .widget-muted              보조 글자(12px)
  *   .widget-press              타일 전체를 누르는 맨 버튼(누르면 바뀌는 위젯: 시계 · 날씨 …)
- *   .widget-dial               둥근 눈금판(WidgetDial) + .widget-dial-hand(바늘, --angle deg)
+ *   .widget-dial               둥근 눈금판(WidgetDial) + .widget-dial-hand(바늘, --angle deg) + .widget-dial-cardinal(N · E · S · W)
  *
  * Motion
  * - 타일이 순서대로 떠오른다(nw-rise-in, --i × stagger, 12번째까지).
@@ -264,6 +264,35 @@
 .widget-dial-hand {
   rotate: calc(var(--angle, 0) * 1deg);
   pointer-events: none;
+}
+.widget-dial-cardinal {
+  --_inset: var(--widget-dial-cardinal-inset, 15%);
+  position: absolute;
+  top: var(--_y);
+  left: var(--_x);
+  color: var(--nw-ink-muted);
+  font-size: clamp(0.75rem, 5cqi, 1rem);
+  font-weight: var(--nw-weight-medium);
+  line-height: 1;
+  translate: -50% -50%;
+}
+.widget-dial-cardinal[data-dir='n'] {
+  --_x: 50%;
+  --_y: var(--_inset);
+  color: var(--widget-dial-north, var(--nw-primary-strong));
+  font-weight: var(--nw-weight-strong);
+}
+.widget-dial-cardinal[data-dir='e'] {
+  --_x: calc(100% - var(--_inset));
+  --_y: 50%;
+}
+.widget-dial-cardinal[data-dir='s'] {
+  --_x: 50%;
+  --_y: calc(100% - var(--_inset));
+}
+.widget-dial-cardinal[data-dir='w'] {
+  --_x: var(--_inset);
+  --_y: 50%;
 }
 
 .widget-library-footer {

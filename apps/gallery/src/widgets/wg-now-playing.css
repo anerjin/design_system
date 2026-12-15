@@ -1,5 +1,164 @@
-/* 지금 재생 중 (NowPlayingWidget) */
+/* 지금 재생 중 (NowPlayingWidget) — 모든 규칙은 .wg-now-playing… 아래, 토큰만.
+ *
+ *   .wg-now-playing          grid(영역 art · meta · like · eq · seek · controls)
+ *                            정사각형: 작은 음반 + 곡 이름 + 좋아요 / 이퀄라이저(남는 높이) / 위치 / 재생 버튼
+ *                            넓은 타일(2 : 1): 음반이 왼쪽 높이를 다 쓰고 나머지는 오른쪽에 쌓는다
+ *   .wg-now-playing-art      음반 칸(inline-size container — 홈 간격이 음반 크기를 따른다)
+ *   .wg-now-playing-disc     음반: 잉크색 원 + 안쪽 그림자 홈 + 가운데 앨범 표지 라벨(MusicCover) + 축 구멍
+ *
+ * Motion
+ * - 재생하면 음반이 천천히 돌고(rotate, linear) 멈추면 그 자리에 선다(animation-play-state).
+ * - core에서 오는 것: 이퀄라이저 막대 높이가 새 값으로 이어지고, 멈추면 낮게 가라앉는다. 재생 · 일시정지 모양이
+ *   삼각형 ↔ 막대로 바뀐다(MusicPlayGlyph). 좋아요 하트가 튄다(Button pressed).
+ * - 곡이 바뀌면 곡 이름 묶음이 떠오르고(nw-rise-in) 새 표지가 페이드한다.
+ * Reduced motion: 음반은 돌지 않는다. 이퀄라이저는 1초에 한 번만 바뀌고(TSX) 높이는 바로 바뀐다. 곡 이름은 페이드만.
+ */
+@keyframes wg-now-playing-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
 .wg-now-playing {
   display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    'art meta like'
+    'eq eq eq'
+    'seek seek seek'
+    'controls controls controls';
+  align-items: center;
+  gap: 8px 12px;
+  height: 100%;
+}
+
+/* ---- Record ----------------------------------------------------------------- */
+.wg-now-playing-art {
+  grid-area: art;
+  width: clamp(3.5rem, 26cqi, 5rem);
+  container-type: inline-size;
+}
+.wg-now-playing-disc {
+  display: grid;
   place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: var(--nw-radius-round);
+  background: var(--nw-ink);
+  /* Grooves: inset rings alternate ink and a lighter line, measured in the record's own width */
+  --wg-now-playing-groove: color-mix(in srgb, var(--nw-card) 24%, var(--nw-ink));
+  box-shadow:
+    inset 0 0 0 2cqi var(--nw-ink),
+    inset 0 0 0 2.8cqi var(--wg-now-playing-groove),
+    inset 0 0 0 7cqi var(--nw-ink),
+    inset 0 0 0 7.8cqi var(--wg-now-playing-groove),
+    inset 0 0 0 12cqi var(--nw-ink),
+    inset 0 0 0 12.8cqi var(--wg-now-playing-groove),
+    inset 0 0 0 17cqi var(--nw-ink),
+    inset 0 0 0 17.8cqi var(--wg-now-playing-groove),
+    inset 0 0 0 23cqi var(--nw-ink),
+    inset 0 0 0 23.8cqi var(--wg-now-playing-groove),
+    var(--nw-shadow-md);
+  animation: wg-now-playing-spin 6s linear infinite;
+  animation-play-state: paused;
+}
+.wg-now-playing-disc[data-playing] {
+  animation-play-state: running;
+}
+.wg-now-playing-disc > *,
+.wg-now-playing-disc::after {
+  grid-area: 1 / 1;
+}
+/* Album label: the cover art cut to a circle */
+.wg-now-playing-disc .wg-now-playing-label {
+  width: 40%;
+  border-radius: var(--nw-radius-round);
+}
+/* Spindle hole */
+.wg-now-playing-disc::after {
+  content: '';
+  width: 6%;
+  aspect-ratio: 1;
+  border-radius: var(--nw-radius-round);
+  background: var(--nw-card);
+}
+
+/* ---- Title ------------------------------------------------------------------ */
+.wg-now-playing-meta {
+  display: grid;
+  grid-area: meta;
+  gap: 2px;
+  min-width: 0;
+  animation: nw-rise-in var(--nw-transition-base);
+}
+.wg-now-playing-title,
+.wg-now-playing-artist {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wg-now-playing-title {
+  color: var(--nw-ink);
+  font-size: var(--nw-text-sm);
+  font-weight: var(--nw-weight-strong);
+}
+.wg-now-playing-artist {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.wg-now-playing-like {
+  grid-area: like;
+  align-self: start;
+}
+
+/* ---- Equalizer · position · transport ------------------------------------------ */
+.wg-now-playing-eq {
+  grid-area: eq;
+  align-self: stretch;
+  min-height: 0;
+}
+.wg-now-playing-seek {
+  display: grid;
+  grid-area: seek;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+.wg-now-playing-time {
+  color: var(--nw-ink-muted);
+  font-family: var(--nw-font-mono);
+  font-size: var(--nw-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+.wg-now-playing-controls {
+  display: flex;
+  grid-area: controls;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* ---- Wide tile (2 : 1): the record takes the full height on the left ---------- */
+@container widget (min-aspect-ratio: 3/2) {
+  .wg-now-playing {
+    grid-template-areas:
+      'art meta like'
+      'art eq eq'
+      'art seek seek'
+      'art controls controls';
+    column-gap: clamp(1rem, 4cqi, 1.75rem);
+  }
+  .wg-now-playing-art {
+    width: min(100cqb, 44cqi);
+  }
+  .wg-now-playing-title {
+    font-size: var(--nw-text-base);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wg-now-playing-disc {
+    animation: none;
+  }
 }

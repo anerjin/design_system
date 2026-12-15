@@ -1,5 +1,41 @@
-/* 달력 (CalendarWidget) */
+/* 달력 (CalendarWidget) — 모든 규칙은 .wg-calendar… 아래, 토큰만.
+ *
+ *   .wg-calendar           머리줄(고른 날 · '오늘' 버튼) + core Calendar(sm)
+ *   .wg-calendar-month     Calendar 루트. 날 칸 높이(core --nw-calendar-cell)를 타일 높이 ÷ 그 달의 주 수(--wg-calendar-weeks, TSX)로 —
+ *                          6주인 달도 작은 타일 안에 들어온다. 줄 높이를 1.2로 좁혀 칸이 글자보다 커지지 않게
+ *
+ * Motion
+ * - core에서 오는 것: 달을 넘기면 그 쪽에서 격자가 미끄러져 들어오고 제목이 페이드, 고른 날이 튀어 오른다,
+ *   날 · 버튼을 누르면 줄어든다. 머리줄의 날짜 글은 바뀔 때 페이드로 들어온다.
+ * Reduced motion: core가 이동 · scale을 없앤다 — 페이드와 색만 남는다.
+ */
 .wg-calendar {
   display: grid;
-  place-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 6px;
+  height: 100%;
+}
+.wg-calendar-picked {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: opacity var(--nw-transition-base);
+}
+@starting-style {
+  .wg-calendar-picked {
+    opacity: 0;
+  }
+}
+.wg-calendar-month {
+  /* 빼는 몫: 머리줄 1.5rem + 간격 6px + 달력 머리 1.5rem + 간격 0.5rem + 요일 줄 1.4rem = 4.9rem + 6px,
+   * 여유 0.5rem을 더해 5.4rem + 6px, 그리고 주마다 줄 간격 2px. 남은 높이를 주 수로 나눈다 —
+   * 칸은 18px(글자 한 줄)보다 작아지지 않는다 */
+  --nw-calendar-cell: clamp(
+    1.125rem,
+    calc((100cqb - 5.4rem - 6px - var(--wg-calendar-weeks, 6) * 2px) / var(--wg-calendar-weeks, 6)),
+    2.25rem
+  );
+  align-content: start;
+  line-height: 1.2;
 }

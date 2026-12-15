@@ -1,5 +1,278 @@
-/* 날씨 (WeatherWidget) */
+/* 날씨 (WeatherWidget) — 모든 규칙은 .wg-weather… 아래, 토큰만.
+ *
+ *   .wg-weather-press        타일 전체 버튼(widget-press): 머리줄 | 그림 + 기온(남는 높이 가운데) | 8시간 예보
+ *   .wg-weather-glyph[data-condition=clear|partly-cloudy|rain|snow|storm]
+ *                            lucide 아이콘을 겹친 날씨 그림 — 해(primary) · 구름(카드 색으로 채워 해를 가린다) ·
+ *                            빗방울 · 눈송이(i) · 번개(primary)
+ *   .wg-weather-forecast     좌우 여백 안에 Sparkline(지금 = primary 점, 높이는 타일 높이를 따라 2.25~4rem)과 시간별 기온 · 시각.
+ *                            글은 선의 점과 같은 x(--i ÷ --wg-weather-last)에 놓인다
+ *
+ * Motion
+ * - 해가 24초에 한 바퀴 돌고(햇살), 구름이 좌우로 천천히 떠간다(6초 왕복, × --nw-motion).
+ * - 빗방울이 비스듬히 떨어지고(1초), 눈송이가 흔들리며 내리고(2.4초), 번개가 가끔 번쩍인다(3.2초, 불투명도).
+ * - 날씨가 바뀌면 그림이 작은 scale에서 스프링으로 커지며 나타나고(@starting-style), 기온 숫자가 굴러가며(core SlidingNumber)
+ *   예보 선이 새 모양으로 이어진다(core Sparkline). 날씨 이름 · 시간별 기온은 페이드로 들어온다.
+ * - 타일을 누르면 살짝 줄어든다(widget-press).
+ * Reduced motion: 해 · 구름 · 비 · 눈 · 번개가 모두 멈춘 그림으로 남는다. 바뀔 때는 페이드만, 숫자는 바로 바뀐다.
+ */
+@keyframes wg-weather-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes wg-weather-drift {
+  from {
+    translate: calc(var(--nw-motion) * -5%) 0;
+  }
+  to {
+    translate: calc(var(--nw-motion) * 5%) 0;
+  }
+}
+@keyframes wg-weather-fall {
+  from {
+    opacity: 0;
+    translate: 0 calc(var(--nw-motion) * -40%);
+  }
+  25% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    translate: calc(var(--nw-motion) * -80%) calc(var(--nw-motion) * 170%);
+  }
+}
+@keyframes wg-weather-snow {
+  from {
+    opacity: 0;
+    translate: 0 calc(var(--nw-motion) * -60%);
+  }
+  25% {
+    opacity: 1;
+  }
+  50% {
+    translate: calc(var(--nw-motion) * 90%) calc(var(--nw-motion) * 150%);
+  }
+  to {
+    opacity: 0;
+    translate: calc(var(--nw-motion) * -50%) calc(var(--nw-motion) * 360%);
+  }
+}
+@keyframes wg-weather-flash {
+  0%,
+  60%,
+  100% {
+    opacity: 0.3;
+  }
+  63% {
+    opacity: 1;
+  }
+  67% {
+    opacity: 0.4;
+  }
+  71% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 0.3;
+  }
+}
+
 .wg-weather {
   display: grid;
-  place-items: center;
+  height: 100%;
+  min-height: 0;
+}
+.wg-weather-press {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: clamp(6px, 3.5cqb, 12px);
+}
+.wg-weather-range {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- 지금 --------------------------------------------------------------- */
+.wg-weather-now {
+  display: flex;
+  align-self: center;
+  align-items: center;
+  gap: clamp(10px, 5cqi, 20px);
+  min-width: 0;
+}
+.wg-weather-reading {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.wg-weather-temp {
+  display: inline-flex;
+  align-items: flex-start;
+  white-space: nowrap;
+}
+.wg-weather-condition {
+  overflow: hidden;
+  color: var(--nw-ink);
+  font-weight: var(--nw-weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: opacity var(--nw-transition-base);
+}
+@starting-style {
+  .wg-weather-condition {
+    opacity: 0;
+  }
+}
+
+/* ---- 날씨 그림 ------------------------------------------------------------ */
+.wg-weather-glyph {
+  position: relative;
+  flex-shrink: 0;
+  width: clamp(3rem, 25cqi, 5.25rem);
+  aspect-ratio: 1;
+  color: var(--nw-ink);
+  transition:
+    opacity var(--nw-transition-base),
+    scale var(--nw-spring-pop);
+}
+@starting-style {
+  .wg-weather-glyph {
+    opacity: 0;
+    scale: calc(1 - var(--nw-motion) * 0.25);
+  }
+}
+.wg-weather-glyph svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.wg-weather-sun,
+.wg-weather-cloud,
+.wg-weather-bolt {
+  position: absolute;
+  display: block;
+  aspect-ratio: 1;
+}
+.wg-weather-sun {
+  top: 6%;
+  left: 6%;
+  width: 88%;
+  color: var(--nw-primary);
+  animation: wg-weather-spin 24s linear infinite;
+}
+.wg-weather-cloud {
+  top: -6%;
+  left: 6%;
+  width: 88%;
+  animation: wg-weather-drift 6s var(--nw-ease-in-out) infinite alternate;
+}
+/* 채운 구름이 뒤의 해를 가린다 — 비 · 눈 · 뇌우는 조금씩 더 짙은 구름 */
+.wg-weather-cloud svg {
+  fill: var(--nw-card);
+}
+.wg-weather-glyph[data-condition='partly-cloudy'] .wg-weather-sun {
+  top: 0;
+  left: 0;
+  width: 66%;
+}
+.wg-weather-glyph[data-condition='partly-cloudy'] .wg-weather-cloud {
+  top: auto;
+  bottom: -4%;
+  left: auto;
+  right: -4%;
+  width: 78%;
+}
+.wg-weather-glyph[data-condition='rain'] .wg-weather-cloud svg,
+.wg-weather-glyph[data-condition='snow'] .wg-weather-cloud svg {
+  fill: color-mix(in srgb, var(--nw-ink) 6%, var(--nw-card));
+}
+.wg-weather-glyph[data-condition='storm'] .wg-weather-cloud svg {
+  fill: color-mix(in srgb, var(--nw-ink) 14%, var(--nw-card));
+}
+.wg-weather-drop,
+.wg-weather-flake {
+  position: absolute;
+  top: 66%;
+  border-radius: var(--nw-radius-pill);
+  background: var(--nw-ink-muted);
+}
+.wg-weather-drop {
+  left: calc(30% + var(--i, 0) * 18%);
+  width: 5%;
+  height: 16%;
+  rotate: 18deg;
+  animation: wg-weather-fall 1s linear infinite;
+  animation-delay: calc(var(--i, 0) * -0.33s);
+}
+.wg-weather-flake {
+  left: calc(22% + var(--i, 0) * 16%);
+  width: 7%;
+  aspect-ratio: 1;
+  animation: wg-weather-snow 2.4s linear infinite;
+  animation-delay: calc(var(--i, 0) * -0.6s);
+}
+.wg-weather-bolt {
+  top: 50%;
+  left: 34%;
+  width: 36%;
+  color: var(--nw-primary);
+  animation: wg-weather-flash 3.2s linear infinite;
+}
+.wg-weather-bolt svg {
+  fill: currentColor;
+}
+
+/* ---- 8시간 예보 ------------------------------------------------------------ */
+.wg-weather-forecast {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  padding-inline: 0.75rem;
+}
+.wg-weather-hours {
+  position: relative;
+  height: calc(var(--nw-text-xs) * 2.4 + 2px);
+}
+.wg-weather-hour {
+  position: absolute;
+  top: 0;
+  left: calc(var(--i, 0) / var(--wg-weather-last, 7) * 100%);
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  white-space: nowrap;
+  translate: -50% 0;
+  animation: nw-fade-in var(--nw-transition-base) backwards;
+  animation-delay: calc(var(--i, 0) * var(--nw-stagger));
+}
+.wg-weather-hour-temp {
+  color: var(--nw-ink);
+  font-weight: var(--nw-weight-medium);
+}
+.wg-weather-hour[data-now] .wg-weather-hour-time {
+  color: var(--nw-primary-strong);
+  font-weight: var(--nw-weight-strong);
+}
+
+/* 좁은 타일: 시각에서 "시"를 떼어 글이 서로 닿지 않게 */
+@container widget (max-width: 14.5rem) {
+  .wg-weather-hour-unit {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wg-weather-sun,
+  .wg-weather-cloud,
+  .wg-weather-drop,
+  .wg-weather-flake,
+  .wg-weather-bolt {
+    animation: none;
+  }
 }

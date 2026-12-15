@@ -1,5 +1,84 @@
-/* 배터리 (BatteryWidget) */
+/* 배터리 (BatteryWidget) — 모든 규칙은 .wg-battery… 아래, 토큰만.
+ *
+ *   .wg-battery-press      타일 전체 버튼(widget-press): 링 | 배지
+ *   .wg-battery-ring       core RadialProgress — 지름은 타일을 따른다(TSX의 size = cqi · cqb)
+ *   .wg-battery-icon       번개(충전) · 배터리 아이콘. data-state = charging · full · low · battery
+ *
+ * Motion
+ * - core에서 오는 것: 링이 0부터 차오르고 값이 바뀔 때마다 이어서 채워진다. 링 색이 상태를 따라 바뀐다.
+ *   Badge 글자가 바뀌면 튄다. 타일을 누르면 살짝 줄어든다(widget-press).
+ * - 충전 중이면 번개가 불규칙하게 깜박인다(wg-battery-flicker, 무한). 아이콘이 바뀌면 nw-pop으로 튄다.
+ * Reduced motion: 깜박임 대신 느린 nw-pulse, 튐 · 누름 scale은 0(× --nw-motion), 링은 바로 채워진다(core).
+ */
+@keyframes wg-battery-flicker {
+  0%,
+  18%,
+  60%,
+  100% {
+    opacity: 1;
+  }
+  6% {
+    opacity: 0.35;
+  }
+  10% {
+    opacity: 1;
+  }
+  14% {
+    opacity: 0.55;
+  }
+  64% {
+    opacity: 0.45;
+  }
+  68% {
+    opacity: 1;
+  }
+}
+
 .wg-battery {
   display: grid;
+  height: 100%;
+  min-height: 0;
+}
+.wg-battery-press {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
   place-items: center;
+  gap: 0.625rem;
+}
+.wg-battery-center {
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+}
+.wg-battery-icon {
+  width: clamp(1.125rem, 9cqi, 1.75rem);
+  height: clamp(1.125rem, 9cqi, 1.75rem);
+  color: var(--nw-ink-muted);
+  transition: color var(--nw-transition-fast);
+  animation: nw-pop var(--nw-spring-bounce);
+}
+.wg-battery-icon[data-state='charging'],
+.wg-battery-icon[data-state='full'] {
+  color: var(--nw-success-strong);
+}
+.wg-battery-icon[data-state='charging'] {
+  animation:
+    nw-pop var(--nw-spring-bounce),
+    wg-battery-flicker 2.4s linear infinite;
+}
+.wg-battery-icon[data-state='low'] {
+  color: var(--nw-error-strong);
+}
+.wg-battery-level {
+  display: flex;
+  align-items: baseline;
+}
+.wg-battery-badge {
+  flex-shrink: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wg-battery-icon[data-state='charging'] {
+    animation: nw-pulse 2s var(--nw-ease-in-out) infinite;
+  }
 }

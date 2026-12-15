@@ -4,6 +4,10 @@ import { detailHref } from '../router';
 import type { WidgetDefinition } from './catalog';
 import { WidgetActiveContext } from './widget-parts';
 
+/** 자기 문서 페이지가 없는 부품 → 함께 설명된 페이지 */
+const DOC_PAGE: Record<string, string> = { IconTile: 'icon' };
+const docHref = (name: string) => detailHref(DOC_PAGE[name] ?? name.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase());
+
 /** 화면 가까이 있고 탭이 앞에 있을 때만 true — 30개 위젯의 타이머가 보이는 것만 돈다 */
 function useOnScreen<T extends HTMLElement>() {
   const ref = useRef<T>(null);
@@ -56,7 +60,7 @@ export function WidgetFrame({ widget, index, children }: { widget: WidgetDefinit
         <div className="widget-caption-meta">
           <span className="widget-caption-links" aria-label="사용한 컴포넌트">
             {widget.components.map((name) => (
-              <Link key={name} href={detailHref(name.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase())} hoverOnly>
+              <Link key={name} href={docHref(name)} hoverOnly>
                 {name}
               </Link>
             ))}

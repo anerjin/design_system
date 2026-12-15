@@ -1,5 +1,132 @@
-/* 주간 집중 (WeeklyFocusWidget) */
+/* 주간 집중 (WeeklyFocusWidget) — 모든 규칙은 .wg-weekly-focus… 아래, 토큰만.
+ *
+ *   .wg-weekly-focus          grid. 정사각형: 머리줄 + 합계 / 판 / 최고 요일 + 지우기.
+ *                             넓은 타일(2 : 1): 판이 왼쪽 전체, 오른쪽에 머리줄 · 큰 합계 · 최고 요일 · 지우기
+ *     --wg-weekly-focus-m       판(점 7열) 폭 — 타일 폭과 남는 높이(판 높이 ≈ 폭 × 0.7) 중 작은 쪽
+ *   .wg-weekly-focus-board    grid: 시간대 이름 | DotMatrix(편집) / 요일 이름(오늘은 진하게 + primary 점)
+ *     이름 줄은 같은 수로 나눈 칸이라 점 중심과 2px 안쪽으로 맞는다
+ *
+ * Motion
+ * - core에서 오는 것: 점이 왼쪽 위부터 대각선으로 켜지고, 칠하면 밝기가 이어서 바뀌며 누른 칸이 줄었다 돌아온다.
+ * - 합계가 바뀔 때마다 숫자가 스프링으로 살짝 튄다(nw-pop — TSX가 값을 key로 다시 그린다).
+ * Reduced motion: core가 scale을 없앤다 — 점 색만 바뀐다. 숫자는 scale 차이가 0이라 그대로 바뀐다.
+ */
 .wg-weekly-focus {
+  --wg-weekly-focus-m: min(calc(100cqi - 2.25rem), calc((100cqb - 5.75rem) * 1.42));
+
   display: grid;
-  place-items: center;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'head total'
+    'board board'
+    'best clear';
+  align-items: center;
+  gap: 8px 10px;
+  height: 100%;
+}
+.wg-weekly-focus-head {
+  grid-area: head;
+}
+.wg-weekly-focus-total {
+  display: flex;
+  grid-area: total;
+  align-items: baseline;
+  margin: 0;
+}
+.wg-weekly-focus-figure {
+  display: inline-block;
+  font-size: clamp(1.25rem, 10cqi, 1.75rem);
+  animation: nw-pop var(--nw-spring-bounce);
+}
+.wg-weekly-focus-best {
+  grid-area: best;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wg-weekly-focus-best strong {
+  color: var(--nw-ink);
+  font-weight: var(--nw-weight-medium);
+}
+.wg-weekly-focus-clear {
+  grid-area: clear;
+}
+
+/* ---- Board ---------------------------------------------------------------- */
+.wg-weekly-focus-board {
+  display: grid;
+  grid-area: board;
+  grid-template-columns: 1.75rem var(--wg-weekly-focus-m);
+  grid-template-areas:
+    'bands matrix'
+    '. days';
+  place-self: center;
+  gap: 6px 8px;
+}
+.wg-weekly-focus-bands,
+.wg-weekly-focus-days {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  line-height: 1;
+  white-space: nowrap;
+}
+.wg-weekly-focus-bands {
+  display: grid;
+  grid-area: bands;
+  grid-template-rows: repeat(5, minmax(0, 1fr));
+  align-items: center;
+}
+.wg-weekly-focus-matrix {
+  grid-area: matrix;
+}
+.wg-weekly-focus-days {
+  display: grid;
+  grid-area: days;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  text-align: center;
+}
+.wg-weekly-focus-days > [data-today] {
+  color: var(--nw-ink);
+  font-weight: var(--nw-weight-strong);
+}
+.wg-weekly-focus-days > [data-today]::after {
+  content: '';
+  display: block;
+  width: 4px;
+  aspect-ratio: 1;
+  margin: 3px auto 0;
+  border-radius: var(--nw-radius-round);
+  background: var(--nw-primary);
+}
+
+/* ---- Wide tile (2 : 1): board on the left, a summary column on the right ------- */
+@container widget (min-aspect-ratio: 3/2) {
+  .wg-weekly-focus {
+    --wg-weekly-focus-m: min(calc(58cqi - 2.25rem), calc((100cqb - 1.5rem) * 1.42));
+
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      'board head'
+      'board total'
+      'board best'
+      'board clear';
+    column-gap: 1.5rem;
+  }
+  .wg-weekly-focus-total {
+    align-self: end;
+  }
+  .wg-weekly-focus-figure {
+    font-size: clamp(2rem, 24cqb, 3.25rem);
+  }
+  .wg-weekly-focus-best {
+    white-space: normal;
+  }
+  .wg-weekly-focus-clear {
+    justify-self: start;
+    margin-top: 4px;
+  }
 }

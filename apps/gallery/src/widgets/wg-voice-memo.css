@@ -1,5 +1,105 @@
-/* 음성 메모 (VoiceMemoWidget) */
+/* 음성 메모 (VoiceMemoWidget) — 모든 규칙은 .wg-voice-memo… 아래, 토큰만.
+ *
+ *   .wg-voice-memo           grid: 머리줄(메모 개수) / 파형(남는 높이) / 시간 · 녹음 버튼 / 마지막 메모 · 지우기
+ *     [data-recording]         녹음 중 — 파형 · 버튼 · 점이 error 색, 시간이 진해진다
+ *   .wg-voice-memo-record    녹음 버튼 자리 — 녹음 중에는 버튼 둘레로 물결이 퍼진다(::before)
+ *
+ * Motion
+ * - core에서 오는 것: 녹음 중 파형 막대가 120ms마다 새 높이로 이어진다(값이 왼쪽으로 밀려 흐른다). 멈추면 낮게
+ *   가라앉는다. 녹음 점이 숨 쉬듯 깜박인다(Status pulse).
+ * - 녹음 중 버튼 둘레로 error 색 물결이 퍼지며 사라진다(scale + opacity, 무한).
+ * Reduced motion: 물결은 퍼지지 않고 제자리에서 느리게 밝아졌다 흐려진다(nw-pulse). 파형은 0.5초에 한 칸씩(TSX),
+ *   막대 높이는 바로 바뀐다.
+ */
+@keyframes wg-voice-memo-halo {
+  from {
+    opacity: 0.8;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    scale: calc(1 + var(--nw-motion) * 0.6);
+  }
+}
+
 .wg-voice-memo {
   display: grid;
-  place-items: center;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    'head head'
+    'wave wave'
+    'time record'
+    'memo record';
+  align-items: center;
+  gap: 6px 12px;
+  height: 100%;
+}
+.wg-voice-memo-head {
+  grid-area: head;
+}
+.wg-voice-memo > .wg-voice-memo-wave {
+  grid-area: wave;
+  align-self: stretch;
+  min-height: 0;
+}
+.wg-voice-memo-time {
+  grid-area: time;
+  color: var(--nw-ink-muted);
+  font-family: var(--nw-font-mono);
+  letter-spacing: 0;
+  transition: color var(--nw-transition-fast);
+}
+.wg-voice-memo[data-recording] .wg-voice-memo-time {
+  color: var(--nw-ink);
+}
+.wg-voice-memo-memo {
+  display: flex;
+  grid-area: memo;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: var(--nw-control-xs);
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+.wg-voice-memo-last {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wg-voice-memo-state {
+  color: var(--nw-error-strong);
+  font-weight: var(--nw-weight-medium);
+}
+
+/* ---- Record button + its ripple ------------------------------------------------ */
+.wg-voice-memo-record {
+  position: relative;
+  display: grid;
+  grid-area: record;
+  align-self: end;
+  isolation: isolate;
+}
+.wg-voice-memo-record::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--nw-radius-round);
+  background: color-mix(in srgb, var(--nw-error) 40%, transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+.wg-voice-memo[data-recording] .wg-voice-memo-record::before {
+  animation: wg-voice-memo-halo 1.4s var(--nw-ease-out) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wg-voice-memo[data-recording] .wg-voice-memo-record::before {
+    animation: nw-pulse 1.6s var(--nw-ease-in-out) infinite;
+  }
 }

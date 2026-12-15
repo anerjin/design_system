@@ -1,5 +1,40 @@
-/* 공간 음향 (AudioStudioWidget) */
+/* 공간 음향 (AudioStudioWidget) — 모든 규칙은 .wg-audio-studio… 아래, 토큰만.
+ *
+ *   .wg-audio-studio           grid: 머리줄(재생 · 일시정지) / 스펙트럼(남는 높이) / 모드 설명 / 모드 고르기
+ *   .wg-audio-studio-mode      Join segmented의 칸 — 아이콘 위, 짧은 이름 아래(좁은 타일에서도 세 칸이 들어가게
+ *                              안쪽 여백을 줄인다 · 배치만)
+ *
+ * Motion
+ * - core에서 오는 것: 재생 중 막대 높이가 130ms마다 새 값으로 이어진다. 모드를 바꾸면 스펙트럼 모양이 이어서 바뀌고
+ *   Join 하이라이트가 미끄러진다. 일시정지하면 막대가 낮게 가라앉아 멈춘다.
+ * - 모드 설명이 바뀔 때마다 아래에서 떠오른다(nw-rise-in).
+ * Reduced motion: 막대는 1초에 한 번만 바뀌고(TSX) 높이는 바로 바뀐다. 설명은 페이드만.
+ */
 .wg-audio-studio {
   display: grid;
-  place-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  gap: 8px;
+  height: 100%;
+}
+.wg-audio-studio-spectrum {
+  min-height: 0;
+}
+.wg-audio-studio-hint {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  animation: nw-rise-in var(--nw-transition-base);
+}
+.wg-audio-studio-mode {
+  flex-direction: column;
+  gap: 3px;
+  padding-inline: 2px;
+}
+.wg-audio-studio-mode-label {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: var(--nw-text-xs);
+  text-overflow: ellipsis;
 }

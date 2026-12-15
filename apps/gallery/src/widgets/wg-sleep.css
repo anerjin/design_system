@@ -1,5 +1,65 @@
-/* 수면 (SleepWidget) */
+/* 수면 (SleepWidget) — 모든 규칙은 .wg-sleep… 아래, 토큰만.
+ *
+ *   .wg-sleep            grid: 머리줄(이전 · 다음 밤) · 잠잔 시간 · 단계 표(남는 높이 가운데)
+ *   .wg-sleep-total      "7시간 24분" + 오른쪽 끝에 어느 밤인지
+ *   .wg-sleep-chart      grid 두 열: 단계 이름 | 점 줄(DotMatrix, 단계마다 분류색). 맨 아래 잠든 · 깬 시각
+ *
+ * Motion
+ * - core에서 오는 것: 점이 왼쪽 위부터 대각선으로 켜진다. 밤을 넘기면 점 색이 새 단계로 이어진다.
+ * - 밤을 넘기면 잠잔 시간 줄이 아래에서 떠오른다(nw-rise-in).
+ * Reduced motion: 이동이 0이라 페이드만, 점은 색만 바뀐다.
+ */
 .wg-sleep {
   display: grid;
-  place-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
+  gap: 6px;
+  height: 100%;
+}
+.wg-sleep-nav {
+  display: flex;
+  flex-shrink: 0;
+  gap: 2px;
+  margin-inline-end: -4px;
+}
+.wg-sleep-total {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+  margin: 0;
+  animation: nw-rise-in var(--nw-transition-base);
+}
+.wg-sleep-minutes {
+  margin-inline-start: 0.3em;
+}
+.wg-sleep-night {
+  margin-inline-start: auto;
+  padding-inline-start: 8px;
+  white-space: nowrap;
+}
+/* Lanes grow up to 2.5rem each when the tile has room, then the block sits in the middle. */
+.wg-sleep-chart {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: repeat(4, minmax(auto, 2.5rem)) auto;
+  align-content: center;
+  align-items: center;
+  gap: 0.25rem 10px;
+  min-height: 0;
+}
+.wg-sleep-stage {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  line-height: 1;
+  white-space: nowrap;
+}
+.wg-sleep-times {
+  display: flex;
+  grid-column: 2;
+  justify-content: space-between;
+  margin-top: 2px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
 }

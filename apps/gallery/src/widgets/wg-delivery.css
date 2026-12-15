@@ -1,5 +1,52 @@
-/* 배달 진행 (DeliveryWidget) */
+/* 배달 진행 (DeliveryWidget) — 모든 규칙은 .wg-delivery… 아래, 토큰만.
+ *
+ *   .wg-delivery[data-arrived]   머리줄(배달 · 가게 | 도착 시각) | 남은 분 | LED 띠 | 단계
+ *     .wg-delivery-eta           남은 분(SlidingNumber) — 도착하면 "도착"(success) + 처음부터 버튼
+ *     .wg-delivery-strip         DotMatrix fluid 24칸, glow — 진행만큼 켜지고 머리 칸이 primary, 도착하면 success
+ *     .wg-delivery-steps         Steps vertical xs — 남은 높이를 네 줄이 나눠 가진다
+ *
+ * Motion
+ * - 0.5초마다 진행이 쌓여 LED 띠가 한 칸씩 켜지고 머리 칸이 앞으로 옮겨 간다(core DotMatrix 색 · scale 전환).
+ * - 남은 분이 줄 때마다 숫자가 굴러간다(core SlidingNumber). 단계가 넘어가면 연결선이 차고 원이 튄다(core Steps),
+ *   하는 중인 단계는 원 안에서 도는 표시(core, reduced에서는 core의 대체).
+ * - 도착하면 "도착"이 튀어 오르고(nw-pop) 처음부터 버튼이 페이드로 들어온다. 띠 · 단계가 success로 바뀐다.
+ * Reduced motion: core가 이동 · scale을 없앤다 — 색 · 페이드만 남는다. 진행 자체(값)는 그대로 흐른다.
+ */
 .wg-delivery {
   display: grid;
-  place-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto auto minmax(0, 1fr);
+  gap: 8px;
+  height: 100%;
+}
+.wg-delivery-arrive {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.wg-delivery-eta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+.wg-delivery-eta > .wg-delivery-done {
+  color: var(--nw-success-strong);
+  animation: nw-pop var(--nw-spring-bounce);
+}
+.wg-delivery-restart {
+  flex-shrink: 0;
+  animation: nw-fade-in var(--nw-transition-base) backwards;
+  animation-delay: var(--nw-duration-fast);
+}
+.wg-delivery-strip {
+  align-self: center;
+}
+.wg-delivery-steps {
+  height: 100%;
+  min-height: 0;
+}
+/* 처음부터를 누른 뒤 포커스가 머무는 자리(tabIndex −1) — 누를 수 있는 것이 아니라 링을 두르지 않는다 */
+.wg-delivery-eta:focus {
+  outline: none;
 }

@@ -1,5 +1,40 @@
-/* 걸음 수 (StepsWidget) */
+/* 걸음 수 (StepsWidget) — 모든 규칙은 .wg-steps… 아래, 토큰만.
+ *
+ *   .wg-steps            grid: 링(남는 높이) + 버튼 줄. --wg-steps-ring = 링 지름(타일 폭 · 높이 중 작은 쪽)
+ *   .wg-steps-ring       core RadialProgress
+ *   .wg-steps-readout    링 안: 머리글 · 걸음 수 · 목표(또는 "목표 달성" 배지)
+ *
+ * Motion
+ * - core에서 오는 것: 링이 0에서 지금 값까지 차고(값이 바뀌면 이어서), 걸음 수가 세어 올라간다(CountingNumber).
+ *   목표에 닿으면 링 색이 success로 바뀐다. Button 누름 스프링.
+ * - "목표 달성" 배지가 스프링으로 튀어나온다(nw-pop).
+ * Reduced motion: core가 채움 · 세기를 바로 최종값으로 — 색 바뀜만 남는다. 배지는 scale 차이가 0이라 그냥 나타난다.
+ */
 .wg-steps {
+  --wg-steps-ring: min(100cqi, calc(100cqb - 2.75rem));
+
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
   place-items: center;
+  gap: 0.75rem;
+  height: 100%;
+}
+.wg-steps-readout {
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+  line-height: 1.2;
+}
+.wg-steps-goal {
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--nw-weight-body);
+}
+.wg-steps-badge {
+  animation: nw-pop var(--nw-spring-bounce);
+}
+.wg-steps-actions {
+  display: flex;
+  gap: 6px;
 }

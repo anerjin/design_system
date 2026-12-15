@@ -1,5 +1,87 @@
-/* 활동 링 (ActivityRingsWidget) */
+/* 활동 링 (ActivityRingsWidget) — 모든 규칙은 .wg-activity-rings… 아래, 토큰만.
+ *
+ *   .wg-activity-rings          grid: 머리줄(운동 더하기) + 본문(남는 높이)
+ *     --wg-activity-rings-box     바깥 링 지름(타일 폭의 반 · 남는 높이 중 작은 쪽)
+ *     --wg-activity-rings-stroke  세 링이 같은 두께
+ *   .wg-activity-rings-rings    세 RadialProgress를 한 칸에 겹친다(100% · 74% · 48%)
+ *   .wg-activity-rings-legend   분류색 점 · 이름(닫힌 링은 success 체크) · 값 / 목표
+ *
+ * Motion
+ * - core에서 오는 것: 세 링이 0부터 차오르고, 운동을 더하면 이어서 찬다. 값이 세어 올라간다(CountingNumber).
+ * - 링이 닫히면 체크가 스프링으로 튀어나온다(nw-pop).
+ * Reduced motion: core가 채움 · 세기를 바로 최종값으로, 체크는 scale 차이가 0이라 그냥 나타난다.
+ */
 .wg-activity-rings {
+  --wg-activity-rings-box: min(48cqi, calc(100cqb - 2.25rem));
+  --wg-activity-rings-stroke: calc(var(--wg-activity-rings-box) * 0.11);
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 8px;
+  height: 100%;
+}
+.wg-activity-rings-body {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  min-height: 0;
+}
+.wg-activity-rings-rings {
   display: grid;
   place-items: center;
+  width: var(--wg-activity-rings-box);
+  aspect-ratio: 1;
+}
+.wg-activity-rings-ring {
+  grid-area: 1 / 1;
+}
+.wg-activity-rings-legend {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wg-activity-rings-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 2px 6px;
+  min-width: 0;
+}
+.wg-activity-rings-name {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--nw-ink);
+  font-size: var(--nw-text-xs);
+  font-weight: var(--nw-weight-medium);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.wg-activity-rings-value {
+  display: flex;
+  grid-column: 2;
+  align-items: center;
+  min-width: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.wg-activity-rings-current {
+  color: var(--nw-ink);
+  font-size: var(--nw-text-sm);
+  font-weight: var(--nw-weight-strong);
+}
+.wg-activity-rings-check {
+  flex-shrink: 0;
+  margin-inline-start: 4px;
+  color: var(--nw-success-strong);
+  animation: nw-pop var(--nw-spring-bounce);
 }

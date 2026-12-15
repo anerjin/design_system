@@ -1,5 +1,88 @@
-/* 도트 그림판 (DotMatrixWidget) */
+/* 도트 그림판 (DotMatrixWidget) — 모든 규칙은 .wg-dot-matrix… 아래, 토큰만.
+ *
+ *   .wg-dot-matrix            정사각형: 머리줄(켠 점 수) | 판 | 버튼 셋(지우기 · 하트 · 무작위)
+ *                             넓은 타일(2 : 1): 왼쪽에 높이만 한 판, 오른쪽에 머리줄 · 큰 점 수 · 버튼 넷(+ 반전, 아이콘)
+ *   .wg-dot-matrix-board      core DotMatrix(fluid, editable, primary 번짐)를 담는 정사각형 칸
+ *
+ * Motion
+ * - core에서 오는 것: 판의 점이 왼쪽 위에서 대각선으로 켜진다, 칠하면 색 · 번짐이 이어지고 누른 점이 줄어든다
+ *   (--nw-spring-press), 버튼 누름 스프링.
+ * - 점 수가 바뀌면 큰 숫자가 nw-pop으로 튄다(넓은 타일).
+ * Reduced motion: scale 차이가 0(× --nw-motion)이라 색 전환만 남는다.
+ */
 .wg-dot-matrix {
   display: grid;
-  place-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'head'
+    'board'
+    'actions';
+  gap: 0.5rem;
+  height: 100%;
+}
+.wg-dot-matrix-head {
+  grid-area: head;
+}
+.wg-dot-matrix-count {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+.wg-dot-matrix-board {
+  grid-area: board;
+  place-self: center;
+  width: min(100cqi, calc(100cqb - 4.75rem));
+}
+.wg-dot-matrix-stat {
+  display: none;
+  grid-area: stat;
+  margin: 0;
+}
+.wg-dot-matrix-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.375rem;
+  grid-area: actions;
+}
+.wg-dot-matrix-invert,
+.wg-dot-matrix-action-icon {
+  display: none;
+}
+
+/* Wide tile (2 : 1): the board takes the full height on the left, the controls stack on the right. */
+@container widget (min-aspect-ratio: 3/2) {
+  .wg-dot-matrix {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'board head'
+      'board stat'
+      'board actions';
+    column-gap: 1.5rem;
+  }
+  .wg-dot-matrix-board {
+    width: 100cqb;
+  }
+  .wg-dot-matrix-count {
+    display: none;
+  }
+  .wg-dot-matrix-stat {
+    display: flex;
+    align-items: baseline;
+    align-self: center;
+  }
+  .wg-dot-matrix-lit {
+    animation: nw-pop var(--nw-spring-bounce);
+  }
+  .wg-dot-matrix-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .wg-dot-matrix-invert {
+    display: inline-flex;
+  }
+  .wg-dot-matrix-action-icon {
+    display: inline-block;
+  }
 }

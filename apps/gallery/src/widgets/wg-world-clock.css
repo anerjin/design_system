@@ -1,5 +1,89 @@
-/* 세계 시계 (WorldClockWidget) */
+/* 세계 시계 (WorldClockWidget) — 모든 규칙은 .wg-world-clock… 아래, 토큰만.
+ *
+ *   .wg-world-clock-list         세 줄이 남은 높이를 똑같이 나눈다(구분선 --nw-divider-color)
+ *     .wg-world-clock-row        한 줄 = 버튼(widget-press): 낮 · 밤 점(Status) | 도시 · 시차 | 시 : 분
+ *       .wg-world-clock-ref      "서울 기준" — 좁은 타일에서는 숨기고 시차만
+ *
+ * Motion
+ * - 줄을 누르면 살짝 줄어들고(widget-press), 새 도시 이름 칸이 아래에서 떠오르며 나타난다(@starting-style, × --nw-motion).
+ * - 낮 ↔ 밤이 바뀌면 점이 꽉 찬 primary ↔ 빈 고리로 색을 옮긴다(core Status). hover는 바탕색만.
+ * Reduced motion: 이동이 0 — 새 이름은 페이드로만 나타난다.
+ */
 .wg-world-clock {
   display: grid;
-  place-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 6px;
+  height: 100%;
+}
+.wg-world-clock-hint {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wg-world-clock-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  min-height: 0;
+  margin: 0 -0.5rem;
+  padding: 0;
+  list-style: none;
+}
+.wg-world-clock-item {
+  display: grid;
+  min-height: 0;
+}
+.wg-world-clock-item + .wg-world-clock-item {
+  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
+}
+.wg-world-clock-row {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 0.625rem;
+  padding: 2px 0.5rem;
+  border-radius: var(--nw-radius-item);
+  transition:
+    background-color var(--nw-transition-fast),
+    scale var(--nw-spring-press);
+}
+.wg-world-clock-row:hover {
+  background: color-mix(in srgb, var(--nw-ink) 5%, transparent);
+}
+.wg-world-clock-place {
+  display: grid;
+  min-width: 0;
+  transition:
+    opacity var(--nw-transition-base),
+    translate var(--nw-transition-base);
+}
+@starting-style {
+  .wg-world-clock-place {
+    opacity: 0;
+    translate: 0 calc(var(--nw-motion) * var(--nw-shift-sm));
+  }
+}
+.wg-world-clock-city,
+.wg-world-clock-offset {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wg-world-clock-city {
+  color: var(--nw-ink);
+  font-weight: var(--nw-weight-medium);
+}
+.wg-world-clock-time {
+  white-space: nowrap;
+}
+.wg-world-clock-colon {
+  color: var(--nw-ink-muted);
+}
+
+@container widget (max-width: 14rem) {
+  .wg-world-clock-ref {
+    display: none;
+  }
 }

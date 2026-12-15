@@ -1,5 +1,85 @@
-/* 집중 타이머 (FocusTimerWidget) */
+/* 집중 타이머 (FocusTimerWidget) — 모든 규칙은 .wg-focus-timer… 아래, 토큰만.
+ *
+ *   .wg-focus-timer[data-state=idle|running|paused|done]
+ *     --wg-focus-timer-ring    링 지름(RadialProgress size) — 타일에서 머리줄 · 버튼을 뺀 자리
+ *     .wg-focus-timer-head     머리줄(WidgetHead): 집중 | 15 · 25 · 50분(Join segmented)
+ *     .wg-focus-timer-ring     RadialProgress — 가운데 "25:00"과 상태 글
+ *     .wg-focus-timer-actions  시작/일시정지(primary) · 처음부터(surface). 정사각형은 링 아래 두 칸,
+ *                              가로로 넓으면(@container 5 : 4 이상) 링 오른쪽에 세로로
+ *
+ * Motion
+ * - core에서 오는 것: 링이 남은 시간을 따라 줄어들고(값 전환), 끝나면 success 색으로 다시 찬다.
+ *   길이를 고르면 Join 하이라이트가 미끄러진다. 버튼 누름 스프링.
+ * - 상태 글은 바뀔 때마다 페이드로 들어오고, 완료 체크는 튀어 오른다(nw-pop).
+ * - 일시정지 동안 시각이 천천히 깜박인다(nw-pulse, 불투명도만).
+ * Reduced motion: 링은 바로 바뀌고(core) 체크는 scale 없이 나타난다. 일시정지 깜박임은 느린 불투명도 변화라 그대로 둔다.
+ */
 .wg-focus-timer {
+  --wg-focus-timer-ring: min(100cqi, calc(100cqb - 5rem));
+
   display: grid;
-  place-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 10px;
+  height: 100%;
+}
+.wg-focus-timer-presets {
+  flex-shrink: 0;
+}
+.wg-focus-timer-ring {
+  align-self: center;
+  justify-self: center;
+}
+.wg-focus-timer-readout {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+.wg-focus-timer-time {
+  white-space: nowrap;
+}
+.wg-focus-timer[data-state='paused'] .wg-focus-timer-time {
+  animation: nw-pulse 1.6s var(--nw-ease-in-out) infinite;
+}
+.wg-focus-timer-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: var(--nw-weight-medium);
+  white-space: nowrap;
+  transition: opacity var(--nw-transition-base);
+}
+@starting-style {
+  .wg-focus-timer-state {
+    opacity: 0;
+  }
+}
+.wg-focus-timer[data-state='done'] .wg-focus-timer-state {
+  color: var(--nw-success-strong);
+}
+.wg-focus-timer-state > svg {
+  animation: nw-pop var(--nw-spring-bounce);
+}
+.wg-focus-timer-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+/* 가로로 넓은 타일: 링 | 버튼 세로 */
+@container widget (min-aspect-ratio: 5 / 4) {
+  .wg-focus-timer {
+    --wg-focus-timer-ring: min(58cqi, calc(100cqb - 2.25rem));
+
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    column-gap: clamp(12px, 5cqi, 28px);
+  }
+  .wg-focus-timer-head {
+    grid-column: 1 / -1;
+  }
+  .wg-focus-timer-actions {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+  }
 }
