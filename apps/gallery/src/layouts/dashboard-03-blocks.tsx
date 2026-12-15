@@ -8,7 +8,7 @@
  * 히트맵은 행 단위로 나타난다. reduced motion이면 길이 전환·행 지연이 없다.
  */
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
-import { CountingNumber, Icon, Legend, Progress, Skeleton, Tooltip, type TooltipPlacement } from '@neowave/core';
+import { CountingNumber, Icon, Legend, Progress, Skeleton, Sparkline, Tooltip, type TooltipPlacement } from '@neowave/core';
 import { stagger } from './dashboardShared';
 import { compactNumber, formatNumber, signedNumber } from '../shared/format';
 import {
@@ -25,7 +25,6 @@ import {
 import {
   CursorStatus,
   RAMP,
-  Sparkline,
   pct,
   useElementSize,
   usePlotCursor,
@@ -81,7 +80,7 @@ export function KpiTile({ kpi, compare, loading, index }: { kpi: Kpi; compare: b
               <span className="dashboard-03-muted">이전 기간 대비</span>
             </p>
           )}
-          <Sparkline values={kpi.spark} />
+          <Sparkline values={kpi.spark} className="dashboard-03-spark" aria-hidden="true" />
         </>
       )}
     </div>

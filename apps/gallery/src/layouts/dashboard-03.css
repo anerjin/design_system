@@ -228,23 +228,7 @@
   color: var(--nw-ink-muted);
 }
 .dashboard-03-spark {
-  height: 32px;
   margin-top: 6px;
-}
-.dashboard-03-spark svg {
-  display: block;
-  overflow: visible;
-}
-.dashboard-03-spark-line {
-  fill: none;
-  stroke: var(--nw-cat-1);
-  stroke-linejoin: round;
-  stroke-width: 1.5;
-}
-.dashboard-03-spark-end {
-  fill: var(--nw-cat-1);
-  stroke: var(--nw-card);
-  stroke-width: 2;
 }
 .dashboard-03-skel-value {
   width: 60%;

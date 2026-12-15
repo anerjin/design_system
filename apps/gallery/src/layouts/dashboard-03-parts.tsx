@@ -402,34 +402,6 @@ export function withAlpha(color: string, alpha: number) {
   return rgb ? `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${alpha})` : color;
 }
 
-/* ---- 스파크라인 --------------------------------------------------------------------------- */
-
-/** 추세만 보여 주는 작은 선(주 계열 cat-1), 마지막 값은 점. 값은 타일의 숫자·이전 대비가 말한다 */
-export function Sparkline({ values }: { values: number[] }) {
-  const [ref, { width }] = useElementSize<HTMLDivElement>();
-  const height = 32;
-  const pad = 4;
-  const min = Math.min(...values);
-  const max = Math.max(...values);
-  const span = max - min || 1;
-  const points = values.map((value, i) => [
-    pad + (values.length === 1 ? 0 : (i * (width - pad * 2)) / (values.length - 1)),
-    pad + (height - pad * 2) * (1 - (value - min) / span),
-  ]);
-  const d = points.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
-  const last = points[points.length - 1];
-  return (
-    <div ref={ref} className="dashboard-03-spark" aria-hidden="true">
-      {width > 0 && values.length > 0 && (
-        <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
-          <path className="dashboard-03-spark-line" d={d} />
-          <circle className="dashboard-03-spark-end" cx={last[0]} cy={last[1]} r={3} />
-        </svg>
-      )}
-    </div>
-  );
-}
-
 /** 키보드로 옮길 때만 읽히는 live region */
 export function CursorStatus({ text }: { text: string }) {
   return <LiveRegion message={text} />;
