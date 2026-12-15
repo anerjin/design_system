@@ -18,7 +18,7 @@
 | 누른 것 옆에 붙는 작은 상자(일정 미리보기 · 빠른 만들기 · 이모지 고르기) | `Popover` / `PopoverTrigger` / `PopoverContent`(`title` 머리줄 + 닫기, `size` auto·sm·md·lg, `side`·`align`, 트리거 없이 `anchor` + `open`, `initialFocus`·`finalFocus`) · `PopoverDescription` · `PopoverClose` · 제목 앞 점 · 아이콘 `leading`, 아래 버튼 줄 `footer`, 장소 · 참석자 줄 `PopoverDetail icon` — base-ui Popover를 화면에서 직접 쓰고 상자를 그리지 않는다 |
 | 드롭다운 메뉴 | `Dropdown`(반응 · 이모지 격자는 `columns`) · 사이드바/가로 메뉴 `Menu`(사이드바 안에서는 `variant="plain"` — 바탕·여백 없음) · 상단 바 `Navbar` |
 | 접히는 레일 사이드바(좁으면 아이콘만) · 긴 문서 · 채널 이름 말줄임 | `Menu rail`(메뉴 폭 5rem 이하면 아이콘만, 이름은 화면 낭독기에 남음) · `Menu truncate`(한 줄, 넘치면 …) — 접힌 사이드바의 이름 · 개수를 화면 CSS로 숨기지 않는다 |
-| 분할 패널, 접히는 패널 | `ResizablePanelGroup` / `ResizablePanel`(`collapsible`, `collapsed`, `onCollapsedChange`) / `ResizableHandle` |
+| 분할 패널, 접히는 패널 | `ResizablePanelGroup` / `ResizablePanel`(`collapsible`, `collapsed`, `onCollapsedChange`) / `ResizableHandle`(`variant="gap"` 카드 사이 간격이 손잡이, `collapsed` 0까지 접힌 패널 옆에서 감추기) |
 | 옆에서 나오는 패널(좁은 화면의 사이드바) | `Drawer` (`open`, `onOpenChange`, `side`, 칸마다 스크롤하는 앱 화면을 감싸면 `fill` — height·grid-template-rows를 덮어쓰지 않는다, 패널 폭은 `size` sm·md·lg·xl = 18·20·24·30rem — sidebarClassName으로 width를 주지 않는다) · 좁을 때 서랍으로 바꾸기는 `shared/size`의 `useElementWidth` |
 | 대화상자, 확인 | `Modal` (네이티브 dialog) · 휴대폰에서 아래에서 올라오는 시트 `BottomSheet`(`height` auto·half·full, 끌어내려 닫기, `footer`) |
 | 알림 띠 | `Alert` · 잠깐 뜨는 알림 → 갤러리에서는 `notify`(shared/toast) |
