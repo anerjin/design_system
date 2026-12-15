@@ -1,0 +1,166 @@
+/* NEOWAVE DotMatrix — 점을 격자로 늘어놓은 LED 판
+ *
+ *   .nw-dot-matrix                 grid; --_cols(열 수)는 인라인 변수
+ *     --xs | --sm | --md | --lg    점 지름 6 · 8 · 12 · 16px (간격은 지름의 절반)
+ *     --fluid                      열이 부모 폭을 나눠 가져 점이 칸을 채운다
+ *     --circle | --square          점 모양
+ *     --neutral … --error          켜진 점 색(로컬 변수 --_tone만 바꾼다). 기본은 글자색
+ *     style="--_tone: …"           fill prop(분류색 등)이 색 수정자를 이긴다
+ *     --glow                       켜진 점 둘레 번짐
+ *     --editable                   칸이 버튼(칠하는 판), touch-action: none
+ *   .nw-dot-matrix__dot            span(읽기) | button(편집)
+ *     --_v                         밝기 0~1 — 꺼진 회색(--nw-track)과 --_tone을 섞는다
+ *     --_order                     행 + 열: 처음 켜지는 순서(대각선)
+ *     [data-mark]                  강조 칸(지금 · 오늘) — primary, 살짝 큼, 늘 번짐
+ *     [data-on]                    0보다 밝은 칸(번짐 대상)
+ *
+ * Motion: 처음 그려질 때 점이 왼쪽 위에서 대각선으로 켜진다(nw-dot-matrix-in, 작은 scale에서 --nw-spring-pop 크기로,
+ * 지연 = --_order × stagger의 절반). 값이 바뀌면 색이 --nw-transition-fast로 이어지고, 강조 칸은 스프링으로 커진다.
+ * 편집 판의 칸은 누를 때 줄어든다(--nw-spring-press). Reduced motion: scale 차이가 0이라 색 전환만 남는다.
+ */
+@keyframes nw-dot-matrix-in {
+  from {
+    opacity: 0;
+    scale: calc(1 - var(--nw-motion) * 0.6);
+  }
+}
+
+@layer components {
+  .nw-dot-matrix {
+    --_tone: var(--nw-ink);
+    --_off: var(--nw-track);
+    --_dot: 0.5rem;
+    --_gap: calc(var(--_dot) * 0.5);
+
+    display: inline-grid;
+    grid-template-columns: repeat(var(--_cols, 8), var(--_dot));
+    gap: var(--_gap);
+    vertical-align: middle;
+  }
+
+  .nw-dot-matrix--xs {
+    --_dot: 0.375rem;
+  }
+  .nw-dot-matrix--md {
+    --_dot: 0.75rem;
+  }
+  .nw-dot-matrix--lg {
+    --_dot: 1rem;
+  }
+  /* The columns share the parent's width; each dot is a square cell of that column.
+   * --_r = gap ÷ dot. --_g is that gap as a share of the width (the same in column-gap and in the
+   * root's margin, both measured against the parent width). Rows are spaced by the dots' own
+   * margin (a grid item's % margin is measured against its column), and the root's negative
+   * end margin takes back the last row's. */
+  .nw-dot-matrix--fluid {
+    --_r: 0.45;
+    --_g: calc(100% * var(--_r) / (var(--_cols, 8) + (var(--_cols, 8) - 1) * var(--_r)));
+    display: grid;
+    grid-template-columns: repeat(var(--_cols, 8), minmax(0, 1fr));
+    column-gap: var(--_g);
+    row-gap: 0;
+    width: 100%;
+    margin-block-end: calc(var(--_g) * -1);
+  }
+
+  /* ---- Colors --------------------------------------------------------- */
+  .nw-dot-matrix--neutral {
+    --_tone: var(--nw-neutral);
+  }
+  .nw-dot-matrix--primary {
+    --_tone: var(--nw-primary);
+  }
+  .nw-dot-matrix--secondary {
+    --_tone: var(--nw-secondary-strong);
+  }
+  .nw-dot-matrix--accent {
+    --_tone: var(--nw-accent);
+  }
+  .nw-dot-matrix--info {
+    --_tone: var(--nw-info);
+  }
+  .nw-dot-matrix--success {
+    --_tone: var(--nw-success);
+  }
+  .nw-dot-matrix--warning {
+    --_tone: var(--nw-warning);
+  }
+  .nw-dot-matrix--error {
+    --_tone: var(--nw-error);
+  }
+
+  /* ---- Dots ----------------------------------------------------------- */
+  .nw-dot-matrix__dot {
+    display: block;
+    box-sizing: border-box;
+    width: var(--_dot);
+    aspect-ratio: 1;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--nw-radius-round);
+    background: color-mix(in srgb, var(--_tone) calc(var(--_v, 0) * 100%), var(--_off));
+    color: inherit;
+    font: inherit;
+    /* backwards, not both: once done, the animation lets go of scale so marks and presses transition */
+    animation: nw-dot-matrix-in var(--nw-transition-base) backwards;
+    animation-delay: calc(var(--_order, 0) * var(--nw-stagger) * 0.5);
+    transition:
+      background-color var(--nw-transition-fast),
+      box-shadow var(--nw-transition-fast),
+      scale var(--nw-spring-pop);
+  }
+  .nw-dot-matrix--fluid .nw-dot-matrix__dot {
+    width: 100%;
+    margin-block-end: calc(100% * var(--_r));
+  }
+  .nw-dot-matrix--square .nw-dot-matrix__dot {
+    border-radius: calc(var(--_dot) * 0.25);
+  }
+  .nw-dot-matrix--fluid.nw-dot-matrix--square .nw-dot-matrix__dot {
+    border-radius: var(--nw-radius-xs);
+  }
+
+  .nw-dot-matrix__dot[data-mark] {
+    background: var(--nw-primary);
+    box-shadow: 0 0 calc(var(--_dot) * 0.9) color-mix(in srgb, var(--nw-primary) 55%, transparent);
+    scale: calc(1 + var(--nw-motion) * 0.18);
+  }
+  .nw-dot-matrix--glow .nw-dot-matrix__dot[data-on]:not([data-mark]) {
+    box-shadow: 0 0 calc(var(--_dot) * 0.8) color-mix(in srgb, var(--_tone) calc(var(--_v, 0) * 45%), transparent);
+  }
+
+  /* ---- Editable ------------------------------------------------------- */
+  .nw-dot-matrix--editable {
+    touch-action: none;
+    user-select: none;
+  }
+  .nw-dot-matrix--editable .nw-dot-matrix__dot {
+    cursor: pointer;
+  }
+  .nw-dot-matrix--editable .nw-dot-matrix__dot:active {
+    scale: var(--nw-scale-press);
+    transition:
+      background-color var(--nw-transition-fast),
+      scale var(--nw-spring-press);
+  }
+  .nw-dot-matrix__dot:focus-visible {
+    outline: var(--nw-focus-width) solid var(--nw-focus-color);
+    outline-offset: var(--nw-focus-offset);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .nw-dot-matrix--editable .nw-dot-matrix__dot:hover:not([data-on]) {
+      background: color-mix(in srgb, var(--_tone) 30%, var(--_off));
+    }
+  }
+
+  @media (forced-colors: active) {
+    .nw-dot-matrix__dot {
+      border: 1px solid CanvasText;
+    }
+    .nw-dot-matrix__dot[data-on],
+    .nw-dot-matrix__dot[data-mark] {
+      background: CanvasText;
+    }
+  }
+}

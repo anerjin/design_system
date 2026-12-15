@@ -34,6 +34,7 @@
 @import './description-list.css';
 @import './divider.css';
 @import './dock.css';
+@import './dot-matrix.css';
 @import './drawer.css';
 @import './dropdown.css';
 @import './drop-overlay.css';
@@ -84,6 +85,7 @@
 @import './shortcut-list.css';
 @import './skeleton.css';
 @import './sliding-number.css';
+@import './sparkline.css';
 @import './stack.css';
 @import './stat.css';
 @import './status.css';

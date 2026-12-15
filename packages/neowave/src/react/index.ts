@@ -150,6 +150,12 @@ export type { CalendarHeatmapProps, CalendarHeatmapDay, CalendarHeatmapColor, Ca
 export { RatingSummary } from './RatingSummary';
 export type { RatingSummaryProps, RatingSummaryLayout, RatingSummarySize, RatingSummaryCountFormat, RatingSummaryAspect } from './RatingSummary';
 
+export { DotMatrix } from './DotMatrix';
+export type { DotMatrixProps, DotMatrixSize, DotMatrixShape } from './DotMatrix';
+
+export { Sparkline } from './Sparkline';
+export type { SparklineProps, SparklineVariant, SparklineAlign } from './Sparkline';
+
 export { Status } from './Status';
 export type { StatusProps, StatusVariant } from './Status';
 
