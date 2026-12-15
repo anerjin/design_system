@@ -33,7 +33,7 @@
 | 첫 줄(아이콘 + 작은 머리글 · 오른쪽 배지/버튼) | `<WidgetHead label icon action />` |
 | 작은 머리글 · 큰 숫자 · 단위 · 보조 글 | 클래스 `widget-label` · `widget-figure`(`--sm` · `--lg`) · `widget-unit` · `widget-muted` — 숫자는 display 글꼴 · tabular |
 | 타일 전체를 누르면 바뀌는 위젯(모드 바꾸기 · 다음 날씨) | `<button className="widget-press …" aria-pressed / aria-label>` — 맨 버튼, 누르면 살짝 줄어든다 |
-| 둥근 눈금판(시계 · 나침반 · 해 위치) | `<WidgetDial ticks major shape mark>` + 자식 `<div className="widget-dial-hand …" style={{'--angle': deg}}>`(가운데 축으로 도는 바늘 칸 — 바늘 모양은 자기 CSS의 `::before`) |
+| 둥근 눈금판(시계 · 나침반 · 해 위치) | `<WidgetDial ticks major shape mark cardinals>`(`cardinals` = 안쪽 N · E · S · W, 간격 `--widget-dial-cardinal-inset` · 북쪽 색 `--widget-dial-north`) + 자식 `<div className="widget-dial-hand …" style={{'--angle': deg}}>`(가운데 축으로 도는 바늘 칸 — 바늘 모양은 자기 CSS의 `::before`) |
 | 매초 시각 | `useWidgetNow(ms)` |
 | 주기적으로 값 바꾸기(시세 · 이퀄라이저 · 충전) | `useWidgetInterval(callback, ms \| null)` — null이면 멈춤 |
 | 매 프레임(바늘 감쇠 · 흐르는 심전도) | `useWidgetFrame(step(elapsedMs), running)` |
@@ -48,6 +48,7 @@
 | 점 격자 · 히트맵 · LED 띠 · 그림판 · 칸 나뉜 배터리 | `DotMatrix`(`cols` · `values` 0~1 · `marks` · `size="fluid"` · `shape` · `glow` · `editable` + `onValuesChange`) |
 | 추이 선 · 면, 요일 막대, 이퀄라이저 · 파형 | `Sparkline`(`variant` line · area · bar, `align="center"`, `highlight`, `labels`, `min` · `max`, `height`) |
 | 둥근 진행(배터리 · 걸음 · 타이머 · 활동 링) | `RadialProgress`(`value` · `size` · `thickness` · `color` · `fill` · `showValue={false}` + children). 겹친 링은 크기를 줄여 겹쳐 놓는다 |
+| 한 달 달력 | `Calendar size="sm"` — 타일 높이에 맞추려면 칸 크기를 CSS `--nw-calendar-cell`로(달력 위젯) |
 | 막대 진행 · 칸 막대 | `Progress`(`segments`) |
 | 모드 고르기(휴식 · 걷기 · 달리기) | `Join segmented`(+ `role="group"` · `aria-label`, 버튼마다 `aria-pressed`) |
 | 켜고 끄는 둥근 버튼 | `Button shape="circle" pressed` / 아이콘만이면 `aria-label` |
