@@ -1,0 +1,5 @@
+/* 도트 그림판 (DotMatrixWidget) */
+.wg-dot-matrix {
+  display: grid;
+  place-items: center;
+}

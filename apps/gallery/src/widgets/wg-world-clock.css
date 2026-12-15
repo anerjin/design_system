@@ -1,0 +1,5 @@
+/* 세계 시계 (WorldClockWidget) */
+.wg-world-clock {
+  display: grid;
+  place-items: center;
+}

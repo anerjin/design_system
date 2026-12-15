@@ -1,0 +1,277 @@
+/* 위젯 페이지(#/widgets)와 위젯이 함께 쓰는 모양 — 토큰만.
+ *
+ *   .widget-library            페이지(size container widget-library)
+ *     .widget-section          분류 하나(머리 .widget-category-heading + 격자 .widgets-grid)
+ *     .widget-slot             위젯 한 칸: 타일 + 아래 이름표(.widget-caption)
+ *       --wide                 두 칸 · 2 : 1 (좁으면 한 칸 · 정사각형)
+ *     .widget-tile             core Card — 정사각형(배치만 정한다)
+ *       .widget-stage          안쪽 칸, size container `widget` — 위젯은 cqi · cqb로 크기를 맞춘다
+ *
+ * 위젯 공용(모든 위젯이 TSX에서 그대로 쓴다 — 자기 CSS에서 다시 정의하지 않는다)
+ *   .widget-head               머리줄(WidgetHead): 아이콘 + 머리글 | 동작
+ *   .widget-label              작은 머리글(넓게 띄운 회색 글자)
+ *   .widget-figure             큰 숫자(display 글꼴 · tabular) — 크기는 타일 폭을 따른다. --sm · --lg
+ *   .widget-unit               숫자 옆 단위
+ *   .widget-muted              보조 글자(12px)
+ *   .widget-press              타일 전체를 누르는 맨 버튼(누르면 바뀌는 위젯: 시계 · 날씨 …)
+ *   .widget-dial               둥근 눈금판(WidgetDial) + .widget-dial-hand(바늘, --angle deg)
+ *
+ * Motion
+ * - 타일이 순서대로 떠오른다(nw-rise-in, --i × stagger, 12번째까지).
+ * - 눈금판의 눈금이 한 바퀴 돌며 켜진다(nw-fade-in, --i × stagger/4). 강조 눈금은 스프링으로 커진다.
+ * - .widget-press는 누르면 줄어든다(--nw-spring-press).
+ * Reduced motion: 이동 · scale은 × --nw-motion(0) — 페이드만 남는다.
+ */
+
+/* ---- 페이지 ---------------------------------------------------------------- */
+.widget-library {
+  padding-bottom: 32px;
+  container: widget-library / inline-size;
+}
+.widget-section + .widget-section {
+  margin-top: 56px;
+}
+.widget-category-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 0 20px;
+  font-size: 16px;
+  font-weight: 600;
+  scroll-margin-top: calc(var(--shell-header, 56px) + 24px);
+}
+.widget-category-count {
+  color: var(--nw-ink-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+.widgets-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr));
+  gap: 36px 24px;
+  align-items: start;
+}
+.widget-slot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 14px;
+  min-width: 0;
+  scroll-margin-top: calc(var(--shell-header, 56px) + 24px);
+  animation: nw-rise-in var(--nw-transition-base) backwards;
+  animation-delay: calc(min(var(--i, 0), 12) * var(--nw-stagger));
+}
+.widget-tile {
+  aspect-ratio: 1;
+  min-width: 0;
+}
+@container widget-library (min-width: 34rem) {
+  .widget-slot--wide {
+    grid-column: span 2;
+  }
+  .widget-slot--wide .widget-tile {
+    aspect-ratio: 2 / 1;
+  }
+}
+.widget-stage {
+  container: widget / size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+  padding: 1.125rem;
+  overflow: clip;
+  font-size: var(--nw-text-sm);
+  line-height: 1.4;
+}
+
+/* ---- 이름표 ---------------------------------------------------------------- */
+.widget-caption {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  padding-inline: 4px;
+}
+.widget-caption-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.widget-caption-title h3 {
+  margin: 0;
+  font-size: var(--nw-text-sm);
+  font-weight: 600;
+}
+.widget-caption-number {
+  color: var(--nw-ink-muted);
+  font-family: var(--nw-font-mono);
+  font-size: 12px;
+}
+.widget-caption p {
+  margin: 0;
+  color: var(--nw-ink-muted);
+  font-size: 13px;
+  line-height: 1.55;
+  word-break: keep-all;
+}
+.widget-caption-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-top: 2px;
+}
+.widget-caption-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  min-width: 0;
+  font-size: 12px;
+}
+
+/* ---- 위젯 공용 -------------------------------------------------------------- */
+.widget-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  min-height: 1.5rem;
+}
+.widget-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-weight: var(--nw-weight-medium);
+  letter-spacing: var(--nw-overline-tracking);
+  text-overflow: ellipsis;
+  text-transform: var(--nw-overline-transform);
+  white-space: nowrap;
+}
+.widget-label > svg {
+  flex-shrink: 0;
+}
+.widget-figure {
+  color: var(--nw-ink);
+  font-family: var(--nw-font-display);
+  font-size: clamp(1.75rem, 17cqi, 3.25rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--nw-display-weight);
+  letter-spacing: var(--nw-tracking-display);
+  line-height: 1;
+}
+.widget-figure--sm {
+  font-size: clamp(1.25rem, 11cqi, 2rem);
+}
+.widget-figure--lg {
+  font-size: clamp(2.25rem, 24cqi, 4.5rem);
+}
+.widget-unit {
+  margin-inline-start: 0.15em;
+  color: var(--nw-ink-muted);
+  font-family: var(--nw-font-sans);
+  font-size: var(--nw-text-xs);
+  font-weight: var(--nw-weight-medium);
+  letter-spacing: 0;
+}
+.widget-muted {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+
+/* Whole-tile button for widgets that change on a tap (clock face, weather …). */
+.widget-press {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--nw-radius-tile);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+  transition: scale var(--nw-spring-press);
+}
+.widget-press:active {
+  scale: calc(1 - var(--nw-motion) * 0.03);
+}
+.widget-press:focus-visible {
+  outline: var(--nw-focus-width) solid var(--nw-focus-color);
+  outline-offset: var(--nw-focus-offset);
+}
+
+/* ---- 둥근 눈금판 ------------------------------------------------------------ */
+.widget-dial {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+}
+.widget-dial-ticks,
+.widget-dial-ticks > i,
+.widget-dial-hand {
+  position: absolute;
+  inset: 0;
+}
+.widget-dial-ticks > i {
+  rotate: calc(360deg / var(--ticks, 60) * var(--i, 0));
+  animation: nw-fade-in var(--nw-transition-fast) backwards;
+  animation-delay: calc(var(--i, 0) * var(--nw-stagger) / 4);
+}
+.widget-dial-ticks > i::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 2.6%;
+  aspect-ratio: 1;
+  border-radius: var(--nw-radius-round);
+  background: var(--nw-line-strong);
+  translate: -50% 0;
+  transition:
+    background-color var(--nw-transition-fast),
+    scale var(--nw-spring-pop);
+}
+.widget-dial-ticks > i[data-major]::before {
+  width: 4%;
+  background: var(--nw-ink-muted);
+}
+.widget-dial-ticks[data-shape='line'] > i::before {
+  width: 1.2%;
+  height: 4%;
+  aspect-ratio: auto;
+  border-radius: var(--nw-radius-pill);
+}
+.widget-dial-ticks[data-shape='line'] > i[data-major]::before {
+  width: 1.6%;
+  height: 7%;
+}
+.widget-dial-ticks > i[data-mark]::before {
+  background: var(--nw-primary);
+  scale: calc(1 + var(--nw-motion) * 0.5);
+}
+.widget-dial-hand {
+  rotate: calc(var(--angle, 0) * 1deg);
+  pointer-events: none;
+}
+
+.widget-library-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 48px;
+  color: var(--nw-ink-muted);
+  font-size: 12px;
+}

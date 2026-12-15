@@ -1,0 +1,5 @@
+/* 날씨 (WeatherWidget) */
+.wg-weather {
+  display: grid;
+  place-items: center;
+}

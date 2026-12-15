@@ -1,0 +1,5 @@
+/* 수면 (SleepWidget) */
+.wg-sleep {
+  display: grid;
+  place-items: center;
+}

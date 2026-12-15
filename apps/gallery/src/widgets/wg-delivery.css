@@ -1,0 +1,5 @@
+/* 배달 진행 (DeliveryWidget) */
+.wg-delivery {
+  display: grid;
+  place-items: center;
+}

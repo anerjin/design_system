@@ -1,0 +1,5 @@
+/* 심박수 (HeartRateWidget) */
+.wg-heart-rate {
+  display: grid;
+  place-items: center;
+}

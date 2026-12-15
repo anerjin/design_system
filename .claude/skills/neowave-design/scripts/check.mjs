@@ -18,8 +18,8 @@ const CORE = path.join(ROOT, 'packages/neowave');
 const GALLERY = path.join(ROOT, 'apps/gallery/src');
 
 const [kind, name] = process.argv.slice(2);
-if (!['component', 'module', 'layout', 'mobile'].includes(kind) || !name) {
-  console.log('사용법: check.mjs component <PascalName> | module <id> | layout <id> | mobile <id>');
+if (!['component', 'module', 'layout', 'mobile', 'widget'].includes(kind) || !name) {
+  console.log('사용법: check.mjs component <PascalName> | module <id> | layout <id> | mobile <id> | widget <id>');
   process.exit(2);
 }
 
@@ -472,10 +472,50 @@ function checkMobile(id) {
   }
 }
 
+function checkWidget(id) {
+  console.log(`\n[widget] ${id}`);
+  const entry = catalogEntry(path.join(GALLERY, 'widgets/catalog.ts'), id);
+  if (!entry) return bad(`widgets/catalog.ts에 id: '${id}' 항목이 없다`);
+  ok(`catalog 항목 ${entry.pageId} (${entry.category})`);
+  if (entry.pageId !== `NW-W-${id.toUpperCase()}`) bad(`pageId "${entry.pageId}" — NW-W-${id.toUpperCase()}`);
+  const page = read(path.join(GALLERY, 'pages/Widgets.tsx')) ?? '';
+  const map = page.slice(page.indexOf('const components'));
+  if (new RegExp(`'${id}':\\s*\\w+Widget`).test(map)) ok('pages/Widgets.tsx components 맵에 등록');
+  else bad(`pages/Widgets.tsx의 components 맵에 '${id}': <Name>Widget 이 없다 — 격자에 안 나온다`);
+  const tsx = path.join(GALLERY, 'widgets', entry.source ?? `${id}.tsx`);
+  const src = lintTsx(tsx, { gallery: true });
+  if (src === null) return bad(`${rel(tsx)}이 없다`);
+  if (/자리표시\(곧 채운다\)/.test(src)) bad(`${rel(tsx)}: 아직 자리표시다`);
+  const cssFile = path.join(GALLERY, 'widgets', `wg-${id}.css`);
+  const css = lintCss(cssFile, { requireLayer: false });
+  if (css === null) return bad(`widgets/wg-${id}.css가 없다`);
+  if (src.includes(`'./wg-${id}.css'`)) ok(`wg-${id}.css import`);
+  else bad(`${entry.source}이 './wg-${id}.css'를 import하지 않는다`);
+  // 공용 widget-* 클래스는 widgets.css가 정한다 — 위젯 CSS에서 다시 정의하지 않는다
+  const shared = [...new Set([...stripComments(css).matchAll(/(^|[\s,}])\.(widget-[\w-]+)/g)].map((m) => m[2]))];
+  if (shared.length) bad(`widgets/wg-${id}.css: 공용 클래스 ${shared.join(' ')}를 다시 정의 — widgets.css에 두거나 자기 wg-${id}-… 클래스로`);
+  prefixCheck(css, cssFile, `wg-${id}`);
+  if (!/Motion/.test(read(cssFile) ?? '')) warn(`widgets/wg-${id}.css: 머리 주석에 Motion(무엇이 움직이나 · reduced에서 무엇이 남나)이 없다`);
+  if (/@media[^{]*\b(min|max)-width/.test(css)) bad(`widgets/wg-${id}.css: 폭 @media — 타일 크기는 @container widget(cqi · cqb)로`);
+  const catalogSrc = read(path.join(GALLERY, 'widgets/catalog.ts'));
+  const at = catalogSrc.search(new RegExp(`id:\\s*'${id}'`));
+  const block = catalogSrc.slice(at, catalogSrc.indexOf('}', at));
+  const icon = /icon:\s*'([^']+)'/.exec(block)?.[1];
+  if (icon && !iconNames().has(icon)) bad(`catalog icon '${icon}'이 icon-registry.ts에 없다`);
+  const index = read(path.join(CORE, 'src/react/index.ts'));
+  const listed = [...(/components:\s*\[([^\]]*)\]/.exec(block)?.[1] ?? '').matchAll(/'([^']+)'/g)].map((m) => m[1]);
+  const unknownParts = listed.filter((n) => !new RegExp(`\\b${n}\\b`).test(index));
+  if (unknownParts.length) bad(`catalog components의 ${unknownParts.join(', ')} — core에서 export되는 이름이 아니다`);
+  const used = listed.filter((n) => !new RegExp(`<${n}\\b`).test(src));
+  if (used.length) warn(`catalog components의 ${used.join(', ')} — ${entry.source}에서 <${used[0]}>를 쓰지 않는다(목록과 화면을 맞춘다)`);
+  if (/setInterval\(|requestAnimationFrame\(/.test(src)) warn(`${rel(tsx)}: 타이머 · rAF 직접 — widget-parts의 useWidgetInterval · useWidgetNow · useWidgetFrame(화면 밖에서 멈춘다)`);
+}
+
 if (kind === 'component') checkComponent(name);
 if (kind === 'module') checkModule(name);
 if (kind === 'layout') checkLayout(name);
 if (kind === 'mobile') checkMobile(name);
+if (kind === 'widget') checkWidget(name);
 
 console.log(`\n${errors ? `✗ ${errors}개 고칠 것` : '✓ 막는 문제 없음'}${warnings ? `, △ ${warnings}개 확인` : ''}`);
 process.exit(errors ? 1 : 0);

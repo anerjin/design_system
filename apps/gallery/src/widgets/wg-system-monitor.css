@@ -1,0 +1,5 @@
+/* 시스템 모니터 (SystemMonitorWidget) */
+.wg-system-monitor {
+  display: grid;
+  place-items: center;
+}

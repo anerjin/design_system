@@ -1,0 +1,5 @@
+/* 냉각 팬 (CoolingWidget) */
+.wg-cooling {
+  display: grid;
+  place-items: center;
+}

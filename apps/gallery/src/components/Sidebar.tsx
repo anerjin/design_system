@@ -1,9 +1,11 @@
 ﻿import { CATEGORIES, type ComponentDoc } from '../registry';
-import { catalogHref, detailHref, docsHref, modulesHref, layoutHref, mobileHref } from '../router';
+import { catalogHref, detailHref, docsHref, modulesHref, layoutHref, mobileHref, scrollToSection, widgetsHref } from '../router';
 import { Glyph } from './Glyph';
 import { NavPill } from './NavPill';
 import { defaultModuleCategory, moduleCatalog, moduleCategories } from '../modules/catalog';
 import { findLayout, layoutGroupsIn, layoutsInTab } from '../layouts/catalog';
+import { widgetCategories, widgetsIn } from '../widgets/catalog';
+import { widgetCategorySectionId } from '../widgets/section';
 import { findMobile, mobileGroupsIn, mobileInTab } from '../mobile/catalog';
 export function Sidebar({
   entries,
@@ -20,7 +22,7 @@ export function Sidebar({
   entries: ComponentDoc[];
   activeId?: string;
   docs?: boolean;
-  page?: 'home' | 'layout' | 'mobile';
+  page?: 'home' | 'widgets' | 'layout' | 'mobile';
   onNavigate?: () => void;
   moduleCategory?: string;
   onModuleCategoryChange?: (category: string) => void;
@@ -35,7 +37,9 @@ export function Sidebar({
       aria-label={
         page === 'home'
           ? '모듈 탐색'
-          : page === 'layout'
+          : page === 'widgets'
+            ? '위젯 탐색'
+            : page === 'layout'
             ? '레이아웃 탐색'
             : page === 'mobile'
               ? '모바일 탐색'
@@ -58,6 +62,11 @@ export function Sidebar({
             <NavPill on={!activeId && !docs && !page} />
             <Glyph name="grid" />
             컴포넌트<span className="sidebar-count">{entries.length}</span>
+          </a>
+          <a href={widgetsHref} aria-current={page === 'widgets' ? 'page' : undefined} onClick={onNavigate}>
+            <NavPill on={page === 'widgets'} />
+            <Glyph name="grid" />
+            위젯
           </a>
           <a href={modulesHref} aria-current={page === 'home' ? 'page' : undefined} onClick={onNavigate}>
             <NavPill on={page === 'home'} />
@@ -94,6 +103,24 @@ export function Sidebar({
               <span className="sidebar-count">
                 {moduleCatalog.filter((module) => module.category === category).length}
               </span>
+            </button>
+          ))}
+        </div>
+      ) : page === 'widgets' ? (
+        // 한 페이지에 분류가 모두 있다 — 누르면 그 분류의 머리로 내려간다
+        <div className="sidebar-group" role="group" aria-label="위젯 분류">
+          <p className="sidebar-label">카테고리</p>
+          {widgetCategories.map((category) => (
+            <button
+              key={category}
+              type="button"
+              onClick={() => {
+                onNavigate?.();
+                scrollToSection(widgetCategorySectionId(category));
+              }}
+            >
+              {category}
+              <span className="sidebar-count">{widgetsIn(category).length}</span>
             </button>
           ))}
         </div>

@@ -1,0 +1,5 @@
+/* 스크린 타임 (ScreenTimeWidget) */
+.wg-screen-time {
+  display: grid;
+  place-items: center;
+}

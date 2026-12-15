@@ -1,0 +1,5 @@
+/* 배터리 (BatteryWidget) */
+.wg-battery {
+  display: grid;
+  place-items: center;
+}

@@ -16,6 +16,7 @@ NEOWAVE는 React 디자인 시스템(`packages/neowave`, `@neowave/core`)과 그
 | 층 | 무엇 | 어디 | PAGE ID / 주소 |
 |---|---|---|---|
 | 컴포넌트 | 재사용 부품(버튼, 탭, 트리, 제안 목록 …). 데이터·문구는 props | `packages/neowave/src/react/<Name>.tsx` + `src/styles/components/<kebab>.css` + 스토리 | `NW-C-<KEBAB>` · `#/c/<kebab>` |
+| 위젯 | 홈 화면 타일 한 장(시계 · 날씨 · 걸음 수 …) — 정사각형(넓으면 2 : 1)을 꽉 채움 | `apps/gallery/src/widgets/<Name>Widget.tsx` + `wg-<id>.css` | `NW-W-<ID>` · `#/widgets?widget=NW-W-<ID>` |
 | 모듈 | 카드 한 장 크기의 동작하는 기능(FAQ, API 키, 로그인 폼 …) | `apps/gallery/src/modules/<Name>Module.tsx` + `<id>.css` | `NW-M-<ID>` · `#/modules?module=NW-M-<ID>` |
 | 레이아웃 | 화면 하나 전체(메일, 팀 메신저, 코드 편집기 …) | `apps/gallery/src/layouts/<Name>Layout.tsx` + `<id>.css` + `<id>-*.tsx` | `NW-L-<ID>` · `#/layout?layout=NW-L-<ID>` |
 | 모바일 화면 | 휴대폰 앱 한 개 분량(쇼핑, 송금, 채팅, 할 일 …) — 휴대폰 틀 iframe | `apps/gallery/src/mobile/<Name>Screen.tsx` + `mb-<id>.css` | `NW-MB-<ID>` · `#/mobile?screen=NW-MB-<ID>` |
@@ -54,6 +55,7 @@ NEOWAVE는 React 디자인 시스템(`packages/neowave`, `@neowave/core`)과 그
 3. **만들기** — 해당 레퍼런스를 읽고 그 틀을 따른다:
    - core 컴포넌트 → `references/component.md` (TSX·CSS·스토리·테스트 틀, 아이콘, 키보드·ARIA 패턴)
    - 모듈 → `references/module.md`
+   - 위젯 → `references/widget.md` (타일 크기 · 공용 부품 WidgetHead · WidgetDial · useWidget* 훅 · 색)
    - 레이아웃 → `references/layout.md`
    - 모바일 화면 → `references/mobile.md` (틀 MobileApp · 스택, **카드 묶음 구성** MobileBody · MobileSection, 모바일 core, 모듈의 모바일 옵션)
    - CSS를 쓰는 모든 경우 → `references/styling.md` (토큰 고르기, 모션 조리법, 테마, 반응형)
@@ -61,7 +63,7 @@ NEOWAVE는 React 디자인 시스템(`packages/neowave`, `@neowave/core`)과 그
    - 컴포넌트: `src/react/index.ts` export(+ type), `components/index.css` @import, `build-css.js` REQUIRED, 스토리(`title: '분류/이름'`, `parameters.gallery`)
    - 모듈: `modules/catalog.ts` 항목 + `pages/Modules.tsx`의 import와 `components` 맵
    - 레이아웃: `layouts/catalog.ts` 항목 + `pages/Layout.tsx`의 `examples` 맵 + `layouts/README.md` 표·설명
-5. **검사** — `node .claude/skills/neowave-design/scripts/check.mjs <component|module|layout|mobile> <이름>`. ✗는 고치고 △는 읽어 본다.
+5. **검사** — `node .claude/skills/neowave-design/scripts/check.mjs <component|module|layout|mobile|widget> <이름>`. ✗는 고치고 △는 읽어 본다.
    모듈·레이아웃은 `scripts/repeats.mjs <id>`도 — 그 화면이 걸린 반복 패턴이 남아 있으면 core로 옮긴다.
 6. **확인** — 타입 검사·테스트 후 화면 2~3장(`scripts/shot.mjs`). 범위별 절차는 `references/verification.md`.
    공용 틀 · core 배치를 바꿨으면 `scripts/sweep.mjs`로 전체를 한 번.
@@ -107,11 +109,12 @@ NEOWAVE는 React 디자인 시스템(`packages/neowave`, `@neowave/core`)과 그
 | `references/inventory.md` | 무엇이든 만들기 전에 — 이미 있는 core 컴포넌트·공용 헬퍼, PAGE ID 찾기 |
 | `references/component.md` | core 컴포넌트를 만들거나 고칠 때 |
 | `references/module.md` | 갤러리 모듈을 만들 때 |
+| `references/widget.md` | 위젯(NW-W-*)을 만들 때 |
 | `references/layout.md` | 레이아웃(페이지)을 만들 때 |
 | `references/mobile.md` | 모바일 화면(NW-MB-*)을 만들 때 — 카드 묶음 구성(3절)은 반드시 |
 | `references/styling.md` | CSS를 쓸 때 — 토큰·모션·테마·반응형 |
 | `references/verification.md` | 검사 명령, 화면 확인, 커밋 규칙 |
-| `scripts/check.mjs` | 만든 뒤 등록·규칙 검사(component · module · layout · mobile) |
+| `scripts/check.mjs` | 만든 뒤 등록·규칙 검사(component · module · layout · mobile · widget) |
 | `scripts/repeats.mjs` | 같은 모양·동작을 여러 화면에서 다시 짠 곳 찾기(전체 또는 화면 하나) |
 | `scripts/shot.mjs` | 화면 한 장 찍기(+ 페이지 오류, 가로 넘침) |
 | `scripts/sweep.mjs` | 레이아웃 · 모듈 전체를 열어 쪼그라든 부품 · 꺾인 글 · 카드 밖으로 나온 내용 · 오류 찾기(백그라운드, 10분 남짓) |

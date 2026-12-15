@@ -1,0 +1,5 @@
+/* 디지털 시계 (DigitalClockWidget) */
+.wg-digital-clock {
+  display: grid;
+  place-items: center;
+}

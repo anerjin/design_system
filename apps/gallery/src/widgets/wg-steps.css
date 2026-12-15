@@ -1,0 +1,5 @@
+/* 걸음 수 (StepsWidget) */
+.wg-steps {
+  display: grid;
+  place-items: center;
+}

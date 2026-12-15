@@ -1,0 +1,5 @@
+/* 나침반 (CompassWidget) */
+.wg-compass {
+  display: grid;
+  place-items: center;
+}

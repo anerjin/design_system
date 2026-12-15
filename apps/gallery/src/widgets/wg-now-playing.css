@@ -1,0 +1,5 @@
+/* 지금 재생 중 (NowPlayingWidget) */
+.wg-now-playing {
+  display: grid;
+  place-items: center;
+}

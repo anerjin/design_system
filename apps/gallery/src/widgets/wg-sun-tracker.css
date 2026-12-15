@@ -1,0 +1,5 @@
+/* 태양 위치 (SunTrackerWidget) */
+.wg-sun-tracker {
+  display: grid;
+  place-items: center;
+}

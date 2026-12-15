@@ -1,0 +1,35 @@
+/* 주가 (StockTickerWidget) — 모든 규칙은 .wg-stock-ticker… 아래, 토큰만.
+ *
+ * Motion
+ * - core에서 오는 것: Sparkline 선이 왼쪽부터 그어지고, 새 값이 들어올 때마다 선 모양과 끝 점이 이어진다.
+ *   등락이 바뀌면 선 · 배지 색이 바뀐다. Button 누름 스프링.
+ * Reduced motion: core가 이동을 없앤다 — 선은 새 모양으로 바로 바뀐다.
+ */
+.wg-stock-ticker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  gap: 8px;
+  height: 100%;
+}
+.wg-stock-ticker-change {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+.wg-stock-ticker-price {
+  display: flex;
+  align-items: baseline;
+  margin: 0;
+}
+.wg-stock-ticker-chart {
+  min-height: 0;
+}
+.wg-stock-ticker-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.wg-stock-ticker-held {
+  margin-inline-start: auto;
+  white-space: nowrap;
+}

@@ -1,0 +1,5 @@
+/* 스마트 조명 (SmartLightsWidget) */
+.wg-smart-lights {
+  display: grid;
+  place-items: center;
+}

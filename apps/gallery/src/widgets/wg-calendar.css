@@ -1,0 +1,5 @@
+/* 달력 (CalendarWidget) */
+.wg-calendar {
+  display: grid;
+  place-items: center;
+}

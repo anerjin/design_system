@@ -3,6 +3,7 @@ import { withViewTransition } from './viewTransition';
 
 export type Route =
   | { name: 'home' }
+  | { name: 'widgets' }
   | { name: 'layout'; id?: string }
   | { name: 'mobile'; id?: string }
   | { name: 'catalog' }
@@ -22,6 +23,7 @@ function parse(hash: string): Route {
     const query = new URLSearchParams(hash.split('?')[1]);
     return { name: 'mobile', id: query.get('screen') ?? undefined };
   }
+  if (path === '/widgets') return { name: 'widgets' };
   if (path === '/modules') return { name: 'home' };
   return { name: 'home' };
 }
@@ -54,6 +56,7 @@ export const detailHref = (id: string) => '#/c/' + id;
 export const catalogHref = '#/components';
 export const homeHref = '#/';
 export const modulesHref = '#/modules';
+export const widgetsHref = '#/widgets';
 export const layoutHref = '#/layout';
 export const mobileHref = '#/mobile';
 /** 틀 없는 모바일 화면 — 휴대폰 틀의 iframe과 "새 탭에서 열기" */

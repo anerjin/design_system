@@ -1,0 +1,5 @@
+/* 주간 집중 (WeeklyFocusWidget) */
+.wg-weekly-focus {
+  display: grid;
+  place-items: center;
+}

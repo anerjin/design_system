@@ -1,0 +1,18 @@
+/* 올해의 점 (YearDotsWidget) — 모든 규칙은 .wg-year-dots… 아래, 토큰만.
+ *
+ * Motion
+ * - core에서 오는 것: DotMatrix가 왼쪽 위부터 대각선으로 켜지고 이번 주 점이 primary로 커진다,
+ *   CountdownTimer 숫자가 매초 굴러간다.
+ * Reduced motion: core가 이동 · scale을 없앤다 — 색만 바뀐다.
+ */
+.wg-year-dots {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+}
+.wg-year-dots-countdown {
+  justify-self: center;
+}

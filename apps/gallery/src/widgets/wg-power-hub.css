@@ -1,0 +1,5 @@
+/* 전력 사용 (PowerHubWidget) */
+.wg-power-hub {
+  display: grid;
+  place-items: center;
+}

@@ -1,0 +1,5 @@
+/* 이어폰 배터리 (EarbudsWidget) */
+.wg-earbuds {
+  display: grid;
+  place-items: center;
+}

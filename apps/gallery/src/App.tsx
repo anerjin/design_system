@@ -7,10 +7,11 @@ import { ThemePanel } from './components/ThemePanel';
 import { Catalog } from './pages/Catalog';
 import { Detail } from './pages/Detail';
 import { Modules } from './pages/Modules';
+import { Widgets } from './pages/Widgets';
 import { Layout } from './pages/Layout';
 import { Mobile } from './pages/Mobile';
 import { Guide } from './pages/Guide';
-import { catalogHref, docsHref, homeHref, modulesHref, layoutHref, mobileHref, useRoute } from './router';
+import { catalogHref, docsHref, homeHref, modulesHref, layoutHref, mobileHref, widgetsHref, useRoute } from './router';
 import { findEntry, registry } from './registry';
 import { findLayout } from './layouts/catalog';
 import { findMobile } from './mobile/catalog';
@@ -30,6 +31,7 @@ export function App() {
   const menu = useRef<HTMLDialogElement>(null);
   const entry = route.name === 'detail' ? findEntry(route.id) : undefined;
   const isHome = route.name === 'home';
+  const isWidgets = route.name === 'widgets';
   const isLayout = route.name === 'layout';
   const layout = route.name === 'layout' ? findLayout(route.id) : undefined;
   const isMobile = route.name === 'mobile';
@@ -49,7 +51,9 @@ export function App() {
       (entry?.name ??
         (isHome
           ? '모듈'
-          : layout
+          : isWidgets
+            ? '위젯'
+            : layout
             ? layout.title
             : mobile
               ? `${mobile.title} · 모바일`
@@ -57,7 +61,7 @@ export function App() {
                 ? '시작하기'
                 : '컴포넌트')) + ' — NEOWAVE ui/ux';
     menu.current?.close();
-  }, [route.name, entry, isHome, layout, mobile]);
+  }, [route.name, entry, isHome, isWidgets, layout, mobile]);
   return (
     <>
       <a
@@ -94,6 +98,10 @@ export function App() {
             >
               <NavPill on={route.name === 'catalog' || route.name === 'detail'} />
               컴포넌트
+            </a>
+            <a href={widgetsHref} aria-current={isWidgets ? 'page' : undefined}>
+              <NavPill on={isWidgets} />
+              위젯
             </a>
             <a href={modulesHref} aria-current={isHome ? 'page' : undefined}>
               <NavPill on={isHome} />
@@ -158,16 +166,18 @@ export function App() {
             entries={registry}
             activeId={entry?.id}
             docs={route.name === 'docs'}
-            page={isHome ? 'home' : isLayout ? 'layout' : isMobile ? 'mobile' : undefined}
+            page={isHome ? 'home' : isWidgets ? 'widgets' : isLayout ? 'layout' : isMobile ? 'mobile' : undefined}
             activeLayoutId={route.name === 'layout' && route.id ? layout?.pageId : undefined}
             activeMobileId={mobile?.pageId}
             moduleCategory={moduleCategory}
             onModuleCategoryChange={setModuleCategory}
           />
         </aside>
-        <main id="main-content" tabIndex={-1} className={isLayout || isMobile || isHome ? 'module-main' : 'docs-main'}>
+        <main id="main-content" tabIndex={-1} className={isLayout || isMobile || isHome || isWidgets ? 'module-main' : 'docs-main'}>
           {isHome ? (
             <Modules category={moduleCategory} onCategoryChange={setModuleCategory} />
+          ) : isWidgets ? (
+            <Widgets />
           ) : isLayout ? (
             <Layout layoutId={layout?.pageId} />
           ) : isMobile ? (
@@ -220,7 +230,7 @@ export function App() {
           entries={registry}
           activeId={entry?.id}
           docs={route.name === 'docs'}
-          page={isHome ? 'home' : isLayout ? 'layout' : isMobile ? 'mobile' : undefined}
+          page={isHome ? 'home' : isWidgets ? 'widgets' : isLayout ? 'layout' : isMobile ? 'mobile' : undefined}
           activeLayoutId={route.name === 'layout' && route.id ? layout?.pageId : undefined}
           activeMobileId={mobile?.pageId}
           moduleCategory={moduleCategory}

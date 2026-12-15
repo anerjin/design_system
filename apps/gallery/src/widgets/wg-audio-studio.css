@@ -1,0 +1,5 @@
+/* 공간 음향 (AudioStudioWidget) */
+.wg-audio-studio {
+  display: grid;
+  place-items: center;
+}

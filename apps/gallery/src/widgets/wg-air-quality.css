@@ -1,0 +1,5 @@
+/* 대기 질 (AirQualityWidget) */
+.wg-air-quality {
+  display: grid;
+  place-items: center;
+}

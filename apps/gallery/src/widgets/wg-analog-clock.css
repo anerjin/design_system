@@ -1,0 +1,88 @@
+/* 아날로그 시계 (AnalogClockWidget) — 모든 규칙은 .wg-analog-clock… 아래, 토큰만.
+ *
+ * Motion
+ * - 눈금이 한 바퀴 돌며 켜진다(widget-dial 공용).
+ * - 흐름: 초침이 60초 한 바퀴 linear 애니메이션(시작 위치 = 지금 초). 째깍: 매초 --nw-spring-bounce로 튀며 넘어가고
+ *   지금 초 눈금이 primary로 커진다.
+ * - 시 · 분침은 매초 새 각도로 --nw-transition-slow.
+ * Reduced motion: 흐름 애니메이션을 끄고 매초 바로 넘어간다(무한 회전 없음).
+ */
+@keyframes wg-analog-clock-sweep {
+  from {
+    rotate: 0deg;
+  }
+  to {
+    rotate: 360deg;
+  }
+}
+
+.wg-analog-clock {
+  display: grid;
+  height: 100%;
+  min-height: 0;
+}
+.wg-analog-clock-press {
+  grid-template-rows: minmax(0, 1fr) auto;
+  justify-items: center;
+  gap: 6px;
+}
+.wg-analog-clock-dial {
+  align-self: center;
+  width: min(100cqi, calc(100cqb - 1.75rem));
+}
+.wg-analog-clock-hour::before,
+.wg-analog-clock-minute::before,
+.wg-analog-clock-second::before {
+  content: '';
+  position: absolute;
+  bottom: 50%;
+  left: 50%;
+  border-radius: var(--nw-radius-pill);
+  translate: -50% 0;
+}
+.wg-analog-clock-hour,
+.wg-analog-clock-minute {
+  transition: rotate var(--nw-transition-slow);
+}
+.wg-analog-clock-hour::before {
+  width: 3.4%;
+  height: 25%;
+  background: var(--nw-ink);
+}
+.wg-analog-clock-minute::before {
+  width: 2.4%;
+  height: 37%;
+  background: var(--nw-ink);
+}
+/* The second hand runs past the centre: a 12% tail balances it. */
+.wg-analog-clock-second {
+  transition: rotate var(--nw-spring-bounce);
+}
+.wg-analog-clock-second::before {
+  width: 1.1%;
+  height: 52%;
+  bottom: 38%;
+  background: var(--nw-primary);
+}
+.wg-analog-clock-second.is-sweep {
+  animation: wg-analog-clock-sweep 60s linear infinite;
+}
+.wg-analog-clock-cap {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 5%;
+  aspect-ratio: 1;
+  border-radius: var(--nw-radius-round);
+  background: var(--nw-primary);
+  box-shadow: var(--nw-ring-cutout);
+  translate: -50% -50%;
+}
+.wg-analog-clock-mode {
+  max-width: 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wg-analog-clock-second.is-sweep {
+    animation: none;
+  }
+}

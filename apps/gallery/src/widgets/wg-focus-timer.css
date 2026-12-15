@@ -1,0 +1,5 @@
+/* 집중 타이머 (FocusTimerWidget) */
+.wg-focus-timer {
+  display: grid;
+  place-items: center;
+}

@@ -1,0 +1,5 @@
+/* 음성 메모 (VoiceMemoWidget) */
+.wg-voice-memo {
+  display: grid;
+  place-items: center;
+}

@@ -1,0 +1,5 @@
+/* 빠른 설정 (QuickTogglesWidget) */
+.wg-quick-toggles {
+  display: grid;
+  place-items: center;
+}

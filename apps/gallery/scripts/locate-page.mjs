@@ -4,6 +4,7 @@ import { storyManifest } from '../plugins/story-manifest.ts';
 import { moduleCatalog } from '../src/modules/catalog.ts';
 import { layoutCatalog } from '../src/layouts/catalog.ts';
 import { mobileCatalog } from '../src/mobile/catalog.ts';
+import { widgetCatalog } from '../src/widgets/catalog.ts';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const plugin = storyManifest(path.join(root, 'packages/neowave/src/react'));
 const source = plugin.load.call({ addWatchFile() {} }, '\0virtual:nw-stories');
@@ -45,6 +46,16 @@ entries.push(
     route: '#/mobile?screen=' + screen.pageId,
     component: 'apps/gallery/src/mobile/' + screen.source,
     page: 'apps/gallery/src/pages/Mobile.tsx',
+  })),
+);
+entries.push(
+  ...widgetCatalog.map((widget) => ({
+    pageId: widget.pageId,
+    name: widget.title,
+    url: 'http://localhost:5180/#/widgets?widget=' + widget.pageId,
+    route: '#/widgets?widget=' + widget.pageId,
+    component: 'apps/gallery/src/widgets/' + widget.source,
+    page: 'apps/gallery/src/pages/Widgets.tsx',
   })),
 );
 const matches = requested === '--LIST' ? entries : entries.filter((entry) => entry.pageId === requested);
