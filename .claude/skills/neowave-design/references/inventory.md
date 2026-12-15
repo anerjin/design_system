@@ -108,7 +108,7 @@
 | `canvas.ts` | 무한 캔버스 `View`·`toWorld`·`zoomAt`·`fitView`·`revealView`·`useCanvasWheel` | 편집기마다 좌표 변환·휠 처리 |
 | `transform.ts` | `resizeRect`·`snapToRects`(정렬 안내선) — 그리기는 `layouts/transform-box.tsx`의 `TransformBox`·`GuideLines` | 손잡이 8개 계산 |
 | `history.ts` | `useHistory(initial)` → `commit(next, label, { merge })`·`seal`·`undo`·`redo`·`jump`·`steps` | 편집기마다 past/future 배열 |
-| `files.ts` | 파일 종류·아이콘·정렬·이름 규칙·폴더 나무 — 그리는 부품은 `modules/file-parts.tsx` | 확장자 판별 복사 |
+| `files.ts` | 파일 종류·아이콘·정렬·이름 규칙·폴더 나무 — 그리는 부품은 `modules/file-parts.tsx`(격자 칸 틀 `FileTile` · 올리기 목록 · 이름 대화상자 · 보기/정렬) | 확장자 판별 복사 |
 | `josa.ts` | `josa(낱말, '을/를')` | "을(를)" |
 
 여러 레이아웃이 함께 쓰는 부품: `layouts/WorkspaceSidebar.tsx`, `layouts/dashboardShared.tsx`(카드 순차 진입 `stagger(i)`, `useSectionNav`/`SectionMenu`), `layouts/MetricCards.tsx`(지표 카드 줄 — Card + Stat sm, N → 2 → 1, `figurePosition`·`variant`), `layouts/AdminConsole.tsx`(관리 콘솔 틀 — 사이드바 + 페이지 제목, 사용자·주문·청구·로그 화면. 표 카드·결과 줄·금액 칸·표 아래 줄·상세 시트 클래스는 `admin-console.css`의 `admin-console-card-body`·`-results`·`-money`·`-table-foot`·`-sheet`…), `layouts/EntryFrame.tsx`(로그인·가입·재설정 틀 — center · split · showcase), `layouts/landing-site.tsx`(랜딩 공용 틀 — Navbar 머리·섹션 띠·드러남·Footer, 고정 폭 박스 사이트(1440px · 양옆 테두리 · 박스 밖 어두운 바탕) `boxed` · 위 공지 띠 `banner` · 로고 옆 메뉴 `navAlign="start"` · 이 랜딩만 밝게/어둡게 `mode` · 브랜드 칸 없는 푸터(`footer.description` 생략) · 아래 줄 교체 `footer.bottom` · 고정폭 링크 칸 `columns[].mono`, `LandingStats` 숫자 줄, `LandingSiteDetails` 이름–값), `layouts/landing-type.css`(랜딩 글자 체계 — 루트에 `.landing-type`: 굵기 3개 `--landing-weight-body/-title/-display`, 글자색은 `--nw-ink`·`--nw-ink-muted` 둘, 크기 `--landing-text-hero/-figure/-title/-lead/-body/-small/-caption` + 섹션 제목은 SectionHeading lg. 랜딩 CSS에 굵기·크기 숫자를 쓰지 않는다).
