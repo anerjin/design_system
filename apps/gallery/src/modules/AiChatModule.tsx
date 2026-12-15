@@ -50,9 +50,15 @@ const MODELS: Model[] = [
 ];
 const modelOf = (id: ModelId) => MODELS.find((model) => model.value === id)!;
 
-type Suggestion = { icon: IconName; title: string; prompt: string; answers: string[] };
+/** 빈 대화에 보이는 예시 질문. `answers`는 '다시 생성'마다 다음 것으로 넘어간다 */
+export interface AiChatSuggestion {
+  icon: IconName;
+  title: string;
+  prompt: string;
+  answers: string[];
+}
 const FENCE = '```';
-const SUGGESTIONS: Suggestion[] = [
+const SUGGESTIONS: AiChatSuggestion[] = [
   {
     icon: 'code-xml',
     title: 'React 디바운스 훅 만들기',
@@ -207,10 +213,6 @@ const genericAnswers = (question: string) => {
   ];
 };
 
-const answerFor = (prompt: string, variant: number) => {
-  const answers = SUGGESTIONS.find((item) => item.prompt === prompt)?.answers ?? genericAnswers(prompt);
-  return answers[variant % answers.length];
-};
 
 /* Streaming splits the answer into tokens: a code fence and a list marker arrive whole,
  * Korean in one- or two-syllable pieces, Latin words in short chunks. */
@@ -357,7 +359,45 @@ function Markdown({ source, streaming }: { source: string; streaming: boolean })
 
 /* ---- Module ---------------------------------------------------------- */
 
-export function AiChatModule() {
+export interface AiChatModuleProps {
+  /** 어시스턴트 이름 @default 'NEO 어시스턴트' */
+  name?: string;
+  /** 예시 질문(기본: 데모) */
+  suggestions?: AiChatSuggestion[];
+  /** 예시에 없는 질문의 답(기본: 일반 안내) */
+  answer?: (prompt: string) => string[];
+  /** 빈 대화의 제목 @default '무엇을 도와드릴까요?' */
+  emptyTitle?: string;
+  emptyDescription?: string;
+  /** 주면 답변마다 넣기 버튼 — 답장 칸처럼 답을 쓰는 곳에 글을 넣는다 */
+  onInsert?: (text: string) => void;
+  /** @default '답장에 넣기' */
+  insertLabel?: string;
+  /** 옆 칸 · 서랍 안에 넣을 때 — 테두리 없이 부모 높이를 채운다 */
+  embedded?: boolean;
+  /** 모델 고르기 · 답마다 모델 이름. 끄면 어시스턴트 이름만 보인다 @default true */
+  modelPicker?: boolean;
+}
+
+/**
+ * AI 어시스턴트 — 예시 질문, 글자가 흘러나오는 답변(중지 · 다시 생성 · 복사 · 평가), 모델 고르기(혼잡한 모델은 한 번 실패).
+ * 화면에 넣을 때는 `suggestions` · `answer`로 그 화면의 질문과 답을 주고 `embedded`로 칸을 채운다.
+ */
+export function AiChatModule({
+  name = 'NEO 어시스턴트',
+  suggestions = SUGGESTIONS,
+  answer = genericAnswers,
+  emptyTitle = '무엇을 도와드릴까요?',
+  emptyDescription = '질문을 입력하거나 아래 예시로 시작해 보세요.',
+  onInsert,
+  insertLabel = '답장에 넣기',
+  embedded = false,
+  modelPicker = true,
+}: AiChatModuleProps = {}) {
+  const answerFor = (prompt: string, variant: number) => {
+    const answers = suggestions.find((item) => item.prompt === prompt)?.answers ?? answer(prompt);
+    return answers[variant % answers.length];
+  };
   const logRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const timer = useRef(0);
@@ -406,7 +446,7 @@ export function AiChatModule() {
         const shown = cuts.current[Math.min(step, cuts.current.length) - 1] ?? text.length;
         if (step >= cuts.current.length) {
           patch(id, { state: 'done', shown: text.length });
-          announce(`${spec.name} 답변 완료. ${plain(text)}`);
+          announce(`${modelPicker ? spec.name : name} 답변 완료. ${plain(text)}`);
           return;
         }
         patch(id, { shown });
@@ -490,26 +530,28 @@ export function AiChatModule() {
     log.scrollTo({ top: log.scrollHeight, behavior: scrollBehavior() });
   };
 
-  const spec = modelOf(model);
+  const asked = modelPicker ? modelOf(model).name : name;
 
   return (
-    <div className="ai-chat">
+    <div className="ai-chat" data-embedded={embedded || undefined}>
       <header className="ai-chat-head">
         <div className="ai-chat-title">
           <span className="ai-chat-mark" data-busy={generating || undefined} aria-hidden="true">
             <Icon name="sparkles" size={16} />
           </span>
-          <strong>NEO 어시스턴트</strong>
+          <strong>{name}</strong>
         </div>
-        <Select
-          size="sm"
-          className="ai-chat-model"
-          aria-label="모델"
-          value={model}
-          disabled={generating}
-          onChange={(event) => setModel(event.target.value as ModelId)}
-          options={MODELS.map(({ value, label }) => ({ value, label }))}
-        />
+        {modelPicker && (
+          <Select
+            size="sm"
+            className="ai-chat-model"
+            aria-label="모델"
+            value={model}
+            disabled={generating}
+            onChange={(event) => setModel(event.target.value as ModelId)}
+            options={MODELS.map(({ value, label }) => ({ value, label }))}
+          />
+        )}
         <Tooltip content="새 대화">
           <Button
             size="sm"
@@ -537,12 +579,12 @@ export function AiChatModule() {
               size="lg"
               className="ai-chat-empty"
               icon={<Icon name="sparkles" size={24} />}
-              title="무엇을 도와드릴까요?"
+              title={emptyTitle}
               titleAs="h3"
-              description="질문을 입력하거나 아래 예시로 시작해 보세요."
+              description={emptyDescription}
             >
               <ul className="ai-chat-suggestions" aria-label="예시 질문">
-                {SUGGESTIONS.map((item, index) => (
+                {suggestions.map((item, index) => (
                   <li key={item.prompt} style={{ '--i': index } as CSSProperties}>
                     <button type="button" className="ai-chat-suggestion" onClick={() => ask(item.prompt)}>
                       <Icon name={item.icon} size={16} />
@@ -572,7 +614,11 @@ export function AiChatModule() {
               ) : (
                 <AnswerBubble
                   key={message.id}
+                  name={name}
+                  showModel={modelPicker}
                   message={message}
+                  onInsert={onInsert}
+                  insertLabel={insertLabel}
                   isLast={message.id === lastAssistant}
                   busy={generating}
                   onRetry={() => retry(message)}
@@ -610,7 +656,7 @@ export function AiChatModule() {
         <Composer
           ref={inputRef}
           aria-label="어시스턴트에게 질문"
-          placeholder={`${spec.name}에게 무엇이든 물어보세요`}
+          placeholder={`${asked}에게 무엇이든 물어보세요`}
           maxLength={2000}
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
@@ -626,7 +672,11 @@ export function AiChatModule() {
 }
 
 function AnswerBubble({
+  name,
+  showModel,
   message,
+  onInsert,
+  insertLabel,
   isLast,
   busy,
   onRetry,
@@ -634,7 +684,11 @@ function AnswerBubble({
   onFeedback,
   onReason,
 }: {
+  name: string;
+  showModel: boolean;
   message: AssistantMessage;
+  onInsert?: (text: string) => void;
+  insertLabel: string;
   isLast: boolean;
   /** Another answer is being written: one generation at a time */
   busy: boolean;
@@ -662,16 +716,28 @@ function AnswerBubble({
       }
       header={
         <>
-          NEO 어시스턴트
-          <Badge size="xs" category={spec.category} variant="soft" className="ai-chat-model-tag">
-            {spec.name}
-          </Badge>
+          {name}
+          {showModel && (
+            <Badge size="xs" category={spec.category} variant="soft" className="ai-chat-model-tag">
+              {spec.name}
+            </Badge>
+          )}
         </>
       }
       footer={
         settled ? (
           <>
             <div className="ai-chat-actions">
+              {onInsert && source && (
+                <Button
+                  size="xs"
+                  variant="surface"
+                  leftIcon={<Icon name="reply" size={14} />}
+                  onClick={() => onInsert(source.replace(/\*\*|`/g, '').trim())}
+                >
+                  {insertLabel}
+                </Button>
+              )}
               {state === 'stopped' && (
                 <Badge size="sm" variant="outline" className="ai-chat-stopped">
                   중지됨

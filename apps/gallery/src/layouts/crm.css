@@ -403,27 +403,6 @@
   color: var(--nw-ink-muted);
   font-size: var(--nw-text-xs);
 }
-.crm-contact-lines {
-  display: grid;
-  gap: 4px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.crm-contact-lines li {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  color: var(--nw-ink-muted);
-}
-.crm-contact-text {
-  min-width: 0;
-  overflow: hidden;
-  color: var(--nw-ink);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 .crm-next {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;

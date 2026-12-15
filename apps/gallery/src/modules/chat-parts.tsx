@@ -1,6 +1,6 @@
 import './chat.css';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Avatar, Badge, Button, ChatBubble, EmptyState, Icon, IconTile, Loading, ShimmeringText, cx } from '@neowave/core';
+import { Avatar, Badge, Button, ChatBubble, Divider, EmptyState, Icon, IconTile, Loading, ShimmeringText, cx } from '@neowave/core';
 import { fileSize } from '../shared/format';
 import { newId } from '../shared/ids';
 import { clock } from '../shared/time';
@@ -275,9 +275,9 @@ export function ChatMessages({ conversation: active, typing, onRetry, onGreet }:
         return (
           <div key={group.key} className="chat-group" data-side={mine ? 'end' : 'start'}>
             {group.day && (
-              <p className="chat-day" role="separator" aria-label={group.day}>
-                <span>{group.day}</span>
-              </p>
+              <Divider size="sm" spacing="sm" role="separator" aria-label={group.day}>
+                {group.day}
+              </Divider>
             )}
             {group.messages.map((message, index) => {
               const first = index === 0;

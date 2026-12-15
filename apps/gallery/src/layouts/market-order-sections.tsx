@@ -11,6 +11,7 @@ import {
   Composer,
   CountdownTimer,
   DescriptionList,
+  Divider,
   FieldsetHint,
   FileInput,
   Icon,
@@ -791,9 +792,9 @@ export function OrderThread({ service, state, view, onSend }: { service: MarketS
           return (
             <Fragment key={message.id}>
               {divider && (
-                <p className="market-order-day">
-                  <span>{day}</span>
-                </p>
+                <Divider size="sm" spacing="xs" role="separator" aria-label={day}>
+                  {day}
+                </Divider>
               )}
               {message.from === 'system' ? (
                 <p className="market-order-event">

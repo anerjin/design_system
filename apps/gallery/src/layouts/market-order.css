@@ -281,20 +281,6 @@
     translate: 0 calc(var(--nw-motion) * var(--nw-shift-sm));
   }
 }
-.market-order-day {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 6px 0 0;
-  color: var(--nw-ink-subtle);
-  font-size: var(--nw-text-xs);
-}
-.market-order-day::before,
-.market-order-day::after {
-  content: '';
-  flex: 1;
-  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
-}
 .market-order-event {
   justify-self: center;
   display: inline-flex;

@@ -23,6 +23,14 @@
   container-type: inline-size;
 }
 
+/* 옆 칸 · 서랍 안: 칸이 테두리와 높이를 정한다 */
+.ai-chat[data-embedded] {
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
 /* ---- Header ------------------------------------------------------------ */
 .ai-chat-head {
   display: flex;

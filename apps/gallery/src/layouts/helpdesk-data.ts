@@ -52,6 +52,8 @@ export interface TicketMessage {
   files?: string[];
   /** 공개 답변을 보내는 중 · 실패 */
   status?: 'sending' | 'failed';
+  /** 고객이 읽었다(채팅) */
+  read?: boolean;
   /** 방금 생겼다 — 떠오르며 들어온다 */
   fresh?: boolean;
 }

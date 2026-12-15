@@ -214,21 +214,6 @@
   display: grid;
   margin-top: 8px;
 }
-.chat-day {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 8px 0 4px;
-  color: var(--nw-ink-muted);
-  font-size: 11px;
-}
-.chat-day::before,
-.chat-day::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--nw-line);
-}
 /* Bubbles: core ChatBubble size="sm" narrow + position (tail and avatar on the last of a run) + status;
  * later lines of a run keep the name · time for screen readers only (headerHidden) */
 .chat-time {

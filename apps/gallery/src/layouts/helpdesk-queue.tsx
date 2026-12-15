@@ -1,5 +1,6 @@
-import type { KeyboardEvent, MutableRefObject } from 'react';
+import type { MutableRefObject } from 'react';
 import { Avatar, Badge, Button, EmptyState, Highlight, Icon, Input, Join, Select } from '@neowave/core';
+import { moveListFocus } from '../shared/keyboard';
 import { relativeTime } from '../shared/time';
 import {
   CHANNEL,
@@ -80,18 +81,6 @@ export function HelpdeskQueue({
 }: HelpdeskQueueProps) {
   const set = <K extends keyof Filter>(key: K, value: Filter[K]) => onFilter({ ...filter, [key]: value });
 
-  // ↑↓ · Home · End로 티켓 사이를 옮긴다(열지는 않는다 — Enter·Space가 연다)
-  const onListKey = (event: KeyboardEvent<HTMLElement>) => {
-    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
-    const buttons = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('[data-ticket]'));
-    const at = buttons.indexOf(document.activeElement as HTMLElement);
-    if (at < 0) return;
-    event.preventDefault();
-    const next =
-      event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length - 1 : Math.min(buttons.length - 1, Math.max(0, at + (event.key === 'ArrowDown' ? 1 : -1)));
-    buttons[next]?.focus();
-  };
-
   return (
     <section className="helpdesk-queue" aria-labelledby={titleId}>
       <div className="helpdesk-queue-head">
@@ -171,7 +160,7 @@ export function HelpdeskQueue({
           />
         ) : (
           <Highlight mode="active" activeSelector="[data-active]" className="helpdesk-rows">
-            <ul className="helpdesk-rows-list" aria-label="티켓 목록" onKeyDown={onListKey}>
+            <ul className="helpdesk-rows-list" aria-label="티켓 목록" onKeyDown={(event) => moveListFocus(event, '[data-ticket]')}>
               {tickets.map((ticket) => {
                 const customer = customers.get(ticket.customerId);
                 const assignee = ticket.assigneeId ? agents.get(ticket.assigneeId) : undefined;

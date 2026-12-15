@@ -314,16 +314,6 @@
   font-weight: var(--nw-weight-strong);
 }
 
-.notes-tags {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-}
-.notes-tag-input {
-  width: 8.5rem;
-}
-
 .notes-tools {
   display: flex;
   flex-wrap: wrap;

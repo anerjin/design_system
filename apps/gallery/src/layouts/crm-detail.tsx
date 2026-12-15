@@ -3,7 +3,6 @@ import {
   Avatar,
   Badge,
   Button,
-  CopyButton,
   FieldsetHint,
   Icon,
   Input,
@@ -15,6 +14,7 @@ import { CommentsModule } from '../modules/CommentsModule';
 import type { ThreadComment } from '../modules/commentsData';
 import { won } from '../shared/format';
 import { dayLabel, relativeTime } from '../shared/time';
+import { ContactLines } from './contact-lines';
 import {
   ACTIVITY,
   DAY,
@@ -156,18 +156,12 @@ export function CrmDetail({
             <span>{deal.contact.role}</span>
           </div>
         </div>
-        <ul className="crm-contact-lines">
-          <li>
-            <Icon name="mail" size={14} />
-            <span className="crm-contact-text">{deal.contact.email}</span>
-            <CopyButton size="xs" value={deal.contact.email} label="복사" copiedLabel="복사됨" />
-          </li>
-          <li>
-            <Icon name="phone" size={14} />
-            <span className="crm-contact-text">{deal.contact.phone}</span>
-            <CopyButton size="xs" value={deal.contact.phone} label="복사" copiedLabel="복사됨" />
-          </li>
-        </ul>
+        <ContactLines
+          lines={[
+            { icon: 'mail', label: '이메일', text: deal.contact.email, copy: deal.contact.email },
+            { icon: 'phone', label: '전화', text: deal.contact.phone, copy: deal.contact.phone },
+          ]}
+        />
       </section>
 
       {!closed && (

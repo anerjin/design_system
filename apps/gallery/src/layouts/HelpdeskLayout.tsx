@@ -29,7 +29,8 @@ import {
 } from './helpdesk-data';
 import { HelpdeskCustomer } from './helpdesk-customer';
 import { HelpdeskQueue } from './helpdesk-queue';
-import { HelpdeskThread, type AfterSend, type ComposeMode, type SavingField } from './helpdesk-thread';
+import { HelpdeskThread, type AfterSend, type SavingField } from './helpdesk-thread';
+import type { ComposeMode } from './support-parts';
 
 /** 이 폭 이상이면 고객 칸이 옆에 늘 보인다. 아래면 Drawer */
 const SIDE = 1180;

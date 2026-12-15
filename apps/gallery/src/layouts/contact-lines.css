@@ -1,0 +1,38 @@
+/* 연락처 줄(ContactLines) — 아이콘 · 값 · 복사. 폭을 넘는 값은 …로 줄고 복사 버튼은 남는다 */
+.contact-lines {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.contact-lines li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 24px;
+  color: var(--nw-ink-muted);
+}
+.contact-lines li > .nw-icon {
+  flex: none;
+}
+.contact-lines-text {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--nw-ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+a.contact-lines-text {
+  border-radius: var(--nw-radius-xs);
+  text-decoration: none;
+}
+a.contact-lines-text:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+a.contact-lines-text:focus-visible {
+  outline: var(--nw-focus-width) solid var(--nw-focus-color);
+  outline-offset: var(--nw-focus-offset);
+}

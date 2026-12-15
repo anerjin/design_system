@@ -5,8 +5,7 @@
  *
  * Motion
  * - 고른 줄 뒤의 배경이 줄 사이를 미끄러진다(core Highlight). 새로 들어온 티켓은 떠오르고 잠깐 밝았다 가라앉는다.
- * - 새 글 · 메모 · 기록 줄은 떠오르며 들어온다(nw-rise-in). 한 칸 화면에서 대화가 열릴 때도 떠오른다.
- * - 내부 메모로 바꾸면 작성 칸의 바탕색이 바뀐다(색만).
+ * - 새 글 · 메모 · 기록 줄과 작성기는 support-parts. 한 칸 화면에서 대화가 열릴 때도 떠오른다.
  * Reduced motion: 이동 거리 × --nw-motion(0) — 페이드만 남는다.
  */
 .helpdesk {
@@ -321,121 +320,7 @@
   overscroll-behavior: contain;
   padding: 16px;
 }
-.helpdesk-msgs {
-  display: grid;
-  gap: 14px;
-  max-width: 760px;
-  margin: 0 auto;
-  padding: 0;
-  list-style: none;
-}
-.helpdesk-msg[data-fresh] {
-  animation: nw-rise-in var(--nw-transition-base) backwards;
-}
-.helpdesk-msg-author {
-  font-weight: 600;
-}
-.helpdesk-msg-time {
-  margin-inline-start: 6px;
-  color: var(--nw-ink-muted);
-  font-size: var(--nw-text-xs);
-  font-weight: 400;
-}
-.helpdesk-msg-files {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 8px;
-}
-.helpdesk-msg-failed {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--nw-error-strong);
-}
-.helpdesk-event {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  color: var(--nw-ink-muted);
-  font-size: var(--nw-text-xs);
-  text-align: center;
-}
-.helpdesk-event strong {
-  color: var(--nw-ink);
-}
-.helpdesk-event .helpdesk-msg-time {
-  margin: 0;
-}
-.helpdesk-note {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 10px;
-  padding: 10px 12px;
-  border: var(--nw-divider-width) dashed color-mix(in oklab, var(--nw-warning) 55%, transparent);
-  border-radius: var(--nw-radius-box);
-  background: color-mix(in oklab, var(--nw-warning) 9%, var(--nw-card));
-}
-.helpdesk-note-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 8px;
-  font-size: var(--nw-text-xs);
-}
-.helpdesk-note-head .helpdesk-msg-time {
-  margin: 0;
-}
-.helpdesk-note-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  color: var(--nw-warning-strong);
-  font-weight: 600;
-}
-.helpdesk-note p {
-  margin: 4px 0 0;
-  line-height: 1.6;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-/* ---- 작성 ---------------------------------------------------------------- */
-.helpdesk-compose {
-  display: grid;
-  gap: 8px;
-  padding: 10px 16px 14px;
-  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
-  transition: background-color var(--nw-transition-base);
-}
-.helpdesk-compose--note {
-  background: color-mix(in oklab, var(--nw-warning) 8%, var(--nw-card));
-}
-.helpdesk-compose-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 12px;
-}
-.helpdesk-compose-who {
-  color: var(--nw-ink-muted);
-  font-size: var(--nw-text-xs);
-}
-.helpdesk-compose--note .helpdesk-compose-who {
-  color: var(--nw-warning-strong);
-  font-weight: 600;
-}
-.helpdesk-compose-box {
-  position: relative;
-}
-/* 작성 칸은 화면 아래에 있으니 목록은 위로 연다 */
-.helpdesk-mentions {
-  top: auto;
-  bottom: calc(100% + 4px);
-  inset-inline-start: 0;
-}
+/* ---- 작성(공용 support-parts) --------------------------------------------------- */
 .helpdesk-after {
   width: auto;
 }
@@ -585,8 +470,7 @@ button.helpdesk-customer-ticket:focus-visible {
     display: none;
   }
   .helpdesk-thread-head,
-  .helpdesk-thread-scroll,
-  .helpdesk-compose {
+  .helpdesk-thread-scroll {
     padding-inline: 12px;
   }
   .helpdesk-prop {

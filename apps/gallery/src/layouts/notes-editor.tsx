@@ -10,7 +10,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import {
   Alert,
-  Badge,
   Button,
   Dropdown,
   EmptyState,
@@ -19,6 +18,7 @@ import {
   Join,
   Loading,
   Select,
+  TagInput,
   Textarea,
   Tooltip,
   type IconName,
@@ -76,7 +76,6 @@ export function NotesEditor({
 }: NotesEditorProps) {
   const trashed = note.trashedAt !== null;
   const [mode, setMode] = useState<'edit' | 'view'>('edit');
-  const [tagDraft, setTagDraft] = useState('');
   const [toolIndex, setToolIndex] = useState(0);
   const area = useRef<HTMLTextAreaElement>(null);
   const titleInput = useRef<HTMLInputElement>(null);
@@ -133,13 +132,6 @@ export function NotesEditor({
     event.preventDefault();
     setToolIndex(to);
     tools.current[to]?.focus();
-  };
-
-  const addTag = (raw: string) => {
-    const tag = cleanTag(raw);
-    setTagDraft('');
-    if (!tag || note.tags.includes(tag)) return;
-    onChange({ tags: [...note.tags, tag] });
   };
 
   const saveText =
@@ -274,45 +266,20 @@ export function NotesEditor({
           }}
         />
 
-        <div className="notes-tags" role="group" aria-label="태그">
-          {note.tags.map((tag) => (
-            <Badge
-              key={tag}
-              size="sm"
-              variant="soft"
-              closable={!trashed}
-              closeLabel={`${tag} 태그 빼기`}
-              onClose={() => onChange({ tags: note.tags.filter((t) => t !== tag) })}
-            >
-              #{tag}
-            </Badge>
-          ))}
-          {!trashed && (
-            <Input
-              size="sm"
-              className="notes-tag-input"
-              aria-label="태그 추가"
-              placeholder={note.tags.length ? '태그 추가' : '#태그 추가'}
-              value={tagDraft}
-              maxLength={24}
-              onChange={(event) => {
-                const value = event.target.value;
-                if (/[,\s]$/.test(value) && value.trim()) addTag(value);
-                else setTagDraft(value);
-              }}
-              onKeyDown={(event) => {
-                if (event.nativeEvent.isComposing || event.keyCode === 229) return;
-                if (event.key === 'Enter') {
-                  event.preventDefault();
-                  addTag(tagDraft);
-                } else if (event.key === 'Backspace' && !tagDraft && note.tags.length) {
-                  onChange({ tags: note.tags.slice(0, -1) });
-                }
-              }}
-              onBlur={() => tagDraft.trim() && addTag(tagDraft)}
-            />
-          )}
-        </div>
+        <TagInput
+          variant="plain"
+          size="sm"
+          tagPrefix="#"
+          delimiter={/[,\s]/}
+          normalize={cleanTag}
+          aria-label="태그 추가"
+          placeholder={note.tags.length ? '태그 추가' : '#태그 추가'}
+          removeLabel={(tag) => `${tag} 태그 빼기`}
+          maxLength={24}
+          readOnly={trashed}
+          value={note.tags}
+          onChange={(tags) => onChange({ tags })}
+        />
 
         {mode === 'edit' && !trashed ? (
           <>

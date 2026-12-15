@@ -1,0 +1,165 @@
+/* 고객 응대 화면 공용 부품(SupportMessage · SupportComposer) — 고객 지원 · 상담 받은편지함이 함께 쓴다. 토큰만.
+ *
+ *   .support-msgs        대화 목록(ol) > .support-msg — 말풍선(core ChatBubble) · .support-event 기록 · .support-note 내부 메모
+ *   .support-compose     작성기: 머리줄(공개 답변 ↔ 내부 메모 · 받는 곳 · 끝 버튼) + core Composer. --note = 메모 바탕색
+ * Motion: 새 줄은 떠오르고(nw-rise-in), 메모로 바꾸면 바탕색만 바뀐다. 읽음 표시는 튀어나온다(nw-pop).
+ */
+.support-msgs {
+  display: grid;
+  gap: 14px;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+.support-msg[data-fresh] {
+  animation: nw-rise-in var(--nw-transition-base) backwards;
+}
+.support-msg-author {
+  font-weight: 600;
+}
+.support-msg-time {
+  margin-inline-start: 6px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-weight: 400;
+}
+.support-msg-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.support-msg-failed {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--nw-error-strong);
+}
+.support-msg-foot,
+.support-msg-receipt {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px 8px;
+}
+.support-msg-foot .support-msg-time {
+  margin: 0;
+}
+.support-msg-receipt {
+  gap: 3px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.support-msg-receipt[data-read] {
+  color: var(--nw-success-strong);
+}
+.support-msg-receipt[data-read] .nw-icon {
+  animation: nw-pop var(--nw-spring-bounce);
+}
+.support-event {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  text-align: center;
+}
+.support-event strong {
+  color: var(--nw-ink);
+}
+.support-event .support-msg-time {
+  margin: 0;
+}
+.support-note {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  padding: 10px 12px;
+  border: var(--nw-divider-width) dashed color-mix(in oklab, var(--nw-warning) 55%, transparent);
+  border-radius: var(--nw-radius-box);
+  background: color-mix(in oklab, var(--nw-warning) 9%, var(--nw-card));
+}
+.support-note-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-size: var(--nw-text-xs);
+}
+.support-note-head .support-msg-time {
+  margin: 0;
+}
+.support-note-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--nw-warning-strong);
+  font-weight: 600;
+}
+.support-note p {
+  margin: 4px 0 0;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ---- 작성 ---------------------------------------------------------------- */
+.support-compose {
+  display: grid;
+  gap: 8px;
+  padding: 10px 16px 14px;
+  border-top: var(--nw-divider-width) solid var(--nw-divider-color);
+  transition: background-color var(--nw-transition-base);
+}
+.support-compose--note {
+  background: color-mix(in oklab, var(--nw-warning) 8%, var(--nw-card));
+}
+.support-compose-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+.support-compose-who {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+/* 끝 버튼이 있으면 한 줄 — 받는 곳 글이 먼저 줄어든다 */
+.support-compose-bar--end {
+  flex-wrap: nowrap;
+}
+.support-compose-bar--end .support-compose-who {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.support-compose--note .support-compose-who {
+  color: var(--nw-warning-strong);
+  font-weight: 600;
+}
+/* 끝 버튼 */
+.support-compose-end {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+  margin-inline-start: auto;
+}
+.support-compose-box {
+  position: relative;
+}
+/* 작성 칸은 화면 아래에 있으니 목록은 위로 연다 */
+.support-mentions {
+  top: auto;
+  bottom: calc(100% + 4px);
+  inset-inline-start: 0;
+}
+
+/* 좁은 화면(담긴 칸의 폭) */
+@container (max-width: 600px) {
+  .support-compose {
+    padding-inline: 12px;
+  }
+}
