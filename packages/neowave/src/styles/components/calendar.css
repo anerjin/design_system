@@ -1,7 +1,8 @@
 /* NEOWAVE Calendar — 펼쳐 둔 달력. 하루 또는 기간을 고른다.
  *
  *   .nw-calendar[data-months='1'|'2']   루트 — 달들이 나란히, 자리가 모자라면 위아래로(auto-fit)
- *     --sm | --md                         크기(칸 --_cell, 글자 --_fs)
+ *     --sm | --md                         크기(칸 --_cell, 글자 --_fs). 칸 크기는 조상의 --nw-calendar-cell로 바꿀 수 있다
+ *                                         (위젯 타일처럼 높이가 정해진 자리 — 주 수로 나눈 값 등)
  *     .nw-calendar__month                 달 하나
  *       .nw-calendar__head                이전 버튼 · 제목 · 다음 버튼(첫 달에 이전, 끝 달에 다음)
  *       .nw-calendar__grid[role=grid]     요일 줄 + 주 줄(.nw-calendar__row)
@@ -30,13 +31,13 @@
     font-size: var(--_fs);
   }
   .nw-calendar--sm {
-    --_cell: 2rem;
+    --_cell: var(--nw-calendar-cell, 2rem);
     --_fs: var(--nw-control-fs-xs);
     --_gap: 1rem;
     --_month-min: 13rem;
   }
   .nw-calendar--md {
-    --_cell: 2.5rem;
+    --_cell: var(--nw-calendar-cell, 2.5rem);
     --_fs: var(--nw-control-fs-sm);
     --_month-min: 17rem;
   }

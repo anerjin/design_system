@@ -37,7 +37,7 @@ const meta: Meta<typeof Calendar> = {
         { name: 'renderDay', type: '(date: Date) => ReactNode', description: '숫자 아래 작은 줄' },
         { name: 'highlight', type: 'CalendarRange', description: '칠해 두기만 하는 기간' },
         { name: 'rangeLabels', type: '{ start; end }', defaultValue: "{ start: '시작일', end: '종료일' }" },
-        { name: 'size', type: "'sm' | 'md'", defaultValue: 'md' },
+        { name: 'size', type: "'sm' | 'md'", defaultValue: 'md', description: '날 칸 크기만 바꾸려면 조상에 CSS --nw-calendar-cell' },
       ],
     },
   },

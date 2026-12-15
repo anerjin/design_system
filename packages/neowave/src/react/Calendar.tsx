@@ -76,7 +76,7 @@ export interface CalendarProps extends Omit<React.HTMLAttributes<HTMLDivElement>
   /** range: 시작·끝 날 뒤에 읽는 말 @default { start: '시작일', end: '종료일' } */
   rangeLabels?: { start: string; end: string };
   /**
-   * 크기 — sm은 옆 칸의 작은 달력
+   * 크기 — sm은 옆 칸의 작은 달력. 날 칸 크기만 바꾸려면 조상에 CSS `--nw-calendar-cell`(기본 sm 2rem · md 2.5rem)
    * @default 'md'
    */
   size?: CalendarSize;
