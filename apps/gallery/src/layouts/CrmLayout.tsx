@@ -1,7 +1,7 @@
 import './crm.css';
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
-import { Button, CountingNumber, DescriptionList, Drawer, Icon, Input, Join, Modal, ShortcutList, Tooltip, TooltipShortcut } from '@neowave/core';
+import { Button, Card, CountingNumber, DescriptionList, Drawer, Icon, Input, Join, Modal, ShortcutList, Tooltip, TooltipShortcut } from '@neowave/core';
 import type { ThreadComment } from '../modules/commentsData';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { boardKeyTarget, placeInColumn, useBoardDrag, type BoardHit } from '../shared/board-drag';
@@ -480,9 +480,9 @@ export function CrmLayout() {
         drag.dragging &&
         createPortal(
           <div ref={drag.overlayRef} className="crm-overlay" style={{ width: drag.dragging.width }} aria-hidden="true">
-            <div className="crm-card" data-lifted="">
+            <Card variant="tile" className="crm-card" data-lifted="">
               <DealCard deal={dragged} reps={REP_MAP} now={now} />
-            </div>
+            </Card>
           </div>,
           document.body,
         )}

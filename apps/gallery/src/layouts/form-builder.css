@@ -7,7 +7,7 @@
  * Motion
  * - 문항 카드가 차례로 떠오르고(nw-rise-in · stagger), 새로 넣은 카드는 튀어나온다(nw-pop, spring).
  * - 끄는 카드는 살짝 커지고 그림자, 사이 카드는 translate로 비켜선다(shared/reorder).
- * - 고른 카드의 테두리 · 바탕이 옮겨 가고, 속성 패널 내용은 문항이 바뀔 때 떠오른다.
+ * - 고른 카드의 테두리 · 바탕은 core Card(selected), 속성 패널 내용은 문항이 바뀔 때 떠오른다.
  * - 게시 완료 표시가 튀어나온다. 미리보기 폭은 width transition.
  * Reduced motion: 거리 · scale × --nw-motion(0), 색 바뀜만.
  */
@@ -220,26 +220,13 @@
   outline: none;
 }
 .form-builder-card {
-  position: relative;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: start;
-  border: var(--nw-border-width) solid var(--nw-line);
-  border-radius: var(--nw-radius-box);
-  background: var(--nw-card);
-  transition:
-    translate var(--nw-transition-base) var(--nw-ease-out),
-    border-color var(--nw-transition-fast),
-    background-color var(--nw-transition-fast),
-    box-shadow var(--nw-transition-fast);
   animation: nw-rise-in var(--nw-transition-base) backwards;
   animation-delay: calc(min(var(--i, 0), 8) * var(--nw-stagger));
 }
-.form-builder-card[data-selected] {
-  border-color: var(--nw-selected);
-  box-shadow: 0 0 0 1px var(--nw-selected);
-}
-.form-builder-card[data-invalid]:not([data-selected]) {
+.form-builder-card[data-invalid]:not(.is-selected) {
   border-color: color-mix(in srgb, var(--nw-warning) 60%, var(--nw-line));
 }
 .form-builder-card[data-fresh] {
@@ -274,7 +261,7 @@
   transition: color var(--nw-transition-fast);
 }
 .form-builder-grip:hover,
-.form-builder-card[data-selected] .form-builder-grip {
+.form-builder-card.is-selected .form-builder-grip {
   color: var(--nw-ink-muted);
 }
 [data-dragging] > .form-builder-grip {
@@ -364,7 +351,7 @@
 }
 .form-builder-card:hover .form-builder-card-actions,
 .form-builder-card:focus-within .form-builder-card-actions,
-.form-builder-card[data-selected] .form-builder-card-actions {
+.form-builder-card.is-selected .form-builder-card-actions {
   opacity: 1;
 }
 @media (hover: none) {

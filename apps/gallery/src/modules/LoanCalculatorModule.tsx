@@ -3,6 +3,7 @@ import { useId, useMemo, useRef, useState } from 'react';
 import {
   AutoHeight,
   Button,
+  Card,
   CountingNumber,
   DescriptionList,
   EmptyState,
@@ -299,8 +300,8 @@ export function LoanCalculatorModule({ defaultTerms, maxSaved = 3, previewRows =
             {saved.map((item, index) => {
               const current = item.amount === terms.amount && item.rate === terms.rate && item.months === terms.months && item.method === terms.method;
               return (
-                <li key={item.id} className="loan-calculator-saved-item" data-fresh={item.id === freshId || undefined} data-current={current || undefined}>
-                  <button type="button" className="loan-calculator-saved-load" data-loan-saved={uid} aria-current={current || undefined} onClick={() => load(item)}>
+                <Card key={item.id} as="li" variant="tile" selected={current} className="loan-calculator-saved-item" data-fresh={item.id === freshId || undefined}>
+                  <button type="button" className="loan-calculator-saved-load" data-loan-saved={uid} data-card-focus="" aria-current={current || undefined} onClick={() => load(item)}>
                     <span className="loan-calculator-saved-terms">
                       {koreanWon(item.amount)} · 연 {item.rate}% · {item.months / 12}년 · {METHODS.find((method) => method.value === item.method)?.label}
                     </span>
@@ -311,7 +312,7 @@ export function LoanCalculatorModule({ defaultTerms, maxSaved = 3, previewRows =
                   <Button size="xs" variant="ghost" shape="square" aria-label="이 조건 지우기" title="지우기" onClick={() => remove(item, index)}>
                     <Icon name="x" size={14} />
                   </Button>
-                </li>
+                </Card>
               );
             })}
           </ul>

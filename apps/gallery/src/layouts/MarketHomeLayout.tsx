@@ -1,6 +1,6 @@
 import './market-home.css';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { Button, Carousel, EmptyState, Icon, IconTile, Radio } from '@neowave/core';
+import { Button, Card, Carousel, EmptyState, Icon, IconTile, Radio } from '@neowave/core';
 import { formatNumber, won } from '../shared/format';
 import { useHashParam } from '../shared/hash';
 import { scrollBehavior } from '../shared/motion';
@@ -297,18 +297,19 @@ export function MarketHomeLayout() {
           {[{ id: 'all' as const, label: '전체', icon: 'layout-grid' as const }, ...CATEGORIES].map((item) => {
             const n = item.id === 'all' ? SERVICES.length : SERVICES.filter((service) => service.categoryId === item.id).length;
             return (
-              <button
+              <Card
                 key={item.id}
-                type="button"
+                as="button"
+                variant="tile"
+                selected={category === item.id}
                 className="market-home-category"
-                aria-pressed={category === item.id}
                 aria-controls={`${id}-list`}
                 onClick={() => pickCategory(item.id)}
               >
                 <IconTile name={item.icon} size="md" shape="circle" className="market-home-category-icon" />
                 <span className="market-home-category-label">{item.label}</span>
                 <span className="market-muted market-home-category-count">{n}</span>
-              </button>
+              </Card>
             );
           })}
         </div>

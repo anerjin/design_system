@@ -384,21 +384,14 @@
   gap: 8px;
 }
 .landing-app-pick-item {
-  display: grid;
-  justify-items: start;
+  align-items: flex-start;
   gap: 8px;
   padding: 12px 10px;
-  border: var(--nw-border-width) solid var(--nw-line);
-  border-radius: var(--nw-radius-item);
-  background: var(--nw-card);
+  font-size: inherit;
+  line-height: inherit;
   font-weight: var(--landing-weight-title);
   animation: nw-pop var(--nw-spring-pop) both;
   animation-delay: calc(240ms + var(--i, 0) * var(--nw-stagger) * 3);
-}
-.landing-app-pick-item[data-picked] {
-  border-color: var(--nw-selected);
-  box-shadow: inset 0 0 0 1px var(--nw-selected);
-  background: var(--nw-selected-soft);
 }
 
 /* Step 2: reminder */

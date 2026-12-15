@@ -1,5 +1,5 @@
 import type { KeyboardEvent, PointerEvent, RefObject } from 'react';
-import { Avatar, Badge, CountingNumber, EmptyState, Icon, cx } from '@neowave/core';
+import { Avatar, Badge, Card, CountingNumber, EmptyState, Icon, cx } from '@neowave/core';
 import { compactNumber } from '../shared/format';
 import { STAGES, daysIn, dueState, stageTotal, type Deal, type Rep, type StageId } from './crm-data';
 
@@ -126,7 +126,9 @@ export function CrmBoard({
                   data-flip-id={deal.id}
                   data-placeholder={draggingId === deal.id ? '' : undefined}
                 >
-                  <div
+                  <Card
+                    variant="tile"
+                    selected={selectedId === deal.id}
                     role="button"
                     tabIndex={deal.id === tabId ? 0 : -1}
                     className="crm-card"
@@ -137,7 +139,6 @@ export function CrmBoard({
                     aria-keyshortcuts="Space Enter"
                     data-deal={deal.id}
                     data-lifted={liftedId === deal.id ? '' : undefined}
-                    data-selected={selectedId === deal.id ? '' : undefined}
                     data-moved={movedId === deal.id ? '' : undefined}
                     data-fresh={deal.fresh ? '' : undefined}
                     onPointerDown={(event) => onCardPointerDown(event, deal.id)}
@@ -146,7 +147,7 @@ export function CrmBoard({
                     onFocus={() => onCardFocus(deal.id)}
                   >
                     <DealCard deal={deal} reps={reps} now={now} lifted={liftedId === deal.id} selected={selectedId === deal.id} />
-                  </div>
+                  </Card>
                 </li>
               ))}
               {items.length === 0 && (

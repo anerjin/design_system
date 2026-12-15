@@ -1,6 +1,6 @@
 import './menu-options.css';
 import { useId, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react';
-import { Alert, Badge, Button, Checkbox, CheckboxGroup, Icon, Label, NumberInput, Radio, RadioGroup, SlidingNumber, Textarea } from '@neowave/core';
+import { Alert, Badge, Button, Checkbox, CheckboxGroup, ChoiceCard, Icon, Label, NumberInput, Radio, RadioGroup, SlidingNumber, Textarea } from '@neowave/core';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { won } from '../shared/format';
 import { josa } from '../shared/josa';
@@ -165,11 +165,9 @@ export function MenuOptionsModule({
               <Checkbox checked={on} disabled={locked} onChange={(event) => pick(group, choice.id, event.target.checked)} />
             );
           return (
-            <label key={choice.id} className="menu-options-choice" data-picked={on || undefined} data-locked={locked || undefined}>
-              {control}
-              <span className="menu-options-choice-name">{choice.name}</span>
-              <span className="menu-options-choice-price">{choice.soldOut ? '품절' : choice.price ? `+${won(choice.price)}` : ''}</span>
-            </label>
+            <ChoiceCard key={choice.id} control={control} trailing={choice.soldOut ? '품절' : choice.price ? `+${won(choice.price)}` : undefined}>
+              {choice.name}
+            </ChoiceCard>
           );
         });
         const common = {
@@ -177,7 +175,6 @@ export function MenuOptionsModule({
           label: legend,
           error: errors[group.id],
           className: 'menu-options-group',
-          'data-invalid': errors[group.id] ? '' : undefined,
           style: { '--_i': index } as CSSProperties,
         };
         return group.type === 'one' ? (

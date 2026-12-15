@@ -7,7 +7,7 @@
  */
 import './form-builder.css';
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
-import { Badge, Button, CopyField, Drawer, Dropdown, EmptyState, Icon, Input, Join, Modal, Status, Textarea, Toggle, type IconName } from '@neowave/core';
+import { Badge, Button, Card, CopyField, Drawer, Dropdown, EmptyState, Icon, Input, Join, Modal, Status, Textarea, Toggle, type IconName } from '@neowave/core';
 import { SurveyModule } from '../modules/SurveyModule';
 import { answerText, visibleQuestions, type SurveyAnswers, type SurveyOthers } from '../modules/surveyData';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
@@ -290,11 +290,13 @@ export function FormBuilderLayout() {
             const own = problemsOf(question.id);
             const isSelected = question.id === selected;
             return (
-              <li
+              <Card
                 key={question.id}
+                as="li"
+                variant="border"
+                selected={isSelected}
                 {...row}
                 className="form-builder-card"
-                data-selected={isSelected || undefined}
                 data-fresh={fresh === question.id || undefined}
                 data-invalid={own.length ? '' : undefined}
                 style={{ ...row.style, '--i': index } as CSSProperties}
@@ -355,7 +357,7 @@ export function FormBuilderLayout() {
                     <Icon name="trash-2" size={14} />
                   </Button>
                 </span>
-              </li>
+              </Card>
             );
           })}
         </ol>

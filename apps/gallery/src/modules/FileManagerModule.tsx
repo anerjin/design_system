@@ -529,7 +529,7 @@ export function FileManagerModule() {
                       <button
                         type="button"
                         className="file-manager-tile-open"
-                        data-tile-open=""
+                        data-card-focus=""
                         aria-label={`${item.name}, ${FILE_KIND_LABEL[item.kind]}${item.kind === 'folder' ? ' 열기' : ''}`}
                         onClick={() => open(item)}
                       >

@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import {
   Badge,
   Button,
+  Card,
   CopyButton,
   DescriptionList,
   Fieldset,
@@ -99,10 +100,11 @@ export function EventTickets() {
           const remaining = seats[item.id];
           const soldOut = remaining === 0;
           return (
-            <div
+            <Card
               key={item.id}
+              variant={soldOut ? 'dash' : 'normal'}
+              selected={tierId === item.id}
               className="landing-event-tier"
-              data-selected={tierId === item.id || undefined}
               data-sold-out={soldOut || undefined}
               data-reveal
             >
@@ -115,6 +117,7 @@ export function EventTickets() {
                   checked={tierId === item.id}
                   disabled={soldOut}
                   onChange={() => choose(item)}
+                  data-card-focus=""
                   aria-describedby={`${uid}-${item.id}-seats`}
                 />
                 <span className="landing-event-tier-name">{item.name}</span>
@@ -162,7 +165,7 @@ export function EventTickets() {
                   대기 신청
                 </Button>
               )}
-            </div>
+            </Card>
           );
         })}
       </fieldset>

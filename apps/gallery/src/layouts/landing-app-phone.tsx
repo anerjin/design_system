@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from 'react';
-import { Badge, Icon, IconTile, RadialProgress } from '@neowave/core';
+import { Badge, Card, Icon, IconTile, RadialProgress } from '@neowave/core';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { HABIT_KINDS, HABITS, REPORT_CATEGORY, STREAK_CATEGORY, TEMPLATES, WEEK, type HowStep } from './landing-app-data';
 
@@ -95,16 +95,18 @@ export function AppStepScreen({ step }: { step: HowStep }) {
         <p className="landing-app-screen-title">어떤 습관을 시작할까요?</p>
         <div className="landing-app-pick-grid">
           {TEMPLATES.map((item, index) => (
-            <span
+            <Card
               key={item.label}
+              as="span"
+              variant="tile"
+              selected={index === 1 || index === 2}
               className="landing-app-pick-item landing-app-cat"
               data-cat={HABIT_KINDS[item.kind].category}
-              data-picked={index === 1 || index === 2 || undefined}
               style={{ '--i': index } as CSSProperties}
             >
               <IconTile name={item.icon} size="xs" category={HABIT_KINDS[item.kind].category} />
               {item.label}
-            </span>
+            </Card>
           ))}
         </div>
         <span className="landing-app-screen-button">2개 추가하기</span>

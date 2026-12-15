@@ -88,17 +88,11 @@
   align-items: center;
   gap: 4px;
   padding-inline-end: 6px;
-  border: var(--nw-border-width) solid var(--nw-line);
-  border-radius: var(--nw-radius-md);
-  transition: border-color var(--nw-transition-fast);
 }
 .loan-calculator-saved-item[data-fresh] {
   animation:
     nw-rise-in var(--nw-transition-base) backwards,
     nw-flash 1.6s var(--nw-ease-out);
-}
-.loan-calculator-saved-item[data-current] {
-  border-color: var(--nw-selected);
 }
 .loan-calculator-saved-load {
   display: grid;
@@ -112,10 +106,6 @@
   font: inherit;
   text-align: start;
   cursor: pointer;
-}
-.loan-calculator-saved-load:focus-visible {
-  outline: none;
-  box-shadow: var(--nw-focus-ring);
 }
 .loan-calculator-saved-terms {
   overflow: hidden;

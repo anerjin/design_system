@@ -6,6 +6,7 @@ import {
   Badge,
   Button,
   Checkbox,
+  ChoiceCard,
   FieldsetHint,
   Icon,
   IconTile,
@@ -316,19 +317,27 @@ export function QuizModule({
                       <Radio name={`${uid}-${question.id}`} value={option.id} checked={picked} disabled={done} onChange={() => respond(option.id)} />
                     );
                   return (
-                    <label key={option.id} className="quiz-option" data-picked={picked ? '' : undefined} data-result={result ?? undefined}>
-                      {control}
-                      <span className="quiz-option-key" aria-hidden="true">
-                        {question.type === 'boolean' ? option.id.toUpperCase() : position + 1}
-                      </span>
-                      <span className="quiz-option-text">{option.text}</span>
-                      {result && (
-                        <span className="quiz-option-mark">
-                          <Icon name={result === 'wrong' ? 'circle-x' : 'circle-check'} size={16} />
-                          <span className="nw-sr-only">{RESULT_TEXT[result]}</span>
+                    <ChoiceCard
+                      key={option.id}
+                      className="quiz-option"
+                      data-result={result ?? undefined}
+                      control={control}
+                      trailing={
+                        result && (
+                          <span className="quiz-option-mark">
+                            <Icon name={result === 'wrong' ? 'circle-x' : 'circle-check'} size={16} />
+                            <span className="nw-sr-only">{RESULT_TEXT[result]}</span>
+                          </span>
+                        )
+                      }
+                    >
+                      <span className="quiz-option-label">
+                        <span className="quiz-option-key" aria-hidden="true">
+                          {question.type === 'boolean' ? option.id.toUpperCase() : position + 1}
                         </span>
-                      )}
-                    </label>
+                        <span className="quiz-option-text">{option.text}</span>
+                      </span>
+                    </ChoiceCard>
                   );
                 })}
               </fieldset>

@@ -124,56 +124,23 @@
   margin-block-start: 10px;
 }
 
+/* 시안 · 버전 카드의 틀과 고른 표시는 core Card(tile) */
 .svg-studio-variant,
 .svg-studio-version {
-  color: inherit;
-  font: inherit;
-  text-align: start;
-  background: var(--nw-canvas);
-  border: var(--nw-border-width) solid var(--nw-line);
-  border-radius: var(--nw-radius-md);
-  cursor: pointer;
-  transition:
-    border-color var(--nw-transition-fast),
-    background-color var(--nw-transition-fast),
-    opacity var(--nw-transition-base),
-    translate var(--nw-transition-base);
-
-  @starting-style {
-    opacity: 0;
-    translate: 0 calc(8px * var(--nw-motion));
-  }
-}
-
-.svg-studio-variant:hover,
-.svg-studio-version:hover {
-  border-color: var(--nw-line-strong);
-}
-
-.svg-studio-variant[aria-pressed='true'],
-.svg-studio-version[aria-pressed='true'] {
-  background: var(--nw-selected-soft);
-  border-color: var(--nw-selected);
-}
-
-.svg-studio-variant:focus-visible,
-.svg-studio-version:focus-visible {
-  outline: none;
-  box-shadow: var(--nw-focus-ring);
+  animation: nw-rise-in var(--nw-duration-base) var(--nw-ease-out) backwards;
 }
 
 .svg-studio-variant {
-  display: grid;
   gap: 4px;
   padding: 6px;
 }
 
 .svg-studio-variant:nth-child(2) {
-  transition-delay: 0s, 0s, 60ms, 60ms;
+  animation-delay: 60ms;
 }
 
 .svg-studio-variant:nth-child(3) {
-  transition-delay: 0s, 0s, 120ms, 120ms;
+  animation-delay: 120ms;
 }
 
 .svg-studio-variant-art {
@@ -198,7 +165,7 @@
 }
 
 .svg-studio-version {
-  display: flex;
+  flex-direction: row;
   align-items: center;
   gap: 10px;
   width: 100%;

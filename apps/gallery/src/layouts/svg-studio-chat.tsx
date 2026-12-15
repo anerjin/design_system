@@ -4,7 +4,7 @@
  * 그림은 이 브라우저 안에서만 읽는다(대표 색을 뽑을 뿐 아무 데도 보내지 않는다).
  */
 import { useEffect, useId, useRef, useState, type ClipboardEvent, type DragEvent } from 'react';
-import { Attachment, Button, ChatBubble, Composer, DropOverlay, FileInput, Icon, IconTile, Loading, Radio, RadioGroup, Skeleton } from '@neowave/core';
+import { Attachment, Button, Card, ChatBubble, Composer, DropOverlay, FileInput, Icon, IconTile, Loading, Radio, RadioGroup, Skeleton } from '@neowave/core';
 import { fileSize } from '../shared/format';
 import { scrollBehavior } from '../shared/motion';
 import { notify } from '../shared/toast';
@@ -194,29 +194,30 @@ export function SvgStudioChat({ messages, busy, onSend, onStop, shown, onShow, o
                       {message.variants.map((design, index) => {
                         const on = shown?.message === message.id && shown.index === index;
                         return (
-                          <button
+                          <Card
                             key={index}
-                            type="button"
+                            as="button"
+                            variant="tile"
+                            selected={on}
                             className="svg-studio-variant"
-                            aria-pressed={on}
                             aria-label={`시안 ${index + 1}: ${design.title}${on ? ', 캔버스에 있음' : ''}`}
                             onClick={() => onShow(message.id, index)}
                           >
                             <SvgArt design={design} className="svg-studio-variant-art" />
                             <span className="svg-studio-variant-name">시안 {index + 1}</span>
-                          </button>
+                          </Card>
                         );
                       })}
                     </span>
                   )}
                   {message.version && (
-                    <button type="button" className="svg-studio-version" aria-pressed={shown?.message === message.id} onClick={() => onShow(message.id, 0)}>
+                    <Card as="button" variant="tile" selected={shown?.message === message.id} className="svg-studio-version" onClick={() => onShow(message.id, 0)}>
                       <SvgArt design={message.version.design} className="svg-studio-version-art" />
                       <span>
                         <strong>버전 {message.version.number}</strong>
                         <span className="svg-studio-muted">{shown?.message === message.id ? '캔버스에 있어요' : '이 버전으로 돌아가기'}</span>
                       </span>
-                    </button>
+                    </Card>
                   )}
                 </>
               )}

@@ -1,6 +1,6 @@
 import './event-seats.css';
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Alert, Badge, Button, Calendar, CountdownTimer, DescriptionList, Icon, Modal, Radio, RadioGroup, Steps } from '@neowave/core';
+import { Alert, Badge, Button, Calendar, ChoiceCard, CountdownTimer, DescriptionList, Icon, Modal, Radio, RadioGroup, Steps } from '@neowave/core';
 import { CheckoutModule, type CheckoutOrder } from '../modules/CheckoutModule';
 import { SeatPickerModule } from '../modules/SeatPickerModule';
 import { DEMO_HALL, gradeOf, seatIndex, seatListText, sortSeats } from '../modules/seat-hall';
@@ -251,21 +251,23 @@ export function EventSeatsLayout() {
                         const left = TOTAL_SEATS - soldOf(item).size;
                         const open = state === 'open' || state === 'few';
                         return (
-                          <label key={item.id} className="event-seats-time" data-picked={item.id === perfId || undefined} data-off={!open || undefined}>
-                            <Radio value={item.id} disabled={!open} className="event-seats-time-radio" />
+                          <ChoiceCard
+                            key={item.id}
+                            control={<Radio value={item.id} disabled={!open} />}
+                            description={`등대지기 ${item.cast.keeper} · 소녀 ${item.cast.girl}`}
+                            trailing={
+                              <span className="event-seats-time-left">
+                                {open ? `남은 좌석 ${left}석` : null}
+                                {state !== 'open' && (
+                                  <Badge size="sm" variant="soft" color={state === 'few' ? 'warning' : undefined}>
+                                    {STATE_LABEL[state]}
+                                  </Badge>
+                                )}
+                              </span>
+                            }
+                          >
                             <span className="event-seats-time-clock">{clock(item.at)}</span>
-                            <span className="event-seats-time-cast">
-                              등대지기 {item.cast.keeper} · 소녀 {item.cast.girl}
-                            </span>
-                            <span className="event-seats-time-left">
-                              {open ? `남은 좌석 ${left}석` : null}
-                              {state !== 'open' && (
-                                <Badge size="sm" variant="soft" color={state === 'few' ? 'warning' : undefined}>
-                                  {STATE_LABEL[state]}
-                                </Badge>
-                              )}
-                            </span>
-                          </label>
+                          </ChoiceCard>
                         );
                       })}
                     </RadioGroup>

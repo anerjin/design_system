@@ -1,9 +1,8 @@
 /* 퀴즈 (QuizModule, NW-M-QUIZ) — 모든 규칙은 .quiz-… 아래, 토큰만.
  *
- * 한 문제씩 core StepPanel이 바꾸고, 진행은 core Progress(inline + 값). 옵션은 core Radio/Checkbox(이름표 없이)를
- * 이 화면의 카드 label이 감싼다 — 카드 전체가 누르는 자리.
+ * 한 문제씩 core StepPanel이 바꾸고, 진행은 core Progress(inline + 값). 옵션은 core ChoiceCard(Radio/Checkbox).
  * 채점 뒤 옵션 카드: 정답(고름) success, 오답(고름) error, 놓친 정답 success 점선. 표시는 색 + 아이콘 + 숨은 글.
- * 모션: 고른 카드는 스프링으로 살짝 눌렸다 돌아오고(× --nw-motion), 채점 표시·해설은 ease-out으로 떠오른다.
+ * 모션: 고르기 · 누름은 core ChoiceCard, 채점 표시·해설은 ease-out으로 떠오른다.
  * reduced에서는 이동·scale 없이 불투명도만.
  */
 .quiz {
@@ -102,49 +101,10 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.quiz-option {
-  --_tone: var(--nw-line-strong);
-
-  display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr) auto;
+.quiz-option-label {
+  display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 44px;
-  padding: 10px 12px;
-  font-size: var(--nw-text-sm);
-  line-height: var(--nw-text-sm-leading);
-  background: var(--nw-card);
-  border: var(--nw-border-width) solid var(--nw-line);
-  border-radius: var(--nw-radius-field);
-  cursor: pointer;
-  transition:
-    border-color calc(var(--nw-duration-base) * var(--nw-motion)) var(--nw-ease-out),
-    background-color calc(var(--nw-duration-base) * var(--nw-motion)) var(--nw-ease-out),
-    scale calc(var(--nw-duration-base) * var(--nw-motion)) var(--nw-spring-press);
-}
-
-.quiz-option[data-picked] {
-  border-color: var(--nw-selected-strong);
-  background: var(--nw-selected-soft);
-}
-
-.quiz-option:has(:focus-visible) {
-  box-shadow: var(--nw-focus-ring);
-}
-
-.quiz-option:active:not(:has(:disabled)) {
-  scale: calc(1 - 0.015 * var(--nw-motion));
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .quiz-option:hover:not([data-picked]):not(:has(:disabled)) {
-    border-color: var(--nw-line-strong);
-    background: var(--nw-card-hover);
-  }
-}
-
-.quiz-option:has(:disabled) {
-  cursor: default;
 }
 
 .quiz-option-key {
@@ -173,8 +133,15 @@
 }
 
 /* 채점 표시 */
-.quiz-option[data-result='correct'] {
+.quiz-options:has([data-result]) .quiz-option {
+  cursor: default;
+}
+
+.quiz-option[data-result] {
   color: var(--nw-ink);
+}
+
+.quiz-option[data-result='correct'] {
   border-color: var(--nw-success-strong);
   background: color-mix(in srgb, var(--nw-success-strong) 10%, var(--nw-card));
 }

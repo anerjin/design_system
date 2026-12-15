@@ -157,7 +157,7 @@ export function DriveFiles(props: DriveFilesProps) {
       type="button"
       className={className}
       data-drive-open=""
-      data-tile-open=""
+      data-card-focus=""
       tabIndex={entry.id === tabStop ? 0 : -1}
       title={entry.name}
       aria-label={[

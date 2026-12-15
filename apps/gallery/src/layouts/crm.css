@@ -168,32 +168,15 @@
 }
 
 /* ---- 카드 ---------------------------------------------------------------- */
+/* 틀과 고른 표시는 core Card(tile) */
 .crm-card {
-  position: relative;
-  display: grid;
   gap: 4px;
   padding: 10px 12px;
-  border: var(--nw-border-width) solid var(--nw-line);
-  border-radius: var(--nw-radius-md);
-  background: var(--nw-card);
   box-shadow: var(--nw-shadow-sm);
-  color: var(--nw-ink);
-  text-align: start;
   cursor: grab;
-  outline: none;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
-  transition:
-    scale var(--nw-spring-pop),
-    box-shadow var(--nw-transition-fast),
-    border-color var(--nw-transition-fast);
-}
-.crm-card:focus-visible {
-  box-shadow: var(--nw-focus-ring);
-}
-.crm-card[data-selected] {
-  border-color: var(--nw-selected);
 }
 .crm-card[data-lifted] {
   z-index: 1;
@@ -203,11 +186,6 @@
     0 0 0 1px var(--nw-selected);
   scale: calc(1 + 0.03 * var(--nw-motion));
   cursor: grabbing;
-}
-.crm-card[data-lifted]:focus-visible {
-  box-shadow:
-    var(--nw-shadow-lg),
-    var(--nw-focus-ring);
 }
 .crm-card[data-moved] {
   --nw-flash: color-mix(in oklab, var(--nw-selected) 16%, var(--nw-card));

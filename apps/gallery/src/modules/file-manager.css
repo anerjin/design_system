@@ -149,7 +149,7 @@
   padding: 0;
   list-style: none;
 }
-/* 칸의 틀(테두리 · 고른 표시 · 반짝임 · 포커스 링)은 file-parts의 FileTile */
+/* 칸의 틀(테두리 · 고른 표시 · 포커스 링 · 반짝임)은 file-parts의 FileTile = core Card(tile) */
 .file-manager-tile-open {
   display: grid;
   justify-items: center;
@@ -201,7 +201,7 @@
     scale: calc(1 + var(--nw-motion) * 0.05);
   }
   /* Selection and menu controls appear on hover / focus (always visible on touch) */
-  .file-manager-grid:not(:has([data-selected]))
+  .file-manager-grid:not(:has(.is-selected))
     .file-manager-tile:not(:hover, :focus-within)
     .file-manager-tile-check,
   .file-manager-tile:not(:hover, :focus-within) .file-manager-tile-menu {

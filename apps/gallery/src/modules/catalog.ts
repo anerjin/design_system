@@ -347,7 +347,7 @@ export const moduleCatalog: ModuleDefinition[] = [
     description: '한 문제씩 풀고 바로 채점·해설을 보고, 틀린 문제만 다시 푸는 퀴즈입니다.',
     category: '콘텐츠',
     icon: 'graduation-cap',
-    components: ['StepPanel', 'Progress', 'Radio', 'Checkbox', 'Input', 'Alert', 'RadialProgress', 'Badge', 'Kbd', 'FieldsetHint', 'Button'],
+    components: ['StepPanel', 'Progress', 'ChoiceCard', 'Radio', 'Checkbox', 'Input', 'Alert', 'RadialProgress', 'Badge', 'Kbd', 'FieldsetHint', 'Button'],
     source: 'QuizModule.tsx',
   },
   {
@@ -565,7 +565,7 @@ export const moduleCatalog: ModuleDefinition[] = [
     description: '필수 · 추가 옵션과 수량을 고르면 가격이 바로 바뀌어요. 요청 사항을 적고 담으세요.',
     category: '커머스',
     icon: 'soup',
-    components: ['RadioGroup', 'Radio', 'CheckboxGroup', 'Checkbox', 'Textarea', 'NumberInput', 'SlidingNumber', 'Badge', 'Alert', 'Button', 'Icon'],
+    components: ['ChoiceCard', 'RadioGroup', 'Radio', 'CheckboxGroup', 'Checkbox', 'Textarea', 'NumberInput', 'SlidingNumber', 'Badge', 'Alert', 'Button', 'Icon'],
     source: 'MenuOptionsModule.tsx',
   },
   {
