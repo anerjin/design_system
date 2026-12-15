@@ -48,9 +48,10 @@
 | 첨부 파일(이름·크기·첨부 취소, 업로드 진행·오류, 내려받기) | `Attachment` — 입력창 위 대기 목록 `size="sm"`(알약), 업로드·메시지·메일 속 파일 `md`(카드) · `progress`(100 미만이면 막대)·`error`·`onRemove`·`action`(내려받기 `Button as="a"`)·종류 색 `tone`. 목록 `<ul>` 간격은 화면 |
 | 선택·저장 막대(n개 선택됨 + 동작 + 해제) | `ActionBar open count label actions onClear` (`position` sticky-bottom·inline, ←→ 이동·Escape 해제) |
 | 설정 한 줄(이름·설명 | 컨트롤) | `SettingRow label description icon` + 자식에 Toggle·Select 등(이름이 컨트롤 라벨, 설명은 aria-describedby) |
+| 태그 직접 쓰기(칩 + 입력이 한 상자) | `TagInput`(Enter · `delimiter`로 추가, Backspace로 빼기, 붙여 넣기 나누기) — 글 제목 아래처럼 상자 없이 `variant="plain"`, `tagPrefix="#"`, `normalize`, `readOnly` |
 | 태그·주제 알약 고르기(여럿) · 알약 필터(하나) | `Checkbox variant="chip"` · `Radio variant="chip"` — aria-pressed 알약 버튼을 직접 짜지 않는다. 기간 같은 짧은 묶음은 `Join segmented` |
 | 할 일 목록(끝내면 이름에 줄) | `Checkbox strike` — 체크하면 이름이 흐려지며 줄이 서서히 그어진다. `text-decoration`을 화면 CSS로 주지 않는다 |
-| 카드 | `Card`(`Card.Header/Body/Footer/Title`) · 겹친 카드 `Stack` · 구분선 `Divider` |
+| 카드 | `Card`(`Card.Header/Body/Footer/Title`) · 겹친 카드 `Stack` · 구분선 `Divider`(대화의 날짜 줄은 `size="sm"` + `role="separator"`) |
 | 인증 코드(OTP) 칸 | `CodeInput` (자리 수 `length`, 붙여넣기·자동 완성, 틀리면 흔들림) — 칸을 직접 늘어놓지 않는다 |
 | 단계 폼 본문(다음·이전으로 미끄러짐, 높이 따라감) | `StepPanel` (`step` 키, 방향 추론, 바뀐 단계의 제목으로 포커스) — 모듈마다 방향 상태를 만들지 않는다 |
 | 고르는 줄 — 라디오 · 체크박스를 품고 줄 전체가 누르는 자리(옵션 · 퀴즈 보기 · 회차) | `ChoiceCard control={<Radio … />}`(`description` · `trailing`), `RadioGroup`/`CheckboxGroup` 안에 — 화면의 `<label>` 카드를 짜지 않는다. 짧은 낱말은 `variant="chip"` |
@@ -65,6 +66,7 @@
 | 링크·경로 | `Link`(`as`로 라우터 Link), `Breadcrumb`, `Pagination` |
 | 모바일 하단 탭 · 위 머리 | `Dock`(items[].`badge` 수 · 점, `href`) · `AppBar`(`onBack`, `actions`, 큰 제목 `large`) + `AppBarAction icon label badge` · 그 아래 sticky top은 `--nw-app-bar-height`. 모바일 화면 틀은 `references/mobile.md` |
 | 모바일 본문 구성(구역 제목 + 카드 상자 · 강조 상자 · 아이콘 바로가기) | 갤러리 `mobile/mobile-app.tsx`의 `MobileBody` · `MobileSection`(`box` card · flush · none, `emphasis`, `action`) · `MobileTiles` — core 아님, NW-MB 화면 전용. `references/mobile.md` 3절 |
+| 글 작성기 | `Composer`(`layout="stacked"`, `tools` · `attachments`, `submitKey="mod-enter"`, 보내기 옆 ▾ "보내고 해결"은 `submitMenu`) |
 | 말풍선 | `ChatBubble`(`size="sm"`, AI 답변 `variant="plain"`, 연속 메시지 `position` first·middle·last, `status` sending·failed, 내 말풍선 폭 `narrow`, 이어지는 메시지 이름 숨김 `headerHidden`) |
 | 댓글 줄 목록(간격 · 구분선 · 빈 상태 · 지울 때 접힘) | `CommentList divided size empty` + `CommentList.Item leaving`(흐려지며 높이째 접힘, 다 접힌 뒤 목록에서 뺀다) — 답글은 Comment `replies`에 `size="sm"` 목록. 댓글 하나는 `Comment`(`variant` bubble · card, `highlighted`) |
 | 슬라이드 | `Carousel`(지금 칸 `index` · `onIndexChange`) + 위치 점 `CarouselDots count index onSelect` · 겹쳐 비교 `Diff` · 모양 자르기 `Mask` |
@@ -95,7 +97,7 @@
 | `format.ts` | `formatNumber`, `won`, `compactNumber`, `signedNumber`, `signedPercent`, `fileSize` | `₩`/`원` 섞기, 1000/1024 섞기 |
 | `announce.tsx` | `useAnnouncer()` + `<LiveRegion message />` | 화면마다 `aria-live` 문단 |
 | `motion.ts` | `prefersReducedMotion()`, `scrollBehavior()` | 로컬 `matchMedia` |
-| `keyboard.ts` | `isTypingTarget(target, { except })` — 전역 단축키가 입력칸을 비켜설 때 | 화면마다 다른 `isTyping` 복사 |
+| `keyboard.ts` | `isTypingTarget(target, { except })` — 전역 단축키가 입력칸을 비켜설 때 · `moveListFocus(event, selector)` — 목록의 ↑↓ · Home · End | 화면마다 다른 `isTyping` 복사 |
 | `hash.ts` | `layoutPage(pageId, params)` 레이아웃 주소, `hashParam(name)`, `useHashParam(name)`(hashchange를 따라간다) | 화면마다 `location.hash.split('?')` |
 | `size.ts` | `useElementWidth(ref)` 요소 폭 — 좁을 때 다른 것을 그릴 때만(패널 → Drawer) · `useElementSize(ref)` 폭·높이(캔버스 맞춤) | 화면마다 `new ResizeObserver`. 배치만 바뀌면 `@container` |
 | `tokens.ts` | `useTokenColors(ref, names)` — `--nw-*` 색을 캔버스 차트(chart.js)가 읽는 `rgb()`로, 모드 · 테마가 바뀌면 다시 읽는다. 계열 · 도넛 조각을 분류색으로 칠할 때 | 화면마다 `resolveColor` + `observeTheme` 복사본 |
@@ -114,6 +116,10 @@
 
 여러 레이아웃이 함께 쓰는 부품: `layouts/WorkspaceSidebar.tsx`, `layouts/dashboardShared.tsx`(카드 순차 진입 `stagger(i)`, `useSectionNav`/`SectionMenu`), `layouts/MetricCards.tsx`(지표 카드 줄 — Card + Stat sm, N → 2 → 1, `figurePosition`·`variant`), `layouts/AdminConsole.tsx`(관리 콘솔 틀 — 사이드바 + 페이지 제목, 사용자·주문·청구·로그 화면. 표 카드·결과 줄·금액 칸·표 아래 줄·상세 시트 클래스는 `admin-console.css`의 `admin-console-card-body`·`-results`·`-money`·`-table-foot`·`-sheet`…), `layouts/EntryFrame.tsx`(로그인·가입·재설정 틀 — center · split · showcase), `layouts/landing-site.tsx`(랜딩 공용 틀 — Navbar 머리·섹션 띠·드러남·Footer, 고정 폭 박스 사이트(1440px · 양옆 테두리 · 박스 밖 어두운 바탕) `boxed` · 위 공지 띠 `banner` · 로고 옆 메뉴 `navAlign="start"` · 이 랜딩만 밝게/어둡게 `mode` · 브랜드 칸 없는 푸터(`footer.description` 생략) · 아래 줄 교체 `footer.bottom` · 고정폭 링크 칸 `columns[].mono`, `LandingStats` 숫자 줄, `LandingSiteDetails` 이름–값), `layouts/landing-type.css`(랜딩 글자 체계 — 루트에 `.landing-type`: 굵기 3개 `--landing-weight-body/-title/-display`, 글자색은 `--nw-ink`·`--nw-ink-muted` 둘, 크기 `--landing-text-hero/-figure/-title/-lead/-body/-small/-caption` + 섹션 제목은 SectionHeading lg. 랜딩 CSS에 굵기·크기 숫자를 쓰지 않는다).
 편집기 화면(캔버스·속성 칸): `layouts/editor-bar.tsx`(`EditorBar` 이름·되돌리기·동작 머리줄), `layouts/canvas-bar.tsx`(`CanvasBar` 떠 있는 도구 막대 — 안의 메뉴는 `Popover`), `layouts/inspector.tsx`(`InspectorSection`·`InspectorRange`·`InspectorField`·`InspectorPair`), `layouts/transform-box.tsx`, 그림 자리 `layouts/video-editor-art.tsx`의 `SceneArt`(부모가 `position: relative` + `container-type: size`).
+고객 응대 화면: `layouts/support-parts.tsx`(`SupportMessage` 고객 글 · 답변 · 내부 메모 · 기록 한 줄, `SupportComposer` 공개 답변 ↔ 내부 메모 + @동료 + 템플릿 — 도구 · 첨부 · `submitMenu` · `barEnd` 자리),
+`layouts/contact-lines.tsx`(`ContactLines` — 이메일 · 전화 줄 + 복사 | 링크). 쓰는 곳: 고객 지원, 상담 받은편지함, 고객 관리.
+화면 옆 칸의 AI 도우미: 모듈 `AiChatModule`(`embedded` · `modelPicker={false}` · `name` · `suggestions` · `answer` · `onInsert`) — 대화 UI를 다시 짜지 않는다.
+
 게시판 글 목록(번호 표 · 고정 공지 · 범위 검색 · 쪽): `layouts/board-post-list.tsx`의 `BoardPostList` — 글 · 탭 · 링크(`hrefOf`) · 댓글 수(`commentsOf`) ·
 제목 앞(`leading`)은 화면이 준다. 카드 안이면 `plain`. 쓰는 곳: 글 목록, 커뮤니티 게시판. 표만 필요하면 `board-shared`의 `BoardPostTable`.
 
