@@ -9,6 +9,8 @@
  *   .nw-resizable__handle      1px separator; react-resizable-panels sets
  *                              aria-orientation (vertical = side-by-side panels)
  *                              and data-separator='hover|active|focus|disabled'
+ *     --gap                    an empty gap between separate cards; ::before is a short bar, always visible
+ *     .is-collapsed            the panel beside it is folded away: no gap, not draggable, not focusable
  *   .nw-resizable__grip        optional grip pill (withHandle)
  *
  * Motion: while dragging (data-separator='active') the grip grows to 1.1 on --nw-spring-press and
@@ -109,6 +111,65 @@
 
   .nw-resizable__handle[data-separator='disabled'] {
     background: var(--nw-line);
+  }
+
+  /* Gap: the space between two cards is the handle. The bar grows along the gap, not across it */
+  .nw-resizable__handle--gap {
+    --_gap: 0.625rem;
+    --_thick-scale: 1 calc(1 + var(--nw-motion) * 0.5);
+
+    width: var(--_gap);
+    background: transparent;
+    transition: width var(--nw-transition-base);
+  }
+  .nw-resizable__handle--gap[aria-orientation='horizontal'] {
+    --_thick-scale: calc(1 + var(--nw-motion) * 0.5) 1;
+
+    height: var(--_gap);
+    transition: height var(--nw-transition-base);
+  }
+  .nw-resizable__handle--gap::before {
+    inset: auto;
+    width: 0.25rem;
+    height: 2rem;
+    background: var(--nw-ink-muted);
+    opacity: 0.45;
+  }
+  .nw-resizable__handle--gap[aria-orientation='horizontal']::before {
+    width: 2rem;
+    height: 0.25rem;
+  }
+  .nw-resizable__handle--gap:is([data-separator='active'], [data-separator='hover'], :focus-visible) {
+    background: transparent;
+  }
+  .nw-resizable__handle--gap:is([data-separator='active'], :focus-visible)::before {
+    background: var(--nw-selected);
+    opacity: 1;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .nw-resizable__handle--gap[data-separator='hover']::before {
+      background: var(--nw-selected);
+    }
+  }
+  .nw-resizable__handle--gap:focus-visible {
+    border-radius: var(--nw-radius-track);
+    outline-offset: calc(var(--nw-focus-width) * -1);
+  }
+  .nw-resizable__handle--gap[data-separator='disabled'] {
+    background: transparent;
+  }
+  .nw-resizable__handle--gap[data-separator='disabled']::before {
+    opacity: 0.2;
+  }
+
+  .nw-resizable__handle.is-collapsed {
+    width: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .nw-resizable__handle.is-collapsed[aria-orientation='horizontal'] {
+    width: 100%;
+    height: 0;
   }
 
   .nw-resizable__grip {
