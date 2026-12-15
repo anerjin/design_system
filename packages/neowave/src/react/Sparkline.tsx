@@ -60,7 +60,10 @@ export interface SparklineProps extends React.HTMLAttributes<HTMLDivElement> {
    * @default 'bottom'
    */
   align?: SparklineAlign;
-  /** 막대 아래 이름(요일 · 시간). 막대와 같은 칸에 놓인다 */
+  /**
+   * 그림 아래 이름(요일 · 시간). 막대는 같은 칸에, 선 · 면은 그 값의 점 바로 아래에 놓인다.
+   * 선 · 면은 양 끝 이름이 들어가게 좌우를 0.75rem씩 들인다(CSS `--nw-sparkline-inset`으로 바꾼다)
+   */
   labels?: readonly React.ReactNode[];
   /** 그림 전체의 설명(스크린리더). 예: "최근 7일 방문 수, 마지막 1,240" */
   label?: string;
@@ -81,6 +84,7 @@ const PAD = 6; // % of the height kept free above and below the line, so the str
  * ```tsx
  * <Sparkline values={[12, 18, 15, 22, 30]} label="최근 5일 매출" />
  * <Sparkline variant="bar" values={hours} highlight={today} labels={['월', '화', '수', '목', '금', '토', '일']} />
+ * <Sparkline values={temps} highlight={0} labels={['지금', '13시', '14시', '15시']} />
  * <Sparkline variant="bar" align="center" values={levels} min={0} max={1} color="primary" />
  * ```
  */
@@ -113,6 +117,8 @@ export const Sparkline = forwardRef<HTMLDivElement, SparklineProps>(
     const high = max ?? (count ? Math.max(...finite) : 1);
     const span = high - low || 1;
     const level = (value: number) => Math.min(Math.max((value - low) / span, 0), 1);
+    const across = (index: number) => (count === 1 ? 50 : (index / (count - 1)) * 100);
+    const named = count > 0 && labels !== undefined && labels.length > 0;
 
     let graphic: React.ReactNode = null;
     if (isBar) {
@@ -130,7 +136,7 @@ export const Sparkline = forwardRef<HTMLDivElement, SparklineProps>(
       );
     } else if (count) {
       const points = finite.map((value, index) => ({
-        x: count === 1 ? 50 : (index / (count - 1)) * 100,
+        x: across(index),
         y: PAD + (100 - PAD * 2) * (1 - level(value)),
       }));
       const line = points.map((point, index) => `${index ? 'L' : 'M'}${point.x.toFixed(2)} ${point.y.toFixed(2)}`).join(' ');
@@ -163,7 +169,14 @@ export const Sparkline = forwardRef<HTMLDivElement, SparklineProps>(
     return (
       <div
         ref={ref}
-        className={cx('nw-sparkline', VARIANT[variant], isBar && ALIGN[align], color && COLOR[color], className)}
+        className={cx(
+          'nw-sparkline',
+          VARIANT[variant],
+          isBar && ALIGN[align],
+          named && 'nw-sparkline--named',
+          color && COLOR[color],
+          className,
+        )}
         role="img"
         aria-label={ariaLabel ?? label ?? '추이'}
         style={
@@ -177,10 +190,15 @@ export const Sparkline = forwardRef<HTMLDivElement, SparklineProps>(
         {...props}
       >
         <div className="nw-sparkline__plot">{graphic}</div>
-        {isBar && labels && labels.length > 0 && (
+        {named && (
           <div className="nw-sparkline__labels" aria-hidden="true">
             {finite.map((_, index) => (
-              <span key={index} className="nw-sparkline__label" data-highlight={highlight === index ? '' : undefined}>
+              <span
+                key={index}
+                className="nw-sparkline__label"
+                data-highlight={highlight === index ? '' : undefined}
+                style={isBar ? undefined : ({ '--_x': across(index) } as React.CSSProperties)}
+              >
                 {labels[index]}
               </span>
             ))}

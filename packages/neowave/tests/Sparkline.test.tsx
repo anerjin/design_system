@@ -50,4 +50,15 @@ describe('Sparkline', () => {
     expect(container.querySelector('svg')).toBeNull();
     expect(screen.getByRole('img', { name: '추이' })).toBeTruthy();
   });
+
+  it('선의 이름은 그 값의 점과 같은 x에 놓이고, 이름이 없으면 줄도 없다', () => {
+    const { container, rerender } = render(<Sparkline values={[1, 2, 3]} highlight={0} labels={['지금', '1시', '2시']} />);
+    const names = [...container.querySelectorAll<HTMLElement>('.nw-sparkline__label')];
+    expect(names.map((name) => name.style.getPropertyValue('--_x'))).toEqual(['0', '50', '100']);
+    expect(names[0].hasAttribute('data-highlight')).toBe(true);
+    expect((container.firstElementChild as HTMLElement).className).toContain('nw-sparkline--named');
+    rerender(<Sparkline values={[1, 2, 3]} />);
+    expect(container.querySelector('.nw-sparkline__labels')).toBeNull();
+    expect((container.firstElementChild as HTMLElement).className).not.toContain('nw-sparkline--named');
+  });
 });

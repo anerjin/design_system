@@ -12,7 +12,9 @@
  *     .nw-sparkline__marker        강조 · 마지막 값의 점(--_x · --_y는 0~100)
  *     .nw-sparkline__bars          막대 칸(값마다 한 열)
  *       .nw-sparkline__bar         높이 = --_level × 100%. [data-highlight] = 꽉 찬 색, 나머지는 옅게
- *   .nw-sparkline__labels          막대 아래 이름 줄(같은 열). [data-highlight] = 진한 글자
+ *     --named                      이름 줄이 있다. 선 · 면은 양 끝 이름 자리만큼 좌우를 들인다(--nw-sparkline-inset, 0.75rem)
+ *   .nw-sparkline__labels          그림 아래 이름 줄. 막대는 같은 열, 선 · 면은 점의 x(--_x)에 가운데로.
+ *                                  [data-highlight] = 진한 글자
  *
  * Motion: 처음 그려질 때 선이 왼쪽에서 오른쪽으로 그어지고(clip-path, --nw-transition-slow) 끝 점이 튀어나오며
  * (nw-pop, --nw-spring-bounce), 막대는 바닥에서 자란다(@starting-style height 0). 값이 바뀌면 선 모양(d)과
@@ -159,6 +161,22 @@
     overflow: hidden;
     white-space: nowrap;
     transition: color var(--nw-transition-fast);
+  }
+  /* Line · area: the points run edge to edge, so each name is centred on its point's x (a % of the same
+   * width) and the whole chart steps in to leave room for the outer halves of the first and last names. */
+  .nw-sparkline--named:is(.nw-sparkline--line, .nw-sparkline--area) {
+    padding-inline: var(--nw-sparkline-inset, 0.75rem);
+  }
+  :is(.nw-sparkline--line, .nw-sparkline--area) > .nw-sparkline__labels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :is(.nw-sparkline--line, .nw-sparkline--area) > .nw-sparkline__labels > .nw-sparkline__label {
+    position: relative;
+    left: calc(var(--_x, 0) * 1%);
+    grid-area: 1 / 1;
+    justify-self: start;
+    overflow: visible;
+    translate: -50% 0;
   }
   .nw-sparkline__label[data-highlight] {
     color: var(--nw-ink);

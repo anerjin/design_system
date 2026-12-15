@@ -27,7 +27,7 @@ const meta: Meta<typeof Sparkline> = {
         { name: 'highlight', type: 'number', description: '강조할 값(막대는 나머지가 옅어짐, 선은 점)' },
         { name: 'marker', type: 'boolean', defaultValue: 'true', description: '선 끝 점' },
         { name: 'align', type: 'bottom | center', defaultValue: 'bottom', description: 'center = 파형' },
-        { name: 'labels', type: 'ReactNode[]', description: '막대 아래 이름' },
+        { name: 'labels', type: 'ReactNode[]', description: '그림 아래 이름. 막대는 같은 칸, 선 · 면은 점 바로 아래' },
         { name: 'label', type: 'string', description: '그림 설명(스크린리더)' },
       ],
     },
@@ -81,6 +81,22 @@ export const Bars: Story = {
         labels={DAYS}
         height="4rem"
         label="요일별 사용 시간, 목요일 5.4시간"
+      />
+    </div>
+  ),
+};
+
+/** 선 아래 이름 — 이름이 그 값의 점 바로 아래에 놓인다. 지금(첫 값)을 강조한다 */
+export const LineLabels: Story = {
+  render: () => (
+    <div style={{ width: 260 }}>
+      <Sparkline
+        values={[24, 24, 25, 24, 22, 20, 19]}
+        highlight={0}
+        labels={['지금', '12시', '13시', '14시', '15시', '16시', '17시']}
+        color="primary"
+        height="3rem"
+        label="앞으로 7시간 기온, 지금 24도에서 19도까지"
       />
     </div>
   ),
