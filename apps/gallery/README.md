@@ -15,6 +15,7 @@ npm run gallery
 기본 주소: http://localhost:5180/
 
 - `#/` 또는 `#/modules`: 전체 화면 너비를 사용하는 반응형 모듈 그리드
+- `#/widgets`: 홈 화면 위젯 30종(시간 · 날씨 · 건강 · 미디어 · 기기 · 생활). 아래 "위젯" 절
 - `#/layout?layout=NW-L-…`: 화면 하나 전체를 채우는 레이아웃 19종(인증·대시보드·업무 앱·에디터·콘텐츠·커머스·시스템). 목록과 추가 규칙은 `src/layouts/README.md`
 - `#/components`: 실제 컴포넌트 미리보기, 검색 및 카테고리 필터
 - `#/docs`: 설치, 개발 환경, 테마
@@ -93,6 +94,19 @@ Menu의 공통 디자인은 `packages/neowave/src/styles/menu.css`에서 관리�
 
 Indicator 예제는 프라임 숫자 배지, 9방향 배치 비교, 무채색 아바타와 상태 점,
 버튼 배지로 구성합니다. 배지 경계와 아바타 위치 보정은 `styles/examples.css`에서 관리합니다.
+
+## 위젯 — `#/widgets`
+
+상단 **위젯** 탭은 홈 화면에 놓는 타일 한 장 분량의 위젯(`NW-W-*`)을 분류별 격자로 모두 보여 줍니다. 시계는 흐르고 시세 · 심박은
+움직이며, 누르고 끌면 바로 반응합니다. 아이디어는 [Doto UI](https://doto-ui.ahmadraza.cv/)(MIT)의 위젯에서 가져왔고, 코드와 모양은
+NEOWAVE core(DotMatrix · Sparkline · RadialProgress …)와 토큰으로 새로 만들었습니다.
+
+- 목록 `src/widgets/catalog.ts`, 페이지 `src/pages/Widgets.tsx`(분류 머리 · `?widget=NW-W-…`로 내려가기)
+- 위젯 `src/widgets/<Name>Widget.tsx` + `wg-<id>.css`(클래스는 `wg-<id>-` 접두사)
+- 틀 `src/widgets/WidgetFrame.tsx` — 정사각형 타일(넓으면 2 : 1) 안쪽이 size container `widget`, 위젯은 cqi · cqb로 크기를 맞춘다
+- 공용 `src/widgets/widget-parts.tsx`(WidgetHead · WidgetDial · 화면에 보일 때만 도는 useWidgetNow · useWidgetInterval · useWidgetFrame) · `src/widgets/widgets.css`
+
+만드는 법은 `.claude/skills/neowave-design/references/widget.md`.
 
 ## 모바일 — `#/mobile`
 
