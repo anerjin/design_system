@@ -1,5 +1,5 @@
 import './file-parts.css';
-import { useId, useRef, useState, type FormEvent } from 'react';
+import { useId, useRef, useState, type ComponentPropsWithoutRef, type CSSProperties, type FormEvent } from 'react';
 import { Alert, Button, Icon, IconTile, Input, Join, Label, Modal, Progress, Select } from '@neowave/core';
 import { FILE_ICON, fileKindOf, fileNameError, stemEnd, type FileKind, type FileSort, type FileSortKey } from '../shared/files';
 import { fileSize } from '../shared/format';
@@ -23,6 +23,31 @@ export function FileViewToggle({ view, onChange }: { view: FileView; onChange: (
         <Icon name="layout-grid" size={16} />
       </Button>
     </Join>
+  );
+}
+
+export interface FileTileProps extends ComponentPropsWithoutRef<'li'> {
+  /** 몇 번째 칸 — 차례로 떠오른다 */
+  index: number;
+  /** 고른 칸 */
+  selected?: boolean;
+  /** 방금 생긴 칸 — 한 번 반짝인다 */
+  fresh?: boolean;
+}
+
+/**
+ * 격자의 한 칸 틀 — 테두리 · 고른 표시 · 반짝임 · 포커스 링. 안의 배치와 체크 자리는 화면마다 정한다.
+ * 칸을 대표하는 버튼에 `data-tile-open`을 주면 포커스 링이 칸 전체에 둘린다.
+ */
+export function FileTile({ index, selected, fresh, className, style, ...props }: FileTileProps) {
+  return (
+    <li
+      className={['file-parts-tile', className].filter(Boolean).join(' ')}
+      data-selected={selected || undefined}
+      data-fresh={fresh || undefined}
+      style={{ '--i': Math.min(index, 12), ...style } as CSSProperties}
+      {...props}
+    />
   );
 }
 

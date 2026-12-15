@@ -226,48 +226,14 @@
 .drive-tiles {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 168px), 1fr));
 }
-.drive-folder,
-.drive-tile {
-  position: relative;
-  min-width: 0;
-  border: var(--nw-border-width) solid var(--nw-line);
-  border-radius: var(--nw-radius-md);
-  background: var(--nw-card);
-  transition:
-    border-color var(--nw-transition-fast),
-    background-color var(--nw-transition-fast),
-    opacity var(--nw-transition-fast);
-  animation: nw-rise-in var(--nw-duration-slow) var(--nw-ease-out) calc(var(--i) * var(--nw-stagger)) backwards;
-}
+/* 칸의 틀(테두리 · 고른 표시 · 반짝임 · 포커스 링)은 file-parts의 FileTile */
 .drive-tile {
   overflow: hidden;
-}
-.drive-folder:hover,
-.drive-tile:hover {
-  border-color: var(--nw-line-strong);
-}
-.drive-folder[data-selected],
-.drive-tile[data-selected] {
-  border-color: var(--nw-selected);
-  background: var(--nw-selected-soft);
-}
-.drive-folder[data-fresh],
-.drive-tile[data-fresh] {
-  --nw-flash: var(--nw-accent-glow);
-  animation:
-    nw-rise-in var(--nw-duration-slow) var(--nw-ease-out) backwards,
-    nw-flash 1.6s var(--nw-ease-out);
 }
 .drive-folder[data-moving],
 .drive-tile[data-moving],
 .drive-row-moving {
   opacity: 0.45;
-}
-/* 이름 버튼이 칸을 대표한다 — 포커스 링은 칸에 두른다 */
-.drive-folder:has([data-drive-open]:focus-visible),
-.drive-tile:has([data-drive-open]:focus-visible) {
-  outline: var(--nw-focus-width) solid var(--nw-focus-color);
-  outline-offset: var(--nw-focus-offset);
 }
 .drive-tile > .drive-tile-art {
   height: auto;

@@ -3,7 +3,6 @@
  * 칸마다 이름 버튼 하나가 포커스를 받고(한 탭 정지, 화살표로 오간다), 누르기 · 끌기 · 메뉴는 목록 전체에서 받는다(DriveLayout).
  * 표는 core Table, 격자는 폴더 칸과 파일 타일 두 구역이다.
  */
-import { type CSSProperties } from 'react';
 import {
   Avatar,
   AvatarLabel,
@@ -23,7 +22,7 @@ import {
 } from '@neowave/core';
 import { FILE_ICON, FILE_KIND_LABEL, compareFiles, fileDate, openMenuAt, pathTo, type FileSort, type FileSortKey } from '../shared/files';
 import { fileSize } from '../shared/format';
-import type { FileView } from '../modules/file-parts';
+import { FileTile, type FileView } from '../modules/file-parts';
 import { personLabel, personOf } from './drive-data';
 import { DRIVE_NAME, ME, canEdit, membersOf, rootOf, type DriveEntry, type DrivePlace } from './drive-model';
 import { DriveThumb } from './drive-preview';
@@ -158,6 +157,7 @@ export function DriveFiles(props: DriveFilesProps) {
       type="button"
       className={className}
       data-drive-open=""
+      data-tile-open=""
       tabIndex={entry.id === tabStop ? 0 : -1}
       title={entry.name}
       aria-label={[
@@ -264,14 +264,14 @@ export function DriveFiles(props: DriveFilesProps) {
     const checked = picked.includes(entry.id);
     const folder = entry.kind === 'folder';
     return (
-      <li
+      <FileTile
         key={entry.id}
+        index={index}
+        selected={checked}
+        fresh={fresh.includes(entry.id)}
         className={folder ? 'drive-folder' : 'drive-tile'}
         {...state(entry)}
-        data-selected={checked || undefined}
-        data-fresh={fresh.includes(entry.id) || undefined}
         data-moving={moving.includes(entry.id) || undefined}
-        style={{ '--i': Math.min(index, 12) } as CSSProperties}
       >
         {!folder && <DriveThumb entry={entry} className="drive-tile-art" />}
         <span className="drive-tile-foot">
@@ -291,7 +291,7 @@ export function DriveFiles(props: DriveFilesProps) {
           aria-label={`${entry.name} 선택`}
           onChange={() => onPicked(checked ? picked.filter((id) => id !== entry.id) : [...picked, entry.id])}
         />
-      </li>
+      </FileTile>
     );
   };
   const folders = entries.filter((entry) => entry.kind === 'folder');

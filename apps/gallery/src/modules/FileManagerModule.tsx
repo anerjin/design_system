@@ -4,7 +4,6 @@ import {
   useRef,
   useState,
   type ChangeEvent,
-  type CSSProperties,
   type MouseEvent as ReactMouseEvent,
 } from 'react';
 import {
@@ -52,7 +51,7 @@ import { fileSize } from '../shared/format';
 import { newId } from '../shared/ids';
 import { useElementWidth } from '../shared/size';
 import { useUploads, type Upload } from '../shared/upload';
-import { FileNameDialog, FileSortControl, FileUploads, FileViewToggle, type FileNameRequest, type FileView } from './file-parts';
+import { FileNameDialog, FileSortControl, FileTile, FileUploads, FileViewToggle, type FileNameRequest, type FileView } from './file-parts';
 
 /* ---- Data ------------------------------------------------------------ */
 
@@ -519,23 +518,27 @@ export function FileManagerModule() {
                 {sortedItems.map((item, index) => {
                   const checked = selected.includes(item.id);
                   return (
-                    <li
+                    <FileTile
                       key={item.id}
+                      index={index}
+                      selected={checked}
+                      fresh={fresh.includes(item.id)}
                       className="file-manager-tile"
                       data-file-id={item.id}
-                      data-selected={checked || undefined}
-                      data-fresh={fresh.includes(item.id) || undefined}
-                      style={{ '--i': index } as CSSProperties}
                     >
                       <button
                         type="button"
                         className="file-manager-tile-open"
+                        data-tile-open=""
                         aria-label={`${item.name}, ${FILE_KIND_LABEL[item.kind]}${item.kind === 'folder' ? ' 열기' : ''}`}
                         onClick={() => open(item)}
                       >
-                        <span className="file-manager-thumb" data-kind={item.kind} aria-hidden="true">
-                          <Icon name={FILE_ICON[item.kind]} size={28} />
-                        </span>
+                        <IconTile
+                          name={FILE_ICON[item.kind]}
+                          size="xl"
+                          category={item.kind === 'folder' ? 2 : undefined}
+                          className="file-manager-tile-icon"
+                        />
                         <span className="file-manager-tile-name">{item.name}</span>
                         <span className="module-small">
                           {item.kind === 'folder' ? `항목 ${childCount(item.id)}개` : fileSize(item.size)}
@@ -563,7 +566,7 @@ export function FileManagerModule() {
                       >
                         <Icon name="ellipsis-vertical" size={14} />
                       </Button>
-                    </li>
+                    </FileTile>
                   );
                 })}
               </ul>

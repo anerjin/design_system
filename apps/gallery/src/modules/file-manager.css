@@ -112,11 +112,6 @@
   display: grid;
   min-width: 0;
 }
-/* 폴더는 분류색 2 — 파일과 종류를 가른다(파일은 회색 그대로). 목록 줄의 타일은 IconTile category={2} */
-.file-manager-thumb[data-kind='folder'] {
-  background: var(--nw-cat-2-soft);
-  color: var(--nw-cat-2-strong);
-}
 .file-manager-open {
   justify-self: start;
   max-width: 100%;
@@ -154,30 +149,7 @@
   padding: 0;
   list-style: none;
 }
-.file-manager-tile {
-  position: relative;
-  min-width: 0;
-  border: var(--nw-border-width) solid var(--nw-line);
-  border-radius: var(--nw-radius-md);
-  background: var(--nw-card);
-  animation: nw-rise-in var(--nw-duration-slow) var(--nw-ease-out) backwards;
-  animation-delay: calc(var(--i) * var(--nw-stagger));
-  transition:
-    border-color var(--nw-transition-fast),
-    background-color var(--nw-transition-fast),
-    box-shadow var(--nw-transition-fast),
-    translate var(--nw-transition-base);
-}
-.file-manager-tile[data-selected] {
-  border-color: var(--nw-ink-muted);
-  background: var(--nw-accent-soft);
-}
-.file-manager-tile[data-fresh] {
-  --nw-flash: var(--nw-accent-glow);
-  animation:
-    nw-rise-in var(--nw-duration-slow) var(--nw-ease-out) backwards,
-    nw-flash 1.6s var(--nw-ease-out);
-}
+/* 칸의 틀(테두리 · 고른 표시 · 반짝임 · 포커스 링)은 file-parts의 FileTile */
 .file-manager-tile-open {
   display: grid;
   justify-items: center;
@@ -192,19 +164,8 @@
   text-align: center;
   cursor: pointer;
 }
-.file-manager-tile-open:focus-visible {
-  outline: none;
-  box-shadow: var(--nw-focus-ring);
-}
-.file-manager-thumb {
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
+.file-manager-tile-icon {
   margin-bottom: 6px;
-  border-radius: var(--nw-radius-md);
-  background: var(--nw-elevated);
-  color: var(--nw-ink-muted);
   transition: scale var(--nw-spring-pop);
 }
 .file-manager-tile-name {
@@ -212,7 +173,7 @@
   max-width: 100%;
   overflow: hidden;
   font-size: var(--nw-control-fs-sm);
-  font-weight: 500;
+  font-weight: var(--nw-weight-medium);
   overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -233,11 +194,10 @@
 }
 @media (hover: hover) and (pointer: fine) {
   .file-manager-tile:hover {
-    border-color: var(--nw-line-strong);
     box-shadow: var(--nw-shadow-sm);
     translate: 0 calc(var(--nw-motion) * -2px);
   }
-  .file-manager-tile:hover .file-manager-thumb {
+  .file-manager-tile:hover .file-manager-tile-icon {
     scale: calc(1 + var(--nw-motion) * 0.05);
   }
   /* Selection and menu controls appear on hover / focus (always visible on touch) */
