@@ -62,4 +62,24 @@ describe('DotMatrix', () => {
     fireEvent.keyDown(below, { key: 'End' });
     expect(document.activeElement).toBe(screen.getByRole('button', { name: '칸 3' }));
   });
+
+  it('행 · 열 이름을 순서와 함께 놓고, 넘치는 이름은 버린다', () => {
+    const { container } = render(
+      <DotMatrix cols={2} values={[0, 1, 1, 0]} rowLabels={['오전', '오후', '밤']} colLabels={['월', '화']} label="판" />,
+    );
+    const rows = container.querySelectorAll<HTMLElement>('.nw-dot-matrix__rows > span');
+    expect([...rows].map((row) => row.textContent)).toEqual(['오전', '오후']); // 두 행뿐
+    expect(rows[1].style.getPropertyValue('--i')).toBe('1');
+    expect(container.querySelector('.nw-dot-matrix__cols')?.textContent).toBe('월화');
+    expect(container.querySelector('.nw-dot-matrix__cols')?.getAttribute('aria-hidden')).toBe('true');
+    expect((container.firstElementChild as HTMLElement).style.getPropertyValue('--_rows')).toBe('2');
+  });
+
+  it('editable: 칸 이름은 행 · 열 이름을 쓰고, 글이 아니면 번호로 읽는다', () => {
+    render(
+      <DotMatrix cols={2} values={[0, 0, 0, 0]} editable rowLabels={['오전', '오후']} colLabels={['월', <strong key="t">화</strong>]} />,
+    );
+    expect(screen.getByRole('button', { name: '오후 월' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: '오전 2열' })).toBeTruthy();
+  });
 });

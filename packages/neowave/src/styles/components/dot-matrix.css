@@ -1,13 +1,16 @@
 /* NEOWAVE DotMatrix — 점을 격자로 늘어놓은 LED 판
  *
- *   .nw-dot-matrix                 grid; --_cols(열 수)는 인라인 변수
+ *   .nw-dot-matrix                 루트 — 행 이름 | 점 격자 / 열 이름. --_cols · --_rows(열 · 행 수)는 인라인 변수
  *     --xs | --sm | --md | --lg    점 지름 6 · 8 · 12 · 16px (간격은 지름의 절반)
- *     --fluid                      열이 부모 폭을 나눠 가져 점이 칸을 채운다
+ *     --fluid                      열이 루트 폭(기본 100%)을 나눠 가져 점이 칸을 채운다
  *     --circle | --square          점 모양
  *     --neutral … --error          켜진 점 색(로컬 변수 --_tone만 바꾼다). 기본은 글자색
  *     style="--_tone: …"           fill prop(분류색 등)이 색 수정자를 이긴다
  *     --glow                       켜진 점 둘레 번짐
  *     --editable                   칸이 버튼(칠하는 판), touch-action: none
+ *   .nw-dot-matrix__grid           점 격자
+ *   .nw-dot-matrix__rows           왼쪽 행 이름(rowLabels) — 이름마다 --i, 그 행 점의 가운데 높이에 놓인다
+ *   .nw-dot-matrix__cols           아래 열 이름(colLabels) — 그 열 점의 가운데에 놓인다
  *   .nw-dot-matrix__dot            span(읽기) | button(편집)
  *     --_v                         밝기 0~1 — 꺼진 회색(--nw-track)과 --_tone을 섞는다
  *     --_order                     행 + 열: 처음 켜지는 순서(대각선)
@@ -16,7 +19,8 @@
  *
  * Motion: 처음 그려질 때 점이 왼쪽 위에서 대각선으로 켜진다(nw-dot-matrix-in, 작은 scale에서 --nw-spring-pop 크기로,
  * 지연 = --_order × stagger의 절반). 값이 바뀌면 색이 --nw-transition-fast로 이어지고, 강조 칸은 스프링으로 커진다.
- * 편집 판의 칸은 누를 때 줄어든다(--nw-spring-press). Reduced motion: scale 차이가 0이라 색 전환만 남는다.
+ * 편집 판의 칸은 누를 때 줄어든다(--nw-spring-press). 이름은 페이드로 들어온다(nw-fade-in).
+ * Reduced motion: scale 차이가 0이라 색 전환과 페이드만 남는다.
  */
 @keyframes nw-dot-matrix-in {
   from {
@@ -30,12 +34,18 @@
     --_tone: var(--nw-ink);
     --_off: var(--nw-track);
     --_dot: 0.5rem;
-    --_gap: calc(var(--_dot) * 0.5);
+    --_r: 0.5; /* gap ÷ dot */
 
     display: inline-grid;
-    grid-template-columns: repeat(var(--_cols, 8), var(--_dot));
-    gap: var(--_gap);
+    grid-template-columns: max-content max-content;
+    grid-template-rows: max-content max-content;
     vertical-align: middle;
+  }
+  .nw-dot-matrix__grid {
+    display: grid;
+    grid-area: 1 / 2;
+    grid-template-columns: repeat(var(--_cols, 8), var(--_dot));
+    gap: calc(var(--_dot) * var(--_r));
   }
 
   .nw-dot-matrix--xs {
@@ -47,20 +57,75 @@
   .nw-dot-matrix--lg {
     --_dot: 1rem;
   }
-  /* The columns share the parent's width; each dot is a square cell of that column.
-   * --_r = gap ÷ dot. --_g is that gap as a share of the width (the same in column-gap and in the
-   * root's margin, both measured against the parent width). Rows are spaced by the dots' own
-   * margin (a grid item's % margin is measured against its column), and the root's negative
-   * end margin takes back the last row's. */
+  /* The columns share the grid's width; each dot is a square cell of that column.
+   * --_g is the gap as a share of that width (the same in column-gap and in the grid's margin, both
+   * measured against the grid's own area in the root — so the root can be any width). Rows are spaced
+   * by the dots' own margin (a grid item's % margin is measured against its column), and the grid's
+   * negative end margin takes back the last row's. */
   .nw-dot-matrix--fluid {
     --_r: 0.45;
-    --_g: calc(100% * var(--_r) / (var(--_cols, 8) + (var(--_cols, 8) - 1) * var(--_r)));
+
     display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    width: 100%;
+  }
+  .nw-dot-matrix--fluid > .nw-dot-matrix__grid {
+    --_g: calc(100% * var(--_r) / (var(--_cols, 8) + (var(--_cols, 8) - 1) * var(--_r)));
+
     grid-template-columns: repeat(var(--_cols, 8), minmax(0, 1fr));
     column-gap: var(--_g);
     row-gap: 0;
-    width: 100%;
     margin-block-end: calc(var(--_g) * -1);
+  }
+
+  /* ---- Row · column names ---------------------------------------------
+   * Names overlap in one cell and each is moved to the centre of its dot: n dots and n − 1 gaps of
+   * --_r dots make the side, so dot i sits at (i × (1 + r) + ½) ÷ (n + (n − 1) × r). The box never
+   * stretches the side it runs along (0, then at least 100% of the grid's) — a 12px name next to
+   * 6px dots overlaps its neighbour instead of pushing the dots apart. */
+  .nw-dot-matrix__rows,
+  .nw-dot-matrix__cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    color: var(--nw-ink-muted);
+    font-size: var(--nw-text-xs);
+    line-height: 1;
+    white-space: nowrap;
+    animation: nw-fade-in var(--nw-transition-base) backwards;
+  }
+  .nw-dot-matrix__rows {
+    grid-area: 1 / 1;
+    grid-template-columns: max-content;
+    height: 0;
+    min-height: 100%;
+    margin-inline-end: 0.5rem;
+  }
+  .nw-dot-matrix__cols {
+    grid-area: 2 / 2;
+    width: 0;
+    min-width: 100%;
+    margin-block-start: 0.5rem;
+  }
+  .nw-dot-matrix__name {
+    --_at: calc(100% * (var(--i, 0) * (1 + var(--_r)) + 0.5) / (var(--_n, 1) + (var(--_n, 1) - 1) * var(--_r)));
+
+    position: relative;
+    grid-area: 1 / 1;
+    place-self: start;
+  }
+  .nw-dot-matrix__rows > .nw-dot-matrix__name {
+    --_n: var(--_rows, 1);
+
+    top: var(--_at);
+    translate: 0 -50%;
+  }
+  .nw-dot-matrix__cols > .nw-dot-matrix__name {
+    --_n: var(--_cols, 8);
+
+    left: var(--_at);
+    text-align: center;
+    translate: -50% 0;
   }
 
   /* ---- Colors --------------------------------------------------------- */

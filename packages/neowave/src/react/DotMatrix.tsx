@@ -41,7 +41,7 @@ export interface DotMatrixProps extends Omit<React.HTMLAttributes<HTMLDivElement
   /** 역할 이름이 아닌 CSS 색(`var(--nw-cat-2)` …). `color`보다 앞선다. 꺼진 점은 그대로 회색 */
   fill?: string;
   /**
-   * 점 크기 6 · 8 · 12 · 16px. `fluid`는 부모 폭을 열 수로 나눠 점이 칸을 채운다
+   * 점 크기 6 · 8 · 12 · 16px. `fluid`는 부모 폭을 열 수로 나눠 점이 칸을 채운다(부모보다 좁게 쓰려면 CSS `width`)
    * @default 'sm'
    */
   size?: DotMatrixSize;
@@ -56,11 +56,22 @@ export interface DotMatrixProps extends Omit<React.HTMLAttributes<HTMLDivElement
   editable?: boolean;
   /** 칠한 뒤의 값 전체 */
   onValuesChange?: (values: number[]) => void;
+  /** 행 이름(시간대 · 항목) — 왼쪽, 그 행 점의 가운데 높이에 놓인다. 12px 글이라 점이 `md`보다 작으면 겹친다 */
+  rowLabels?: readonly React.ReactNode[];
+  /** 열 이름(요일 · 시각) — 아래, 그 열 점의 가운데에 놓인다. 몇 개만 이름을 붙이려면 나머지를 빈 글로 둔다 */
+  colLabels?: readonly React.ReactNode[];
   /** 판 전체의 이름(스크린리더). 읽기 전용이면 그림 하나로 읽힌다 */
   label?: string;
-  /** 칸 하나의 이름(편집할 때). 기본 "3행 5열" */
+  /** 칸 하나의 이름(편집할 때). 기본 "3행 5열" — `rowLabels` · `colLabels`가 글이면 그 이름("오후 목") */
   cellLabel?: (index: number, value: number) => string;
 }
+
+const names = (labels: readonly React.ReactNode[], count: number) =>
+  Array.from({ length: Math.min(labels.length, count) }, (_, index) => (
+    <span key={index} className="nw-dot-matrix__name" style={{ '--i': index } as React.CSSProperties}>
+      {labels[index]}
+    </span>
+  ));
 
 const clamp01 = (value: number) => (Number.isFinite(value) ? Math.min(Math.max(value, 0), 1) : 0);
 
@@ -76,6 +87,7 @@ const clamp01 = (value: number) => (Number.isFinite(value) ? Math.min(Math.max(v
  * @example
  * ```tsx
  * <DotMatrix cols={7} values={hours} marks={[today]} label="이번 주 집중 시간" />
+ * <DotMatrix cols={7} values={hours} rowLabels={['오전', '오후', '밤']} colLabels={['월', '화', '수', '목', '금', '토', '일']} />
  * <DotMatrix cols={11} values={pixels} editable onValuesChange={setPixels} glow color="primary" />
  * ```
  */
@@ -92,6 +104,8 @@ export const DotMatrix = forwardRef<HTMLDivElement, DotMatrixProps>(
       glow = false,
       editable = false,
       onValuesChange,
+      rowLabels,
+      colLabels,
       label,
       cellLabel,
       className,
@@ -144,6 +158,14 @@ export const DotMatrix = forwardRef<HTMLDivElement, DotMatrixProps>(
       }
     };
 
+    const cellName = (index: number) => {
+      const row = Math.floor(index / columns);
+      const col = index % columns;
+      const rowName = rowLabels?.[row];
+      const colName = colLabels?.[col];
+      return `${typeof rowName === 'string' && rowName ? rowName : `${row + 1}행`} ${typeof colName === 'string' && colName ? colName : `${col + 1}열`}`;
+    };
+
     const dots = values.map((raw, index) => {
       const value = clamp01(raw);
       const dotStyle = {
@@ -166,9 +188,7 @@ export const DotMatrix = forwardRef<HTMLDivElement, DotMatrixProps>(
           style={dotStyle}
           tabIndex={index === Math.min(focusIndex, values.length - 1) ? 0 : -1}
           aria-pressed={value > 0}
-          aria-label={
-            cellLabel ? cellLabel(index, value) : `${Math.floor(index / columns) + 1}행 ${(index % columns) + 1}열`
-          }
+          aria-label={cellLabel ? cellLabel(index, value) : cellName(index)}
           onFocus={() => setFocusIndex(index)}
           onPointerDown={(event) => {
             if (event.button > 0) return; // main button (jsdom leaves it undefined)
@@ -245,7 +265,17 @@ export const DotMatrix = forwardRef<HTMLDivElement, DotMatrixProps>(
         }}
         {...props}
       >
-        {dots}
+        {rowLabels && rowLabels.length > 0 && (
+          <div className="nw-dot-matrix__rows" aria-hidden="true">
+            {names(rowLabels, rows)}
+          </div>
+        )}
+        <div className="nw-dot-matrix__grid">{dots}</div>
+        {colLabels && colLabels.length > 0 && (
+          <div className="nw-dot-matrix__cols" aria-hidden="true">
+            {names(colLabels, columns)}
+          </div>
+        )}
       </div>
     );
   },

@@ -50,8 +50,10 @@ const meta: Meta<typeof DotMatrix> = {
         { name: 'glow', type: 'boolean', defaultValue: 'false', description: '켜진 점 둘레 번짐' },
         { name: 'editable', type: 'boolean', defaultValue: 'false', description: '끌어서 칠하는 판' },
         { name: 'onValuesChange', type: '(values: number[]) => void' },
+        { name: 'rowLabels', type: 'ReactNode[]', description: '왼쪽 행 이름 — 그 행 점의 가운데 높이' },
+        { name: 'colLabels', type: 'ReactNode[]', description: '아래 열 이름 — 그 열 점의 가운데' },
         { name: 'label', type: 'string', description: '판 전체의 이름(스크린리더)' },
-        { name: 'cellLabel', type: '(index, value) => string', description: '편집할 때 칸 이름' },
+        { name: 'cellLabel', type: '(index, value) => string', description: '편집할 때 칸 이름. 기본은 행 · 열 이름, 없으면 "3행 5열"' },
       ],
     },
   },
@@ -65,6 +67,23 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   render: () => (
     <DotMatrix cols={7} values={FOCUS} marks={[17]} size="md" label="이번 주 집중 시간, 목요일 오후가 지금" />
+  ),
+};
+
+/** 행 · 열 이름 — 이름이 점의 가운데에 맞는다. 오늘은 진한 글자로 */
+export const Labels: Story = {
+  render: () => (
+    <div style={{ width: 280 }}>
+      <DotMatrix
+        cols={7}
+        size="fluid"
+        values={FOCUS}
+        marks={[17]}
+        rowLabels={['오전', '점심', '오후', '저녁', '밤']}
+        colLabels={['월', '화', '수', <strong key="today">목</strong>, '금', '토', '일']}
+        label="이번 주 집중 시간, 목요일 오후가 지금"
+      />
+    </div>
   ),
 };
 
