@@ -53,7 +53,8 @@
 | 카드 | `Card`(`Card.Header/Body/Footer/Title`) · 겹친 카드 `Stack` · 구분선 `Divider` |
 | 인증 코드(OTP) 칸 | `CodeInput` (자리 수 `length`, 붙여넣기·자동 완성, 틀리면 흔들림) — 칸을 직접 늘어놓지 않는다 |
 | 단계 폼 본문(다음·이전으로 미끄러짐, 높이 따라감) | `StepPanel` (`step` 키, 방향 추론, 바뀐 단계의 제목으로 포커스) — 모듈마다 방향 상태를 만들지 않는다 |
-| 고르는 카드(퀴즈 보기처럼 줄 전체가 누르는 자리) | 이름표 없는 `Radio`/`Checkbox`(맨 input)를 화면의 `<label>` 카드가 감싼다 — core 안쪽 클래스(`.nw-radio-label`)를 덮어쓰지 않는다(`QuizModule`) |
+| 고르는 줄 — 라디오 · 체크박스를 품고 줄 전체가 누르는 자리(옵션 · 퀴즈 보기 · 회차) | `ChoiceCard control={<Radio … />}`(`description` · `trailing`), `RadioGroup`/`CheckboxGroup` 안에 — 화면의 `<label>` 카드를 짜지 않는다. 짧은 낱말은 `variant="chip"` |
+| 고른 카드(분류 타일 · 시안 · 파일 칸 · 지금 연 거래) | `Card selected` — 카드 전체가 버튼이면 `as="button"`(aria-pressed 포함), 격자 · 목록의 작은 칸은 `variant="tile"`, 안의 버튼이 카드를 대표하면 그 버튼에 `data-card-focus`. 그림만 있는 썸네일은 `--nw-ring-selected`, 캔버스 · 타임라인의 편집 대상은 화면 |
 | 하나 고르는 투표(고르기 → 결과 막대 → 다시 고르기 · 마감) | 모듈 `PollModule`(`poll` 질문 · 항목 · `closesAt`, 제어는 `vote` · `onVoteChange`) |
 | 설문 · 퀴즈 · 청구서 | 모듈 `SurveyModule`(문항 `questions` — single·multi·matrix·scale·text, `when` 조건) · `QuizModule`(`questions`, `passRate`, `onComplete`) · `InvoiceModule`(작성) + `InvoicePaper`(청구서 한 장, 미리보기·상세 공용) |
 | 대기 후 다시 보내기(코드·링크 재전송) | `ResendButton` (`seconds`, `onResend`, 대기 문장 `waitText`) — 숫자는 매초 읽지 않는다 |
