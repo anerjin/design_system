@@ -153,6 +153,9 @@ export type { RatingSummaryProps, RatingSummaryLayout, RatingSummarySize, Rating
 export { DotMatrix } from './DotMatrix';
 export type { DotMatrixProps, DotMatrixSize, DotMatrixShape } from './DotMatrix';
 
+export { DotNumber } from './DotNumber';
+export type { DotNumberProps, DotNumberShape } from './DotNumber';
+
 export { Sparkline } from './Sparkline';
 export type { SparklineProps, SparklineVariant, SparklineAlign } from './Sparkline';
 

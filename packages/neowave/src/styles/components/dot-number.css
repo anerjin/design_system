@@ -1,0 +1,68 @@
+/* NEOWAVE DotNumber — 세로 7점 전광판 글자로 그린 숫자
+ *
+ *   .nw-dot-number                 루트(한 줄). 글자 크기 = 숫자의 높이, 글자색 = 켜진 점
+ *     --circle | --square          점 모양
+ *     --ghost                      꺼진 점도 옅게(글자색 14%)
+ *   .nw-dot-number__char           글자 하나(svg) — --_cols 폭(점 수), --_char 순서. 사이 간격은 점 하나
+ *   .nw-dot-number__dot            점(rect)
+ *     [data-on]                    켜진 점
+ *     --_order                     행 + 열: 처음 켜지는 순서(대각선)
+ *
+ * Motion: 처음 그려질 때 점이 글자마다 왼쪽 위에서 대각선으로 켜진다(nw-dot-number-in). 값이 바뀌면 달라진 점만
+ * 작아지며 꺼지고 --nw-spring-pop으로 커지며 켜진다.
+ * Reduced motion: scale 차이가 0이라 켜지고 꺼지는 페이드만 남는다.
+ */
+@keyframes nw-dot-number-in {
+  from {
+    opacity: 0;
+    scale: calc(1 - var(--nw-motion) * 0.7);
+  }
+}
+
+@layer components {
+  .nw-dot-number {
+    --_off: 0;
+
+    display: inline-flex;
+    gap: calc(1em / 7);
+    vertical-align: baseline;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .nw-dot-number--ghost {
+    --_off: 0.14;
+  }
+  .nw-dot-number__char {
+    display: block;
+    flex: none;
+    width: calc(var(--_cols) * 1em / 7);
+    height: 1em;
+    overflow: visible;
+    fill: currentColor;
+  }
+  .nw-dot-number__dot {
+    opacity: var(--_off);
+    scale: calc(1 - var(--nw-motion) * 0.4);
+    transform-box: fill-box;
+    transform-origin: center;
+    /* backwards: once done, the animation lets go so value changes transition */
+    animation: nw-dot-number-in var(--nw-transition-base) backwards;
+    animation-delay: calc((var(--_char, 0) * 3 + var(--_order, 0)) * var(--nw-stagger) * 0.5);
+    transition:
+      opacity var(--nw-transition-fast),
+      scale var(--nw-spring-pop);
+  }
+  .nw-dot-number--ghost .nw-dot-number__dot {
+    scale: 1;
+  }
+  .nw-dot-number__dot[data-on] {
+    opacity: 1;
+    scale: 1;
+  }
+  .nw-dot-number--circle .nw-dot-number__dot {
+    rx: 0.4px;
+  }
+  .nw-dot-number--square .nw-dot-number__dot {
+    rx: 0.08px;
+  }
+}

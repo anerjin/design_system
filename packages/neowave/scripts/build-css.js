@@ -151,6 +151,7 @@ const REQUIRED = [
   '.nw-diff__label--before',
   '.nw-divider',
   '.nw-dot-matrix__dot',
+  '.nw-dot-number__dot',
   '.nw-drawer__toggle',
   '.nw-dropdown__content',
   '.nw-fab__trigger',
