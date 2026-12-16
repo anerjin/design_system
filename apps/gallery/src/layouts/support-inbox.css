@@ -28,10 +28,13 @@
   color: var(--nw-ink);
   font-size: var(--nw-text-sm);
 }
-/* 헤더 — 계정 메뉴가 아래 카드 위로 열린다 */
+/* 헤더 — 선 없이 아래 바탕과 이어진다. 아래 여백은 본문의 바깥 여백이 대신한다 */
 .support-inbox-top {
-  z-index: 3;
+  position: relative;
+  z-index: 3; /* 계정 메뉴가 아래 카드 위로 열린다 */
   flex: none;
+  min-height: 0;
+  padding-block: 0.5rem 0;
 }
 /* 가운데 AI 에이전트 — 고른 에이전트는 자기 색 고리 */
 .support-inbox-agents {

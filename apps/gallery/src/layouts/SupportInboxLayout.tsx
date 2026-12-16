@@ -595,6 +595,8 @@ export function SupportInboxLayout({ shape = 'inbox', children }: SupportInboxLa
       {workspace && (
         <Navbar
           className="support-inbox-top"
+          variant="ghost"
+          shadow={false}
           aria-label="상단 바"
           brand={
             <>
