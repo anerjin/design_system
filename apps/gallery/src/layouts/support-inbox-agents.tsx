@@ -145,7 +145,7 @@ export function InboxAgents({ activeId, onPick }: InboxAgentsProps) {
         <li key={agent.id}>
           <Tooltip content={`${agent.name} · ${agent.role}`} placement="bottom">
             <button type="button" className="support-inbox-agent" aria-label={`${agent.name}, ${agent.role}`} aria-pressed={agent.id === activeId} onClick={() => onPick(agent)}>
-              <Avatar size="sm" ring={agent.id === activeId && agent.ring}>
+              <Avatar size="xs" ring={agent.id === activeId && agent.ring}>
                 <svg className="support-inbox-agent-art" style={{ '--agent': agent.color } as CSSProperties} viewBox="0 0 48 48" aria-hidden="true">
                   {agent.art}
                 </svg>

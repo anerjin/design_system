@@ -34,12 +34,12 @@
   z-index: 3; /* 계정 메뉴가 아래 카드 위로 열린다 */
   flex: none;
   min-height: 0;
-  padding-block: 0.5rem 0;
+  padding-block: 0.25rem 0;
 }
 /* 가운데 AI 에이전트 — 고른 에이전트는 자기 색 고리 */
 .support-inbox-agents {
   display: flex;
-  gap: 1rem; /* 고른 동그라미의 고리가 옆과 닿지 않게 */
+  gap: 0.75rem; /* 고른 동그라미의 고리가 옆과 닿지 않게 */
   margin: 0;
   padding: 0;
   list-style: none;
@@ -110,6 +110,10 @@
   min-width: 0;
   min-height: 0;
   padding: 0.625rem;
+}
+/* 헤더 아래 — 동그라미 위아래 틈이 같게(8px) */
+.support-inbox-top + .support-inbox-main > * .support-inbox-body {
+  padding-top: 0.25rem;
 }
 
 /* ---- 칸 ------------------------------------------------------------------- */
