@@ -28,6 +28,7 @@ import {
   type SortId,
   type StatusFilter,
 } from './support-inbox-data';
+import { INBOX_AGENTS, InboxAgents, type InboxAgent } from './support-inbox-agents';
 import { GAP, InboxSplit } from './support-inbox-columns';
 import { InboxDetails, type DetailsTab } from './support-inbox-details';
 import { NewConversationDialog, type NewConversationValues } from './support-inbox-dialogs';
@@ -120,6 +121,8 @@ export function SupportInboxLayout({ shape = 'inbox', children }: SupportInboxLa
   /** 좁은 화면의 서랍 */
   const [drawer, setDrawer] = useState<'nav' | 'details' | null>(null);
   const [tab, setTab] = useState<DetailsTab>('details');
+  /** 헤더에서 부른 AI 에이전트 */
+  const [agentId, setAgentId] = useState<string | null>(null);
   const [mode, setMode] = useState<ComposeMode>('reply');
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [typingId, setTypingId] = useState<string | null>(null);
@@ -361,6 +364,15 @@ export function SupportInboxLayout({ shape = 'inbox', children }: SupportInboxLa
     if (stacked) back();
   };
 
+  /** 헤더의 에이전트 — 오른쪽 AI 도우미가 그 에이전트로 열린다 */
+  const callAgent = (agent: InboxAgent) => {
+    setAgentId(agent.id);
+    setTab('ai');
+    if (detailsInline) setDetailsOpen(true);
+    else setDrawer('details');
+    announce(`AI 도우미를 ${josa(agent.name, '으로/로')} 열었어요.`);
+  };
+
   /* ---- 명령(Ctrl+K) · 단축키 ------------------------------------------------- */
 
   const commands: CommandGroup[] = [
@@ -471,6 +483,7 @@ export function SupportInboxLayout({ shape = 'inbox', children }: SupportInboxLa
         now={now}
         tab={tab}
         onTab={setTab}
+        assistantAgent={INBOX_AGENTS.find((agent) => agent.id === agentId)}
         onAssign={assign}
         onTeam={(teamId) => save({ teamId }, teamId ? `${TEAM_NAME.get(teamId)} 팀으로 보냈어요` : '팀 배정을 풀었어요')}
         onPriority={(priority) => save({ priority }, `우선순위를 ${josa(PRIORITY_LABEL[priority], '으로/로')} 바꿨어요`)}
@@ -589,10 +602,12 @@ export function SupportInboxLayout({ shape = 'inbox', children }: SupportInboxLa
             </>
           }
           brandHref={layoutPage(middle.pageId)}
+          center={<InboxAgents activeId={agentId} onPick={callAgent} />}
           actions={
             <>
               <ThemeController variant="toggle" />
-              <InboxAccount place="header" compact={single} />
+              {/* 좁으면 사진만 — 에이전트가 로고와 같은 줄에 남는다 */}
+              <InboxAccount place="header" compact={!detailsInline} />
             </>
           }
         />

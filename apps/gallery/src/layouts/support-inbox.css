@@ -5,12 +5,13 @@
  * 칸마다 스스로 스크롤하고, 안쪽 배치는 자기 폭(@container support-inbox-thread · -rail)을 따른다.
  * 폭 1192 아래면 고객 상세가, 926 아래면 보기 목록이 Drawer(core, fill)로 들어가고,
  * 744 아래면 목록 ↔ 대화가 한 칸에서 바뀐다(data-pane, JS로 잰 폭 — SupportInboxLayout의 상수와 같다).
- * 워크스페이스는 위에 헤더(core Navbar)가 있고, 목록 ↔ 대화가 채팅 카드 하나에서 바뀌며 그 옆 카드는 비어 있다
+ * 워크스페이스는 위에 헤더(core Navbar — 로고 · AI 에이전트 동그라미 · 화면 모드 · 계정)가 있고, 목록 ↔ 대화가 채팅 카드 하나에서 바뀌며 그 옆 카드는 비어 있다
  * (바뀌는 폭은 1156 · 890 · 708).
  * 대화 한 줄과 작성기는 support-parts, 연락처 줄은 contact-lines, 메뉴 · 탭 · 아코디언 · 필드 · 배지는 core.
  *
  * Motion
  * - 접고 펴는 칸은 폭이 움직이고(Resizable) 카드는 흐려진다. 끌 때는 손을 그대로 따라온다.
+ * - 에이전트는 가리키면 살짝 떠오르며 눈을 깜빡인다.
  * - 고른 대화 뒤의 배경이 줄 사이를 미끄러진다(core Highlight). 새 글 · 입력 중 말풍선 · 추천 태그는 떠오른다.
  * Reduced motion: 접기는 바로, 이동 거리 × --nw-motion(0) — 페이드만 남는다.
  */
@@ -31,6 +32,70 @@
 .support-inbox-top {
   z-index: 3;
   flex: none;
+}
+/* 가운데 AI 에이전트 — 고른 에이전트는 자기 색 고리 */
+.support-inbox-agents {
+  display: flex;
+  gap: 1rem; /* 고른 동그라미의 고리가 옆과 닿지 않게 */
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.support-inbox-agent {
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: var(--nw-radius-round);
+  background: none;
+  cursor: pointer;
+  transition: translate var(--nw-spring-press);
+}
+.support-inbox-agent:focus-visible {
+  outline: var(--nw-focus-width) solid var(--nw-focus-color);
+  outline-offset: var(--nw-focus-offset);
+}
+.support-inbox-agent-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: color-mix(in oklab, var(--agent) 20%, var(--nw-card));
+}
+.support-inbox-agent-art .agent-fur {
+  fill: var(--agent);
+}
+.support-inbox-agent-art .agent-light {
+  fill: color-mix(in oklab, var(--agent) 25%, var(--nw-card));
+}
+.support-inbox-agent-art .agent-ink {
+  fill: var(--nw-card);
+}
+.support-inbox-agent-art :is(.agent-line, .agent-mouth) {
+  fill: none;
+  stroke: var(--agent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.support-inbox-agent-art .agent-mouth {
+  stroke: var(--nw-card);
+  stroke-width: 1.5;
+}
+.support-inbox-agent-art .agent-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@media (hover: hover) and (pointer: fine) {
+  .support-inbox-agent:hover {
+    translate: 0 calc(-2px * var(--nw-motion));
+  }
+  .support-inbox-agent:hover .agent-eyes {
+    animation: support-inbox-blink calc(var(--nw-duration-slow) * var(--nw-motion)) var(--nw-ease-out);
+  }
+}
+@keyframes support-inbox-blink {
+  50% {
+    scale: 1 0.1;
+  }
 }
 .support-inbox-main {
   flex: 1;

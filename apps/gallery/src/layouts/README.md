@@ -48,7 +48,7 @@ gallery toolbar and preview container. Without a page ID the first layout (the l
 | 시스템 · 관리 | `NW-L-ADMIN-LOGS` | 로그 탐색 | `AdminLogsLayout.tsx`, `admin-logs-*.ts(x)`, `admin-logs.css` (+ AdminConsole) |
 | 시스템 · 고객 지원 | `NW-L-HELPDESK` | 고객 지원 | `HelpdeskLayout.tsx`, `helpdesk-data.ts`, `helpdesk-queue.tsx`, `helpdesk-thread.tsx`, `helpdesk-customer.tsx`, `helpdesk.css` (+ `support-parts`) |
 | 시스템 · 고객 지원 | `NW-L-SUPPORT-INBOX` | 상담 받은편지함 | `SupportInboxLayout.tsx`, `support-inbox-data.ts`, `support-inbox-nav.tsx`, `support-inbox-list.tsx`, `support-inbox-thread.tsx`, `support-inbox-details.tsx`, `support-inbox-dialogs.tsx`, `support-inbox-columns.tsx`, `support-inbox.css` (+ `support-parts` · `contact-lines`, 모듈 `AiChatModule` · `NotificationCenterModule`) |
-| 시스템 · 고객 지원 | `NW-L-SUPPORT-WORKSPACE` | 상담 워크스페이스 | `SupportWorkspaceLayout.tsx` (`SupportInboxLayout shape="workspace"` — 부품 · CSS는 상담 받은편지함과 같다) |
+| 시스템 · 고객 지원 | `NW-L-SUPPORT-WORKSPACE` | 상담 워크스페이스 | `SupportWorkspaceLayout.tsx`, `support-inbox-agents.tsx` (`SupportInboxLayout shape="workspace"` — 부품 · CSS는 상담 받은편지함과 같다) |
 | 시스템 · 고객 지원 | `NW-L-HELP-CENTER` | 도움말 센터 | `HelpCenterLayout.tsx`, `help-center-data.ts`, `help-center-search.tsx`, `help-center-article.tsx`, `help-center-views.tsx`, `help-center.css` (+ `site-frame` · `section-nav` · `detail-page`, 모듈 `FaqModule` · `FeedbackModule` · `ContactFormModule` · `helpful-vote`) |
 | 시스템 · 영업 | `NW-L-CRM` | 고객 관리 | `CrmLayout.tsx`, `crm-data.ts`, `crm-board.tsx`, `crm-detail.tsx`, `crm-dialogs.tsx`, `crm.css` (+ `shared/board-drag` · `shared/flip`, 모듈 `CommentsModule`) |
 | 시스템 · 금융 | `NW-L-FINANCE` | 가계부 | `FinanceLayout.tsx`, `finance-chart.tsx`, `finance-add.tsx`, `finance.css` (+ 모듈 `TransactionsModule` · `BudgetModule`, `modules/financeData.ts`, `MetricCards`) |
@@ -394,7 +394,8 @@ Every one keeps its data in memory for the mounted example and contacts no servi
   below 1192px details, below 926px views open in Drawers, below 744px list and conversation swap (Escape goes back).
 - **상담 워크스페이스** (`SupportWorkspaceLayout`): the same screen as 상담 받은편지함 with a top bar and a free middle.
   It renders `SupportInboxLayout shape="workspace"`, so conversations, shortcuts, drag handles and dialogs are one code.
-  The `Navbar` holds the logo, the light/dark toggle (`ThemeController`, in step with the gallery's own button) and the
+  The `Navbar` holds the logo, five AI agent characters in the middle (`support-inbox-agents.tsx`; picking one opens the
+  AI 도우미 tab as that agent), the light/dark toggle (`ThemeController`, in step with the gallery's own button) and the
   signed-in agent (`InboxAccount`: status, settings, sign out), which leaves only notifications at the foot of the rail.
   Below it: rail | views | chat | empty card | contact details. The chat column swaps list and conversation (← or Escape
   goes back). The empty card takes `children`. Breakpoints: below 1156px details, below 890px views open in Drawers,

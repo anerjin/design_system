@@ -5,6 +5,7 @@ import { layoutPage } from '../shared/hash';
 import { clock, dayLabel, longDate } from '../shared/time';
 import { ContactLines } from './contact-lines';
 import type { Agent } from './helpdesk-data';
+import type { InboxAgent } from './support-inbox-agents';
 import {
   CHANNEL,
   PRIORITY_LABEL,
@@ -35,6 +36,8 @@ export interface InboxDetailsProps {
   now: number;
   tab: DetailsTab;
   onTab: (tab: DetailsTab) => void;
+  /** AI 도우미를 맡은 에이전트. 없으면 상담 도우미 */
+  assistantAgent?: InboxAgent;
   onAssign: (agentId: string | null) => void;
   onTeam: (teamId: TeamId | null) => void;
   onPriority: (priority: InboxPriority) => void;
@@ -157,7 +160,7 @@ function Actions({ conversation, agentList, me, onAssign, onTeam, onPriority, on
 }
 
 export function InboxDetails(props: InboxDetailsProps) {
-  const { conversation, contact, others, agents, now, tab, onTab, onOpen, onInsert, onClose } = props;
+  const { conversation, contact, others, agents, now, tab, onTab, assistantAgent, onOpen, onInsert, onClose } = props;
   const moment = (at?: number) => (at === undefined ? '아직 없어요' : `${longDate(at)} ${clock(at)}`);
   const times = timings(conversation);
   const summary = summarize(conversation, (agentId) => agents.get(agentId)?.name ?? '');
@@ -246,12 +249,12 @@ export function InboxDetails(props: InboxDetailsProps) {
 
   const assistant = (
     <AiChatModule
-      key={conversation.id}
+      key={`${conversation.id}:${assistantAgent?.id ?? ''}`}
       embedded
       modelPicker={false}
-      name="상담 도우미"
-      emptyTitle="이 대화를 도와드릴까요?"
-      emptyDescription="대화를 읽고 요약하거나 답장 초안을 써 드려요."
+      name={assistantAgent?.name ?? '상담 도우미'}
+      emptyTitle={assistantAgent ? `${assistantAgent.name}가 도와드릴까요?` : '이 대화를 도와드릴까요?'}
+      emptyDescription={assistantAgent?.intro ?? '대화를 읽고 요약하거나 답장 초안을 써 드려요.'}
       suggestions={[
         { icon: 'text-align-start', title: '대화 요약', prompt: '이 대화를 요약해 줘.', answers: [summary] },
         {
