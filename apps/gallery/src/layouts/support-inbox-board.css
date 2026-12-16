@@ -1,0 +1,231 @@
+/* 상담 현황판 (support-inbox-board) — 상담 워크스페이스의 가운데 칸. 모든 규칙은 .support-board… 아래, 토큰만.
+ *
+ * 바깥 카드 없이 작은 카드들이 바탕 위에 놓인다(칸 사이와 같은 10px 간격). 칸의 폭을 따라 열이 바뀐다:
+ * 1열(240 아래) · 2열 · 4열(520부터). 넘치면 현황판만 스크롤한다.
+ * 숫자는 core DotNumber, 막대는 Progress segments, 점 판은 DotMatrix, 흐르는 막대는 Sparkline.
+ *
+ * Motion
+ * - 카드가 차례로 떠오른다(nw-rise-in × stagger). 점 숫자는 점이 하나씩 켜지고, 바뀐 점만 다시 켜진다.
+ * - 시계의 점이 숨 쉬고, 할 일 한 줄을 치고 지운다(TypingText). 에이전트 얼굴이 4초마다 바뀌며 눈을 깜빡인다.
+ * - 누르는 카드는 core Card가 띄우고 누른다.
+ * Reduced motion: 이동 거리 × --nw-motion(0) — 페이드만 남고, 할 일은 통째로 바뀐다.
+ */
+.support-board {
+  container: support-board / inline-size;
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  border-radius: var(--nw-radius-box);
+  scrollbar-width: none; /* 카드 사이 간격이 좁다 — 잘린 카드가 더 있음을 알린다 */
+}
+.support-board-grid {
+  display: grid;
+  grid-template:
+    'clock clock'
+    'waiting unassigned'
+    'reply agent'
+    'oldest oldest'
+    'traffic traffic'
+    'busy busy'
+    'activity activity'
+    / minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.625rem;
+  min-height: 100%;
+}
+.support-board-grid > * {
+  gap: 0.625rem;
+  padding: 0.875rem;
+  font-size: inherit;
+  line-height: 1.4;
+  animation: nw-rise-in var(--nw-transition-slow) backwards;
+}
+.support-board-grid > :nth-child(2) {
+  animation-delay: calc(var(--nw-stagger) * 2);
+}
+.support-board-grid > :nth-child(3) {
+  animation-delay: calc(var(--nw-stagger) * 3);
+}
+.support-board-grid > :nth-child(4) {
+  animation-delay: calc(var(--nw-stagger) * 4);
+}
+.support-board-grid > :nth-child(5) {
+  animation-delay: calc(var(--nw-stagger) * 5);
+}
+.support-board-grid > :nth-child(n + 6) {
+  animation-delay: calc(var(--nw-stagger) * 6);
+}
+.support-board-grid > [data-area='waiting'] {
+  grid-area: waiting;
+}
+.support-board-grid > [data-area='unassigned'] {
+  grid-area: unassigned;
+}
+.support-board-grid > [data-area='reply'] {
+  grid-area: reply;
+}
+.support-board-grid > [data-area='agent'] {
+  grid-area: agent;
+}
+.support-board-grid > [data-area='oldest'] {
+  grid-area: oldest;
+}
+.support-board-grid > [data-area='traffic'] {
+  grid-area: traffic;
+}
+.support-board-grid > [data-area='busy'] {
+  grid-area: busy;
+}
+.support-board-grid > [data-area='activity'] {
+  grid-area: activity;
+}
+
+/* ---- 글 ------------------------------------------------------------------------ */
+.support-board-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-weight: var(--nw-weight-medium);
+  white-space: nowrap;
+}
+.support-board-head > :first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.support-board-note {
+  overflow: hidden;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.support-board-figure {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  color: var(--nw-ink);
+  font-size: 2.25rem;
+  line-height: 1;
+}
+.support-board-figure > small {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.support-board-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ---- 시계 ----------------------------------------------------------------------- */
+.support-board-grid > .support-board-clock {
+  container: support-board-clock / inline-size;
+  grid-area: clock;
+  padding: 0;
+}
+.support-board-clock-face {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding: 0.875rem;
+  border-radius: inherit;
+  background: radial-gradient(circle, var(--nw-line) 1px, transparent 1.25px) center / 14px 14px;
+}
+.support-board-clock-time {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 4cqi;
+  color: var(--nw-ink);
+  font-size: clamp(2.25rem, 19cqi, 6rem);
+  line-height: 1;
+}
+.support-board-clock-time > :first-child {
+  align-self: center;
+}
+.support-board-clock-seconds {
+  color: var(--nw-ink-muted);
+  font-size: 0.34em;
+}
+.support-board-clock-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  white-space: nowrap;
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+}
+.support-board-clock-foot > strong {
+  color: var(--nw-ink);
+  font-size: var(--nw-text-lg);
+  font-weight: 600;
+}
+.support-board-clock-line {
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* ---- 카드마다 ---------------------------------------------------------------------- */
+.support-board-count > :last-child,
+.support-board-agent > :last-child,
+.support-board-traffic > :last-child,
+.support-board-busy > :last-child,
+.support-board-oldest > :last-child {
+  margin-top: auto;
+}
+.support-board-reply {
+  align-items: center;
+  justify-content: space-between;
+}
+.support-board-reply > .support-board-head {
+  align-self: stretch;
+}
+.support-board-agent > .nw-dot-matrix {
+  align-self: center;
+  max-width: 8.5rem;
+}
+.support-board-activity > .nw-list {
+  margin-inline: -0.75rem; /* 줄의 안쪽 여백만큼 — 글이 카드 이름과 같은 선에 놓인다 */
+}
+.support-board-activity-who > small {
+  color: var(--nw-ink-muted);
+  font-size: var(--nw-text-xs);
+  font-weight: 400;
+}
+
+/* ---- 폭 -------------------------------------------------------------------------- */
+@container support-board (max-width: 239px) {
+  .support-board-grid {
+    grid-template:
+      'clock'
+      'waiting'
+      'unassigned'
+      'reply'
+      'agent'
+      'oldest'
+      'traffic'
+      'busy'
+      'activity'
+      / minmax(0, 1fr);
+  }
+}
+@container support-board (min-width: 520px) {
+  .support-board-grid {
+    grid-template:
+      'clock clock waiting unassigned'
+      'clock clock reply agent'
+      'traffic traffic activity activity'
+      'busy busy activity activity'
+      'oldest oldest activity activity'
+      / minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .support-board-clock-face {
+    gap: 1.5rem;
+  }
+}

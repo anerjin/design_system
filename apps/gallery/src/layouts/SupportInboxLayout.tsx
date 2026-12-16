@@ -1,6 +1,6 @@
 import './support-inbox.css';
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { Card, CommandDialog, Drawer, EmptyState, Icon, Kbd, Modal, Navbar, ShortcutList, ThemeController, type CommandGroup } from '@neowave/core';
+import { Button, Card, CommandDialog, Drawer, EmptyState, Icon, Kbd, Modal, Navbar, ShortcutList, ThemeController, type CommandGroup } from '@neowave/core';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { copyWithToast } from '../shared/clipboard';
 import { layoutPage } from '../shared/hash';
@@ -29,6 +29,7 @@ import {
   type StatusFilter,
 } from './support-inbox-data';
 import { INBOX_AGENTS, InboxAgents, type InboxAgent } from './support-inbox-agents';
+import { SupportBoard } from './support-inbox-board';
 import { GAP, InboxSplit } from './support-inbox-columns';
 import { InboxDetails, type DetailsTab } from './support-inbox-details';
 import { NewConversationDialog, type NewConversationValues } from './support-inbox-dialogs';
@@ -49,7 +50,7 @@ const WIDE = 1500;
 
 /**
  * 화면의 두 모양 — 앱 줄 · 보기 목록 · 고객 상세는 같고 가운데 두 칸만 다르다.
- * inbox: 대화 목록 | 대화. workspace: 채팅(목록 ↔ 대화가 한 카드에서 바뀐다) | 빈 작업 공간.
+ * inbox: 대화 목록 | 대화. workspace: 채팅(목록 ↔ 대화가 한 카드에서 바뀐다) | 상담 현황판.
  * min · max · size · wide는 앞 칸의 폭, rest는 남는 폭을 받는 뒤 칸의 최소 폭
  */
 const SHAPES = {
@@ -75,11 +76,11 @@ const HOME_VIEW = 'all';
 
 export interface SupportInboxLayoutProps {
   /**
-   * inbox 대화 목록 | 대화. workspace 위에 헤더(로고 · 화면 모드 · 로그인한 사용자), 채팅 한 칸 | 빈 작업 공간
+   * inbox 대화 목록 | 대화. workspace 위에 헤더(로고 · AI 에이전트 · 화면 모드 · 로그인한 사용자), 채팅 한 칸 | 상담 현황판
    * @default 'inbox'
    */
   shape?: keyof typeof SHAPES;
-  /** workspace의 가운데 작업 공간에 넣을 내용. 없으면 빈 카드 */
+  /** workspace의 가운데 칸에 상담 현황판 대신 넣을 내용(카드 안에 놓인다) */
   children?: ReactNode;
 }
 
@@ -87,7 +88,7 @@ export interface SupportInboxLayoutProps {
  * 상담 받은편지함 — 앱 줄 | 보기 목록(내 담당 · 멘션 · 미배정 · 팀 · 저장한 보기) | 대화 목록 | 대화 + 답장 | 고객 상세 · AI 도우미.
  * 채팅과 이메일이 한 목록에 모이고, 팀이 보기를 나눠 함께 답한다.
  * 티켓의 기한 · 처리 순서를 관리하는 화면은 고객 지원(HelpdeskLayout) — 대화 한 줄과 작성기는 support-parts를 함께 쓴다.
- * 헤더가 있고 가운데가 빈 모양은 SupportWorkspaceLayout(`shape="workspace"`).
+ * 헤더가 있고 가운데가 상담 현황판인 모양은 SupportWorkspaceLayout(`shape="workspace"`).
  */
 export function SupportInboxLayout({ shape = 'inbox', children }: SupportInboxLayoutProps) {
   const workspace = shape === 'workspace';
@@ -118,6 +119,8 @@ export function SupportInboxLayout({ shape = 'inbox', children }: SupportInboxLa
   const [railOpen, setRailOpen] = useState(false);
   const [navOpen, setNavOpen] = useState(true);
   const [detailsOpen, setDetailsOpen] = useState(true);
+  /** 한 칸 화면에서 채팅 대신 현황판을 본다 */
+  const [boardOpen, setBoardOpen] = useState(false);
   /** 좁은 화면의 서랍 */
   const [drawer, setDrawer] = useState<'nav' | 'details' | null>(null);
   const [tab, setTab] = useState<DetailsTab>('details');
@@ -181,6 +184,7 @@ export function SupportInboxLayout({ shape = 'inbox', children }: SupportInboxLa
     setSelectedId(target);
     patch(target, (item) => (item.unread ? { ...item, unread: 0 } : item));
     setPane('thread');
+    setBoardOpen(false);
     setDrawer(null);
     if (focusThread) requestAnimationFrame(() => document.getElementById(`${id}-thread`)?.focus());
   };
@@ -205,7 +209,17 @@ export function SupportInboxLayout({ shape = 'inbox', children }: SupportInboxLa
     setKeptId(null);
     setStatus('open');
     setPane('list');
+    setBoardOpen(false);
     setDrawer(null);
+  };
+  /** 현황판의 숫자에서 — 그 대화들이 목록에 보이고, 포커스가 목록 제목으로 간다 */
+  const showList = (next: string, order: SortId, text: string) => {
+    changeView(next);
+    setSort(order);
+    setQuery('');
+    setSearching(false);
+    announce(text);
+    requestAnimationFrame(() => document.getElementById(`${id}-list`)?.focus());
   };
 
   /* ---- 처리 ---------------------------------------------------------------- */
@@ -327,6 +341,7 @@ export function SupportInboxLayout({ shape = 'inbox', children }: SupportInboxLa
     if (!conversation) return;
     setMode(next);
     setPane('thread');
+    setBoardOpen(false);
     setDrawer(null);
     requestAnimationFrame(() => composeRef.current?.focus());
   };
@@ -340,6 +355,7 @@ export function SupportInboxLayout({ shape = 'inbox', children }: SupportInboxLa
   const openSearch = () => {
     setSearching(true);
     setPane('list');
+    setBoardOpen(false);
     setDrawer(null);
     requestAnimationFrame(() => searchRef.current?.focus());
   };
@@ -426,7 +442,10 @@ export function SupportInboxLayout({ shape = 'inbox', children }: SupportInboxLa
     }
     if (event.ctrlKey || event.metaKey || event.altKey || isTypingTarget(event.target)) return;
     const { code } = event;
-    if (event.key === 'Escape' && stacked && pane === 'thread') {
+    if (event.key === 'Escape' && single && boardOpen) {
+      event.preventDefault();
+      setBoardOpen(false);
+    } else if (event.key === 'Escape' && stacked && pane === 'thread') {
       event.preventDefault();
       back();
     } else if (event.key === '?') {
@@ -502,6 +521,7 @@ export function SupportInboxLayout({ shape = 'inbox', children }: SupportInboxLa
       />
     ) : null;
   const showDetails = detailsInline && detailsOpen && details !== null;
+  const showBoard = !single || boardOpen;
   const columns = width >= WIDE ? COLUMNS_WIDE : COLUMNS;
   // 안쪽부터 쌓은 최소 폭 — 바깥 칸을 넓혀도 안쪽 칸이 이보다 줄지 않는다
   const restMin = single ? 0 : middle.rest;
@@ -591,7 +611,7 @@ export function SupportInboxLayout({ shape = 'inbox', children }: SupportInboxLa
     );
 
   return (
-    <div ref={root} className="support-inbox" data-pane={stacked ? pane : undefined} data-single={single || undefined} onKeyDown={onKeyDown}>
+    <div ref={root} className="support-inbox" data-pane={stacked ? pane : undefined} data-single={single || undefined} data-board={(single && boardOpen) || undefined} onKeyDown={onKeyDown}>
       {workspace && (
         <Navbar
           className="support-inbox-top"
@@ -607,6 +627,12 @@ export function SupportInboxLayout({ shape = 'inbox', children }: SupportInboxLa
           center={<InboxAgents activeId={agentId} onPick={callAgent} />}
           actions={
             <>
+              {/* 한 칸 화면에서는 채팅과 현황판이 번갈아 보인다 */}
+              {single && (
+                <Button variant="ghost" size="sm" shape="circle" pressed={boardOpen} aria-label="상담 현황" onClick={() => setBoardOpen((open) => !open)}>
+                  <Icon name="activity" size={18} />
+                </Button>
+              )}
               <ThemeController variant="toggle" />
               {/* 좁으면 사진만 — 에이전트가 로고와 같은 줄에 남는다 */}
               <InboxAccount place="header" compact={!detailsInline} />
@@ -705,7 +731,22 @@ export function SupportInboxLayout({ shape = 'inbox', children }: SupportInboxLa
                           if (collapsed) leaveHandle(paneTitle);
                         }}
                       >
-                        <Card className="support-inbox-card">{workspace ? children : threadPane}</Card>
+                        {workspace && !children ? (
+                          showBoard && (
+                            <SupportBoard
+                              conversations={conversations}
+                              agents={AGENT_MAP}
+                              now={now}
+                              agentId={agentId}
+                              onAgent={callAgent}
+                              onWaiting={() => showList(HOME_VIEW, 'oldest', '오래 기다린 순서로 보여 드려요.')}
+                              onUnassigned={() => showList('unassigned', sort, '미배정 대화를 보여 드려요.')}
+                              onOpen={reveal}
+                            />
+                          )
+                        ) : (
+                          <Card className="support-inbox-card">{workspace ? children : threadPane}</Card>
+                        )}
                       </InboxSplit>
                     </InboxSplit>
                   </InboxSplit>
