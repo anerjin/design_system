@@ -123,8 +123,9 @@
     inset: 0;
     border-radius: inherit;
     background: var(--_tone);
+    /* + 1px: at a fractional cell width an empty cell would show a sliver of its neighbour's edge */
     translate: calc(
-        (clamp(0, var(--_progress-v) * var(--_segments, 1) - var(--_i, 0), 1) - 1) * var(--_dir) * 100%
+        (clamp(0, var(--_progress-v) * var(--_segments, 1) - var(--_i, 0), 1) - 1) * var(--_dir) * (100% + 1px)
       )
       0;
   }
