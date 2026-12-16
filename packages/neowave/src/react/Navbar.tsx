@@ -88,6 +88,12 @@ export interface NavbarProps extends React.HTMLAttributes<HTMLElement> {
    */
   align?: NavbarAlign;
 
+  /**
+   * 메뉴 대신 가운데에 놓을 내용 (검색·동그라미 줄 등). `items`가 있으면 쓰지 않는다.
+   * 좁아서 한 줄에 안 들어가면 로고·오른쪽 영역 아래 줄로 내려간다.
+   */
+  center?: React.ReactNode;
+
   /** 오른쪽 영역 (버튼·아바타 등) */
   actions?: React.ReactNode;
 
@@ -226,6 +232,7 @@ export const Navbar = forwardRef<HTMLElement, NavbarProps>(
       position = 'static',
       shadow = true,
       align = 'center',
+      center,
       actions,
       collapsible = true,
       className,
@@ -234,14 +241,16 @@ export const Navbar = forwardRef<HTMLElement, NavbarProps>(
     ref,
   ) => {
     const hasItems = items.length > 0;
+    const hasCenter = !hasItems && Boolean(center);
     const rootRef = useRef<HTMLElement | null>(null);
     const brandRef = useRef<HTMLAnchorElement>(null);
     const actionsRef = useRef<HTMLDivElement>(null);
     const menuRef = useRef<HTMLUListElement>(null);
+    const centerRef = useRef<HTMLDivElement>(null);
     const [compact, setCompact] = useState(false);
     useEffect(() => {
       const root = rootRef.current;
-      if (!root || !hasItems) {
+      if (!root || !(hasItems || hasCenter)) {
         setCompact(false);
         return;
       }
@@ -250,17 +259,17 @@ export const Navbar = forwardRef<HTMLElement, NavbarProps>(
         const available = root.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
         const brandWidth = brandRef.current?.scrollWidth ?? 0;
         const actionsWidth = actionsRef.current?.scrollWidth ?? 0;
-        const menuWidth = menuRef.current?.scrollWidth ?? 0;
-        const rails = align === 'center' ? 2 * Math.max(brandWidth, actionsWidth) : brandWidth + actionsWidth;
+        const menuWidth = (menuRef.current ?? centerRef.current)?.scrollWidth ?? 0;
+        const rails = hasCenter || align === 'center' ? 2 * Math.max(brandWidth, actionsWidth) : brandWidth + actionsWidth;
         setCompact(available < rails + menuWidth + 48);
       };
       const observer = new ResizeObserver(measure);
-      [root, brandRef.current, actionsRef.current, menuRef.current].forEach(
+      [root, brandRef.current, actionsRef.current, menuRef.current, centerRef.current].forEach(
         (el) => el && observer.observe(el),
       );
       measure();
       return () => observer.disconnect();
-    }, [hasItems, align, brand, actions, items]);
+    }, [hasItems, hasCenter, align, brand, center, actions, items]);
 
     // 현재 메뉴의 알약은 항목 사이를 미끄러진다 — 위치·크기를 메뉴(ul)에 --_ind-*로 쓴다.
     // 항목별 배경은 JS가 붙기 전(SSR·첫 페인트)의 대체로 남는다.
@@ -342,6 +351,12 @@ export const Navbar = forwardRef<HTMLElement, NavbarProps>(
                   </li>
                 ))}
               </ul>
+            </div>
+          )}
+
+          {hasCenter && (
+            <div ref={centerRef} className="nw-navbar__center">
+              {center}
             </div>
           )}
 

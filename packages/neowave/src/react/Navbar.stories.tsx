@@ -90,6 +90,7 @@ const meta: Meta<typeof Navbar> = {
       props: [
         { name: 'brand', type: 'ReactNode', description: '로고 · 서비스명' },
         { name: 'items', type: 'NavItem[]', description: '중첩 가능' },
+        { name: 'center', type: 'ReactNode', description: '메뉴 대신 가운데에 놓을 내용. 좁으면 아래 줄로' },
         { name: 'actions', type: 'ReactNode', description: '오른쪽 영역' },
         { name: 'variant', type: 'default | ghost | neutral | primary', defaultValue: 'default' },
         { name: 'position', type: 'static | sticky | fixed-top | fixed-bottom', defaultValue: 'static' },
@@ -145,6 +146,26 @@ export const Variants: Story = {
 export const BrandOnly: Story = {
   name: '브랜드만 사용',
   args: { brand: BRAND },
+};
+
+/** 메뉴가 없을 때 가운데에 다른 것을 놓는다. 좁으면 아래 줄로 내려간다 */
+export const CenterContent: Story = {
+  name: '가운데 내용 (center)',
+  args: {
+    brand: BRAND,
+    center: (
+      <div className="ex-row ex-gap-3">
+        {['네오', '모아', '토리', '부기', '고미'].map((name) => (
+          <Avatar key={name} size="xs" name={name} />
+        ))}
+      </div>
+    ),
+    actions: (
+      <Button variant="ghost" size="sm">
+        로그아웃
+      </Button>
+    ),
+  },
 };
 
 export const WithUserMenu: Story = {

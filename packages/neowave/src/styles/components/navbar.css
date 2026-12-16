@@ -17,6 +17,7 @@
  *     [aria-current='page'], .is-active     current page (accent)
  *     [data-popup-open]                     submenu open
  *   .nw-navbar__caret                 chevron of a submenu trigger
+ *   .nw-navbar__center                middle slot without a menu; its own row when .is-compact
  *   .nw-navbar__actions               right-hand slot
  *   .nw-navbar__positioner / __popup / __popup-item / __popup-label / __chevron
  *                                     Base UI submenu (portaled to <body>)
@@ -280,6 +281,15 @@
     color: var(--_fg);
   }
 
+  .nw-navbar__center {
+    grid-row: 1;
+    grid-column: 2;
+    justify-self: center;
+    width: max-content;
+    max-width: 100%;
+    min-width: 0;
+  }
+
   .nw-navbar__actions {
     display: flex;
     grid-row: 1;
@@ -297,6 +307,10 @@
   }
   .nw-navbar.is-compact .nw-navbar__actions {
     grid-column: 2;
+  }
+  .nw-navbar.is-compact .nw-navbar__center {
+    grid-row: 2;
+    grid-column: 1 / -1;
   }
 
   /* Collapsible: the toggle replaces the menu. The desktop list stays in the
