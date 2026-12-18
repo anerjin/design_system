@@ -285,10 +285,12 @@ export function InboxDetails(props: InboxDetailsProps) {
           { key: 'details', label: '상세', content: details },
           { key: 'ai', label: 'AI 도우미', content: assistant },
         ]}
+        actions={
+          <Button size="sm" variant="ghost" shape="square" className="support-inbox-tabs-end" aria-label="고객 상세 닫기" onClick={onClose}>
+            <Icon name="x" size={16} />
+          </Button>
+        }
       />
-      <Button size="sm" variant="ghost" shape="square" className="support-inbox-details-close" aria-label="고객 상세 닫기" onClick={onClose}>
-        <Icon name="x" size={16} />
-      </Button>
     </div>
   );
 }

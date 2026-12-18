@@ -876,6 +876,27 @@ export function CodeEditorLayout() {
             onClose={(path) => closeTabs([path])}
             onReorder={reorderTab}
             closeLabel="닫기 (Alt+W)"
+            // 찾기 · 편집기 메뉴 — 탭 줄 끝. 탭 오른쪽 클릭 메뉴(ContextMenuTrigger) 안이라 여기서는 그 메뉴를 열지 않는다
+            actions={
+              <div className="code-editor-tabbar-actions" onContextMenu={(event) => event.stopPropagation()}>
+                <Tooltip content={<TooltipShortcut label="찾기" keys={['Ctrl', 'F']} />} placement="bottom">
+                  <Button size="xs" variant="ghost" shape="square" aria-label="파일에서 찾기" disabled={!active} onClick={() => pane.current?.openFind(false)}>
+                    <Icon name="search" size={14} />
+                  </Button>
+                </Tooltip>
+                <Dropdown
+                  align="end"
+                  size="sm"
+                  menuClassName="code-editor-more-menu"
+                  items={moreItems}
+                  trigger={
+                    <Button as="div" role="button" tabIndex={0} size="xs" variant="ghost" shape="square" aria-label="편집기 메뉴">
+                      <Icon name="ellipsis" size={14} />
+                    </Button>
+                  }
+                />
+              </div>
+            }
             onKeyDown={(event) => {
               // Enter: 탭에서 편집기로
               if (event.key === 'Enter' && (event.target as HTMLElement).getAttribute('role') === 'tab') {
@@ -934,24 +955,6 @@ export function CodeEditorLayout() {
                 </ContextMenuItem>
               </ContextMenuContent>
       </ContextMenu>
-      <div className="code-editor-tabbar-actions">
-        <Tooltip content={<TooltipShortcut label="찾기" keys={['Ctrl', 'F']} />} placement="bottom">
-          <Button size="xs" variant="ghost" shape="square" aria-label="파일에서 찾기" disabled={!active} onClick={() => pane.current?.openFind(false)}>
-            <Icon name="search" size={14} />
-          </Button>
-        </Tooltip>
-        <Dropdown
-          align="end"
-          size="sm"
-          menuClassName="code-editor-more-menu"
-          items={moreItems}
-          trigger={
-            <Button as="div" role="button" tabIndex={0} size="xs" variant="ghost" shape="square" aria-label="편집기 메뉴">
-              <Icon name="ellipsis" size={14} />
-            </Button>
-          }
-        />
-      </div>
     </div>
   );
 

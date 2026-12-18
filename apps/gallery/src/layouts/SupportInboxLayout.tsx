@@ -1,6 +1,6 @@
 import './support-inbox.css';
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { Button, Card, CommandDialog, Drawer, EmptyState, Icon, Kbd, Modal, Navbar, ShortcutList, Tabs, ThemeController, type CommandGroup } from '@neowave/core';
+import { Badge, Button, Card, CommandDialog, Drawer, EmptyState, Icon, Indicator, Kbd, Menu, Modal, Navbar, ShortcutList, Tabs, ThemeController, type CommandGroup } from '@neowave/core';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { copyWithToast } from '../shared/clipboard';
 import { layoutPage } from '../shared/hash';
@@ -42,6 +42,14 @@ import type { ComposeMode } from './support-parts';
 const MIN = { rail: 148, nav: 172, details: 256 };
 /** 접은 앱 줄 — 아이콘만 */
 const RAIL = 56;
+/** 접은 받은편지함 카드 — 앱 줄 | 탭 아이콘 줄(같은 폭) */
+const SIDE_FOLDED = RAIL * 2;
+/** 받은편지함 카드의 탭 — 늘어날 수 있어 아이콘만 보이고, 접으면 같은 아이콘이 세로 줄에 남는다 */
+const SIDE_TABS = [
+  { key: 'inbox', label: '받은편지함', icon: 'list' },
+  { key: 'chat', label: '채팅', icon: 'messages-square' },
+] as const;
+type SideTab = (typeof SIDE_TABS)[number]['key'];
 
 /** 칸의 처음 폭(px). 넓은 화면이면 조금씩 더 */
 const COLUMNS = { nav: 192, details: 276 };
@@ -122,7 +130,17 @@ export function SupportInboxLayout({ shape = 'inbox', children }: SupportInboxLa
   const [keptId, setKeptId] = useState<string | null>(null);
   const [pane, setPane] = useState<'list' | 'thread'>(workspace ? 'thread' : 'list');
   /** workspace 받은편지함 카드의 탭 — 보기 목록 | 채팅(목록 ↔ 대화) */
-  const [sideTab, setSideTab] = useState<'inbox' | 'chat'>('chat');
+  const [sideTab, setSideTab] = useState<SideTab>('chat');
+  /** workspace 받은편지함 카드를 펴 두었나 — 접으면 앱 줄 옆에 탭 아이콘만 */
+  const [sideOpen, setSideOpen] = useState(true);
+  /** 탭을 열고, 접혀 있으면 편다 */
+  const showSide = (next: SideTab) => {
+    setSideTab(next);
+    setSideOpen(true);
+  };
+  /** 한 칸 화면에서는 받은편지함 카드가 화면을 채운다 — 접지 않는다 */
+  const foldable = workspace && !single;
+  const folded = foldable && !sideOpen;
   const [railOpen, setRailOpen] = useState(false);
   const [navOpen, setNavOpen] = useState(true);
   const [detailsOpen, setDetailsOpen] = useState(true);
@@ -191,7 +209,7 @@ export function SupportInboxLayout({ shape = 'inbox', children }: SupportInboxLa
     setSelectedId(target);
     patch(target, (item) => (item.unread ? { ...item, unread: 0 } : item));
     setPane('thread');
-    setSideTab('chat');
+    showSide('chat');
     setBoardOpen(false);
     setDrawer(null);
     if (focusThread) requestAnimationFrame(() => document.getElementById(`${id}-thread`)?.focus());
@@ -217,7 +235,7 @@ export function SupportInboxLayout({ shape = 'inbox', children }: SupportInboxLa
     setKeptId(null);
     setStatus('open');
     setPane('list');
-    setSideTab('chat');
+    showSide('chat');
     setBoardOpen(false);
     setDrawer(null);
   };
@@ -336,7 +354,7 @@ export function SupportInboxLayout({ shape = 'inbox', children }: SupportInboxLa
     setKeptId(null);
     setSelectedId(next.id);
     setPane('thread');
-    setSideTab('chat');
+    showSide('chat');
     setMode('reply');
     notify.success(`${CONTACT_MAP.get(values.contactId)?.name}님에게 보냈어요.`);
     requestAnimationFrame(() => document.getElementById(`${id}-thread`)?.focus());
@@ -351,7 +369,7 @@ export function SupportInboxLayout({ shape = 'inbox', children }: SupportInboxLa
     if (!conversation) return;
     setMode(next);
     setPane('thread');
-    setSideTab('chat');
+    showSide('chat');
     setBoardOpen(false);
     setDrawer(null);
     requestAnimationFrame(() => composeRef.current?.focus());
@@ -366,7 +384,7 @@ export function SupportInboxLayout({ shape = 'inbox', children }: SupportInboxLa
   const openSearch = () => {
     setSearching(true);
     setPane('list');
-    setSideTab('chat');
+    showSide('chat');
     setBoardOpen(false);
     setDrawer(null);
     requestAnimationFrame(() => searchRef.current?.focus());
@@ -457,7 +475,7 @@ export function SupportInboxLayout({ shape = 'inbox', children }: SupportInboxLa
     if (event.key === 'Escape' && single && boardOpen) {
       event.preventDefault();
       setBoardOpen(false);
-    } else if (event.key === 'Escape' && stacked && pane === 'thread' && !(workspace && sideTab === 'inbox')) {
+    } else if (event.key === 'Escape' && stacked && pane === 'thread' && !(workspace && (sideTab === 'inbox' || folded))) {
       event.preventDefault();
       back();
     } else if (event.key === '?') {
@@ -487,9 +505,18 @@ export function SupportInboxLayout({ shape = 'inbox', children }: SupportInboxLa
 
   /** 지금 보이는 대화(목록이 보이면 목록)의 제목 — 옆 칸이 사라질 때 포커스를 받는다. 받은편지함 탭이 열려 있으면 그 탭 */
   const paneTitle = () =>
-    workspace && sideTab === 'inbox'
-      ? root.current?.querySelector<HTMLElement>('.support-inbox-side [role="tab"][aria-selected="true"]')
-      : document.getElementById(stacked && pane === 'list' ? `${id}-list` : `${id}-thread`);
+    folded
+      ? document.getElementById(`${id}-unfold`)
+      : workspace && sideTab === 'inbox'
+        ? root.current?.querySelector<HTMLElement>('.support-inbox-side [role="tab"][aria-selected="true"]')
+        : document.getElementById(stacked && pane === 'list' ? `${id}-list` : `${id}-thread`);
+  /** 받은편지함 카드를 접고 편다 — 누른 버튼이 사라지므로 포커스가 반대 버튼(펴기) · 고른 탭으로 간다 */
+  const fold = (next: boolean) => {
+    setSideOpen(!next);
+    requestAnimationFrame(() =>
+      (next ? document.getElementById(`${id}-unfold`) : root.current?.querySelector<HTMLElement>('.support-inbox-side [role="tab"][aria-selected="true"]'))?.focus(),
+    );
+  };
 
   const rail = <InboxRail pageId={middle.pageId} account={!workspace} notices={notices} onNotice={(notice) => reveal(notice.id)} />;
   const nav = (
@@ -546,7 +573,7 @@ export function SupportInboxLayout({ shape = 'inbox', children }: SupportInboxLa
   // 안쪽부터 쌓은 최소 폭 — 바깥 칸을 넓혀도 안쪽 칸이 이보다 줄지 않는다
   const restMin = single ? 0 : middle.rest;
   const middleRest = restMin + (showDetails ? GAP + MIN.details : 0);
-  const navRest = single ? 0 : middle.min + GAP + middleRest;
+  const navRest = single ? 0 : (folded ? SIDE_FOLDED : middle.min) + GAP + middleRest;
   const railRest = navRest + (navInline && navOpen ? MIN.nav + GAP : 0);
   // 창이 한 번에 크게 줄면 새 구성을 그리기 전에 칸이 먼저 눌린다 — 지금 구성의 최소 폭 아래로는 줄지 않게 한다
   const bodyMin = single ? undefined : workspace ? GAP + navRest + GAP : GAP + (railOpen ? MIN.rail : RAIL) + GAP + railRest + GAP;
@@ -632,34 +659,78 @@ export function SupportInboxLayout({ shape = 'inbox', children }: SupportInboxLa
     );
 
   /** workspace — 앱 줄과 받은편지함이 한 카드. 탭 "받은편지함"(보기 목록) | "채팅"(목록 ↔ 대화, 옆 칸이던 채팅이 여기로) */
+  const unreadChats = conversations.filter((item) => item.unread > 0).length;
+  const sideContent: Record<SideTab, ReactNode> = {
+    inbox: nav,
+    chat: (
+      <div className="support-inbox-chat">
+        {listPane}
+        {threadPane}
+      </div>
+    ),
+  };
   const side = workspace && (
-    <div className="support-inbox-side">
+    <div className="support-inbox-side" data-folded={folded || undefined}>
       {rail}
-      <Tabs
-        fill
-        justified
-        variant="box"
-        size="sm"
-        panelSpacing="none"
-        listLabel="받은편지함"
-        activeKey={sideTab}
-        onChange={(key) => setSideTab(key as 'inbox' | 'chat')}
-        countLabel={(count) => `안 읽은 대화 ${count}건`}
-        items={[
-          { key: 'inbox', label: '받은편지함', content: nav },
-          {
-            key: 'chat',
-            label: '채팅',
-            count: conversations.filter((item) => item.unread > 0).length,
-            content: (
-              <div className="support-inbox-chat">
-                {listPane}
-                {threadPane}
-              </div>
-            ),
-          },
-        ]}
-      />
+      {/* 접어도 내용은 남긴다(감춤) — 검색어 · 스크롤 · 열린 대화가 그대로다 */}
+      <div className="support-inbox-side-panel">
+        <Tabs
+          fill
+          iconOnly
+          variant="box"
+          size="sm"
+          panelSpacing="none"
+          listLabel="받은편지함"
+          activeKey={sideTab}
+          onChange={(key) => setSideTab(key as SideTab)}
+          countLabel={(count) => `안 읽은 대화 ${count}건`}
+          items={SIDE_TABS.map((item) => ({
+            key: item.key,
+            label: item.label,
+            icon: <Icon name={item.icon} size={16} />,
+            count: item.key === 'chat' ? unreadChats : undefined,
+            content: sideContent[item.key],
+          }))}
+          actions={
+            foldable && (
+              <Button size="sm" variant="ghost" shape="square" className="support-inbox-tabs-end" aria-label="받은편지함 접기" title="받은편지함 접기" aria-expanded onClick={() => fold(true)}>
+                <Icon name="panel-left-close" size={16} />
+              </Button>
+            )
+          }
+        />
+      </div>
+      {folded && (
+        <div className="support-inbox-side-strip">
+          <Button id={`${id}-unfold`} size="sm" variant="ghost" shape="square" aria-label="받은편지함 펴기" title="받은편지함 펴기" aria-expanded={false} onClick={() => fold(false)}>
+            <Icon name="panel-left-open" size={16} />
+          </Button>
+          <nav aria-label="받은편지함 탭">
+            <Menu
+              variant="plain"
+              rail
+              items={SIDE_TABS.map((item) => ({
+                id: item.key,
+                label: item.key === 'chat' && unreadChats ? `${item.label}, 안 읽은 대화 ${unreadChats}건` : item.label,
+                icon:
+                  item.key === 'chat' ? (
+                    <Indicator as="span" offset="inset" item={unreadChats ? <Badge dot size="xs" color="error" /> : undefined}>
+                      <Icon name={item.icon} size={18} />
+                    </Indicator>
+                  ) : (
+                    <Icon name={item.icon} size={18} />
+                  ),
+                active: item.key === sideTab,
+                current: 'true',
+                onClick: () => {
+                  showSide(item.key);
+                  requestAnimationFrame(() => root.current?.querySelector<HTMLElement>('.support-inbox-side [role="tab"][aria-selected="true"]')?.focus());
+                },
+              }))}
+            />
+          </nav>
+        </div>
+      )}
     </div>
   );
   /** 남는 폭을 받는 칸(대화 · 현황판)과 그 옆의 고객 상세 */
@@ -710,6 +781,16 @@ export function SupportInboxLayout({ shape = 'inbox', children }: SupportInboxLa
       min={middle.min}
       max={middle.max}
       restMin={middleRest}
+      collapsedSize={SIDE_FOLDED}
+      collapsed={foldable ? folded : undefined}
+      onCollapsedChange={
+        foldable
+          ? (collapsed) => {
+              setSideOpen(!collapsed);
+              if (collapsed) leaveHandle(() => document.getElementById(`${id}-unfold`));
+            }
+          : undefined
+      }
     >
       {detailsSplit}
     </InboxSplit>

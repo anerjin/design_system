@@ -6,7 +6,8 @@
  * 폭 1192 아래면 고객 상세가, 926 아래면 보기 목록이 Drawer(core, fill)로 들어가고,
  * 744 아래면 목록 ↔ 대화가 한 칸에서 바뀐다(data-pane, JS로 잰 폭 — SupportInboxLayout의 상수와 같다).
  * 워크스페이스는 위에 헤더(core Navbar — 로고 · AI 에이전트 동그라미 · 화면 모드 · 계정)가 있고, 앱 줄과 받은편지함이 카드 하나다:
- * 탭(core Tabs) "받은편지함"은 보기 목록, "채팅"은 목록 ↔ 대화. 그 옆이 상담 현황판(support-inbox-board)이다
+ * 아이콘 탭(core Tabs iconOnly) "받은편지함"은 보기 목록, "채팅"은 목록 ↔ 대화, 탭 줄 끝(actions)이 접기 버튼.
+ * 접으면 카드가 앱 줄 | 탭 아이콘 줄(data-folded)로 줄어든다. 그 옆이 상담 현황판(support-inbox-board)이다
  * (바뀌는 폭은 872 · 606 — 606 아래면 헤더 버튼으로 받은편지함 ↔ 현황판을 바꾼다, data-board).
  * 대화 한 줄과 작성기는 support-parts, 연락처 줄은 contact-lines, 메뉴 · 탭 · 아코디언 · 필드 · 배지는 core.
  *
@@ -427,14 +428,15 @@
   min-height: 0;
 }
 /* 탭 줄 오른쪽 끝에 닫기 버튼 자리를 비운다 */
-.support-inbox-details [role='tablist'] {
-  width: calc(100% - 56px);
-  margin: 8px 44px 8px 12px;
+/* 칸 위의 탭 줄 — 끝의 닫기 · 접기 버튼은 탭의 actions 자리(core Tabs) */
+:is(.support-inbox-details, .support-inbox-side-panel) [role='tablist'] {
+  margin: 8px 0 8px 12px;
 }
-.support-inbox-details-close {
-  position: absolute;
-  inset-block-start: 10px;
-  inset-inline-end: 8px;
+.support-inbox-details [role='tablist'] {
+  width: auto; /* 두 탭이 남는 폭을 나눈다(justified) */
+}
+.support-inbox-tabs-end {
+  margin-inline-end: 8px;
 }
 .support-inbox-profile {
   display: grid;
@@ -564,12 +566,30 @@
   width: 56px; /* 접은 앱 줄(RAIL) — 아이콘만 */
   border-inline-end: var(--nw-divider-width) solid var(--nw-divider-color);
 }
-.support-inbox-side > :last-child {
-  min-width: 0; /* 탭(core Tabs fill) — 앱 줄 옆의 남는 폭 */
+.support-inbox-side-panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
 }
-.support-inbox-side [role='tablist'] {
-  width: calc(100% - 24px);
-  margin: 8px 12px;
+/* 접으면 탭 내용은 감추기만 한다 — 검색어 · 스크롤 · 열린 대화가 남는다 */
+.support-inbox-side[data-folded] > .support-inbox-side-panel {
+  display: none;
+}
+/* 접은 카드 — 앱 줄 옆의 탭 아이콘 줄: 펴기 버튼, 그 아래 탭마다 아이콘(core Menu rail) */
+.support-inbox-side-strip {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 56px;
+  padding: 8px;
+  animation: nw-fade-in var(--nw-transition-base) backwards;
+}
+.support-inbox-side-strip > nav {
+  align-self: stretch;
 }
 .support-inbox-side :is(.support-inbox-nav, .support-inbox-chat) {
   height: 100%;
