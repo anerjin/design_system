@@ -169,6 +169,19 @@ export interface TabsProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'o
    * @default (count) => `${count}개`
    */
   countLabel?: (count: number) => string;
+
+  /**
+   * 아이콘만 보인다 — 라벨은 화면 낭독기와 툴팁(`title`이 없으면 라벨 글)으로 남는다.
+   * 탭이 늘어날 수 있는 좁은 칸(옆 패널)에. `icon`이 없는 탭은 라벨을 그대로 보인다
+   * @default false
+   */
+  iconOnly?: boolean;
+
+  /**
+   * 탭 줄 끝(오른쪽)에 놓는 버튼 — 접기 · 닫기 · 메뉴. 탭 목록(role=tablist) 밖이라 화살표 키 이동에 끼지 않고,
+   * 탭이 많아 줄이 스크롤돼도 제자리에 있다
+   */
+  actions?: React.ReactNode;
 }
 
 /**
@@ -214,6 +227,8 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(({
   panelSpacing = 'md',
   fill = false,
   countLabel = (count: number) => `${count}개`,
+  iconOnly = false,
+  actions,
   id,
   ...props
 }, ref) => {
@@ -339,7 +354,7 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(({
             role="tab"
             id={tabId(item.key)}
             data-key={item.key}
-            title={item.title}
+            title={item.title ?? (iconOnly && item.icon && typeof item.label === 'string' ? item.label : undefined)}
             aria-selected={active}
             aria-controls={showPanels ? panelId(item.key) : active ? controls : undefined}
             aria-keyshortcuts={closable ? 'Delete' : undefined}
@@ -375,7 +390,7 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(({
             onDragEnd={onReorder ? () => setDragKey(null) : undefined}
           >
             {item.icon && <span className="nw-tabs__icon">{item.icon}</span>}
-            {item.label}
+            {iconOnly && item.icon ? <span className="nw-sr-only">{item.label}</span> : item.label}
             {item.hint && <span className="nw-tabs__hint">{item.hint}</span>}
             {item.badge && <span className="nw-tabs__badge">{item.badge}</span>}
             {item.count ? (
@@ -405,6 +420,8 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(({
     </div>
   );
 
+  const bar = actions != null && actions !== false ? <div className="nw-tabs__actions">{actions}</div> : null;
+
   const panels = showPanels && (
     <div className={cx('nw-tabs__panels', contentClassName)}>
       {items.map((item) => (
@@ -433,13 +450,15 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(({
         PANEL_SPACING[panelSpacing],
         justified && 'nw-tabs--justified',
         fill && 'nw-tabs--fill',
+        iconOnly && 'nw-tabs--icon-only',
+        bar && 'nw-tabs--actions',
         className,
       )}
       id={id}
       data-direction={direction ?? undefined}
       {...props}
     >
-      {placement === 'bottom' ? <>{panels}{nav}</> : <>{nav}{panels}</>}
+      {placement === 'bottom' ? <>{panels}{nav}{bar}</> : <>{nav}{bar}{panels}</>}
     </div>
   );
 });

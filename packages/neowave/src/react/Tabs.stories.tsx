@@ -4,6 +4,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Tabs } from './Tabs';
 import type { TabsVariant } from './Tabs';
 import { Badge } from './Badge';
+import { Button } from './Button';
 import type { Size } from './utils';
 
 const VARIANTS: TabsVariant[] = ['plain', 'box', 'border', 'lift'];
@@ -28,6 +29,8 @@ const meta: Meta<typeof Tabs> = {
         { name: 'panelSpacing', type: 'none | sm | md | lg', defaultValue: 'md' },
         { name: 'fill', type: 'boolean', defaultValue: 'false', description: '높이가 정해진 칸을 채운다 — 탭 줄은 그대로, 내용 칸만 스크롤(옆 · 아래 패널)' },
         { name: 'countLabel', type: '(count) => string', defaultValue: '(n) => `${n}개`' },
+        { name: 'iconOnly', type: 'boolean', defaultValue: 'false', description: '아이콘만 — 라벨은 화면 낭독기와 툴팁으로. 탭이 늘어날 수 있는 좁은 옆 패널에' },
+        { name: 'actions', type: 'ReactNode', description: '탭 줄 끝(오른쪽)의 버튼 — 접기 · 닫기 · 메뉴. 탭 목록 밖이라 화살표 키 이동에 끼지 않는다' },
         { name: 'variant', type: 'plain | box | border | lift', defaultValue: 'border' },
         { name: 'size', type: 'xs | sm | md | lg | xl', defaultValue: 'md' },
         { name: 'placement', type: 'top | bottom', defaultValue: 'top' },
@@ -242,4 +245,64 @@ export const Fill: Story = {
       />
     </div>
   ),
+};
+
+const PANEL_TABS = [
+  { key: 'list', label: '보기 목록', icon: <Icon name="list" size={16} />, content: <p className="ex-caption">내 담당 · 멘션 · 미배정</p> },
+  { key: 'chat', label: '채팅', icon: <Icon name="messages-square" size={16} />, count: 3, content: <p className="ex-caption">안 읽은 대화 3건</p> },
+  { key: 'files', label: '파일', icon: <Icon name="folder" size={16} />, content: <p className="ex-caption">받은 파일이 없습니다.</p> },
+];
+
+/** `iconOnly` + `actions` — 탭이 늘어날 옆 패널. 아이콘 탭은 왼쪽에, 접기 버튼은 탭 줄 끝에. 접으면 같은 아이콘이 세로로 남는다 */
+export const IconOnlyWithActions: Story = {
+  render: function Render() {
+    const [tab, setTab] = useState('chat');
+    const [open, setOpen] = useState(true);
+    const frame = { height: '12rem', border: 'var(--nw-border-width) solid var(--nw-line)', borderRadius: 'var(--nw-radius-box)', padding: '0.5rem' };
+    if (!open)
+      return (
+        <div className="ex-stack" style={{ ...frame, width: 'fit-content', gap: '0.25rem' }}>
+          <Button size="sm" variant="ghost" shape="square" aria-label="패널 펴기" aria-expanded={false} onClick={() => setOpen(true)}>
+            <Icon name="panel-left-open" size={16} />
+          </Button>
+          {PANEL_TABS.map((item) => (
+            <Button
+              key={item.key}
+              size="sm"
+              variant="ghost"
+              shape="square"
+              aria-label={item.label}
+              title={item.label}
+              pressed={item.key === tab}
+              onClick={() => {
+                setTab(item.key);
+                setOpen(true);
+              }}
+            >
+              {item.icon}
+            </Button>
+          ))}
+        </div>
+      );
+    return (
+      <div style={{ ...frame, width: 'min(20rem, 90vw)' }}>
+        <Tabs
+          iconOnly
+          fill
+          variant="box"
+          size="sm"
+          panelSpacing="sm"
+          listLabel="옆 패널"
+          activeKey={tab}
+          onChange={setTab}
+          items={PANEL_TABS}
+          actions={
+            <Button size="sm" variant="ghost" shape="square" aria-label="패널 접기" aria-expanded onClick={() => setOpen(false)}>
+              <Icon name="panel-left-close" size={16} />
+            </Button>
+          }
+        />
+      </div>
+    );
+  },
 };

@@ -13,6 +13,8 @@
  *   .nw-tabs__count                    count pill (items[].count; selected tab = selected tone)
  *   --panel-none|sm|md|lg              gap between the tab row and the panel (none below)
  *   .nw-tabs--fill                     fill a height-bound parent; the panel area takes the rest and scrolls
+ *   .nw-tabs--icon-only                tabs show only their icon (label: screen readers + title)
+ *   .nw-tabs--actions / __actions      buttons at the end of the tab row, outside the tablist (grid: list | actions)
  *   .nw-tabs__panels / __panel         role=tabpanel wrappers
  *
  * Rules use child combinators so tabs nested inside a panel keep their own look.
@@ -470,6 +472,53 @@
     opacity: 0.5;
   }
 
+  /* ---- actions: buttons at the end of the tab row ---------------------
+   * Grid instead of a wrapper, so `.nw-tabs--x > .nw-tabs__list` rules keep working:
+   * row 1 = list | actions, the panels span the other row. */
+  .nw-tabs--actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 0.5rem;
+  }
+  /* the panels (and, under fill, their scroll box) stretch over their row; only the list is centred */
+  .nw-tabs--actions > .nw-tabs__panels {
+    grid-column: 1 / -1;
+  }
+  .nw-tabs--actions > .nw-tabs__list {
+    align-self: center;
+  }
+  /* border · lift: the list keeps to the hairline edge, level with the actions' hairline */
+  .nw-tabs--actions:is(.nw-tabs--border, .nw-tabs--lift) > .nw-tabs__list {
+    align-self: end;
+  }
+  .nw-tabs--actions.nw-tabs--bottom:is(.nw-tabs--border, .nw-tabs--lift) > .nw-tabs__list {
+    align-self: start;
+  }
+  .nw-tabs--actions.nw-tabs--fill {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .nw-tabs--actions.nw-tabs--fill.nw-tabs--bottom {
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  .nw-tabs__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+  /* border · lift: the hairline under the list runs on under the actions (the cell stretches over the row) */
+  .nw-tabs--actions.nw-tabs--border > .nw-tabs__actions {
+    box-shadow: inset 0 calc(-1 * var(--nw-divider-width)) 0 var(--nw-tab-rail);
+  }
+  .nw-tabs--actions.nw-tabs--lift > .nw-tabs__actions {
+    box-shadow: inset 0 calc(-1 * var(--nw-divider-width)) 0 var(--nw-divider-color);
+  }
+  .nw-tabs--actions.nw-tabs--bottom.nw-tabs--border > .nw-tabs__actions {
+    box-shadow: inset 0 var(--nw-divider-width) 0 var(--nw-tab-rail);
+  }
+  .nw-tabs--actions.nw-tabs--bottom.nw-tabs--lift > .nw-tabs__actions {
+    box-shadow: inset 0 var(--nw-divider-width) 0 var(--nw-divider-color);
+  }
+
   /* ---- Sizes ---------------------------------------------------------- */
   .nw-tabs--xs {
     --_h: var(--nw-control-xs);
@@ -495,5 +544,14 @@
     --_h: var(--nw-control-xl);
     --_fs: var(--nw-control-fs-xl);
     --_px: 1.25rem;
+  }
+
+  /* ---- icon only (after the sizes: a narrower inline padding) ----------
+   * Square at sm and up; the border · lift underline insets by the same --_px. */
+  .nw-tabs.nw-tabs--icon-only {
+    --_px: 0.5rem;
+  }
+  .nw-tabs--icon-only > .nw-tabs__list > .nw-tabs__tab {
+    min-width: var(--_h);
   }
 }

@@ -155,6 +155,53 @@ describe('Tabs — 개수 알약과 패널 여백', () => {
   });
 });
 
+describe('Tabs — iconOnly · actions', () => {
+  const iconItems: TabItem[] = [
+    { key: 'list', label: '보기 목록', icon: <svg />, content: '목록' },
+    { key: 'chat', label: '채팅', icon: <svg />, count: 2, content: '채팅' },
+    { key: 'plain', label: '아이콘 없음', content: '글' },
+  ];
+
+  it('iconOnly면 라벨은 이름(화면 낭독기)과 툴팁으로 남고, 아이콘 없는 탭은 라벨을 그대로 보인다', () => {
+    const { container } = render(<Tabs items={iconItems} iconOnly />);
+    expect(container.firstElementChild?.classList.contains('nw-tabs--icon-only')).toBe(true);
+    const list = screen.getByRole('tab', { name: '보기 목록' });
+    expect(list.getAttribute('title')).toBe('보기 목록');
+    expect(list.querySelector('.nw-sr-only')?.textContent).toBe('보기 목록');
+    expect(screen.getByRole('tab', { name: /^채팅\s*, 2개$/ })).toBeTruthy();
+    const plain = screen.getByRole('tab', { name: '아이콘 없음' });
+    expect(plain.querySelector('.nw-sr-only')).toBeNull();
+    expect(plain.getAttribute('title')).toBeNull();
+  });
+
+  it('actions는 탭 목록 밖, 탭 줄 끝에 놓이고 화살표 키 이동에 끼지 않는다', () => {
+    const onClick = vi.fn();
+    const { container } = render(
+      <Tabs items={iconItems.slice(0, 2)} actions={<button type="button" onClick={onClick}>접기</button>} />,
+    );
+    const root = container.firstElementChild as HTMLElement;
+    expect(root.classList.contains('nw-tabs--actions')).toBe(true);
+    const tablist = screen.getByRole('tablist');
+    const bar = root.querySelector('.nw-tabs__actions')!;
+    expect(tablist.contains(bar)).toBe(false);
+    expect(tablist.nextElementSibling).toBe(bar);
+    const [first, second] = screen.getAllByRole('tab');
+    first.focus();
+    fireEvent.keyDown(tablist, { key: 'ArrowRight' });
+    expect(document.activeElement).toBe(second);
+    fireEvent.keyDown(tablist, { key: 'ArrowRight' });
+    expect(document.activeElement).toBe(first);
+    fireEvent.click(screen.getByRole('button', { name: '접기' }));
+    expect(onClick).toHaveBeenCalledOnce();
+  });
+
+  it('actions가 없으면 자리도 클래스도 없다', () => {
+    const { container } = render(<Tabs items={items} actions={null} />);
+    expect(container.querySelector('.nw-tabs__actions')).toBeNull();
+    expect(container.firstElementChild?.classList.contains('nw-tabs--actions')).toBe(false);
+  });
+});
+
 describe('Tabs — fill', () => {
   it('fill이면 루트에 리터럴 클래스 하나, 기본은 없음', () => {
     const { container, rerender } = render(<Tabs items={items} />);
