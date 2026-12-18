@@ -392,12 +392,12 @@ Every one keeps its data in memory for the mounted example and contacts no servi
   nests "one column | the rest", so a handle changes only its own column and the conversation takes the difference; it
   remembers each width in px and restores it after a fold or a breakpoint. Breakpoints are the sums of the column minimums:
   below 1192px details, below 926px views open in Drawers, below 744px list and conversation swap (Escape goes back).
-- **상담 워크스페이스** (`SupportWorkspaceLayout`): the same screen as 상담 받은편지함 with a top bar and a live board in the middle.
-  It renders `SupportInboxLayout shape="workspace"`, so conversations, shortcuts, drag handles and dialogs are one code.
-  The `Navbar` holds the logo, five AI agent characters in the middle (`support-inbox-agents.tsx`; picking one opens the
-  AI 도우미 tab as that agent), the light/dark toggle (`ThemeController`, in step with the gallery's own button) and the
-  signed-in agent (`InboxAccount`: status, settings, sign out), which leaves only notifications at the foot of the rail.
-  Below it: one inbox card | board | contact details. The inbox card holds the icon rail and icon tabs (core `Tabs iconOnly`,
+- **상담 워크스페이스** (`SupportWorkspaceLayout`): the same screen as 상담 받은편지함 with a live board in the middle and no
+  top bar. It renders `SupportInboxLayout shape="workspace"`, so conversations, shortcuts, drag handles and dialogs are one
+  code. The rail (`InboxRail standalone`) carries what a header would: the NEOWAVE "N" logo on top (`BrandGlyph` in a
+  core `IconTile`, linking to this page) and, at its foot, notifications, the light/dark toggle (`ThemeController`, in
+  step with the gallery's own button) and the signed-in agent (`InboxAccount full`: status, settings, sign out).
+  Columns: one inbox card | board | contact details. The inbox card holds the icon rail and icon tabs (core `Tabs iconOnly`,
   left-aligned so more can be added): 받은편지함 (the views) and 채팅 (list and conversation swap, ← or Escape goes back; the
   tab counts unread conversations). The fold button at the end of the tab row (`Tabs actions`) — or dragging the handle to
   the end — folds the card to the rail plus a strip of the same tab icons (unread dot on 채팅); an icon or 펴기 unfolds it.
@@ -406,8 +406,9 @@ Every one keeps its data in memory for the mounted example and contacts no servi
   first replies, the agents as dot faces, the longest wait, message flow, busy hours and recent activity. Counts, waits,
   replies and activity come from the conversations in the inbox and open them when pressed; message flow, busy hours and
   the agents' daily counts are samples. (Look after the open-source nullframe dashboard; no code taken.) `children` replace
-  the board with a card of their own. Breakpoints: below 872px details open in a Drawer, below 606px the inbox card and
-  the board take turns (header button).
+  the board with a card of their own. The agents (`support-inbox-agents.tsx`, data only) are called from the board's agent
+  card, which opens the AI 도우미 tab as that agent. Breakpoints: below 872px details open in a Drawer, below 606px the inbox
+  card fills the screen and the board becomes its third tab, 상담 현황.
 - **도움말 센터** (`HelpCenterLayout`, `help-center-data.ts` · `-search` · `-article` · `-views`): the customer-facing
   knowledge base (the agent side is 고객 지원 above). Every screen is an address (`&article=`, `&category=`, `&q=`,
   `&contact=1&from=`), so back, new tabs and copied links work; moving scrolls to the top and focuses the title.

@@ -1,12 +1,13 @@
 import { useState } from 'react';
-import { Avatar, AvatarLabel, Badge, Button, Dropdown, Icon, Indicator, Menu, Popover, PopoverContent, PopoverTrigger, Status, type AvatarStatus, type MenuItem } from '@neowave/core';
+import { Avatar, Badge, Button, Dropdown, Icon, IconTile, Indicator, Menu, Popover, PopoverContent, PopoverTrigger, Status, ThemeController, type AvatarStatus, type MenuItem } from '@neowave/core';
+import { BrandGlyph } from '../components/Glyph';
 import { NotificationCenterModule, type Notice } from '../modules/NotificationCenterModule';
 import { layoutPage } from '../shared/hash';
 import { AGENTS } from './helpdesk-data';
 import { VIEWS, countOpen, type Conversation, type InboxView } from './support-inbox-data';
 
 /* 상담 받은편지함의 왼쪽 — 앱 줄(다른 업무 화면 · 알림 · 내 상태)과 보기 목록(내 담당 · 팀 · 내 보기 · 공유 보기).
- * 내 계정(InboxAccount)은 앱 줄 아래나, 헤더가 있는 화면이면 헤더 오른쪽에 둔다. */
+ * 헤더가 없는 화면(상담 워크스페이스)은 앱 줄 맨 위에 로고, 아래에 화면 모드 버튼과 계정 메뉴 전체가 온다(standalone). */
 
 const MY_STATUS: { id: AvatarStatus; label: string; color?: 'success' | 'warning' }[] = [
   { id: 'online', label: '상담 가능', color: 'success' },
@@ -22,41 +23,30 @@ const APPS: MenuItem[] = [
   { id: 'admin', label: '사용자 관리', icon: <Icon name="shield-check" size={18} />, href: layoutPage('NW-L-ADMIN-USERS') },
 ];
 
-const MY_EMAIL = 'seoyeon.kim@neowave.example';
 
 export interface InboxAccountProps {
-  /** rail 아바타와 상태만. header 이름 · 이메일까지, 메뉴에 계정 설정 · 로그아웃 */
-  place: 'rail' | 'header';
-  /** header에서 아바타만(좁은 화면) */
-  compact?: boolean;
+  /** 메뉴에 계정 설정 · 로그아웃까지 — 로그인한 사용자 메뉴. 아니면 상담 상태만 @default false */
+  full?: boolean;
 }
 
-/** 로그인한 사람 — 상담 상태 바꾸기, 헤더에서는 계정 메뉴도 */
-export function InboxAccount({ place, compact = false }: InboxAccountProps) {
+/** 로그인한 사람(앱 줄 아래의 사진) — 상담 상태 바꾸기, full이면 계정 메뉴도 */
+export function InboxAccount({ full = false }: InboxAccountProps) {
   const [status, setStatus] = useState<AvatarStatus>('online');
   const me = AGENTS[0];
   const label = MY_STATUS.find((item) => item.id === status)?.label;
-  const header = place === 'header';
-  const avatar = <Avatar size="xs" initials={me.initials} alt="" status={status} />;
 
   return (
     <Dropdown
-      placement={header ? 'bottom' : 'right'}
+      placement="right"
       align="end"
       size="sm"
       trigger={
-        header && !compact ? (
-          <Button variant="ghost" aria-label={`내 계정: ${me.name}, ${label}`} rightIcon={<Icon name="chevron-down" size={14} />}>
-            <AvatarLabel avatar={avatar} title={me.name} description={MY_EMAIL} />
-          </Button>
-        ) : (
-          <Button size="sm" variant="ghost" shape="circle" aria-label={header ? `내 계정: ${me.name}, ${label}` : `내 상태: ${label}`} title={`${me.name} · ${label}`}>
-            {avatar}
-          </Button>
-        )
+        <Button size="sm" variant="ghost" shape="circle" aria-label={full ? `내 계정: ${me.name}, ${label}` : `내 상태: ${label}`} title={`${me.name} · ${label}`}>
+          <Avatar size="xs" initials={me.initials} alt="" status={status} />
+        </Button>
       }
       items={[
-        { key: 'me', type: 'title', label: header && !compact ? '상담 상태' : me.name },
+        { key: 'me', type: 'title', label: me.name },
         ...MY_STATUS.map((item) => ({
           key: item.id,
           label: item.label,
@@ -64,7 +54,7 @@ export function InboxAccount({ place, compact = false }: InboxAccountProps) {
           active: item.id === status,
           onClick: () => setStatus(item.id),
         })),
-        ...(header
+        ...(full
           ? [
               { key: 'line', type: 'divider' as const },
               { key: 'settings', label: '계정 설정', icon: <Icon name="settings" size={16} />, href: layoutPage('NW-L-SETTINGS') },
@@ -81,11 +71,11 @@ export interface InboxRailProps {
   pageId: string;
   notices: Notice[];
   onNotice: (notice: Notice) => void;
-  /** 아래에 내 상태를 둔다. 헤더에 계정이 있으면 false @default true */
-  account?: boolean;
+  /** 헤더가 없는 화면 — 맨 위에 로고(이 화면으로), 아래에 화면 모드 버튼과 계정 메뉴 전체 @default false */
+  standalone?: boolean;
 }
 
-export function InboxRail({ pageId, notices, onNotice, account = true }: InboxRailProps) {
+export function InboxRail({ pageId, notices, onNotice, standalone = false }: InboxRailProps) {
   const [open, setOpen] = useState(false);
   const [seen, setSeen] = useState(false);
   const fresh = !seen && notices.some((item) => !item.read);
@@ -96,6 +86,13 @@ export function InboxRail({ pageId, notices, onNotice, account = true }: InboxRa
 
   return (
     <div className="support-inbox-rail">
+      {standalone && (
+        <a className="support-inbox-rail-logo" href={layoutPage(pageId)} aria-label="NEOWAVE 처음 화면" title="NEOWAVE">
+          <IconTile size="sm" tone="primary" variant="solid">
+            <BrandGlyph />
+          </IconTile>
+        </a>
+      )}
       <nav aria-label="업무 화면">
         <Menu variant="plain" rail items={apps} />
       </nav>
@@ -126,7 +123,8 @@ export function InboxRail({ pageId, notices, onNotice, account = true }: InboxRa
             />
           </PopoverContent>
         </Popover>
-        {account && <InboxAccount place="rail" />}
+        {standalone && <ThemeController variant="toggle" className="support-inbox-rail-theme" />}
+        <InboxAccount full={standalone} />
       </div>
     </div>
   );

@@ -135,7 +135,7 @@ function OldestCard({ conversation, now, onOpen }: { conversation?: Conversation
 const TURN_MS = 4000;
 const BLINK_MS = 160;
 
-/** 점으로 그린 에이전트 얼굴. 다섯이 차례로 나오고(가리키거나 포커스하면 멈춘다), 헤더에서 부르면 그 에이전트가 남는다 */
+/** 점으로 그린 에이전트 얼굴. 다섯이 차례로 나오고(가리키거나 포커스하면 멈춘다), 누르면 그 에이전트가 AI 도우미로 열리고 카드에 남는다 */
 function AgentCard({ activeId, onPick }: { activeId: string | null; onPick: (agent: InboxAgent) => void }) {
   const [turn, setTurn] = useState(0);
   const [held, setHeld] = useState(false);
