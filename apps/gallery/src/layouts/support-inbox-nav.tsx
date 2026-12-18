@@ -145,9 +145,11 @@ export interface InboxNavProps {
   onNew: () => void;
   onSearch: () => void;
   titleId: string;
+  /** 위에 "받은편지함" 제목과 검색 버튼. 탭 안에 놓여 탭 이름이 제목이면 false @default true */
+  heading?: boolean;
 }
 
-export function InboxNav({ conversations, viewId, onView, onNew, onSearch, titleId }: InboxNavProps) {
+export function InboxNav({ conversations, viewId, onView, onNew, onSearch, titleId, heading = true }: InboxNavProps) {
   const toItem = (view: InboxView): MenuItem => {
     const count = countOpen(conversations, view);
     return {
@@ -162,13 +164,15 @@ export function InboxNav({ conversations, viewId, onView, onNew, onSearch, title
   };
 
   return (
-    <nav className="support-inbox-nav" aria-labelledby={titleId}>
-      <header className="support-inbox-head">
-        <h1 id={titleId}>받은편지함</h1>
-        <Button size="sm" variant="ghost" shape="square" aria-label="대화 검색" title="대화 검색 (/)" aria-keyshortcuts="/" onClick={onSearch}>
-          <Icon name="search" size={16} />
-        </Button>
-      </header>
+    <nav className="support-inbox-nav" aria-labelledby={heading ? titleId : undefined} aria-label={heading ? undefined : '보기 목록'}>
+      {heading && (
+        <header className="support-inbox-head">
+          <h1 id={titleId}>받은편지함</h1>
+          <Button size="sm" variant="ghost" shape="square" aria-label="대화 검색" title="대화 검색 (/)" aria-keyshortcuts="/" onClick={onSearch}>
+            <Icon name="search" size={16} />
+          </Button>
+        </header>
+      )}
       <div className="support-inbox-nav-scroll">
         <Menu
           variant="plain"

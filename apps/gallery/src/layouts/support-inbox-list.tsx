@@ -53,8 +53,12 @@ export interface InboxListProps {
   onSelect: (id: string) => void;
   onReset: () => void;
   now: number;
-  navOpen: boolean;
-  onNav: () => void;
+  /** 보기 목록이 보이는지 — 머리의 접기 · 펴기 버튼 */
+  navOpen?: boolean;
+  /** 보기 목록 접기 · 펴기. 없으면(보기 목록이 탭에 있으면) 버튼도 없다 */
+  onNav?: () => void;
+  /** 머리 오른쪽 끝의 검색 버튼. 없으면 버튼도 없다(보기 목록 머리에 있다) */
+  onSearch?: () => void;
 }
 
 export function InboxList({
@@ -75,8 +79,9 @@ export function InboxList({
   onSelect,
   onReset,
   now,
-  navOpen,
+  navOpen = false,
   onNav,
+  onSearch,
 }: InboxListProps) {
   const statusLabel = (value: StatusFilter) => (value === 'any' ? '모든 상태' : STATUS_LABEL[value]);
   const filtered = Boolean(query.trim()) || status !== 'open';
@@ -84,12 +89,19 @@ export function InboxList({
   return (
     <section className="support-inbox-list" aria-labelledby={titleId}>
       <header className="support-inbox-head">
-        <Button size="sm" variant="ghost" shape="square" aria-label={navOpen ? '보기 목록 접기' : '보기 목록 펴기'} aria-expanded={navOpen} onClick={onNav}>
-          <Icon name={navOpen ? 'panel-left-close' : 'panel-left-open'} size={18} />
-        </Button>
+        {onNav && (
+          <Button size="sm" variant="ghost" shape="square" aria-label={navOpen ? '보기 목록 접기' : '보기 목록 펴기'} aria-expanded={navOpen} onClick={onNav}>
+            <Icon name={navOpen ? 'panel-left-close' : 'panel-left-open'} size={18} />
+          </Button>
+        )}
         <h2 id={titleId} tabIndex={-1}>
           {title}
         </h2>
+        {onSearch && (
+          <Button size="sm" variant="ghost" shape="square" aria-label="대화 검색" title="대화 검색 (/)" aria-keyshortcuts="/" onClick={onSearch}>
+            <Icon name="search" size={16} />
+          </Button>
+        )}
       </header>
       {searching && (
         <div className="support-inbox-search">

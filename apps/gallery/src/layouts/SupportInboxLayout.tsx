@@ -1,6 +1,6 @@
 import './support-inbox.css';
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { Button, Card, CommandDialog, Drawer, EmptyState, Icon, Kbd, Modal, Navbar, ShortcutList, ThemeController, type CommandGroup } from '@neowave/core';
+import { Button, Card, CommandDialog, Drawer, EmptyState, Icon, Kbd, Modal, Navbar, ShortcutList, Tabs, ThemeController, type CommandGroup } from '@neowave/core';
 import { LiveRegion, useAnnouncer } from '../shared/announce';
 import { copyWithToast } from '../shared/clipboard';
 import { layoutPage } from '../shared/hash';
@@ -49,22 +49,26 @@ const COLUMNS_WIDE = { nav: 224, details: 336 };
 const WIDE = 1500;
 
 /**
- * 화면의 두 모양 — 앱 줄 · 보기 목록 · 고객 상세는 같고 가운데 두 칸만 다르다.
- * inbox: 대화 목록 | 대화. workspace: 채팅(목록 ↔ 대화가 한 카드에서 바뀐다) | 상담 현황판.
- * min · max · size · wide는 앞 칸의 폭, rest는 남는 폭을 받는 뒤 칸의 최소 폭
+ * 화면의 두 모양 — 고객 상세는 같고 앞쪽 칸들이 다르다.
+ * inbox: 앱 줄 | 보기 목록 | 대화 목록 | 대화.
+ * workspace: 받은편지함 카드 하나(앱 줄 + 탭 "받은편지함"(보기 목록) | "채팅"(목록 ↔ 대화)) | 상담 현황판.
+ * min · max · size · wide는 앞 칸의 폭(workspace는 앱 줄 RAIL을 더한 값), rest는 남는 폭을 받는 뒤 칸의 최소 폭
  */
 const SHAPES = {
   inbox: { pageId: 'NW-L-SUPPORT-INBOX', id: 'list', label: '대화 목록 폭 조절', min: 236, max: 480, size: 264, wide: 336, rest: 320 },
-  workspace: { pageId: 'NW-L-SUPPORT-WORKSPACE', id: 'chat', label: '채팅 폭 조절', min: 320, max: 640, size: 360, wide: 440, rest: 200 },
+  workspace: { pageId: 'NW-L-SUPPORT-WORKSPACE', id: 'side', label: '받은편지함 폭 조절', min: RAIL + 320, max: RAIL + 640, size: RAIL + 360, wide: RAIL + 440, rest: 200 },
 };
 
 /** 화면 구성이 바뀌는 폭 = 그 칸들의 최소 폭이 모두 들어가는 폭(바깥 여백도 GAP). 그래서 저절로 접히는 칸이 없다 */
-function breakpoints({ min, rest }: { min: number; rest: number }) {
-  /** 이 폭 아래면 한 칸 — 목록 ↔ 대화(앱 줄은 보기 목록 서랍 안으로). inbox 744 · workspace 708 */
-  const single = GAP + MIN.rail + GAP + min + GAP + rest + GAP;
-  /** 이 폭 이상이면 보기 목록이 옆에 붙는다. 아래면 Drawer. 926 · 890 */
-  const nav = single + MIN.nav + GAP;
-  /** 이 폭 이상이면 고객 상세가 옆에 붙는다. 아래면 Drawer. 1192 · 1156 */
+function breakpoints(shape: keyof typeof SHAPES) {
+  const { min, rest } = SHAPES[shape];
+  /** workspace는 앱 줄 · 보기 목록이 받은편지함 카드 안에 있다 — 서랍으로 가는 것은 고객 상세뿐 */
+  const grouped = shape === 'workspace';
+  /** 이 폭 아래면 한 칸 — inbox 목록 ↔ 대화(앱 줄은 보기 목록 서랍 안으로) 744, workspace 받은편지함 ↔ 현황판 606 */
+  const single = GAP + (grouped ? 0 : MIN.rail + GAP) + min + GAP + rest + GAP;
+  /** 이 폭 이상이면 보기 목록이 옆에 붙는다. 아래면 Drawer. 926 */
+  const nav = grouped ? single : single + MIN.nav + GAP;
+  /** 이 폭 이상이면 고객 상세가 옆에 붙는다. 아래면 Drawer. 1192 · 872 */
   const details = nav + MIN.details + GAP;
   return { single, nav, details };
 }
@@ -76,7 +80,7 @@ const HOME_VIEW = 'all';
 
 export interface SupportInboxLayoutProps {
   /**
-   * inbox 대화 목록 | 대화. workspace 위에 헤더(로고 · AI 에이전트 · 화면 모드 · 로그인한 사용자), 채팅 한 칸 | 상담 현황판
+   * inbox 대화 목록 | 대화. workspace 위에 헤더(로고 · AI 에이전트 · 화면 모드 · 로그인한 사용자), 받은편지함 카드(앱 줄 + 탭 받은편지함 · 채팅) | 상담 현황판
    * @default 'inbox'
    */
   shape?: keyof typeof SHAPES;
@@ -93,13 +97,14 @@ export interface SupportInboxLayoutProps {
 export function SupportInboxLayout({ shape = 'inbox', children }: SupportInboxLayoutProps) {
   const workspace = shape === 'workspace';
   const middle = SHAPES[shape];
-  const limits = breakpoints(middle);
+  const limits = breakpoints(shape);
   const id = useId();
   const root = useRef<HTMLDivElement>(null);
   // 0 = 아직 재지 않았다. 칸의 처음 폭이 화면 폭을 따르므로 잰 뒤에 그린다(첫 페인트 전)
   const width = useElementWidth(root, 0);
   const detailsInline = width >= limits.details;
-  const navInline = width >= limits.nav;
+  /** workspace는 보기 목록이 받은편지함 카드의 탭에 있다 */
+  const navInline = workspace || width >= limits.nav;
   const single = width < limits.single;
   /** 목록 ↔ 대화가 한 칸에서 바뀐다 */
   const stacked = workspace || single;
@@ -116,6 +121,8 @@ export function SupportInboxLayout({ shape = 'inbox', children }: SupportInboxLa
   /** 값이 바뀌어 거르기에서 빠져도 다른 대화를 고를 때까지 목록에 남긴다 */
   const [keptId, setKeptId] = useState<string | null>(null);
   const [pane, setPane] = useState<'list' | 'thread'>(workspace ? 'thread' : 'list');
+  /** workspace 받은편지함 카드의 탭 — 보기 목록 | 채팅(목록 ↔ 대화) */
+  const [sideTab, setSideTab] = useState<'inbox' | 'chat'>('chat');
   const [railOpen, setRailOpen] = useState(false);
   const [navOpen, setNavOpen] = useState(true);
   const [detailsOpen, setDetailsOpen] = useState(true);
@@ -184,6 +191,7 @@ export function SupportInboxLayout({ shape = 'inbox', children }: SupportInboxLa
     setSelectedId(target);
     patch(target, (item) => (item.unread ? { ...item, unread: 0 } : item));
     setPane('thread');
+    setSideTab('chat');
     setBoardOpen(false);
     setDrawer(null);
     if (focusThread) requestAnimationFrame(() => document.getElementById(`${id}-thread`)?.focus());
@@ -209,6 +217,7 @@ export function SupportInboxLayout({ shape = 'inbox', children }: SupportInboxLa
     setKeptId(null);
     setStatus('open');
     setPane('list');
+    setSideTab('chat');
     setBoardOpen(false);
     setDrawer(null);
   };
@@ -327,6 +336,7 @@ export function SupportInboxLayout({ shape = 'inbox', children }: SupportInboxLa
     setKeptId(null);
     setSelectedId(next.id);
     setPane('thread');
+    setSideTab('chat');
     setMode('reply');
     notify.success(`${CONTACT_MAP.get(values.contactId)?.name}님에게 보냈어요.`);
     requestAnimationFrame(() => document.getElementById(`${id}-thread`)?.focus());
@@ -341,6 +351,7 @@ export function SupportInboxLayout({ shape = 'inbox', children }: SupportInboxLa
     if (!conversation) return;
     setMode(next);
     setPane('thread');
+    setSideTab('chat');
     setBoardOpen(false);
     setDrawer(null);
     requestAnimationFrame(() => composeRef.current?.focus());
@@ -355,6 +366,7 @@ export function SupportInboxLayout({ shape = 'inbox', children }: SupportInboxLa
   const openSearch = () => {
     setSearching(true);
     setPane('list');
+    setSideTab('chat');
     setBoardOpen(false);
     setDrawer(null);
     requestAnimationFrame(() => searchRef.current?.focus());
@@ -445,7 +457,7 @@ export function SupportInboxLayout({ shape = 'inbox', children }: SupportInboxLa
     if (event.key === 'Escape' && single && boardOpen) {
       event.preventDefault();
       setBoardOpen(false);
-    } else if (event.key === 'Escape' && stacked && pane === 'thread') {
+    } else if (event.key === 'Escape' && stacked && pane === 'thread' && !(workspace && sideTab === 'inbox')) {
       event.preventDefault();
       back();
     } else if (event.key === '?') {
@@ -473,21 +485,29 @@ export function SupportInboxLayout({ shape = 'inbox', children }: SupportInboxLa
     }
   };
 
-  /** 지금 보이는 대화(목록이 보이면 목록)의 제목 — 옆 칸이 사라질 때 포커스를 받는다 */
-  const paneTitle = () => document.getElementById(stacked && pane === 'list' ? `${id}-list` : `${id}-thread`);
+  /** 지금 보이는 대화(목록이 보이면 목록)의 제목 — 옆 칸이 사라질 때 포커스를 받는다. 받은편지함 탭이 열려 있으면 그 탭 */
+  const paneTitle = () =>
+    workspace && sideTab === 'inbox'
+      ? root.current?.querySelector<HTMLElement>('.support-inbox-side [role="tab"][aria-selected="true"]')
+      : document.getElementById(stacked && pane === 'list' ? `${id}-list` : `${id}-thread`);
 
   const rail = <InboxRail pageId={middle.pageId} account={!workspace} notices={notices} onNotice={(notice) => reveal(notice.id)} />;
   const nav = (
     <InboxNav
       conversations={conversations}
       viewId={viewId}
-      onView={changeView}
+      onView={(next) => {
+        changeView(next);
+        // workspace: 고른 보기의 목록이 채팅 탭에 열린다 — 누른 항목이 감춰지므로 포커스가 목록 제목으로 간다
+        if (workspace) requestAnimationFrame(() => document.getElementById(`${id}-list`)?.focus());
+      }}
       onNew={() => {
         setDrawer(null);
         setDialog('new');
       }}
       onSearch={openSearch}
       titleId={`${id}-nav`}
+      heading={!workspace}
     />
   );
   const details =
@@ -529,7 +549,7 @@ export function SupportInboxLayout({ shape = 'inbox', children }: SupportInboxLa
   const navRest = single ? 0 : middle.min + GAP + middleRest;
   const railRest = navRest + (navInline && navOpen ? MIN.nav + GAP : 0);
   // 창이 한 번에 크게 줄면 새 구성을 그리기 전에 칸이 먼저 눌린다 — 지금 구성의 최소 폭 아래로는 줄지 않게 한다
-  const bodyMin = single ? undefined : GAP + (railOpen ? MIN.rail : RAIL) + GAP + railRest + GAP;
+  const bodyMin = single ? undefined : workspace ? GAP + navRest + GAP : GAP + (railOpen ? MIN.rail : RAIL) + GAP + railRest + GAP;
   const arrangement = `${navInline}-${detailsInline}-${width >= WIDE}`;
   /** 손잡이로 접으면 손잡이가 사라진다 — 거기 있던 포커스를 옮긴다 */
   const leaveHandle = (target: () => HTMLElement | null | undefined) => {
@@ -563,7 +583,8 @@ export function SupportInboxLayout({ shape = 'inbox', children }: SupportInboxLa
       }}
       now={now}
       navOpen={navInline ? navOpen : drawer === 'nav'}
-      onNav={() => (navInline ? setNavOpen((open) => !open) : setDrawer('nav'))}
+      onNav={workspace ? undefined : () => (navInline ? setNavOpen((open) => !open) : setDrawer('nav'))}
+      onSearch={workspace ? openSearch : undefined}
     />
   );
   const threadPane =
@@ -609,6 +630,90 @@ export function SupportInboxLayout({ shape = 'inbox', children }: SupportInboxLa
         />
       </section>
     );
+
+  /** workspace — 앱 줄과 받은편지함이 한 카드. 탭 "받은편지함"(보기 목록) | "채팅"(목록 ↔ 대화, 옆 칸이던 채팅이 여기로) */
+  const side = workspace && (
+    <div className="support-inbox-side">
+      {rail}
+      <Tabs
+        fill
+        justified
+        variant="box"
+        size="sm"
+        panelSpacing="none"
+        listLabel="받은편지함"
+        activeKey={sideTab}
+        onChange={(key) => setSideTab(key as 'inbox' | 'chat')}
+        countLabel={(count) => `안 읽은 대화 ${count}건`}
+        items={[
+          { key: 'inbox', label: '받은편지함', content: nav },
+          {
+            key: 'chat',
+            label: '채팅',
+            count: conversations.filter((item) => item.unread > 0).length,
+            content: (
+              <div className="support-inbox-chat">
+                {listPane}
+                {threadPane}
+              </div>
+            ),
+          },
+        ]}
+      />
+    </div>
+  );
+  /** 남는 폭을 받는 칸(대화 · 현황판)과 그 옆의 고객 상세 */
+  const detailsSplit = (
+    <InboxSplit
+      id="details"
+      label="고객 상세 폭 조절"
+      arrangement={arrangement}
+      side="end"
+      column={detailsInline && details}
+      size={columns.details}
+      min={MIN.details}
+      max={460}
+      restMin={restMin}
+      collapsed={!detailsOpen}
+      onCollapsedChange={(collapsed) => {
+        setDetailsOpen(!collapsed);
+        if (collapsed) leaveHandle(paneTitle);
+      }}
+    >
+      {workspace && !children ? (
+        showBoard && (
+          <SupportBoard
+            conversations={conversations}
+            agents={AGENT_MAP}
+            now={now}
+            agentId={agentId}
+            onAgent={callAgent}
+            onWaiting={() => showList(HOME_VIEW, 'oldest', '오래 기다린 순서로 보여 드려요.')}
+            onUnassigned={() => showList('unassigned', sort, '미배정 대화를 보여 드려요.')}
+            onOpen={reveal}
+          />
+        )
+      ) : (
+        <Card className="support-inbox-card">{workspace ? children : threadPane}</Card>
+      )}
+    </InboxSplit>
+  );
+  /** inbox 대화 목록, workspace 받은편지함 카드 | 나머지. 한 칸 화면이면 둘이 번갈아 보인다 */
+  const middleSplit = (
+    <InboxSplit
+      id={middle.id}
+      label={middle.label}
+      arrangement={arrangement}
+      stacked={single}
+      column={workspace ? side : listPane}
+      size={width >= WIDE ? middle.wide : middle.size}
+      min={middle.min}
+      max={middle.max}
+      restMin={middleRest}
+    >
+      {detailsSplit}
+    </InboxSplit>
+  );
 
   return (
     <div ref={root} className="support-inbox" data-pane={stacked ? pane : undefined} data-single={single || undefined} data-board={(single && boardOpen) || undefined} onKeyDown={onKeyDown}>
@@ -666,92 +771,42 @@ export function SupportInboxLayout({ shape = 'inbox', children }: SupportInboxLa
             sidebarProps={{ 'aria-label': '고객 상세' }}
           >
             <div className="support-inbox-body" style={{ minWidth: bodyMin }}>
-              {width > 0 && (
-                <InboxSplit
-                  id="rail"
-                  label="앱 줄 폭 조절"
-                  arrangement={arrangement}
-                  column={!single && rail}
-                  size={RAIL}
-                  min={MIN.rail}
-                  max={220}
-                  restMin={railRest}
-                  collapsedSize={RAIL}
-                  collapsed={!railOpen}
-                  onCollapsedChange={(collapsed) => setRailOpen(!collapsed)}
-                >
+              {width > 0 &&
+                (workspace ? (
+                  middleSplit
+                ) : (
                   <InboxSplit
-                    id="nav"
-                    label="보기 목록 폭 조절"
+                    id="rail"
+                    label="앱 줄 폭 조절"
                     arrangement={arrangement}
-                    column={navInline && nav}
-                    size={columns.nav}
-                    min={MIN.nav}
-                    max={320}
-                    restMin={navRest}
-                    collapsed={!navOpen}
-                    onCollapsedChange={(collapsed) => {
-                      setNavOpen(!collapsed);
-                      if (collapsed) leaveHandle(() => (workspace && pane === 'thread' ? paneTitle() : root.current?.querySelector<HTMLElement>('.support-inbox-list .support-inbox-head button')));
-                    }}
+                    column={!single && rail}
+                    size={RAIL}
+                    min={MIN.rail}
+                    max={220}
+                    restMin={railRest}
+                    collapsedSize={RAIL}
+                    collapsed={!railOpen}
+                    onCollapsedChange={(collapsed) => setRailOpen(!collapsed)}
                   >
                     <InboxSplit
-                      id={middle.id}
-                      label={middle.label}
+                      id="nav"
+                      label="보기 목록 폭 조절"
                       arrangement={arrangement}
-                      stacked={single}
-                      column={
-                        workspace ? (
-                          <div className="support-inbox-chat">
-                            {listPane}
-                            {threadPane}
-                          </div>
-                        ) : (
-                          listPane
-                        )
-                      }
-                      size={width >= WIDE ? middle.wide : middle.size}
-                      min={middle.min}
-                      max={middle.max}
-                      restMin={middleRest}
+                      column={navInline && nav}
+                      size={columns.nav}
+                      min={MIN.nav}
+                      max={320}
+                      restMin={navRest}
+                      collapsed={!navOpen}
+                      onCollapsedChange={(collapsed) => {
+                        setNavOpen(!collapsed);
+                        if (collapsed) leaveHandle(() => root.current?.querySelector<HTMLElement>('.support-inbox-list .support-inbox-head button'));
+                      }}
                     >
-                      <InboxSplit
-                        id="details"
-                        label="고객 상세 폭 조절"
-                        arrangement={arrangement}
-                        side="end"
-                        column={detailsInline && details}
-                        size={columns.details}
-                        min={MIN.details}
-                        max={460}
-                        restMin={restMin}
-                        collapsed={!detailsOpen}
-                        onCollapsedChange={(collapsed) => {
-                          setDetailsOpen(!collapsed);
-                          if (collapsed) leaveHandle(paneTitle);
-                        }}
-                      >
-                        {workspace && !children ? (
-                          showBoard && (
-                            <SupportBoard
-                              conversations={conversations}
-                              agents={AGENT_MAP}
-                              now={now}
-                              agentId={agentId}
-                              onAgent={callAgent}
-                              onWaiting={() => showList(HOME_VIEW, 'oldest', '오래 기다린 순서로 보여 드려요.')}
-                              onUnassigned={() => showList('unassigned', sort, '미배정 대화를 보여 드려요.')}
-                              onOpen={reveal}
-                            />
-                          )
-                        ) : (
-                          <Card className="support-inbox-card">{workspace ? children : threadPane}</Card>
-                        )}
-                      </InboxSplit>
+                      {middleSplit}
                     </InboxSplit>
                   </InboxSplit>
-                </InboxSplit>
-              )}
+                ))}
             </div>
           </Drawer>
         </Drawer>

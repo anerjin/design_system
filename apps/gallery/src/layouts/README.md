@@ -397,14 +397,15 @@ Every one keeps its data in memory for the mounted example and contacts no servi
   The `Navbar` holds the logo, five AI agent characters in the middle (`support-inbox-agents.tsx`; picking one opens the
   AI 도우미 tab as that agent), the light/dark toggle (`ThemeController`, in step with the gallery's own button) and the
   signed-in agent (`InboxAccount`: status, settings, sign out), which leaves only notifications at the foot of the rail.
-  Below it: rail | views | chat | board | contact details. The chat column swaps list and conversation (← or Escape
-  goes back). The board (`SupportBoard`) is a bento of small
+  Below it: one inbox card | board | contact details. The inbox card holds the icon rail and two tabs (core `Tabs`):
+  받은편지함 (the views) and 채팅 (list and conversation swap, ← or Escape goes back; the tab counts unread conversations).
+  Picking a view, a conversation, search, `R`/`N` or a board card opens the 채팅 tab. The board (`SupportBoard`) is a bento of small
   cards on the canvas, 1 · 2 · 4 columns by its own width: a dot clock (core `DotNumber`), waiting and unassigned counts,
   first replies, the agents as dot faces, the longest wait, message flow, busy hours and recent activity. Counts, waits,
   replies and activity come from the conversations in the inbox and open them when pressed; message flow, busy hours and
   the agents' daily counts are samples. (Look after the open-source nullframe dashboard; no code taken.) `children` replace
-  the board with a card of their own. Breakpoints: below 1156px details, below 890px views open in Drawers,
-  below 708px chat and board take turns (header button).
+  the board with a card of their own. Breakpoints: below 872px details open in a Drawer, below 606px the inbox card and
+  the board take turns (header button).
 - **도움말 센터** (`HelpCenterLayout`, `help-center-data.ts` · `-search` · `-article` · `-views`): the customer-facing
   knowledge base (the agent side is 고객 지원 above). Every screen is an address (`&article=`, `&category=`, `&q=`,
   `&contact=1&from=`), so back, new tabs and copied links work; moving scrolls to the top and focuses the title.
