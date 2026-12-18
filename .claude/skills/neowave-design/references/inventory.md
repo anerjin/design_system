@@ -10,7 +10,7 @@
 | 하나 고르는 토글 묶음, 기간 선택(일/주/월) | `<Join segmented>` (+ `fill`로 꽉 채움) |
 | 여러 컨트롤을 한 덩어리로 붙이기 | `Join` / `JoinItem` |
 | 직접 만든 목록·메뉴에 미끄러지는 선택 배경 | `Highlight mode="active"`(선택 따라감) / `"hover"` |
-| 탭, 닫기·재정렬되는 편집기 탭 | `Tabs` (`variant`, `items[].closable/dirty`, `onClose`, `onReorder`, `listLabel`, `panels={false}` + `controls`) · 탭 옆 개수 `items[].count` · 패널 위 여백 `panelSpacing` none·sm·md·lg(`.nw-tabs__panels`를 덮지 않는다) · 높이가 정해진 칸(편집기 아래 패널 · 오류 페이지)을 채우고 내용만 스크롤 `fill` |
+| 탭, 닫기·재정렬되는 편집기 탭 | `Tabs` (`variant`, `items[].closable/dirty`, `onClose`, `onReorder`, `listLabel`, `panels={false}` + `controls`) · 탭 옆 개수 `items[].count` · 패널 위 여백 `panelSpacing` none·sm·md·lg(`.nw-tabs__panels`를 덮지 않는다) · 높이가 정해진 칸(편집기 아래 패널 · 오류 페이지)을 채우고 내용만 스크롤 `fill` · 아이콘만(라벨은 화면 낭독기 · 툴팁, 탭이 늘어날 옆 패널) `iconOnly` · 탭 줄 끝의 접기 · 닫기 · 메뉴 버튼 `actions`(탭 목록 밖 — 화면 CSS로 버튼을 띄우지 않는다) |
 | 파일·페이지 트리 | `Tree` (items 데이터, 로빙 포커스, `renderLabel`·`actions`·`contextMenu` 슬롯) |
 | 명령 팔레트, 빠른 열기 | `Command` / `CommandDialog` (이름 뒤 흐린 폴더 · 위치 `CommandItem.detail`, 서버 검색 중 `loading`) · 여는 버튼은 검색칸처럼 생긴 `CommandTrigger shortcut`(돋보기 · 흐린 안내 · Kbd) — 손으로 짜지 않는다 |
 | @멘션, /명령, 입력 중 자동완성 | `Suggestions` + `suggestionsKeyDown` + `suggestionId` |
